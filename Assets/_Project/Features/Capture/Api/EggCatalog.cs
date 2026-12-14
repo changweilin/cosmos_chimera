@@ -9,6 +9,7 @@ namespace Cosmimera.Capture
     /// <remarks>
     /// Immutable after construction. Species ids are not resolved here (Capture does not know creatures); the data
     /// validator rejects dangling and non-juvenile species, and the hatching caller owns the lookup.
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class EggCatalog
     {

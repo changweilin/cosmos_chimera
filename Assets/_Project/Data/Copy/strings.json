@@ -6583,5 +6583,620 @@
     "zh-TW": "請輸入有效的主機位址。",
     "en": "Please enter a valid host address.",
     "ja": "有効なホストアドレスを入力してください。"
+  },
+  "settlement.0.name": {
+    "zh-TW": "#1 潮見宿場 小鎮",
+    "en": "#1 Shiomi Harbor Post Town",
+    "ja": "#1 潮見宿場 町"
+  },
+  "settlement.1.name": {
+    "zh-TW": "#2 寒峽長屋 部落",
+    "en": "#2 Frostfjord Longhouse Tribe",
+    "ja": "#2 寒峡長屋 集落"
+  },
+  "settlement.2.name": {
+    "zh-TW": "#3 安地斯高地古都 城市",
+    "en": "#3 Andean Highland Capital City",
+    "ja": "#3 アンデス高地古都 都市"
+  },
+  "settlement.3.name": {
+    "zh-TW": "#4 候風帆台 小鎮",
+    "en": "#4 Tradewind Sail-Terrace Town",
+    "ja": "#4 候風帆台 町"
+  },
+  "settlement.4.name": {
+    "zh-TW": "#5 鐵爐高牆 城邦",
+    "en": "#5 Ironforge Rampart City-State",
+    "ja": "#5 鉄炉高壁 城邦"
+  },
+  "settlement.5.name": {
+    "zh-TW": "#6 織花彩庭 小鎮",
+    "en": "#6 Loomblossom Courtyard Town",
+    "ja": "#6 織花彩庭 町"
+  },
+  "settlement.6.name": {
+    "zh-TW": "#7 沉星雜港 城市",
+    "en": "#7 Sunkenstar Free-Port City",
+    "ja": "#7 沈星雑港 都市"
+  },
+  "settlement.7.name": {
+    "zh-TW": "#8 永晝日晷 部落",
+    "en": "#8 Eternal Sundial Tribe",
+    "ja": "#8 永昼日時計 集落"
+  },
+  "settlement.8.name": {
+    "zh-TW": "#9 永夜巨石 部落",
+    "en": "#9 Eternal Monolith Tribe",
+    "ja": "#9 永夜巨石 集落"
+  },
+  "ui.trial.terrain_full.laboratory": {
+    "zh-TW": "星盤 機房",
+    "en": "Astrolabe Server Lab",
+    "ja": "星盤 機関室"
+  },
+  "ui.trial.terrain_full.rainforest": {
+    "zh-TW": "古樹 雨林",
+    "en": "Elderwood Rainforest",
+    "ja": "古樹 熱帯雨林"
+  },
+  "ui.trial.terrain_full.deep_sea": {
+    "zh-TW": "發光珊瑚 深海",
+    "en": "Luminous Coral Deep Sea",
+    "ja": "発光珊瑚 深海"
+  },
+  "ui.trial.terrain_full.volcano": {
+    "zh-TW": "地熱鍛造谷 火山",
+    "en": "Geothermal Forge Valley Volcano",
+    "ja": "地熱鍛造谷 火山"
+  },
+  "ui.trial.terrain_full.cave": {
+    "zh-TW": "古星碑 礦坑",
+    "en": "Ancient Star-Stele Mine",
+    "ja": "古星碑 坑道"
+  },
+  "ui.trial.terrain_full.space": {
+    "zh-TW": "太空電梯 太空設施",
+    "en": "Orbital Elevator Space Facility",
+    "ja": "軌道エレベーター 宇宙施設"
+  },
+  "ui.trial.terrain_full.ice_cap": {
+    "zh-TW": "冰冠城堡 冰棚",
+    "en": "Icecrown Bastion Ice Shelf",
+    "ja": "氷冠城 氷棚"
+  },
+  "ui.trial.terrain_full.tower": {
+    "zh-TW": "方尖碑 高塔",
+    "en": "Obelisk Spire Tower",
+    "ja": "オベリスク 高塔"
+  },
+  "ui.trial.terrain_full.temple": {
+    "zh-TW": "北極永晝光 神廟",
+    "en": "North Pole Eternal-Day Temple",
+    "ja": "北極永昼光 神殿"
+  },
+  "ui.trial.terrain_full.labyrinth": {
+    "zh-TW": "南極永夜影 迷宮",
+    "en": "South Pole Eternal-Night Labyrinth",
+    "ja": "南極永夜影 迷宮"
+  },
+  "trial.master.laboratory.name": {
+    "zh-TW": "卡辛·拉西德 機房試煉主",
+    "en": "Kassin Rashid, Server Lab Trial Master",
+    "ja": "カシン・ラシド 機関室試練主"
+  },
+  "trial.master.rainforest.name": {
+    "zh-TW": "黎翠雲 雨林試煉主",
+    "en": "Li Cuiyun, Rainforest Trial Master",
+    "ja": "黎翠雲 熱帯雨林試練主"
+  },
+  "trial.master.deep_sea.name": {
+    "zh-TW": "塔拉妮·凱奧 深海試煉主",
+    "en": "Tarani Keao, Deep Sea Trial Master",
+    "ja": "タラニ・ケアオ 深海試練主"
+  },
+  "trial.master.volcano.name": {
+    "zh-TW": "卡爾杜·貝爾 火山試煉主",
+    "en": "Kaldu Bell, Volcano Trial Master",
+    "ja": "カルドゥ・ベル 火山試練主"
+  },
+  "trial.master.cave.name": {
+    "zh-TW": "維拉吉·辛哈 礦坑試煉主",
+    "en": "Viraj Sinha, Mine Trial Master",
+    "ja": "ヴィラジ・シンハ 坑道試練主"
+  },
+  "trial.master.space.name": {
+    "zh-TW": "席艾拉·塔斯曼 太空設施試煉主",
+    "en": "Sierra Tasman, Space Facility Trial Master",
+    "ja": "シエラ・タスマン 宇宙施設試練主"
+  },
+  "trial.master.ice_cap.name": {
+    "zh-TW": "阿斯翠·恩德比 冰棚試煉主",
+    "en": "Astrid Endby, Ice Shelf Trial Master",
+    "ja": "アストリッド・エンドビー 氷棚試練主"
+  },
+  "trial.master.tower.name": {
+    "zh-TW": "達維特·提格雷 高塔試煉主",
+    "en": "Davite Tigre, Tower Trial Master",
+    "ja": "ダヴィテ・ティグレ 高塔試練主"
+  },
+  "trial.master.temple.name": {
+    "zh-TW": "阿爾俊·洛塔爾 神廟試煉主",
+    "en": "Arjun Lothar, Temple Trial Master",
+    "ja": "アルジュン・ロータル 神殿試練主"
+  },
+  "trial.master.labyrinth.name": {
+    "zh-TW": "納迪亞·卡莉 迷宮試煉主",
+    "en": "Nadia Kali, Labyrinth Trial Master",
+    "ja": "ナディア・カリ 迷宮試練主"
+  },
+  "story.char.ye_chengxi.catchphrase": {
+    "zh-TW": "風向對了，就別猶豫！",
+    "en": "When the wind turns right, never hesitate!",
+    "ja": "風向きが合ったら、迷わず進もう！"
+  },
+  "story.char.luo_en.catchphrase": {
+    "zh-TW": "先看清軌跡，再決定怎麼破局。",
+    "en": "Read the trajectory first, then break the deadlock.",
+    "ja": "まず軌道を見極めてから、打開策を決めよう。"
+  },
+  "story.char.yumori_sumiha.catchphrase": {
+    "zh-TW": "萬物皆有其節拍，聽見了就能並肩前行。",
+    "en": "All things keep a rhythm; hear it, and we can walk side by side.",
+    "ja": "万象にはそれぞれの拍子がある。聴き取れれば、共に歩める。"
+  },
+  "npc.bh.chairman.disguised": {
+    "zh-TW": "灰袍星曆線人・諾亞",
+    "en": "Grey-Robed Starmap Informant Noah",
+    "ja": "灰衣の星暦情報屋・ノア"
+  },
+  "npc.bh.chairman.true": {
+    "zh-TW": "靜默議長・赫利俄斯·諾克斯",
+    "en": "Silent Chairman Helios Nox",
+    "ja": "静黙議長・ヘリオス・ノックス"
+  },
+  "npc.bh.leader.scout": {
+    "zh-TW": "暗頻巡查局統領・白夜·蒼",
+    "en": "Dark-Band Inspector General Baiye Cang",
+    "ja": "暗頻巡査局統領・白夜・蒼"
+  },
+  "npc.bh.leader.enforcer": {
+    "zh-TW": "重衡校正局統領・巴爾巴·恩古",
+    "en": "Gravity Calibration Commander Barba Ngu",
+    "ja": "重衡校正局統領・バルバ・ング"
+  },
+  "npc.bh.leader.tech": {
+    "zh-TW": "星典修纂局統領・伊芙琳·科瓦奇",
+    "en": "Star-Canon Archivist General Evelyn Kovacs",
+    "ja": "星典修纂局統領・エヴリン・コヴァチ"
+  },
+  "npc.bh.leader.vanguard": {
+    "zh-TW": "邊防動員局統領・薩拉·莫雷蒂",
+    "en": "Frontier Mobilization Commander Sara Moretti",
+    "ja": "辺防動員局統領・サラ・モレッティ"
+  },
+  "story.bh.base.relay_cellar": {
+    "zh-TW": "靜默轉播窖",
+    "en": "Silent Relay Cellar",
+    "ja": "静黙中継窖"
+  },
+  "story.bh.base.press_yard": {
+    "zh-TW": "千鈞壓印場",
+    "en": "Thousand-Ton Press Yard",
+    "ja": "千鈞圧印場"
+  },
+  "story.bh.base.ink_vault": {
+    "zh-TW": "墨潮封存庫",
+    "en": "Ink-Tide Archive Vault",
+    "ja": "墨潮封存庫"
+  },
+  "story.bh.base.crimson_bastion": {
+    "zh-TW": "赤焰號角堡",
+    "en": "Crimson Horn Bastion",
+    "ja": "赤焔号角砦"
+  },
+  "story.bh.base.singularity_palace": {
+    "zh-TW": "奇點穹宮",
+    "en": "Singularity Dome Palace",
+    "ja": "特異点穹宮"
+  },
+  "creature.line.bh_chairman_chess_king": {
+    "zh-TW": "幕後黑手王棋（影／冰）",
+    "en": "Mastermind Obsidian King (Shadow/Ice)",
+    "ja": "黒幕の王駒（影／氷）"
+  },
+  "creature.line.bh_vanguard_armored_boar": {
+    "zh-TW": "黑金戰甲巨豬（火／金）",
+    "en": "Blackgold Warplate Boar (Fire/Metal)",
+    "ja": "黒金戦甲巨猪（火／金）"
+  },
+  "creature.line.bh_enforcer_conviction_seal": {
+    "zh-TW": "信念鑄印官印（土／影）",
+    "en": "Conviction Iron-Seal (Earth/Shadow)",
+    "ja": "信念鋳印の官印（土／影）"
+  },
+  "creature.line.bh_tech_abyss_octopus": {
+    "zh-TW": "深淵古神章（水／雷）",
+    "en": "Abyssal Elder-Kraken (Water/Thunder)",
+    "ja": "深淵古神章（水／雷）"
+  },
+  "creature.line.bh_scout_obsidian_chameleon": {
+    "zh-TW": "黑曜監察變色龍（風／木）",
+    "en": "Obsidian Watcher Chameleon (Wind/Wood)",
+    "ja": "黒曜監察カメレオン（風／木）"
+  },
+  "creature.line_shadow_event_horizon_hyena.codex_entry": {
+    "zh-TW": "黑洞黨制式宙獸「暗淵斑鬣狗」：暗淵斑鬣狗 × 吸積盤項圈與碎骨虛空顎（零光屬規約編制）。",
+    "en": "Black Hole Party standard Cosmimera 'Shadow Event Horizon Hyena': zero-light doctrine unit deployed across canopy zones.",
+    "ja": "ブラックホール党制式宙獣「暗淵斑鬣狗」：零光規約に基づき天幕領域へ配備された個体。"
+  },
+  "move.shadow_accretion_choke.flavor": {
+    "zh-TW": "黑洞黨專屬戰術招式（對應 暗淵斑鬣狗），以零度秩序壓制目標行動。",
+    "en": "Black Hole tactical signature move (Shadow Accretion Choke) engineered to suppress target momentum under Zero-Order.",
+    "ja": "ブラックホール党専用戦術技（暗淵斑鬣狗対応）。零度秩序の圧力で相手の動きを封じる。"
+  },
+  "creature.line_shadow_panoptic_screen.codex_entry": {
+    "zh-TW": "黑洞黨制式宙獸「深淵吸積章魚」：深淵章魚 × 引力球囊與黑洞吸盤（零光屬規約編制）。",
+    "en": "Black Hole Party standard Cosmimera 'Shadow Panoptic Screen': zero-light doctrine unit deployed across canopy zones.",
+    "ja": "ブラックホール党制式宙獣「深淵吸積章魚」：零光規約に基づき天幕領域へ配備された個体。"
+  },
+  "move.shadow_singularity_bind.flavor": {
+    "zh-TW": "黑洞黨專屬戰術招式（對應 深淵吸積章魚），以零度秩序壓制目標行動。",
+    "en": "Black Hole tactical signature move (Shadow Singularity Bind) engineered to suppress target momentum under Zero-Order.",
+    "ja": "ブラックホール党専用戦術技（深淵吸積章魚対応）。零度秩序の圧力で相手の動きを封じる。"
+  },
+  "creature.line_metal_orbital_armillary.codex_entry": {
+    "zh-TW": "黑洞黨制式宙獸「軌道渾天儀砲台」：黑金軌道渾天儀砲台 × 三軸正交星環與聚束砲心（零光屬規約編制）。",
+    "en": "Black Hole Party standard Cosmimera 'Metal Orbital Armillary': zero-light doctrine unit deployed across canopy zones.",
+    "ja": "ブラックホール党制式宙獣「軌道渾天儀砲台」：零光規約に基づき天幕領域へ配備された個体。"
+  },
+  "move.metal_armillary_salvo.flavor": {
+    "zh-TW": "黑洞黨專屬戰術招式（對應 軌道渾天儀砲台），以零度秩序壓制目標行動。",
+    "en": "Black Hole tactical signature move (Metal Armillary Salvo) engineered to suppress target momentum under Zero-Order.",
+    "ja": "ブラックホール党専用戦術技（軌道渾天儀砲台対応）。零度秩序の圧力で相手の動きを封じる。"
+  },
+  "creature.line_thunder_arc_spider.codex_entry": {
+    "zh-TW": "黑洞黨制式宙獸「高壓脈衝捕鳥蛛」：高壓電蛛 × 脈衝電網與黑金螯肢（零光屬規約編制）。",
+    "en": "Black Hole Party standard Cosmimera 'Thunder Arc Spider': zero-light doctrine unit deployed across canopy zones.",
+    "ja": "ブラックホール党制式宙獣「高壓脈衝捕鳥蛛」：零光規約に基づき天幕領域へ配備された個体。"
+  },
+  "move.thunder_emp_web.flavor": {
+    "zh-TW": "黑洞黨專屬戰術招式（對應 高壓脈衝捕鳥蛛），以零度秩序壓制目標行動。",
+    "en": "Black Hole tactical signature move (Thunder Emp Web) engineered to suppress target momentum under Zero-Order.",
+    "ja": "ブラックホール党専用戦術技（高壓脈衝捕鳥蛛対応）。零度秩序の圧力で相手の動きを封じる。"
+  },
+  "creature.line_fire_siren_beacon.codex_entry": {
+    "zh-TW": "黑洞黨制式宙獸「熾焰廣播擴音塔」：熾焰廣播擴音塔 × 焦黑鍛鐵桁架、四向高溫喇叭與底爐赤紅燃室（非生物宣傳工具）（零光屬規約編制）。",
+    "en": "Black Hole Party standard Cosmimera 'Fire Siren Beacon': zero-light doctrine unit deployed across canopy zones.",
+    "ja": "ブラックホール党制式宙獣「熾焰廣播擴音塔」：零光規約に基づき天幕領域へ配備された個体。"
+  },
+  "move.fire_siren_heatwave.flavor": {
+    "zh-TW": "黑洞黨專屬戰術招式（對應 熾焰廣播擴音塔），以零度秩序壓制目標行動。",
+    "en": "Black Hole tactical signature move (Fire Siren Heatwave) engineered to suppress target momentum under Zero-Order.",
+    "ja": "ブラックホール党専用戦術技（熾焰廣播擴音塔対応）。零度秩序の圧力で相手の動きを封じる。"
+  },
+  "creature.line_wood_blight_pitcher.codex_entry": {
+    "zh-TW": "黑洞黨制式宙獸「蝕腐食肉豬籠草」：蝕腐黑洞食肉豬籠草 × 深紫腐蝕酸液囊與寬唇折蓋（零光屬規約編制）。",
+    "en": "Black Hole Party standard Cosmimera 'Wood Blight Pitcher': zero-light doctrine unit deployed across canopy zones.",
+    "ja": "ブラックホール党制式宙獣「蝕腐食肉豬籠草」：零光規約に基づき天幕領域へ配備された個体。"
+  },
+  "move.wood_pitcher_mire.flavor": {
+    "zh-TW": "黑洞黨專屬戰術招式（對應 蝕腐食肉豬籠草），以零度秩序壓制目標行動。",
+    "en": "Black Hole tactical signature move (Wood Pitcher Mire) engineered to suppress target momentum under Zero-Order.",
+    "ja": "ブラックホール党専用戦術技（蝕腐食肉豬籠草対応）。零度秩序の圧力で相手の動きを封じる。"
+  },
+  "creature.line_ice_void_wraith.codex_entry": {
+    "zh-TW": "黑洞黨制式宙獸「絕對零度冰棺靈」：絕對零度冰棺靈 × 碎裂黑冰棺殼與中空熵寂核心（零光屬規約編制）。",
+    "en": "Black Hole Party standard Cosmimera 'Ice Void Wraith': zero-light doctrine unit deployed across canopy zones.",
+    "ja": "ブラックホール党制式宙獣「絕對零度冰棺靈」：零光規約に基づき天幕領域へ配備された個体。"
+  },
+  "move.ice_entropy_shatter.flavor": {
+    "zh-TW": "黑洞黨專屬戰術招式（對應 絕對零度冰棺靈），以零度秩序壓制目標行動。",
+    "en": "Black Hole tactical signature move (Ice Entropy Shatter) engineered to suppress target momentum under Zero-Order.",
+    "ja": "ブラックホール党専用戦術技（絕對零度冰棺靈対応）。零度秩序の圧力で相手の動きを封じる。"
+  },
+  "creature.line_wind_razor_raven.codex_entry": {
+    "zh-TW": "黑洞黨制式宙獸「鋼刃黑羽渡鴉」：鋼刃黑羽渡鴉 × 鋸齒鍛鋼飛羽與紅外夜視雙瞳（零光屬規約編制）。",
+    "en": "Black Hole Party standard Cosmimera 'Wind Razor Raven': zero-light doctrine unit deployed across canopy zones.",
+    "ja": "ブラックホール党制式宙獣「鋼刃黑羽渡鴉」：零光規約に基づき天幕領域へ配備された個体。"
+  },
+  "move.wind_blackwing_scythe.flavor": {
+    "zh-TW": "黑洞黨專屬戰術招式（對應 鋼刃黑羽渡鴉），以零度秩序壓制目標行動。",
+    "en": "Black Hole tactical signature move (Wind Blackwing Scythe) engineered to suppress target momentum under Zero-Order.",
+    "ja": "ブラックホール党専用戦術技（鋼刃黑羽渡鴉対応）。零度秩序の圧力で相手の動きを封じる。"
+  },
+  "creature.line_earth_tunnel_rat.codex_entry": {
+    "zh-TW": "黑洞黨制式宙獸「暗渠噬訊巨鼠」：《動物農莊》暗渠噬訊巨鼠 × 熔銅電纜鑿齒與長節環紋掘土尾（零光屬規約編制）。",
+    "en": "Black Hole Party standard Cosmimera 'Earth Tunnel Rat': zero-light doctrine unit deployed across canopy zones.",
+    "ja": "ブラックホール党制式宙獣「暗渠噬訊巨鼠」：零光規約に基づき天幕領域へ配備された個体。"
+  },
+  "move.earth_conduit_collapse.flavor": {
+    "zh-TW": "黑洞黨專屬戰術招式（對應 暗渠噬訊巨鼠），以零度秩序壓制目標行動。",
+    "en": "Black Hole tactical signature move (Earth Conduit Collapse) engineered to suppress target momentum under Zero-Order.",
+    "ja": "ブラックホール党専用戦術技（暗渠噬訊巨鼠対応）。零度秩序の圧力で相手の動きを封じる。"
+  },
+  "creature.line_water_abyss_angler.codex_entry": {
+    "zh-TW": "黑洞黨制式宙獸「深淵誘光鮟鱇魚」：深淵巨鮟 × 誘敵電燈與黑洞巨顎（零光屬規約編制）。",
+    "en": "Black Hole Party standard Cosmimera 'Water Abyss Angler': zero-light doctrine unit deployed across canopy zones.",
+    "ja": "ブラックホール党制式宙獣「深淵誘光鮟鱇魚」：零光規約に基づき天幕領域へ配備された個体。"
+  },
+  "move.water_hadal_lure_snap.flavor": {
+    "zh-TW": "黑洞黨專屬戰術招式（對應 深淵誘光鮟鱇魚），以零度秩序壓制目標行動。",
+    "en": "Black Hole tactical signature move (Water Hadal Lure Snap) engineered to suppress target momentum under Zero-Order.",
+    "ja": "ブラックホール党専用戦術技（深淵誘光鮟鱇魚対応）。零度秩序の圧力で相手の動きを封じる。"
+  },
+  "creature.line_shadow_slogan_pigeon.codex_entry": {
+    "zh-TW": "黑洞黨制式宙獸「黑曜廣播信鴿」：《動物農莊》黑曜廣播信鴿 × 霓虹紫光頸環、雙爪吸積金密信筒與幻光羽幕（原光屬轉影／風雙屬）（零光屬規約編制）。",
+    "en": "Black Hole Party standard Cosmimera 'Shadow Slogan Pigeon': zero-light doctrine unit deployed across canopy zones.",
+    "ja": "ブラックホール党制式宙獣「黑曜廣播信鴿」：零光規約に基づき天幕領域へ配備された個体。"
+  },
+  "move.shadow_slogan_dazzle.flavor": {
+    "zh-TW": "黑洞黨專屬戰術招式（對應 黑曜廣播信鴿），以零度秩序壓制目標行動。",
+    "en": "Black Hole tactical signature move (Shadow Slogan Dazzle) engineered to suppress target momentum under Zero-Order.",
+    "ja": "ブラックホール党専用戦術技（黑曜廣播信鴿対応）。零度秩序の圧力で相手の動きを封じる。"
+  },
+  "creature.line_shadow_false_scale.codex_entry": {
+    "zh-TW": "黑洞黨制式宙獸「蝕日失衡天秤」：蝕日失衡天秤 × 黑核日蝕樞軸與刻意傾斜之黑金審判雙秤盤（非生物極權法器，影／木雙屬）（零光屬規約編制）。",
+    "en": "Black Hole Party standard Cosmimera 'Shadow False Scale': zero-light doctrine unit deployed across canopy zones.",
+    "ja": "ブラックホール党制式宙獣「蝕日失衡天秤」：零光規約に基づき天幕領域へ配備された個体。"
+  },
+  "move.shadow_rigged_verdict.flavor": {
+    "zh-TW": "黑洞黨專屬戰術招式（對應 蝕日失衡天秤），以零度秩序壓制目標行動。",
+    "en": "Black Hole tactical signature move (Shadow Rigged Verdict) engineered to suppress target momentum under Zero-Order.",
+    "ja": "ブラックホール党専用戦術技（蝕日失衡天秤対応）。零度秩序の圧力で相手の動きを封じる。"
+  },
+  "creature.line_wind_chorus_sheep.codex_entry": {
+    "zh-TW": "黑洞黨制式宙獸「line_wind_chorus_sheep」：line_wind_chorus_sheep（零光屬規約編制）。",
+    "en": "Black Hole Party standard Cosmimera 'Wind Chorus Sheep': zero-light doctrine unit deployed across canopy zones.",
+    "ja": "ブラックホール党制式宙獣「line_wind_chorus_sheep」：零光規約に基づき天幕領域へ配備された個体。"
+  },
+  "creature.line_earth_yoke_steed.codex_entry": {
+    "zh-TW": "黑洞黨制式宙獸「line_earth_yoke_steed」：line_earth_yoke_steed（零光屬規約編制）。",
+    "en": "Black Hole Party standard Cosmimera 'Earth Yoke Steed': zero-light doctrine unit deployed across canopy zones.",
+    "ja": "ブラックホール党制式宙獣「line_earth_yoke_steed」：零光規約に基づき天幕領域へ配備された個体。"
+  },
+  "system.combat.2v2.unlock_banner": {
+    "zh-TW": "已取得摯友圖鑑！正式解鎖「2vs2 雙打戰鬥」與「追隨者系統」：可邀請任意已獲得圖鑑的角色以 AI 追隨者並肩作戰。",
+    "en": "Friend Codex obtained! Unlocked 2vs2 Double Battles and the AI Follower System: invite any character in your Character Codex to fight alongside you.",
+    "ja": "親友図鑑を獲得！『2vs2 ダブルバトル』と『フォロワーシステム』が解放されました。図鑑に登録済みの任意のキャラクターをAIフォロワーとして同行させられます。"
+  },
+  "system.combat.1v1.pre_unlock_hint": {
+    "zh-TW": "取得摯友圖鑑前以 1vs1 對戰為主；完成「候鳥歸途」返鄉搖籃星取得摯友圖鑑後，將解鎖 2vs2 戰鬥與追隨者系統。",
+    "en": "Battles remain primarily 1vs1 before obtaining the Friend Codex; return to Cradle Moon via Migratory Homecoming to unlock 2vs2 battles and Followers.",
+    "ja": "親友図鑑の獲得前は1vs1が基本となります。『渡り鳥の帰路』でゆりかご星へ帰郷し親友図鑑を得ると、2vs2バトルとフォロワー機能が解放されます。"
+  },
+  "system.follower.loadout.native": {
+    "zh-TW": "原生組隊（使用該角色原生宙獸與武器裝備）",
+    "en": "Native Loadout (Character's signature Chimeras & gear)",
+    "ja": "ネイティブ編成（対象キャラ固有の宙獣と装備を使用）"
+  },
+  "system.follower.loadout.player_custom": {
+    "zh-TW": "玩家自訂組隊（使用我的宙獸與武器裝備替該角色配置）",
+    "en": "Player Custom Loadout (Equip the follower with your own Chimeras & gear)",
+    "ja": "プレイヤーカスタム編成（自分の宙獣と装備で編成）"
+  },
+  "system.combat.2v2.type.wild_niche_conflict": {
+    "zh-TW": "野生宙獸生態位衝突（2vs2）",
+    "en": "Wild Chimera Niche Conflict (2vs2)",
+    "ja": "野生宙獣の生態ニッチ衝突（2vs2）"
+  },
+  "system.combat.2v2.type.double_npc": {
+    "zh-TW": "雙打 NPC 對戰（2vs2）",
+    "en": "Double NPC Battle (2vs2)",
+    "ja": "ダブルNPCバトル（2vs2）"
+  },
+  "system.combat.2v2.type.double_arena": {
+    "zh-TW": "雙打競技場對戰（2vs2）",
+    "en": "Double Arena Battle (2vs2)",
+    "ja": "ダブルアリーナ戦（2vs2）"
+  },
+  "story.ngp.unlock.line_1": {
+    "zh-TW": "靜默天幕化作星塵散盡，久違的星海自然潮汐重新流過母星與搖籃星之間。",
+    "en": "The Silent Canopy dissolves into stardust, and the long-lost natural star-tides flow once more between Mother Planet and Cradle Moon.",
+    "ja": "静黙の天幕が星屑となって霧散し、久しく途絶えていた星海の自然潮汐が母惑星とゆりかご星の間へ戻ってきた。"
+  },
+  "story.ngp.unlock.line_2": {
+    "zh-TW": "被我親手封鎖過的航標，就由我留下來一盞一盞重新點亮。這件舊星帆披風留給你——在冒險手冊裡隨時能換上我們相遇過的每一套行裝。",
+    "en": "I will stay behind and relight every beacon I once sealed. Keep this old Star-Sail cloak—you can switch into any outfit we've unlocked from your Adventure Handbook.",
+    "ja": "俺が封鎖してしまった航路標は、俺自身の手で一つずつ灯し直す。この古い星帆マントを預ける――冒険手帳から、これまで出会った装いへいつでも着替えられる。"
+  },
+  "story.ngp.unlock.line_3": {
+    "zh-TW": "超巨星航道、另一座極點的古神獸傳聞，還有屬於我們自己的星球家園都已經開放！走吧，把還沒被命名的微星寫進新星圖！",
+    "en": "Supergiant routes, rumors of the opposite pole's mythic beast, and our very own Planet Homesteads are now open! Let's chart every unnamed micro-planet!",
+    "ja": "超巨星航路も、もう一方の極点の古神獣の噂も、自分たちだけの惑星ホームステッドも解放されたよ！さあ、まだ名もない微星を新しい星図に刻もう！"
+  },
+  "story.mythic.polar.thunder.preview": {
+    "zh-TW": "#8 永晝日晷 部落・北極永晝雷神獸共鳴（雷＋風＋火）",
+    "en": "#8 Eternal Sundial Tribe — North Pole Thunder Mythic Resonance (Thunder + Wind + Fire)",
+    "ja": "#8 永昼日時計 集落・北極永昼の雷神獣共鳴（雷＋風＋火）"
+  },
+  "story.mythic.polar.thunder.line_1": {
+    "zh-TW": "北極永晝的極光正在和神廟地脈共鳴——阿爾俊說，那是群星共牧紀留下的「雷」之古神獸，連同「風」與「火」一起甦醒了！",
+    "en": "The North Pole aurora is resonating with the temple ley lines—Arjun says the ancient Thunder Mythic from the Star-Herding Era has awakened alongside Wind and Fire!",
+    "ja": "北極永昼のオーロラが神殿の地脈と共鳴している――アルジュンの話では、群星共牧紀の古神獣「雷」が「風」と「火」と共に目覚めたそうだ！"
+  },
+  "story.mythic.polar.thunder.boss_line": {
+    "zh-TW": "（雷鳴劃破永晝天穹，疾風與烈焰在極光兩側列陣，審視著打破靜默的旅人。）",
+    "en": "(Thunder splits the eternal-day sky as gale and flame take formation beneath the aurora, judging the traveler who broke the silence.)",
+    "ja": "（雷鳴が永昼の天蓋を裂き、疾風と烈火がオーロラの両翼に布陣して、静黙を破った旅人を見据える。）"
+  },
+  "story.mythic.polar.thunder.post_hint": {
+    "zh-TW": "若擊倒牠們，風與火會化作流光在母星與搖籃星間漫遊——準備好迎接三神獸聯手考驗了嗎？",
+    "en": "If we defeat them, Wind and Fire will scatter to roam across Mother Planet and Cradle Moon—ready to face all three mythics together?",
+    "ja": "倒せば「風」と「火」は流光となって母惑星とゆりかご星を放浪する――三神獣の連携試練に挑む準備はいい？"
+  },
+  "story.mythic.polar.shadow.preview": {
+    "zh-TW": "#9 永夜巨石 部落・南極永夜陰神獸共鳴（陰＋山＋林）",
+    "en": "#9 Eternal Monolith Tribe — South Pole Shadow Mythic Resonance (Shadow + Mountain + Forest)",
+    "ja": "#9 永夜巨石 集落・南極永夜の陰神獣共鳴（陰＋山＋林）"
+  },
+  "story.mythic.polar.shadow.line_1": {
+    "zh-TW": "南極永夜斷崖深處的地磁正在劇烈震動……納迪亞警告過，沉睡於暗影迷宮的「陰」之古神獸已攜「山」與「林」現身。",
+    "en": "The geomagnetic field beneath the South Pole cliffs is surging... Nadia warned that the slumbering Shadow Mythic has emerged with Mountain and Forest.",
+    "ja": "南極永夜の断崖深部で地磁気が激しく揺れている……ナディアの警告通り、暗影迷宮に眠る古神獣「陰」が「山」と「林」を伴って現れた。"
+  },
+  "story.mythic.polar.shadow.boss_line": {
+    "zh-TW": "（永夜暗影如潮水鋪開，巍峨山岳與古林之影在迷宮外緣凝聚，靜候旅人直面未知。）",
+    "en": "(Eternal-night shadows ripple outward as towering mountain and ancient forest silhouettes gather at the labyrinth rim, awaiting the traveler.)",
+    "ja": "（永夜の影が潮のように広がり、巍峨たる山岳と古林の影が迷宮の縁に凝縮して、未知に挑む旅人を待つ。）"
+  },
+  "story.mythic.polar.shadow.post_hint": {
+    "zh-TW": "戰勝後，山與林會散入母星與搖籃星的大地漫遊。別掉以輕心，全力應戰吧！",
+    "en": "After victory, Mountain and Forest will roam the wilds of Mother Planet and Cradle Moon. Stay sharp and give it everything!",
+    "ja": "勝利すれば「山」と「林」は母惑星とゆりかご星の大地へ放浪する。油断せず全力で挑もう！"
+  },
+  "story.mythic.roam.rumor": {
+    "zh-TW": "聚落旅人傳來消息：在「{region}」上空目擊到漫遊神獸「{mythic}」的星潮殘影！",
+    "en": "Word from travelers: a star-tide silhouette of the roaming mythic '{mythic}' was spotted over '{region}'!",
+    "ja": "旅人からの噂：「{region}」の上空で放浪神獣「{mythic}」の星潮残影が目撃された！"
+  },
+  "story.mythic.roam.sense": {
+    "zh-TW": "空氣中的元素節拍驟然加快——漫遊神獸「{mythic}」就在這片區域附近！",
+    "en": "The elemental rhythm in the air accelerates—the roaming mythic '{mythic}' is right here in this region!",
+    "ja": "大気の元素リズムが急激に高まった――放浪神獣「{mythic}」がこの区域にいる！"
+  },
+  "story.mythic.roam.flee": {
+    "zh-TW": "「{mythic}」化作星潮微風脫離了戰場！（牠的剩餘體力與異常狀態已保留，可於圖鑑地圖繼續追蹤。）",
+    "en": "'{mythic}' dissolved into a star-tide breeze and fled! (Its remaining HP and status ailment persist—track it on your Codex map.)",
+    "ja": "「{mythic}」は星潮の風となって戦場を離脱した！（残りHPと状態異常は維持され、図鑑マップで引き続き追跡できる。）"
+  },
+  "story.mythic.roam.captured": {
+    "zh-TW": "漫遊神獸「{mythic}」化為溫潤的神獸蛋落入器皿之中！群星共牧紀的古潮正逐一甦醒。",
+    "en": "The roaming mythic '{mythic}' crystallized into a warm Mythic Egg inside your vessel! The ancient star-tides are awakening one by one.",
+    "ja": "放浪神獣「{mythic}」が温かな神獣の卵となって器に収まった！群星共牧紀の古潮が一つずつ目覚めていく。"
+  },
+  "story.mythic.art_of_war.preview": {
+    "zh-TW": "六神獸共鳴完畢——第 7 隻神獸「孫子兵法」降臨",
+    "en": "All Six Mythics Resonated — The 7th Mythic 'Art of War' Descends",
+    "ja": "六神獣の共鳴が完了――第7の神獣「孫子兵法」降臨"
+  },
+  "story.mythic.art_of_war.line_1": {
+    "zh-TW": "風、林、火、山、雷、陰六道星潮全數歸位了！青銅航標與古星圖同時亮起，第七道星軌正在匯聚！",
+    "en": "Wind, Forest, Fire, Mountain, Thunder, and Shadow—all six star-tides have aligned! The Bronze Beacon and ancient starmap blaze as a seventh orbit converges!",
+    "ja": "風・林・火・山・雷・陰、六つの星潮がすべて揃った！青銅航標と古星図が同時に輝き、第七の星軌道が収束している！"
+  },
+  "story.mythic.art_of_war.line_2": {
+    "zh-TW": "那就是傳說中統領群星共牧紀總律的第七神獸——「孫子兵法」。它不靠蠻力壓制，而是考驗我們是否真正懂得與萬物共行。",
+    "en": "That is the legendary seventh mythic governing the harmony of the Star-Herding Era—'Art of War'. It tests not brute force, but whether we truly know how to walk alongside all beings.",
+    "ja": "あれこそが群星共牧紀の総律を司る伝説の第七神獣――「孫子兵法」。力任せの支配ではなく、万象と共に歩む器量を試す存在だ。"
+  },
+  "story.mythic.art_of_war.boss_line": {
+    "zh-TW": "（疾如風、徐如林、侵掠如火、不動如山、動如雷震、難知如陰——六道光環化作星圖卷軸展開，向旅人發出終極試煉！）",
+    "en": "(Swift as Wind, serene as Forest, fierce as Fire, steadfast as Mountain, striking as Thunder, elusive as Shadow—six halos unfurl into a celestial scroll for the ultimate trial!)",
+    "ja": "（疾きこと風の如く、徐かなること林の如く、侵掠すること火の如く、動かざること山の如く、動くこと雷震の如く、知り難きこと陰の如し――六つの光輪が星図巻物となって広がり、究極の試練が始まる！）"
+  },
+  "story.homestead.slot2.unlock": {
+    "zh-TW": "兩柱古神獸的星潮穩定了外圍航道！星界入口已擴容，第 2 顆「星球家園」名額正式解鎖。",
+    "en": "The star-tides of two ancient mythics have stabilized the outer lanes! Your Astral Gate expanded—Planet Homestead Slot 2 is now unlocked.",
+    "ja": "二柱の古神獣の星潮が外縁航路を安定させた！星界ゲートが拡張され、2つ目の「惑星ホームステッド」枠が解放された。"
+  },
+  "story.homestead.slot3.unlock": {
+    "zh-TW": "風林火山雷陰六神獸全數共鳴！星海鍛爐的最高權限已開啟，第 3 顆「星球家園」名額正式解鎖。",
+    "en": "All six base mythics now resonate in harmony! The Star-Forge's highest tier is open—Planet Homestead Slot 3 is now unlocked.",
+    "ja": "風林火山雷陰の六神獣がすべて共鳴した！星海鍛炉の最高権限が開かれ、3つ目の「惑星ホームステッド」枠が解放された。"
+  },
+  "story.ngp.lore.tidebreak_truth": {
+    "zh-TW": "解封的《星帆原典殘卷》揭露：百年前的斷潮之災源於舊星閥超載古星門、榨取星潮地脈引發的反噬。年輕時的諾克斯親眼目睹故鄉微星崩解，才從星帆戰士異化為寧可封鎖世界也不願再見失序的偏執守護者。",
+    "en": "The unsealed Star-Sail Codex fragments reveal that the Tidebreak Cataclysm a century ago was triggered when the old star-lords overloaded the ancient star-gates. Young Helios Nox watched his home micro-planet shatter—twisting a revolutionary into a warden who mistook a glass cage for safety.",
+    "ja": "封印が解かれた『星帆原典残巻』は、百年前の断潮災変が旧星閥による古星門の過負荷と地脈収奪の反動だったと記している。若きノクスは故郷の微星が崩壊するのを目の当たりにし、秩序を檻と取り違える執念の守護者へと変質した。"
+  },
+  "story.ngp.lore.zero_light_secret": {
+    "zh-TW": "結合 #8 北極永晝光 神廟古銘文與墨潮檔案可知：光屬性宙獸的高頻波長能喚醒休眠古星門，更能顯影被水銀墨潮洗去的歷史星圖。黑洞黨實行「零光鐵則」，本質上是害怕宇宙的真實記憶被光重新照亮。",
+    "en": "Combining the North Pole Eternal-Day Light Temple inscriptions with unsealed archive records reveals why the Black Hole Party enforced its Zero-Light Rule: Light-type Chimeras resonate with dormant star-gates and develop historical starmaps washed away by mercury ink.",
+    "ja": "#8 北極白夜光 神殿の古碑文と解封記録が示す真実——光属性宙獣の波長は休眠中の古星門を目覚めさせ、水銀の墨潮で消された星図を現像する。ブラックホール党の『零光鉄則』は、真実の記憶が光に照らされるのを恐れたゆえだった。"
+  },
+  "story.ngp.aftermath.nox": {
+    "zh-TW": "【二周目餘韻・赫利俄斯·諾克斯】於奇點穹宮舊址靜坐接受星帆新評議會觀察。望著重開的星海，他平靜承認：「我把對失去的恐懼，錯當成了秩序。」",
+    "en": "[NG+ Aftermath — Helios Nox] Under house observation at the ruins of Singularity Palace, Nox watches the reopened star-sea and quietly admits: 'I mistook my fear of loss for order.'",
+    "ja": "【2周目後日談・ヘリオス・ノクス】特異点穹宮跡で星帆新評議会の監視下に置かれたノクスは、再び開かれた星海を見上げ静かに認めた——「私は喪失への恐怖を、秩序と取り違えていた。」"
+  },
+  "story.ngp.aftermath.baiye_cang": {
+    "zh-TW": "【二周目餘韻・白夜·蒼】曾因厭惡舊星閥時期流言釀禍而投身黑洞黨；戰後於 #7 沉星雜港 城市接受監管，將原有暗頻監聽網改建為外星海氣象與星隙安全預警網。",
+    "en": "[NG+ Aftermath — Baiye Cang] Having joined to silence the rumor-mongering of the old star-lords, Cang now serves under supervision in #7 Sunken Starport City, converting the old surveillance grid into an outer-sea weather and star-rift warning network.",
+    "ja": "【2周目後日談・白夜・蒼】旧星閥時代の流言による惨禍を憎み入党した蒼は、#7 沈星雑港 都市での監視下、旧盗聴網を外星海気象と星隙安全の警報網へと作り替えている。"
+  },
+  "story.ngp.aftermath.barba_ngu": {
+    "zh-TW": "【二周目餘韻・巴爾巴·恩古】出身重力不穩的裂谷礦工家庭而迷信絕對沉穩；戰後留駐 #3 與 #5 之間協助修復地脈重力樁，並與維拉吉·辛哈 礦坑試煉主達成和解。",
+    "en": "[NG+ Aftermath — Barba Ngu] Born to rift miners plagued by unstable gravity, Ngu now helps repair ley-line gravity pylons between #3 and #5, reconciling with Viraj Sinha, Mine Trial Master.",
+    "ja": "【2周目後日談・バルバ・ング】重力不安定な裂谷鉱夫の家に生まれ絶対的な安定を盲信したングは、#3と#5の間で地脈重力杭の修復にあたり、ヴィラジ・シンハ 鉱坑試練主と和解した。"
+  },
+  "story.ngp.aftermath.evelyn_kovacs": {
+    "zh-TW": "【二周目餘韻・伊芙琳·科瓦奇】曾誤信忘卻苦痛歷史能讓平民幸福；戰後於 #3 安地斯高地古都 城市地底「墨潮封存庫」戴罪立功，從水銀鏡池底層打撈還原被塗銷的古星名與星帆史料。",
+    "en": "[NG+ Aftermath — Evelyn Kovacs] Having once believed erasing painful history brought peace, Kovacs now works at the Ink-Tide Archive Vault beneath #3 Andes Highland Ancient City, salvaging erased star names and Star-Sail chronicles.",
+    "ja": "【2周目後日談・エヴリン・コヴァチ】苦痛の歴史を消せば安寧が得られると信じたコヴァチは、#3 アンデス高地古都 都市地下の墨潮封存庫で、水銀池の底から消された古星名と星帆史料を復元している。"
+  },
+  "story.ngp.aftermath.sara_moretti": {
+    "zh-TW": "【二周目餘韻・薩拉·莫雷蒂】曾於邊境目睹外星失控狂潮而深信先下手為強；戰後於 #7 外圍拆除假警報號角塔，轉任外星海航道護衛志願者。",
+    "en": "[NG+ Aftermath — Sara Moretti] Haunted by an outer-rim wild surge in her youth, Moretti dismantled the false-alarm horn towers outside #7 and now volunteers as an outer star-lane escort.",
+    "ja": "【2周目後日談・サラ・モレッティ】かつて辺境で暴走狂潮を目撃し先制防衛を信じたモレッティは、#7郊外の偽警報角笛塔を解体し、外星海航路の護衛ボランティアに転じた。"
+  },
+  "story.mythic.art_of_war.verdict": {
+    "zh-TW": "秩序非牢籠，自由非失序；唯順勢知變、以伴同行，方為星潮總律。",
+    "en": "Order is not a cage, and freedom is not chaos; to read the tide, adapt with grace, and walk beside your partners—that is the Supreme Law of the Star-Tides.",
+    "ja": "秩序は檻にあらず、自由は無秩序にあらず。勢いを読み変に応じ、仲間と共に歩むことこそ、星潮の総律なり。"
+  },
+  "story.ngp.redemption.evelyn.complete": {
+    "zh-TW": "伊芙琳從水銀池底打撈出最後一卷《星帆原典殘卷》：「原來記憶被照亮時，並不只剩下痛。」已解鎖伊芙琳·科瓦奇角色圖鑑，現可加入 2vs2 AI 追隨者！",
+    "en": "Evelyn retrieves the final Star-Sail Codex scroll from the mercury pool: 'When memory is illuminated, pain is not all that remains.' Evelyn Kovacs's Character Codex unlocked—now available as a 2vs2 AI Follower!",
+    "ja": "エヴリンは水銀池の底から最後の『星帆原典残巻』を引き上げた。「記憶に光が差すとき、残るのは痛みだけではないのね。」エヴリン・コヴァチの図鑑が解放され、2vs2のAIフォロワーに編成可能になった！"
+  },
+  "story.ngp.redemption.barba.complete": {
+    "zh-TW": "巴爾巴與維拉吉·辛哈 礦坑試煉主攜手穩住赤岩地脈：「真正的沉穩，不是壓垮別人，而是托住彼此。」已解鎖巴爾巴·恩古角色圖鑑，現可加入 2vs2 AI 追隨者！",
+    "en": "Barba Ngu and Viraj Sinha, Mine Trial Master stabilize the red-rock ley lines together: 'True steadiness is not crushing others, but holding each other up.' Barba Ngu's Character Codex unlocked—now available as a 2vs2 AI Follower!",
+    "ja": "バルバ・ングはヴィラジ・シンハ 鉱坑試練主と共に赤岩地脈を安定させた。「真の安定とは押し潰すことではなく、支え合うことだったのだな。」バルバ・ングの図鑑が解放され、2vs2のAIフォロワーに編成可能になった！"
+  },
+  "story.ngp.redemption.baiye.complete": {
+    "zh-TW": "白夜·蒼將 #7 沉星雜港 城市的暗頻中繼器改建為「星隙氣象與漫遊神獸預警網」：「這次，我的耳朵只替旅人聽風暴。」已解鎖白夜·蒼角色圖鑑，現可加入 2vs2 AI 追隨者！",
+    "en": "Baiye Cang converts the #7 Sunken Starport City relays into a Star-Rift Weather & Roaming Mythic Warning Grid: 'From now on, my ears listen only for storms ahead of travelers.' Baiye Cang's Character Codex unlocked—now available as a 2vs2 AI Follower!",
+    "ja": "白夜・蒼は#7 沈星雑港 都市の暗頻中継器を『星隙気象・徘徊神獣警報網』へ改修した。「これからは旅人のために嵐の予兆だけを聴こう。」白夜・蒼の図鑑が解放され、2vs2のAIフォロワーに編成可能になった！"
+  },
+  "story.ngp.redemption.sara.complete": {
+    "zh-TW": "薩拉拆除赤焰號角堡的假警報塔、點亮外星海航道燈塔：「不再為恐懼吹號，而是為歸帆領航。」已解鎖薩拉·莫雷蒂角色圖鑑，現可加入 2vs2 AI 追隨者！",
+    "en": "Sara dismantles the false-alarm horn towers at Crimson Horn Bastion and lights an outer-sea beacon: 'No more horns for fear—only beacons for returning sails.' Sara Moretti's Character Codex unlocked—now available as a 2vs2 AI Follower!",
+    "ja": "サラは赤焔角笛砦の偽警報塔を解体し、外星海航路の灯台を灯した。「恐怖の角笛はもう吹かない。帰還する帆を導く光になろう。」サラ・モレッティの図鑑が解放され、2vs2のAIフォロワーに編成可能になった！"
+  },
+  "story.ngp.redemption.nox.rematch_unlock": {
+    "zh-TW": "見證第七神獸降臨後，赫利俄斯·諾克斯於奇點棋座舊址緩緩起身：「讓我以平等棋手的身分，再與你下一盤沒有偽裝的 2vs2 吧。」解鎖奇點棋座紀念切磋戰！",
+    "en": "After witnessing the Seventh Mythic, Helios Nox rises at the ruins of the Singularity Chessboard: 'Allow me one unmasked 2vs2 match as an equal player.' Unlocked Singularity Chessboard Memorial Rematch!",
+    "ja": "第七神獣の降臨を見届けたヘリオス・ノクスは特異点棋座跡で静かに立ち上がった。「偽りのない対等な棋士として、もう一度2vs2の盤面を囲もう。」特異点棋座・記念再戦が解放された！"
+  },
+  "story.ngp.homestead.slot1.lore": {
+    "zh-TW": "【星球家園・孤星共守契約】這隻野生表面 BOSS 原本獨自守著失去星潮滋養的孤星；收服並回駐鎮守後，全星野生宙獸感應到地脈重連，從此與你和平共處。",
+    "en": "[Planet Homestead — Lone-Star Pact] This surface BOSS once guarded an isolated micro-planet starved of star-tides. Now bonded and stationed as guardian, the planet's wild Chimeras sense the restored ley lines and become peaceful.",
+    "ja": "【惑星ホームステッド・孤星共守の契約】星潮を失った孤星を独り守っていた地表BOSSは、捕獲と駐留を経て地脈を再び繋いだ。星の野生宙獣たちも警戒を解き、穏やかに共生し始める。"
+  },
+  "story.ngp.homestead.slot2.quest": {
+    "zh-TW": "【雙星潮汐共鳴】兩極神獸之力與修復後的星帆航標產生共振！已解鎖第 2 顆星球家園名額，支援跨星盒內宙獸派駐。",
+    "en": "[Twin-Star Tide Resonance] The polar mythic's power resonates with the repaired Star-Sail beacons! Unlocked Planet Homestead Slot 2 with cross-planet Chimera assignment.",
+    "ja": "【双星潮汐共鳴】極点神獣の力と修復された星帆航標が共鳴した！惑星ホームステッド第2枠が解放され、星を越えた宙獣派遣が可能になった。"
+  },
+  "story.ngp.homestead.slot3.quest": {
+    "zh-TW": "【星帆共牧新紀元】四隻漫遊神獸齊聚星圖！已解鎖第 3 顆（上限）星球家園名額，摯友與宿敵將造訪家園並贈送「迷你青銅星帆航標」紀念擺設。",
+    "en": "[New Era of Star-Sail Pastures] All four roaming mythics align on your starmap! Unlocked Planet Homestead Slot 3 (max); your Friend and Rival visit with a Miniature Bronze Star-Sail Beacon.",
+    "ja": "【星帆共牧の新紀元】四体の徘徊神獣が星図に揃った！惑星ホームステッド第3枠（上限）が解放され、親友とライバルが『ミニ青銅星帆航標』を携えて訪れる。"
+  },
+  "story.ngp.epilogue.cradle_sunrise": {
+    "zh-TW": "【搖籃星三人日出】透過「候鳥歸途」帶著昔日宿敵與摯友重返搖籃星山脊，三人並肩望著雲海升起——「這一次，誰也不會再在星門前走散了。」",
+    "en": "[Cradle Moon Sunrise for Three] Returning to the Cradle Moon ridge via Migratory Homecoming with both Friend and Rival, the three watch the dawn break over the clouds: 'This time, none of us will drift apart at the star-gate.'",
+    "ja": "【ゆりかご星・三人の夜明け】『渡り鳥の帰路』で親友とライバルと共にゆりかご星の尾根へ戻った。雲海から昇る朝日を見つめ、三人は微笑む——「今度はもう、星門の前ではぐれたりしない。」"
+  },
+  "mythic.art_of_war.species_name": {
+    "zh-TW": "星策玉簡玄龜（孫子兵法）",
+    "en": "Star-Stratagem Jade-Slip Tortoise (Art of War)",
+    "ja": "星策玉簡玄亀（孫子の兵法）"
+  },
+  "mythic.art_of_war.skill_active.six_formations": {
+    "zh-TW": "★★★ 主動技《六陣星圖》：依隊伍與副手屬性動態切換風／林／火／山／雷／陰六相增幅與連擊。",
+    "en": "★★★ Active Skill — Six-Formation Starmap: Dynamically shifts across Wind, Forest, Fire, Mountain, Thunder, and Shadow phases based on active squad attributes for combo amplification.",
+    "ja": "★★★ アクティブ技『六陣星図』：編成属性に応じて風・林・火・山・雷・陰の六相を動的に切り替え、増幅連撃を放つ。"
+  },
+  "mythic.art_of_war.skill_passive.subdue_without_fighting": {
+    "zh-TW": "★★★ 被動技《不戰而屈》：開局識破敵方弱點、提升全隊異常抗性並縮減追隨者切換冷卻。",
+    "en": "★★★ Passive Trait — Subdue Without Fighting: Reveals enemy weaknesses at battle start, boosts party status resistance, and reduces follower swap cooldown.",
+    "ja": "★★★ パッシブ特性『戦わずして屈す』：開幕時に敵の弱点を看破し、味方全体の状態異常耐性を高めフォロワー交代CDを短縮する。"
+  },
+  "story.mythic.art_of_war.plaza_ritual": {
+    "zh-TW": "風林火山雷陰六道星軌於 #3 安地斯高地古都 城市「青銅星憲廣場」交會——百年前星帆三誓的光芒衝破雲層，天空星盤競技場正式展開！",
+    "en": "The six star-tracks of Wind, Forest, Fire, Mountain, Thunder, and Shadow converge at the Bronze Star-Charter Plaza in #3 Andes Highland Ancient City—the century-old Star-Sail Vows blaze skyward as the Celestial Astrolabe Arena opens!",
+    "ja": "風林火山雷陰の六星軌が #3 アンデス高地古都 都市『青銅星憲広場』で交差した——百年前の星帆三誓が雲を貫き、天空星盤アリーナが開かれる！"
   }
 }

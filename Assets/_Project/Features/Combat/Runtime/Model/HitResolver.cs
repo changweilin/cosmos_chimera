@@ -21,6 +21,7 @@ namespace Cosmimera.Combat
     /// Second stage of the two-stage hit test: geometry first, then one roll on the host's combat stream.
     /// REQ: docs/design/combat.md#命中與閃避 (Q-C7).
     /// </summary>
+    /// <remarks>Pre: per method. Post: deterministic results per method contract. Side effects: none.</remarks>
     public static class HitResolver
     {
         /// <summary>Resolves one move-target pair.</summary>

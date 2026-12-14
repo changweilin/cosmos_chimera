@@ -19,6 +19,7 @@ namespace Cosmimera.WorldGen
     /// depends on float math solely through which site attempt is accepted. Decisions read the region graph, the
     /// layout and isBuildable, never terrain height (ADR-0007 rule 3).
     /// The layout is separate from <see cref="RunLayout"/>, so adding wonders does not move a road or a building.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class LandmarkPlanner
     {

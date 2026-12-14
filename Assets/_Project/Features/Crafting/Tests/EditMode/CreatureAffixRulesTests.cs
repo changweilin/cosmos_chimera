@@ -1,22 +1,48 @@
+using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Cosmimera.Combat;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
 using NUnit.Framework;
-using UnityEngine;
 
 namespace Cosmimera.Crafting.Tests
 {
     public sealed class CreatureAffixRulesTests
     {
-        private readonly List<Object> _created = new List<Object>();
+        private readonly List<object> _created = new List<object>();
 
         [TearDown]
         public void TearDown()
         {
-            foreach (Object o in _created) Object.DestroyImmediate(o);
+            foreach (object o in _created) DestroyDef(o);
             _created.Clear();
+        }
+
+        private static T CreateDef<T>() where T : class
+        {
+            for (Type cur = typeof(T); cur != null && cur != typeof(object); cur = cur.BaseType)
+            {
+                MethodInfo create = cur.GetMethod("CreateInstance", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(Type) }, null);
+                if (create != null) return (T)create.Invoke(null, new object[] { typeof(T) });
+            }
+            return Activator.CreateInstance<T>();
+        }
+
+        private static void DestroyDef(object instance)
+        {
+            if (instance == null) return;
+            for (Type cur = instance.GetType(); cur != null && cur != typeof(object); cur = cur.BaseType)
+            {
+                MethodInfo destroy = cur.GetMethod("DestroyImmediate", BindingFlags.Public | BindingFlags.Static, null, new[] { cur }, null);
+                if (destroy != null)
+                {
+                    destroy.Invoke(null, new[] { instance });
+                    return;
+                }
+            }
+            if (instance is IDisposable disposable) disposable.Dispose();
         }
 
         private CreatureDef MakeSpecies(
@@ -32,9 +58,9 @@ namespace Cosmimera.Crafting.Tests
             CreatureDef evolvesTo = null,
             CreatureDef overloadOf = null)
         {
-            var m = ScriptableObject.CreateInstance<MoveDef>();
-            var t = ScriptableObject.CreateInstance<TraitDef>();
-            var c = ScriptableObject.CreateInstance<CreatureDef>();
+            var m = CreateDef<MoveDef>();
+            var t = CreateDef<TraitDef>();
+            var c = CreateDef<CreatureDef>();
             _created.Add(m);
             _created.Add(t);
             _created.Add(c);

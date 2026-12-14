@@ -214,6 +214,7 @@ namespace Cosmimera.Combat
         private readonly long[] _activeUntilMs = new long[AilmentTuning.Count];
 
         private bool _isBoss;
+        private CombatBalanceTuning _tuning;
         private bool _isFrozen;
         private long _lastDecayStepMs;
         private long _nextToxinTickMs;
@@ -237,11 +238,24 @@ namespace Cosmimera.Combat
         private int _sunderAttack = 100;
         private int _sunderLevelPpm = LevelCurve.PpmOne;
 
-        /// <summary>Creates an ailment book for a normal or BOSS unit.</summary>
-        /// <remarks>Pre: none. Post: all gauges 0, no active ailments. Side effects: allocates fixed arrays.</remarks>
-        public AilmentBook(bool isBoss = false)
+        /// <summary>Creates an ailment book for a normal or BOSS unit with optional combat balance tuning.</summary>
+        /// <remarks>Pre: none (null tuning falls back to CombatBalanceTuning.Default). Post: all gauges 0, no active ailments, Tuning non-null. Side effects: allocates fixed arrays.</remarks>
+        public AilmentBook(bool isBoss = false, CombatBalanceTuning tuning = null)
         {
             _isBoss = isBoss;
+            _tuning = tuning ?? CombatBalanceTuning.Default;
+        }
+
+        /// <summary>Active combat balance tuning applied to buildup scaling, Frostbite, Burn, and Turbulent.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public CombatBalanceTuning Tuning => _tuning;
+
+        /// <summary>Replaces the combat balance tuning used for subsequent buildup, DoT ticks, and modifier queries.</summary>
+        /// <remarks>Pre: tuning != null. Post: Tuning == tuning. Side effects: stores reference.</remarks>
+        public void ConfigureCombatBalance(CombatBalanceTuning tuning)
+        {
+            Contract.Requires(tuning != null, "tuning must not be null");
+            _tuning = tuning;
         }
 
         /// <summary>Configures whether this unit uses BOSS ailment protections (2x threshold, no full Freeze stun, Toxin cap).</summary>
@@ -397,10 +411,20 @@ namespace Cosmimera.Combat
             }
 
             int idx = (int)ailment;
+            int buildupMult = _tuning.AilmentBuildupPermille(AilmentTuning.ElementOf(ailment));
+            int scaledBaseBuildup = buildupMult == DerivedStats.Permille
+                ? baseBuildup
+                : (int)Math.Clamp(((long)baseBuildup * buildupMult + DerivedStats.Permille / 2) / DerivedStats.Permille,
+                    0, DamageModel.MaxPower);
+            if (scaledBaseBuildup <= 0)
+            {
+                return default;
+            }
+
             int combinedResist = Math.Clamp(targetElementResist + targetAilmentResistDelta,
                 -DamageModel.ResistClamp, DamageModel.ResistClamp);
             // 2^(-(R - 100) / 50) using DamageModel's deterministic fixed-point table.
-            long buildup = DamageModel.Compute(baseBuildup, DamageModel.NeutralStat, combinedResist);
+            long buildup = DamageModel.Compute(scaledBaseBuildup, DamageModel.NeutralStat, combinedResist);
             buildup = (buildup * Math.Max(100, weatherBuildupPermille) + 500) / 1000;
 
             // Soaked catalysts: +50% buildup for Shock and Frostbite.
@@ -431,8 +455,10 @@ namespace Cosmimera.Combat
             Element bonusElement = AilmentTuning.ElementOf(ailment);
             Polarity bonusPolarity = Polarity.Yin;
 
-            // Frostbite phase 1 at >= 50% gauge (when not already frozen).
-            if (ailment == Ailment.Frostbite && _gauge[idx] * 2 >= threshold && _gauge[idx] < threshold && !IsFrozen(nowMs))
+            // Frostbite phase 1 at >= frostbite_phase1_permille (default 500 = 50%) gauge (when not already frozen).
+            if (ailment == Ailment.Frostbite
+                && (long)_gauge[idx] * DerivedStats.Permille >= (long)threshold * _tuning.FrostbitePhase1Permille
+                && _gauge[idx] < threshold && !IsFrozen(nowMs))
             {
                 _isFrozen = false;
                 _activeUntilMs[idx] = Math.Max(_activeUntilMs[idx], nowMs + AilmentTuning.BaseDurationMs(Ailment.Frostbite));
@@ -456,7 +482,7 @@ namespace Cosmimera.Combat
                     else
                     {
                         _isFrozen = true;
-                        durationMs = 1800;
+                        durationMs = _tuning.FrostbiteFreezeDurationMs;
                     }
                 }
 
@@ -690,7 +716,7 @@ namespace Cosmimera.Combat
             {
                 while (_nextBurnTickMs <= nowMs && _nextBurnTickMs <= _activeUntilMs[(int)Ailment.Burn])
                 {
-                    burnDmg += Math.Max(1, DamageModel.Compute(18, _burnMastery, fireResist, _burnAttack, yangDef, 0, _burnLevelPpm));
+                    burnDmg += Math.Max(1, DamageModel.Compute(_tuning.BurnDotPower, _burnMastery, fireResist, _burnAttack, yangDef, 0, _burnLevelPpm));
                     _nextBurnTickMs += AilmentTuning.TickStepMs;
                 }
             }
@@ -761,8 +787,13 @@ namespace Cosmimera.Combat
                 else if (!_isFrozen)
                 {
                     totals.AddMoveSpeedPercent(-20);
-                    totals.AddCdAnyPercent(20);
+                    totals.AddCdAnyPercent(_tuning.FrostbiteCdPenaltyPercent);
                 }
+            }
+
+            if (_tuning.TurbulentAllResistPenalty > 0 && IsActive(Ailment.Turbulent, nowMs))
+            {
+                totals.AddAllResistDelta(-_tuning.TurbulentAllResistPenalty);
             }
 
             if (IsActive(Ailment.Dazzle, nowMs))

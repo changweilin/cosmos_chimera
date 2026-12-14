@@ -1,0 +1,1042 @@
+{
+  "earth_boulder_roll": {
+    "name": "巨岩ロール",
+    "description": "中距離の直線へ土属性攻撃を放つ（威力58）。同時に「重圧」蓄積値45を付与する。"
+  },
+  "earth_conduit_collapse": {
+    "name": "暗渠崩落撃",
+    "description": "近距離の正面攻撃へ土属性攻撃を放つ（威力119）。同時に「重圧」蓄積値42を付与する。"
+  },
+  "earth_dust_cloud": {
+    "name": "砂塵の雲",
+    "description": "近距離の薙ぎ払いへ土属性攻撃を放つ（威力52）。同時に「重圧」蓄積値45を付与する。"
+  },
+  "earth_fault_dash": {
+    "name": "断層跳び",
+    "description": "突進しつつ近距離の直線へ土属性攻撃を放つ（威力73）。同時に「重圧」蓄積値65を付与する。"
+  },
+  "earth_flint_thrust": {
+    "name": "燧石突き",
+    "description": "近距離の正面攻撃へ土属性攻撃を放つ（威力33）。同時に「重圧」蓄積値65を付与する。"
+  },
+  "earth_granite_stance": {
+    "name": "花崗岩の構え",
+    "description": "土属性の補助技（自身）。自身のクールダウンを22%短縮、自身の移動速度を15%上昇、自身の回避率を18%低下する。"
+  },
+  "earth_lithic_plating": {
+    "name": "岩層装甲",
+    "description": "土属性の補助技（自身）。自身の射程を20%上昇する。"
+  },
+  "earth_mineral_communion": {
+    "name": "鉱脈共鳴",
+    "description": "土属性の補助技（自身）。自身の会心ダメージを40%上昇、自身の移動速度を15%上昇、自身の風属性耐性を20低下、発動時に自身の最大HPを10%消費する。"
+  },
+  "earth_monolith_charge": {
+    "name": "巨石突進",
+    "description": "突進しつつ遠距離の直線へ土属性攻撃を放つ（威力77）。同時に「重圧」蓄積値55を付与する。"
+  },
+  "earth_monolith_quarry": {
+    "name": "巨岩砕破",
+    "description": "土属性の補助技（自身）。自身の最大HPを24%回復する。"
+  },
+  "earth_mud_sling": {
+    "name": "泥弾投げ",
+    "description": "中距離の弧状へ土属性攻撃を放つ（威力39）。"
+  },
+  "earth_pebble_shot": {
+    "name": "礫紋弾",
+    "description": "中距離の直線へ土属性攻撃を放つ（威力51）。同時に対象のクールダウンを16%延長する。"
+  },
+  "earth_quicksand_sink": {
+    "name": "流砂の罠",
+    "description": "土属性の補助技（自身）。自身のクールダウンを20%短縮する。"
+  },
+  "earth_rampart_rush": {
+    "name": "岩塁駆",
+    "description": "突進しつつ遠距離の直線へ土属性攻撃を放つ（威力74）。同時に対象の土属性熟練を16低下、自身の最大HPを8%回復する。"
+  },
+  "earth_ritual_quake": {
+    "name": "祭岩の鼓動",
+    "description": "土属性の補助技（自身）。自身の最大HPを26%回復する。"
+  },
+  "earth_sand_sweep": {
+    "name": "流砂掃撃",
+    "description": "中距離の扇状範囲へ土属性攻撃を放つ（威力130）。"
+  },
+  "earth_scree_spray": {
+    "name": "砕石スプレイ",
+    "description": "近距離の薙ぎ払いへ土属性攻撃を放つ（威力96）。同時に対象の射程を16%低下する。"
+  },
+  "earth_seismic_slam": {
+    "name": "地脈震",
+    "description": "土属性の補助技（味方）。対象の最大HPを23%回復する。"
+  },
+  "earth_shale_bolt": {
+    "name": "頁岩ボルト",
+    "description": "中距離の直線へ土属性攻撃を放つ（威力72）。同時に自身の回避率を16%低下する。"
+  },
+  "earth_sovereign_tectonic_bastion": {
+    "name": "不動山嶽壁塁",
+    "description": "近距離の周囲爆発へ土属性攻撃を放つ（威力84）。同時に「重圧」蓄積値65を付与、自身のガード軽減を18%上昇する。"
+  },
+  "earth_stalagmite_field": {
+    "name": "石筍フィールド",
+    "description": "土属性の補助技（自身）。自身の最大HPを20%回復する。"
+  },
+  "earth_stone_skate": {
+    "name": "礫滑り",
+    "description": "突進しつつ近距離の直線へ土属性攻撃を放つ（威力32）。同時に対象の命中率を14%低下する。"
+  },
+  "earth_tectonic_lance": {
+    "name": "岩牙貫",
+    "description": "遠距離の弧状へ土属性攻撃を放つ（威力72）。同時に対象の移動速度を18%低下、自身の土属性熟練を16上昇、自身の風属性耐性を14低下する。"
+  },
+  "earth_tremor_ring": {
+    "name": "震盪リング",
+    "description": "土属性の補助技（味方）。対象の最大HPを16%回復、発動時に自身の最大HPを8%消費する。"
+  },
+  "earth_tremor_stomp": {
+    "name": "震地踏み",
+    "description": "土属性の補助技（味方）。対象の土属性熟練を28上昇、自身の移動速度を15%上昇、自身のガード軽減を18%低下、発動時に自身の最大HPを10%消費する。"
+  },
+  "fire_ash_fan": {
+    "name": "灰燼ファン",
+    "description": "中距離の弧状へ火属性攻撃を放つ（威力32）。同時に「火傷」蓄積値65を付与する。"
+  },
+  "fire_blaze_charge": {
+    "name": "焔鬣突",
+    "description": "突進しつつ中距離の直線へ火属性攻撃を放つ（威力56）。同時に「火傷」蓄積値55を付与する。"
+  },
+  "fire_caldera_burst": {
+    "name": "炉口爆",
+    "description": "火属性の補助技（味方）。対象の最大HPを16%回復する。"
+  },
+  "fire_cinder_claw": {
+    "name": "残り火の爪",
+    "description": "近距離の周囲爆発へ火属性攻撃を放つ（威力29）。同時に対象の回避率を16%低下する。"
+  },
+  "fire_cinder_slash": {
+    "name": "灼灰払い",
+    "description": "近距離の薙ぎ払いへ火属性攻撃を放つ（威力84）。同時に対象のクールダウンを16%延長する。"
+  },
+  "fire_cinder_slide": {
+    "name": "残り火スライド",
+    "description": "突進しつつ中距離の直線へ火属性攻撃を放つ（威力90）。"
+  },
+  "fire_ember_carpet": {
+    "name": "残り火の絨毯",
+    "description": "火属性の補助技（味方）。対象の移動速度を22%上昇する。"
+  },
+  "fire_ember_lash": {
+    "name": "燼尾払い",
+    "description": "近距離の周囲爆発へ火属性攻撃を放つ（威力31）。同時に対象の移動速度を18%低下する。"
+  },
+  "fire_flare_nova": {
+    "name": "フレアノヴァ",
+    "description": "火属性の補助技（持続領域）。対象のクールダウンを24%延長する。"
+  },
+  "fire_furnace_vent": {
+    "name": "炉口排炎",
+    "description": "火属性の補助技（持続領域）。「火傷」蓄積値30を付与する。"
+  },
+  "fire_inferno_cataclysm": {
+    "name": "熾墜界",
+    "description": "火属性の補助技（持続領域）。「火傷」蓄積値30を付与する。"
+  },
+  "fire_kindle_ward": {
+    "name": "熾火の守り",
+    "description": "火属性の補助技（自身）。自身の火属性熟練を28上昇、自身の移動速度を15%上昇、自身の回避率を18%低下、発動時に自身の最大HPを10%消費する。"
+  },
+  "fire_magma_wave": {
+    "name": "マグマウェーブ",
+    "description": "近距離の周囲爆発へ火属性攻撃を放つ（威力53）。同時に対象の移動速度を18%低下する。"
+  },
+  "fire_mane_pounce": {
+    "name": "烈鬣跳撃",
+    "description": "突進しつつ中距離の直線へ火属性攻撃を放つ（威力58）。同時に対象の回避率を16%低下する。"
+  },
+  "fire_meteor_rush": {
+    "name": "メテオラッシュ",
+    "description": "遠距離の弧状へ火属性攻撃を放つ（威力61）。同時に対象の回避率を16%低下、自身の最大HPを8%回復する。"
+  },
+  "fire_pyre_lunge": {
+    "name": "炎積ランジ",
+    "description": "突進しつつ近距離の直線へ火属性攻撃を放つ（威力36）。"
+  },
+  "fire_pyroclast_sweep": {
+    "name": "火砕掃撃",
+    "description": "近距離の正面攻撃へ火属性攻撃を放つ（威力152）。"
+  },
+  "fire_scorch_beam": {
+    "name": "灼熱ビーム",
+    "description": "遠距離の直線へ火属性攻撃を放つ（威力80）。同時に対象の火属性熟練を16低下する。"
+  },
+  "fire_searing_ray": {
+    "name": "灼炎レイ",
+    "description": "中距離の直線へ火属性攻撃を放つ（威力105）。"
+  },
+  "fire_siren_heatwave": {
+    "name": "サイレン熱波",
+    "description": "近距離の周囲爆発へ火属性攻撃を放つ（威力99）。同時に「火傷」蓄積値35を付与する。"
+  },
+  "fire_slag_rake": {
+    "name": "鉱滓レイク",
+    "description": "近距離の薙ぎ払いへ火属性攻撃を放つ（威力72）。"
+  },
+  "fire_solar_crucible": {
+    "name": "太陽坩堝",
+    "description": "遠距離の周囲爆発へ火属性攻撃を放つ（威力83）。同時に対象のクールダウンを16%延長する。"
+  },
+  "fire_sovereign_caldera_rend": {
+    "name": "烈火破釜裂",
+    "description": "突進しつつ近距離の直線へ火属性攻撃を放つ（威力95）。同時に「火傷」蓄積値65を付与、自身の会心率を15%上昇する。"
+  },
+  "fire_spark_jab": {
+    "name": "炭星啄",
+    "description": "近距離の周囲爆発へ火属性攻撃を放つ（威力32）。"
+  },
+  "fire_thermal_sprint": {
+    "name": "熱波スプリント",
+    "description": "火属性の補助技（自身）。自身の会心率を20%上昇、自身の移動速度を15%上昇、自身のガード軽減を18%低下する。"
+  },
+  "ice_antler_javelin": {
+    "name": "霜角ジャベリン",
+    "description": "遠距離の直線へ氷属性攻撃を放つ（威力72）。同時に「凍傷」蓄積値55を付与する。"
+  },
+  "ice_avalanche_charge": {
+    "name": "砕氷駆",
+    "description": "遠距離の弧状へ氷属性攻撃を放つ（威力94）。"
+  },
+  "ice_blizzard_vortex": {
+    "name": "雪渦綻",
+    "description": "氷属性の補助技（周囲爆発）。対象の命中率を22%低下する。"
+  },
+  "ice_brittle_strike": {
+    "name": "脆氷ストライク",
+    "description": "近距離の正面攻撃へ氷属性攻撃を放つ（威力56）。同時に「凍傷」蓄積値65を付与する。"
+  },
+  "ice_claw_cleave": {
+    "name": "氷爪斬り",
+    "description": "近距離の薙ぎ払いへ氷属性攻撃を放つ（威力29）。同時に対象の氷属性熟練を16低下する。"
+  },
+  "ice_entropy_shatter": {
+    "name": "エントロピー氷砕",
+    "description": "中距離の弧状へ氷属性攻撃を放つ（威力49）。同時に「凍傷」蓄積値40を付与する。"
+  },
+  "ice_floe_crash": {
+    "name": "浮氷撃",
+    "description": "中距離の弧状へ氷属性攻撃を放つ（威力69）。同時に対象の移動速度を18%低下する。"
+  },
+  "ice_frigid_breath": {
+    "name": "極寒ブレス",
+    "description": "近距離の正面攻撃へ氷属性攻撃を放つ（威力67）。同時に対象の氷属性熟練を16低下する。"
+  },
+  "ice_frost_tap": {
+    "name": "霜タップ",
+    "description": "近距離の周囲爆発へ氷属性攻撃を放つ（威力26）。同時に対象のクールダウンを16%延長する。"
+  },
+  "ice_frostfall_impact": {
+    "name": "降霜インパクト",
+    "description": "氷属性の補助技（周囲爆発）。対象の命中率を22%低下する。"
+  },
+  "ice_glacial_mirror": {
+    "name": "氷河の鏡",
+    "description": "氷属性の補助技（自身）。自身の会心率を20%上昇、自身の移動速度を15%上昇、自身の火属性耐性を20低下する。"
+  },
+  "ice_glacier_lance": {
+    "name": "氷川矛",
+    "description": "遠距離の直線へ氷属性攻撃を放つ（威力113）。"
+  },
+  "ice_glacier_prism_collapse": {
+    "name": "氷淵プリズム崩落",
+    "description": "近距離の周囲爆発へ氷属性攻撃を放つ（威力102）。同時に「凍傷」蓄積値60を付与する。"
+  },
+  "ice_glaze_slide": {
+    "name": "氷釉滑り",
+    "description": "突進しつつ近距離の直線へ氷属性攻撃を放つ（威力36）。"
+  },
+  "ice_hail_burst": {
+    "name": "雹バースト",
+    "description": "氷属性の補助技（周囲爆発）。「凍傷」蓄積値80を付与する。"
+  },
+  "ice_hoarfrost_ray": {
+    "name": "白霜レイ",
+    "description": "近距離の正面攻撃へ氷属性攻撃を放つ（威力68）。同時に対象のクールダウンを16%延長する。"
+  },
+  "ice_icicle_beam": {
+    "name": "つららビーム",
+    "description": "中距離の直線へ氷属性攻撃を放つ（威力96）。同時に対象の氷属性熟練を16低下する。"
+  },
+  "ice_numbing_haze": {
+    "name": "痺れ寒霧",
+    "description": "氷属性の補助技（扇状範囲）。「凍傷」蓄積値80を付与する。"
+  },
+  "ice_permafrost_halo": {
+    "name": "永久凍土の環",
+    "description": "氷属性の補助技（自身）。自身の最大HPを26%回復する。"
+  },
+  "ice_permafrost_surge": {
+    "name": "凍土サージ",
+    "description": "近距離の周囲爆発へ氷属性攻撃を放つ（威力70）。"
+  },
+  "ice_polar_sweep": {
+    "name": "極地掃撃",
+    "description": "遠距離の扇状範囲へ氷属性攻撃を放つ（威力93）。"
+  },
+  "ice_rime_breath": {
+    "name": "樹氷ブレス",
+    "description": "中距離の扇状範囲へ氷属性攻撃を放つ（威力63）。同時に自身の回避率を16%低下する。"
+  },
+  "ice_rime_skate": {
+    "name": "霜刃スケート",
+    "description": "突進しつつ近距離の直線へ氷属性攻撃を放つ（威力72）。"
+  },
+  "ice_shard_flurry": {
+    "name": "霜晶扇",
+    "description": "中距離の扇状範囲へ氷属性攻撃を放つ（威力64）。"
+  },
+  "ice_tundra_expanse": {
+    "name": "凍原展開",
+    "description": "近距離の薙ぎ払いへ氷属性攻撃を放つ（威力118）。"
+  },
+  "light_aurora_drift": {
+    "name": "オーロラドリフト",
+    "description": "突進しつつ遠距離の直線へ光属性攻撃を放つ（威力50）。同時に「眩惑」蓄積値45を付与する。"
+  },
+  "light_beacon_lunge": {
+    "name": "ビーコン突撃",
+    "description": "突進しつつ近距離の直線へ光属性攻撃を放つ（威力28）。同時に「眩惑」蓄積値65を付与する。"
+  },
+  "light_chromatic_fan": {
+    "name": "七彩扇",
+    "description": "近距離の正面攻撃へ光属性攻撃を放つ（威力111）。同時に「眩惑」蓄積値45を付与する。"
+  },
+  "light_corona_sweep": {
+    "name": "コロナ掃撃",
+    "description": "中距離の弧状へ光属性攻撃を放つ（威力35）。同時に「眩惑」蓄積値65を付与する。"
+  },
+  "light_crown_radiance": {
+    "name": "光冠の輝き",
+    "description": "光属性の補助技（自身）。自身の状態異常耐性を30上昇する。"
+  },
+  "light_dawn_flash": {
+    "name": "暁フラッシュ",
+    "description": "近距離の周囲爆発へ光属性攻撃を放つ（威力46）。同時に対象の回避率を16%低下する。"
+  },
+  "light_dazzling_crescent": {
+    "name": "眩耀クレセント",
+    "description": "近距離の薙ぎ払いへ光属性攻撃を放つ（威力58）。同時に対象の回避率を16%低下する。"
+  },
+  "light_glint_jab": {
+    "name": "箔光突き",
+    "description": "近距離の周囲爆発へ光属性攻撃を放つ（威力28）。同時に対象のガード軽減を16%低下する。"
+  },
+  "light_halo_burst": {
+    "name": "光環バースト",
+    "description": "光属性の補助技（自身）。自身の最大HPを24%回復する。"
+  },
+  "light_harmonic_cadence": {
+    "name": "光韻リズム",
+    "description": "光属性の補助技（自身）。自身の光属性熟練を20上昇する。"
+  },
+  "light_heliostat_beam": {
+    "name": "追日光線",
+    "description": "遠距離の扇状範囲へ光属性攻撃を放つ（威力51）。同時に対象の射程を16%低下、自身の光属性熟練を16上昇、自身の影属性耐性を14低下する。"
+  },
+  "light_luminous_glide": {
+    "name": "流光グライド",
+    "description": "突進しつつ近距離の直線へ光属性攻撃を放つ（威力69）。"
+  },
+  "light_mirror_glint": {
+    "name": "鏡閃",
+    "description": "遠距離の扇状範囲へ光属性攻撃を放つ（威力54）。同時に発動時に自身の最大HPを10%消費する。"
+  },
+  "light_nine_rose_helios": {
+    "name": "九尾天陽薔薇",
+    "description": "近距離の周囲爆発へ光属性攻撃を放つ（威力112）。同時に「眩惑」蓄積値60を付与する。"
+  },
+  "light_optic_lance": {
+    "name": "集光槍",
+    "description": "近距離の薙ぎ払いへ光属性攻撃を放つ（威力82）。同時に対象の移動速度を18%低下する。"
+  },
+  "light_photon_flash": {
+    "name": "フォトンフラッシュ",
+    "description": "近距離の薙ぎ払いへ光属性攻撃を放つ（威力38）。"
+  },
+  "light_prism_beam": {
+    "name": "プリズムビーム",
+    "description": "遠距離の直線へ光属性攻撃を放つ（威力47）。"
+  },
+  "light_prismatic_exposure": {
+    "name": "プリズム照射",
+    "description": "光属性の補助技（持続領域）。対象の命中率を22%低下する。"
+  },
+  "light_radiant_benediction": {
+    "name": "光輝の祝福",
+    "description": "光属性の補助技（味方）。対象の射程を20%上昇する。"
+  },
+  "light_radiant_step": {
+    "name": "光輝ステップ",
+    "description": "突進しつつ中距離の直線へ光属性攻撃を放つ（威力122）。"
+  },
+  "light_solar_array_lance": {
+    "name": "日環光槍",
+    "description": "遠距離の扇状範囲へ光属性攻撃を放つ（威力95）。同時に対象の射程を16%低下する。"
+  },
+  "light_solar_burst": {
+    "name": "ソーラーバースト",
+    "description": "中距離の扇状範囲へ光属性攻撃を放つ（威力105）。"
+  },
+  "light_stellar_nova": {
+    "name": "ステラノヴァ",
+    "description": "遠距離の周囲爆発へ光属性攻撃を放つ（威力87）。"
+  },
+  "light_wheatfield_foxfire": {
+    "name": "金麦狐火",
+    "description": "中距離の扇状範囲へ光属性攻撃を放つ（威力80）。同時に「眩惑」蓄積値45を付与する。"
+  },
+  "light_zenith_lance": {
+    "name": "天頂ランス",
+    "description": "遠距離の持続領域へ光属性攻撃を放つ（威力13）。"
+  },
+  "metal_alloy_polish": {
+    "name": "合金研磨",
+    "description": "金属性の補助技（自身）。自身の最大HPを15%回復する。"
+  },
+  "metal_anvil_drop": {
+    "name": "鉄床墜",
+    "description": "遠距離の周囲爆発へ金属性攻撃を放つ（威力61）。同時に「破甲」蓄積値65を付与する。"
+  },
+  "metal_armillary_salvo": {
+    "name": "渾天軌道斉射",
+    "description": "遠距離の直線へ金属性攻撃を放つ（威力72）。"
+  },
+  "metal_blade_rush": {
+    "name": "鋼刃ラッシュ",
+    "description": "突進しつつ近距離の直線へ金属性攻撃を放つ（威力28）。同時に「破甲」蓄積値45を付与する。"
+  },
+  "metal_caltrop_zone": {
+    "name": "撒菱ゾーン",
+    "description": "近距離の正面攻撃へ金属性攻撃を放つ（威力130）。"
+  },
+  "metal_citadel_halberd_cleave": {
+    "name": "玄鋼城戟斬り",
+    "description": "近距離の薙ぎ払いへ金属性攻撃を放つ（威力197）。同時に発動時に自身の最大HPを6%消費する。"
+  },
+  "metal_corrosion_edge": {
+    "name": "蝕銅刃",
+    "description": "近距離の正面攻撃へ金属性攻撃を放つ（威力58）。同時に「破甲」蓄積値45を付与する。"
+  },
+  "metal_drill_drive": {
+    "name": "ドリルドライブ",
+    "description": "中距離の弧状へ金属性攻撃を放つ（威力32）。同時に「破甲」蓄積値65を付与する。"
+  },
+  "metal_escapement_jab": {
+    "name": "脱進突き",
+    "description": "突進しつつ近距離の直線へ金属性攻撃を放つ（威力29）。同時に「破甲」蓄積値55を付与する。"
+  },
+  "metal_ferro_temper": {
+    "name": "鋼鉄焼入れ",
+    "description": "金属性の補助技（自身）。自身の最大HPを19%回復する。"
+  },
+  "metal_flechette_beam": {
+    "name": "鋼箭ビーム",
+    "description": "中距離の直線へ金属性攻撃を放つ（威力67）。同時に「破甲」蓄積値45を付与する。"
+  },
+  "metal_flux_guillotine": {
+    "name": "フラックスギロチン",
+    "description": "近距離の周囲爆発へ金属性攻撃を放つ（威力76）。同時に「破甲」蓄積値40を付与する。"
+  },
+  "metal_iron_cleave": {
+    "name": "鉄輪斬",
+    "description": "近距離の周囲爆発へ金属性攻撃を放つ（威力110）。"
+  },
+  "metal_lance_charge": {
+    "name": "鋲槍駆",
+    "description": "突進しつつ遠距離の直線へ金属性攻撃を放つ（威力101）。同時に対象のガード軽減を16%低下する。"
+  },
+  "metal_magnet_strike": {
+    "name": "磁力ストライク",
+    "description": "近距離の正面攻撃へ金属性攻撃を放つ（威力69）。同時に対象の金属性熟練を16低下する。"
+  },
+  "metal_mercury_drift": {
+    "name": "水銀ドリフト",
+    "description": "突進しつつ近距離の直線へ金属性攻撃を放つ（威力72）。"
+  },
+  "metal_needle_thrust": {
+    "name": "針輪突き",
+    "description": "近距離の周囲爆発へ金属性攻撃を放つ（威力49）。同時に自身の回避率を16%低下する。"
+  },
+  "metal_pendulum_ram": {
+    "name": "振り子強衝",
+    "description": "遠距離の扇状範囲へ金属性攻撃を放つ（威力72）。同時に対象のクールダウンを16%延長、自身の最大HPを8%回復する。"
+  },
+  "metal_rail_slug": {
+    "name": "レールスラッグ",
+    "description": "遠距離の直線へ金属性攻撃を放つ（威力88）。同時に対象の金属性耐性を15低下、自身の金属性熟練を16上昇、自身の火属性耐性を14低下する。"
+  },
+  "metal_ratchet_sweep": {
+    "name": "ラチェット掃撃",
+    "description": "突進しつつ近距離の直線へ金属性攻撃を放つ（威力127）。同時に発動時に自身の最大HPを10%消費する。"
+  },
+  "metal_razor_spin": {
+    "name": "レーザースピン",
+    "description": "近距離の周囲爆発へ金属性攻撃を放つ（威力33）。"
+  },
+  "metal_scrap_barrage": {
+    "name": "砕甲雨",
+    "description": "中距離の周囲爆発へ金属性攻撃を放つ（威力108）。"
+  },
+  "metal_shard_volley": {
+    "name": "鉄片斉射",
+    "description": "遠距離の扇状範囲へ金属性攻撃を放つ（威力83）。"
+  },
+  "metal_shrapnel_spray": {
+    "name": "破片スプレイ",
+    "description": "中距離の扇状範囲へ金属性攻撃を放つ（威力89）。"
+  },
+  "metal_siege_bombard": {
+    "name": "攻城砲撃",
+    "description": "遠距離の持続領域へ金属性攻撃を放つ（威力14）。"
+  },
+  "metal_tungsten_pierce": {
+    "name": "タングステン貫通",
+    "description": "中距離の持続領域へ金属性攻撃を放つ（威力11）。"
+  },
+  "shadow_abyss_ray": {
+    "name": "深淵レイ",
+    "description": "遠距離の直線へ影属性攻撃を放つ（威力80）。同時に「蝕影」蓄積値55を付与する。"
+  },
+  "shadow_abyssal_shroud": {
+    "name": "深淵の帷",
+    "description": "中距離の持続領域へ影属性攻撃を放つ（威力9）。同時に「蝕影」蓄積値26を付与する。"
+  },
+  "shadow_accretion_choke": {
+    "name": "降着チョーク",
+    "description": "突進しつつ近距離の直線へ影属性攻撃を放つ（威力90）。同時に「蝕影」蓄積値35を付与する。"
+  },
+  "shadow_boa_devour": {
+    "name": "巨蟒呑象",
+    "description": "突進しつつ近距離の直線へ影属性攻撃を放つ（威力85）。同時に対象の影属性耐性を15低下する。"
+  },
+  "shadow_dusk_fang": {
+    "name": "暮影牙",
+    "description": "近距離の正面攻撃へ影属性攻撃を放つ（威力35）。同時に「蝕影」蓄積値45を付与する。"
+  },
+  "shadow_eclipse_collapse": {
+    "name": "蝕月コラプス",
+    "description": "中距離の周囲爆発へ影属性攻撃を放つ（威力98）。同時に「蝕影」蓄積値65を付与する。"
+  },
+  "shadow_enervating_mire": {
+    "name": "衰弱の泥沼",
+    "description": "影属性の補助技（周囲爆発）。対象のクールダウンを24%延長する。"
+  },
+  "shadow_entropy_wave": {
+    "name": "エントロピー波",
+    "description": "近距離の正面攻撃へ影属性攻撃を放つ（威力152）。"
+  },
+  "shadow_gloom_pulse": {
+    "name": "幽暗パルス",
+    "description": "近距離の周囲爆発へ影属性攻撃を放つ（威力33）。"
+  },
+  "shadow_lone_hunter_ambush": {
+    "name": "孤影伏襲",
+    "description": "突進しつつ近距離の直線へ影属性攻撃を放つ（威力105）。同時に対象の影属性耐性を15低下する。"
+  },
+  "shadow_longnight_lunge": {
+    "name": "長夜突",
+    "description": "突進しつつ近距離の直線へ影属性攻撃を放つ（威力109）。同時に発動時に自身の最大HPを10%消費する。"
+  },
+  "shadow_nightmare_cleave": {
+    "name": "悪夢斬り",
+    "description": "近距離の周囲爆発へ影属性攻撃を放つ（威力94）。"
+  },
+  "shadow_nightpaw_swipe": {
+    "name": "夜爪撃",
+    "description": "突進しつつ近距離の直線へ影属性攻撃を放つ（威力31）。同時に対象の影属性耐性を15低下する。"
+  },
+  "shadow_ouroboros_eclipse": {
+    "name": "永夜ウロボロス蝕",
+    "description": "近距離の周囲爆発へ影属性攻撃を放つ（威力115）。同時に「蝕影」蓄積値60を付与する。"
+  },
+  "shadow_panoptic_gaze_lock": {
+    "name": "パノプティック凝視ロック",
+    "description": "中距離の目標中心爆発へ影属性攻撃を放つ（威力64）。同時に対象の移動速度を20%低下する（3秒間）。"
+  },
+  "shadow_penumbra_spike": {
+    "name": "半影スパイク",
+    "description": "近距離の薙ぎ払いへ影属性攻撃を放つ（威力86）。同時に対象の命中率を14%低下する。"
+  },
+  "shadow_pitch_lob": {
+    "name": "漆黒ロブ",
+    "description": "近距離の正面攻撃へ影属性攻撃を放つ（威力82）。同時に対象の射程を16%低下する。"
+  },
+  "shadow_rigged_verdict": {
+    "name": "暗箱偏衡裁定",
+    "description": "近距離の正面攻撃へ影属性攻撃を放つ（威力136）。同時に対象の影属性耐性を12低下し（3.5秒間）、自身の最大HPを5%回復する。"
+  },
+  "shadow_shade_dart": {
+    "name": "影ダーツ",
+    "description": "中距離の直線へ影属性攻撃を放つ（威力50）。"
+  },
+  "shadow_singularity_maw": {
+    "name": "特異点の顎",
+    "description": "遠距離の周囲爆発へ影属性攻撃を放つ（威力95）。"
+  },
+  "shadow_slogan_dazzle": {
+    "name": "スローガン眩惑波",
+    "description": "遠距離の直線へ影属性攻撃を放つ（威力46）。同時に「眩惑」蓄積値42を付与する。"
+  },
+  "shadow_stygian_pit": {
+    "name": "冥河の深穴",
+    "description": "近距離の薙ぎ払いへ影属性攻撃を放つ（威力118）。"
+  },
+  "shadow_tidal_pendulum": {
+    "name": "重力潮汐ペンデュラム",
+    "description": "中距離の持続領域へ影属性攻撃を放つ（威力7、4秒間持続）。同時に対象の移動速度を30%低下する（2.5秒間、降格時は威力48・移動速度18%低下2秒間）。"
+  },
+  "shadow_twilight_phase": {
+    "name": "薄暮穿",
+    "description": "中距離の持続領域へ影属性攻撃を放つ（威力11）。"
+  },
+  "shadow_umbra_curse": {
+    "name": "幽影の呪い",
+    "description": "近距離の薙ぎ払いへ影属性攻撃を放つ（威力128）。"
+  },
+  "shadow_umbral_fang": {
+    "name": "幽影の牙",
+    "description": "近距離の周囲爆発へ影属性攻撃を放つ（威力37）。"
+  },
+  "shadow_veiling_mist": {
+    "name": "遮影の霧",
+    "description": "影属性の補助技（味方）。対象の影属性熟練を20上昇する。"
+  },
+  "shadow_void_step": {
+    "name": "虚空ステップ",
+    "description": "突進しつつ近距離の直線へ影属性攻撃を放つ（威力78）。"
+  },
+  "shadow_void_well": {
+    "name": "虚空の井戸",
+    "description": "遠距離の持続領域へ影属性攻撃を放つ（威力9）。同時に「蝕影」蓄積値26を付与する。"
+  },
+  "shadow_wraith_charge": {
+    "name": "幽騎駆",
+    "description": "遠距離の弧状へ影属性攻撃を放つ（威力79）。"
+  },
+  "thunder_airavata_astral_storm": {
+    "name": "四牙雷象星舟怒",
+    "description": "近距離の周囲爆発へ雷属性攻撃を放つ（威力114）。同時に「感電」蓄積値65を付与する。"
+  },
+  "thunder_amplifying_spark": {
+    "name": "増幅スパーク",
+    "description": "雷属性の補助技（味方）。対象のクールダウンを20%短縮する。"
+  },
+  "thunder_arc_discharge": {
+    "name": "弧電噴",
+    "description": "中距離の扇状範囲へ雷属性攻撃を放つ（威力46）。同時に「感電」蓄積値55を付与する。"
+  },
+  "thunder_b612_starfall": {
+    "name": "B-612雷隕星墜",
+    "description": "中距離の周囲爆発へ雷属性攻撃を放つ（威力82）。同時に「感電」蓄積値50を付与する。"
+  },
+  "thunder_clap_nova": {
+    "name": "霹靂ノヴァ",
+    "description": "近距離の周囲爆発へ雷属性攻撃を放つ（威力103）。同時に「感電」蓄積値55を付与する。"
+  },
+  "thunder_conductive_grid": {
+    "name": "導電グリッド",
+    "description": "近距離の薙ぎ払いへ雷属性攻撃を放つ（威力98）。同時に「感電」蓄積値45を付与する。"
+  },
+  "thunder_draining_bolt": {
+    "name": "吸収ボルト",
+    "description": "近距離の正面攻撃へ雷属性攻撃を放つ（威力107）。同時に「感電」蓄積値45を付与する。"
+  },
+  "thunder_dynamo_charge": {
+    "name": "ダイナモ突進",
+    "description": "近距離の正面攻撃へ雷属性攻撃を放つ（威力135）。同時に対象のガード軽減を16%低下する。"
+  },
+  "thunder_emp_web": {
+    "name": "EMP電網",
+    "description": "中距離の扇状範囲へ雷属性攻撃を放つ（威力74）。同時に「感電」蓄積値35を付与する。"
+  },
+  "thunder_fork_barrage": {
+    "name": "分岐雷幕",
+    "description": "遠距離の扇状範囲へ雷属性攻撃を放つ（威力74）。同時に対象の命中率を14%低下、自身の最大HPを8%回復する。"
+  },
+  "thunder_fulgur_dive": {
+    "name": "閃雷ダイブ",
+    "description": "突進しつつ遠距離の直線へ雷属性攻撃を放つ（威力58）。同時に対象の雷属性耐性を15低下、自身の雷属性熟練を16上昇、自身の土属性耐性を14低下する。"
+  },
+  "thunder_galloping_discharge": {
+    "name": "奔雷散電",
+    "description": "近距離の周囲爆発へ雷属性攻撃を放つ（威力154）。同時に発動時に自身の最大HPを10%消費する。"
+  },
+  "thunder_megavolt_burst": {
+    "name": "メガボルトバースト",
+    "description": "遠距離の周囲爆発へ雷属性攻撃を放つ（威力87）。"
+  },
+  "thunder_overclock_charge": {
+    "name": "過負荷チャージ",
+    "description": "雷属性の補助技（自身）。自身の移動速度を22%上昇する。"
+  },
+  "thunder_overload_spray": {
+    "name": "過負荷スプレイ",
+    "description": "近距離の薙ぎ払いへ雷属性攻撃を放つ（威力118）。"
+  },
+  "thunder_piercing_needle": {
+    "name": "貫雷ニードル",
+    "description": "中距離の直線へ雷属性攻撃を放つ（威力52）。同時に対象のガード軽減を16%低下する。"
+  },
+  "thunder_plasma_rail": {
+    "name": "磁軌砲",
+    "description": "遠距離の直線へ雷属性攻撃を放つ（威力125）。"
+  },
+  "thunder_pulse_ring": {
+    "name": "電環迸",
+    "description": "近距離の周囲爆発へ雷属性攻撃を放つ（威力33）。"
+  },
+  "thunder_shock_prod": {
+    "name": "電撃突き",
+    "description": "近距離の正面攻撃へ雷属性攻撃を放つ（威力44）。"
+  },
+  "thunder_skyhoof_stampede": {
+    "name": "天蹄雷駆",
+    "description": "中距離の周囲爆発へ雷属性攻撃を放つ（威力161）。同時に発動時に自身の最大HPを10%消費する。"
+  },
+  "thunder_sovereign_garuda_dive": {
+    "name": "金鵬天雷ダイブ",
+    "description": "突進しつつ遠距離の直線へ雷属性攻撃を放つ（威力63）。同時に「感電」蓄積値65を付与する。"
+  },
+  "thunder_spark_dash": {
+    "name": "スパークダッシュ",
+    "description": "突進しつつ近距離の直線へ雷属性攻撃を放つ（威力43）。"
+  },
+  "thunder_starblaze_charge": {
+    "name": "星火衝",
+    "description": "突進しつつ近距離の直線へ雷属性攻撃を放つ（威力55）。同時に発動時に自身の最大HPを10%消費する。"
+  },
+  "thunder_static_prick": {
+    "name": "静電針突き",
+    "description": "近距離の周囲爆発へ雷属性攻撃を放つ（威力32）。"
+  },
+  "thunder_storm_cell": {
+    "name": "雷雲セル",
+    "description": "中距離の周囲爆発へ雷属性攻撃を放つ（威力74）。"
+  },
+  "thunder_volt_drift": {
+    "name": "ボルトドリフト",
+    "description": "中距離の弧状へ雷属性攻撃を放つ（威力43）。"
+  },
+  "thunder_voltage_tracer": {
+    "name": "電圧トレーサー",
+    "description": "近距離の正面攻撃へ雷属性攻撃を放つ（威力110）。同時に対象の命中率を14%低下する。"
+  },
+  "water_brine_spray": {
+    "name": "潮水スプレイ",
+    "description": "中距離の弧状へ水属性攻撃を放つ（威力82）。"
+  },
+  "water_bubble_pop": {
+    "name": "バブルポップ",
+    "description": "近距離の周囲爆発へ水属性攻撃を放つ（威力33）。"
+  },
+  "water_cascade_jab": {
+    "name": "噴潮撃",
+    "description": "近距離の正面攻撃へ水属性攻撃を放つ（威力36）。同時に「浸水」蓄積値65を付与する。"
+  },
+  "water_crest_slicer": {
+    "name": "漣刃線",
+    "description": "中距離の直線へ水属性攻撃を放つ（威力64）。同時に「浸水」蓄積値65を付与する。"
+  },
+  "water_deluge_crater": {
+    "name": "瀾坑爆",
+    "description": "遠距離の周囲爆発へ水属性攻撃を放つ（威力70）。同時に「浸水」蓄積値65を付与する。"
+  },
+  "water_depth_charge": {
+    "name": "深水爆雷",
+    "description": "近距離の薙ぎ払いへ水属性攻撃を放つ（威力118）。"
+  },
+  "water_drenching_surge": {
+    "name": "浸潤サージ",
+    "description": "近距離の正面攻撃へ水属性攻撃を放つ（威力101）。同時に「浸水」蓄積値45を付与する。"
+  },
+  "water_flow_state": {
+    "name": "流水の境地",
+    "description": "水属性の補助技（自身）。自身の回避率を18%上昇する。"
+  },
+  "water_froth_swipe": {
+    "name": "波沫スワイプ",
+    "description": "近距離の薙ぎ払いへ水属性攻撃を放つ（威力29）。同時に対象の回避率を16%低下する。"
+  },
+  "water_geyser_pool": {
+    "name": "間欠泉湧",
+    "description": "中距離の周囲爆発へ水属性攻撃を放つ（威力49）。"
+  },
+  "water_hadal_lure_snap": {
+    "name": "超深海ルアーバイト",
+    "description": "中距離の目標中心爆発へ水属性攻撃を放つ（威力55）。同時に「浸水」蓄積値42を付与する。"
+  },
+  "water_healing_spring": {
+    "name": "癒やしの湧泉",
+    "description": "水属性の補助技（味方）。対象の会心ダメージを40%上昇、自身の移動速度を15%上昇、自身のガード軽減を18%低下、発動時に自身の最大HPを10%消費する。"
+  },
+  "water_hydro_spray": {
+    "name": "ハイドロスプレイ",
+    "description": "遠距離の扇状範囲へ水属性攻撃を放つ（威力80）。"
+  },
+  "water_maelstrom_lance": {
+    "name": "大渦ランス",
+    "description": "遠距離の弧状へ水属性攻撃を放つ（威力66）。同時に対象の回避率を16%低下、自身の最大HPを8%回復する。"
+  },
+  "water_monsoon_swell": {
+    "name": "モンスーン高波",
+    "description": "遠距離の周囲爆発へ水属性攻撃を放つ（威力126）。同時に自身の回避率を16%低下する。"
+  },
+  "water_rip_current": {
+    "name": "離岸流",
+    "description": "突進しつつ近距離の直線へ水属性攻撃を放つ（威力60）。同時に対象の射程を16%低下する。"
+  },
+  "water_sovereign_abyssal_maelstrom": {
+    "name": "北冥深淵大渦",
+    "description": "遠距離の周囲爆発へ水属性攻撃を放つ（威力60）。同時に「蝕影」蓄積値65を付与する。"
+  },
+  "water_spray_fan": {
+    "name": "飛沫扇波",
+    "description": "中距離の扇状範囲へ水属性攻撃を放つ（威力76）。同時に対象の水属性耐性を15低下する。"
+  },
+  "water_tidal_surge": {
+    "name": "潮汐サージ",
+    "description": "突進しつつ近距離の直線へ水属性攻撃を放つ（威力106）。"
+  },
+  "water_torrent_burst": {
+    "name": "湍流扇",
+    "description": "中距離の扇状範囲へ水属性攻撃を放つ（威力113）。"
+  },
+  "water_tsunami_charge": {
+    "name": "怒濤駆",
+    "description": "遠距離の弧状へ水属性攻撃を放つ（威力87）。"
+  },
+  "water_undertow_rush": {
+    "name": "暗流駆",
+    "description": "近距離の正面攻撃へ水属性攻撃を放つ（威力101）。"
+  },
+  "water_vapor_veil": {
+    "name": "水蒸気ベール",
+    "description": "水属性の補助技（自身）。自身のクールダウンを22%短縮、自身の移動速度を15%上昇、自身の雷属性耐性を20低下する。"
+  },
+  "water_vortex_basin": {
+    "name": "渦潮の盆",
+    "description": "近距離の正面攻撃へ水属性攻撃を放つ（威力118）。同時に対象の移動速度を18%低下する。"
+  },
+  "water_wake_jet": {
+    "name": "航跡ジェット",
+    "description": "中距離の周囲爆発へ水属性攻撃を放つ（威力53）。同時に自身の回避率を16%低下する。"
+  },
+  "wind_ballistic_focus": {
+    "name": "弾道集中",
+    "description": "風属性の補助技（自身）。自身の状態異常耐性を30上昇する。"
+  },
+  "wind_blackwing_scythe": {
+    "name": "黒翼の大鎌斬",
+    "description": "近距離の薙ぎ払いへ風属性攻撃を放つ（威力94）。"
+  },
+  "wind_breeze_gust": {
+    "name": "そよ風突風",
+    "description": "中距離の弧状へ風属性攻撃を放つ（威力34）。同時に「乱流」蓄積値45を付与する。"
+  },
+  "wind_cyclone_dart": {
+    "name": "旋風矢",
+    "description": "突進しつつ中距離の直線へ風属性攻撃を放つ（威力63）。"
+  },
+  "wind_draft_step": {
+    "name": "掠風歩",
+    "description": "突進しつつ近距離の直線へ風属性攻撃を放つ（威力30）。同時に「乱流」蓄積値45を付与する。"
+  },
+  "wind_flute_slash": {
+    "name": "笛音斬風",
+    "description": "近距離の周囲爆発へ風属性攻撃を放つ（威力32）。同時に「乱流」蓄積値55を付与する。"
+  },
+  "wind_gale_claw": {
+    "name": "颯爪払い",
+    "description": "近距離の周囲爆発へ風属性攻撃を放つ（威力44）。同時に対象の命中率を14%低下する。"
+  },
+  "wind_gale_symphony": {
+    "name": "颶風シンフォニー",
+    "description": "風属性の補助技（自身）。自身の最大HPを23%回復する。"
+  },
+  "wind_haste_current": {
+    "name": "加速気流",
+    "description": "風属性の補助技（味方）。対象のクールダウンを22%短縮、自身の移動速度を15%上昇、自身のガード軽減を18%低下する。"
+  },
+  "wind_hurricane_sweep": {
+    "name": "颶翼扇",
+    "description": "近距離の正面攻撃へ風属性攻撃を放つ（威力140）。"
+  },
+  "wind_jetstream_glide": {
+    "name": "ジェット滑空",
+    "description": "近距離の薙ぎ払いへ風属性攻撃を放つ（威力110）。"
+  },
+  "wind_monsoon_domain": {
+    "name": "モンスーン領域",
+    "description": "風属性の補助技（持続領域）。「乱流」蓄積値30を付与する。"
+  },
+  "wind_reed_crescent": {
+    "name": "蘆笛の三日月",
+    "description": "遠距離の直線へ風属性攻撃を放つ（威力74）。同時に対象のガード軽減を16%低下、自身の風属性熟練を16上昇、自身の氷属性耐性を14低下する。"
+  },
+  "wind_shear_fan": {
+    "name": "風切ファン",
+    "description": "近距離の薙ぎ払いへ風属性攻撃を放つ（威力67）。同時に対象の風属性耐性を15低下する。"
+  },
+  "wind_sovereign_gale_rend": {
+    "name": "疾風裂穹斬",
+    "description": "突進しつつ中距離の直線へ風属性攻撃を放つ（威力63）。同時に「乱流」蓄積値60を付与、自身の回避率を16%上昇する。"
+  },
+  "wind_squall_vortex": {
+    "name": "スコール渦",
+    "description": "中距離の周囲爆発へ風属性攻撃を放つ（威力71）。同時に対象の命中率を14%低下する。"
+  },
+  "wind_stratosphere_skyrend": {
+    "name": "成層圏裂空",
+    "description": "突進しつつ遠距離の直線へ風属性攻撃を放つ（威力79）。同時に自身の移動速度を16%上昇する。"
+  },
+  "wind_tailwind_boon": {
+    "name": "追い風の祝福",
+    "description": "風属性の補助技（自身）。自身の会心ダメージを40%上昇、自身の移動速度を15%上昇、自身の回避率を18%低下、発動時に自身の最大HPを10%消費する。"
+  },
+  "wind_tailwind_dive": {
+    "name": "追い風ダイブ",
+    "description": "遠距離の持続領域へ風属性攻撃を放つ（威力9）。同時に「乱流」蓄積値26を付与する。"
+  },
+  "wind_tempest_sphere": {
+    "name": "風球綻",
+    "description": "遠距離の周囲爆発へ風属性攻撃を放つ（威力80）。"
+  },
+  "wind_turbulent_arc": {
+    "name": "乱流アーク",
+    "description": "近距離の薙ぎ払いへ風属性攻撃を放つ（威力66）。同時に対象の風属性耐性を15低下する。"
+  },
+  "wind_typhoon_spire": {
+    "name": "台風スパイア",
+    "description": "遠距離の弧状へ風属性攻撃を放つ（威力87）。"
+  },
+  "wind_vacuum_blade": {
+    "name": "空鳴刃",
+    "description": "遠距離の直線へ風属性攻撃を放つ（威力92）。"
+  },
+  "wind_whirlwind_burst": {
+    "name": "旋風バースト",
+    "description": "近距離の周囲爆発へ風属性攻撃を放つ（威力53）。"
+  },
+  "wind_zephyr_cutter": {
+    "name": "微風カッター",
+    "description": "中距離の弧状へ風属性攻撃を放つ（威力39）。"
+  },
+  "wind_zephyr_pierce": {
+    "name": "疾風ピアス",
+    "description": "近距離の正面攻撃へ風属性攻撃を放つ（威力44）。"
+  },
+  "wood_acorn_bombard": {
+    "name": "どんぐり砲撃",
+    "description": "中距離の扇状範囲へ木属性攻撃を放つ（威力70）。同時に「猛毒」蓄積値45を付与する。"
+  },
+  "wood_bamboo_surge": {
+    "name": "翠竹サージ",
+    "description": "突進しつつ近距離の直線へ木属性攻撃を放つ（威力83）。"
+  },
+  "wood_bloom_detonation": {
+    "name": "百花爆裂",
+    "description": "中距離の周囲爆発へ木属性攻撃を放つ（威力81）。同時に「猛毒」蓄積値65を付与する。"
+  },
+  "wood_bramble_whip": {
+    "name": "茨の鞭",
+    "description": "近距離の薙ぎ払いへ木属性攻撃を放つ（威力40）。"
+  },
+  "wood_briar_dash": {
+    "name": "棘芽突",
+    "description": "突進しつつ近距離の直線へ木属性攻撃を放つ（威力63）。"
+  },
+  "wood_canopy_crush": {
+    "name": "翠冠墜",
+    "description": "中距離の周囲爆発へ木属性攻撃を放つ（威力81）。同時に「猛毒」蓄積値55を付与する。"
+  },
+  "wood_frond_dart": {
+    "name": "シダ羽針",
+    "description": "突進しつつ近距離の直線へ木属性攻撃を放つ（威力52）。同時に自身の回避率を16%低下する。"
+  },
+  "wood_pine_salvo": {
+    "name": "松葉斉射",
+    "description": "近距離の薙ぎ払いへ木属性攻撃を放つ（威力118）。"
+  },
+  "wood_pitcher_mire": {
+    "name": "腐酸ピッチャー沼",
+    "description": "中距離の持続領域へ木属性攻撃を放つ（威力5、4秒間持続）。同時に「猛毒」蓄積値32を付与する。"
+  },
+  "wood_plumage_volley": {
+    "name": "翠羽連射",
+    "description": "遠距離の扇状範囲へ木属性攻撃を放つ（威力61）。同時に「猛毒」蓄積値55を付与する。"
+  },
+  "wood_pollen_jet": {
+    "name": "花粉ジェット",
+    "description": "中距離の直線へ木属性攻撃を放つ（威力48）。同時に「猛毒」蓄積値45を付与する。"
+  },
+  "wood_root_spear": {
+    "name": "根紋槍",
+    "description": "遠距離の直線へ木属性攻撃を放つ（威力107）。"
+  },
+  "wood_sap_splash": {
+    "name": "樹液スプラッシュ",
+    "description": "近距離の周囲爆発へ木属性攻撃を放つ（威力33）。"
+  },
+  "wood_sovereign_canopy_domain": {
+    "name": "徐林穹冠領域",
+    "description": "中距離の持続領域へ木属性攻撃を放つ（威力8）。同時に「猛毒」蓄積値35を付与する。"
+  },
+  "wood_splinter_thrust": {
+    "name": "檳刺突き",
+    "description": "近距離の正面攻撃へ木属性攻撃を放つ（威力44）。"
+  },
+  "wood_spore_scatter": {
+    "name": "胞子散華",
+    "description": "木属性の補助技（自身）。自身の最大HPを26%回復する。"
+  },
+  "wood_sunlight_mend": {
+    "name": "陽光治癒",
+    "description": "木属性の補助技（自身）。自身の木属性熟練を28上昇、自身の移動速度を15%上昇、自身の金属性耐性を20低下、発動時に自身の最大HPを10%消費する。"
+  },
+  "wood_tangle_grove": {
+    "name": "絡み林",
+    "description": "近距離の薙ぎ払いへ木属性攻撃を放つ（威力98）。同時に対象のガード軽減を16%低下する。"
+  },
+  "wood_tendril_vault": {
+    "name": "巻きひげ跳躍",
+    "description": "中距離の持続領域へ木属性攻撃を放つ（威力8）。同時に「猛毒」蓄積値26を付与する。"
+  },
+  "wood_thorn_ballista": {
+    "name": "茨バリスタ",
+    "description": "遠距離の弧状へ木属性攻撃を放つ（威力87）。"
+  },
+  "wood_thorn_snare": {
+    "name": "纏棘縛",
+    "description": "近距離の薙ぎ払いへ木属性攻撃を放つ（威力74）。同時に対象の射程を16%低下する。"
+  },
+  "wood_timber_fall": {
+    "name": "巨木墜",
+    "description": "遠距離の周囲爆発へ木属性攻撃を放つ（威力80）。"
+  },
+  "wood_verdant_infusion": {
+    "name": "翠緑注入",
+    "description": "木属性の補助技（味方）。対象の会心率を20%上昇、自身の移動速度を15%上昇、自身の回避率を18%低下する。"
+  },
+  "wood_vernal_growth": {
+    "name": "春芽成長",
+    "description": "木属性の補助技（自身）。自身の木属性耐性を22上昇する。"
+  },
+  "wood_vernal_spear_volley": {
+    "name": "春竹翠槍斉射",
+    "description": "中距離の直線へ木属性攻撃を放つ（威力78）。同時に対象の木属性耐性を24低下する。"
+  },
+  "wood_vine_lunge": {
+    "name": "蔓ランジ",
+    "description": "遠距離の弧状へ木属性攻撃を放つ（威力72）。"
+  }
+}

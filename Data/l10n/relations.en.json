@@ -1,0 +1,539 @@
+{
+  "cr_thunder_drone_adult--tool_kin--metal_gyro_hummingbird": {
+    "note": "Hexatesla Sentry and Gyro Hummingbird share a precision aerospace hovering-construct lineage built for aerial lock-on."
+  },
+  "earth_ankylo_hammer--evolution_family--earth_ankylo_pebble": {
+    "note": "Evolution family: Pebbleclub Ankylo (Juvenile) evolves into Craghammer Ankylo (Adolescent)."
+  },
+  "earth_ankylo_hammer--evolution_family--earth_anvil_ankylosaur": {
+    "note": "Evolution family: Craghammer Ankylo (Adolescent) evolves into Anvil Ankylosaur (Adult)."
+  },
+  "earth_anvil_ankylosaur--rival_symbiosis--earth_temple_tuskbeast": {
+    "note": "Anvil Ankylosaur and Colyonarch test their might across rocky plateaus in a clash of forged-iron club and temple tusks."
+  },
+  "earth_auric_sovereign--evolution_family--earth_gilded_warden": {
+    "note": "Evolution family: Gildumant (Adolescent) evolves into Gildumara (Adult)."
+  },
+  "earth_auric_sovereign--mentor--earth_lotus_cub": {
+    "note": "Breaching enemy lines head-on, Gildumara mentors nimble Colyonet in channeling bedrock momentum into a charge."
+  },
+  "earth_auric_sovereign--mentor--metal_clock_chick": {
+    "note": "Standing firm on the front line, Gildumara mentors the young bronze Clepspro in holding the line against melee foes."
+  },
+  "earth_cable_rat--evolution_family--earth_sewer_pip": {
+    "note": "Evolution family: Sewer Pip (Juvenile) evolves into Cable Rat (Adolescent)."
+  },
+  "earth_cable_rat--evolution_family--earth_tunnel_rat": {
+    "note": "Evolution family: Cable Rat (Adolescent) evolves into Tunnel Rat (Adult)."
+  },
+  "earth_gilded_warden--evolution_family--earth_pebble_pawn": {
+    "note": "Evolution family: Gilduma (Juvenile) evolves into Gildumant (Adolescent)."
+  },
+  "earth_gilded_warden--tool_kin--light_orbit_beacon": {
+    "note": "Gildumant's geometric gold mask and Foiluxor's golden-foil core link them as gilded humanoid constructs."
+  },
+  "earth_lotus_cub--evolution_family--earth_pillar_chimera": {
+    "note": "Evolution family: Colyonet (Juvenile) evolves into Colyonard (Adolescent)."
+  },
+  "earth_lotus_cub--rival_symbiosis--wood_betel_sprout": {
+    "note": "Sandstone Colyonet and branch-coiled Arecette evoke jungle stone guardians entwined with climbing vine serpents."
+  },
+  "earth_pebble_pawn--mentor--metal_chronos_engine": {
+    "note": "Anchored like iron pilings, Clepsarche guides the steady Gilduma in holding the frontline formation."
+  },
+  "earth_pebble_pawn--rival_symbiosis--fire_ember_cub": {
+    "note": "Gilduma shields Cindrel's smoldering embers with its earthen shell, forming a symbiotic earth-and-fire bond."
+  },
+  "earth_pillar_chimera--evolution_family--earth_temple_tuskbeast": {
+    "note": "Evolution family: Colyonard (Adolescent) evolves into Colyonarch (Adult)."
+  },
+  "earth_pillar_chimera--myth_kin--wood_garland_serpent": {
+    "note": "Colyonard's temple-pillar yali motif and Arecoil's floral naga hood share the sacred temple-guardian sculptural tradition."
+  },
+  "earth_pillar_chimera--tool_kin--metal_winged_bull": {
+    "note": "Pillar-shouldered Colyonard and gate-lintel Bastauron share the architectural lineage of temple and citadel portal guardians."
+  },
+  "earth_temple_tuskbeast--mentor--metal_gate_calf": {
+    "note": "Piercing foes from afar with twin stone tusks, Colyonarch mentors Bastaurin in planting firm roots to guard the gate."
+  },
+  "earth_temple_tuskbeast--rival_symbiosis--wood_lotus_wyrm": {
+    "note": "Lotus-carved Colyonarch and vine-wreathed Arecorona mirror ancient jungle temples embraced by towering serpents and roots."
+  },
+  "fire_beacon_pylon--evolution_family--fire_siren_beacon": {
+    "note": "Evolution family: Beacon Pylon (Adolescent) evolves into Siren Beacon (Adult)."
+  },
+  "fire_beacon_pylon--evolution_family--fire_siren_horn": {
+    "note": "Evolution family: Siren Horn (Juvenile) evolves into Beacon Pylon (Adolescent)."
+  },
+  "fire_blazepanda--evolution_family--fire_emberkit_panda": {
+    "note": "Evolution family: Emberkit (Juvenile) evolves into Blazepanda (Adolescent)."
+  },
+  "fire_blazepanda--evolution_family--fire_pyropanda": {
+    "note": "Evolution family: Blazepanda (Adolescent) evolves into Pyropanda (Adult)."
+  },
+  "fire_ember_crocodilian--evolution_family--fire_hearth_monolith": {
+    "note": "Evolution family: Embaodile (Adolescent) evolves into Embaolith (Adult)."
+  },
+  "fire_ember_crocodilian--evolution_family--fire_spark_barkling": {
+    "note": "Evolution family: Embaobit (Juvenile) evolves into Embaodile (Adolescent)."
+  },
+  "fire_ember_crocodilian--rival_symbiosis--wood_garland_serpent": {
+    "note": "Baobab-backed Embaodile and palm-scaled Arecoil embody tropical wetland rivalry and the interplay of wood and ember."
+  },
+  "fire_ember_cub--evolution_family--fire_mane_stalker": {
+    "note": "Evolution family: Cindrel (Juvenile) evolves into Cindrava (Adolescent)."
+  },
+  "fire_ember_cub--mentor--moon_longnight_wolf": {
+    "note": "The composed flanker Nivervast teaches the impetuous Cindrel to stay low and strike at the decisive opening."
+  },
+  "fire_hearth_monolith--rival_symbiosis--thunder_gobi_voltwyrm": {
+    "note": "Crater-shielded Embaolith and plasma-spewing Dunarcwyrm clash as titans of arid volcanic heat and desert thunder."
+  },
+  "fire_hearth_monolith--tool_kin--fire_magma_hornbill": {
+    "note": "Embaolith and Magma Hornbill both seal searing magma inside dense volcanic rock armor to channel intense heat."
+  },
+  "fire_hornbill_casque--evolution_family--fire_hornbill_squab": {
+    "note": "Evolution family: Charbeak Hornbill (Juvenile) evolves into Casqueflame Hornbill (Adolescent)."
+  },
+  "fire_hornbill_casque--evolution_family--fire_magma_hornbill": {
+    "note": "Evolution family: Casqueflame Hornbill (Adolescent) evolves into Magma Hornbill (Adult)."
+  },
+  "fire_mane_stalker--evolution_family--fire_pyre_monarch": {
+    "note": "Evolution family: Cindrava (Adolescent) evolves into Cindraval (Adult)."
+  },
+  "fire_mane_stalker--rival_symbiosis--star_storm_colt": {
+    "note": "Cindrava stalking the badlands and Voltrmane racing across the plains mirror a classic predator-and-steed rivalry."
+  },
+  "fire_pyre_monarch--mentor--sun_mirror_chick": {
+    "note": "Crowned in golden-crimson flames, Cindraval guides Mirrill in condensing gathered sunlight into searing heat."
+  },
+  "fire_pyre_monarch--rival_symbiosis--metal_chronos_engine": {
+    "note": "Cindraval and Clepsarche clash as titans locked in a classic rivalry of molten fire against cast bronze."
+  },
+  "fire_pyropanda--evolution_family--fire_solapanda_overload": {
+    "note": "Evolution family: Pyropanda (Adult) evolves into Solapanda (Overload)."
+  },
+  "fire_spark_barkling--mentor--wood_canopy_regent": {
+    "note": "Perched atop ancient boughs, Vireloria guides the bark-armored Embaobit in anchoring the frontline."
+  },
+  "fire_spark_barkling--rival_symbiosis--water_ivory_calf": {
+    "note": "Spark-seamed Embaobit and spray-spouting Ivorrin face off in a classic elemental clash of flame and tide."
+  },
+  "ice_chill_wisp--evolution_family--ice_entropy_shade": {
+    "note": "Evolution family: Chill Wisp (Juvenile) evolves into Entropy Shade (Adolescent)."
+  },
+  "ice_entropy_shade--evolution_family--ice_zero_wraith": {
+    "note": "Evolution family: Entropy Shade (Adolescent) evolves into Zero Wraith (Adult)."
+  },
+  "ice_frost_fledgling--evolution_family--ice_rime_strider": {
+    "note": "Evolution family: Rimbril (Juvenile) evolves into Rimbraven (Adolescent)."
+  },
+  "ice_frost_fledgling--mentor--star_skyhoof_steed": {
+    "note": "Soaring above the northern steppes, Voltrazent guides the young Rimbril to find sure footing on frozen tundra."
+  },
+  "ice_frost_fledgling--rival_symbiosis--wind_crossbow_fledgling": {
+    "note": "Frost-antlered Rimbril and mist-downed Nebalin share the polar chill as rival fledglings of ice and sea wind."
+  },
+  "ice_hull_cutter--evolution_family--ice_polar_icebreaker": {
+    "note": "Evolution family: Floekeel (Adolescent) evolves into Floekraft (Adult)."
+  },
+  "ice_hull_cutter--evolution_family--ice_sled_buoy": {
+    "note": "Evolution family: Floekin (Juvenile) evolves into Floekeel (Adolescent)."
+  },
+  "ice_hull_cutter--tool_kin--water_harpoon_cetacean": {
+    "note": "Ice-armored Floekeel and mast-bearing Ivorrake share the timber hull and rigging heritage of ocean-going vessels."
+  },
+  "ice_hull_cutter--tool_kin--wind_flute_cruiser": {
+    "note": "Brass-masted Floekeel and glider-winged Reevilane belong to the mid-sized explorer vessel kin."
+  },
+  "ice_narwhal_calf--evolution_family--ice_narwhal_lancer": {
+    "note": "Evolution family: Frostbud Narwhal (Juvenile) evolves into Rimespire Narwhal (Adolescent)."
+  },
+  "ice_narwhal_lancer--evolution_family--ice_prism_narwhal": {
+    "note": "Evolution family: Rimespire Narwhal (Adolescent) evolves into Prism Narwhal (Adult)."
+  },
+  "ice_polar_icebreaker--mentor--wind_crossbow_fledgling": {
+    "note": "Breaking through pack ice at full speed, Floekraft guides the swift coastal Nebalin in piercing glacial fog."
+  },
+  "ice_polar_icebreaker--rival_symbiosis--ice_prism_narwhal": {
+    "note": "Floekraft and Prism Narwhal cross paths in polar fjords as a mechanical icebreaker vying with an abyssal ice leviathan."
+  },
+  "ice_polar_icebreaker--tool_kin--light_radiant_cyclotron": {
+    "note": "Floekraft's polar research deck and Foiluxion's electromagnetic light coils share a modern scientific megastructure lineage."
+  },
+  "ice_rime_strider--evolution_family--ice_tundra_dreadnought": {
+    "note": "Evolution family: Rimbraven (Adolescent) evolves into Rimbragard (Adult)."
+  },
+  "ice_rime_strider--rival_symbiosis--moon_longnight_wolf": {
+    "note": "Rimbraven and Nivervast share the perpetual frostlands as rival hunters competing across the frozen tundra."
+  },
+  "ice_rime_strider--tool_kin--metal_gear_strider": {
+    "note": "Rimbraven's forged-iron hinged wings and Clepsward's dragon-bronze linkages share a mechanical linkage lineage."
+  },
+  "ice_sled_buoy--tool_kin--light_foil_spark": {
+    "note": "Floekin's ice-sampling buoy and Foiluxel's gold-foil scattering prism share origins as precision scientific instruments."
+  },
+  "ice_sled_buoy--tool_kin--wind_reed_skiff": {
+    "note": "Twin-runner Floekin and shuttle-shaped Reevilo belong to the lightweight wooden glider and skiff family."
+  },
+  "ice_tundra_dreadnought--myth_kin--star_skyhoof_steed": {
+    "note": "Rimbragard and Voltrazent share the Eurasian steppe mythic motif of winged antlered griffins and gilded celestial steeds."
+  },
+  "ice_tundra_dreadnought--tool_kin--metal_chronos_engine": {
+    "note": "Rimbragard with its frost-plated mechanical wings and hydraulic Clepsarche belong to the heavy armored automaton kin."
+  },
+  "light_foil_spark--evolution_family--light_orbit_beacon": {
+    "note": "Evolution family: Foiluxel (Juvenile) evolves into Foiluxor (Adolescent)."
+  },
+  "light_foil_spark--mentor--metal_citadel_colossus": {
+    "note": "Lobbing iron anvils from afar, Bastaurex mentors close-range Foiluxel in opening distance to command the firing lane."
+  },
+  "light_orbit_beacon--evolution_family--light_radiant_cyclotron": {
+    "note": "Evolution family: Foiluxor (Adolescent) evolves into Foiluxion (Adult)."
+  },
+  "light_peacock_crest--evolution_family--light_peacock_peachick": {
+    "note": "Evolution family: Dawnplume Peachick (Juvenile) evolves into Coronacrest Peacock (Adolescent)."
+  },
+  "light_peacock_crest--evolution_family--light_solar_peacock": {
+    "note": "Evolution family: Coronacrest Peacock (Adolescent) evolves into Solar Peacock (Adult)."
+  },
+  "light_radiant_cyclotron--mentor--thunder_dune_larva": {
+    "note": "Commanding orbital coils at range, Foiluxion mentors close-arcing Dunarcling in directing clean electromagnetic pulses."
+  },
+  "light_solar_peacock--myth_kin--sun_array_skyheron": {
+    "note": "Solar Peacock and Mirravault are twin solar sacred birds bearing blazing eye-spot fans and heliostat mirror arrays."
+  },
+  "metal_anvil_calf--evolution_family--metal_forge_charger": {
+    "note": "Evolution family: Anvilcalf (Juvenile) evolves into Forgecharger (Adolescent)."
+  },
+  "metal_anvil_rhino--evolution_family--metal_forge_charger": {
+    "note": "Evolution family: Forgecharger (Adolescent) evolves into Anvilrhino (Adult)."
+  },
+  "metal_armillary_sentry--evolution_family--metal_gimbal_orb": {
+    "note": "Evolution family: Gimbal Orb (Juvenile) evolves into Armillary Sentry (Adolescent)."
+  },
+  "metal_armillary_sentry--evolution_family--metal_orbital_armillary": {
+    "note": "Evolution family: Armillary Sentry (Adolescent) evolves into Orbital Armillary (Adult)."
+  },
+  "metal_chronos_engine--evolution_family--metal_gear_strider": {
+    "note": "Evolution family: Clepsward (Adolescent) evolves into Clepsarche (Adult)."
+  },
+  "metal_citadel_colossus--evolution_family--metal_winged_bull": {
+    "note": "Evolution family: Bastauron (Adolescent) evolves into Bastaurex (Adult)."
+  },
+  "metal_citadel_colossus--tool_kin--metal_halberd_pangolin": {
+    "note": "Bastaurex and Halberd Pangolin share the heavy cold-forged citadel-defense metallic armor lineage."
+  },
+  "metal_citadel_colossus--tool_kin--shadow_iron_cavalier": {
+    "note": "Bronze-masked Bastaurex and iron-barded Thrumarch share the heavily armored metallic warbeast lineage."
+  },
+  "metal_clock_chick--evolution_family--metal_gear_strider": {
+    "note": "Evolution family: Clepspro (Juvenile) evolves into Clepsward (Adolescent)."
+  },
+  "metal_clock_chick--tool_kin--sun_mirror_chick": {
+    "note": "Clepspro's clepsydra gears and Mirrill's sun-tracking mirror crest both derive from precision timekeeping and solar instruments."
+  },
+  "metal_gate_calf--evolution_family--metal_winged_bull": {
+    "note": "Evolution family: Bastaurin (Juvenile) evolves into Bastauron (Adolescent)."
+  },
+  "metal_gate_calf--tool_kin--shadow_tundra_foal": {
+    "note": "Bronze-crested Bastaurin and iron-dappled Thrumlet share forged metallic harness and armor ornamentation."
+  },
+  "metal_gyro_hummingbird--evolution_family--metal_hummingbird_hover": {
+    "note": "Evolution family: Maghover Hummer (Adolescent) evolves into Gyro Hummingbird (Adult)."
+  },
+  "metal_halberd_pangolin--evolution_family--metal_pangolin_lancer": {
+    "note": "Evolution family: Halbertail Pangolin (Adolescent) evolves into Halberd Pangolin (Adult)."
+  },
+  "metal_hummingbird_dart--evolution_family--metal_hummingbird_hover": {
+    "note": "Evolution family: Needledart Hummer (Juvenile) evolves into Maghover Hummer (Adolescent)."
+  },
+  "metal_pangolin_lancer--evolution_family--metal_pangolin_squire": {
+    "note": "Evolution family: Steelscale Squire (Juvenile) evolves into Halbertail Pangolin (Adolescent)."
+  },
+  "moon_longnight_wolf--evolution_family--moon_shade_wolf": {
+    "note": "Evolution family: Niverren (Adolescent) evolves into Nivervast (Adult)."
+  },
+  "moon_longnight_wolf--rival_symbiosis--thunder_aurora_lynx": {
+    "note": "Nivervast and Aurora Lynx hunt along the same far-northern snowline as fierce arctic rivals."
+  },
+  "moon_lunaveil_serpent--evolution_family--moon_ouroshade_serpent": {
+    "note": "Evolution family: Lunaveil (Adolescent) evolves into Ouroshade (Adult)."
+  },
+  "moon_lunaveil_serpent--evolution_family--moon_umbraboa_serpent": {
+    "note": "Evolution family: Umbraboa (Juvenile) evolves into Lunaveil (Adolescent)."
+  },
+  "moon_night_pup--evolution_family--moon_shade_wolf": {
+    "note": "Evolution family: Nivetch (Juvenile) evolves into Niverren (Adolescent)."
+  },
+  "moon_night_pup--rival_symbiosis--star_blaze_foal": {
+    "note": "Flanking Nivetch and spark-charging Voltfoal embody the classic steppe rivalry of wolf pup and wild foal."
+  },
+  "moon_noctoboros_overload--evolution_family--moon_ouroshade_serpent": {
+    "note": "Evolution family: Ouroshade (Adult) evolves into Noctoboros (Overload)."
+  },
+  "moon_shade_wolf--rival_symbiosis--wind_bergglider_gull": {
+    "note": "Niverren dashing across polar frost and Nebatross diving from icy fog compete as air-and-land tundra hunters."
+  },
+  "mythic_earth_bastion_triceratops--evolution_family--mythic_earth_crag_calf": {
+    "note": "Evolution family: Terragis Calf (Juvenile) evolves into Terragis Bastion (Adolescent)."
+  },
+  "mythic_earth_bastion_triceratops--evolution_family--mythic_earth_sovereign_triceratops": {
+    "note": "Evolution family: Terragis Bastion (Adolescent) evolves into Terragis Sovereign (Adult)."
+  },
+  "mythic_earth_sovereign_triceratops--myth_kin--mythic_wood_sovereign_sauropod": {
+    "note": "Terragis Sovereign and Sylvanis Sovereign stand together as the steadfast defensive pillars of Mountain and Forest among the Four Mythics."
+  },
+  "mythic_earth_sovereign_triceratops--rival_symbiosis--mythic_fire_sovereign_tyrannosaur": {
+    "note": "Raging Pyrorex Sovereign and unyielding Terragis Sovereign enact the timeless mythic clash of unstoppable spear and immovable shield."
+  },
+  "mythic_fire_ember_tyrant--evolution_family--mythic_fire_magma_tyrant": {
+    "note": "Evolution family: Pyrorex Hatchling (Juvenile) evolves into Pyrorex Magma (Adolescent)."
+  },
+  "mythic_fire_magma_tyrant--evolution_family--mythic_fire_sovereign_tyrannosaur": {
+    "note": "Evolution family: Pyrorex Magma (Adolescent) evolves into Pyrorex Sovereign (Adult)."
+  },
+  "mythic_fire_sovereign_tyrannosaur--myth_kin--mythic_wind_sovereign_pterosaur": {
+    "note": "Pyrorex Sovereign and Zephyris Sovereign stand together as the swift offensive pillars of Fire and Gale among the Four Mythics."
+  },
+  "mythic_thunder_gilt_fledgling--evolution_family--mythic_thunder_halo_roc": {
+    "note": "Evolution family: Garudavolt Fledgling (Juvenile) evolves into Garudavolt Roc (Adolescent)."
+  },
+  "mythic_thunder_halo_roc--evolution_family--mythic_thunder_sovereign_garuda": {
+    "note": "Evolution family: Garudavolt Roc (Adolescent) evolves into Garudavolt Sovereign (Adult)."
+  },
+  "mythic_thunder_sovereign_garuda--rival_symbiosis--mythic_water_sovereign_kunpeng": {
+    "note": "Garudavolt Sovereign and Kunpeng Sovereign form a mythic taiji polarity mirroring radiant thunder and abyssal tide."
+  },
+  "mythic_water_abyss_fry--evolution_family--mythic_water_tide_kun": {
+    "note": "Evolution family: Kunpeng Abyss Fry (Juvenile) evolves into Kunpeng Tide (Adolescent)."
+  },
+  "mythic_water_sovereign_kunpeng--evolution_family--mythic_water_tide_kun": {
+    "note": "Evolution family: Kunpeng Tide (Adolescent) evolves into Kunpeng Sovereign (Adult)."
+  },
+  "mythic_wind_crest_glider--evolution_family--mythic_wind_gale_hatchling": {
+    "note": "Evolution family: Zephyris Hatchling (Juvenile) evolves into Zephyris Glider (Adolescent)."
+  },
+  "mythic_wind_crest_glider--evolution_family--mythic_wind_sovereign_pterosaur": {
+    "note": "Evolution family: Zephyris Glider (Adolescent) evolves into Zephyris Sovereign (Adult)."
+  },
+  "mythic_wood_canopy_sauropod--evolution_family--mythic_wood_sovereign_sauropod": {
+    "note": "Evolution family: Sylvanis Canopy (Adolescent) evolves into Sylvanis Sovereign (Adult)."
+  },
+  "mythic_wood_canopy_sauropod--evolution_family--mythic_wood_sprout_sauropod": {
+    "note": "Evolution family: Sylvanis Hatchling (Juvenile) evolves into Sylvanis Canopy (Adolescent)."
+  },
+  "shadow_abyss_nautilus--evolution_family--shadow_nautilus_drifter": {
+    "note": "Evolution family: Shadecoil Nautilus (Adolescent) evolves into Abyss Nautilus (Adult)."
+  },
+  "shadow_abyss_nautilus--rival_symbiosis--water_abyssal_leviathan": {
+    "note": "Abyss Nautilus and Ivorrath patrol the lightless ocean trenches, contesting dominance over the deep abyss."
+  },
+  "shadow_false_balance--evolution_family--shadow_false_scale": {
+    "note": "Evolution family: False Balance (Adolescent) evolves into False Scale (Adult)."
+  },
+  "shadow_false_balance--evolution_family--shadow_tilted_plumb": {
+    "note": "Evolution family: Tilted Plumb (Juvenile) evolves into False Balance (Adolescent)."
+  },
+  "shadow_horizon_crocuta--evolution_family--shadow_horizon_hyena": {
+    "note": "Evolution family: Horizon Hyena (Adolescent) evolves into Horizon Crocuta (Adult)."
+  },
+  "shadow_horizon_cub--evolution_family--shadow_horizon_hyena": {
+    "note": "Evolution family: Horizon Cub (Juvenile) evolves into Horizon Hyena (Adolescent)."
+  },
+  "shadow_iron_cavalier--evolution_family--shadow_reverb_charger": {
+    "note": "Evolution family: Thrumare (Adolescent) evolves into Thrumarch (Adult)."
+  },
+  "shadow_iron_cavalier--myth_kin--star_skyhoof_steed": {
+    "note": "Thrumarch and Voltrazent share the Turkic heroic epic tradition of mythic iron-clad chargers and winged celestial steeds."
+  },
+  "shadow_leaflet_dove--evolution_family--shadow_rumor_squab": {
+    "note": "Evolution family: Rumor Squab (Juvenile) evolves into Leaflet Dove (Adolescent)."
+  },
+  "shadow_leaflet_dove--evolution_family--shadow_slogan_pigeon": {
+    "note": "Evolution family: Leaflet Dove (Adolescent) evolves into Slogan Pigeon (Adult)."
+  },
+  "shadow_micro_screen--evolution_family--shadow_wiretap_monitor": {
+    "note": "Evolution family: Microscreen (Juvenile) evolves into Wiretap Monitor (Adolescent)."
+  },
+  "shadow_nautilus_drifter--evolution_family--shadow_nautilus_spat": {
+    "note": "Evolution family: Inkshell Nautilus (Juvenile) evolves into Shadecoil Nautilus (Adolescent)."
+  },
+  "shadow_panoptic_screen--evolution_family--shadow_wiretap_monitor": {
+    "note": "Evolution family: Wiretap Monitor (Adolescent) evolves into Panoptic Screen (Adult)."
+  },
+  "shadow_reverb_charger--evolution_family--shadow_tundra_foal": {
+    "note": "Evolution family: Thrumlet (Juvenile) evolves into Thrumare (Adolescent)."
+  },
+  "shadow_reverb_charger--rival_symbiosis--thunder_crimson_crawler": {
+    "note": "Tundra-galloping Thrumare and desert-arcing Dunarcrawl embody the harsh rivalry of Inner Asian steppe and desert."
+  },
+  "shadow_tundra_foal--mentor--thunder_gobi_voltwyrm": {
+    "note": "Firing plasma beams from beneath the dunes, Dunarcwyrm mentors the resonant Thrumlet in timing flank ambushes."
+  },
+  "star_astrodra_overload--evolution_family--star_tetracloud_elephant": {
+    "note": "Evolution family: Tetracloud (Adult) evolves into Astrodra (Overload)."
+  },
+  "star_blaze_foal--evolution_family--star_storm_colt": {
+    "note": "Evolution family: Voltfoal (Juvenile) evolves into Voltrmane (Adolescent)."
+  },
+  "star_blaze_foal--mentor--wind_monsoon_galeon": {
+    "note": "Cruising swiftly on monsoon gusts, Reevilora mentors the stumbling Voltfoal in riding the wind at full stride."
+  },
+  "star_hatcalf_elephant--evolution_family--star_volttusk_elephant": {
+    "note": "Evolution family: Hatcalf (Juvenile) evolves into Volttusk (Adolescent)."
+  },
+  "star_skyhoof_steed--evolution_family--star_storm_colt": {
+    "note": "Evolution family: Voltrmane (Adolescent) evolves into Voltrazent (Adult)."
+  },
+  "star_tetracloud_elephant--evolution_family--star_volttusk_elephant": {
+    "note": "Evolution family: Volttusk (Adolescent) evolves into Tetracloud (Adult)."
+  },
+  "sun_array_skyheron--evolution_family--sun_heliostat_heron": {
+    "note": "Evolution family: Mirravel (Adolescent) evolves into Mirravault (Adult)."
+  },
+  "sun_array_skyheron--mentor--wood_fern_chick": {
+    "note": "Soaring high above, Mirravault guides the fledgling Virellet in mastering wing spread and aerial spacing."
+  },
+  "sun_array_skyheron--tool_kin--wind_monsoon_galeon": {
+    "note": "Mirravault's cloud-buoy mirror array and Reevilora's embroidered cloud sails share high-altitude aerodynamic vessel origins."
+  },
+  "sun_heliostat_heron--evolution_family--sun_mirror_chick": {
+    "note": "Evolution family: Mirrill (Juvenile) evolves into Mirravel (Adolescent)."
+  },
+  "sun_heliostat_heron--rival_symbiosis--water_wave_elver": {
+    "note": "Poised on one leg, Mirravel and wave-skimming Brinelle mirror the natural rivalry of wading heron and silver eel."
+  },
+  "sun_hexarose_fox--evolution_family--sun_solakitsune_overload": {
+    "note": "Evolution family: Hexarose (Adult) evolves into Solakitsune (Overload)."
+  },
+  "sun_hexarose_fox--evolution_family--sun_trisol_fox": {
+    "note": "Evolution family: Trisol (Adolescent) evolves into Hexarose (Adult)."
+  },
+  "sun_solpip_fox--evolution_family--sun_trisol_fox": {
+    "note": "Evolution family: Solpip (Juvenile) evolves into Trisol (Adolescent)."
+  },
+  "thunder_arc_weaver--evolution_family--thunder_emp_tarantula": {
+    "note": "Evolution family: Arc Weaver (Adolescent) evolves into EMP Tarantula (Adult)."
+  },
+  "thunder_arc_weaver--evolution_family--thunder_jammer_mite": {
+    "note": "Evolution family: Jammer Mite (Juvenile) evolves into Arc Weaver (Adolescent)."
+  },
+  "thunder_aurora_lynx--evolution_family--thunder_lynx_stalker": {
+    "note": "Evolution family: Frostvolt Lynx (Adolescent) evolves into Aurora Lynx (Adult)."
+  },
+  "thunder_crimson_crawler--evolution_family--thunder_dune_larva": {
+    "note": "Evolution family: Dunarcling (Juvenile) evolves into Dunarcrawl (Adolescent)."
+  },
+  "thunder_crimson_crawler--evolution_family--thunder_gobi_voltwyrm": {
+    "note": "Evolution family: Dunarcrawl (Adolescent) evolves into Dunarcwyrm (Adult)."
+  },
+  "thunder_dune_larva--rival_symbiosis--wood_fern_chick": {
+    "note": "Static-ringed Dunarcling and fern-crested Virellet mirror the natural predator-prey standoff of forest bird and desert larva."
+  },
+  "thunder_lynx_kitten--evolution_family--thunder_lynx_stalker": {
+    "note": "Evolution family: Sparkear Lynx (Juvenile) evolves into Frostvolt Lynx (Adolescent)."
+  },
+  "water_abyss_angler--evolution_family--water_trench_lure": {
+    "note": "Evolution family: Trench Lure (Adolescent) evolves into Abyss Angler (Adult)."
+  },
+  "water_abyssal_leviathan--evolution_family--water_harpoon_cetacean": {
+    "note": "Evolution family: Ivorrake (Adolescent) evolves into Ivorrath (Adult)."
+  },
+  "water_abyssal_leviathan--tool_kin--wind_pelagic_soarer": {
+    "note": "Mast-scarred Ivorrath and sail-tasseled Nebatrion share the rigging and armaments heritage of old pelagic vessels."
+  },
+  "water_catamaran_serpent--evolution_family--water_skiff_eel": {
+    "note": "Evolution family: Brinavela (Adolescent) evolves into Brinamar (Adult)."
+  },
+  "water_catamaran_serpent--tool_kin--wind_monsoon_galeon": {
+    "note": "Brinamar's twin-hull crab-claw sails and Reevilora's tiered cloud sails share a grand monsoon sailing-vessel lineage."
+  },
+  "water_catamaran_serpent--tool_kin--wood_canopy_regent": {
+    "note": "Brinamar's painted catamaran flanks and Vireloria's carved gilded perch share traditional hand-painted craft artistry."
+  },
+  "water_gloom_fry--evolution_family--water_trench_lure": {
+    "note": "Evolution family: Gloom Fry (Juvenile) evolves into Trench Lure (Adolescent)."
+  },
+  "water_harpoon_cetacean--evolution_family--water_ivory_calf": {
+    "note": "Evolution family: Ivorrin (Juvenile) evolves into Ivorrake (Adolescent)."
+  },
+  "water_ivory_calf--mentor--wood_lotus_wyrm": {
+    "note": "Commanding swirling water blossoms from range, Arecorona mentors frontline Ivorrin in pacing its breath and currents."
+  },
+  "water_lotus_manatee--evolution_family--water_manatee_wader": {
+    "note": "Evolution family: Lotuspad Manatee (Adolescent) evolves into Lotus Manatee (Adult)."
+  },
+  "water_lotus_manatee--tool_kin--wood_lotus_wyrm": {
+    "note": "Lotus Manatee and Arecorona both live in symbiosis with purifying wetland lotuses, blending Water serenity with Wood vitality."
+  },
+  "water_manatee_calf--evolution_family--water_manatee_wader": {
+    "note": "Evolution family: Lotusbud Manatee (Juvenile) evolves into Lotuspad Manatee (Adolescent)."
+  },
+  "water_skiff_eel--evolution_family--water_wave_elver": {
+    "note": "Evolution family: Brinelle (Juvenile) evolves into Brinavela (Adolescent)."
+  },
+  "water_skiff_eel--tool_kin--wind_reed_skiff": {
+    "note": "Brinavela's wood-grain outrigger skiff and Reevilo's shuttle reed boat belong to the light watercraft kin."
+  },
+  "water_wave_elver--rival_symbiosis--wood_betel_sprout": {
+    "note": "Wave-gliding Brinelle and riverbank Arecette share tropical coastal waters in agile ecological competition."
+  },
+  "water_wave_elver--rival_symbiosis--wood_plume_peafowl": {
+    "note": "Virelume and Brinelle echo the vibrant forest bird preying upon agile coastal eels."
+  },
+  "wind_bergglider_gull--evolution_family--wind_crossbow_fledgling": {
+    "note": "Evolution family: Nebalin (Juvenile) evolves into Nebatross (Adolescent)."
+  },
+  "wind_bergglider_gull--evolution_family--wind_pelagic_soarer": {
+    "note": "Evolution family: Nebatross (Adolescent) evolves into Nebatrion (Adult)."
+  },
+  "wind_blackwing_corvus--evolution_family--wind_razor_raven": {
+    "note": "Evolution family: Razor Raven (Adolescent) evolves into Blackwing Corvus (Adult)."
+  },
+  "wind_dusk_corvid--evolution_family--wind_razor_raven": {
+    "note": "Evolution family: Dusk Corvid (Juvenile) evolves into Razor Raven (Adolescent)."
+  },
+  "wind_flute_cruiser--evolution_family--wind_monsoon_galeon": {
+    "note": "Evolution family: Reevilane (Adolescent) evolves into Reevilora (Adult)."
+  },
+  "wind_flute_cruiser--evolution_family--wind_reed_skiff": {
+    "note": "Evolution family: Reevilo (Juvenile) evolves into Reevilane (Adolescent)."
+  },
+  "wind_frigate_chick--evolution_family--wind_frigate_skimmer": {
+    "note": "Evolution family: Redpouch Frigate (Juvenile) evolves into Shearwind Frigate (Adolescent)."
+  },
+  "wind_frigate_glider--evolution_family--wind_frigate_skimmer": {
+    "note": "Evolution family: Shearwind Frigate (Adolescent) evolves into Sonic Frigate (Adult)."
+  },
+  "wind_frigate_glider--rival_symbiosis--wind_pelagic_soarer": {
+    "note": "Sonic Frigate and Nebatrion both patrol the pelagic stratosphere, competing along high-altitude oceanic airlanes."
+  },
+  "wood_abyss_nepenthes--evolution_family--wood_blight_pitcher": {
+    "note": "Evolution family: Blight Pitcher (Adolescent) evolves into Abyss Nepenthes (Adult)."
+  },
+  "wood_acid_bud--evolution_family--wood_blight_pitcher": {
+    "note": "Evolution family: Acid Bud (Juvenile) evolves into Blight Pitcher (Adolescent)."
+  },
+  "wood_bamboo_okapi--evolution_family--wood_okapi_stalker": {
+    "note": "Evolution family: Greennode Okapi (Adolescent) evolves into Bamboospear Okapi (Adult)."
+  },
+  "wood_bamboo_okapi--myth_kin--wood_canopy_regent": {
+    "note": "Bamboospear Okapi and Vireloria dwell deep within ancient woods as twin Wood guardians of canopy waterways."
+  },
+  "wood_betel_sprout--evolution_family--wood_garland_serpent": {
+    "note": "Evolution family: Arecette (Juvenile) evolves into Arecoil (Adolescent)."
+  },
+  "wood_canopy_regent--evolution_family--wood_plume_peafowl": {
+    "note": "Evolution family: Virelume (Adolescent) evolves into Vireloria (Adult)."
+  },
+  "wood_fern_chick--evolution_family--wood_plume_peafowl": {
+    "note": "Evolution family: Virellet (Juvenile) evolves into Virelume (Adolescent)."
+  },
+  "wood_garland_serpent--evolution_family--wood_lotus_wyrm": {
+    "note": "Evolution family: Arecoil (Adolescent) evolves into Arecorona (Adult)."
+  },
+  "wood_okapi_fawn--evolution_family--wood_okapi_stalker": {
+    "note": "Evolution family: Bambooshoot Okapi (Juvenile) evolves into Greennode Okapi (Adolescent)."
+  }
+}

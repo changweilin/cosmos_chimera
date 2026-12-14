@@ -15,6 +15,7 @@ namespace Cosmimera.WorldGen
     /// noise in Q16 fixed point cannot. The only doubles are literal constants converted once (IEEE exact).
     /// Grid coordinates use half-cells: px = 2x − 255, py = 255 − 2y (row 0 = north), so the centre is (0, 0), edge
     /// midpoints sit at ±255 and every value stays an integer.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class LandformSynth
     {

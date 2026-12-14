@@ -7,6 +7,7 @@ using Cosmimera.GameData;
 using Cosmimera.Lobby;
 using Cosmimera.Save;
 using UnityEngine;
+using FollowerLoadoutMode = Cosmimera.Save.FollowerLoadoutMode;
 
 namespace Cosmimera.Bootstrap.Demo
 {

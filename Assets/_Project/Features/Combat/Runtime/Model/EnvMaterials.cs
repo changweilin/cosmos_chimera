@@ -105,6 +105,7 @@ namespace Cosmimera.Combat
     /// Reactions and resist of a composite use its <see cref="Dominant"/> substance (highest weight, first on ties);
     /// the design table gives buildings composition only, and a per-substance damage split would need per-part HP
     /// the design does not have. Opacity is the weight-averaged value, as the shadow rule specifies.
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class Composition
     {

@@ -166,7 +166,7 @@ class MoveAndRosterBalanceTests(unittest.TestCase):
         general_moves = {k: v for k, v in self.moves.items() if k not in mythic_move_ids and k not in starter_sig_move_ids}
         general_traits = {k: v for k, v in self.traits.items() if k not in mythic_trait_ids}
 
-        self.assertEqual(274, len(general_moves))
+        self.assertEqual(288, len(general_moves))
         self.assertEqual(147, len(general_traits))
         self.assertEqual(6, len(mythic_move_ids))
         self.assertEqual(6, len(mythic_trait_ids))
@@ -175,7 +175,7 @@ class MoveAndRosterBalanceTests(unittest.TestCase):
         self.assertEqual({"light": 2, "shadow": 2, "thunder": 2}, dict(Counter(self.moves[mid]["element"] for mid in starter_sig_move_ids)))
         m_stars = Counter(m["star"] for m in general_moves.values())
         t_stars = Counter(t["star"] for t in general_traits.values())
-        self.assertEqual({1: 189, 2: 75, 3: 10}, dict(m_stars))
+        self.assertEqual({1: 202, 2: 76, 3: 10}, dict(m_stars))
         self.assertEqual({1: 98, 2: 39, 3: 10}, dict(t_stars))
         move_3star_elems = {m["element"] for m in general_moves.values() if m["star"] == 3}
         trait_3star_elems = {trait_element(tid, self.fu_by_u) for tid, t in general_traits.items() if t["star"] == 3}
@@ -195,17 +195,17 @@ class MoveAndRosterBalanceTests(unittest.TestCase):
         mythic_move_ids = {c["signature_move"] for c in self.creatures if c.get("mythic") is True}
         starter_sig_move_ids = {c["signature_move"] for c in self.creatures if c["line_id"].startswith("starter_")}
         all_moves = [v for k, v in self.moves.items() if k not in mythic_move_ids and k not in starter_sig_move_ids]
-        self.assertEqual({"damage": 110, "both": 110, "effect": 54}, dict(Counter(m["kind"] for m in all_moves)))
+        self.assertEqual({"damage": 112, "both": 122, "effect": 54}, dict(Counter(m["kind"] for m in all_moves)))
 
         dmg = [m for m in all_moves if m["kind"] != "effect"]
-        self.assertEqual({"yang": 110, "yin": 110}, dict(Counter(m["polarity"] for m in dmg)))
-        self.assertEqual({"melee": 110, "mid": 55, "long": 55}, dict(Counter(m["range_class"] for m in dmg)))
+        self.assertEqual({"yang": 117, "yin": 117}, dict(Counter(m["polarity"] for m in dmg)))
+        self.assertEqual({"melee": 116, "mid": 61, "long": 57}, dict(Counter(m["range_class"] for m in dmg)))
         quads = Counter((m["polarity"], "melee" if m["range_class"] == "melee" else "ranged") for m in dmg)
-        self.assertEqual({("yang", "melee"): 55, ("yang", "ranged"): 55, ("yin", "melee"): 55, ("yin", "ranged"): 55}, dict(quads))
+        self.assertEqual({("yang", "melee"): 61, ("yang", "ranged"): 56, ("yin", "melee"): 55, ("yin", "ranged"): 62}, dict(quads))
 
         el_counts = Counter(m["element"] for m in all_moves)
         self.assertEqual(10, len(el_counts))
-        self.assertTrue(all(25 <= v <= 29 for v in el_counts.values()), el_counts)
+        self.assertTrue(all(27 <= v <= 32 for v in el_counts.values()), el_counts)
 
         shape_counts = Counter(m["shape"] for m in all_moves)
         self.assertGreaterEqual(shape_counts["arc"], 18)
@@ -214,7 +214,7 @@ class MoveAndRosterBalanceTests(unittest.TestCase):
         ailments = Counter(m["effect"]["params"]["ailment"] for m in all_moves
                            if m.get("effect", {}).get("type") == "apply_ailment")
         self.assertEqual(10, len(ailments))
-        self.assertTrue(all(5 <= v <= 7 for v in ailments.values()), ailments)
+        self.assertTrue(all(6 <= v <= 8 for v in ailments.values()), ailments)
 
         # Ensure probabilistic moves, HP-cost moves, berserk/self_effects, and heals all exist meaningfully.
         self.assertGreaterEqual(sum(1 for m in all_moves if m.get("effect_chance", 100) < 100), 25)

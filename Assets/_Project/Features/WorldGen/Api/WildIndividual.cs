@@ -13,6 +13,7 @@ namespace Cosmimera.WorldGen
     /// Irwin–Hall: the sum of 12 uniform 16-bit integers minus 6·65536 approximates N(0, 65536²) with no floating point,
     /// so every backend draws the same value and every call consumes exactly 12 numbers even when sd is 0 (the stream
     /// position must not depend on data). Pre: none beyond the method's. Side effects: none.
+    /// Post: maintains type invariants across operations as documented per member.
     /// </remarks>
     public static class BoundedNormal
     {

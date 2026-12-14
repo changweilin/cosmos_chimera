@@ -1,4 +1,5 @@
 using Cosmimera.Core.Contracts;
+using Cosmimera.GameData;
 
 namespace Cosmimera.Combat
 {
@@ -9,6 +10,7 @@ namespace Cosmimera.Combat
     /// <remarks>
     /// The envelope checked here is the arithmetic-safety envelope of tools/balance/derived_stats.py, not a balance
     /// range: inside it every intermediate of <see cref="DerivedStats"/> fits Int64 and every result fits Int32.
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class DerivedStatsCoefficients
     {
@@ -197,6 +199,7 @@ namespace Cosmimera.Combat
     /// Every formula quantizes in the documented order (floor per division, CD multiplied then ceiled); fusing
     /// divisions would change results against tools/balance/golden_derived_stats.json. All arithmetic is Int64 —
     /// coefficient ≤ 1e6 × stat ≤ 1e6 and Int32 move values × 2000‰ both stay far below Int64 range.
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class DerivedStats
     {
@@ -237,6 +240,28 @@ namespace Cosmimera.Combat
         {
             Contract.Requires(hpPoints >= 0, "hpPoints must be nonnegative");
             long hp = (long)hpPoints * _c.HpPerPoint;
+            return hp < 1 ? 1 : hp > int.MaxValue ? int.MaxValue : (int)hp;
+        }
+
+        /// <summary>Max HP for <paramref name="hpPoints"/> plus a level-scaled flat HP floor (<c>combat_balance.hp_base_flat</c>).</summary>
+        /// <remarks>
+        /// Pre: hpPoints >= 0; 0 &lt;= hpBaseFlat &lt;= CombatBalanceTuning.MaxHpBaseFlat;
+        ///      1 &lt;= levelPpm &lt;= LevelCurve.PpmOne.
+        /// Post: max(1, hpPoints * HpPerPoint + round_half_up(hpBaseFlat * levelPpm / LevelCurve.PpmOne)) capped at int.MaxValue;
+        ///       equals <see cref="MaxHpFromPoints(int)"/> when hpBaseFlat == 0.
+        /// Side effects: none (pure).
+        /// </remarks>
+        public int MaxHpFromPoints(int hpPoints, int hpBaseFlat, int levelPpm = LevelCurve.PpmOne)
+        {
+            Contract.Requires(hpPoints >= 0, "hpPoints must be nonnegative");
+            Contract.Requires(hpBaseFlat >= 0 && hpBaseFlat <= CombatBalanceTuning.MaxHpBaseFlat,
+                "hpBaseFlat must be 0..MaxHpBaseFlat");
+            Contract.Requires(levelPpm > 0 && levelPpm <= LevelCurve.PpmOne,
+                "levelPpm must be in 1..LevelCurve.PpmOne");
+            long flatBonus = hpBaseFlat > 0
+                ? ((long)hpBaseFlat * levelPpm + LevelCurve.PpmOne / 2) / LevelCurve.PpmOne
+                : 0L;
+            long hp = (long)hpPoints * _c.HpPerPoint + flatBonus;
             return hp < 1 ? 1 : hp > int.MaxValue ? int.MaxValue : (int)hp;
         }
 

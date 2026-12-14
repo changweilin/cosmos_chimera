@@ -353,7 +353,7 @@ namespace Cosmimera.Combat.Tests
             enc.SetPlayerHpPool(new[] { u0.Id, u1.Id });
 
             CreatureStats scaled0 = u0.Def.Stats.AtLevel(10);
-            int expected0 = (int)((long)_balance.Stats.MaxHpFromPoints(scaled0.Hp + 10) * 120L / 100L);
+            int expected0 = (int)((long)_balance.Stats.MaxHpFromPoints(scaled0.Hp + 10, _balance.Tuning.HpBaseFlat, LevelCurve.Ppm(10)) * 120L / 100L);
             Assert.That(u0.Combatant.MaxHp, Is.EqualTo(expected0));
             Assert.That(u0.Combatant.MaxHp, Is.GreaterThan(raw0));
             Assert.That(u1.Combatant.MaxHp, Is.GreaterThan(raw1));
@@ -362,12 +362,12 @@ namespace Cosmimera.Combat.Tests
 
             enc.SetLevel(u0.Id, 20);
             CreatureStats scaled20 = u0.Def.Stats.AtLevel(20);
-            int expected0Lv20 = (int)((long)_balance.Stats.MaxHpFromPoints(scaled20.Hp + 10) * 120L / 100L);
+            int expected0Lv20 = (int)((long)_balance.Stats.MaxHpFromPoints(scaled20.Hp + 10, _balance.Tuning.HpBaseFlat, LevelCurve.Ppm(20)) * 120L / 100L);
             Assert.That(u0.Combatant.MaxHp, Is.EqualTo(expected0Lv20));
 
             // Replace pool without u0: gear HP bonus is cleared from u0 and applied to u2.
             enc.SetPlayerHpPool(new[] { u1.Id, u2.Id });
-            Assert.That(u0.Combatant.MaxHp, Is.EqualTo(_balance.Stats.MaxHpFromPoints(scaled20.Hp)));
+            Assert.That(u0.Combatant.MaxHp, Is.EqualTo(_balance.Stats.MaxHpFromPoints(scaled20.Hp, _balance.Tuning.HpBaseFlat, LevelCurve.Ppm(20))));
             Assert.That(u2.Combatant.MaxHp, Is.GreaterThan(raw2));
         }
 
@@ -384,13 +384,13 @@ namespace Cosmimera.Combat.Tests
             enc.AttachPlayer(vitals, 100, 100);
             enc.SetPlayerHpPool(new[] { u0.Id, u1.Id });
 
-            vitals.ApplyDamage(60, 10);
+            vitals.ApplyDamage(120, 10);
             u1.Combatant.ApplyDirectDamage(40, 10);
             int u1DamagedHp = u1.Combatant.Hp;
 
             int healed = vitals.Heal(15, 20);
             Assert.That(healed, Is.EqualTo(15));
-            Assert.That(u0.Combatant.Hp, Is.EqualTo(u0.Combatant.MaxHp - 45));
+            Assert.That(u0.Combatant.Hp, Is.EqualTo(u0.Combatant.MaxHp - 105));
             Assert.That(u1.Combatant.Hp, Is.EqualTo(u1DamagedHp));
 
             int pctHealed = vitals.HealPercent(25, 30);

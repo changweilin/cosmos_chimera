@@ -1,15 +1,47 @@
 {
   "model_version": 1,
   "stat_effective_cap": 10000,
-  "hp": {"base": 600, "gain": 900, "half_stat": 100, "per_point": 10},
+  "hp": {
+    "base": 600,
+    "gain": 900,
+    "half_stat": 100,
+    "per_point": 10
+  },
   "shared_base_stat": 100,
-  "damage": {"ratio_min_permille": 250, "ratio_max_permille": 4000, "exp_step": 50, "level_diff_double_step": 25},
-  "melee_volume": {"gain_permille": 1000, "half_stat": 100},
-  "ranged_distance": {"gain_permille": 500, "half_stat": 100, "cap_mm": 36000, "horizon_factor_permille": 775, "horizon_eye_height_mm": 1700},
-  "cd": {"min_permille": 400, "half_stat": 100, "floor_ms": 250},
-  "speed": {"base_mm_s": 4000, "gain_mm_s": 2000, "half_stat": 100},
-  "evasion": {"cap_permille": 400, "half_stat": 150},
-  "hit": {"floor_permille": 50},
+  "damage": {
+    "ratio_min_permille": 250,
+    "ratio_max_permille": 4000,
+    "exp_step": 50,
+    "level_diff_double_step": 25
+  },
+  "melee_volume": {
+    "gain_permille": 1000,
+    "half_stat": 100
+  },
+  "ranged_distance": {
+    "gain_permille": 500,
+    "half_stat": 100,
+    "cap_mm": 36000,
+    "horizon_factor_permille": 775,
+    "horizon_eye_height_mm": 1700
+  },
+  "cd": {
+    "min_permille": 400,
+    "half_stat": 100,
+    "floor_ms": 250
+  },
+  "speed": {
+    "base_mm_s": 4000,
+    "gain_mm_s": 2000,
+    "half_stat": 100
+  },
+  "evasion": {
+    "cap_permille": 400,
+    "half_stat": 150
+  },
+  "hit": {
+    "floor_permille": 50
+  },
   "hit_volume": {
     "height_mm": 2000,
     "front_width_mm": 1500,
@@ -21,11 +53,28 @@
     "target_cast_mid_mm": 12000,
     "target_cast_long_mm": 24000
   },
-  "team": {"switch_cooldown_ms": 3000, "moveset_switch_cooldown_ms": 2000},
-  "field": {"tick_ms": 1000},
-  "effects": {"multiplier_min_percent": 10, "multiplier_max_percent": 300},
-  "crit": {"base_rate_permille": 50, "base_damage_percent": 150},
-  "player": {"max_hp": 1000, "roll_duration_ms": 600, "roll_invulnerable_ms": 400, "roll_cooldown_ms": 800, "base_defense": 100},
+  "team": {
+    "switch_cooldown_ms": 3000,
+    "moveset_switch_cooldown_ms": 2000
+  },
+  "field": {
+    "tick_ms": 1000
+  },
+  "effects": {
+    "multiplier_min_percent": 10,
+    "multiplier_max_percent": 300
+  },
+  "crit": {
+    "base_rate_permille": 50,
+    "base_damage_percent": 150
+  },
+  "player": {
+    "max_hp": 1000,
+    "roll_duration_ms": 600,
+    "roll_invulnerable_ms": 400,
+    "roll_cooldown_ms": 800,
+    "base_defense": 100
+  },
   "field_utilities": {
     "weather_control_cooldown_ms": 180000,
     "harvest_damage_permille": 2000,
@@ -40,22 +89,221 @@
     "space_station_radius_permille": 1250,
     "space_ceiling_radius_permille": 1600
   },
-  "reference_move": {"cooldown_ms": 2000, "accuracy_percent": 100, "base_range_mm": 24000},
-  "capture": {"base_percent": 60, "boss_percent": 100, "mythic_percent": 100, "friendly_bonus_percent": 25, "stage_higher_bonus_percent": 15, "stage_lower_penalty_percent": 25},
-  "stagger": {"gauge_hp_permille": 300, "regen_delay_ms": 3000, "regen_permille_per_s": 200, "duration_ms": 2000, "damage_taken_bonus_percent": 25, "knockback_hp_permille": 150, "knockback_mm": 1500},
-  "block": {"base_permille": 350, "shield_permille": 750, "guard_attack_damage_permille": 500, "stance_hp_permille": 400, "stance_regen_delay_ms": 2000, "stance_regen_permille_per_s": 250, "guard_break_ms": 1500, "perfect_window_ms": 150, "move_speed_permille": 500, "reflect_percent": 25, "thorns_percent": 10, "mirror_reflect_percent": 100, "planted_front_half_angle_deg": 60, "spiked_shield_permille": 650, "mirror_shield_permille": 600, "pavise_shield_permille": 650},
-  "weapon_traits": {"bleed_chance_percent": 25, "bleed_tick_percent": 8, "bleed_duration_ms": 4000, "bleed_max_stacks": 5, "ailment_buildup_bonus_percent": 50, "buff_bonus_percent": 30, "block_pierce_points": 15, "stagger_bonus_percent": 40, "pull_mm": 1500},
-  "equipment": {"two_handed_damage_percent": 35, "dual_wield_speed_percent": 25},
-  "creature_roll": {"duration_ms": 600, "invulnerable_ms": 400, "cooldown_ms": 800, "perfect_dodge_ms": 150, "distance_height_permille": 1500},
-  "boss": {"windup_permille": 1500, "enrage": [{"hp_below_percent": 66, "move_speed_percent": 15, "cd_reduction_percent": 15}, {"hp_below_percent": 33, "move_speed_percent": 30, "cd_reduction_percent": 30}]},
-  "overload_gauge": {"max": 1000, "segment_cost": 250, "gain_on_hit": 80, "gain_on_damage_taken": 50, "gain_on_perfect_block": 160, "gain_on_perfect_dodge": 160},
-  "plus_move": {"damage_bonus_percent": 20, "weakness_damage_bonus_percent": 30, "block_pierce_min_percent": 25, "duration_bonus_percent": 35, "heal_bonus_percent": 30, "ailment_buildup_bonus_percent": 30, "range_bonus_percent": 20},
-  "encounter_stealth": {"suspicious_threshold": 400, "alert_threshold": 1000, "vision_half_angle_deg": 65, "backstrike_half_angle_deg": 60, "fill_per_sec_front": 900, "fill_per_sec_side": 450, "decay_per_sec": 300, "elite_size_permille": 1250, "elite_backstrike_stagger_permille": 500, "boss_backstrike_stagger_permille": 500, "battle_ring_radius_mm": 28000},
-  "chemistry": {"conduct_radius_mm": 6000, "conduct_max_hops": 4, "conduct_falloff_percent": 20, "conduct_shock_buildup": 45, "ice_bridge_radius_mm": 2500, "ice_bridge_duration_ms": 20000, "updraft_radius_mm": 4000, "updraft_linger_ms": 2000, "wind_spread_radius_mm": 6000, "wind_spread_heat": 600},
-  "materials": {"normal": {"tier": 1, "chance_percent": 10, "qty": 1}, "elite": {"tier": 2, "chance_percent": 60, "qty": 1}, "boss": {"tier": 3, "chance_percent": 100, "qty": 1}},
-  "ai": {"keep_distance_permille": 800, "close_in_permille": 500, "hold_permille": 900, "follow_leash_mm": 6000, "territory_mm": {"avoidant": 0, "vigilant": 4000, "tolerant": 8000, "territorial": 14000, "aggressive": 20000, "dominant": 28000}, "body_mm": {"xs": 200, "s": 400, "m": 700, "l": 1100, "xl": 1600, "character": 350}, "computer_profiles": {"wild": {"reaction_delay_ms": 0, "block_chance_percent": 0, "perfect_block_chance_percent": 0, "dodge_chance_percent": 0, "perfect_dodge_chance_percent": 0, "weakness_weight_permille": 0, "stagger_focus_bonus_permille": 0, "moveset_switch_threshold_permille": 0, "overload_hp_below_percent": 0, "stance_safe_limit_permille": 0}, "general_player": {"reaction_delay_ms": 260, "block_chance_percent": 35, "perfect_block_chance_percent": 10, "dodge_chance_percent": 25, "perfect_dodge_chance_percent": 10, "weakness_weight_permille": 500, "stagger_focus_bonus_permille": 250, "moveset_switch_threshold_permille": 350, "overload_hp_below_percent": 0, "stance_safe_limit_permille": 750}, "story_player": {"reaction_delay_ms": 160, "block_chance_percent": 55, "perfect_block_chance_percent": 30, "dodge_chance_percent": 45, "perfect_dodge_chance_percent": 30, "weakness_weight_permille": 850, "stagger_focus_bonus_permille": 600, "moveset_switch_threshold_permille": 200, "overload_hp_below_percent": 50, "stance_safe_limit_permille": 650}, "boss_mythic": {"reaction_delay_ms": 110, "block_chance_percent": 65, "perfect_block_chance_percent": 45, "dodge_chance_percent": 55, "perfect_dodge_chance_percent": 45, "weakness_weight_permille": 1000, "stagger_focus_bonus_permille": 850, "moveset_switch_threshold_permille": 150, "overload_hp_below_percent": 66, "stance_safe_limit_permille": 600}}},
+  "reference_move": {
+    "cooldown_ms": 2000,
+    "accuracy_percent": 100,
+    "base_range_mm": 24000
+  },
+  "capture": {
+    "base_percent": 60,
+    "boss_percent": 100,
+    "mythic_percent": 100,
+    "friendly_bonus_percent": 25,
+    "stage_higher_bonus_percent": 15,
+    "stage_lower_penalty_percent": 25
+  },
+  "stagger": {
+    "gauge_hp_permille": 300,
+    "regen_delay_ms": 3000,
+    "regen_permille_per_s": 200,
+    "duration_ms": 2000,
+    "damage_taken_bonus_percent": 25,
+    "knockback_hp_permille": 150,
+    "knockback_mm": 1500
+  },
+  "block": {
+    "base_permille": 350,
+    "shield_permille": 750,
+    "guard_attack_damage_permille": 500,
+    "stance_hp_permille": 400,
+    "stance_regen_delay_ms": 2000,
+    "stance_regen_permille_per_s": 250,
+    "guard_break_ms": 1500,
+    "perfect_window_ms": 150,
+    "move_speed_permille": 500,
+    "reflect_percent": 25,
+    "thorns_percent": 10,
+    "mirror_reflect_percent": 100,
+    "planted_front_half_angle_deg": 60,
+    "spiked_shield_permille": 650,
+    "mirror_shield_permille": 600,
+    "pavise_shield_permille": 650
+  },
+  "weapon_traits": {
+    "bleed_chance_percent": 25,
+    "bleed_tick_percent": 8,
+    "bleed_duration_ms": 4000,
+    "bleed_max_stacks": 5,
+    "ailment_buildup_bonus_percent": 50,
+    "buff_bonus_percent": 30,
+    "block_pierce_points": 15,
+    "stagger_bonus_percent": 40,
+    "pull_mm": 1500
+  },
+  "equipment": {
+    "two_handed_damage_percent": 35,
+    "dual_wield_speed_percent": 25
+  },
+  "creature_roll": {
+    "duration_ms": 600,
+    "invulnerable_ms": 400,
+    "cooldown_ms": 800,
+    "perfect_dodge_ms": 150,
+    "distance_height_permille": 1500
+  },
+  "boss": {
+    "windup_permille": 1500,
+    "enrage": [
+      {
+        "hp_below_percent": 66,
+        "move_speed_percent": 15,
+        "cd_reduction_percent": 15
+      },
+      {
+        "hp_below_percent": 33,
+        "move_speed_percent": 30,
+        "cd_reduction_percent": 30
+      }
+    ]
+  },
+  "overload_gauge": {
+    "max": 1000,
+    "segment_cost": 250,
+    "gain_on_hit": 80,
+    "gain_on_damage_taken": 50,
+    "gain_on_perfect_block": 160,
+    "gain_on_perfect_dodge": 160
+  },
+  "plus_move": {
+    "damage_bonus_percent": 20,
+    "weakness_damage_bonus_percent": 30,
+    "block_pierce_min_percent": 25,
+    "duration_bonus_percent": 35,
+    "heal_bonus_percent": 30,
+    "ailment_buildup_bonus_percent": 30,
+    "range_bonus_percent": 20
+  },
+  "encounter_stealth": {
+    "suspicious_threshold": 400,
+    "alert_threshold": 1000,
+    "vision_half_angle_deg": 65,
+    "backstrike_half_angle_deg": 60,
+    "fill_per_sec_front": 900,
+    "fill_per_sec_side": 450,
+    "decay_per_sec": 300,
+    "elite_size_permille": 1250,
+    "elite_backstrike_stagger_permille": 500,
+    "boss_backstrike_stagger_permille": 500,
+    "battle_ring_radius_mm": 28000
+  },
+  "chemistry": {
+    "conduct_radius_mm": 6000,
+    "conduct_max_hops": 4,
+    "conduct_falloff_percent": 20,
+    "conduct_shock_buildup": 45,
+    "ice_bridge_radius_mm": 2500,
+    "ice_bridge_duration_ms": 20000,
+    "updraft_radius_mm": 4000,
+    "updraft_linger_ms": 2000,
+    "wind_spread_radius_mm": 6000,
+    "wind_spread_heat": 600
+  },
+  "materials": {
+    "normal": {
+      "tier": 1,
+      "chance_percent": 10,
+      "qty": 1
+    },
+    "elite": {
+      "tier": 2,
+      "chance_percent": 60,
+      "qty": 1
+    },
+    "boss": {
+      "tier": 3,
+      "chance_percent": 100,
+      "qty": 1
+    }
+  },
+  "ai": {
+    "keep_distance_permille": 800,
+    "close_in_permille": 500,
+    "hold_permille": 900,
+    "follow_leash_mm": 6000,
+    "territory_mm": {
+      "avoidant": 0,
+      "vigilant": 4000,
+      "tolerant": 8000,
+      "territorial": 14000,
+      "aggressive": 20000,
+      "dominant": 28000
+    },
+    "body_mm": {
+      "xs": 200,
+      "s": 400,
+      "m": 700,
+      "l": 1100,
+      "xl": 1600,
+      "character": 350
+    },
+    "computer_profiles": {
+      "wild": {
+        "reaction_delay_ms": 0,
+        "block_chance_percent": 0,
+        "perfect_block_chance_percent": 0,
+        "dodge_chance_percent": 0,
+        "perfect_dodge_chance_percent": 0,
+        "weakness_weight_permille": 0,
+        "stagger_focus_bonus_permille": 0,
+        "moveset_switch_threshold_permille": 0,
+        "overload_hp_below_percent": 0,
+        "stance_safe_limit_permille": 0
+      },
+      "general_player": {
+        "reaction_delay_ms": 260,
+        "block_chance_percent": 35,
+        "perfect_block_chance_percent": 10,
+        "dodge_chance_percent": 25,
+        "perfect_dodge_chance_percent": 10,
+        "weakness_weight_permille": 500,
+        "stagger_focus_bonus_permille": 250,
+        "moveset_switch_threshold_permille": 350,
+        "overload_hp_below_percent": 0,
+        "stance_safe_limit_permille": 750
+      },
+      "story_player": {
+        "reaction_delay_ms": 160,
+        "block_chance_percent": 55,
+        "perfect_block_chance_percent": 30,
+        "dodge_chance_percent": 45,
+        "perfect_dodge_chance_percent": 30,
+        "weakness_weight_permille": 850,
+        "stagger_focus_bonus_permille": 600,
+        "moveset_switch_threshold_permille": 200,
+        "overload_hp_below_percent": 50,
+        "stance_safe_limit_permille": 650
+      },
+      "boss_mythic": {
+        "reaction_delay_ms": 110,
+        "block_chance_percent": 65,
+        "perfect_block_chance_percent": 45,
+        "dodge_chance_percent": 55,
+        "perfect_dodge_chance_percent": 45,
+        "weakness_weight_permille": 1000,
+        "stagger_focus_bonus_permille": 850,
+        "moveset_switch_threshold_permille": 150,
+        "overload_hp_below_percent": 66,
+        "stance_safe_limit_permille": 600
+      }
+    }
+  },
   "stat_budget": {
-    "base": {"juvenile": 400, "adolescent": 500, "adult": 600, "overload": 720},
+    "base": {
+      "juvenile": 400,
+      "adolescent": 500,
+      "adult": 600,
+      "overload": 720
+    },
     "per_extra_star_percent": 10,
     "tolerance_percent": 5,
     "resist_shares": 200,
@@ -79,17 +327,87 @@
     "xp_first_level_cost": 100,
     "xp_growth_numerator": 105,
     "xp_growth_denominator": 100,
-    "evolution_level_bands": {"juvenile": [20, 30], "adolescent": [35, 50]},
-    "migration_stage_floor_levels": [10, 20, 35],
+    "evolution_level_bands": {
+      "juvenile": [
+        20,
+        30
+      ],
+      "adolescent": [
+        35,
+        50
+      ]
+    },
+    "migration_stage_floor_levels": [
+      10,
+      20,
+      35
+    ],
     "appeared_weight": 4,
     "reserve_weight": 2,
     "rewards": {
-      "base_xp": {"wild": 80, "capture": 40, "quest_step": 80, "quest_chain": 160, "boss": 640, "trainer": 160},
+      "base_xp": {
+        "wild": 80,
+        "capture": 40,
+        "quest_step": 80,
+        "quest_chain": 160,
+        "boss": 640,
+        "trainer": 160
+      },
       "reference_level": 10,
       "elite_multiplier": 2,
-      "wild_level": {"boss_level_min": 5, "boss_level_max": 75, "per_tier": 2, "role_bonus": {"normal": 0, "elite": 3, "boss": 5}},
+      "wild_level": {
+        "boss_level_min": 5,
+        "boss_level_max": 75,
+        "per_tier": 2,
+        "role_bonus": {
+          "normal": 0,
+          "elite": 3,
+          "boss": 5
+        }
+      },
       "sidekick_share_divisor": 2
     },
-    "player": {"xp_multiplier": 6, "boss_stage_unlock_levels": [1, 20, 35]}
+    "player": {
+      "xp_multiplier": 6,
+      "boss_stage_unlock_levels": [
+        1,
+        20,
+        35
+      ]
+    }
+  },
+  "combat_balance": {
+    "hp_base_flat": 600,
+    "speed_crit_permille_per_100": 200,
+    "frostbite_phase1_permille": 750,
+    "frostbite_freeze_duration_ms": 1100,
+    "frostbite_cd_penalty_percent": 10,
+    "burn_dot_power": 12,
+    "burn_attack_penalty": 5,
+    "turbulent_all_resist_penalty": 20,
+    "ailment_buildup_permille": {
+      "metal": 1000,
+      "wood": 1000,
+      "water": 1000,
+      "fire": 850,
+      "earth": 1000,
+      "ice": 800,
+      "wind": 1500,
+      "thunder": 1350,
+      "light": 1000,
+      "shadow": 1250
+    },
+    "element_damage_permille": {
+      "metal": 910,
+      "wood": 920,
+      "water": 860,
+      "fire": 830,
+      "earth": 920,
+      "ice": 720,
+      "wind": 1360,
+      "thunder": 1210,
+      "light": 1090,
+      "shadow": 950
+    }
   }
 }

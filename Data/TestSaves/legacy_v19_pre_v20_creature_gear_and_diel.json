@@ -1,0 +1,164 @@
+{
+    "version": 19,
+    "next_instance_id": 4,
+    "starter_line": "starter_sun_line",
+    "party": [
+        1,
+        2
+    ],
+    "owned": [
+        {
+            "instance_id": 1,
+            "species_id": "sun_solpip_fox",
+            "vessel": 0,
+            "visual_vessel": 0,
+            "exp": 4500,
+            "niche_id": "niche_patrol_hunter",
+            "habit": 1,
+            "diel": 1
+        },
+        {
+            "instance_id": 2,
+            "species_id": "cr_aqua_slime_juvenile",
+            "vessel": 1,
+            "visual_vessel": 1,
+            "exp": 3200,
+            "niche_id": "niche_edge_browser",
+            "habit": 2,
+            "diel": 2
+        },
+        {
+            "instance_id": 3,
+            "species_id": "wood_fern_chick",
+            "vessel": 0,
+            "visual_vessel": 0,
+            "exp": 1000,
+            "niche_id": "",
+            "habit": 0,
+            "diel": 0
+        }
+    ],
+    "materials": [
+        {
+            "element": "wood",
+            "tier": 1,
+            "qty": 2
+        }
+    ],
+    "player_exp": 6000,
+    "partners": [
+        {
+            "main": 1,
+            "sub": 3
+        }
+    ],
+    "eggs": [
+        {
+            "egg_id": "egg_water_basic",
+            "vessel": 1,
+            "progress_ppm": 500000
+        }
+    ],
+    "craft_stock": [
+        {
+            "id": "cradle_blade",
+            "qty": 1
+        }
+    ],
+    "equipment": [
+        {
+            "owner": 0,
+            "slot": "main_hand",
+            "item": "cradle_blade"
+        },
+        {
+            "owner": 1,
+            "slot": "accessory",
+            "item": "legacy_star_pendant"
+        }
+    ],
+    "codex": [
+        {
+            "kind": 0,
+            "id": "sun_solpip_fox",
+            "level": 2
+        }
+    ],
+    "presets": [
+        {
+            "slot": 0,
+            "name": "StoryTeam",
+            "party": [
+                1,
+                2
+            ],
+            "partners": [
+                {
+                    "main": 1,
+                    "sub": 3
+                }
+            ],
+            "equipment": [
+                {
+                    "owner": 0,
+                    "slot": "main_hand",
+                    "item": "cradle_blade"
+                },
+                {
+                    "owner": 1,
+                    "slot": "accessory",
+                    "item": "legacy_star_pendant"
+                }
+            ],
+            "visuals": [
+                {
+                    "instance_id": 1,
+                    "vessel": 0
+                }
+            ]
+        }
+    ],
+    "last_planet": {
+        "planet": "cradle_planet",
+        "seed": 12345
+    },
+    "character_id": "ye_chengxi",
+    "friend_id": "luo_en",
+    "rival_id": "yumori_sumiha",
+    "rival_starter_id": "moon_umbraboa_serpent",
+    "friend_starter_id": "star_hatcalf_elephant",
+    "tutorial_done": true,
+    "trainer_battles": [
+        {
+            "id": "trv_scout",
+            "count": 3
+        }
+    ],
+    "completed_trials": [
+        "laboratory"
+    ],
+    "discovered_recipes": [
+        "cradle_stew"
+    ],
+    "food_quest_done": true,
+    "migratory_return_done": true,
+    "rival_quest_done": true,
+    "ng_plus_unlocked": false,
+    "has_checkpoint": false,
+    "gold": 1500,
+    "cosmetic_character_id": "ye_chengxi",
+    "cosmetic_outfit_character_id": "",
+    "cosmetic_accessory_character_id": "",
+    "cosmetic_favorites": [
+        {
+            "name": "Classic",
+            "character_id": "ye_chengxi",
+            "outfit_character_id": "",
+            "accessory_character_id": "",
+            "upper_fashion_id": "",
+            "upper_dye_id": "",
+            "lower_fashion_id": "",
+            "lower_dye_id": ""
+        }
+    ]
+}

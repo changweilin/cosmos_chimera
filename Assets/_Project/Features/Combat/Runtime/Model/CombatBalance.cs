@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
 using Cosmimera.GameData;
 using UnityEngine;
@@ -251,6 +252,7 @@ namespace Cosmimera.Combat
     /// <remarks>
     /// All-integer so every peer derives the same cap from the same radius: cap = min(cap_mm, isqrt(K²(2rH + H²)) / 1000)
     /// with r = floor(R × 1000) mm. The horizon is never rounded on its own first (that loses 1 mm at R=320).
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class HorizonRangeTuning
     {
@@ -978,6 +980,240 @@ namespace Cosmimera.Combat
         public int WindSpreadHeat { get; }
     }
 
+    /// <summary>
+    /// Integer combat balance tuning overrides parsed from <c>Data/balance.json#combat_balance</c> (SM-01 tuning_v2).
+    /// When the <c>combat_balance</c> section is omitted from <c>balance.json</c>, <see cref="Default"/> preserves
+    /// all v1 baseline values bit-for-bit.
+    /// </summary>
+    /// <remarks>
+    /// Pre: build through the constructor or <see cref="Default"/>.
+    /// Post: immutable; all scalar knobs and 10-element permille tables are validated inside integer safety bounds.
+    /// Side effects: none after construction.
+    /// </remarks>
+    public sealed class CombatBalanceTuning
+    {
+        /// <summary>Number of elemental entries in buildup and damage multiplier tables.</summary>
+        /// <remarks>Pre: none. Post: constant 10. Side effects: none.</remarks>
+        public const int ElementCount = 10;
+
+        /// <summary>v1 default flat HP bonus added at LV100 (0 = disabled).</summary>
+        /// <remarks>Pre: none. Post: constant 0. Side effects: none.</remarks>
+        public const int DefaultHpBaseFlat = 0;
+
+        /// <summary>Upper representability bound for <see cref="HpBaseFlat"/>.</summary>
+        /// <remarks>Pre: none. Post: constant 100000. Side effects: none.</remarks>
+        public const int MaxHpBaseFlat = 100_000;
+
+        /// <summary>v1 default speed-to-crit conversion rate (permille per 100 Speed above 100; 0 = disabled).</summary>
+        /// <remarks>Pre: none. Post: constant 0. Side effects: none.</remarks>
+        public const int DefaultSpeedCritPermillePer100 = 0;
+
+        /// <summary>Upper bound for <see cref="SpeedCritPermillePer100"/>.</summary>
+        /// <remarks>Pre: none. Post: constant 1000. Side effects: none.</remarks>
+        public const int MaxSpeedCritPermillePer100 = 1000;
+
+        /// <summary>v1 default Frostbite phase-1 activation threshold, permille of trigger threshold (50%).</summary>
+        /// <remarks>Pre: none. Post: constant 500. Side effects: none.</remarks>
+        public const int DefaultFrostbitePhase1Permille = 500;
+
+        /// <summary>v1 default non-BOSS Frostbite full-freeze duration, ms.</summary>
+        /// <remarks>Pre: none. Post: constant 1800. Side effects: none.</remarks>
+        public const int DefaultFrostbiteFreezeDurationMs = 1800;
+
+        /// <summary>Upper bound for <see cref="FrostbiteFreezeDurationMs"/>, ms.</summary>
+        /// <remarks>Pre: none. Post: constant 60000. Side effects: none.</remarks>
+        public const int MaxFrostbiteFreezeDurationMs = 60_000;
+
+        /// <summary>v1 default non-BOSS Frostbite phase-1 cooldown penalty, percent.</summary>
+        /// <remarks>Pre: none. Post: constant 20. Side effects: none.</remarks>
+        public const int DefaultFrostbiteCdPenaltyPercent = 20;
+
+        /// <summary>v1 default Burn DoT move power per tick.</summary>
+        /// <remarks>Pre: none. Post: constant 18. Side effects: none.</remarks>
+        public const int DefaultBurnDotPower = 18;
+
+        /// <summary>v1 default Burn active attack penalty.</summary>
+        /// <remarks>Pre: none. Post: constant 10. Side effects: none.</remarks>
+        public const int DefaultBurnAttackPenalty = 10;
+
+        /// <summary>v1 default Turbulent all-resist penalty (0 = disabled).</summary>
+        /// <remarks>Pre: none. Post: constant 0. Side effects: none.</remarks>
+        public const int DefaultTurbulentAllResistPenalty = 0;
+
+        /// <summary>Neutral elemental multiplier in permille (1.0x).</summary>
+        /// <remarks>Pre: none. Post: constant 1000. Side effects: none.</remarks>
+        public const int DefaultElementPermille = 1000;
+
+        /// <summary>Upper bound for elemental buildup and damage multipliers, permille (10x).</summary>
+        /// <remarks>Pre: none. Post: constant 10000. Side effects: none.</remarks>
+        public const int MaxElementPermille = 10_000;
+
+        /// <summary>v1 baseline combat balance tuning used when <c>combat_balance</c> is absent from <c>balance.json</c>.</summary>
+        /// <remarks>Pre: none. Post: non-null singleton with all v1 defaults. Side effects: none.</remarks>
+        public static CombatBalanceTuning Default { get; } = new CombatBalanceTuning(
+            DefaultHpBaseFlat,
+            DefaultSpeedCritPermillePer100,
+            DefaultFrostbitePhase1Permille,
+            DefaultFrostbiteFreezeDurationMs,
+            DefaultFrostbiteCdPenaltyPercent,
+            DefaultBurnDotPower,
+            DefaultBurnAttackPenalty,
+            DefaultTurbulentAllResistPenalty);
+
+        private readonly int[] _ailmentBuildupPermille;
+        private readonly int[] _elementDamagePermille;
+
+        /// <summary>Creates a validated combat balance tuning configuration.</summary>
+        /// <remarks>
+        /// Pre: hpBaseFlat in 0..MaxHpBaseFlat; speedCritPermillePer100 in 0..MaxSpeedCritPermillePer100;
+        ///      frostbitePhase1Permille in 1..1000; frostbiteFreezeDurationMs in 1..MaxFrostbiteFreezeDurationMs;
+        ///      frostbiteCdPenaltyPercent in 0..100; burnDotPower in 1..DamageModel.MaxPower;
+        ///      burnAttackPenalty in 0..100; turbulentAllResistPenalty in 0..100;
+        ///      optional ailmentBuildupPermille and elementDamagePermille are null (all 1000) or length 10 with entries in 1..MaxElementPermille.
+        /// Post: properties and element lookups return the validated values; tables are defensively copied.
+        /// Side effects: allocates this instance and two 10-element arrays.
+        /// </remarks>
+        public CombatBalanceTuning(
+            int hpBaseFlat,
+            int speedCritPermillePer100,
+            int frostbitePhase1Permille,
+            int frostbiteFreezeDurationMs,
+            int frostbiteCdPenaltyPercent,
+            int burnDotPower,
+            int burnAttackPenalty,
+            int turbulentAllResistPenalty,
+            IReadOnlyList<int> ailmentBuildupPermille = null,
+            IReadOnlyList<int> elementDamagePermille = null)
+        {
+            Contract.Requires(hpBaseFlat >= 0 && hpBaseFlat <= MaxHpBaseFlat,
+                "combat_balance.hp_base_flat must be 0..100000");
+            Contract.Requires(speedCritPermillePer100 >= 0 && speedCritPermillePer100 <= MaxSpeedCritPermillePer100,
+                "combat_balance.speed_crit_permille_per_100 must be 0..1000");
+            Contract.Requires(frostbitePhase1Permille >= 1 && frostbitePhase1Permille <= DerivedStats.Permille,
+                "combat_balance.frostbite_phase1_permille must be 1..1000");
+            Contract.Requires(frostbiteFreezeDurationMs >= 1 && frostbiteFreezeDurationMs <= MaxFrostbiteFreezeDurationMs,
+                "combat_balance.frostbite_freeze_duration_ms must be 1..60000");
+            Contract.Requires(frostbiteCdPenaltyPercent >= 0 && frostbiteCdPenaltyPercent <= 100,
+                "combat_balance.frostbite_cd_penalty_percent must be 0..100");
+            Contract.Requires(burnDotPower >= 1 && burnDotPower <= DamageModel.MaxPower,
+                "combat_balance.burn_dot_power must be 1..MaxPower");
+            Contract.Requires(burnAttackPenalty >= 0 && burnAttackPenalty <= 100,
+                "combat_balance.burn_attack_penalty must be 0..100");
+            Contract.Requires(turbulentAllResistPenalty >= 0 && turbulentAllResistPenalty <= 100,
+                "combat_balance.turbulent_all_resist_penalty must be 0..100");
+
+            HpBaseFlat = hpBaseFlat;
+            SpeedCritPermillePer100 = speedCritPermillePer100;
+            FrostbitePhase1Permille = frostbitePhase1Permille;
+            FrostbiteFreezeDurationMs = frostbiteFreezeDurationMs;
+            FrostbiteCdPenaltyPercent = frostbiteCdPenaltyPercent;
+            BurnDotPower = burnDotPower;
+            BurnAttackPenalty = burnAttackPenalty;
+            TurbulentAllResistPenalty = turbulentAllResistPenalty;
+            _ailmentBuildupPermille = CopyElementTable(ailmentBuildupPermille, "combat_balance.ailment_buildup_permille");
+            _elementDamagePermille = CopyElementTable(elementDamagePermille, "combat_balance.element_damage_permille");
+        }
+
+        /// <summary>Flat HP bonus added at LV100 (scaled by LevelCurve.Ppm at lower levels).</summary>
+        /// <remarks>Pre: none. Post: 0..MaxHpBaseFlat. Side effects: none.</remarks>
+        public int HpBaseFlat { get; }
+
+        /// <summary>Crit rate bonus in permille per 100 Speed points above neutral (100).</summary>
+        /// <remarks>Pre: none. Post: 0..MaxSpeedCritPermillePer100. Side effects: none.</remarks>
+        public int SpeedCritPermillePer100 { get; }
+
+        /// <summary>Frostbite phase-1 activation threshold as permille of the trigger threshold.</summary>
+        /// <remarks>Pre: none. Post: 1..1000. Side effects: none.</remarks>
+        public int FrostbitePhase1Permille { get; }
+
+        /// <summary>Non-BOSS Frostbite full-freeze duration, ms.</summary>
+        /// <remarks>Pre: none. Post: 1..MaxFrostbiteFreezeDurationMs. Side effects: none.</remarks>
+        public int FrostbiteFreezeDurationMs { get; }
+
+        /// <summary>Non-BOSS Frostbite phase-1 cooldown penalty, percent.</summary>
+        /// <remarks>Pre: none. Post: 0..100. Side effects: none.</remarks>
+        public int FrostbiteCdPenaltyPercent { get; }
+
+        /// <summary>Burn DoT move power per tick.</summary>
+        /// <remarks>Pre: none. Post: 1..DamageModel.MaxPower. Side effects: none.</remarks>
+        public int BurnDotPower { get; }
+
+        /// <summary>Attack stat penalty while Burn is active.</summary>
+        /// <remarks>Pre: none. Post: 0..100. Side effects: none.</remarks>
+        public int BurnAttackPenalty { get; }
+
+        /// <summary>All-element resist penalty while Turbulent is active.</summary>
+        /// <remarks>Pre: none. Post: 0..100. Side effects: none.</remarks>
+        public int TurbulentAllResistPenalty { get; }
+
+        /// <summary>Ailment buildup multiplier in permille for <paramref name="element"/>.</summary>
+        /// <remarks>Pre: element defined (Metal..Shadow). Post: 1..MaxElementPermille. Side effects: none.</remarks>
+        public int AilmentBuildupPermille(Element element)
+        {
+            Contract.Requires(element >= Element.Metal && element <= Element.Shadow, "undefined Element");
+            return _ailmentBuildupPermille[(int)element];
+        }
+
+        /// <summary>Ailment buildup multiplier in permille for <paramref name="ailment"/>.</summary>
+        /// <remarks>Pre: ailment defined (Sunder..Eclipse). Post: 1..MaxElementPermille. Side effects: none.</remarks>
+        public int AilmentBuildupPermille(Ailment ailment)
+        {
+            Contract.Requires(ailment >= Ailment.Sunder && ailment <= Ailment.Eclipse, "undefined Ailment");
+            return _ailmentBuildupPermille[(int)AilmentTuning.ElementOf(ailment)];
+        }
+
+        /// <summary>Elemental move damage power multiplier in permille for <paramref name="element"/>.</summary>
+        /// <remarks>Pre: element defined (Metal..Shadow). Post: 1..MaxElementPermille. Side effects: none.</remarks>
+        public int ElementDamagePermille(Element element)
+        {
+            Contract.Requires(element >= Element.Metal && element <= Element.Shadow, "undefined Element");
+            return _elementDamagePermille[(int)element];
+        }
+
+        /// <summary>Computes the speed-to-crit bonus in permille for a combatant with <paramref name="speed"/>.</summary>
+        /// <remarks>
+        /// Pre: speed >= 0.
+        /// Post: 0 when SpeedCritPermillePer100 == 0 or speed &lt;= DamageModel.NeutralStat;
+        ///       otherwise floor((speed - 100) * SpeedCritPermillePer100 / 100) clamped to 0..1000.
+        /// Side effects: none (pure).
+        /// </remarks>
+        public int SpeedCritBonusPermille(int speed)
+        {
+            Contract.Requires(speed >= 0, "speed must be nonnegative");
+            if (SpeedCritPermillePer100 == 0 || speed <= DamageModel.NeutralStat)
+            {
+                return 0;
+            }
+
+            long bonus = ((long)(speed - DamageModel.NeutralStat) * SpeedCritPermillePer100) / 100L;
+            return bonus > DerivedStats.Permille ? DerivedStats.Permille : (int)bonus;
+        }
+
+        private static int[] CopyElementTable(IReadOnlyList<int> source, string name)
+        {
+            var table = new int[ElementCount];
+            if (source == null)
+            {
+                for (int i = 0; i < ElementCount; i++)
+                {
+                    table[i] = DefaultElementPermille;
+                }
+
+                return table;
+            }
+
+            Contract.Requires(source.Count == ElementCount, name + " must have 10 element entries");
+            for (int i = 0; i < ElementCount; i++)
+            {
+                int v = source[i];
+                Contract.Requires(v >= 1 && v <= MaxElementPermille, name + " entries must be 1..10000");
+                table[i] = v;
+            }
+
+            return table;
+        }
+    }
+
     /// <summary>All combat tunables parsed from <c>Data/balance.json</c> (the single source; the importer copies the text).</summary>
     /// <remarks>
     /// Pre: build through <see cref="FromJson"/>. Post: every member non-null and validated by its own constructor.
@@ -993,12 +1229,13 @@ namespace Cosmimera.Combat
             BossEnrageTuning enrage, int bossWindupPermille, StaggerTuning stagger, BlockTuning block,
             CreatureRollTuning creatureRoll, GripTuning grips, int playerBaseDefence, int harvestDamagePermille,
             WeaponTraitTuning weaponTraits, OverloadGaugeTuning overloadGauge, PlusMoveTuning plusMove,
-            StealthEncounterTuning stealthEncounter, ChemistryTuning chemistry)
+            StealthEncounterTuning stealthEncounter, ChemistryTuning chemistry, CombatBalanceTuning tuning)
         {
             OverloadGauge = overloadGauge;
             PlusMove = plusMove;
             StealthEncounter = stealthEncounter;
             Chemistry = chemistry;
+            Tuning = tuning;
             WeaponTraits = weaponTraits;
             PlayerBaseDefence = playerBaseDefence;
             HarvestDamagePermille = harvestDamagePermille;
@@ -1142,6 +1379,10 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public ChemistryTuning Chemistry { get; }
 
+        /// <summary>Integer combat balance tuning overrides (<c>Data/balance.json#combat_balance</c>; defaults to v1 when absent).</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public CombatBalanceTuning Tuning { get; }
+
         /// <summary>Parses balance.json text.</summary>
         /// <remarks>
         /// Pre: json is the content of Data/balance.json (all sections present; values within each config's Pre).
@@ -1256,13 +1497,14 @@ namespace Cosmimera.Combat
                     d.chemistry.ice_bridge_duration_ms, d.chemistry.updraft_radius_mm, d.chemistry.updraft_linger_ms,
                     d.chemistry.wind_spread_radius_mm, d.chemistry.wind_spread_heat)
                 : ChemistryTuning.Default;
+            CombatBalanceTuning combatTuning = ParseCombatBalance(d.combat_balance);
             return new CombatBalance(new DerivedStats(coefficients), hit, effects, ai, computerAi, d.team.switch_cooldown_ms,
                 d.team.moveset_switch_cooldown_ms, player,
                 d.capture.base_percent, d.capture.boss_percent, d.capture.friendly_bonus_percent,
                 d.capture.stage_higher_bonus_percent, d.capture.stage_lower_penalty_percent, territory, collision, horizon, enrage,
                 d.boss.windup_permille, stagger, block, creatureRoll,
                 RequireGrips(d.equipment), d.player.base_defense, d.field_utilities.harvest_damage_permille,
-                RequireWeaponTraits(d.weapon_traits), overloadGauge, plusMove, stealthEncounter, chemistry);
+                RequireWeaponTraits(d.weapon_traits), overloadGauge, plusMove, stealthEncounter, chemistry, combatTuning);
         }
 
         private static ComputerAiTuning RequireComputerAi(ComputerProfilesDto c)
@@ -1299,6 +1541,49 @@ namespace Cosmimera.Combat
                 w.ailment_buildup_bonus_percent, w.buff_bonus_percent, w.block_pierce_points, w.stagger_bonus_percent, w.pull_mm);
         }
 
+        private static CombatBalanceTuning ParseCombatBalance(CombatBalanceDto cb)
+        {
+            if (cb == null)
+            {
+                return CombatBalanceTuning.Default;
+            }
+
+            return new CombatBalanceTuning(
+                ResolveOrDefault(cb.hp_base_flat, CombatBalanceTuning.DefaultHpBaseFlat),
+                ResolveOrDefault(cb.speed_crit_permille_per_100, CombatBalanceTuning.DefaultSpeedCritPermillePer100),
+                ResolveOrDefault(cb.frostbite_phase1_permille, CombatBalanceTuning.DefaultFrostbitePhase1Permille),
+                ResolveOrDefault(cb.frostbite_freeze_duration_ms, CombatBalanceTuning.DefaultFrostbiteFreezeDurationMs),
+                ResolveOrDefault(cb.frostbite_cd_penalty_percent, CombatBalanceTuning.DefaultFrostbiteCdPenaltyPercent),
+                ResolveOrDefault(cb.burn_dot_power, CombatBalanceTuning.DefaultBurnDotPower),
+                ResolveOrDefault(cb.burn_attack_penalty, CombatBalanceTuning.DefaultBurnAttackPenalty),
+                ResolveOrDefault(cb.turbulent_all_resist_penalty, CombatBalanceTuning.DefaultTurbulentAllResistPenalty),
+                ParseElementPermille(cb.ailment_buildup_permille),
+                ParseElementPermille(cb.element_damage_permille));
+        }
+
+        private static int ResolveOrDefault(int raw, int fallback) => raw == int.MinValue ? fallback : raw;
+
+        private static int[] ParseElementPermille(ElementPermilleDto dto)
+        {
+            if (dto == null)
+            {
+                return null;
+            }
+
+            var table = new int[CombatBalanceTuning.ElementCount];
+            table[(int)Element.Metal] = ResolveOrDefault(dto.metal, CombatBalanceTuning.DefaultElementPermille);
+            table[(int)Element.Wood] = ResolveOrDefault(dto.wood, CombatBalanceTuning.DefaultElementPermille);
+            table[(int)Element.Water] = ResolveOrDefault(dto.water, CombatBalanceTuning.DefaultElementPermille);
+            table[(int)Element.Fire] = ResolveOrDefault(dto.fire, CombatBalanceTuning.DefaultElementPermille);
+            table[(int)Element.Earth] = ResolveOrDefault(dto.earth, CombatBalanceTuning.DefaultElementPermille);
+            table[(int)Element.Ice] = ResolveOrDefault(dto.ice, CombatBalanceTuning.DefaultElementPermille);
+            table[(int)Element.Wind] = ResolveOrDefault(dto.wind, CombatBalanceTuning.DefaultElementPermille);
+            table[(int)Element.Thunder] = ResolveOrDefault(dto.thunder, CombatBalanceTuning.DefaultElementPermille);
+            table[(int)Element.Light] = ResolveOrDefault(dto.light, CombatBalanceTuning.DefaultElementPermille);
+            table[(int)Element.Shadow] = ResolveOrDefault(dto.shadow, CombatBalanceTuning.DefaultElementPermille);
+            return table;
+        }
+
         // Field names mirror balance.json keys because JsonUtility maps by name.
 #pragma warning disable 0649, IDE1006
         [Serializable] private sealed class Dto
@@ -1333,6 +1618,7 @@ namespace Cosmimera.Combat
             public PlusMoveDto plus_move;
             public StealthEncounterDto encounter_stealth;
             public ChemistryDto chemistry;
+            public CombatBalanceDto combat_balance;
         }
 
         [Serializable] private sealed class OverloadGaugeDto
@@ -1561,6 +1847,34 @@ namespace Cosmimera.Combat
             public int territorial;
             public int aggressive;
             public int dominant;
+        }
+
+        [Serializable] private sealed class CombatBalanceDto
+        {
+            public int hp_base_flat = int.MinValue;
+            public int speed_crit_permille_per_100 = int.MinValue;
+            public int frostbite_phase1_permille = int.MinValue;
+            public int frostbite_freeze_duration_ms = int.MinValue;
+            public int frostbite_cd_penalty_percent = int.MinValue;
+            public int burn_dot_power = int.MinValue;
+            public int burn_attack_penalty = int.MinValue;
+            public int turbulent_all_resist_penalty = int.MinValue;
+            public ElementPermilleDto ailment_buildup_permille;
+            public ElementPermilleDto element_damage_permille;
+        }
+
+        [Serializable] private sealed class ElementPermilleDto
+        {
+            public int metal = int.MinValue;
+            public int wood = int.MinValue;
+            public int water = int.MinValue;
+            public int fire = int.MinValue;
+            public int earth = int.MinValue;
+            public int ice = int.MinValue;
+            public int wind = int.MinValue;
+            public int thunder = int.MinValue;
+            public int light = int.MinValue;
+            public int shadow = int.MinValue;
         }
 #pragma warning restore 0649, IDE1006
     }

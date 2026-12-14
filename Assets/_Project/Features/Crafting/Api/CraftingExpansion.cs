@@ -122,6 +122,8 @@ namespace Cosmimera.Crafting
     /// <remarks>Pre: constructed by CraftingExpansionRules. Post: immutable. Side effects: none.</remarks>
     public readonly struct WeaponTypeSpec
     {
+        /// <summary>Initializes a <see cref="WeaponTypeSpec"/> instance.</summary>
+        /// <remarks>Pre: arguments satisfy type invariants. Post: returns an immutable value populated with the supplied arguments. Side effects: none.</remarks>
         public WeaponTypeSpec(WeaponRange range, bool isTwoHanded, int powerPermille, int speedPermille)
         {
             Range = range;
@@ -140,6 +142,8 @@ namespace Cosmimera.Crafting
     /// <remarks>Pre: all values nonnegative. Post: immutable. Side effects: none.</remarks>
     public readonly struct SixStatBonus
     {
+        /// <summary>Initializes a <see cref="SixStatBonus"/> instance.</summary>
+        /// <remarks>Pre: all stat bonus values are nonnegative. Post: returns an immutable value with the supplied bonuses. Side effects: none.</remarks>
         public SixStatBonus(int hp, int speed, int yangAtk, int yinAtk, int yangDef, int yinDef)
         {
             Contract.Requires(hp >= 0 && speed >= 0 && yangAtk >= 0 && yinAtk >= 0 && yangDef >= 0 && yinDef >= 0,
@@ -163,8 +167,11 @@ namespace Cosmimera.Crafting
     }
 
     /// <summary>Reproducible affix rolled from item quality or enchanting.</summary>
+    /// <remarks>Pre: constructed with valid parameters per constructor contract. Post: represents a valid value; immutable after construction where readonly. Side effects: none.</remarks>
     public readonly struct CraftAffix
     {
+        /// <summary>Initializes a <see cref="CraftAffix"/> instance.</summary>
+        /// <remarks>Pre: arguments satisfy type invariants. Post: returns an immutable value populated with the supplied arguments. Side effects: none.</remarks>
         public CraftAffix(string statId, int bonusPercent)
         {
             Contract.Requires(!string.IsNullOrWhiteSpace(statId), "statId required");
@@ -193,8 +200,11 @@ namespace Cosmimera.Crafting
     }
 
     /// <summary>Durability tracker for D0-U4 equipment; broken items keep their slot with zero bonuses.</summary>
+    /// <remarks>Pre: constructed with valid parameters per constructor contract. Post: represents a valid value; immutable after construction where readonly. Side effects: none.</remarks>
     public struct DurabilityState
     {
+        /// <summary>Initializes a <see cref="DurabilityState"/> instance.</summary>
+        /// <remarks>Pre: arguments satisfy durability invariants enforced by the constructor. Post: returns an immutable durability state. Side effects: none.</remarks>
         public DurabilityState(int max)
         {
             Contract.Requires(max >= 1, "max durability must be >= 1");
@@ -342,6 +352,7 @@ namespace Cosmimera.Crafting
     }
 
     /// <summary>Pure D0-U4 rules for crafting life-skills, material tiers, weapon types, enchanting, and repair.</summary>
+    /// <remarks>Pre: per method. Post: deterministic results per method contract. Side effects: none.</remarks>
     public static class CraftingExpansionRules
     {
         /// <summary>Unified raw-to-processed conversion ratio (10 raw -> 1 processed).</summary>

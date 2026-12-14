@@ -1,0 +1,116 @@
+{
+    "version": 23,
+    "next_instance_id": 3,
+    "starter_line": "line_fire_runefox",
+    "party": [
+        1,
+        2
+    ],
+    "owned": [
+        {
+            "instance_id": 1,
+            "species_id": "sun_solpip_fox",
+            "vessel": 0,
+            "visual_vessel": 0,
+            "exp": 9000,
+            "niche_id": "niche_patrol_hunter",
+            "habit": 1,
+            "diel": 1,
+            "look_size": 1000,
+            "look_shade": 0,
+            "look_marks": 1
+        },
+        {
+            "instance_id": 2,
+            "species_id": "cr_aqua_slime_juvenile",
+            "vessel": 1,
+            "visual_vessel": 1,
+            "exp": 8500,
+            "niche_id": "niche_edge_browser",
+            "habit": 0,
+            "diel": 2,
+            "look_size": 0,
+            "look_shade": 0,
+            "look_marks": 0
+        }
+    ],
+    "codex": [
+        {
+            "kind": 0,
+            "id": "sun_solpip_fox",
+            "level": 2
+        },
+        {
+            "kind": 0,
+            "id": "line_fire_runefox",
+            "level": 1
+        },
+        {
+            "kind": 0,
+            "id": "thunder_chain_needle",
+            "level": 1
+        },
+        {
+            "kind": 0,
+            "id": "wood_vine_grapple",
+            "level": 1
+        },
+        {
+            "kind": 0,
+            "id": "trait_light_blinding_arrival",
+            "level": 1
+        },
+        {
+            "kind": 0,
+            "id": "water_aqua_cutter",
+            "level": 1
+        },
+        {
+            "kind": 0,
+            "id": "wind_air_slash",
+            "level": 1
+        },
+        {
+            "kind": 0,
+            "id": "light_aureole_halo",
+            "level": 1
+        }
+    ],
+    "character_id": "ye_chengxi",
+    "friend_id": "luo_en",
+    "rival_id": "yumori_sumiha",
+    "tutorial_done": true,
+    "weapon_quest_done": true,
+    "armor_quest_done": true,
+    "cradle_friend_duel_done": true,
+    "first_loop_polar_mythic": "thunder",
+    "defeated_gatekeepers": [
+        1,
+        2,
+        3
+    ],
+    "completed_story_events": [
+        "story_cradle_intro"
+    ],
+    "captured_mythics": [
+        "wind"
+    ],
+    "roaming_mythics": [
+        {
+            "id": "wind",
+            "planet_id": "cradle_planet",
+            "region_index": 0,
+            "hp_permille": 500,
+            "status_ailment_id": ""
+        },
+        {
+            "id": "fire",
+            "planet_id": "volcano_planet",
+            "region_index": 2,
+            "hp_permille": 750,
+            "status_ailment_id": "burn"
+        }
+    ],
+    "unknown_extra_field_should_be_ignored": "compat_check_ok",
+    "legacy_removed_numeric_flag": 42
+}

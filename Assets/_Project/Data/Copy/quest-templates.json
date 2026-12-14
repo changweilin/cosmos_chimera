@@ -99,6 +99,56 @@
           "ja": "{boss} と決着をつける。"
         }
       ]
+    },
+    {
+      "type": "field_utility_unlock",
+      "variants": [
+        {
+          "zh-TW": "協助 {npc} 完成「{utility}」生活技委託，解鎖對應探索能力。",
+          "en": "Assist {npc} with the '{utility}' field-utility quest to unlock its exploration skill.",
+          "ja": "{npc} の「{utility}」生活スキル依頼を達成し、探索能力を解放する。"
+        },
+        {
+          "zh-TW": "與 {npc} 合作演練「{utility}」，取得生活技認證。",
+          "en": "Practice '{utility}' with {npc} to earn field-utility certification.",
+          "ja": "{npc} と「{utility}」を実践し、生活スキル認証を取得する。"
+        }
+      ]
+    },
+    {
+      "type": "black_hole_infiltrate",
+      "variants": [
+        {
+          "zh-TW": "潛入黑洞黨據點「{base}」，奪回星帆同盟證據並擊退 {leader}。",
+          "en": "Infiltrate the Black Hole base '{base}', recover Star-Sail evidence, and defeat {leader}.",
+          "ja": "ブラックホール党の拠点「{base}」に潜入し、星帆同盟の証拠を奪還して {leader} を撃退する。"
+        },
+        {
+          "zh-TW": "突破「{base}」的封鎖線，正面迎戰黑洞黨統領 {leader}。",
+          "en": "Break through the cordon at '{base}' and confront Black Hole Leader {leader}.",
+          "ja": "「{base}」の封鎖線を突破し、ブラックホール党統領 {leader} に挑む。"
+        }
+      ]
+    },
+    {
+      "type": "chairman_informant_probe",
+      "variants": [
+        {
+          "zh-TW": "於 {location} 會見匿名灰袍星曆線人，回應他的秩序提問並迎戰試探。",
+          "en": "Meet the anonymous grey-robed starmap informant at {location}, answer his philosophy, and face his test.",
+          "ja": "{location} で匿名の灰衣星暦情報屋と面会し、秩序の問いに応えて試練を受ける。"
+        }
+      ]
+    },
+    {
+      "type": "mythic_roam_track",
+      "variants": [
+        {
+          "zh-TW": "循著星潮傳聞追蹤漫遊神獸「{mythic}」，在母星球或搖籃星與牠交鋒收服。",
+          "en": "Follow star-tide rumors to track the roaming mythic '{mythic}' across Mother Planet or Cradle Moon and capture it.",
+          "ja": "星潮の噂を辿り、母惑星またはゆりかご星を巡る放浪神獣「{mythic}」を追跡して捕獲する。"
+        }
+      ]
     }
   ],
   "chains": [
@@ -141,5 +191,23 @@
         "ja": "着地点から見渡す地平線の向こうには、何が隠されているのか？仲間を連れて、この惑星を探索しよう。"
       }
     }
-  ]
+  ],
+  "combat_progression_contract": {
+    "pre_friend_codex_default_format": "1vs1",
+    "post_friend_codex_unlock": {
+      "trigger_milestone": "4.5_return_cradle_moon_friend_codex_complete",
+      "unlocked_format": "2vs2",
+      "follower_recruitment_rule": "any_unlocked_character_codex_entry_as_ai_follower",
+      "follower_loadout_modes": [
+        "NativeCharacterLoadout",
+        "PlayerCustomLoadout"
+      ],
+      "double_battle_categories": [
+        "WildNicheConflict",
+        "DoubleNpcBattle",
+        "DoubleArenaBattle",
+        "MainStoryDoubleBattle"
+      ]
+    }
+  }
 }

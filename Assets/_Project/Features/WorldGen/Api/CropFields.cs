@@ -83,7 +83,7 @@ namespace Cosmimera.WorldGen
     }
 
     /// <summary>Crop table and the plant grid of a field (planet-world.md#作物田; sizes 暫定, Q-W69).</summary>
-    /// <remarks>Pure functions; same field → same plants on every client. Side effects: none.</remarks>
+    /// <remarks>Pure functions; same field → same plants on every client. Side effects: none. Pre: per method. Post: deterministic output for identical inputs.</remarks>
     public static class CropFields
     {
         /// <summary>Number of crop kinds.</summary>

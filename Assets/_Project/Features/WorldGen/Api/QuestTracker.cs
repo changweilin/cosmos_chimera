@@ -10,6 +10,7 @@ namespace Cosmimera.WorldGen
     /// current, because spawns never respawn and the chain would otherwise stall. A boss knockout ends the quest at any
     /// step; steps it skips are not <see cref="IsEarned"/> (REQ: level-progression.md#獎勵量 — skipped steps pay no XP).
     /// Pre: one tracker per plan. Side effects: mutates its own counters only.
+    /// Post: maintains type invariants across operations as documented per member.
     /// </remarks>
     public sealed class QuestTracker
     {

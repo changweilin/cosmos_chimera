@@ -19,6 +19,7 @@ namespace Cosmimera.WorldGen
     /// Where a resident stands is drawn from that resident's own stream afterwards: a rejected standing spot drops the
     /// resident but cannot shift anyone else's identity.
     /// The populace is separate from <see cref="RunLayout"/>, so adding people does not move a road or a building.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class PopulacePlanner
     {

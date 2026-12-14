@@ -1,0 +1,86 @@
+{
+    "version": 8,
+    "next_instance_id": 4,
+    "starter_line": "starter_sun_line",
+    "party": [
+        1,
+        2
+    ],
+    "owned": [
+        {
+            "instance_id": 1,
+            "species_id": "sun_solpip_fox",
+            "vessel": 0,
+            "visual_vessel": 1,
+            "exp": 1200
+        },
+        {
+            "instance_id": 2,
+            "species_id": "cr_aqua_slime_juvenile",
+            "vessel": 1,
+            "visual_vessel": 1,
+            "exp": 800
+        },
+        {
+            "instance_id": 3,
+            "species_id": "wood_fern_chick",
+            "vessel": 2,
+            "visual_vessel": 0,
+            "exp": 400
+        }
+    ],
+    "materials": [
+        {
+            "element": "fire",
+            "tier": 1,
+            "qty": 5
+        },
+        {
+            "element": "water",
+            "tier": 2,
+            "qty": 3
+        }
+    ],
+    "player_exp": 2500,
+    "partners": [
+        {
+            "main": 1,
+            "sub": 3
+        }
+    ],
+    "eggs": [
+        {
+            "egg_id": "egg_fire_basic",
+            "vessel": 0,
+            "progress_ppm": 250000
+        }
+    ],
+    "craft_stock": [
+        {
+            "id": "iron_ingot",
+            "qty": 4
+        }
+    ],
+    "equipment": [
+        {
+            "owner": 0,
+            "slot": "weapon",
+            "item": "cradle_blade"
+        },
+        {
+            "owner": 0,
+            "slot": "armor",
+            "item": "cradle_vest"
+        },
+        {
+            "owner": 0,
+            "slot": "accessory",
+            "item": "cradle_charm"
+        },
+        {
+            "owner": 1,
+            "slot": "weapon",
+            "item": "legacy_claw_charm"
+        }
+    ]
+}

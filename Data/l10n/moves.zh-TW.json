@@ -1,0 +1,1042 @@
+{
+  "earth_boulder_roll": {
+    "name": "巨岩翻滾",
+    "description": "以中距離直線貫穿施放土屬性攻擊（威力 58），同時累積 45 點「沉重」異常值。"
+  },
+  "earth_conduit_collapse": {
+    "name": "暗渠崩塌衝擊",
+    "description": "以近距離正面打擊施放土屬性攻擊（威力 119），同時累積 42 點「沉重」異常值。"
+  },
+  "earth_dust_cloud": {
+    "name": "塵沙迷霧",
+    "description": "以近距離橫掃施放土屬性攻擊（威力 52），同時累積 45 點「沉重」異常值。"
+  },
+  "earth_fault_dash": {
+    "name": "斷層撲",
+    "description": "高速突進並以近距離直線貫穿施放土屬性攻擊（威力 73），同時累積 65 點「沉重」異常值。"
+  },
+  "earth_flint_thrust": {
+    "name": "燧石突擊",
+    "description": "以近距離正面打擊施放土屬性攻擊（威力 33），同時累積 65 點「沉重」異常值。"
+  },
+  "earth_granite_stance": {
+    "name": "花崗磐守",
+    "description": "土屬性輔助技（自身），使自身冷卻時間縮短 22%、使自身移動速度提升 15%、使自身閃避率降低 18%。"
+  },
+  "earth_lithic_plating": {
+    "name": "岩層覆甲",
+    "description": "土屬性輔助技（自身），使自身攻擊射程提升 20%。"
+  },
+  "earth_mineral_communion": {
+    "name": "礦脈共鳴",
+    "description": "土屬性輔助技（自身），使自身暴擊傷害提升 40%、使自身移動速度提升 15%、使自身風屬性抗性降低 20、施放時消耗自身 10% 最大生命值。"
+  },
+  "earth_monolith_charge": {
+    "name": "巨碑衝鋒",
+    "description": "高速突進並以遠距離直線貫穿施放土屬性攻擊（威力 77），同時累積 55 點「沉重」異常值。"
+  },
+  "earth_monolith_quarry": {
+    "name": "斷岩採石擊",
+    "description": "土屬性輔助技（自身），回復自身 24% 最大生命值。"
+  },
+  "earth_mud_sling": {
+    "name": "泥漿投擲",
+    "description": "以中距離弧形橫掃施放土屬性攻擊（威力 39）。"
+  },
+  "earth_pebble_shot": {
+    "name": "礫紋彈",
+    "description": "以中距離直線貫穿施放土屬性攻擊（威力 51），同時使目標冷卻時間延長 16%。"
+  },
+  "earth_quicksand_sink": {
+    "name": "流沙陷坑",
+    "description": "土屬性輔助技（自身），使自身冷卻時間縮短 20%。"
+  },
+  "earth_rampart_rush": {
+    "name": "岩壘馳",
+    "description": "高速突進並以遠距離直線貫穿施放土屬性攻擊（威力 74），同時使目標土屬性專精降低 16、回復自身 8% 最大生命值。"
+  },
+  "earth_ritual_quake": {
+    "name": "祭岩脈震",
+    "description": "土屬性輔助技（自身），回復自身 26% 最大生命值。"
+  },
+  "earth_sand_sweep": {
+    "name": "流沙橫掃",
+    "description": "以中距離扇形範圍施放土屬性攻擊（威力 130）。"
+  },
+  "earth_scree_spray": {
+    "name": "碎石飛濺",
+    "description": "以近距離橫掃施放土屬性攻擊（威力 96），同時使目標攻擊射程降低 16%。"
+  },
+  "earth_seismic_slam": {
+    "name": "地脈震",
+    "description": "土屬性輔助技（友方目標），回復目標 23% 最大生命值。"
+  },
+  "earth_shale_bolt": {
+    "name": "頁岩貫彈",
+    "description": "以中距離直線貫穿施放土屬性攻擊（威力 72），同時使自身閃避率降低 16%。"
+  },
+  "earth_sovereign_tectonic_bastion": {
+    "name": "不動山嶽壁壘",
+    "description": "以近距離周身爆發施放土屬性攻擊（威力 84），同時累積 65 點「沉重」異常值、使自身格擋減傷提升 18%。"
+  },
+  "earth_stalagmite_field": {
+    "name": "石筍地刺陣",
+    "description": "土屬性輔助技（自身），回復自身 20% 最大生命值。"
+  },
+  "earth_stone_skate": {
+    "name": "礫滑步",
+    "description": "高速突進並以近距離直線貫穿施放土屬性攻擊（威力 32），同時使目標命中率降低 14%。"
+  },
+  "earth_tectonic_lance": {
+    "name": "岩牙貫",
+    "description": "以遠距離弧形橫掃施放土屬性攻擊（威力 72），同時使目標移動速度降低 18%、使自身土屬性專精提升 16、使自身風屬性抗性降低 14。"
+  },
+  "earth_tremor_ring": {
+    "name": "震盪岩環",
+    "description": "土屬性輔助技（友方目標），回復目標 16% 最大生命值、施放時消耗自身 8% 最大生命值。"
+  },
+  "earth_tremor_stomp": {
+    "name": "震地重踏",
+    "description": "土屬性輔助技（友方目標），使目標土屬性專精提升 28、使自身移動速度提升 15%、使自身格擋減傷降低 18%、施放時消耗自身 10% 最大生命值。"
+  },
+  "fire_ash_fan": {
+    "name": "灰燼扇浪",
+    "description": "以中距離弧形橫掃施放火屬性攻擊（威力 32），同時累積 65 點「灼傷」異常值。"
+  },
+  "fire_blaze_charge": {
+    "name": "焰鬃突",
+    "description": "高速突進並以中距離直線貫穿施放火屬性攻擊（威力 56），同時累積 55 點「灼傷」異常值。"
+  },
+  "fire_caldera_burst": {
+    "name": "爐口爆",
+    "description": "火屬性輔助技（友方目標），回復目標 16% 最大生命值。"
+  },
+  "fire_cinder_claw": {
+    "name": "餘燼裂爪",
+    "description": "以近距離周身爆發施放火屬性攻擊（威力 29），同時使目標閃避率降低 16%。"
+  },
+  "fire_cinder_slash": {
+    "name": "灼灰掃",
+    "description": "以近距離橫掃施放火屬性攻擊（威力 84），同時使目標冷卻時間延長 16%。"
+  },
+  "fire_cinder_slide": {
+    "name": "燼火滑襲",
+    "description": "高速突進並以中距離直線貫穿施放火屬性攻擊（威力 90）。"
+  },
+  "fire_ember_carpet": {
+    "name": "餘燼火毯",
+    "description": "火屬性輔助技（友方目標），使目標移動速度提升 22%。"
+  },
+  "fire_ember_lash": {
+    "name": "燼尾掃",
+    "description": "以近距離周身爆發施放火屬性攻擊（威力 31），同時使目標移動速度降低 18%。"
+  },
+  "fire_flare_nova": {
+    "name": "耀斑爆裂",
+    "description": "火屬性輔助技（持續領域），使目標冷卻時間延長 24%。"
+  },
+  "fire_furnace_vent": {
+    "name": "熔爐排焰",
+    "description": "火屬性輔助技（持續領域），累積 30 點「灼傷」異常值。"
+  },
+  "fire_inferno_cataclysm": {
+    "name": "熾墜界",
+    "description": "火屬性輔助技（持續領域），累積 30 點「灼傷」異常值。"
+  },
+  "fire_kindle_ward": {
+    "name": "熾火護障",
+    "description": "火屬性輔助技（自身），使自身火屬性專精提升 28、使自身移動速度提升 15%、使自身閃避率降低 18%、施放時消耗自身 10% 最大生命值。"
+  },
+  "fire_magma_wave": {
+    "name": "熔岩浪潮",
+    "description": "以近距離周身爆發施放火屬性攻擊（威力 53），同時使目標移動速度降低 18%。"
+  },
+  "fire_mane_pounce": {
+    "name": "烈鬃猛撲",
+    "description": "高速突進並以中距離直線貫穿施放火屬性攻擊（威力 58），同時使目標閃避率降低 16%。"
+  },
+  "fire_meteor_rush": {
+    "name": "流星烈衝",
+    "description": "以遠距離弧形橫掃施放火屬性攻擊（威力 61），同時使目標閃避率降低 16%、回復自身 8% 最大生命值。"
+  },
+  "fire_pyre_lunge": {
+    "name": "炎堆突刺",
+    "description": "高速突進並以近距離直線貫穿施放火屬性攻擊（威力 36）。"
+  },
+  "fire_pyroclast_sweep": {
+    "name": "火山碎屑掃",
+    "description": "以近距離正面打擊施放火屬性攻擊（威力 152）。"
+  },
+  "fire_scorch_beam": {
+    "name": "灼熱射線",
+    "description": "以遠距離直線貫穿施放火屬性攻擊（威力 80），同時使目標火屬性專精降低 16。"
+  },
+  "fire_searing_ray": {
+    "name": "熾烈光線",
+    "description": "以中距離直線貫穿施放火屬性攻擊（威力 105）。"
+  },
+  "fire_siren_heatwave": {
+    "name": "熾鳴熱浪廣播",
+    "description": "以近距離周身爆發施放火屬性攻擊（威力 99），同時累積 35 點「灼傷」異常值。"
+  },
+  "fire_slag_rake": {
+    "name": "熔渣耙擊",
+    "description": "以近距離橫掃施放火屬性攻擊（威力 72）。"
+  },
+  "fire_solar_crucible": {
+    "name": "日曜熔爐",
+    "description": "以遠距離周身爆發施放火屬性攻擊（威力 83），同時使目標冷卻時間延長 16%。"
+  },
+  "fire_sovereign_caldera_rend": {
+    "name": "烈火破釜裂",
+    "description": "高速突進並以近距離直線貫穿施放火屬性攻擊（威力 95），同時累積 65 點「灼傷」異常值、使自身暴擊率提升 15%。"
+  },
+  "fire_spark_jab": {
+    "name": "炭星啄",
+    "description": "以近距離周身爆發施放火屬性攻擊（威力 32）。"
+  },
+  "fire_thermal_sprint": {
+    "name": "熱浪疾奔",
+    "description": "火屬性輔助技（自身），使自身暴擊率提升 20%、使自身移動速度提升 15%、使自身格擋減傷降低 18%。"
+  },
+  "ice_antler_javelin": {
+    "name": "霜角標槍",
+    "description": "以遠距離直線貫穿施放冰屬性攻擊（威力 72），同時累積 55 點「凍傷」異常值。"
+  },
+  "ice_avalanche_charge": {
+    "name": "破冰馳",
+    "description": "以遠距離弧形橫掃施放冰屬性攻擊（威力 94）。"
+  },
+  "ice_blizzard_vortex": {
+    "name": "雪渦綻",
+    "description": "冰屬性輔助技（周身爆發），使目標命中率降低 22%。"
+  },
+  "ice_brittle_strike": {
+    "name": "脆冰強擊",
+    "description": "以近距離正面打擊施放冰屬性攻擊（威力 56），同時累積 65 點「凍傷」異常值。"
+  },
+  "ice_claw_cleave": {
+    "name": "冰爪裂斬",
+    "description": "以近距離橫掃施放冰屬性攻擊（威力 29），同時使目標冰屬性專精降低 16。"
+  },
+  "ice_entropy_shatter": {
+    "name": "熵寂冰裂",
+    "description": "以中距離弧形橫掃施放冰屬性攻擊（威力 49），同時累積 40 點「凍傷」異常值。"
+  },
+  "ice_floe_crash": {
+    "name": "浮冰撞",
+    "description": "以中距離弧形橫掃施放冰屬性攻擊（威力 69），同時使目標移動速度降低 18%。"
+  },
+  "ice_frigid_breath": {
+    "name": "極寒吐息",
+    "description": "以近距離正面打擊施放冰屬性攻擊（威力 67），同時使目標冰屬性專精降低 16。"
+  },
+  "ice_frost_tap": {
+    "name": "寒霜輕點",
+    "description": "以近距離周身爆發施放冰屬性攻擊（威力 26），同時使目標冷卻時間延長 16%。"
+  },
+  "ice_frostfall_impact": {
+    "name": "降霜重墜",
+    "description": "冰屬性輔助技（周身爆發），使目標命中率降低 22%。"
+  },
+  "ice_glacial_mirror": {
+    "name": "冰川明鏡",
+    "description": "冰屬性輔助技（自身），使自身暴擊率提升 20%、使自身移動速度提升 15%、使自身火屬性抗性降低 20。"
+  },
+  "ice_glacier_lance": {
+    "name": "冰川矛",
+    "description": "以遠距離直線貫穿施放冰屬性攻擊（威力 113）。"
+  },
+  "ice_glacier_prism_collapse": {
+    "name": "冰淵稜鏡崩落",
+    "description": "以近距離周身爆發施放冰屬性攻擊（威力 102），同時累積 60 點「凍傷」異常值。"
+  },
+  "ice_glaze_slide": {
+    "name": "冰釉滑",
+    "description": "高速突進並以近距離直線貫穿施放冰屬性攻擊（威力 36）。"
+  },
+  "ice_hail_burst": {
+    "name": "冰雹驟爆",
+    "description": "冰屬性輔助技（周身爆發），累積 80 點「凍傷」異常值。"
+  },
+  "ice_hoarfrost_ray": {
+    "name": "白霜射線",
+    "description": "以近距離正面打擊施放冰屬性攻擊（威力 68），同時使目標冷卻時間延長 16%。"
+  },
+  "ice_icicle_beam": {
+    "name": "冰柱光束",
+    "description": "以中距離直線貫穿施放冰屬性攻擊（威力 96），同時使目標冰屬性專精降低 16。"
+  },
+  "ice_numbing_haze": {
+    "name": "麻痺寒霧",
+    "description": "冰屬性輔助技（扇形範圍），累積 80 點「凍傷」異常值。"
+  },
+  "ice_permafrost_halo": {
+    "name": "永凍光環",
+    "description": "冰屬性輔助技（自身），回復自身 26% 最大生命值。"
+  },
+  "ice_permafrost_surge": {
+    "name": "凍土激湧",
+    "description": "以近距離周身爆發施放冰屬性攻擊（威力 70）。"
+  },
+  "ice_polar_sweep": {
+    "name": "極地橫掃",
+    "description": "以遠距離扇形範圍施放冰屬性攻擊（威力 93）。"
+  },
+  "ice_rime_breath": {
+    "name": "霧凇吐息",
+    "description": "以中距離扇形範圍施放冰屬性攻擊（威力 63），同時使自身閃避率降低 16%。"
+  },
+  "ice_rime_skate": {
+    "name": "霜刃滑襲",
+    "description": "高速突進並以近距離直線貫穿施放冰屬性攻擊（威力 72）。"
+  },
+  "ice_shard_flurry": {
+    "name": "霜晶扇",
+    "description": "以中距離扇形範圍施放冰屬性攻擊（威力 64）。"
+  },
+  "ice_tundra_expanse": {
+    "name": "凍原展開",
+    "description": "以近距離橫掃施放冰屬性攻擊（威力 118）。"
+  },
+  "light_aurora_drift": {
+    "name": "極光漂移",
+    "description": "高速突進並以遠距離直線貫穿施放光屬性攻擊（威力 50），同時累積 45 點「目眩」異常值。"
+  },
+  "light_beacon_lunge": {
+    "name": "信標光突",
+    "description": "高速突進並以近距離直線貫穿施放光屬性攻擊（威力 28），同時累積 65 點「目眩」異常值。"
+  },
+  "light_chromatic_fan": {
+    "name": "七彩扇",
+    "description": "以近距離正面打擊施放光屬性攻擊（威力 111），同時累積 45 點「目眩」異常值。"
+  },
+  "light_corona_sweep": {
+    "name": "日冕橫掃",
+    "description": "以中距離弧形橫掃施放光屬性攻擊（威力 35），同時累積 65 點「目眩」異常值。"
+  },
+  "light_crown_radiance": {
+    "name": "光冠威儀",
+    "description": "光屬性輔助技（自身），使自身異常抗性提升 30。"
+  },
+  "light_dawn_flash": {
+    "name": "破曉閃光",
+    "description": "以近距離周身爆發施放光屬性攻擊（威力 46），同時使目標閃避率降低 16%。"
+  },
+  "light_dazzling_crescent": {
+    "name": "眩目新月",
+    "description": "以近距離橫掃施放光屬性攻擊（威力 58），同時使目標閃避率降低 16%。"
+  },
+  "light_glint_jab": {
+    "name": "箔光刺",
+    "description": "以近距離周身爆發施放光屬性攻擊（威力 28），同時使目標格擋減傷降低 16%。"
+  },
+  "light_halo_burst": {
+    "name": "光環爆破",
+    "description": "光屬性輔助技（自身），回復自身 24% 最大生命值。"
+  },
+  "light_harmonic_cadence": {
+    "name": "光韻節律",
+    "description": "光屬性輔助技（自身），使自身光屬性專精提升 20。"
+  },
+  "light_heliostat_beam": {
+    "name": "追日光束",
+    "description": "以遠距離扇形範圍施放光屬性攻擊（威力 51），同時使目標攻擊射程降低 16%、使自身光屬性專精提升 16、使自身影屬性抗性降低 14。"
+  },
+  "light_luminous_glide": {
+    "name": "流光滑襲",
+    "description": "高速突進並以近距離直線貫穿施放光屬性攻擊（威力 69）。"
+  },
+  "light_mirror_glint": {
+    "name": "鏡閃",
+    "description": "以遠距離扇形範圍施放光屬性攻擊（威力 54），同時施放時消耗自身 10% 最大生命值。"
+  },
+  "light_nine_rose_helios": {
+    "name": "九尾天陽玫瑰",
+    "description": "以近距離周身爆發施放光屬性攻擊（威力 112），同時累積 60 點「目眩」異常值。"
+  },
+  "light_optic_lance": {
+    "name": "聚光槍",
+    "description": "以近距離橫掃施放光屬性攻擊（威力 82），同時使目標移動速度降低 18%。"
+  },
+  "light_photon_flash": {
+    "name": "光子閃擊",
+    "description": "以近距離橫掃施放光屬性攻擊（威力 38）。"
+  },
+  "light_prism_beam": {
+    "name": "稜鏡光束",
+    "description": "以遠距離直線貫穿施放光屬性攻擊（威力 47）。"
+  },
+  "light_prismatic_exposure": {
+    "name": "稜鏡曝照",
+    "description": "光屬性輔助技（持續領域），使目標命中率降低 22%。"
+  },
+  "light_radiant_benediction": {
+    "name": "光輝祝禱",
+    "description": "光屬性輔助技（友方目標），使目標攻擊射程提升 20%。"
+  },
+  "light_radiant_step": {
+    "name": "光輝瞬步",
+    "description": "高速突進並以中距離直線貫穿施放光屬性攻擊（威力 122）。"
+  },
+  "light_solar_array_lance": {
+    "name": "日環光槍",
+    "description": "以遠距離扇形範圍施放光屬性攻擊（威力 95），同時使目標攻擊射程降低 16%。"
+  },
+  "light_solar_burst": {
+    "name": "日曜爆裂",
+    "description": "以中距離扇形範圍施放光屬性攻擊（威力 105）。"
+  },
+  "light_stellar_nova": {
+    "name": "星輝超新星",
+    "description": "以遠距離周身爆發施放光屬性攻擊（威力 87）。"
+  },
+  "light_wheatfield_foxfire": {
+    "name": "金麥狐火",
+    "description": "以中距離扇形範圍施放光屬性攻擊（威力 80），同時累積 45 點「目眩」異常值。"
+  },
+  "light_zenith_lance": {
+    "name": "天頂光槍",
+    "description": "以遠距離持續領域施放光屬性攻擊（威力 13）。"
+  },
+  "metal_alloy_polish": {
+    "name": "合金拋光",
+    "description": "金屬性輔助技（自身），回復自身 15% 最大生命值。"
+  },
+  "metal_anvil_drop": {
+    "name": "鐵砧墜",
+    "description": "以遠距離周身爆發施放金屬性攻擊（威力 61），同時累積 65 點「破甲」異常值。"
+  },
+  "metal_armillary_salvo": {
+    "name": "渾天軌道齊射",
+    "description": "以遠距離直線貫穿施放金屬性攻擊（威力 72）。"
+  },
+  "metal_blade_rush": {
+    "name": "鋼刃疾衝",
+    "description": "高速突進並以近距離直線貫穿施放金屬性攻擊（威力 28），同時累積 45 點「破甲」異常值。"
+  },
+  "metal_caltrop_zone": {
+    "name": "鐵蒺藜陣",
+    "description": "以近距離正面打擊施放金屬性攻擊（威力 130）。"
+  },
+  "metal_citadel_halberd_cleave": {
+    "name": "玄鋼城戟劈",
+    "description": "以近距離橫掃施放金屬性攻擊（威力 197），同時施放時消耗自身 6% 最大生命值。"
+  },
+  "metal_corrosion_edge": {
+    "name": "蝕銅刃",
+    "description": "以近距離正面打擊施放金屬性攻擊（威力 58），同時累積 45 點「破甲」異常值。"
+  },
+  "metal_drill_drive": {
+    "name": "鑽鋒突進",
+    "description": "以中距離弧形橫掃施放金屬性攻擊（威力 32），同時累積 65 點「破甲」異常值。"
+  },
+  "metal_escapement_jab": {
+    "name": "擒縱突刺",
+    "description": "高速突進並以近距離直線貫穿施放金屬性攻擊（威力 29），同時累積 55 點「破甲」異常值。"
+  },
+  "metal_ferro_temper": {
+    "name": "鋼鐵淬火",
+    "description": "金屬性輔助技（自身），回復自身 19% 最大生命值。"
+  },
+  "metal_flechette_beam": {
+    "name": "鋼箭集束射",
+    "description": "以中距離直線貫穿施放金屬性攻擊（威力 67），同時累積 45 點「破甲」異常值。"
+  },
+  "metal_flux_guillotine": {
+    "name": "磁通斷頭陣",
+    "description": "以近距離周身爆發施放金屬性攻擊（威力 76），同時累積 40 點「破甲」異常值。"
+  },
+  "metal_iron_cleave": {
+    "name": "鐵輪斬",
+    "description": "以近距離周身爆發施放金屬性攻擊（威力 110）。"
+  },
+  "metal_lance_charge": {
+    "name": "鉚槍馳",
+    "description": "高速突進並以遠距離直線貫穿施放金屬性攻擊（威力 101），同時使目標格擋減傷降低 16%。"
+  },
+  "metal_magnet_strike": {
+    "name": "磁力重擊",
+    "description": "以近距離正面打擊施放金屬性攻擊（威力 69），同時使目標金屬性專精降低 16。"
+  },
+  "metal_mercury_drift": {
+    "name": "水銀滑行",
+    "description": "高速突進並以近距離直線貫穿施放金屬性攻擊（威力 72）。"
+  },
+  "metal_needle_thrust": {
+    "name": "針輪刺",
+    "description": "以近距離周身爆發施放金屬性攻擊（威力 49），同時使自身閃避率降低 16%。"
+  },
+  "metal_pendulum_ram": {
+    "name": "鐘擺重撞",
+    "description": "以遠距離扇形範圍施放金屬性攻擊（威力 72），同時使目標冷卻時間延長 16%、回復自身 8% 最大生命值。"
+  },
+  "metal_rail_slug": {
+    "name": "磁軌貫彈",
+    "description": "以遠距離直線貫穿施放金屬性攻擊（威力 88），同時使目標金屬性抗性降低 15、使自身金屬性專精提升 16、使自身火屬性抗性降低 14。"
+  },
+  "metal_ratchet_sweep": {
+    "name": "棘輪橫掃",
+    "description": "高速突進並以近距離直線貫穿施放金屬性攻擊（威力 127），同時施放時消耗自身 10% 最大生命值。"
+  },
+  "metal_razor_spin": {
+    "name": "利刃迴旋",
+    "description": "以近距離周身爆發施放金屬性攻擊（威力 33）。"
+  },
+  "metal_scrap_barrage": {
+    "name": "碎甲雨",
+    "description": "以中距離周身爆發施放金屬性攻擊（威力 108）。"
+  },
+  "metal_shard_volley": {
+    "name": "鐵屑齊射",
+    "description": "以遠距離扇形範圍施放金屬性攻擊（威力 83）。"
+  },
+  "metal_shrapnel_spray": {
+    "name": "破片散射",
+    "description": "以中距離扇形範圍施放金屬性攻擊（威力 89）。"
+  },
+  "metal_siege_bombard": {
+    "name": "攻城重轟",
+    "description": "以遠距離持續領域施放金屬性攻擊（威力 14）。"
+  },
+  "metal_tungsten_pierce": {
+    "name": "鎢鋼貫穿",
+    "description": "以中距離持續領域施放金屬性攻擊（威力 11）。"
+  },
+  "shadow_abyss_ray": {
+    "name": "深淵射線",
+    "description": "以遠距離直線貫穿施放影屬性攻擊（威力 80），同時累積 55 點「蝕影」異常值。"
+  },
+  "shadow_abyssal_shroud": {
+    "name": "深淵帷幕",
+    "description": "以中距離持續領域施放影屬性攻擊（威力 9），同時累積 26 點「蝕影」異常值。"
+  },
+  "shadow_accretion_choke": {
+    "name": "吸積鎖喉撲",
+    "description": "高速突進並以近距離直線貫穿施放影屬性攻擊（威力 90），同時累積 35 點「蝕影」異常值。"
+  },
+  "shadow_boa_devour": {
+    "name": "巨蟒吞象",
+    "description": "高速突進並以近距離直線貫穿施放影屬性攻擊（威力 85），同時使目標影屬性抗性降低 15。"
+  },
+  "shadow_dusk_fang": {
+    "name": "暮影牙",
+    "description": "以近距離正面打擊施放影屬性攻擊（威力 35），同時累積 45 點「蝕影」異常值。"
+  },
+  "shadow_eclipse_collapse": {
+    "name": "蝕月崩墜",
+    "description": "以中距離周身爆發施放影屬性攻擊（威力 98），同時累積 65 點「蝕影」異常值。"
+  },
+  "shadow_enervating_mire": {
+    "name": "萎靡泥沼",
+    "description": "影屬性輔助技（周身爆發），使目標冷卻時間延長 24%。"
+  },
+  "shadow_entropy_wave": {
+    "name": "熵增波動",
+    "description": "以近距離正面打擊施放影屬性攻擊（威力 152）。"
+  },
+  "shadow_gloom_pulse": {
+    "name": "幽晦脈衝",
+    "description": "以近距離周身爆發施放影屬性攻擊（威力 33）。"
+  },
+  "shadow_lone_hunter_ambush": {
+    "name": "孤影伏襲",
+    "description": "高速突進並以近距離直線貫穿施放影屬性攻擊（威力 105），同時使目標影屬性抗性降低 15。"
+  },
+  "shadow_longnight_lunge": {
+    "name": "長夜突",
+    "description": "高速突進並以近距離直線貫穿施放影屬性攻擊（威力 109），同時施放時消耗自身 10% 最大生命值。"
+  },
+  "shadow_nightmare_cleave": {
+    "name": "夢魘劈斬",
+    "description": "以近距離周身爆發施放影屬性攻擊（威力 94）。"
+  },
+  "shadow_nightpaw_swipe": {
+    "name": "夜爪擊",
+    "description": "高速突進並以近距離直線貫穿施放影屬性攻擊（威力 31），同時使目標影屬性抗性降低 15。"
+  },
+  "shadow_ouroboros_eclipse": {
+    "name": "永夜銜尾月蝕",
+    "description": "以近距離周身爆發施放影屬性攻擊（威力 115），同時累積 60 點「蝕影」異常值。"
+  },
+  "shadow_panoptic_gaze_lock": {
+    "name": "全視凝視鎖定",
+    "description": "以中距離目標範圍爆發施放影屬性攻擊（威力 64），同時使目標移動速度降低 20%（持續 3 秒）。"
+  },
+  "shadow_penumbra_spike": {
+    "name": "半影尖刺",
+    "description": "以近距離橫掃施放影屬性攻擊（威力 86），同時使目標命中率降低 14%。"
+  },
+  "shadow_pitch_lob": {
+    "name": "漆黑拋投",
+    "description": "以近距離正面打擊施放影屬性攻擊（威力 82），同時使目標攻擊射程降低 16%。"
+  },
+  "shadow_rigged_verdict": {
+    "name": "黑箱偏衡裁決",
+    "description": "以近距離正面打擊施放影屬性攻擊（威力 136），同時使目標影屬性抗性降低 12（持續 3.5 秒）、回復自身 5% 最大生命值。"
+  },
+  "shadow_shade_dart": {
+    "name": "影針飛擲",
+    "description": "以中距離直線貫穿施放影屬性攻擊（威力 50）。"
+  },
+  "shadow_singularity_maw": {
+    "name": "奇點噬淵",
+    "description": "以遠距離周身爆發施放影屬性攻擊（威力 95）。"
+  },
+  "shadow_slogan_dazzle": {
+    "name": "洗腦眩光彈幕",
+    "description": "以遠距離直線貫穿施放影屬性攻擊（威力 46），同時累積 42 點「目眩」異常值。"
+  },
+  "shadow_stygian_pit": {
+    "name": "冥河深坑",
+    "description": "以近距離橫掃施放影屬性攻擊（威力 118）。"
+  },
+  "shadow_tidal_pendulum": {
+    "name": "引力潮汐鐘擺",
+    "description": "以中距離持續領域施放影屬性攻擊（威力 7，持續 4 秒），同時使目標移動速度降低 30%（持續 2.5 秒）；降階時轉為威力 48 且移動速度降低 18%（持續 2 秒）。"
+  },
+  "shadow_twilight_phase": {
+    "name": "薄暮穿",
+    "description": "以中距離持續領域施放影屬性攻擊（威力 11）。"
+  },
+  "shadow_umbra_curse": {
+    "name": "幽影詛咒",
+    "description": "以近距離橫掃施放影屬性攻擊（威力 128）。"
+  },
+  "shadow_umbral_fang": {
+    "name": "幽影噬牙",
+    "description": "以近距離周身爆發施放影屬性攻擊（威力 37）。"
+  },
+  "shadow_veiling_mist": {
+    "name": "掩影幽霧",
+    "description": "影屬性輔助技（友方目標），使目標影屬性專精提升 20。"
+  },
+  "shadow_void_step": {
+    "name": "虛空踏影",
+    "description": "高速突進並以近距離直線貫穿施放影屬性攻擊（威力 78）。"
+  },
+  "shadow_void_well": {
+    "name": "虛空重力井",
+    "description": "以遠距離持續領域施放影屬性攻擊（威力 9），同時累積 26 點「蝕影」異常值。"
+  },
+  "shadow_wraith_charge": {
+    "name": "幽騎衝",
+    "description": "以遠距離弧形橫掃施放影屬性攻擊（威力 79）。"
+  },
+  "thunder_airavata_astral_storm": {
+    "name": "四牙雷象星舟怒",
+    "description": "以近距離周身爆發施放雷屬性攻擊（威力 114），同時累積 65 點「感電」異常值。"
+  },
+  "thunder_amplifying_spark": {
+    "name": "增幅火花",
+    "description": "雷屬性輔助技（友方目標），使目標冷卻時間縮短 20%。"
+  },
+  "thunder_arc_discharge": {
+    "name": "弧電噴",
+    "description": "以中距離扇形範圍施放雷屬性攻擊（威力 46），同時累積 55 點「感電」異常值。"
+  },
+  "thunder_b612_starfall": {
+    "name": "B-612 雷隕星墜",
+    "description": "以中距離周身爆發施放雷屬性攻擊（威力 82），同時累積 50 點「感電」異常值。"
+  },
+  "thunder_clap_nova": {
+    "name": "霹靂雷爆",
+    "description": "以近距離周身爆發施放雷屬性攻擊（威力 103），同時累積 55 點「感電」異常值。"
+  },
+  "thunder_conductive_grid": {
+    "name": "導電網格",
+    "description": "以近距離橫掃施放雷屬性攻擊（威力 98），同時累積 45 點「感電」異常值。"
+  },
+  "thunder_draining_bolt": {
+    "name": "汲能電矢",
+    "description": "以近距離正面打擊施放雷屬性攻擊（威力 107），同時累積 45 點「感電」異常值。"
+  },
+  "thunder_dynamo_charge": {
+    "name": "發電機衝鋒",
+    "description": "以近距離正面打擊施放雷屬性攻擊（威力 135），同時使目標格擋減傷降低 16%。"
+  },
+  "thunder_emp_web": {
+    "name": "電磁脈衝電網",
+    "description": "以中距離扇形範圍施放雷屬性攻擊（威力 74），同時累積 35 點「感電」異常值。"
+  },
+  "thunder_fork_barrage": {
+    "name": "叉狀雷幕",
+    "description": "以遠距離扇形範圍施放雷屬性攻擊（威力 74），同時使目標命中率降低 14%、回復自身 8% 最大生命值。"
+  },
+  "thunder_fulgur_dive": {
+    "name": "閃雷俯衝",
+    "description": "高速突進並以遠距離直線貫穿施放雷屬性攻擊（威力 58），同時使目標雷屬性抗性降低 15、使自身雷屬性專精提升 16、使自身土屬性抗性降低 14。"
+  },
+  "thunder_galloping_discharge": {
+    "name": "奔雷散電",
+    "description": "以近距離周身爆發施放雷屬性攻擊（威力 154），同時施放時消耗自身 10% 最大生命值。"
+  },
+  "thunder_megavolt_burst": {
+    "name": "百萬伏特爆",
+    "description": "以遠距離周身爆發施放雷屬性攻擊（威力 87）。"
+  },
+  "thunder_overclock_charge": {
+    "name": "超頻蓄能",
+    "description": "雷屬性輔助技（自身），使自身移動速度提升 22%。"
+  },
+  "thunder_overload_spray": {
+    "name": "超載電幕",
+    "description": "以近距離橫掃施放雷屬性攻擊（威力 118）。"
+  },
+  "thunder_piercing_needle": {
+    "name": "貫雷電針",
+    "description": "以中距離直線貫穿施放雷屬性攻擊（威力 52），同時使目標格擋減傷降低 16%。"
+  },
+  "thunder_plasma_rail": {
+    "name": "磁軌砲",
+    "description": "以遠距離直線貫穿施放雷屬性攻擊（威力 125）。"
+  },
+  "thunder_pulse_ring": {
+    "name": "電環迸",
+    "description": "以近距離周身爆發施放雷屬性攻擊（威力 33）。"
+  },
+  "thunder_shock_prod": {
+    "name": "電擊戳刺",
+    "description": "以近距離正面打擊施放雷屬性攻擊（威力 44）。"
+  },
+  "thunder_skyhoof_stampede": {
+    "name": "天蹄雷馳",
+    "description": "以中距離周身爆發施放雷屬性攻擊（威力 161），同時施放時消耗自身 10% 最大生命值。"
+  },
+  "thunder_sovereign_garuda_dive": {
+    "name": "金鵬天雷俯擊",
+    "description": "高速突進並以遠距離直線貫穿施放雷屬性攻擊（威力 63），同時累積 65 點「感電」異常值。"
+  },
+  "thunder_spark_dash": {
+    "name": "電火疾衝",
+    "description": "高速突進並以近距離直線貫穿施放雷屬性攻擊（威力 43）。"
+  },
+  "thunder_starblaze_charge": {
+    "name": "星火衝",
+    "description": "高速突進並以近距離直線貫穿施放雷屬性攻擊（威力 55），同時施放時消耗自身 10% 最大生命值。"
+  },
+  "thunder_static_prick": {
+    "name": "靜電針刺",
+    "description": "以近距離周身爆發施放雷屬性攻擊（威力 32）。"
+  },
+  "thunder_storm_cell": {
+    "name": "雷雲核心",
+    "description": "以中距離周身爆發施放雷屬性攻擊（威力 74）。"
+  },
+  "thunder_volt_drift": {
+    "name": "伏特飄移",
+    "description": "以中距離弧形橫掃施放雷屬性攻擊（威力 43）。"
+  },
+  "thunder_voltage_tracer": {
+    "name": "電壓追蹤彈",
+    "description": "以近距離正面打擊施放雷屬性攻擊（威力 110），同時使目標命中率降低 14%。"
+  },
+  "water_brine_spray": {
+    "name": "鹹浪噴湧",
+    "description": "以中距離弧形橫掃施放水屬性攻擊（威力 82）。"
+  },
+  "water_bubble_pop": {
+    "name": "水泡爆破",
+    "description": "以近距離周身爆發施放水屬性攻擊（威力 33）。"
+  },
+  "water_cascade_jab": {
+    "name": "噴潮擊",
+    "description": "以近距離正面打擊施放水屬性攻擊（威力 36），同時累積 65 點「濕潤」異常值。"
+  },
+  "water_crest_slicer": {
+    "name": "漣刃線",
+    "description": "以中距離直線貫穿施放水屬性攻擊（威力 64），同時累積 65 點「濕潤」異常值。"
+  },
+  "water_deluge_crater": {
+    "name": "瀾坑爆",
+    "description": "以遠距離周身爆發施放水屬性攻擊（威力 70），同時累積 65 點「濕潤」異常值。"
+  },
+  "water_depth_charge": {
+    "name": "深水爆雷",
+    "description": "以近距離橫掃施放水屬性攻擊（威力 118）。"
+  },
+  "water_drenching_surge": {
+    "name": "浸潤急流",
+    "description": "以近距離正面打擊施放水屬性攻擊（威力 101），同時累積 45 點「濕潤」異常值。"
+  },
+  "water_flow_state": {
+    "name": "止水明鏡",
+    "description": "水屬性輔助技（自身），使自身閃避率提升 18%。"
+  },
+  "water_froth_swipe": {
+    "name": "浪沫揮擊",
+    "description": "以近距離橫掃施放水屬性攻擊（威力 29），同時使目標閃避率降低 16%。"
+  },
+  "water_geyser_pool": {
+    "name": "間歇泉湧",
+    "description": "以中距離周身爆發施放水屬性攻擊（威力 49）。"
+  },
+  "water_hadal_lure_snap": {
+    "name": "超淵誘光噬",
+    "description": "以中距離目標範圍爆發施放水屬性攻擊（威力 55），同時累積 42 點「濕潤」異常值。"
+  },
+  "water_healing_spring": {
+    "name": "治癒湧泉",
+    "description": "水屬性輔助技（友方目標），使目標暴擊傷害提升 40%、使自身移動速度提升 15%、使自身格擋減傷降低 18%、施放時消耗自身 10% 最大生命值。"
+  },
+  "water_hydro_spray": {
+    "name": "高壓水幕",
+    "description": "以遠距離扇形範圍施放水屬性攻擊（威力 80）。"
+  },
+  "water_maelstrom_lance": {
+    "name": "漩渦水槍",
+    "description": "以遠距離弧形橫掃施放水屬性攻擊（威力 66），同時使目標閃避率降低 16%、回復自身 8% 最大生命值。"
+  },
+  "water_monsoon_swell": {
+    "name": "季風巨湧",
+    "description": "以遠距離周身爆發施放水屬性攻擊（威力 126），同時使自身閃避率降低 16%。"
+  },
+  "water_rip_current": {
+    "name": "離岸急流",
+    "description": "高速突進並以近距離直線貫穿施放水屬性攻擊（威力 60），同時使目標攻擊射程降低 16%。"
+  },
+  "water_sovereign_abyssal_maelstrom": {
+    "name": "北冥深淵大渦",
+    "description": "以遠距離周身爆發施放水屬性攻擊（威力 60），同時累積 65 點「蝕影」異常值。"
+  },
+  "water_spray_fan": {
+    "name": "浪花扇噴",
+    "description": "以中距離扇形範圍施放水屬性攻擊（威力 76），同時使目標水屬性抗性降低 15。"
+  },
+  "water_tidal_surge": {
+    "name": "潮汐湧衝",
+    "description": "高速突進並以近距離直線貫穿施放水屬性攻擊（威力 106）。"
+  },
+  "water_torrent_burst": {
+    "name": "湍流扇",
+    "description": "以中距離扇形範圍施放水屬性攻擊（威力 113）。"
+  },
+  "water_tsunami_charge": {
+    "name": "怒濤馳",
+    "description": "以遠距離弧形橫掃施放水屬性攻擊（威力 87）。"
+  },
+  "water_undertow_rush": {
+    "name": "暗流衝",
+    "description": "以近距離正面打擊施放水屬性攻擊（威力 101）。"
+  },
+  "water_vapor_veil": {
+    "name": "水汽輕紗",
+    "description": "水屬性輔助技（自身），使自身冷卻時間縮短 22%、使自身移動速度提升 15%、使自身雷屬性抗性降低 20。"
+  },
+  "water_vortex_basin": {
+    "name": "漩渦水盆",
+    "description": "以近距離正面打擊施放水屬性攻擊（威力 118），同時使目標移動速度降低 18%。"
+  },
+  "water_wake_jet": {
+    "name": "航跡水箭",
+    "description": "以中距離周身爆發施放水屬性攻擊（威力 53），同時使自身閃避率降低 16%。"
+  },
+  "wind_ballistic_focus": {
+    "name": "彈道凝神",
+    "description": "風屬性輔助技（自身），使自身異常抗性提升 30。"
+  },
+  "wind_blackwing_scythe": {
+    "name": "墨翼鐮刃斬",
+    "description": "以近距離橫掃施放風屬性攻擊（威力 94）。"
+  },
+  "wind_breeze_gust": {
+    "name": "清風突吹",
+    "description": "以中距離弧形橫掃施放風屬性攻擊（威力 34），同時累積 45 點「亂流」異常值。"
+  },
+  "wind_cyclone_dart": {
+    "name": "旋風矢",
+    "description": "高速突進並以中距離直線貫穿施放風屬性攻擊（威力 63）。"
+  },
+  "wind_draft_step": {
+    "name": "掠風步",
+    "description": "高速突進並以近距離直線貫穿施放風屬性攻擊（威力 30），同時累積 45 點「亂流」異常值。"
+  },
+  "wind_flute_slash": {
+    "name": "笛音風斬",
+    "description": "以近距離周身爆發施放風屬性攻擊（威力 32），同時累積 55 點「亂流」異常值。"
+  },
+  "wind_gale_claw": {
+    "name": "颯爪掃",
+    "description": "以近距離周身爆發施放風屬性攻擊（威力 44），同時使目標命中率降低 14%。"
+  },
+  "wind_gale_symphony": {
+    "name": "颶風交響曲",
+    "description": "風屬性輔助技（自身），回復自身 23% 最大生命值。"
+  },
+  "wind_haste_current": {
+    "name": "疾速氣流",
+    "description": "風屬性輔助技（友方目標），使目標冷卻時間縮短 22%、使自身移動速度提升 15%、使自身格擋減傷降低 18%。"
+  },
+  "wind_hurricane_sweep": {
+    "name": "颶翼扇",
+    "description": "以近距離正面打擊施放風屬性攻擊（威力 140）。"
+  },
+  "wind_jetstream_glide": {
+    "name": "噴流滑翔",
+    "description": "以近距離橫掃施放風屬性攻擊（威力 110）。"
+  },
+  "wind_monsoon_domain": {
+    "name": "季風領域",
+    "description": "風屬性輔助技（持續領域），累積 30 點「亂流」異常值。"
+  },
+  "wind_reed_crescent": {
+    "name": "蘆笛新月斬",
+    "description": "以遠距離直線貫穿施放風屬性攻擊（威力 74），同時使目標格擋減傷降低 16%、使自身風屬性專精提升 16、使自身冰屬性抗性降低 14。"
+  },
+  "wind_shear_fan": {
+    "name": "風切扇波",
+    "description": "以近距離橫掃施放風屬性攻擊（威力 67），同時使目標風屬性抗性降低 15。"
+  },
+  "wind_sovereign_gale_rend": {
+    "name": "疾風裂穹斬",
+    "description": "高速突進並以中距離直線貫穿施放風屬性攻擊（威力 63），同時累積 60 點「亂流」異常值、使自身閃避率提升 16%。"
+  },
+  "wind_squall_vortex": {
+    "name": "驟風渦旋",
+    "description": "以中距離周身爆發施放風屬性攻擊（威力 71），同時使目標命中率降低 14%。"
+  },
+  "wind_stratosphere_skyrend": {
+    "name": "平流音障裂空",
+    "description": "高速突進並以遠距離直線貫穿施放風屬性攻擊（威力 79），同時使自身移動速度提升 16%。"
+  },
+  "wind_tailwind_boon": {
+    "name": "順風庇佑",
+    "description": "風屬性輔助技（自身），使自身暴擊傷害提升 40%、使自身移動速度提升 15%、使自身閃避率降低 18%、施放時消耗自身 10% 最大生命值。"
+  },
+  "wind_tailwind_dive": {
+    "name": "順風俯襲",
+    "description": "以遠距離持續領域施放風屬性攻擊（威力 9），同時累積 26 點「亂流」異常值。"
+  },
+  "wind_tempest_sphere": {
+    "name": "風球綻",
+    "description": "以遠距離周身爆發施放風屬性攻擊（威力 80）。"
+  },
+  "wind_turbulent_arc": {
+    "name": "亂流弧斬",
+    "description": "以近距離橫掃施放風屬性攻擊（威力 66），同時使目標風屬性抗性降低 15。"
+  },
+  "wind_typhoon_spire": {
+    "name": "颱風氣柱",
+    "description": "以遠距離弧形橫掃施放風屬性攻擊（威力 87）。"
+  },
+  "wind_vacuum_blade": {
+    "name": "空鳴刃",
+    "description": "以遠距離直線貫穿施放風屬性攻擊（威力 92）。"
+  },
+  "wind_whirlwind_burst": {
+    "name": "旋風爆破",
+    "description": "以近距離周身爆發施放風屬性攻擊（威力 53）。"
+  },
+  "wind_zephyr_cutter": {
+    "name": "微風利刃",
+    "description": "以中距離弧形橫掃施放風屬性攻擊（威力 39）。"
+  },
+  "wind_zephyr_pierce": {
+    "name": "疾風貫刺",
+    "description": "以近距離正面打擊施放風屬性攻擊（威力 44）。"
+  },
+  "wood_acorn_bombard": {
+    "name": "橡實轟擊",
+    "description": "以中距離扇形範圍施放木屬性攻擊（威力 70），同時累積 45 點「劇毒」異常值。"
+  },
+  "wood_bamboo_surge": {
+    "name": "翠竹突湧",
+    "description": "高速突進並以近距離直線貫穿施放木屬性攻擊（威力 83）。"
+  },
+  "wood_bloom_detonation": {
+    "name": "繁花爆綻",
+    "description": "以中距離周身爆發施放木屬性攻擊（威力 81），同時累積 65 點「劇毒」異常值。"
+  },
+  "wood_bramble_whip": {
+    "name": "荊棘長鞭",
+    "description": "以近距離橫掃施放木屬性攻擊（威力 40）。"
+  },
+  "wood_briar_dash": {
+    "name": "棘芽突",
+    "description": "高速突進並以近距離直線貫穿施放木屬性攻擊（威力 63）。"
+  },
+  "wood_canopy_crush": {
+    "name": "翠冠墜",
+    "description": "以中距離周身爆發施放木屬性攻擊（威力 81），同時累積 55 點「劇毒」異常值。"
+  },
+  "wood_frond_dart": {
+    "name": "蕨羽飛針",
+    "description": "高速突進並以近距離直線貫穿施放木屬性攻擊（威力 52），同時使自身閃避率降低 16%。"
+  },
+  "wood_pine_salvo": {
+    "name": "松針齊發",
+    "description": "以近距離橫掃施放木屬性攻擊（威力 118）。"
+  },
+  "wood_pitcher_mire": {
+    "name": "蝕籠腐酸沼",
+    "description": "以中距離持續領域施放木屬性攻擊（威力 5，持續 4 秒），同時累積 32 點「劇毒」異常值。"
+  },
+  "wood_plumage_volley": {
+    "name": "翠翎齊射",
+    "description": "以遠距離扇形範圍施放木屬性攻擊（威力 61），同時累積 55 點「劇毒」異常值。"
+  },
+  "wood_pollen_jet": {
+    "name": "花粉噴流",
+    "description": "以中距離直線貫穿施放木屬性攻擊（威力 48），同時累積 45 點「劇毒」異常值。"
+  },
+  "wood_root_spear": {
+    "name": "根紋槍",
+    "description": "以遠距離直線貫穿施放木屬性攻擊（威力 107）。"
+  },
+  "wood_sap_splash": {
+    "name": "樹液飛濺",
+    "description": "以近距離周身爆發施放木屬性攻擊（威力 33）。"
+  },
+  "wood_sovereign_canopy_domain": {
+    "name": "徐林穹冠領域",
+    "description": "以中距離持續領域施放木屬性攻擊（威力 8），同時累積 35 點「劇毒」異常值。"
+  },
+  "wood_splinter_thrust": {
+    "name": "檳刺戳",
+    "description": "以近距離正面打擊施放木屬性攻擊（威力 44）。"
+  },
+  "wood_spore_scatter": {
+    "name": "孢子散華",
+    "description": "木屬性輔助技（自身），回復自身 26% 最大生命值。"
+  },
+  "wood_sunlight_mend": {
+    "name": "日光癒合",
+    "description": "木屬性輔助技（自身），使自身木屬性專精提升 28、使自身移動速度提升 15%、使自身金屬性抗性降低 20、施放時消耗自身 10% 最大生命值。"
+  },
+  "wood_tangle_grove": {
+    "name": "纏藤密林",
+    "description": "以近距離橫掃施放木屬性攻擊（威力 98），同時使目標格擋減傷降低 16%。"
+  },
+  "wood_tendril_vault": {
+    "name": "卷鬚躍擊",
+    "description": "以中距離持續領域施放木屬性攻擊（威力 8），同時累積 26 點「劇毒」異常值。"
+  },
+  "wood_thorn_ballista": {
+    "name": "荊棘弩砲",
+    "description": "以遠距離弧形橫掃施放木屬性攻擊（威力 87）。"
+  },
+  "wood_thorn_snare": {
+    "name": "纏棘索",
+    "description": "以近距離橫掃施放木屬性攻擊（威力 74），同時使目標攻擊射程降低 16%。"
+  },
+  "wood_timber_fall": {
+    "name": "巨木墜",
+    "description": "以遠距離周身爆發施放木屬性攻擊（威力 80）。"
+  },
+  "wood_verdant_infusion": {
+    "name": "翠綠灌注",
+    "description": "木屬性輔助技（友方目標），使目標暴擊率提升 20%、使自身移動速度提升 15%、使自身閃避率降低 18%。"
+  },
+  "wood_vernal_growth": {
+    "name": "春芽滋長",
+    "description": "木屬性輔助技（自身），使自身木屬性抗性提升 22。"
+  },
+  "wood_vernal_spear_volley": {
+    "name": "春竹翠槍齊射",
+    "description": "以中距離直線貫穿施放木屬性攻擊（威力 78），同時使目標木屬性抗性降低 24。"
+  },
+  "wood_vine_lunge": {
+    "name": "藤蔓突刺",
+    "description": "以遠距離弧形橫掃施放木屬性攻擊（威力 72）。"
+  }
+}

@@ -364,6 +364,7 @@ namespace Cosmimera.Combat
     /// can replay it. It only chooses; contact is still MoveGeometry's and the cast still goes through Combatant, so a
     /// wrong choice here costs AI quality (wasted or withheld casts), never rule correctness. Distances are geodesic
     /// at the caster's radius, matching MoveGeometry's footprint convention.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class CombatAi
     {

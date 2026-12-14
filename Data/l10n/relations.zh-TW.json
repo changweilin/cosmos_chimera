@@ -1,0 +1,539 @@
+{
+  "cr_thunder_drone_adult--tool_kin--metal_gyro_hummingbird": {
+    "note": "六軸特斯拉哨戒塔與同軸磁軌蜂鳥同屬精密航太飛行構裝體系，擅長懸停制空與精準鎖定。"
+  },
+  "earth_ankylo_hammer--evolution_family--earth_ankylo_pebble": {
+    "note": "同進化線：石錘幼甲龍（幼年期）進化為岩砧甲龍（少年期）。"
+  },
+  "earth_ankylo_hammer--evolution_family--earth_anvil_ankylosaur": {
+    "note": "同進化線：岩砧甲龍（少年期）進化為玄鐵鍛砧甲龍（成年期）。"
+  },
+  "earth_anvil_ankylosaur--rival_symbiosis--earth_temple_tuskbeast": {
+    "note": "玄鐵鍛砧甲龍與柱獅廟衛同在岩脈高原角力，展現重裝甲龍與石柱神獸的力量對決。"
+  },
+  "earth_auric_sovereign--evolution_family--earth_gilded_warden": {
+    "note": "同進化線：金塵衛（少年期）進化為金塵岩偶（成年期）。"
+  },
+  "earth_auric_sovereign--mentor--earth_lotus_cub": {
+    "note": "直線突進破陣的金塵岩偶指導踩踏碎石滑步的柱獅仔掌握岩脈衝鋒。"
+  },
+  "earth_auric_sovereign--mentor--metal_clock_chick": {
+    "note": "屹立前排的金塵岩偶指導初生青銅漏輪雛穩守陣線、抵禦近敵。"
+  },
+  "earth_cable_rat--evolution_family--earth_sewer_pip": {
+    "note": "同進化線：暗渠幼鼠（幼年期）進化為噬纜渠鼠（少年期）。"
+  },
+  "earth_cable_rat--evolution_family--earth_tunnel_rat": {
+    "note": "同進化線：噬纜渠鼠（少年期）進化為掘道噬訊巨鼠（成年期）。"
+  },
+  "earth_gilded_warden--evolution_family--earth_pebble_pawn": {
+    "note": "同進化線：金塵偶（幼年期）進化為金塵衛（少年期）。"
+  },
+  "earth_gilded_warden--tool_kin--light_orbit_beacon": {
+    "note": "佩帶幾何金面甲的金塵衛與金箔核心的箔環儀同屬黃金構造人形偶系。"
+  },
+  "earth_lotus_cub--evolution_family--earth_pillar_chimera": {
+    "note": "同進化線：柱獅仔（幼年期）進化為柱獅獸（少年期）。"
+  },
+  "earth_lotus_cub--rival_symbiosis--wood_betel_sprout": {
+    "note": "砂岩雕塑般的柱獅仔與盤繞枝條的檳冠仔構成叢林磐石與藤蛇共生意象。"
+  },
+  "earth_pebble_pawn--mentor--metal_chronos_engine": {
+    "note": "雙足如樁守陣的漏輪巨象指導慢步跟隨前排的金塵偶穩固陣線。"
+  },
+  "earth_pebble_pawn--rival_symbiosis--fire_ember_cub": {
+    "note": "金塵偶以厚實岩殼護住燼鬃仔的餘燼火種，形成土火互補共生意象。"
+  },
+  "earth_pillar_chimera--evolution_family--earth_temple_tuskbeast": {
+    "note": "同進化線：柱獅獸（少年期）進化為柱獅廟衛（成年期）。"
+  },
+  "earth_pillar_chimera--myth_kin--wood_garland_serpent": {
+    "note": "柱獅獸的南印神廟石柱雅利與檳冠蛇的高棉那伽花冠同屬神廟守護造像傳統。"
+  },
+  "earth_pillar_chimera--tool_kin--metal_winged_bull": {
+    "note": "肩扛神廟石柱的柱獅獸與拱門門楣肩甲的闕翼牛同屬建築門柱守護雕像系。"
+  },
+  "earth_temple_tuskbeast--mentor--metal_gate_calf": {
+    "note": "遠距岩槍破陣的柱獅廟衛指導前排固守的闕翼犢穩踏石基、鎮守門戶。"
+  },
+  "earth_temple_tuskbeast--rival_symbiosis--wood_lotus_wyrm": {
+    "note": "身披蓮座石柱的柱獅廟衛與纏繞巨樹藤蔓的檳冠龍構成藤蔓盤繞古廟的共生意象。"
+  },
+  "fire_beacon_pylon--evolution_family--fire_siren_beacon": {
+    "note": "同進化線：焰訊廣播柱（少年期）進化為熾焰廣播塔（成年期）。"
+  },
+  "fire_beacon_pylon--evolution_family--fire_siren_horn": {
+    "note": "同進化線：熾鳴擴音筒（幼年期）進化為焰訊廣播柱（少年期）。"
+  },
+  "fire_blazepanda--evolution_family--fire_emberkit_panda": {
+    "note": "同進化線：火尾小熊貓（幼年期）進化為赤焰紅熊貓（少年期）。"
+  },
+  "fire_blazepanda--evolution_family--fire_pyropanda": {
+    "note": "同進化線：赤焰紅熊貓（少年期）進化為烈焰紅熊武者（成年期）。"
+  },
+  "fire_ember_crocodilian--evolution_family--fire_hearth_monolith": {
+    "note": "同進化線：爐鱷獸（少年期）進化為爐鱷巨岩（成年期）。"
+  },
+  "fire_ember_crocodilian--evolution_family--fire_spark_barkling": {
+    "note": "同進化線：爐鱷仔（幼年期）進化為爐鱷獸（少年期）。"
+  },
+  "fire_ember_crocodilian--rival_symbiosis--wood_garland_serpent": {
+    "note": "背生猴麵包樹瘤的爐鱷獸與棕櫚葉鱗的檳冠蛇構成熱帶林潭競獵與木火共生意象。"
+  },
+  "fire_ember_cub--evolution_family--fire_mane_stalker": {
+    "note": "同進化線：燼鬃仔（幼年期）進化為燼鬃獅（少年期）。"
+  },
+  "fire_ember_cub--mentor--moon_longnight_wolf": {
+    "note": "沉穩繞背伏襲的夜痕霜狼教導急躁搶前的燼鬃仔低伏伺機突擊。"
+  },
+  "fire_hearth_monolith--rival_symbiosis--thunder_gobi_voltwyrm": {
+    "note": "背負火山口甲盾的爐鱷巨岩與掀起沙暴電漿的赤磁沙龍構成旱地熔火與雷暴共生意象。"
+  },
+  "fire_hearth_monolith--tool_kin--fire_magma_hornbill": {
+    "note": "爐鱷巨岩與黑曜熔盔巨犀鳥同將高熱熔岩封存於堅硬岩石構造之中，以岩甲蓄熱禦敵。"
+  },
+  "fire_hornbill_casque--evolution_family--fire_hornbill_squab": {
+    "note": "同進化線：炭喙小犀鳥（幼年期）進化為岩盔炎犀鳥（少年期）。"
+  },
+  "fire_hornbill_casque--evolution_family--fire_magma_hornbill": {
+    "note": "同進化線：岩盔炎犀鳥（少年期）進化為黑曜熔盔巨犀鳥（成年期）。"
+  },
+  "fire_mane_stalker--evolution_family--fire_pyre_monarch": {
+    "note": "同進化線：燼鬃獅（少年期）進化為燼鬃焰獅（成年期）。"
+  },
+  "fire_mane_stalker--rival_symbiosis--star_storm_colt": {
+    "note": "低伏荒原的燼鬃獅與奔馳草原的星蹄騏呈現掠食者與駿馬天敵對峙意象。"
+  },
+  "fire_pyre_monarch--mentor--sun_mirror_chick": {
+    "note": "披戴金紅火冠的燼鬃焰獅引導練習追日聚光的鏡芽雀凝光化熱。"
+  },
+  "fire_pyre_monarch--rival_symbiosis--metal_chronos_engine": {
+    "note": "燼鬃焰獅與漏輪巨象呈現巨獸爭鋒以及熔火剋青銅的宿敵對峙意象。"
+  },
+  "fire_pyropanda--evolution_family--fire_solapanda_overload": {
+    "note": "同進化線：烈焰紅熊武者（成年期）進化為熾天聖炎紅熊（超載期）。"
+  },
+  "fire_spark_barkling--mentor--wood_canopy_regent": {
+    "note": "盤踞巨木穩守陣地的蔓冠虹禽引導披木皮甲殼的爐鱷仔固守前排陣線。"
+  },
+  "fire_spark_barkling--rival_symbiosis--water_ivory_calf": {
+    "note": "披木皮甲殼冒火星的爐鱷仔與噴水花的白渦仔構成水域水火相抗的對峙意象。"
+  },
+  "ice_chill_wisp--evolution_family--ice_entropy_shade": {
+    "note": "同進化線：寒寂幼靈（幼年期）進化為熵寂冰影（少年期）。"
+  },
+  "ice_entropy_shade--evolution_family--ice_zero_wraith": {
+    "note": "同進化線：熵寂冰影（少年期）進化為絕對零度棺靈（成年期）。"
+  },
+  "ice_frost_fledgling--evolution_family--ice_rime_strider": {
+    "note": "同進化線：霜角雛（幼年期）進化為霜角獵獸（少年期）。"
+  },
+  "ice_frost_fledgling--mentor--star_skyhoof_steed": {
+    "note": "展翼草原的星蹄天驥引領初生的霜角雛穩健踏足寒原霜地。"
+  },
+  "ice_frost_fledgling--rival_symbiosis--wind_crossbow_fledgling": {
+    "note": "覆絨冰角的霜角雛與海霧絨毛的霧翼雛同處冰雪寒境，呈現寒原競棲意象。"
+  },
+  "ice_hull_cutter--evolution_family--ice_polar_icebreaker": {
+    "note": "同進化線：冰橇艇（少年期）進化為冰橇方舟（成年期）。"
+  },
+  "ice_hull_cutter--evolution_family--ice_sled_buoy": {
+    "note": "同進化線：冰橇仔（幼年期）進化為冰橇艇（少年期）。"
+  },
+  "ice_hull_cutter--tool_kin--water_harpoon_cetacean": {
+    "note": "抗冰木甲的冰橇艇與背嵌捕鯨木桅的白渦鯨同具遠洋木帆船桅甲構造。"
+  },
+  "ice_hull_cutter--tool_kin--wind_flute_cruiser": {
+    "note": "架設觀測銅儀的冰橇艇與彩繡滑翔翼的笛風巡舟同屬中型航行載具系。"
+  },
+  "ice_narwhal_calf--evolution_family--ice_narwhal_lancer": {
+    "note": "同進化線：冰芽小鯨（幼年期）進化為霜稜獨角鯨（少年期）。"
+  },
+  "ice_narwhal_lancer--evolution_family--ice_prism_narwhal": {
+    "note": "同進化線：霜稜獨角鯨（少年期）進化為極淵稜晶一角鯨（成年期）。"
+  },
+  "ice_polar_icebreaker--mentor--wind_crossbow_fledgling": {
+    "note": "破冰全速突襲的冰橇方舟引導貼地順風竄行的霧翼雛衝破極地寒霧。"
+  },
+  "ice_polar_icebreaker--rival_symbiosis--ice_prism_narwhal": {
+    "note": "冰橇方舟與極淵稜晶一角鯨同在極地冰海峽灣穿梭，形成構裝破冰船與極海巨鯨的競逐。"
+  },
+  "ice_polar_icebreaker--tool_kin--light_radiant_cyclotron": {
+    "note": "滿載深海採水柱與觀測儀的冰橇方舟與電磁光扇的箔環聖像同屬近代科學巨構系。"
+  },
+  "ice_rime_strider--evolution_family--ice_tundra_dreadnought": {
+    "note": "同進化線：霜角獵獸（少年期）進化為霜角巨獸（成年期）。"
+  },
+  "ice_rime_strider--rival_symbiosis--moon_longnight_wolf": {
+    "note": "霜角獵獸與夜痕霜狼同棲於極夜寒境，形成凍原競獵對峙關係。"
+  },
+  "ice_rime_strider--tool_kin--metal_gear_strider": {
+    "note": "霜角獵獸的鍛鐵鉸鏈翼甲與漏輪衛的盤龍青銅連桿重甲同屬金屬連桿機關系。"
+  },
+  "ice_sled_buoy--tool_kin--light_foil_spark": {
+    "note": "採水瓶冰橇探測儀冰橇仔與金箔散射稜鏡箔環珠同屬近代科學實驗觀測儀器系。"
+  },
+  "ice_sled_buoy--tool_kin--wind_reed_skiff": {
+    "note": "極地雙板木雪橇冰橇仔與梭形浮空竹笛舟笛風舟同屬輕型木造滑行載具系。"
+  },
+  "ice_tundra_dreadnought--myth_kin--star_skyhoof_steed": {
+    "note": "霜角巨獸與星蹄天驥分別呼應歐亞草原有翼鹿角獅鷲與金翼天馬的神話母題。"
+  },
+  "ice_tundra_dreadnought--tool_kin--metal_chronos_engine": {
+    "note": "機械冰裂翼的霜角巨獸與水力輪系的漏輪巨象同屬重裝機械巨獸構裝系。"
+  },
+  "light_foil_spark--evolution_family--light_orbit_beacon": {
+    "note": "同進化線：箔環珠（幼年期）進化為箔環儀（少年期）。"
+  },
+  "light_foil_spark--mentor--metal_citadel_colossus": {
+    "note": "高拋重鐵砧遠距砲擊的闕翼城獸指導近身光刺自衛的箔環珠拉開有效射界。"
+  },
+  "light_orbit_beacon--evolution_family--light_radiant_cyclotron": {
+    "note": "同進化線：箔環儀（少年期）進化為箔環聖像（成年期）。"
+  },
+  "light_peacock_crest--evolution_family--light_peacock_peachick": {
+    "note": "同進化線：曦羽雛孔雀（幼年期）進化為日冕翠孔雀（少年期）。"
+  },
+  "light_peacock_crest--evolution_family--light_solar_peacock": {
+    "note": "同進化線：日冕翠孔雀（少年期）進化為耀陽金屏綠孔雀（成年期）。"
+  },
+  "light_radiant_cyclotron--mentor--thunder_dune_larva": {
+    "note": "電磁線圈遠距齊射的箔環聖像引導近身放電的赤磁仔學會精準導引電磁脈衝。"
+  },
+  "light_solar_peacock--myth_kin--sun_array_skyheron": {
+    "note": "耀陽金屏綠孔雀與鏡環天鷺同為光火雙軸聖禽，分別承載日輪尾屏與日光鏡陣。"
+  },
+  "metal_anvil_calf--evolution_family--metal_forge_charger": {
+    "note": "同進化線：小砧幼犀（幼年期）進化為鍛甲衝鋒犀（少年期）。"
+  },
+  "metal_anvil_rhino--evolution_family--metal_forge_charger": {
+    "note": "同進化線：鍛甲衝鋒犀（少年期）進化為重鍛鐵砧犀牛（成年期）。"
+  },
+  "metal_armillary_sentry--evolution_family--metal_gimbal_orb": {
+    "note": "同進化線：衡環砲球（幼年期）進化為渾天哨戒儀（少年期）。"
+  },
+  "metal_armillary_sentry--evolution_family--metal_orbital_armillary": {
+    "note": "同進化線：渾天哨戒儀（少年期）進化為軌道渾天砲台（成年期）。"
+  },
+  "metal_chronos_engine--evolution_family--metal_gear_strider": {
+    "note": "同進化線：漏輪衛（少年期）進化為漏輪巨象（成年期）。"
+  },
+  "metal_citadel_colossus--evolution_family--metal_winged_bull": {
+    "note": "同進化線：闕翼牛（少年期）進化為闕翼城獸（成年期）。"
+  },
+  "metal_citadel_colossus--tool_kin--metal_halberd_pangolin": {
+    "note": "闕翼城獸與玄鋼戟甲穿山皇同屬金屬性厚重城防冷鍛武裝構裝系。"
+  },
+  "metal_citadel_colossus--tool_kin--shadow_iron_cavalier": {
+    "note": "雙重鋼翼青銅假面的闕翼城獸與玄鐵重鎧的鐵弦騎同屬重裝金屬甲冑巨獸系。"
+  },
+  "metal_clock_chick--evolution_family--metal_gear_strider": {
+    "note": "同進化線：漏輪雛（幼年期）進化為漏輪衛（少年期）。"
+  },
+  "metal_clock_chick--tool_kin--sun_mirror_chick": {
+    "note": "漏輪雛的浮碗漏刻齒輪與鏡芽雀的追日聚光小鏡同屬測時追光精密儀器系。"
+  },
+  "metal_gate_calf--evolution_family--metal_winged_bull": {
+    "note": "同進化線：闕翼犢（幼年期）進化為闕翼牛（少年期）。"
+  },
+  "metal_gate_calf--tool_kin--shadow_tundra_foal": {
+    "note": "城門銅環護額的闕翼犢與玄鐵共鳴斑紋的鐵弦駒同具鍛造金屬獸甲佩飾工藝。"
+  },
+  "metal_gyro_hummingbird--evolution_family--metal_hummingbird_hover": {
+    "note": "同進化線：磁翼陀螺鳥（少年期）進化為同軸磁軌蜂鳥（成年期）。"
+  },
+  "metal_halberd_pangolin--evolution_family--metal_pangolin_lancer": {
+    "note": "同進化線：戟尾鐵山甲（少年期）進化為玄鋼戟甲穿山皇（成年期）。"
+  },
+  "metal_hummingbird_dart--evolution_family--metal_hummingbird_hover": {
+    "note": "同進化線：針喙小蜂鳥（幼年期）進化為磁翼陀螺鳥（少年期）。"
+  },
+  "metal_pangolin_lancer--evolution_family--metal_pangolin_squire": {
+    "note": "同進化線：鋼鱗幼穿山（幼年期）進化為戟尾鐵山甲（少年期）。"
+  },
+  "moon_longnight_wolf--evolution_family--moon_shade_wolf": {
+    "note": "同進化線：夜痕狼（少年期）進化為夜痕霜狼（成年期）。"
+  },
+  "moon_longnight_wolf--rival_symbiosis--thunder_aurora_lynx": {
+    "note": "夜痕霜狼與極光電刃猞猁同在極北寒原雪線獵食奔馳，互為雪原勁敵。"
+  },
+  "moon_lunaveil_serpent--evolution_family--moon_ouroshade_serpent": {
+    "note": "同進化線：透月幻蟒（少年期）進化為銜尾幽宙蟒（成年期）。"
+  },
+  "moon_lunaveil_serpent--evolution_family--moon_umbraboa_serpent": {
+    "note": "同進化線：影砂幼蟒（幼年期）進化為透月幻蟒（少年期）。"
+  },
+  "moon_night_pup--evolution_family--moon_shade_wolf": {
+    "note": "同進化線：夜痕仔（幼年期）進化為夜痕狼（少年期）。"
+  },
+  "moon_night_pup--rival_symbiosis--star_blaze_foal": {
+    "note": "繞背揮爪的夜痕仔與帶電衝撞的星蹄駒呈現草原狼駒天敵對峙意象。"
+  },
+  "moon_noctoboros_overload--evolution_family--moon_ouroshade_serpent": {
+    "note": "同進化線：銜尾幽宙蟒（成年期）進化為超載永夜銜尾皇（超載期）。"
+  },
+  "moon_shade_wolf--rival_symbiosis--wind_bergglider_gull": {
+    "note": "極夜冰原疾衝的夜痕狼與冰山寒霧俯衝的霧翼鷗同處極圈，形成空陸競獵關係。"
+  },
+  "mythic_earth_bastion_triceratops--evolution_family--mythic_earth_crag_calf": {
+    "note": "同進化線：磐岩幼角龍（幼年期）進化為階巒山神角龍（少年期）。"
+  },
+  "mythic_earth_bastion_triceratops--evolution_family--mythic_earth_sovereign_triceratops": {
+    "note": "同進化線：階巒山神角龍（少年期）進化為不動山神角龍（成年期）。"
+  },
+  "mythic_earth_sovereign_triceratops--myth_kin--mythic_wood_sovereign_sauropod": {
+    "note": "不動山神角龍與徐林神腕龍同為風林火山四象中主司穩守陣地的「不動山」與「徐林」古獸。"
+  },
+  "mythic_earth_sovereign_triceratops--rival_symbiosis--mythic_fire_sovereign_tyrannosaur": {
+    "note": "侵掠如火的烈火神霸龍與不動如山的不動山神角龍形成古典矛與盾的宿敵對峙。"
+  },
+  "mythic_fire_ember_tyrant--evolution_family--mythic_fire_magma_tyrant": {
+    "note": "同進化線：餘燼幼霸龍（幼年期）進化為熔煙炎霸龍（少年期）。"
+  },
+  "mythic_fire_magma_tyrant--evolution_family--mythic_fire_sovereign_tyrannosaur": {
+    "note": "同進化線：熔煙炎霸龍（少年期）進化為烈火神霸龍（成年期）。"
+  },
+  "mythic_fire_sovereign_tyrannosaur--myth_kin--mythic_wind_sovereign_pterosaur": {
+    "note": "烈火神霸龍與疾風神翼龍同為風林火山四象中主司高速攻伐的「烈火」與「疾風」神獸。"
+  },
+  "mythic_thunder_gilt_fledgling--evolution_family--mythic_thunder_halo_roc": {
+    "note": "同進化線：金羽幼雷鵬（幼年期）進化為日輪雷鵬（少年期）。"
+  },
+  "mythic_thunder_halo_roc--evolution_family--mythic_thunder_sovereign_garuda": {
+    "note": "同進化線：日輪雷鵬（少年期）進化為煌翼雷神鵬（成年期）。"
+  },
+  "mythic_thunder_sovereign_garuda--rival_symbiosis--mythic_water_sovereign_kunpeng": {
+    "note": "煌翼雷神鵬與北冥玄潮鯤鵬構成雷陽與水影互為鏡像的太極雙極關係。"
+  },
+  "mythic_water_abyss_fry--evolution_family--mythic_water_tide_kun": {
+    "note": "同進化線：玄冥幼鯤（幼年期）進化為墨潮玄鯤（少年期）。"
+  },
+  "mythic_water_sovereign_kunpeng--evolution_family--mythic_water_tide_kun": {
+    "note": "同進化線：墨潮玄鯤（少年期）進化為北冥玄潮鯤鵬（成年期）。"
+  },
+  "mythic_wind_crest_glider--evolution_family--mythic_wind_gale_hatchling": {
+    "note": "同進化線：疾風幼神龍（幼年期）進化為碧冠風神翼龍（少年期）。"
+  },
+  "mythic_wind_crest_glider--evolution_family--mythic_wind_sovereign_pterosaur": {
+    "note": "同進化線：碧冠風神翼龍（少年期）進化為疾風神翼龍（成年期）。"
+  },
+  "mythic_wood_canopy_sauropod--evolution_family--mythic_wood_sovereign_sauropod": {
+    "note": "同進化線：翠簷林神龍（少年期）進化為徐林神腕龍（成年期）。"
+  },
+  "mythic_wood_canopy_sauropod--evolution_family--mythic_wood_sprout_sauropod": {
+    "note": "同進化線：嫩林幼神龍（幼年期）進化為翠簷林神龍（少年期）。"
+  },
+  "shadow_abyss_nautilus--evolution_family--shadow_nautilus_drifter": {
+    "note": "同進化線：幽紋旋螺（少年期）進化為冥淵珠螺皇（成年期）。"
+  },
+  "shadow_abyss_nautilus--rival_symbiosis--water_abyssal_leviathan": {
+    "note": "冥淵珠螺皇與白渦海王同在無光深海溝域巡弋，彼此競爭深淵霸主之位。"
+  },
+  "shadow_false_balance--evolution_family--shadow_false_scale": {
+    "note": "同進化線：偏衡暗秤（少年期）進化為蝕日失衡天秤（成年期）。"
+  },
+  "shadow_false_balance--evolution_family--shadow_tilted_plumb": {
+    "note": "同進化線：傾衡幼錘（幼年期）進化為偏衡暗秤（少年期）。"
+  },
+  "shadow_horizon_crocuta--evolution_family--shadow_horizon_hyena": {
+    "note": "同進化線：暗淵巡鬣（少年期）進化為碎骨視界鬣（成年期）。"
+  },
+  "shadow_horizon_cub--evolution_family--shadow_horizon_hyena": {
+    "note": "同進化線：視界幼鬣（幼年期）進化為暗淵巡鬣（少年期）。"
+  },
+  "shadow_iron_cavalier--evolution_family--shadow_reverb_charger": {
+    "note": "同進化線：鐵弦馬（少年期）進化為鐵弦騎（成年期）。"
+  },
+  "shadow_iron_cavalier--myth_kin--star_skyhoof_steed": {
+    "note": "鐵弦騎與星蹄天驥分別呼應極北玄鐵黑駒與草原金翼天馬的英雄史詩神駒傳統。"
+  },
+  "shadow_leaflet_dove--evolution_family--shadow_rumor_squab": {
+    "note": "同進化線：流言幼鴿（幼年期）進化為傳單密鴿（少年期）。"
+  },
+  "shadow_leaflet_dove--evolution_family--shadow_slogan_pigeon": {
+    "note": "同進化線：傳單密鴿（少年期）進化為口號廣播信鴿（成年期）。"
+  },
+  "shadow_micro_screen--evolution_family--shadow_wiretap_monitor": {
+    "note": "同進化線：微屏幼監（幼年期）進化為竊聽監屏（少年期）。"
+  },
+  "shadow_nautilus_drifter--evolution_family--shadow_nautilus_spat": {
+    "note": "同進化線：墨殼小螺（幼年期）進化為幽紋旋螺（少年期）。"
+  },
+  "shadow_panoptic_screen--evolution_family--shadow_wiretap_monitor": {
+    "note": "同進化線：竊聽監屏（少年期）進化為全視監控屏（成年期）。"
+  },
+  "shadow_reverb_charger--evolution_family--shadow_tundra_foal": {
+    "note": "同進化線：鐵弦駒（幼年期）進化為鐵弦馬（少年期）。"
+  },
+  "shadow_reverb_charger--rival_symbiosis--thunder_crimson_crawler": {
+    "note": "凍原奔馳的鐵弦馬與戈壁噴電的赤磁蠕呈現內亞荒漠與凍土的競存對峙意象。"
+  },
+  "shadow_tundra_foal--mentor--thunder_gobi_voltwyrm": {
+    "note": "半潛沙浪遠距轟擊的赤磁沙龍引導低鳴繞側的鐵弦駒掌握伺機伏擊的節奏。"
+  },
+  "star_astrodra_overload--evolution_family--star_tetracloud_elephant": {
+    "note": "同進化線：四牙星穹象（成年期）進化為超載天雷星舟象（超載期）。"
+  },
+  "star_blaze_foal--evolution_family--star_storm_colt": {
+    "note": "同進化線：星蹄駒（幼年期）進化為星蹄騏（少年期）。"
+  },
+  "star_blaze_foal--mentor--wind_monsoon_galeon": {
+    "note": "御風高速巡航的笛風天舟指導跌撞練跑的星蹄駒掌握乘風疾馳的節奏。"
+  },
+  "star_hatcalf_elephant--evolution_family--star_volttusk_elephant": {
+    "note": "同進化線：帽耳電象（幼年期）進化為雙牙雲象（少年期）。"
+  },
+  "star_skyhoof_steed--evolution_family--star_storm_colt": {
+    "note": "同進化線：星蹄騏（少年期）進化為星蹄天驥（成年期）。"
+  },
+  "star_tetracloud_elephant--evolution_family--star_volttusk_elephant": {
+    "note": "同進化線：雙牙雲象（少年期）進化為四牙星穹象（成年期）。"
+  },
+  "sun_array_skyheron--evolution_family--sun_heliostat_heron": {
+    "note": "同進化線：鏡羽鷺（少年期）進化為鏡環天鷺（成年期）。"
+  },
+  "sun_array_skyheron--mentor--wood_fern_chick": {
+    "note": "高空盤旋的鏡環天鷺引領初萌蕨冠的蔓冠雛掌握展翼滑翔與控距技巧。"
+  },
+  "sun_array_skyheron--tool_kin--wind_monsoon_galeon": {
+    "note": "鏡環天鷺的汲雲氣球鏡陣與笛風天舟的刺繡雲帆同屬高空氣動航行載具系。"
+  },
+  "sun_heliostat_heron--evolution_family--sun_mirror_chick": {
+    "note": "同進化線：鏡芽雀（幼年期）進化為鏡羽鷺（少年期）。"
+  },
+  "sun_heliostat_heron--rival_symbiosis--water_wave_elver": {
+    "note": "單腳佇立的鏡羽鷺與穿梭浪間的潮帆鰻構成涉水禽捕鰻的天敵意象。"
+  },
+  "sun_hexarose_fox--evolution_family--sun_solakitsune_overload": {
+    "note": "同進化線：六尾玫靈狐（成年期）進化為九尾天陽狐（超載期）。"
+  },
+  "sun_hexarose_fox--evolution_family--sun_trisol_fox": {
+    "note": "同進化線：三尾晨狐（少年期）進化為六尾玫靈狐（成年期）。"
+  },
+  "sun_solpip_fox--evolution_family--sun_trisol_fox": {
+    "note": "同進化線：曜尾幼狐（幼年期）進化為三尾晨狐（少年期）。"
+  },
+  "thunder_arc_weaver--evolution_family--thunder_emp_tarantula": {
+    "note": "同進化線：電弧織網蛛（少年期）進化為脈衝電磁狼蛛（成年期）。"
+  },
+  "thunder_arc_weaver--evolution_family--thunder_jammer_mite": {
+    "note": "同進化線：干擾電蟎（幼年期）進化為電弧織網蛛（少年期）。"
+  },
+  "thunder_aurora_lynx--evolution_family--thunder_lynx_stalker": {
+    "note": "同進化線：霜電雪猞猁（少年期）進化為極光電刃猞猁（成年期）。"
+  },
+  "thunder_crimson_crawler--evolution_family--thunder_dune_larva": {
+    "note": "同進化線：赤磁仔（幼年期）進化為赤磁蠕（少年期）。"
+  },
+  "thunder_crimson_crawler--evolution_family--thunder_gobi_voltwyrm": {
+    "note": "同進化線：赤磁蠕（少年期）進化為赤磁沙龍（成年期）。"
+  },
+  "thunder_dune_larva--rival_symbiosis--wood_fern_chick": {
+    "note": "釋放靜電環自衛的赤磁仔與初萌蕨冠的蔓冠雛構成林鳥覓蟲的天敵對峙意象。"
+  },
+  "thunder_lynx_kitten--evolution_family--thunder_lynx_stalker": {
+    "note": "同進化線：電耳小猞猁（幼年期）進化為霜電雪猞猁（少年期）。"
+  },
+  "water_abyss_angler--evolution_family--water_trench_lure": {
+    "note": "同進化線：海溝誘燈鮟（少年期）進化為深淵黑顎巨鮟（成年期）。"
+  },
+  "water_abyssal_leviathan--evolution_family--water_harpoon_cetacean": {
+    "note": "同進化線：白渦鯨（少年期）進化為白渦海王（成年期）。"
+  },
+  "water_abyssal_leviathan--tool_kin--wind_pelagic_soarer": {
+    "note": "背負斷叉船桅的白渦海王與橫帆霧翼的霧翼天翁同具古帆船遠洋武備構造。"
+  },
+  "water_catamaran_serpent--evolution_family--water_skiff_eel": {
+    "note": "同進化線：潮帆舟鰻（少年期）進化為潮帆巨鰻（成年期）。"
+  },
+  "water_catamaran_serpent--tool_kin--wind_monsoon_galeon": {
+    "note": "潮帆巨鰻的雙體蟹爪帆舟與笛風天舟的重層雲帆同屬季風大型帆船載具系。"
+  },
+  "water_catamaran_serpent--tool_kin--wood_canopy_regent": {
+    "note": "潮帆巨鰻的彩繪側舷帆舟與蔓冠虹禽的雕花底座同屬傳統手工彩繪雕飾器物系。"
+  },
+  "water_gloom_fry--evolution_family--water_trench_lure": {
+    "note": "同進化線：幽海幼鮟（幼年期）進化為海溝誘燈鮟（少年期）。"
+  },
+  "water_harpoon_cetacean--evolution_family--water_ivory_calf": {
+    "note": "同進化線：白渦仔（幼年期）進化為白渦鯨（少年期）。"
+  },
+  "water_ivory_calf--mentor--wood_lotus_wyrm": {
+    "note": "披漩渦水花控場的檳冠龍指導前排近戰的白渦仔調息續戰與駕馭水流。"
+  },
+  "water_lotus_manatee--evolution_family--water_manatee_wader": {
+    "note": "同進化線：蓮苞瀾海牛（少年期）進化為翠蓮溫瀾海牛（成年期）。"
+  },
+  "water_lotus_manatee--tool_kin--wood_lotus_wyrm": {
+    "note": "翠蓮溫瀾海牛與檳冠龍同與濕地淨水蓮花共生，兼具水木相生的清靈氣息。"
+  },
+  "water_manatee_calf--evolution_family--water_manatee_wader": {
+    "note": "同進化線：荷芽小海牛（幼年期）進化為蓮苞瀾海牛（少年期）。"
+  },
+  "water_skiff_eel--evolution_family--water_wave_elver": {
+    "note": "同進化線：潮帆鰻（幼年期）進化為潮帆舟鰻（少年期）。"
+  },
+  "water_skiff_eel--tool_kin--wind_reed_skiff": {
+    "note": "潮帆舟鰻的木紋雙浮筒與笛風舟的梭形浮空音管小舟同屬輕型舟船載具系。"
+  },
+  "water_wave_elver--rival_symbiosis--wood_betel_sprout": {
+    "note": "波浪間滑行的潮帆鰻與盤繞水岸枝條的檳冠仔呈現熱帶水域共棲競食意象。"
+  },
+  "water_wave_elver--rival_symbiosis--wood_plume_peafowl": {
+    "note": "蔓冠翎與潮帆鰻延續彩禽捕食銀鰻的水木天敵對峙意象。"
+  },
+  "wind_bergglider_gull--evolution_family--wind_crossbow_fledgling": {
+    "note": "同進化線：霧翼雛（幼年期）進化為霧翼鷗（少年期）。"
+  },
+  "wind_bergglider_gull--evolution_family--wind_pelagic_soarer": {
+    "note": "同進化線：霧翼鷗（少年期）進化為霧翼天翁（成年期）。"
+  },
+  "wind_blackwing_corvus--evolution_family--wind_razor_raven": {
+    "note": "同進化線：鋼刃掠鴉（少年期）進化為墨翼鋼刃渡鴉（成年期）。"
+  },
+  "wind_dusk_corvid--evolution_family--wind_razor_raven": {
+    "note": "同進化線：暮刃幼鴉（幼年期）進化為鋼刃掠鴉（少年期）。"
+  },
+  "wind_flute_cruiser--evolution_family--wind_monsoon_galeon": {
+    "note": "同進化線：笛風巡舟（少年期）進化為笛風天舟（成年期）。"
+  },
+  "wind_flute_cruiser--evolution_family--wind_reed_skiff": {
+    "note": "同進化線：笛風舟（幼年期）進化為笛風巡舟（少年期）。"
+  },
+  "wind_frigate_chick--evolution_family--wind_frigate_skimmer": {
+    "note": "同進化線：緋囊雛軍艦（幼年期）進化為剪風掠海鳥（少年期）。"
+  },
+  "wind_frigate_glider--evolution_family--wind_frigate_skimmer": {
+    "note": "同進化線：剪風掠海鳥（少年期）進化為平流音爆軍艦鳥（成年期）。"
+  },
+  "wind_frigate_glider--rival_symbiosis--wind_pelagic_soarer": {
+    "note": "平流音爆軍艦鳥與霧翼天翁同在遠洋平流層巡航，於高空航道彼此競逐。"
+  },
+  "wood_abyss_nepenthes--evolution_family--wood_blight_pitcher": {
+    "note": "同進化線：腐沼豬籠草（少年期）進化為深淵蝕籠巨植（成年期）。"
+  },
+  "wood_acid_bud--evolution_family--wood_blight_pitcher": {
+    "note": "同進化線：蝕酸幼籠（幼年期）進化為腐沼豬籠草（少年期）。"
+  },
+  "wood_bamboo_okapi--evolution_family--wood_okapi_stalker": {
+    "note": "同進化線：青節霍加狓（少年期）進化為翠槍穿雲霍加狓（成年期）。"
+  },
+  "wood_bamboo_okapi--myth_kin--wood_canopy_regent": {
+    "note": "翠槍穿雲霍加狓與蔓冠虹禽同棲於古林深處，並列守護林冠水脈的木系守望者。"
+  },
+  "wood_betel_sprout--evolution_family--wood_garland_serpent": {
+    "note": "同進化線：檳冠仔（幼年期）進化為檳冠蛇（少年期）。"
+  },
+  "wood_canopy_regent--evolution_family--wood_plume_peafowl": {
+    "note": "同進化線：蔓冠翎（少年期）進化為蔓冠虹禽（成年期）。"
+  },
+  "wood_fern_chick--evolution_family--wood_plume_peafowl": {
+    "note": "同進化線：蔓冠雛（幼年期）進化為蔓冠翎（少年期）。"
+  },
+  "wood_garland_serpent--evolution_family--wood_lotus_wyrm": {
+    "note": "同進化線：檳冠蛇（少年期）進化為檳冠龍（成年期）。"
+  },
+  "wood_okapi_fawn--evolution_family--wood_okapi_stalker": {
+    "note": "同進化線：竹芽幼加狓（幼年期）進化為青節霍加狓（少年期）。"
+  }
+}

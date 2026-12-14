@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using Cosmimera.Capture;
 using Cosmimera.Creatures;

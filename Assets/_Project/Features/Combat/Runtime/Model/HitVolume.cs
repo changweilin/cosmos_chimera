@@ -32,6 +32,7 @@ namespace Cosmimera.Combat
     /// <summary>Global hit-volume dimensions from <c>Data/balance.json#hit_volume</c>, until moves override them.</summary>
     /// <remarks>
     /// REQ: docs/design/combat.md#判定體. Values are 2026-11-06 approved defaults; angles are full angles in degrees.
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class HitVolumeDefaults
     {
@@ -174,6 +175,7 @@ namespace Cosmimera.Combat
     /// R = 640 m a point 36 m away sits ~1 m below the caster's tangent plane: a flat test would miss level targets.
     /// Scaling rule: melee multiplies every dimension by L(STR) = MeleeLinearPermille; mid/long only extend reach /
     /// cast distance by g(STR) (capped); AoE radii, widths and angles keep their data values; dashes never scale.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class MoveGeometry
     {

@@ -18,6 +18,7 @@ namespace Cosmimera.WorldGen
     /// settlement order). Every random number is drawn whether or not its lot survives the land check, so a land
     /// predicate only removes buildings and never shifts the rest of the layout. Decisions read the region graph and
     /// isLand only, never terrain height (ADR-0007 rule 3); isLand carries the same known float-direction risk as spawns.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static partial class SettlementPlanner
     {

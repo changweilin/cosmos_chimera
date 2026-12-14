@@ -16,6 +16,7 @@ namespace Cosmimera.Combat
     }
 
     /// <summary>The player character's yin or yang defence (combat.md#玩家角色的守, Q-C75).</summary>
+    /// <remarks>Pre: per method. Post: deterministic results per method contract. Side effects: none.</remarks>
     public static class PlayerDefence
     {
         /// <summary>Base defence plus armor points for one polarity.</summary>
@@ -37,7 +38,7 @@ namespace Cosmimera.Combat
     }
 
     /// <summary>Player-character tuning from <c>Data/balance.json#player</c>.</summary>
-    /// <remarks>Values confirmed as provisional by the user 2026-11-06 (P2-06).</remarks>
+    /// <remarks>Values confirmed as provisional by the user 2026-11-06 (P2-06). Pre: constructed with valid parameters per constructor contract. Post: represents a valid value; immutable after construction where readonly. Side effects: none.</remarks>
     public readonly struct PlayerVitalsConfig
     {
         /// <summary>Builds a config.</summary>
@@ -101,6 +102,7 @@ namespace Cosmimera.Combat
     /// so a hit landing exactly on the boundary tick is not invulnerable on any peer.
     /// Time watermark: TryRoll, ApplyDamage, Heal, HealPercent, and Revive record their nowMs; every member taking nowMs
     /// requires nowMs >= that watermark. Queries never move it. "State unchanged" means HP and roll state.
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class PlayerVitals
     {

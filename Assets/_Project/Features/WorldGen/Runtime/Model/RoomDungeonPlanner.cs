@@ -17,6 +17,7 @@ namespace Cosmimera.WorldGen
     /// Determinism: one Pcg32(seed, RoomStreamBase + terrain index) stream drawn in a fixed order: room count, growth,
     /// openness, loop rolls (row-major, east then north), elite rolls, affixes, module variants (room order). Integer-only
     /// decisions, so every host builds the same dungeon. Numbers (room counts, chances, variants) are provisional.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class RoomDungeonPlanner
     {

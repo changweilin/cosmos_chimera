@@ -1,0 +1,1026 @@
+{
+  "cr_aqua_slime_adolescent": {
+    "name": "アオナミゲル",
+    "description": "カワウソやクリオネを思わせる流線型へと進化した水怪。澄んだ翠海色の水体が凝縮され、波間を軽快に滑る。"
+  },
+  "cr_aqua_slime_adult": {
+    "name": "サワカゲクラゲ",
+    "description": "高圧冷液室を秘めた八弁の流体クラゲ傘を戴き、傘縁から六本の光る螺旋触手を垂らす優美な水母スライム。"
+  },
+  "cr_aqua_slime_juvenile": {
+    "name": "しずくスライム",
+    "description": "透明な晶藍色のゼリー状の水滴。柔らかな微光を放ち、着地するたび弾力たっぷりにぷるんと震える。"
+  },
+  "cr_aqua_slime_overload": {
+    "name": "ボウウウズシン",
+    "description": "穏やかなクラゲの姿が解き放たれ、地脈の水を吸い上げて深藍の暴風雨雲を巻き起こす水竜巻の渦神へと変貌する。"
+  },
+  "cr_chrono_beetle_adolescent": {
+    "name": "フタマタゼンマイ",
+    "description": "兜のように盛り上がった前胸から二股の胸角とY字の頭角を伸ばす少年体。高圧のひげぜんまいが力を蓄える。"
+  },
+  "cr_chrono_beetle_adult": {
+    "name": "カイチュウカブト",
+    "description": "体長の三分の一を超える青銅の三叉避雷巨角を誇る大型甲虫。懐中時計の精密機構と重厚な外骨格が融合している。"
+  },
+  "cr_chrono_beetle_juvenile": {
+    "name": "ゼンマイヨウチュウ",
+    "description": "青銅のぜんまい卵から孵ったばかりの幼甲虫。滑らかな外骨格の内側から軽快な秒針の音が響く。"
+  },
+  "cr_chrono_beetle_overload": {
+    "name": "ギャクジライシン",
+    "description": "主ぜんまいの張力と静電蓄能が臨界を突破し、電磁軌条に沿って浮遊展開した翅から逆時雷暴の力場を放つ機神。"
+  },
+  "cr_earth_golem_adolescent": {
+    "name": "ヒビヅチゴーレム",
+    "description": "大地の霊力で鍛えられた陶泥の核に岩板の鎧を纏い、ひび割れた重岩の槌腕で地面を揺るがす石偶。"
+  },
+  "cr_earth_golem_adult": {
+    "name": "コハクガンカイ",
+    "description": "分厚い岩盤の鎧と琥珀の晶簇核を備えた重装の岩怪。揺るぎない大地の要塞として前線を支える。"
+  },
+  "cr_earth_golem_juvenile": {
+    "name": "メバエドグウ",
+    "description": "高密度の黄土陶泥で形作られた丸いひょうたん型の土偶。歩くたびに頭頂の小さな芽が愛らしく揺れる。"
+  },
+  "cr_earth_golem_overload": {
+    "name": "ヨウガンタイタン",
+    "description": "琥珀の地核が限界を超え、背に三座の連峰が隆起した超載態。一歩ごとに大地を揺るがす移動熔岩タイタン。"
+  },
+  "cr_fire_wisp_adolescent": {
+    "name": "ソウコンヒヅメ",
+    "description": "二層の溶岩炭座から伸び上がった流線型の炎躯に、双棍の火爪を携えて素早い連撃を繰り出す火侍。"
+  },
+  "cr_fire_wisp_adult": {
+    "name": "フソウソウケン",
+    "description": "玄武溶岩と黒炭が浮遊する炉灶装甲へと再構成され、開いた炉口から熾火を噴きつつ双剣を振るう炎衛。"
+  },
+  "cr_fire_wisp_juvenile": {
+    "name": "スミビウィスプ",
+    "description": "ひび割れた黒炭を核とする小さな火精。炭の裂け目から温かな紅光を覗かせ、頂の炎が元気に揺らめく。"
+  },
+  "cr_fire_wisp_overload": {
+    "name": "コロナプラズマシン",
+    "description": "極限の高熱で炉灶装甲が赤熱膨張し、太陽のコロナのごとき白熾のプラズマ烈炎を放つ炎神。"
+  },
+  "cr_frostblade_penguin_adolescent": {
+    "name": "シッコウカッジン",
+    "description": "換羽を経て流線型の水滴フォルムへと整った少年体。薄氷の刃を帯びた翼で氷上を高速滑走し斬り抜ける。"
+  },
+  "cr_frostblade_penguin_adult": {
+    "name": "ソウジンペンギン",
+    "description": "極地の深海と吹雪に鍛えられた主力猟手。霜鋼の肩甲と重厚な羽毛鎧を纏い、双翼の極光氷鋼刀で敵を断つ。"
+  },
+  "cr_frostblade_penguin_juvenile": {
+    "name": "ヒョウモウヒナ",
+    "description": "幽藍の氷卵から孵った丸いペンギンの雛。銀灰色の柔らかな産毛に包まれ、頭頂に小さな氷晶冠を宿す。"
+  },
+  "cr_frostblade_penguin_overload": {
+    "name": "キョッコウレイドオウ",
+    "description": "胸の氷河紋章が限界を超え、絶対零度核を解放した超載態。五連の極光刀冠を戴き、一閃で万物を凍てつかせる。"
+  },
+  "cr_ice_snowman_adolescent": {
+    "name": "ソウスイマショウ",
+    "description": "高圧で凝縮された二段の雪霜胸甲を備え、周囲に浮かぶ霜錐の魔晶から鋭い氷刃を放つ雪侍。"
+  },
+  "cr_ice_snowman_adult": {
+    "name": "リンプウヒョウガイ",
+    "description": "下半身が逆八稜の回転吹雪錐へと再構築され、高速回転する氷霜ドリルのように敵陣を貫く重鎧衛。"
+  },
+  "cr_ice_snowman_juvenile": {
+    "name": "フワユキダマ",
+    "description": "風雪が固めた二つの丸い雪玉が重なる小さな雪精。柔らかな白光を放ちながら、小さな氷錐帽を揺らして歩く。"
+  },
+  "cr_ice_snowman_overload": {
+    "name": "ゴッカンマジン",
+    "description": "零度極光が雪鎧を四枚の浮遊氷盾へと砕き、露出した深藍の氷髄核から戦場を覆う極寒の猛吹雪を放つ魔神。"
+  },
+  "cr_ink_stele_adolescent": {
+    "name": "フヒボクゲンキ",
+    "description": "六角格紋の古岩亀甲へと成長し、背の亀趺石座に光る朱砂の印文を刻んだ黒石の残碑を戴く墨玄亀。"
+  },
+  "cr_ink_stele_adult": {
+    "name": "ゲンガンリュウキ",
+    "description": "山のごとく巍然たる太古の贔屭。斧劈皴の岩峰を思わせる肩甲を構え、鎮界の古碑を背負って威厳を放つ。"
+  },
+  "cr_ink_stele_juvenile": {
+    "name": "スズリセイ",
+    "description": "巻雲彫りを施した八角の青玄石端硯。幽紫に艶めく生きた水墨の池から、三つの墨珠がふわりと浮かび上がる。"
+  },
+  "cr_ink_stele_overload": {
+    "name": "バンコボクヒシン",
+    "description": "太古の禁制が解かれ、鎮界神碑が天を貫く玄石神柱と三重飛簷の古閣、八基の副碑矩陣へと昇華した山神。"
+  },
+  "cr_light_khepri_adolescent": {
+    "name": "ホルススカラベ",
+    "description": "ラピスラズリの鞘翅に象形光紋が浮かび、透かし彫りの黄金翼を羽ばたかせて聖なる光粉を降らせる聖甲虫。"
+  },
+  "cr_light_khepri_adult": {
+    "name": "ケプリコガネ",
+    "description": "純金の浮彫肋と深藍のラピスラズリが織りなす荘厳な巨甲虫。歩みとともに神聖な太陽光を四方へ放つ。"
+  },
+  "cr_light_khepri_juvenile": {
+    "name": "アサツユコガネ",
+    "description": "温かな黄金細工とラピスラズリの背甲を纏う小柄な甲虫。朝露のような真珠光を放ち、昇る朝日を追い駆ける。"
+  },
+  "cr_light_khepri_overload": {
+    "name": "テンキュウラーシン",
+    "description": "光属性の星界エネルギーが臨界を突破し、黄金の図騰神像と双対の浮遊オベリスク光刃を纏う至高の神殿態。"
+  },
+  "cr_metal_vault_adolescent": {
+    "name": "ソウコウコンテナ",
+    "description": "戦術モジュール化された装甲コンテナ車体へ拡張し、背部の気動推進器で前線へ高速突入する輪式装甲車。"
+  },
+  "cr_metal_vault_adult": {
+    "name": "ジュウソウヨウサイ",
+    "description": "三層に噛み合う六角形の密閉合金コンテナを躯体とし、移動する防暴要塞として味方を守り抜く重装機兵。"
+  },
+  "cr_metal_vault_juvenile": {
+    "name": "ダンヤクハイバコ",
+    "description": "四隅の防衝撃ガードと警戒縞を備えた小型装甲補給箱。小柄ながら並外れた耐衝撃性能を誇る。"
+  },
+  "cr_metal_vault_overload": {
+    "name": "キドウエレベータ要塞",
+    "description": "内部の小型核融合炉が超載し、外壁が花弁状に展開してチタン合金の軌道要塞兵器架を露出させる決戦形態。"
+  },
+  "cr_shadow_eye_adolescent": {
+    "name": "ボロマントレイ",
+    "description": "暗紫の血紋を帯びたボロ外套へと伸びた幽霊。深いフードの闇に毒紫の単眼が浮かび、両脇から鋭い幽爪が伸びる。"
+  },
+  "cr_shadow_eye_adult": {
+    "name": "ハメンコクウキ",
+    "description": "猩紅と幽青の呪紋を刻んだ黒曜の割れ仮面を被る虚空の魔客。鋸歯状の影外套が音もなく揺らめく。"
+  },
+  "cr_shadow_eye_juvenile": {
+    "name": "クロギリヒトミ",
+    "description": "深淵の黒霧が丸く集まった小さな毛玉精。紫青の鬼火角を戴き、中央の大きな単眼で静かに闇を見つめる。"
+  },
+  "cr_shadow_eye_overload": {
+    "name": "シンエンキョガン",
+    "description": "八条の遮天黒影触芒と重力場を纏う深淵の巨瞳形態。その視界に捉えられた者は空間ごと凍りつく。"
+  },
+  "cr_solmane_lion_adolescent": {
+    "name": "レッヨウジシ",
+    "description": "引き締まった肩と四肢の筋肉が際立つ若獅子。首周りの熾金の鬣が陽光を受けて炎のように燃え輝く。"
+  },
+  "cr_solmane_lion_adult": {
+    "name": "ヒガミセイシシ",
+    "description": "五芒の純金太陽冠を戴く王廷の守護聖獣。燃え盛る火鬣から闇を払う気高き王威を放つ。"
+  },
+  "cr_solmane_lion_juvenile": {
+    "name": "アサヒコジシ",
+    "description": "温かな太陽火晶の卵から孵った丸い子獅子。柔らかな肉球でよちよち歩き、瞳には朝日の金光が宿る。"
+  },
+  "cr_solmane_lion_overload": {
+    "name": "ゼンヨウセイテンシ",
+    "description": "心臓の神聖核融合炉が完全解放され、全曜のコロナ光輪を纏って天界の威光を放つ至高の聖天獅。"
+  },
+  "cr_thunder_drone_adolescent": {
+    "name": "ヨンジュクデンシン",
+    "description": "艶消し濃灰の機体に四軸ダクテッドファンと三眼センサーを備え、両顎の高圧電極針で標的を制圧する巡邏機。"
+  },
+  "cr_thunder_drone_adult": {
+    "name": "ロクジュクテスラ",
+    "description": "六軸推進器と超電導コンデンサ、太陽光パネルを搭載した重装浮遊哨戒塔。前方のプラズマ放電叉で広域を制圧する。"
+  },
+  "cr_thunder_drone_juvenile": {
+    "name": "ビデンテイサツキュウ",
+    "description": "手のひらサイズの球形軍規白偵察ドローン。正面の大口径スキャンレンズで地形を機敏に測距・探索する。"
+  },
+  "cr_thunder_drone_overload": {
+    "name": "テンチョウデンジエイセイ",
+    "description": "超電導コンデンサが極限オーバークロックに達し、双基の高圧テスラコイル塔から軌道級の電磁砲撃を降らせる。"
+  },
+  "cr_verdant_aquila_adolescent": {
+    "name": "ヘキウフウジュン",
+    "description": "初換羽を経て自在なホバリングを習得した風隼。翼端の風切羽で上昇気流を捉え、林冠の上空から全域を見渡す。"
+  },
+  "cr_verdant_aquila_adult": {
+    "name": "センバヒカンワシ",
+    "description": "古樹神殿と翡翠の風穹を統べる領空の覇者。深いオリーブ色の羽衣と古銅金の襟羽が絹のように輝く。"
+  },
+  "cr_verdant_aquila_juvenile": {
+    "name": "ワカバコタカ",
+    "description": "古木の卵から孵ったばかりの幼鷹。春の新芽のように鮮やかな黄緑の背羽を纏い、澄んだ瞳で空を見上げる。"
+  },
+  "cr_verdant_aquila_overload": {
+    "name": "シンボクボウフウワシ",
+    "description": "胸の古木核から朝陽金の生命光線を放ち、三層式の神木羽陣を広げて翠の暴風を呼び起こす超載態。"
+  },
+  "cr_wind_bird_adolescent": {
+    "name": "アオカンフウジン",
+    "description": "高速空力に適した流線型の紡錘躯へと成長。青い冠羽と刃のような風切羽で強風を切り裂き疾駆する。"
+  },
+  "cr_wind_bird_adult": {
+    "name": "ランテンサンビ",
+    "description": "翼開長三メートルに迫る嵐天の猛禽。三本の流風長尾で気流を操り、優雅な急降下から烈風を巻き起こす。"
+  },
+  "cr_wind_bird_juvenile": {
+    "name": "ワタグモヒナ",
+    "description": "晴天から摘み取った綿雲のようにふわふわの雛雀。小さな旋尾を振るだけでそよ風に乗り軽やかに舞う。"
+  },
+  "cr_wind_bird_overload": {
+    "name": "ゴウフウキョウヨウ",
+    "description": "気旋核の超載共振により雲羽が高圧イオン化して深い嵐灰へ変貌。一羽ばたきで雲海を吹き払う狂鷹。"
+  },
+  "cr_wood_puppet_adolescent": {
+    "name": "ツタマキクグツ",
+    "description": "木霊力で球関節と茨の蔦を備えた機敏な傀儡へと成長。絡みつく蔓と木棘で接近する敵を牽制する。"
+  },
+  "cr_wood_puppet_adult": {
+    "name": "コボクボンサイシュ",
+    "description": "百年杉と古楠の樹皮重鎧を纏い、肩に組木細工の要塞を聳えさせる活きた盆栽の守護魔偶。"
+  },
+  "cr_wood_puppet_juvenile": {
+    "name": "ジュウジキグイ",
+    "description": "皮付きのモミの短丸太を木栓で繋いだ素朴な木偶。天然の樹皮とほのかな松の香りをそのまま残している。"
+  },
+  "cr_wood_puppet_overload": {
+    "name": "センキレイボクシン",
+    "description": "年輪核の超載共鳴で全身の組木が浮遊展開し、千の機関木構が意のままに攻防を組み替える靈木神将。"
+  },
+  "earth_ankylo_hammer": {
+    "name": "イワキヌタコウリュウ",
+    "description": "方正な玄武板岩の甲羅と赤錆の短棘を纏い、尾槌が重厚な角型の鍛石槌へと発達した鎧竜。"
+  },
+  "earth_ankylo_pebble": {
+    "name": "イシヅチヨウコウリュウ",
+    "description": "ずんぐり頑丈な小さな鎧竜。背に滑らかな小石を戴き、尾の先端に小さな鉄球を備える。"
+  },
+  "earth_anvil_ankylosaur": {
+    "name": "ゲンコツキヌタリュウ",
+    "description": "古銅鋲の厚盾を両肩に広げ、冷徹な鋼灰の鍛砧尾槌を振るう重厚な鉄岩鎧竜の完全体。"
+  },
+  "earth_anvil_ankylosaur_overload": {
+    "name": "ジュウチンコウリュウオウ",
+    "description": "背甲がわずかに浮いて古銅金の脈紋が輝き、六角鍛鋼の力場と二層巨砧の尾槌を展開する超載形態。"
+  },
+  "earth_auric_sovereign": {
+    "name": "ギルドマラ",
+    "description": "神殿の柱のような双腕を持つ重岩の金祭聖偶。全身の鎏金結晶と翡翠の石脈が深く共鳴している。"
+  },
+  "earth_cable_rat": {
+    "name": "ケーブルラット",
+    "description": "露出した溶銅の鑿歯で民間通信ケーブルを容易に噛み切る少年期の工作鼠。節紋の長い尾で地脈の振動を読み取る。"
+  },
+  "earth_gilded_warden": {
+    "name": "ギルドマント",
+    "description": "幾何学的な黄金仮面を佩びた岩土の衛兵。肩背に層状の粘土板と結晶化した黄金を纏う。"
+  },
+  "earth_lotus_cub": {
+    "name": "コリオネット",
+    "description": "灰褐の砂岩彫刻を思わせる小獅獣。鼻先に小さな象牙を覗かせ、砕石の上を素早く滑るように駆ける。"
+  },
+  "earth_pebble_pawn": {
+    "name": "ギルドマ",
+    "description": "丸くずんぐりとした小石偶。全身に薄金の塵を纏い、胸の中央に柔らかな緑宝の晶核を宿す。"
+  },
+  "earth_pillar_chimera": {
+    "name": "コリオナード",
+    "description": "神殿石柱の肩甲を背負い、花崗岩の鼻と爪を備えた石獅獣。跳躍からの一撃は大地を砕く衝撃を秘める。"
+  },
+  "earth_sewer_pip": {
+    "name": "スワーピップ",
+    "description": "地下暗渠に潜む幼年期の炭灰巨鼠。溶銅色の前歯で狭い配管へ潜り込み、地下の動向を密かに探る。"
+  },
+  "earth_subterranean_vermin": {
+    "name": "サブタレイニアンヴァーミン",
+    "description": "過負荷暴走した地下暗渠の巨鼠王。灼熱の溶銅鑿歯と装甲環紋尾で鉄筋地層を引き裂き、街区全体の地下管網を壊滅させる。"
+  },
+  "earth_temple_tuskbeast": {
+    "name": "コリオナーク",
+    "description": "蓮座と神殿石柱の彫刻を纏う壮大な守護石獣。岩槍のごとき双牙が堅固な岩脈を遠方まで貫く。"
+  },
+  "earth_tunnel_rat": {
+    "name": "トンネルラット",
+    "description": "ブラックホール党の地下工作部隊の成年主力。炭灰の剛毛に覆われた強靭な体躯で秘密坑道を掘り進め、敵の地盤を崩落させる。"
+  },
+  "fire_beacon_pylon": {
+    "name": "ビーコンパイロン",
+    "description": "鉄骨トラスを伸ばした少年期の宣伝塔。四方向の高温ラッパから灼熱の熱波と戦時スローガンを同時に撒き散らす。"
+  },
+  "fire_blazepanda": {
+    "name": "ブレイズパンダ",
+    "description": "がっしりとした体格の赤炎レッサーパンダ。首元に熾金の炎紋毛襟を纏い、耳裏としま尾の先に二層の炎毛が燃え立つ。"
+  },
+  "fire_ember_crocodilian": {
+    "name": "エンバオダイル",
+    "description": "バオバブの瘤のような背甲の奥に熾紅の火脈を宿すワニ獣。尾の一払いで灼熱の灰を巻き上げる。"
+  },
+  "fire_ember_cub": {
+    "name": "シンドレル",
+    "description": "熱い赤褐色の小獅子。首元に暗紅の残り火毛を纏い、駆けるたびに爪先から細かな火花を散らす。"
+  },
+  "fire_emberkit_panda": {
+    "name": "エンバーキット",
+    "description": "丸顔に琥珀色の瞳が輝くレッサーパンダの幼体。赤栗色のしま尾の先に暖かな橙金の火の粉簇を揺らす。"
+  },
+  "fire_hearth_monolith": {
+    "name": "エンバオリス",
+    "description": "高地の立石とバオバブ巨木が共生する火口甲盾を背負い、深淵の大顎に赤熱の火球を湛える巨岩ワニ。"
+  },
+  "fire_hornbill_casque": {
+    "name": "ガンカイサイチョウ",
+    "description": "大きく伸びた嘴の上に黒曜石の方盔が形成され、鎧の継ぎ目から灼熱の溶岩紅光が覗く炎サイチョウ。"
+  },
+  "fire_hornbill_squab": {
+    "name": "スミハシサイチョウ",
+    "description": "白黒の産毛が鮮やかな小さなサイチョウ。暖橙の大きな嘴と、額に芽生えた小さな黒曜の瘤が特徴。"
+  },
+  "fire_inferno_broadcast": {
+    "name": "インフェルノブロードキャスト",
+    "description": "炉心が融解臨界を超えた過負荷巨塔。四方向の轟音と煉獄の熱波が共鳴し、戦場を冷めることのない狂熱の火海へ変える。"
+  },
+  "fire_magma_hornbill": {
+    "name": "ヨウガンサイチョウ",
+    "description": "威厳あふれる大型サイチョウ。巨大な湾曲嘴と聳え立つ黒曜の盔冠に炙熱の橙紅溶岩脈が走る。"
+  },
+  "fire_magma_hornbill_overload": {
+    "name": "ヨウカンサイチョウオウ",
+    "description": "黒曜の盔冠が裂けて浮遊火山岩片が冠を成し、双翼の縁に橙金の溶岩障壁が燃え立つ超載形態。"
+  },
+  "fire_mane_stalker": {
+    "name": "シンドラバ",
+    "description": "引き締まった体躯の烈炎荒野獅子。波打つ炎の鬣を靡かせ、額には三筋の溶岩裂紋が輝く。"
+  },
+  "fire_pyre_monarch": {
+    "name": "シンドラバル",
+    "description": "金紅の蓮華火冠のごとき鬣を燃やす威厳の覇獅子。その咆哮は砂岩を揺るがす爆震を呼び起こす。"
+  },
+  "fire_pyropanda": {
+    "name": "パイロパンダ",
+    "description": "焦紅から熾金へ移ろう三層の炎鬣マントと炎の籠手を纏う紅熊の武者。威厳ある構えでしま尾を高く掲げる。"
+  },
+  "fire_siren_beacon": {
+    "name": "サイレンビーコン",
+    "description": "ブラックホール党の標準戦時宣伝塔。焦黒鍛鉄の骨組みに赤熱炉室と巨大拡声器を備え、昼夜問わず熱狂の放送を轟かせる。"
+  },
+  "fire_siren_horn": {
+    "name": "サイレンホーン",
+    "description": "焦げ鍛鉄の台座に熾火の炉心を宿す幼年宣伝構装体。金色の拡声器から耳障りな警報と熱風を絶えず吹き出す。"
+  },
+  "fire_solapanda_overload": {
+    "name": "ソラパンダ",
+    "description": "額に三叉の熾金炎冠を戴き、両肩から流体の烈炎翼を広げる超載態。尾端に聖炎の大輪が咲き誇る。"
+  },
+  "fire_spark_barkling": {
+    "name": "エンバオビット",
+    "description": "分厚い樹皮模様の甲羅を纏う子ワニ。甲の隙間から淡い熾火が覗き、時おり小さな火花を漏らす。"
+  },
+  "ice_chill_wisp": {
+    "name": "チルウィスプ",
+    "description": "極夜の冷気を漂う幼年期の幽影霊。ひび割れた黒氷の殻から氷青の微光を放ち、周囲の熱を無音で奪い取る。"
+  },
+  "ice_entropy_shade": {
+    "name": "エントロピーシェード",
+    "description": "黒氷の棺片と幽紫の冷霧を纏う少年期の熱死霊。通過した場所の音もエネルギーも瞬く間に凍りつき減衰する。"
+  },
+  "ice_frost_fledgling": {
+    "name": "リムブリル",
+    "description": "分厚い白毛に包まれた雪原の幼獣。額に小さな氷晶角を生やし、四肢に滑り止めの金属爪を備える。"
+  },
+  "ice_heatdeath_specter": {
+    "name": "ヒートデススペクター",
+    "description": "過負荷顕現した終末の熱死霊王。砕け散る黒氷巨棺が氷青と幽紫の極寒域を広げ、万物を永遠の静寂へ導く。"
+  },
+  "ice_hull_cutter": {
+    "name": "フロキール",
+    "description": "氷晶装甲に覆われた弧形の木甲艇。マスト頂の回転真鍮儀で進路を測り、流氷ごと敵陣へ突進する。"
+  },
+  "ice_narwhal_calf": {
+    "name": "ヒョウガコイッカク",
+    "description": "丸く愛らしい藍灰色の幼鯨。額に乳白色の小さな氷錐が芽吹き、透明な胸鰭が寒流に揺れる。"
+  },
+  "ice_narwhal_lancer": {
+    "name": "ソウリョウイッカク",
+    "description": "六角雪晶の背塊が並び、明瞭な螺旋紋を刻んだ透き通る氷牙を額から伸ばす独角鯨。"
+  },
+  "ice_polar_icebreaker": {
+    "name": "フロクラフト",
+    "description": "巨大な氷刃そりを備えた重装木造方舟。甲板に深海採水柱と天文観測儀を並べ、氷海を割り全速突撃する。"
+  },
+  "ice_prism_narwhal": {
+    "name": "キョクエンイッカク",
+    "description": "荘厳な極海の巨鯨。螺旋氷牙が極光の翠青を屈折させ、背には三基の六角氷淵晶柱が並ぶ。"
+  },
+  "ice_prism_narwhal_overload": {
+    "name": "キョッコウイッカクオウ",
+    "description": "体側に六面の浮遊六角氷鏡プリズムを巡らせ、尾鰭が極光の帷幕のように煌めく超載形態。"
+  },
+  "ice_rime_strider": {
+    "name": "リムブラベン",
+    "description": "鍛鉄の蝶番翼と金箔の鞍軛を帯びた氷原の猟獣。枝分かれした氷柱の巨角で極寒の冷気を導く。"
+  },
+  "ice_sled_buoy": {
+    "name": "フロキン",
+    "description": "手のひらサイズの双橇氷滑装置。中央のガラス採水瓶に氷藍の結晶が輝き、音もなく氷上を滑る。"
+  },
+  "ice_tundra_dreadnought": {
+    "name": "リムブラガルド",
+    "description": "永凍装甲を纏う巨大な鹿角霜獣。寒霜を帯びた機械翼を広げ、破氷の金属爪で凍土を砕き進む。"
+  },
+  "ice_zero_wraith": {
+    "name": "ゼロレイス",
+    "description": "中空のエントロピー核で周囲の熱を奪い尽くす成年期の氷棺霊。絶対零度の領域で異議の声も気流も凍てつかせる。"
+  },
+  "light_foil_spark": {
+    "name": "フォルクセル",
+    "description": "宙に浮かぶ金箔のプリズム珠。表面に蛍光点を瞬かせ、敵が近づくと鋭い光刺で身を守る。"
+  },
+  "light_orbit_beacon": {
+    "name": "フォルクソル",
+    "description": "半円形の蛍光スクリーン枠を備えた光儀偶。胸の金箔核から一直線に収束した光槍を放つ。"
+  },
+  "light_peacock_crest": {
+    "name": "コロナクジャク",
+    "description": "気高くすらりとした姿の孔雀。長尾に金縁の日輪眼斑を連ね、三叉冠羽の先端に暖橙の火先が瞬く。"
+  },
+  "light_peacock_peachick": {
+    "name": "アサバクジャク",
+    "description": "ふわふわの翡翠緑の小孔雀。頭頂に三本の金羽芽を立て、小さな尾羽に紅金の眼紋をひとつ宿す。"
+  },
+  "light_radiant_cyclotron": {
+    "name": "フォルクシオン",
+    "description": "浮遊電磁コイルが七彩の散射光扇を掲げ、惑星軌環が高速公転する聖像。遠方へ扇状のプリズム光束を浴びせる。"
+  },
+  "light_solar_peacock": {
+    "name": "ヨウヨウクジャク",
+    "description": "華麗に輝く成年孔雀。巨大な対称扇屏に十余りの日曜赤紅眼斑が灯り、冠羽が黄金の炎のように咲き誇る。"
+  },
+  "light_solar_peacock_overload": {
+    "name": "バンヨウクジャクオウ",
+    "description": "扇状の尾屏が浮遊する金炎光輪へと昇華し、眼斑から純白の陽光と赤紅の火の粉が迸る超載形態。"
+  },
+  "metal_anvil_calf": {
+    "name": "コカナトコサイ",
+    "description": "丸くずんぐりした幼年期の鍛鋼サイ。鼻先に小さな鍛冶屋の金床角と古銅リベット環を備え、頬の放熱孔が暖橙に灯る。"
+  },
+  "metal_anvil_rhino": {
+    "name": "ジュウタンカナトコサイ",
+    "description": "完全体の重装炉心巨サイ。鼻先に正統な鍛冶金床冠を戴き、四節の鍛鋼鞍甲と二本の鋳鉄煙突を背負って敵陣を粉砕する。"
+  },
+  "metal_anvil_rhino_overload": {
+    "name": "カナトコサイ・オーバーロード",
+    "description": "熱力臨界を突破した過負荷巨獣。肩背後に浮遊する亮鋼の巨大金床神環と六枚の放熱フィンが轟き、移動熔炉要塞と化す。"
+  },
+  "metal_armillary_sentry": {
+    "name": "アーミラリセントリー",
+    "description": "三軸直交の黒金星環を備えた少年期の軌道哨戒機。弾道を即座に演算し、上空から集束金属砲火を浴びせる。"
+  },
+  "metal_celestial_dreadnought": {
+    "name": "セレスティアルドレッドノート",
+    "description": "過負荷解放された軌道殲滅要塞。多重の直交星環砲陣と暗赤照準グリッドを展開し、単機で空域全域を封鎖する。"
+  },
+  "metal_chronos_engine": {
+    "name": "クレプサルケ",
+    "description": "水力計時輪系を躯体に内蔵する重装機械巨象。鉄杭のような双脚で揺るぎなく戦線を支える。"
+  },
+  "metal_citadel_colossus": {
+    "name": "バスタウレクス",
+    "description": "王城の門像さながらの巨獣。角冠と青銅の髭紋仮面を戴き、双鋼翼から重鉄砧を遠方へ投擲する。"
+  },
+  "metal_clock_chick": {
+    "name": "クレプスプロ",
+    "description": "丸い青銅歯車の雛。胸に小さな浮椀式の水時計を備え、歩くたびに軽快なぜんまいの音を刻む。"
+  },
+  "metal_forge_charger": {
+    "name": "タンコウチャージサイ",
+    "description": "低重心の突撃姿勢をとる少年期の鍛鋼サイ。鼻筋に前後二連の金床角、両肩に古銅リベット装甲と胸部炉心グリルを備える。"
+  },
+  "metal_gate_calf": {
+    "name": "バスタウリン",
+    "description": "たくましい四肢を持つ青銅の子牛。背に小さな翼の銅板と拱門紋の額当てを備え、どっしりと歩む。"
+  },
+  "metal_gear_strider": {
+    "name": "クレプスワード",
+    "description": "重甲を半ば纏った機械機関獣。両肩に盤龍の青銅連桿と報時鐘板を備え、寸分違わぬ歩調で進む。"
+  },
+  "metal_gimbal_orb": {
+    "name": "ジンバルオーブ",
+    "description": "黒曜鍛鋼のジンバル環に浮遊照準コアを収めた幼年軌道機兵。暗赤色のレーザーで標的を素早く捕捉する。"
+  },
+  "metal_gyro_hummingbird": {
+    "name": "ジャイロハチドリ",
+    "description": "中空の胸腔内で同心二軸ジャイロ核が高速回転する精密金属ハチドリ。双軌針嘴が超長距離を狙撃する。"
+  },
+  "metal_gyro_hummingbird_overload": {
+    "name": "ジュウジジャイロオウ",
+    "description": "四枚の電磁薄翼が対称の十字光翼へと展開し、胸の双ジャイロから三重の高速照準環が広がる超載形態。"
+  },
+  "metal_halberd_pangolin": {
+    "name": "ゲンコウゲキザンコウ",
+    "description": "三層の冷鍛瓦鱗甲を纏う威猛な巨センザンコウ。長尾の先に双面の月牙長戟と赤銅の護環を完成させている。"
+  },
+  "metal_halberd_pangolin_overload": {
+    "name": "シゲキゲンコウオウ",
+    "description": "十二枚の浮遊鋼鱗盾と白熾の双刃光戟を展開し、高熱の鍛鉄火花環を纏う超載形態。"
+  },
+  "metal_hummingbird_dart": {
+    "name": "ハリハシハチドリ",
+    "description": "手のひらサイズの真珠白金属ハチドリ。細い針管状の嘴と翡翠金の首輪を備え、高速で軽やかに羽ばたく。"
+  },
+  "metal_hummingbird_hover": {
+    "name": "ジヨクハチドリ",
+    "description": "流線型の真珠チタン機体へと進化し、高周波振動で碧藍の残像翼を描きつつ双溝放熱嘴で狙いを定める。"
+  },
+  "metal_orbital_armillary": {
+    "name": "オービタルアーミラリ",
+    "description": "ブラックホール党の精密火力投射機兵。ヘアライン加工の降着金環を高速回転させ、遠距離から集束斉射を叩き込む。"
+  },
+  "metal_pangolin_lancer": {
+    "name": "ゲキビテツザンコウ",
+    "description": "赤銅の鋲を打った鋼鱗が背に幾重にも重なり、長尾の先に鋭い片月牙の戟刃を備えた鉄山甲。"
+  },
+  "metal_pangolin_squire": {
+    "name": "コウリンセンザン",
+    "description": "冷鍛銀鋼の丸い幼年センザンコウ。尾先に小さな銅月刃の芽を宿し、前爪は分厚い鉄の籠手で守られている。"
+  },
+  "metal_winged_bull": {
+    "name": "バスタウロン",
+    "description": "城門のまぐさ石を模した肩甲を持つ翼牛。鋼翼から金属破片を弾き出し、静止時は五脚浮彫の威容を誇る。"
+  },
+  "moon_longnight_wolf": {
+    "name": "ニヴェルバスト",
+    "description": "雪丘のように巨大な灰狼。凍土を震わせる長尾を引き、地を這うように背後から急襲する。"
+  },
+  "moon_lunaveil_serpent": {
+    "name": "ルナヴェイル",
+    "description": "波打つように泳ぐ細身の幻蟒。頬から半透明の水霧月鰭を広げ、腹内の光る子象を斜めの星軌が巡る。"
+  },
+  "moon_night_pup": {
+    "name": "ニヴェッチ",
+    "description": "尾先に星光を宿す子狼。実体より大きな影を落とし、敵の背後に回り込んで爪を振るう。"
+  },
+  "moon_noctoboros_overload": {
+    "name": "ノクトボロス",
+    "description": "天を呑む大顎と三十枚の浮遊星鱗を纏い、双流の星河が腹を貫く超載態。巨尾が永夜のウロボロス星幕を描く。"
+  },
+  "moon_ouroshade_serpent": {
+    "name": "ウロシェイド",
+    "description": "首元に五層の水霧襟を広げて水副軸を覚醒させた幽宙の蟒。三環の天球儀が腹内の子象と砂時計の尾鉤を照らす。"
+  },
+  "moon_shade_wolf": {
+    "name": "ニヴェレン",
+    "description": "呼吸に合わせて星斑が明滅する墨藍の孤狼。疾走の軌跡にいくつもの影の残像を残す。"
+  },
+  "moon_umbraboa_serpent": {
+    "name": "アンブラボア",
+    "description": "滑らかな螺旋を描いてとぐろを巻く暗紫金紋の幼蟒。半透明の腹窓の奥に、光る子象のシルエットが浮かぶ。"
+  },
+  "mythic_earth_bastion_triceratops": {
+    "name": "カイランサンリュウ",
+    "description": "階段状の山巒浮彫と石印紋が刻まれた大頭盾を構え、三本の鉱晶角で岩壁をも砕く山神角龍。"
+  },
+  "mythic_earth_citadel_overload": {
+    "name": "チンガクサンジンオウ",
+    "description": "肩後に二重の玄玉光輪と浮遊岩盾群を展開する超載態。角先と盾脈から熔金の地心光が迸る。"
+  },
+  "mythic_earth_crag_calf": {
+    "name": "バンガンヨウカクリュウ",
+    "description": "矩形の花崗岩頭盾と三本の玉質芽角を備えた重厚な幼龍。小さな岩丘のようにどっしりと歩む。"
+  },
+  "mythic_earth_sovereign_triceratops": {
+    "name": "フドウサンシンリュウ",
+    "description": "風林火山四象の「不動山」を司る完全体。古玉印紋を嵌めた巨大な山巒頭盾と三峰の玄武岩晶巨角が聳え立つ。"
+  },
+  "mythic_fire_ember_tyrant": {
+    "name": "ヨジンヨウハリュウ",
+    "description": "暗紅の焦岩鱗に覆われた小さな覇王龍。石を噛み砕くたびに牙の隙間から橙紅の火花が飛び散る。"
+  },
+  "mythic_fire_inferno_overload": {
+    "name": "ゴウエンカジンオウ",
+    "description": "黒曜岩甲が裂けて白熾の烈炎が溢れ、顎炎と尾鎌が太陽プロミネンスのごとき火柱へと膨張する超載態。"
+  },
+  "mythic_fire_magma_tyrant": {
+    "name": "ヨウエンハリュウ",
+    "description": "背筋に黒曜岩の熔煙気孔が隆起し、尾の先端が高熱の炎刃と化した炎覇龍。"
+  },
+  "mythic_fire_sovereign_tyrannosaur": {
+    "name": "レッカシンハリュウ",
+    "description": "風林火山四象の「烈火」を司る完全体。半開きの熔炉のごとき胸と顎から陽炎を噴き、背に火山黒曜の棘が並ぶ。"
+  },
+  "mythic_thunder_gilt_fledgling": {
+    "name": "キンウヨウライホウ",
+    "description": "純白の産毛に黄金の初生刃羽を交えた小さな神禽。額に青金の電紋が閃き、羽ばたきに微かな雷鳴を伴う。"
+  },
+  "mythic_thunder_halo_roc": {
+    "name": "ニチリンライホウ",
+    "description": "鋭角の金刃飛羽へと翼を広げ、背後に半環状の雷光日輪を浮かべる雷鵬。天雷のごとく急降下する。"
+  },
+  "mythic_thunder_sovereign_garuda": {
+    "name": "コウヨクライシンホウ",
+    "description": "聖なる電白の躯に垂天の煌金巨翼を広げる神話の金鵬。雷戟金冠を戴き、完全な幾何雷光日輪を背負う。"
+  },
+  "mythic_thunder_zenith_overload": {
+    "name": "テンキョクライジンオウ",
+    "description": "主飛羽が離脱して黄金の雷戟陣列を成し、三重同心の日輪から熾青の雷弧が迸る天極の超載態。"
+  },
+  "mythic_water_abyss_fry": {
+    "name": "ゲンメイヨウコン",
+    "description": "深青墨藍の丸い小さな玄鯤。半透明の墨紫鰭が泳ぐたびに銀星の微光を曳き、小さな夜海を宿す。"
+  },
+  "mythic_water_eclipse_overload": {
+    "name": "ショクゲツメイカイオウ",
+    "description": "墨潮翼幕が天海を貫く二重星雲の深淵渦流へと変じ、蝕月水環から六枚の寒銀水鏡衛星が分かれ巡る超載態。"
+  },
+  "mythic_water_sovereign_kunpeng": {
+    "name": "ホクメイコンホウ",
+    "description": "深海の玄鯤が鵬へと化した神話完全体。垂天の雲のごとき墨潮紗幕の巨翼を広げ、暗銀の蝕月水環を懸ける。"
+  },
+  "mythic_water_tide_kun": {
+    "name": "ボクチョウゲンコン",
+    "description": "胸鰭と背鰭が半透明の墨潮雲翼へと広がり、額に三日月状の冷銀水環が浮かぶ玄鯤。"
+  },
+  "mythic_wind_crest_glider": {
+    "name": "ヘキカンフウリュウ",
+    "description": "後方に伸びた双条の青玉風旗冠を備え、細長い翼で真空の気流刃を切り出す風神翼龍。"
+  },
+  "mythic_wind_gale_hatchling": {
+    "name": "シップウヨウリュウ",
+    "description": "風神の血を引く幼龍。短い翼縁に碧青の気流を纏い、頭冠には玉色の小さな双羽が芽吹いている。"
+  },
+  "mythic_wind_sovereign_pterosaur": {
+    "name": "シップウシンヨクリュウ",
+    "description": "風林火山四象の「疾風」を司る完全体。戦旗風冠と真空翼膜で蒼穹を貫き、胸前に黄金の風眼環を浮かべる。"
+  },
+  "mythic_wind_tempest_overload": {
+    "name": "ソウキュウフウジンオウ",
+    "description": "二重の暴風眼輪と蒼白のプラズマ気流帯を解放する超載態。一羽ばたきで超音速の気旋を巻き起こす。"
+  },
+  "mythic_wood_canopy_sauropod": {
+    "name": "スイエンリンリュウ",
+    "description": "古亭の飛簷を思わせる二層の林冠を首背に戴き、淡く光る露の蔓簾を垂らして周囲を潤す林神龍。"
+  },
+  "mythic_wood_grove_overload": {
+    "name": "シンラリンジンオウ",
+    "description": "蒼翠の光輪と万蔓の水霧帷幕を呼び覚ます超載態。頭頂に大輪の花が咲き、濃密な生命の蛍糸が降り注ぐ。"
+  },
+  "mythic_wood_sovereign_sauropod": {
+    "name": "ジョリンシンワンリュウ",
+    "description": "風林火山四象の「徐林」を司る完全体。三層の翠林飛簷と盤根の四肢が移動する古林を成し、胸の年輪琥珀核が脈打つ。"
+  },
+  "mythic_wood_sprout_sauropod": {
+    "name": "ワカバヤシヨウリュウ",
+    "description": "背に初々しい嫩葉の林冠を芽吹かせた首長幼龍。苔紋の蹄で静かに大地を踏みしめる。"
+  },
+  "shadow_abyss_nautilus": {
+    "name": "メイエンオウムガイ",
+    "description": "神秘的な威容を放つ深淵のオウムガイ。虹色に輝く墨紫の真珠母貝殻と、幽藍の星点を宿す触腕を持つ。"
+  },
+  "shadow_abyss_nautilus_overload": {
+    "name": "ヤチョウセイエンオウ",
+    "description": "螺旋殻の周囲に半透明の夜潮星雲光輪が浮かび、長触腕が星屑を宿す墨霧のベールへと広がる超載形態。"
+  },
+  "shadow_false_balance": {
+    "name": "フォルスバランス",
+    "description": "中央の黒核日蝕ピボットから弱者のエネルギーを密かに吸い上げる少年期の不均衡天秤。不公正な配給と裁定を執行する。"
+  },
+  "shadow_false_scale": {
+    "name": "フォルススケール",
+    "description": "宙に浮かぶ黒金鍛鋼の双皿が意図的に傾く成年審判法器。偽りの公正の名のもとに標的の耐性と生気を搾取する。"
+  },
+  "shadow_horizon_crocuta": {
+    "name": "ホライズンクロクタ",
+    "description": "ブラックホール党の暗域掃討を担う成年主力。玄黒と深紫の斑紋に降着金が走り、虚空の顎で重装甲ごと噛み砕く。"
+  },
+  "shadow_horizon_cub": {
+    "name": "ホライズンカブ",
+    "description": "ブラックホール党の先鋒隊が育成する幼年期の暗淵ブチハイエナ。微光を帯びた降着円盤の首輪で反体制派の痕跡を嗅ぎ分ける。"
+  },
+  "shadow_horizon_hyena": {
+    "name": "ホライズンハイエナ",
+    "description": "体格を増した巡回用のブチハイエナ。首元の降着金環が安定回転し、群れで標的を包囲して強靭な顎で痕跡を消し去る。"
+  },
+  "shadow_horizon_matriarch": {
+    "name": "ホライズンマトリアーク",
+    "description": "臨界を突破した暗淵ハイエナ群の女帝。二重の降着金環が局所重力を歪め、巡回部隊を率いて反抗の火種を呑み込む。"
+  },
+  "shadow_horizon_panopticon": {
+    "name": "ホライズンパノプティコン",
+    "description": "主画面と四基の副モニター、高圧レーダー冠、絶縁ケーブルの三爪腕を連結した過負荷監視塔。標的を完全に逃さない。"
+  },
+  "shadow_iron_cavalier": {
+    "name": "スラマーチ",
+    "description": "巨樹紋の玄鉄重鎧を纏う極寒の黒馬。共鳴嘯音とともに霜影を踏み砕き、超長距離の貫通突撃を繰り出す。"
+  },
+  "shadow_leaflet_dove": {
+    "name": "リーフレットダヴ",
+    "description": "区域を跨いで飛び交う少年期の宣伝鳩。偽造された世論ビラと幻光の羽粉を撒き散らし、地域の情報判断を撹乱する。"
+  },
+  "shadow_micro_screen": {
+    "name": "マイクロスクリーン",
+    "description": "レトロな黒曜ブラウン管筐体とウサギ耳アンテナを備えた幼年期の監視構装体。紫金に光る事象の地平線アイで周囲を覗う。"
+  },
+  "shadow_nautilus_drifter": {
+    "name": "ユウモンオウムガイ",
+    "description": "螺旋殻に優美な真珠の波紋が浮かび、伸びた触腕から淡藍の水影霧糸を曳いて静かに漂う旋螺。"
+  },
+  "shadow_nautilus_spat": {
+    "name": "スミガラコオウムガイ",
+    "description": "手のひらサイズの暗紫色の小さなオウムガイ。一巻き半の白螺紋と八本の短い触腕を揺らして暗流を探る。"
+  },
+  "shadow_panoptic_screen": {
+    "name": "パノプティックスクリーン",
+    "description": "面取りされた黒曜と古銅の主画面に、曲面暗硝子の凝視アイとパラボラ冠を戴く成年監視機。街区全域を死角なく見張る。"
+  },
+  "shadow_propaganda_flock": {
+    "name": "プロパガンダフロック",
+    "description": "過負荷共振する放送鳩の統制編隊。無数の幻光羽幕で空を覆い尽くし、怒涛のプロパガンダ洪流で敵軍の士気を砕く。"
+  },
+  "shadow_reverb_charger": {
+    "name": "スラメア",
+    "description": "幾重もの玄鉄甲片を纏う細身の戦駒。黒霜を帯びた巨樹の枝のごとき鬣を翻し、一直線に突進する。"
+  },
+  "shadow_rigged_tribunal": {
+    "name": "リグドトリビューナル",
+    "description": "過負荷展開された巨大な日蝕審判壇。黒曜蝕日核の周囲を多重の黒金天秤が巡り、仕組まれた判決で戦場の秩序を呑み込む。"
+  },
+  "shadow_rumor_squab": {
+    "name": "ルーマースクワブ",
+    "description": "ブラックホール党宣伝部が飼育する幼年黒曜伝書鳩。ネオン紫の首環と小さな降着金密書筒を携え、路地裏を飛び回る。"
+  },
+  "shadow_slogan_pigeon": {
+    "name": "スローガンピジョン",
+    "description": "深炭灰の虹彩翼から眩惑の紫金光幕を投影する成年期の放送伝書鳩。上空から全体主義スローガンを反復放送して敵を惑わす。"
+  },
+  "shadow_tilted_plumb": {
+    "name": "ティルテッドプラム",
+    "description": "ブラックホール党の暗箱審判法器の幼年構装体。暗紫の秤竿に吊るされた黒金錘が、誕生時から意図的に傾いている。"
+  },
+  "shadow_tundra_foal": {
+    "name": "スラムレット",
+    "description": "墨黒の毛並みに冷硬な鉄斑を宿す子馬。駆けるたびに首元から鉄弦が震えるような低い共鳴音が響く。"
+  },
+  "shadow_wiretap_monitor": {
+    "name": "ワイヤータップモニター",
+    "description": "真鍮リベット留めの監視筐体と両側スピーカーグリルを備えた少年期の盗聴端末。高圧陰極線コイルで地下通信を傍受する。"
+  },
+  "star_astrodra_overload": {
+    "name": "アストロドラ",
+    "description": "四本の巨大なプラズマ星牙が金青の雷弧を放ち、双耳が星雲レーダー傘へと展開する超載態。背の三火口から金色の電漿柱が噴き上がる。"
+  },
+  "star_blaze_foal": {
+    "name": "ボルトフォル",
+    "description": "蹄から火花を散らしながら勢いよく駆け出す子馬。走るたびに細かな静電気を帯びる。"
+  },
+  "star_hatcalf_elephant": {
+    "name": "ハットカーフ",
+    "description": "シルクハットのような大きな垂れ耳を持つ白い子象。金星と小さな金薔薇を飾った帽子を被り、背の火口から静電雲を噴く。"
+  },
+  "star_skyhoof_steed": {
+    "name": "ボルトラゼント",
+    "description": "星屑の電光を纏う黄金の翼を広げ、額の三日月角で落雷を導く天馬。突撃時に雷鳴の軌跡を描く。"
+  },
+  "star_storm_colt": {
+    "name": "ボルトルメイン",
+    "description": "鬣が絶えず跳ねる黄金の電弧と化した若駒。肩甲骨からは未展開の黄金の翼芽が芽吹いている。"
+  },
+  "star_tetracloud_elephant": {
+    "name": "テトラクラウド",
+    "description": "金色の電弧が走る四本の星牙を覚醒させた星穹象。背鞍に三基の放電火口と観星羅盤を載せ、土副軸を宿す。"
+  },
+  "star_volttusk_elephant": {
+    "name": "ボルトタスク",
+    "description": "星軌の古銅甲を耳に纏い、三節の黄金スカーフをたなびかせる雲象。湾曲した二本の牙に輝く雷環が絡みつく。"
+  },
+  "sun_array_skyheron": {
+    "name": "ミラヴォルト",
+    "description": "環状の定日鏡陣と雲気球管を背負う天空の鷺。集束させた太陽光を高出力の光線として放つ。"
+  },
+  "sun_heliostat_heron": {
+    "name": "ミラヴェル",
+    "description": "片足で佇み、翼を扇状の鏡陣へと広げて強烈な太陽光を集束させる光羽の鷺。"
+  },
+  "sun_hexarose_fox": {
+    "name": "ヘキサローズ",
+    "description": "優美な首筋に金紅の帯を結ぶ六尾の霊狐。胸元の若葉は木属性の副軸が覚醒した証。"
+  },
+  "sun_mirror_chick": {
+    "name": "ミラリル",
+    "description": "太陽の動きに合わせて鏡面の冠羽が自動で傾き、光を集める丸い雛鳥。"
+  },
+  "sun_solakitsune_overload": {
+    "name": "ソラキツネ",
+    "description": "三重に咲く太陽薔薇の聖耳と翠の萼を備え、九尾が五層の立体扇状に広がる光・木両軸の極致形態。"
+  },
+  "sun_solpip_fox": {
+    "name": "ソルピップ",
+    "description": "乳白と暖金の小さなフェネック狐。花弁状の耳に桃金の花蕾と双葉を宿し、微光を放つ朱色の尾を掲げる。"
+  },
+  "sun_trisol_fox": {
+    "name": "トリソル",
+    "description": "しなやかな佇まいの霊狐。二重の薔薇花弁の耳に翠の萼を添え、暖かな金色の狐火を纏う三本の長尾を揺らす。"
+  },
+  "thunder_arc_weaver": {
+    "name": "アークウィーバー",
+    "description": "黒金の鋏角で帯電パルス網を紡ぐ少年期の妨害魔蜘蛛。民間通信を遮断しつつ侵入者を電撃で痺れさせる。"
+  },
+  "thunder_aurora_lynx": {
+    "name": "キョッコウヤマネコ",
+    "description": "優雅さと鋭さを極めた極地の猛獣。二股のプラズマアンテナ耳と氷晶のかんじき利爪で標的を仕留める。"
+  },
+  "thunder_aurora_lynx_overload": {
+    "name": "キョッコウセンジンオウ",
+    "description": "肩背と頬髯に流れる極光紫青の電弧毛が燃え上がり、双瞳の前に六角氷晶の照準紋が浮かぶ超載形態。"
+  },
+  "thunder_crimson_crawler": {
+    "name": "デュナクロウル",
+    "description": "荒野の棘木のような硬棘に覆われた紅色の巨蠕。大顎を開き、砂塵を裂く扇状の高圧電弧を噴射する。"
+  },
+  "thunder_dune_larva": {
+    "name": "デュナクリン",
+    "description": "丸く鮮やかな紅色の砂漠幼虫。体節に明黄色の電弧が走り、危険を察知すると近距離へ電流環を放つ。"
+  },
+  "thunder_emp_tarantula": {
+    "name": "EMPタランチュラ",
+    "description": "蛍光黄の電弧を腹部に蓄えた成年期の高圧妨害ノード。周辺の電子機器を麻痺させ、党の一方向放送網を維持する。"
+  },
+  "thunder_gobi_voltwyrm": {
+    "name": "デュナワーム",
+    "description": "砂浪に半身を潜める巨大な紅の砂龍。背の磁環に蓄えた高圧エネルギーを極長距離のプラズマ雷射として撃ち出す。"
+  },
+  "thunder_grid_arachnid": {
+    "name": "グリッドアラクニド",
+    "description": "過負荷起動した巨大電磁蜘蛛。八本の脚が高圧鉄塔のように機能し、一帯を覆い尽くす電磁牢獄を張り巡らせる。"
+  },
+  "thunder_jammer_mite": {
+    "name": "ジャマーマイト",
+    "description": "ブラックホール党の研究員が配備する幼年電撃蜘蛛。深炭黒の甲殻に電光紫の紋様が走り、近距離無線をノイズで妨害する。"
+  },
+  "thunder_lynx_kitten": {
+    "name": "デンミミオオヤマネコ",
+    "description": "雪のように白いふわふわの子オオヤマネコ。かんじきのような大きな肉球と、耳先の紫藍の放電房毛が愛らしい。"
+  },
+  "thunder_lynx_stalker": {
+    "name": "ソウデンオオヤマネコ",
+    "description": "しなやかな体躯に氷青の頬毛を蓄え、耳先から真っ直ぐな導電房を伸ばして雪原を疾走する雪オオヤマネコ。"
+  },
+  "water_abyss_angler": {
+    "name": "アビスアングラー",
+    "description": "漆黒の海溝に血紅の瞳を潜ませる成年期の凶暴な水棲宙獣。偽光に近づいた獲物をブラックホールの大顎で一気に呑み込む。"
+  },
+  "water_abyssal_leviathan": {
+    "name": "アイボラス",
+    "description": "巨尾の一振りで咆哮する大渦を巻き起こす深海の覇王。額と背に折れた鋼銛と帆柱の残骸を突き立てている。"
+  },
+  "water_catamaran_serpent": {
+    "name": "ブライナマール",
+    "description": "浮島のように巨大な双胴風帆の巨鰻。彩られた水流側舷を連ね、季節風の怒涛を疾駆する。"
+  },
+  "water_gloom_fry": {
+    "name": "グルームフライ",
+    "description": "深海裂谷の暗流に潜む幼年アンコウ宙獣。額の電青誘蛾灯で偽の信号光を点滅させ、獲物を誘い寄せる。"
+  },
+  "water_hadal_devourer": {
+    "name": "ヘイダルデヴァウラー",
+    "description": "超深海の水圧限界を超えた過負荷海魔。複数の電青偽光ルアーを周囲に浮かべ、大顎の開閉で艦艇すら呑み込む深海渦を巻き起こす。"
+  },
+  "water_harpoon_cetacean": {
+    "name": "アイボレイク",
+    "description": "体側に暗藍の海蝕傷を刻み、折れた木帆柱と鉄銛を背負う白鯨。泳ぐたびに深い暗流を巻き起こす。"
+  },
+  "water_ivory_calf": {
+    "name": "アイボリン",
+    "description": "丸く雪のように白い子鯨。額に淡い古傷と小さな潮吹き孔を持ち、銛飾りの角が波光に煌めく。"
+  },
+  "water_lotus_manatee": {
+    "name": "スイレンカイギュウ",
+    "description": "穏やかで包容力のある巨大海牛。二重の翠玉蓮葉に八重の桃白聖蓮が咲き、鰭縁から清泉の光が滴る。"
+  },
+  "water_lotus_manatee_overload": {
+    "name": "セイセンレンカイオウ",
+    "description": "桃白の蓮が半透明の翡翠光蓮へと変じ、七枚の浮遊光荷盤と清泉の気泡幕を巡らせる超載形態。"
+  },
+  "water_manatee_calf": {
+    "name": "ハスメジュゴン",
+    "description": "丸々とした淡青灰の小海牛。背の中央に小さな若蓮葉と米粒ほどの花芽を乗せた穏やかな幼体。"
+  },
+  "water_manatee_wader": {
+    "name": "レンホウカイギュウ",
+    "description": "広い前鰭を持つ丸健な海牛。露を宿した若蓮葉を背に広げ、その中央に蕾の桃蓮を抱く。"
+  },
+  "water_skiff_eel": {
+    "name": "ブライナヴェラ",
+    "description": "腹部に木目調の双胴浮筒鎧を備えた飛浪海鰻。背の硬質蟹爪帆に風を受けて波を切り滑翔する。"
+  },
+  "water_trench_lure": {
+    "name": "トレンチルアー",
+    "description": "深海黒藍の体色を持つ少年期の待ち伏せ宙獣。怪しく光る電灯で標的をブラックホール党の水中監視網へ誘い込む。"
+  },
+  "water_wave_elver": {
+    "name": "ブライネル",
+    "description": "銀色の小鰻のような体躯の背に、半透明の蟹爪型水膜翼を備えた幼体。波間を軽やかに滑走する。"
+  },
+  "wind_bergglider_gull": {
+    "name": "ネバトロス",
+    "description": "古船の横帆のように細長い翼を広げる海鷗。羽先に翠の氷山霧光を宿し、気旋の矢のごとく急降下する。"
+  },
+  "wind_blackwing_corvus": {
+    "name": "ブラックウィングコルヴス",
+    "description": "墨黒の虹彩羽と冷銀の鎌刃翼を持つ成年渡り鴉。ブラックホール党の空域遮断と通信網破壊を担う致命の影。"
+  },
+  "wind_crossbow_fledgling": {
+    "name": "ネバリン",
+    "description": "白灰色の産毛に包まれた小さな海鳥。翼先に木弓の弦模様を刻み、海風に乗って地表すれすれを疾走する。"
+  },
+  "wind_dusk_corvid": {
+    "name": "ダスクコーヴィッド",
+    "description": "ブラックホール党の夜間偵察用幼年ワタリガラス。翼縁に冷銀鍛鋼の鋸刃を備え、暗赤の赤外瞳で闇夜を見通す。"
+  },
+  "wind_flute_cruiser": {
+    "name": "リーヴィレイン",
+    "description": "彩繡の滑空翼を広げた気動巡航飛舟。両舷に並ぶパンパイプ風孔から風を鳴らし、疾風に乗って滑空する。"
+  },
+  "wind_frigate_chick": {
+    "name": "ヒノウヒナグンカン",
+    "description": "黒灰の産毛に包まれた小さな海鳥。胸元に淡紅の小さな気嚢を膨らませ、短い燕尾を揺らす。"
+  },
+  "wind_frigate_glider": {
+    "name": "オンバクグンカン",
+    "description": "洗練されたW字翼と風刃のごとき燕尾を誇る大型軍艦鳥。緋紅の喉嚢に気圧紋が脈打つ。"
+  },
+  "wind_frigate_glider_overload": {
+    "name": "オンショウグンカンオウ",
+    "description": "翼端に二重の音爆雲錐を曳き、緋紅の喉嚢と胸羽に青銀の静電弧流が走る音障突破の超載形態。"
+  },
+  "wind_frigate_skimmer": {
+    "name": "センフウグンカン",
+    "description": "鋭いW字に折れ曲がる細長い翼を備え、青銀の破風羽と槍のように鋭い嘴で海面を掠め飛ぶ。"
+  },
+  "wind_monsoon_galeon": {
+    "name": "リーヴィローラ",
+    "description": "幾何学刺繍の雲帆を垂らす重層の御風天舟。長笛の風門を全開にすれば、空を呑む颶風が噴き上がる。"
+  },
+  "wind_pelagic_soarer": {
+    "name": "ネバトリオン",
+    "description": "天を覆う翼端に幽海の霧と破氷帆の房を曳く巨海鳥。一羽ばたきで遠方まで届く扇状の狂颶を巻き起こす。"
+  },
+  "wind_razor_raven": {
+    "name": "レイザーレイヴン",
+    "description": "無音に近い滑空から急降下する少年期の迎撃ワタリガラス。関節付きの鍛鋼風切り羽で敵アンテナや無人機を切り裂く。"
+  },
+  "wind_reed_skiff": {
+    "name": "リーヴィロ",
+    "description": "舟首に三孔の細い竹笛管を飾った紡錘形の浮空小舟。そよ風を受けて澄んだ音色を奏でながら漂う。"
+  },
+  "wind_voidgale_nevermore": {
+    "name": "ヴォイドゲイルネヴァーモア",
+    "description": "過負荷覚醒した蒼穹の斬刃鴉王。虚空の烈風に無数の鋼羽鎌を舞わせ、夜空に絶望を告げる暗赤の残像を刻む。"
+  },
+  "wood_abyss_nepenthes": {
+    "name": "アビスネペンテス",
+    "description": "沸騰する劇毒酸を湛えた成年期の巨大ウツボカズラ植獣。要所の封鎖と敵軍の誘殺のためにブラックホール党が配備する。"
+  },
+  "wood_acid_bud": {
+    "name": "アシッドバッド",
+    "description": "ブラックホール党の生化封鎖植獣の幼年期。暗緑の蝋質葉に小さな深紫の腐食酸袋を包み、甘い毒霧で獲物を誘う。"
+  },
+  "wood_bamboo_okapi": {
+    "name": "スイソウオカピ",
+    "description": "端正な佇まいの成年翠竹オカピ。三節の中空翠竹角の先端が吹口状に開き、肩背に露を宿す蔦を垂らす。"
+  },
+  "wood_bamboo_okapi_overload": {
+    "name": "バンチクスイソウオウ",
+    "description": "双角が伸長し、背に六本の浮遊翠竹槍管陣列と露輝く翡翠光葉環を展開する超載形態。"
+  },
+  "wood_betel_sprout": {
+    "name": "アレセット",
+    "description": "枝に巻き付く翡翠色の細蛇。頭頂に純白のビンロウ小花と風に揺れる細いリボンを咲かせている。"
+  },
+  "wood_blight_pitcher": {
+    "name": "ブライトピッチャー",
+    "description": "深紫の網目模様を帯びた捕虫袋が大きく膨らんだ少年期。広い蓋から蛍光紫の酸液を滴らせ、地面を腐食沼へ変える。"
+  },
+  "wood_canopy_regent": {
+    "name": "ヴィレローリア",
+    "description": "巨木の頂に君臨する七彩の神禽。虹色に輝く二重の蔓尾を垂らし、周囲に翠玉の花々を咲かせる。"
+  },
+  "wood_eclipse_carnivore": {
+    "name": "エクリプスカーニヴォア",
+    "description": "過負荷変異した極大の腐食植魔。王冠状の葉を囲む複数の巨大酸袋が、戦場一帯を一瞬で毒沼へ沈める。"
+  },
+  "wood_fern_chick": {
+    "name": "ヴィレレット",
+    "description": "ふわふわの翠色の雛鳥。頭頂に芽吹いたばかりの渦巻きシダの冠羽を戴き、彫花のような木足で軽やかに跳ねる。"
+  },
+  "wood_garland_serpent": {
+    "name": "アレコイル",
+    "description": "翠のヤシ葉を重ねたような鱗を持ち、首元から花枝と絹のように透ける木葉の襟を広げる花冠蛇。"
+  },
+  "wood_lotus_wyrm": {
+    "name": "アレコロナ",
+    "description": "七重の花蛇冠を高く広げた華麗な龍蛇。巨樹の蔦と渦巻く水花の外套を纏い、圧巻の威容を放つ。"
+  },
+  "wood_okapi_fawn": {
+    "name": "タケメオカピ",
+    "description": "大きな耳と長い脚を持つオカピの幼獣。額に二本の若竹芽を伸ばし、後ろ脚には淡い白縞が浮かぶ。"
+  },
+  "wood_okapi_stalker": {
+    "name": "アオブシオカピ",
+    "description": "鮮明な白縞が走る細身の四肢を備え、額に二節の翠竹直管角と首元の若葉房を揺らす霍加狓。"
+  },
+  "wood_plume_peafowl": {
+    "name": "ヴィレルーム",
+    "description": "鮮やかな翼を広げる熱帯孔雀型の錦鳥。流線型の蔓を背負い、双爪は堅牢な木質硬鱗に覆われている。"
+  }
+}

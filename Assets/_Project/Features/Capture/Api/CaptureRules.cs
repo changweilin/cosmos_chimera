@@ -340,6 +340,7 @@ namespace Cosmimera.Capture
     /// <remarks>
     /// Percentages come from Data/balance.json#capture (placeholder until P5-07, tech-debt D0-B1) and the region affix
     /// affix_bounty (+10, Terra affixes.json). Pure; the caller owns the RNG stream so every peer rolls identically.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class CaptureRules
     {

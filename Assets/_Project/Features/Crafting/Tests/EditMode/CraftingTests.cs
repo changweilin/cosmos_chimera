@@ -6,7 +6,6 @@ using Cosmimera.Core.Contracts;
 using Cosmimera.GameData;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
-using UnityEngine;
 
 namespace Cosmimera.Crafting.Tests
 {
@@ -17,8 +16,28 @@ namespace Cosmimera.Crafting.Tests
         private static readonly CraftStack[] Empty = Array.Empty<CraftStack>();
         private static readonly HashSet<FieldUtility> AllSkills = new HashSet<FieldUtility>((FieldUtility[])Enum.GetValues(typeof(FieldUtility)));
         private static readonly HashSet<FieldUtility> NoSkills = new HashSet<FieldUtility>();
-        private static string Data(string folder) => File.ReadAllText(Path.Combine(Application.dataPath,
-            "../Data/_incoming/life-crafting-draft-01", folder, folder + ".json"));
+        private static string Data(string folder)
+        {
+            string relativePath = Path.Combine("Data", "_incoming", "life-crafting-draft-01", folder, folder + ".json");
+            return File.ReadAllText(ResolveRepoFile(relativePath));
+        }
+
+        private static string ResolveRepoFile(string relativePath)
+        {
+            string[] roots = { Environment.CurrentDirectory, AppContext.BaseDirectory };
+            for (int i = 0; i < roots.Length; i++)
+            {
+                string dir = roots[i];
+                while (!string.IsNullOrEmpty(dir))
+                {
+                    string candidate = Path.Combine(dir, relativePath);
+                    if (File.Exists(candidate)) return candidate;
+                    DirectoryInfo parent = Directory.GetParent(dir);
+                    dir = parent != null ? parent.FullName : null;
+                }
+            }
+            throw new FileNotFoundException("Could not locate crafting test data file: " + relativePath, relativePath);
+        }
 
         [SetUp]
         public void SetUp() { _catalog = new CraftCatalog(Data("craft-items"), Data("craft-recipes")); _bag = new CraftInventory(); }

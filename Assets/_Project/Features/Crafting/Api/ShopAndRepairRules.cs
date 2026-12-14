@@ -8,7 +8,7 @@ namespace Cosmimera.Crafting
     /// Pure rules for gold currency, 1-star equipment shop access (unlocked after dwarf planet),
     /// material selling, and durability repair across all tiers (50% of crafting materials scaled by damage ratio).
     /// </summary>
-    /// <remarks>REQ: docs/design/crafting.md#製造擴充, docs/design/lobby-meta.md#進度保存.</remarks>
+    /// <remarks>REQ: docs/design/crafting.md#製造擴充, docs/design/lobby-meta.md#進度保存. Pre: per method. Post: deterministic results per method contract. Side effects: none.</remarks>
     public static class ShopAndRepairRules
     {
         /// <summary>Base gold price for a 1-star one-handed weapon or armor piece.</summary>

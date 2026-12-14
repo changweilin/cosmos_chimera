@@ -1,0 +1,442 @@
+{
+  "chr_quest_camp_beacon": {
+    "name": "レオ・ビーコン",
+    "title": "辺境哨所の烽火手",
+    "quest_name": "遠征烽火",
+    "quest_goal": "野外に仮設キャンプの烽火を設置し、短距離転移と簡易補給拠点を確保する。"
+  },
+  "chr_quest_campfire_revive": {
+    "name": "ノラ・ハース",
+    "title": "野営地の星火看護",
+    "quest_name": "営火蘇生",
+    "quest_goal": "野営して焚き火を灯し、戦闘不能の主力宙獣1体を蘇生させて復帰させる。"
+  },
+  "chr_quest_cast_net": {
+    "name": "マルコ・ネット",
+    "title": "漁港の投網名人",
+    "quest_name": "千網豊漁",
+    "quest_goal": "海岸の浅瀬で網を打ち、手頃な魚介食材を10個まとめて獲る。"
+  },
+  "chr_quest_catch_rate_up": {
+    "name": "オリバー・ペンデュラム",
+    "title": "時刻校正捕獲師",
+    "quest_name": "精密捕獲",
+    "quest_goal": "時刻校正とロックオン補助を駆使し、警戒心の高い野生宙獣の捕獲に成功する。"
+  },
+  "chr_quest_chill_brew": {
+    "name": "シャル・チル",
+    "title": "氷晶市場の冷飲師",
+    "quest_name": "氷鎮特調",
+    "quest_goal": "火を起こさずに冷却スムージーや冷製スープの特製料理を調合する。"
+  },
+  "chr_quest_cliff_climb": {
+    "name": "カイ・クラッグ",
+    "title": "大断崖の攀登案内人",
+    "quest_name": "絶壁攀登",
+    "quest_goal": "飛行を習得する前に、ロープと素手で断崖絶壁を登り切る。"
+  },
+  "chr_quest_cook_fire": {
+    "name": "アエン",
+    "title": "火属性野営料理導師"
+  },
+  "chr_quest_craft_carpentry_earth": {
+    "name": "ガレス・アイアンウッド",
+    "title": "古木区の硬木大工",
+    "quest_name": "鉄木再構築",
+    "quest_goal": "化石化した硬木と樹根を加工し、高耐久の重型木質盾剣を作り上げる。"
+  },
+  "chr_quest_craft_carpentry_wind": {
+    "name": "ルカ・ウッドウィンド",
+    "title": "風谷の風笛彫師",
+    "quest_name": "風笛彫木",
+    "quest_goal": "中空の共鳴軽木を彫り上げ、振るうだけで風圧を生む軽量木器を仕上げる。"
+  },
+  "chr_quest_craft_carpentry_wood": {
+    "name": "良太・榫卯",
+    "title": "木工坊のほぞ組匠",
+    "quest_name": "ほぞ組木芸",
+    "quest_goal": "釘を一本も使わないほぞ組木工で、しなやかな木製武器と家具を製作する。"
+  },
+  "chr_quest_craft_dye_light": {
+    "name": "オーロラ・フォイル",
+    "title": "神殿区の金箔染師",
+    "quest_name": "星輝金箔染",
+    "quest_goal": "光属性の星屑で暗闇でもほのかに輝く聖なる礼装布を染め上げる。"
+  },
+  "chr_quest_craft_dye_water": {
+    "name": "ダニ・マーブリング",
+    "title": "水都の流彩染師",
+    "quest_name": "水拓流彩",
+    "quest_goal": "水面浮染の技法で布地に流れる水紋の迷彩模様を写し取る。"
+  },
+  "chr_quest_craft_dye_wood": {
+    "name": "茜草・染月",
+    "title": "染坊街の草木染師",
+    "quest_name": "草木染坊",
+    "quest_goal": "花葉や樹皮から天然色素を抽出し、温かみのある草木系の戦衣を染め上げる。"
+  },
+  "chr_quest_craft_enchant_fire": {
+    "name": "緋村・朱印",
+    "title": "神社跡の朱印付与師",
+    "quest_name": "熾炎付与",
+    "quest_goal": "精粋を消費して武器に燃焼と破甲をもたらす火属性エンチャントを刻む。"
+  },
+  "chr_quest_craft_enchant_light": {
+    "name": "サイード・ライトルーン",
+    "title": "神殿書庫の光銘師",
+    "quest_name": "聖光銘刻",
+    "quest_goal": "元素精粋を消費して装備に光属性の防護・治癒エンチャントを刻む。"
+  },
+  "chr_quest_craft_enchant_shadow": {
+    "name": "モルガナ・パクト",
+    "title": "秘儀塔の墨契術師",
+    "quest_name": "幽影密契",
+    "quest_goal": "精粋を消費して防具と武器に吸血・状態異常のエンチャントを刻む。"
+  },
+  "chr_quest_craft_jewelcraft_earth": {
+    "name": "玉琳・琢翠",
+    "title": "玉彫坊の大地玉匠",
+    "quest_name": "大地象嵌",
+    "quest_goal": "琥珀・翡翠・大地鉱石を磨き、防御とドロップ率を高める宝石装身具を作る。"
+  },
+  "chr_quest_craft_jewelcraft_ice": {
+    "name": "エルサ・フロストジェム",
+    "title": "宝石窟の氷晶彫師",
+    "quest_name": "永凍氷彫",
+    "quest_goal": "決して溶けない極地氷晶石を彫り上げ、クールダウン短縮の装身具を作る。"
+  },
+  "chr_quest_craft_jewelcraft_light": {
+    "name": "ヴァレリー・ファセット",
+    "title": "宝石街の研磨名匠",
+    "quest_name": "聚光琢玉",
+    "quest_goal": "プリズム宝石を精密に研磨し、洞察と光輝を高める装身具へ仕立てる。"
+  },
+  "chr_quest_craft_smelt_fire": {
+    "name": "イグナ・ファーネス",
+    "title": "溶岩星の熾炉冶金師",
+    "quest_name": "烈炎高炉",
+    "quest_goal": "高熱の炎で野外にて鉱石を精錬し、高純度の金属インゴットを生み出す。"
+  },
+  "chr_quest_craft_smelt_metal": {
+    "name": "ハンス・ダイキャスト",
+    "title": "精錬所の圧鋳技師",
+    "quest_name": "精錬圧鋳",
+    "quest_goal": "高圧の金属共鳴を用いて不純物のない合金インゴットを圧鋳する。"
+  },
+  "chr_quest_craft_smith_earth": {
+    "name": "ダリオ・ロックハンマー",
+    "title": "採石場の岩槌重匠",
+    "quest_name": "岩骨重鍛",
+    "quest_goal": "玄武岩の重槌で鍛圧し、高い体勢崩し値を持つ重武器を仕上げる。"
+  },
+  "chr_quest_craft_smith_fire": {
+    "name": "剛蔵・炎鍛",
+    "title": "溶岩坊の炎紋刀匠",
+    "quest_name": "炎紋鍛造",
+    "quest_goal": "烈炎焼入れを組み合わせて熱エネルギー補正を帯びた武器を鍛造する。"
+  },
+  "chr_quest_craft_smith_metal": {
+    "name": "フレイヤ・アンヴィル",
+    "title": "鍛冶屋の銀砧名匠",
+    "quest_name": "千錘百鍛",
+    "quest_goal": "精密な金属打鍛により高耐久の鋼製武器を鍛え上げる。"
+  },
+  "chr_quest_craft_tailor_shadow": {
+    "name": "カミラ・スティッチ",
+    "title": "夜街の暗影仕立て師",
+    "quest_name": "夜幕縫製",
+    "quest_goal": "暗影糸で隠密性と会心特性を備えた夜行防具を縫い上げる。"
+  },
+  "chr_quest_craft_tailor_wood": {
+    "name": "フィオナ・リーフカット",
+    "title": "林園の葉脈仕立て師",
+    "quest_name": "葉脈裁断",
+    "quest_goal": "強靭な草木糸で自然回復補正を備えた林間戦衣を仕立てる。"
+  },
+  "chr_quest_craft_weave_wind": {
+    "name": "セリーヌ・ゴッサマー",
+    "title": "風車町の雲紗紡師",
+    "quest_name": "御風紡紗",
+    "quest_goal": "高空の強風気流を操り、極軽量で高回避な風紋シルクを紡ぎ出す。"
+  },
+  "chr_quest_craft_weave_wood": {
+    "name": "アリーヤ・フラックス",
+    "title": "林村の麻織紡師",
+    "quest_name": "蔓藤編織",
+    "quest_goal": "天然の植物繊維と樹皮を紡ぎ、通気性と強靭さを備えた草木布を織り上げる。"
+  },
+  "chr_quest_culinary_prep": {
+    "name": "クレア・プレップ",
+    "title": "小町の精膳料理師",
+    "quest_name": "精細仕込み",
+    "quest_goal": "野外で和え物・挽き・蒸しの下拵えを行い、最高品質の料理を仕上げる。"
+  },
+  "chr_quest_dive": {
+    "name": "モアナ・カイ",
+    "title": "深海潜水師",
+    "quest_name": "深淵潜行",
+    "quest_goal": "水深1mを超える海溝遺跡へ潜行し、深海の発光珊瑚を採取して持ち帰る。"
+  },
+  "chr_quest_egg_hatch_boost": {
+    "name": "メイリン・ハッチ",
+    "title": "翠緑星の育雛牧主",
+    "quest_name": "恒温育雛",
+    "quest_goal": "恒温の炎光で希少な宙獣の卵を温め、孵化までの移動距離を短縮する。"
+  },
+  "chr_quest_ferment_cure": {
+    "name": "高田・麴翁",
+    "title": "山村の発酵醸造翁",
+    "quest_name": "歳月発酵",
+    "quest_goal": "生肉や鮮魚を発酵熟成させ、料理バフの持続時間を延長する。"
+  },
+  "chr_quest_fishing_water": {
+    "name": "海生（カイセイ）",
+    "title": "水属性漁獲導師"
+  },
+  "chr_quest_fly": {
+    "name": "イカロ・ソル",
+    "title": "高地飛行家",
+    "quest_name": "乗風登島",
+    "quest_goal": "成層圏下の浮島集落まで飛行し、高空風向計を回収して戻る。"
+  },
+  "chr_quest_fly_wind": {
+    "name": "風見（カザミ）",
+    "title": "風属性帰還導師"
+  },
+  "chr_quest_forage_fungi": {
+    "name": "マーリン・ファンギ",
+    "title": "幽谷の採菌翁",
+    "quest_name": "幽谷尋茸",
+    "quest_goal": "洞窟や暗い沼地で発光キノコやトリュフ食材を採取する。"
+  },
+  "chr_quest_forage_wood": {
+    "name": "若葉（ワカバ）",
+    "title": "木属性採集導師"
+  },
+  "chr_quest_forge_metal": {
+    "name": "鉄心（テッシン）",
+    "title": "金属性鍛造導師"
+  },
+  "chr_quest_freeze_ice": {
+    "name": "雪鈴（セツリン）",
+    "title": "氷属性冷蔵導師"
+  },
+  "chr_quest_gather_essence": {
+    "name": "セレナ・ヴェイン",
+    "title": "晶脈の萃霊鉱師",
+    "quest_name": "晶脈萃霊",
+    "quest_goal": "鉱脈と結晶から高純度の元素精粋（付与素材）を5個抽出する。"
+  },
+  "chr_quest_harvest_crops": {
+    "name": "穂乃果・実",
+    "title": "段々畑の豊穣農主",
+    "quest_name": "豊穣農田",
+    "quest_goal": "集落の農田で穀物・根菜・油料作物を収穫し、加工用の原料を供給する。"
+  },
+  "chr_quest_hunt_ground": {
+    "name": "ケニア・ライオンハート",
+    "title": "草原の陸猟隊長",
+    "quest_name": "原野追猟",
+    "quest_goal": "陸棲の野生生物を狩り、新鮮な陸肉食材を5個調達する。"
+  },
+  "chr_quest_hunt_sky": {
+    "name": "ヤール・ホークアイ",
+    "title": "断崖の蒼穹猟師",
+    "quest_name": "蒼穹猟羽",
+    "quest_goal": "断崖や高空域で飛鳥を狩り、鳥肉と卵の食材を集める。"
+  },
+  "chr_quest_ice_stride": {
+    "name": "ユーリ・アイスブレード",
+    "title": "氷湖の踏刃滑走者",
+    "quest_name": "氷面踏行",
+    "quest_goal": "凍結した湖面を滑ることなく高速突進し、安定した体勢を維持する。"
+  },
+  "chr_quest_illuminate": {
+    "name": "リュミエール・ランタン",
+    "title": "深坑の提灯案内人",
+    "quest_name": "深闇破暁",
+    "quest_goal": "深夜や洞穴、深海の闇を払い、隠された地形や通路を照らし出す。"
+  },
+  "chr_quest_levitate": {
+    "name": "リラ・オービット",
+    "title": "高軌道浮空観測員",
+    "quest_name": "星軌浮空",
+    "quest_goal": "1.0 Rの成層圏限界を突破し、1.25 Rの宇宙ステーションまで浮空して試料を採取する。"
+  },
+  "chr_quest_mentor_train": {
+    "name": "イリス・メンター",
+    "title": "翠緑学院の戦技教官",
+    "quest_name": "戦技伝習",
+    "quest_goal": "戦闘後の振り返りリズムを整え、パーティ全体と控えへの経験値継承を引き上げる。"
+  },
+  "chr_quest_merchant_haggle": {
+    "name": "セリナ・レッジャー",
+    "title": "自由港の商路仲買人",
+    "quest_name": "商路交渉",
+    "quest_goal": "集落での装備仕入れ値を抑え、素材委託販売の収益を引き上げる。"
+  },
+  "chr_quest_mining_earth": {
+    "name": "バートン",
+    "title": "土属性採掘導師"
+  },
+  "chr_quest_mount": {
+    "name": "バトゥ・ウィンドフーフ",
+    "title": "草原の疾騎使",
+    "quest_name": "疾馳草原",
+    "quest_goal": "宙獣に騎乗して沼地や深砂地帯を高速走破し、制限時間内に急便を届ける。"
+  },
+  "chr_quest_open_obstacle": {
+    "name": "ロック・アンヴィル",
+    "title": "渓谷の開削頭",
+    "quest_name": "開山破壁",
+    "quest_goal": "宙獣を導いて坑道口を塞ぐ巨岩の障害物を砕き、近道を開通させる。"
+  },
+  "chr_quest_party_stealth": {
+    "name": "ヴェラ・ダスクヴェイル",
+    "title": "古林の潜影案内人",
+    "quest_name": "無音潜行",
+    "quest_goal": "パーティ隠密を展開して巡回する精鋭の目をかいくぐり、無傷で遺跡の密書を入手する。"
+  },
+  "chr_quest_prevent_escape": {
+    "name": "シフ・フロストロック",
+    "title": "苔原の霜鎖猟手",
+    "quest_name": "霜封退路",
+    "quest_goal": "吹雪や野外で高機動の標的を封鎖し、戦闘からの逃走を阻止する。"
+  },
+  "chr_quest_produce_milk": {
+    "name": "ハイジ・ベル",
+    "title": "高山牧場の酪農師",
+    "quest_name": "朝露鮮乳",
+    "quest_goal": "草食哺乳類の宙獣を世話し、栄養豊富な生乳を3個採取する。"
+  },
+  "chr_quest_quick_escape": {
+    "name": "影丸・疾風",
+    "title": "密林の瞬歩斥候",
+    "quest_name": "電光脱身",
+    "quest_goal": "強敵の縄張り内で瞬歩離脱を発動し、境界キャンプまで安全に撤退する。"
+  },
+  "chr_quest_repair_armor": {
+    "name": "ブランカ・リベット",
+    "title": "要塞の補甲整備師",
+    "quest_name": "盾甲応急補修",
+    "quest_goal": "野外で損耗率25%分の素材を使い、破損した盾や防具を即座に補修する。"
+  },
+  "chr_quest_repair_weapon": {
+    "name": "鍛冶・鋒",
+    "title": "鍛冶街の研ぎ師",
+    "quest_name": "現場研ぎ修繕",
+    "quest_goal": "野外で損耗率25%分の素材を使い、傷んだ武器を即座に研ぎ修繕する。"
+  },
+  "chr_quest_salvage_gear": {
+    "name": "ゲイル・サルベージ",
+    "title": "回収場の解体技師",
+    "quest_name": "余材再生",
+    "quest_goal": "不要な武器や防具を解体し、加工素材の四分の一を回収して再利用する。"
+  },
+  "chr_quest_scout_potential": {
+    "name": "ナビル・アストロラーベ",
+    "title": "観星台の潜在解析師",
+    "quest_name": "真視洞察",
+    "quest_goal": "戦闘前に野生宙獣3体の弱点属性と個体潜在能力をスキャン解析する。"
+  },
+  "chr_quest_sense_treasure": {
+    "name": "ジャック・シーカー",
+    "title": "遺跡の宝探し",
+    "quest_name": "尋宝パルス",
+    "quest_goal": "隠し宝箱や地中埋蔵物から放たれるパルス方向を感知・特定する。"
+  },
+  "chr_quest_set_trap": {
+    "name": "トビー・スネア",
+    "title": "林縁の罠職人",
+    "quest_name": "巧陥採獲",
+    "quest_goal": "地表に小動物・昆虫用の罠を仕掛け、探索後に戻って定時収穫を行う。"
+  },
+  "chr_quest_smelt_thunder": {
+    "name": "レイニー",
+    "title": "雷属性電冶導師"
+  },
+  "chr_quest_smoke_dry": {
+    "name": "ビョルン・スモーク",
+    "title": "氷原の燻製師",
+    "quest_name": "風乾燻製",
+    "quest_goal": "高温の燻煙と乾燥気流で携行性と保存性に優れた携帯食を作る。"
+  },
+  "chr_quest_steal_item": {
+    "name": "フェリックス・ナイトキー",
+    "title": "夜街の巧手盗",
+    "quest_name": "暗影探嚢",
+    "quest_goal": "野生宙獣を倒さずに、所持している希少結晶を盗み取る。"
+  },
+  "chr_quest_swim": {
+    "name": "汐音・浪矢",
+    "title": "群島渡海師",
+    "quest_name": "破浪渡礁",
+    "quest_goal": "水・氷系の宙獣に乗って海峡を高速横断し、離島集落へ補給物資を届ける。"
+  },
+  "chr_quest_tailor_light": {
+    "name": "アリア",
+    "title": "光属性裁縫導師"
+  },
+  "chr_quest_vessel_salvage": {
+    "name": "ノックス・リクレーム",
+    "title": "裏路地の器回収師",
+    "quest_name": "器の余韻",
+    "quest_goal": "捕獲失敗時に無事な製作器を素早く回収し、次の挑戦に備える。"
+  },
+  "chr_quest_weather_control": {
+    "name": "アナヒ・クラウド",
+    "title": "高原の司雲巫女",
+    "quest_name": "呼風喚雨",
+    "quest_goal": "エリアの天候を雨または雷雨へ切り替え、戦術フィールド補正を検証する。"
+  },
+  "chr_quest_weather_ward": {
+    "name": "ソフィア・ウォード",
+    "title": "灯台の避雷守望者",
+    "quest_name": "天象庇護",
+    "quest_goal": "極端な吹雪や雷雨の中でパーティを状態異常から守り抜く。"
+  },
+  "chr_quest_weave_shadow": {
+    "name": "夜綾（ヤアヤ）",
+    "title": "影属性織布導師"
+  },
+  "chr_warden_cave_earth": {
+    "name": "ヴィラジ・シンハ",
+    "title": "坑道試練主"
+  },
+  "chr_warden_deepsea_water": {
+    "name": "タラニ・ケアオ",
+    "title": "深海試練主"
+  },
+  "chr_warden_icecap_ice": {
+    "name": "アストリッド・エンドビー",
+    "title": "氷棚試練主"
+  },
+  "chr_warden_lab_metal": {
+    "name": "カシン・ラシド",
+    "title": "機関室試練主"
+  },
+  "chr_warden_labyrinth_shadow": {
+    "name": "ナディア・カリ",
+    "title": "迷宮試練主"
+  },
+  "chr_warden_rainforest_wood": {
+    "name": "黎翠雲",
+    "title": "熱帯雨林試練主"
+  },
+  "chr_warden_space_wind": {
+    "name": "シエラ・タスマン",
+    "title": "宇宙施設試練主"
+  },
+  "chr_warden_temple_light": {
+    "name": "アルジュン・ロータル",
+    "title": "神殿試練主"
+  },
+  "chr_warden_tower_thunder": {
+    "name": "ダヴィテ・ティグレ",
+    "title": "高塔試練主"
+  },
+  "chr_warden_volcano_fire": {
+    "name": "カルドゥ・ベル",
+    "title": "火山試練主"
+  }
+}

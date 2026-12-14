@@ -69,6 +69,7 @@ namespace Cosmimera.Combat
     /// means team state (pool, field, retirement, cooldown) — the watermark still advances.
     /// Invariant: Active ⊆ Pool ⊆ Roster; |Roster| 1..6, |Pool| 0..4, |Active| 0..2; Active ∩ Retired = ∅;
     ///            InCombat implies |Pool| >= 1. Exposed lists are read-only views, so callers cannot break it.
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class TeamState
     {

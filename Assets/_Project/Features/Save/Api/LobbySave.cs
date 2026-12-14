@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Cosmimera.Capture;
@@ -101,6 +101,7 @@ namespace Cosmimera.Save
     /// Version 29 (crafting.md#製造擴充, D0-U4): equipment entries add <c>durability</c>, <c>max_durability</c>,
     /// and independent <c>enchants</c> slots; formats 1–28 load with full durability (100/100) and no enchants.
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
+    /// Post: maintains type invariants across operations as documented per member.
     /// </remarks>
     public sealed class LobbySave
     {

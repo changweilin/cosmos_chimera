@@ -1,0 +1,1026 @@
+{
+  "cr_aqua_slime_adolescent": {
+    "name": "Surgefin Gel",
+    "description": "Its fluid body streamlines into an otter-and-sea-angel silhouette of dense teal water, gliding nimbly through currents."
+  },
+  "cr_aqua_slime_adult": {
+    "name": "Mireshade Jelly",
+    "description": "Crowned with an eight-lobed fluid jellyfish bell housing a high-pressure cryo-chamber, trailing six luminous spiral tentacles."
+  },
+  "cr_aqua_slime_juvenile": {
+    "name": "Dewdrop Slime",
+    "description": "A round, translucent crystal-blue gel droplet glowing softly like jelly, bouncing with lively elasticity on impact."
+  },
+  "cr_aqua_slime_overload": {
+    "name": "Tempest Vortexon",
+    "description": "Its gentle bell unravels into a roaring miniature waterspout funnel, drawing groundwater upward into a churning indigo storm canopy."
+  },
+  "cr_chrono_beetle_adolescent": {
+    "name": "Bifork Mainspring",
+    "description": "Its domed thorax rises like a helmet, projecting a forked pronotal horn opposite a Y-shaped head horn charged by tightened hairsprings."
+  },
+  "cr_chrono_beetle_adult": {
+    "name": "Chronohorn Scarab",
+    "description": "A towering rhinoceros beetle crowned with a bronze trident lightning-rod horn over a third of its length, uniting pocket-watch craft with raw force."
+  },
+  "cr_chrono_beetle_juvenile": {
+    "name": "Windup Grub",
+    "description": "Freshly hatched from a bronze clockwork egg, this young beetle's seamless exoskeleton ticks softly with an internal mainspring."
+  },
+  "cr_chrono_beetle_overload": {
+    "name": "Chronostorm Sovereign",
+    "description": "Beyond critical mainspring torque, its elytra levitate along electromagnetic rails while vast conductive hindwings unleash a time-warping storm."
+  },
+  "cr_earth_golem_adolescent": {
+    "name": "Riftmaul Golem",
+    "description": "Tempered by earth mana, its clay core is plated in fitted stone slabs and heavy cracked-rock mauls that shake the ground."
+  },
+  "cr_earth_golem_adult": {
+    "name": "Ambercore Crag",
+    "description": "A broad-shouldered fortress golem armored in thick stone plates, resonating with a glowing amber crystal cluster at its core."
+  },
+  "cr_earth_golem_juvenile": {
+    "name": "Sproutclay Doll",
+    "description": "A plump, gourd-shaped doll molded from dense ochre clay, bobbing a tiny sprout atop its warm, sturdy body as it waddles."
+  },
+  "cr_earth_golem_overload": {
+    "name": "Magmapeak Titan",
+    "description": "When its amber core hits overload, three craggy peaks erupt across its back, turning it into a walking volcanic titan."
+  },
+  "cr_fire_wisp_adolescent": {
+    "name": "Twinbrand Imp",
+    "description": "Rising from a two-tiered magma charcoal base, its streamlined fiery body wields twin blazing batons for rapid flame strikes."
+  },
+  "cr_fire_wisp_adult": {
+    "name": "Hearthblade Guard",
+    "description": "Basalt magma and charcoal reform into floating hearth armor with an open furnace arch, wielding twin fire blades in battle."
+  },
+  "cr_fire_wisp_juvenile": {
+    "name": "Embercoal Wisp",
+    "description": "A lively flame spirit anchored to a cracked charcoal core, its warm red glow pulsing as the flame atop dances with its mood."
+  },
+  "cr_fire_wisp_overload": {
+    "name": "Coronaplasm Lord",
+    "description": "Superheated until its furnace armor glows white-hot and splits wide, unleashing blinding coronal plasma flames."
+  },
+  "cr_frostblade_penguin_adolescent": {
+    "name": "Glidedge Penguin",
+    "description": "Molted into a hydrodynamic teardrop form, its flippers condense into sharp frost blades for high-speed skating slashes."
+  },
+  "cr_frostblade_penguin_adult": {
+    "name": "Frostblade Penguin",
+    "description": "A veteran polar hunter clad in frost-steel pauldrons and heavy navy plumage, wielding twin aurora ice-steel wing blades."
+  },
+  "cr_frostblade_penguin_juvenile": {
+    "name": "Frostdown Chick",
+    "description": "A round penguin chick hatched from an ice-blue egg, wrapped in fluffy silver-gray down with a faint ice-crystal tuft."
+  },
+  "cr_frostblade_penguin_overload": {
+    "name": "Zeroedge Emperor",
+    "description": "With its glacier crest in overload, its absolute-zero core ignites a five-blade aurora crown whose strikes freeze the air itself."
+  },
+  "cr_ice_snowman_adolescent": {
+    "name": "Rimespire Squire",
+    "description": "Compressed from powder into a two-segment frost carapace, it commands hovering ice-spire crystals for sharp ranged volleys."
+  },
+  "cr_ice_snowman_adult": {
+    "name": "Galefrost Guard",
+    "description": "Its lower body reshapes into an inverted eight-faceted blizzard cone that spins like a high-speed frost drill to breach enemy lines."
+  },
+  "cr_ice_snowman_juvenile": {
+    "name": "Snowtuft Ball",
+    "description": "Two plump, wind-packed snowballs stacked into a gentle snow spirit, softly glowing beneath a tiny icicle cap."
+  },
+  "cr_ice_snowman_overload": {
+    "name": "Blizzard Archon",
+    "description": "Zero-degree aurora shatters its snow armor into four floating frost shields, exposing a deep-blue cryo-core that unleashes a raging blizzard."
+  },
+  "cr_ink_stele_adolescent": {
+    "name": "Steleback Tortoise",
+    "description": "Its inkstone solidifies into a hexagonal stone tortoise shell bearing a stele pedestal and dark monolith inlaid with glowing cinnabar seals."
+  },
+  "cr_ink_stele_adult": {
+    "name": "Monolith Bixi",
+    "description": "A mountain-like primordial dragon-tortoise with chiseled cliffside shoulder ridges, carrying an ancient boundary stele with solemn majesty."
+  },
+  "cr_ink_stele_juvenile": {
+    "name": "Inkstone Sprite",
+    "description": "An octagonal dark-stone inkslab carved with cloud scrollwork, its inkwell brimming with living violet-sheen ink and three floating ink orbs."
+  },
+  "cr_ink_stele_overload": {
+    "name": "Voidstele Mountain",
+    "description": "Unsealing its ancient bindings, its boundary stele ascends into a sky-piercing pillar ringed by triple-eaved pavilions and eight orbiting tablets."
+  },
+  "cr_light_khepri_adolescent": {
+    "name": "Horuswing Scarab",
+    "description": "Its lapis elytra part to reveal glowing hieroglyphic ribs and filigree golden wings that scatter sacred motes of light in flight."
+  },
+  "cr_light_khepri_adult": {
+    "name": "Khepri Radiant",
+    "description": "A majestic giant sacred scarab whose arched elytra weave pure-gold relief ribs over deep lapis lazuli, radiating sovereign solar light."
+  },
+  "cr_light_khepri_juvenile": {
+    "name": "Dawnpearl Scarab",
+    "description": "A petite, rounded scarab clad in warm gold filigree and lapis lazuli armor, shimmering with dawn pearl light as it chases the morning sun."
+  },
+  "cr_light_khepri_overload": {
+    "name": "Ra Temple Ascendant",
+    "description": "Transcending earthbound form in astral overload, it hovers as a golden totem deity flanked by twin levitating obelisk light-blades."
+  },
+  "cr_metal_vault_adolescent": {
+    "name": "Vaultwagon Rover",
+    "description": "Expanded into a modular tactical armored container with heavy wheel pods and dorsal pneumatic thrusters for rapid frontline pushes."
+  },
+  "cr_metal_vault_adult": {
+    "name": "Hexvault Bastion",
+    "description": "Its torso locks together three stacked hexagonal alloy containers, standing as a mobile riot-control bastion that shields allies."
+  },
+  "cr_metal_vault_juvenile": {
+    "name": "Ammocrawler Box",
+    "description": "A beveled armored ammo-crate crawler fitted with corner bumpers and hazard stripes, boasting remarkable shock resistance for its size."
+  },
+  "cr_metal_vault_overload": {
+    "name": "Orbital Lift Fortress",
+    "description": "Its micro-fusion core overloads, blooming the outer container walls like metal petals to deploy titanium orbital-fortress weapon racks."
+  },
+  "cr_shadow_eye_adolescent": {
+    "name": "Tattercloak Wraith",
+    "description": "Stretched into a tattered violet-veined cloak, its deep hood frames a bloodshot toxic-purple eye flanked by reaching spectral claws."
+  },
+  "cr_shadow_eye_adult": {
+    "name": "Voidmask Phantom",
+    "description": "A voidborn phantom wearing a fractured obsidian mask inlaid with crimson and cyan sigils, its jagged shadow mantle billowing silently."
+  },
+  "cr_shadow_eye_juvenile": {
+    "name": "Sootpuff Eye",
+    "description": "A round puffball of abyssal black mist topped with violet-cyan wisp tufts, its single wide eye quietly watching the shadows."
+  },
+  "cr_shadow_eye_overload": {
+    "name": "Abyssal Gazelord",
+    "description": "Unleashed as a colossal abyssal beholder ringed by eight sky-blotting shadow tendrils and a gravity well that stills all it beholds."
+  },
+  "cr_solmane_lion_adolescent": {
+    "name": "Sunmane Lion",
+    "description": "Entering its prime growth, lean shoulder muscles sharpen beneath a collar of blazing golden mane that flickers in the sun."
+  },
+  "cr_solmane_lion_adult": {
+    "name": "Solmane Sovereign",
+    "description": "A royal guardian beast crowned with a five-pointed pure-gold sun diadem, its fiery mane radiating sovereign light that purges shadows."
+  },
+  "cr_solmane_lion_juvenile": {
+    "name": "Dawnmane Cub",
+    "description": "A chubby lion cub freshly hatched from a warm solar crystal egg, toddling on plush paws with sunrise-gold eyes."
+  },
+  "cr_solmane_lion_overload": {
+    "name": "Heliocorona Lion",
+    "description": "Unsealing its sacred fusion heart, it transcends mortal flesh into a celestial lion wreathed in a blinding full-corona halo."
+  },
+  "cr_thunder_drone_adolescent": {
+    "name": "Quadneedle Drone",
+    "description": "A matte-gray quad-ducted patrol drone with carbon-fiber arms, tri-lens gimbal, and twin high-voltage mandible needles."
+  },
+  "cr_thunder_drone_adult": {
+    "name": "Hexatesla Sentry",
+    "description": "A heavy hovering six-rotor sentry carrying twin superconducting capacitors, solar panels, and forward plasma discharge prongs."
+  },
+  "cr_thunder_drone_juvenile": {
+    "name": "Voltball Scout",
+    "description": "A palm-sized spherical white recon drone with an unobstructed wide-aperture optical scanner that hovers nimbly to chart terrain."
+  },
+  "cr_thunder_drone_overload": {
+    "name": "Zenith Rail Sat",
+    "description": "Overclocking its superconductors, it unfolds twin forward-canting Tesla coil towers to rain orbital-grade electromagnetic strikes."
+  },
+  "cr_verdant_aquila_adolescent": {
+    "name": "Viridian Kestrel",
+    "description": "Capable of sustained hovering after its first molt, its slotted wingtips slice cleanly through thermals above the forest canopy."
+  },
+  "cr_verdant_aquila_adult": {
+    "name": "Canopy Aquila",
+    "description": "Sovereign of the emerald skies and ancient tree temples, draped in deep olive plumage and a burnished bronze-gold neck ruff."
+  },
+  "cr_verdant_aquila_juvenile": {
+    "name": "Budwing Eaglet",
+    "description": "Freshly hatched from an ancient-wood egg, this eaglet is clad in bright spring-leaf yellow-green plumage with curious eyes."
+  },
+  "cr_verdant_aquila_overload": {
+    "name": "Worldtree Stormaquila",
+    "description": "Its chest world-tree core blazes with dawn-gold life rays as three-tiered gale wings summon a revitalizing emerald tempest."
+  },
+  "cr_wind_bird_adolescent": {
+    "name": "Zephyrcrest Finch",
+    "description": "Streamlined into an aerodynamic shuttle form, its azure crest and razor-thin flight feathers slice rapidly through crosswinds."
+  },
+  "cr_wind_bird_adult": {
+    "name": "Galetail Soarer",
+    "description": "A wide-winged storm raptor spanning nearly three meters, its three trailing wind-tails steering fierce aerial dives."
+  },
+  "cr_wind_bird_juvenile": {
+    "name": "Cloudpuff Wren",
+    "description": "A fluffy little wren shaped like a ball of sunlit cotton cloud, hopping effortlessly onto breezes with a flick of its swirl tail."
+  },
+  "cr_wind_bird_overload": {
+    "name": "Stratogale Hawk",
+    "description": "In cyclone-core overload, its cloud plumage ionizes into deep storm-gray, shattering cloud banks with every thunderous wingbeat."
+  },
+  "cr_wood_puppet_adolescent": {
+    "name": "Briarbound Puppet",
+    "description": "Reshaped by wood mana with ball-jointed limbs and coiled bramble vines, moving nimbly while warding off foes with thorny strikes."
+  },
+  "cr_wood_puppet_adult": {
+    "name": "Bonsai Sentinel",
+    "description": "Armored in layered century-old hemlock and camphor bark with interlocking joinery shoulders, guarding sacred groves like a living bonsai."
+  },
+  "cr_wood_puppet_juvenile": {
+    "name": "Crosslog Puppet",
+    "description": "A rustic puppet joined from two unpeeled fir logs with a wooden peg, retaining rough natural bark and a crisp pine scent."
+  },
+  "cr_wood_puppet_overload": {
+    "name": "Myriadwood Shogun",
+    "description": "When its growth-ring core overloads, every wooden joint unlocks into a levitating thousand-mechanism array that shifts freely between offense and defense."
+  },
+  "earth_ankylo_hammer": {
+    "name": "Craghammer Ankylo",
+    "description": "Its carapace hardens into squared basalt slabs lined with rust-iron spikes as its tail swells into a heavy forged-stone hammer."
+  },
+  "earth_ankylo_pebble": {
+    "name": "Pebbleclub Ankylo",
+    "description": "A stout, compact ankylosaur hatchling studded with smooth pebbles along its back and a sturdy little iron ball on its tail."
+  },
+  "earth_anvil_ankylosaur": {
+    "name": "Anvil Ankylosaur",
+    "description": "A massive iron-rock ankylosaur armored in bronze-riveted shoulder shields and a cold steel-gray anvil tail club."
+  },
+  "earth_anvil_ankylosaur_overload": {
+    "name": "Anvil Ankylosaur Overload",
+    "description": "Overload lifts its dorsal plates to reveal glowing bronze-gold veins, projecting a hexagonal forged-steel barrier around a twin-tiered anvil tail."
+  },
+  "earth_auric_sovereign": {
+    "name": "Gildumara",
+    "description": "A monumental gilded stone sovereign with pillar-like arms, its auric crystals resonating in harmony with inlaid jade veins."
+  },
+  "earth_cable_rat": {
+    "name": "Cable Rat",
+    "description": "An adolescent subterranean saboteur that chews cleanly through civilian telecom cables with copper chisel-teeth while sensing tremors through its ringed tail."
+  },
+  "earth_gilded_warden": {
+    "name": "Gildumant",
+    "description": "An earth walker wearing a geometric gilded mask, its shoulders layered with terraced clay plates and growing gold crystals."
+  },
+  "earth_lotus_cub": {
+    "name": "Colyonet",
+    "description": "A sandstone-sculpted lion cub with tiny upturned tusks, skimming nimbly across loose gravel on sure-footed paws."
+  },
+  "earth_pebble_pawn": {
+    "name": "Gilduma",
+    "description": "A stout little stone golem dusted with fine gold grains, housing a softly glowing emerald crystal core in its chest."
+  },
+  "earth_pillar_chimera": {
+    "name": "Colyonard",
+    "description": "Shouldering carved temple-pillar armor with granite trunk and claws, its leaping pounces land with crushing seismic weight."
+  },
+  "earth_sewer_pip": {
+    "name": "Sewer Pip",
+    "description": "A juvenile charcoal-gray sewer rat with molten-copper incisors, slipping into narrow conduits to eavesdrop on underground traffic."
+  },
+  "earth_subterranean_vermin": {
+    "name": "Subterranean Vermin",
+    "description": "An overloaded subterranean juggernaut whose incandescent copper incisors and armored ringed tail shred reinforced strata and ruin entire underground grids."
+  },
+  "earth_temple_tuskbeast": {
+    "name": "Colyonarch",
+    "description": "A grand stone guardian carved with lotus plinths and temple columns, driving twin lance-like tusks straight through solid bedrock."
+  },
+  "earth_tunnel_rat": {
+    "name": "Tunnel Rat",
+    "description": "An adult Black Hole Party subterranean sapper with a hunched charcoal coat, rapidly boring secret tunnels and collapsing enemy foundations."
+  },
+  "fire_beacon_pylon": {
+    "name": "Beacon Pylon",
+    "description": "An adolescent truss-framed broadcast tower whose four directional superheated horns blast scorching waves and relentless wartime slogans."
+  },
+  "fire_blazepanda": {
+    "name": "Blazepanda",
+    "description": "A sturdy red panda collared in cream and incandescent flame-patterned fur, with twin layers of fiery plumes flaring from its ears and ringed tail."
+  },
+  "fire_ember_crocodilian": {
+    "name": "Embaodile",
+    "description": "Its baobab-knotted carapace hides glowing crimson fire veins, whipping up clouds of scorching ash with every sweeping tail strike."
+  },
+  "fire_ember_cub": {
+    "name": "Cindrel",
+    "description": "A warm russet lion cub ringed with a collar of smoldering crimson ember fluff, kicking up tiny sparks with every pounce."
+  },
+  "fire_emberkit_panda": {
+    "name": "Emberkit",
+    "description": "A round-faced young red panda with warm amber eyes, lifting a plush chestnut ringed tail tipped with a tuft of orange-gold embers."
+  },
+  "fire_hearth_monolith": {
+    "name": "Embaolith",
+    "description": "Carrying a volcanic crater shield fused with highland monoliths and baobab roots, its cavernous jaws cradle a blazing red fireball."
+  },
+  "fire_hornbill_casque": {
+    "name": "Casqueflame Hornbill",
+    "description": "Its great bill lengthens beneath a squared obsidian casque whose armored seams glow faintly with molten red fissures."
+  },
+  "fire_hornbill_squab": {
+    "name": "Charbeak Hornbill",
+    "description": "A crisp black-and-white hornbill squab with a warm orange bill and a tiny budding obsidian casque on its forehead."
+  },
+  "fire_inferno_broadcast": {
+    "name": "Inferno Broadcast",
+    "description": "An overloaded colossal tower pushed past furnace meltdown, fusing four-way sonic blasts with hellfire heatwaves into an unyielding sea of flame."
+  },
+  "fire_magma_hornbill": {
+    "name": "Magma Hornbill",
+    "description": "A stalwart giant hornbill whose massive curved bill and towering obsidian casque pulse with searing orange-red magma veins."
+  },
+  "fire_magma_hornbill_overload": {
+    "name": "Magma Hornbill Overload",
+    "description": "Overload splits its obsidian casque into floating volcanic crown plates while orange-gold magma ramparts blaze along its wing edges."
+  },
+  "fire_mane_stalker": {
+    "name": "Cindrava",
+    "description": "A lean, muscular badlands lion whose mane surges like rolling flames, marked by three glowing magma fissures on its brow."
+  },
+  "fire_pyre_monarch": {
+    "name": "Cindraval",
+    "description": "A majestic flame-crowned monarch lion whose mane blazes like a golden-crimson lotus pyre, shaking sandstone with every roar."
+  },
+  "fire_pyropanda": {
+    "name": "Pyropanda",
+    "description": "A martial red panda warrior draped in a three-tiered crimson-to-gold flame mantle with blazing fur bracers, raising its ringed tail with dignity."
+  },
+  "fire_siren_beacon": {
+    "name": "Siren Beacon",
+    "description": "A full-scale Black Hole Party wartime propaganda tower with a crimson firebox and massive brass horns that scorch both air and resolve day and night."
+  },
+  "fire_siren_horn": {
+    "name": "Siren Horn",
+    "description": "A juvenile propaganda construct built on a charred forged-iron base with a glowing ember furnace, blaring shrill alarms and hot gusts through brass horns."
+  },
+  "fire_solapanda_overload": {
+    "name": "Solapanda",
+    "description": "Crowned with a three-pronged solar flame crest and fluid fiery wing-manes, its ringed tail blooms into a sixteen-petaled core of sacred fire."
+  },
+  "fire_spark_barkling": {
+    "name": "Embaobit",
+    "description": "A little crocodile clad in thick bark-patterned armor plates, faint ember light glowing through its seams with occasional sparks."
+  },
+  "ice_chill_wisp": {
+    "name": "Chill Wisp",
+    "description": "A juvenile spectral wisp drifting through polar dark, quietly draining ambient heat through fragments of a cracked black-ice shell."
+  },
+  "ice_entropy_shade": {
+    "name": "Entropy Shade",
+    "description": "An adolescent heat-death shade orbited by black-ice coffin shards and violet frost, freezing soundwaves and energy currents wherever it drifts."
+  },
+  "ice_frost_fledgling": {
+    "name": "Rimbril",
+    "description": "A thick-furred snow fledgling sprouting tiny ice-crystal antlers, steadied by metallic anti-slip claws on all four paws."
+  },
+  "ice_heatdeath_specter": {
+    "name": "Heatdeath Specter",
+    "description": "An overloaded specter of cosmic heat death whose shattered black-ice sarcophagus projects a freezing cyan-violet field of eternal stillness."
+  },
+  "ice_hull_cutter": {
+    "name": "Floekeel",
+    "description": "A curved wooden hull plated in glacial crystal armor beneath a rotating brass mast instrument, ramming foes atop drift ice."
+  },
+  "ice_narwhal_calf": {
+    "name": "Frostbud Narwhal",
+    "description": "A chubby indigo-gray narwhal calf sporting a tiny milky ice cone on its brow and translucent flippers that flutter in chill currents."
+  },
+  "ice_narwhal_lancer": {
+    "name": "Rimespire Narwhal",
+    "description": "Elongated with hexagonal snow-crystal dorsal plates, it thrusts forward a luminous spiraled ice tusk."
+  },
+  "ice_polar_icebreaker": {
+    "name": "Floekraft",
+    "description": "A heavy icebreaking ark mounted on giant ice-blade runners, its deck lined with deep-sea samplers and astronomical instruments."
+  },
+  "ice_prism_narwhal": {
+    "name": "Prism Narwhal",
+    "description": "A stately polar giant whose spiraled ice tusk refracts emerald aurora hues beneath three hexagonal abyssal-ice dorsal prisms."
+  },
+  "ice_prism_narwhal_overload": {
+    "name": "Prism Narwhal Overload",
+    "description": "Overload orbits six hexagonal ice-mirror prisms along its flanks while its tail fluke unfurls like a shimmering aurora curtain."
+  },
+  "ice_rime_strider": {
+    "name": "Rimbraven",
+    "description": "A tundra hunter with forged-iron wing hinges and gilded yoke fittings, channeling glacial chill through branched icicle antlers."
+  },
+  "ice_sled_buoy": {
+    "name": "Floekin",
+    "description": "A palm-sized twin-runner ice sled housing a crystal-blue glass sampling bottle, gliding almost silently across frozen ground."
+  },
+  "ice_tundra_dreadnought": {
+    "name": "Rimbragard",
+    "description": "A permafrost-armored stag dreadnought with frost-crusted mechanical wings and icebreaking metal talons that shatter frozen earth."
+  },
+  "ice_zero_wraith": {
+    "name": "Zero Wraith",
+    "description": "An adult ice-coffin wraith whose hollow entropy core drains all surrounding warmth, locking dissent and energy flow inside an absolute-zero domain."
+  },
+  "light_foil_spark": {
+    "name": "Foiluxel",
+    "description": "A hovering golden-foil prism twinkling with fluorescent sparks, defending itself with sharp needle-like flashes of light."
+  },
+  "light_orbit_beacon": {
+    "name": "Foiluxor",
+    "description": "Framed by a semicircular glowing phosphor screen, its golden-foil chest core fires crisp, focused lances of light."
+  },
+  "light_peacock_crest": {
+    "name": "Coronacrest Peacock",
+    "description": "Tall and graceful, trailing gold-rimmed solar eyespots along its train while warm orange flame tips glint atop its trident crest."
+  },
+  "light_peacock_peachick": {
+    "name": "Dawnplume Peachick",
+    "description": "A fluffy emerald-green peachick topped with three tiny golden crest sprouts and a single gleaming crimson-gold tail eyespot."
+  },
+  "light_radiant_cyclotron": {
+    "name": "Foiluxion",
+    "description": "Levitating electromagnetic coils lift a dazzling seven-color light fan as planetary rings orbit rapidly, sweeping foes with prismatic beams."
+  },
+  "light_solar_peacock": {
+    "name": "Solar Peacock",
+    "description": "A dazzling adult peacock spreading a vast symmetrical fan inlaid with glowing crimson solar eyespots beneath a golden-flame crown."
+  },
+  "light_solar_peacock_overload": {
+    "name": "Solar Peacock Overload",
+    "description": "Overload transforms its entire tail fan into a levitating golden-flame halo whose eyespots radiate pure white sunlight and crimson embers."
+  },
+  "metal_anvil_calf": {
+    "name": "Anvilcalf",
+    "description": "A stout juvenile forged-steel rhino sporting a miniature blacksmith-anvil horn, bronze rivet rings, and warm-orange cheek vents."
+  },
+  "metal_anvil_rhino": {
+    "name": "Anvilrhino",
+    "description": "A fully grown furnace-armored titan rhino crowned with a true blacksmith-anvil horn, four overlapping forged-steel saddle plates, and twin cast-iron exhaust stacks."
+  },
+  "metal_anvil_rhino_overload": {
+    "name": "Anvilrhino Overload",
+    "description": "An overloaded thermal juggernaut crowned behind the shoulders with a floating bright-steel anvil halo and six geometric heat-sink fins."
+  },
+  "metal_armillary_sentry": {
+    "name": "Armillary Sentry",
+    "description": "An adolescent orbital sentry equipped with tri-axial black-gold star rings that compute trajectories and rain focused metal fire from above."
+  },
+  "metal_celestial_dreadnought": {
+    "name": "Celestial Dreadnought",
+    "description": "An overloaded orbital annihilation fortress unfolding layered orthogonal ring batteries and crimson targeting grids to lock down entire skies."
+  },
+  "metal_chronos_engine": {
+    "name": "Clepsarche",
+    "description": "A towering armored clockwork colossus housing a hydraulic clepsydra gear train inside its torso, anchoring the front line like iron pilings."
+  },
+  "metal_citadel_colossus": {
+    "name": "Bastaurex",
+    "description": "A citadel-gate colossus wearing a horned crown and bearded bronze mask, hurling heavy iron anvils afar from twin steel wings."
+  },
+  "metal_clock_chick": {
+    "name": "Clepspro",
+    "description": "A rounded bronze gear-chick with a tiny floating-bowl water clock in its chest, stepping to crisp clockwork ticks."
+  },
+  "metal_forge_charger": {
+    "name": "Forgecharger",
+    "description": "An adolescent low-slung assault rhino with twin sequential anvil horns along its snout, bronze-riveted shoulder plates, and a chest furnace grille."
+  },
+  "metal_gate_calf": {
+    "name": "Bastaurin",
+    "description": "A sturdy bronze calf inlaid with mini winged copper plates and an archway brow crest, marching with steady resolve."
+  },
+  "metal_gear_strider": {
+    "name": "Clepsward",
+    "description": "A half-armored clockwork strider fitted with dragon-engraved bronze linkages and chime plates on its shoulders."
+  },
+  "metal_gimbal_orb": {
+    "name": "Gimbal Orb",
+    "description": "A juvenile orbital turret unit with forged obsidian-steel gimbal rings cradling a hovering targeting core that marks foes with crimson lasers."
+  },
+  "metal_gyro_hummingbird": {
+    "name": "Gyro Hummingbird",
+    "description": "A precision metallic hummingbird construct with a concentric dual-axis gyro core spinning inside its open thorax behind a rail-sniper bill."
+  },
+  "metal_gyro_hummingbird_overload": {
+    "name": "Gyro Hummingbird Overload",
+    "description": "Overload unfolds four thin electromagnetic wings into a symmetrical light cross while its dual gyros project triple targeting rings."
+  },
+  "metal_halberd_pangolin": {
+    "name": "Halberd Pangolin",
+    "description": "A formidable giant pangolin clad in three interlocking layers of cold-forged tile scales, wielding a full double-crescent tail halberd."
+  },
+  "metal_halberd_pangolin_overload": {
+    "name": "Halberd Pangolin Overload",
+    "description": "Overload unfurls twelve hovering semicircular steel scale-shields and a white-hot twin light-halberd ringed in glowing forge sparks."
+  },
+  "metal_hummingbird_dart": {
+    "name": "Needledart Hummer",
+    "description": "A palm-sized pearl-white metallic hummingbird with a slender needle bill and a single emerald-gold collar ring."
+  },
+  "metal_hummingbird_hover": {
+    "name": "Maghover Hummer",
+    "description": "A streamlined pearl-titanium construct whose wings blur into high-frequency cyan fans behind a dual-vented needle bill."
+  },
+  "metal_orbital_armillary": {
+    "name": "Orbital Armillary",
+    "description": "A standard Black Hole Party precision artillery construct whose brushed accretion-gold armillary rings spin to lock coordinates for long-range salvos."
+  },
+  "metal_pangolin_lancer": {
+    "name": "Halbertail Pangolin",
+    "description": "Its dorsal steel scales thicken in riveted copper-studded tiers while a razor-sharp crescent halberd blade grows along its tail."
+  },
+  "metal_pangolin_squire": {
+    "name": "Steelscale Squire",
+    "description": "A plump cold-forged silver-steel pangolin cub with a budding bronze crescent blade at its tail tip and heavy iron claw gauntlets."
+  },
+  "metal_winged_bull": {
+    "name": "Bastauron",
+    "description": "Its shoulder armor forms an ancient gate lintel while steel wings launch shrapnel, standing in a regal five-legged relief stance."
+  },
+  "moon_longnight_wolf": {
+    "name": "Nivervast",
+    "description": "A colossal frost-gray wolf shaped like a snowdrift, dragging a quake-heavy tail as it flanks low across the ground."
+  },
+  "moon_lunaveil_serpent": {
+    "name": "Lunaveil",
+    "description": "A slender phantom serpent gliding in sinusoidal waves with translucent mist-fins on its cheeks, slanted starlight rings orbiting the glowing elephant within."
+  },
+  "moon_night_pup": {
+    "name": "Nivetch",
+    "description": "A star-tipped wolf pup that casts a shadow far larger than itself, darting behind foes to strike."
+  },
+  "moon_noctoboros_overload": {
+    "name": "Noctoboros",
+    "description": "With sky-swallowing jaws and thirty floating gilded star-scales, its twin-galaxy torso loops into an eternal nocturnal ouroboros veil."
+  },
+  "moon_ouroshade_serpent": {
+    "name": "Ouroshade",
+    "description": "Unfurling a five-layered mist frill of awakened Water power, this cosmic serpent opens four-fanged jaws around an armillary belly and hourglass tail hook."
+  },
+  "moon_shade_wolf": {
+    "name": "Niverren",
+    "description": "An indigo lone wolf whose star-speckled coat pulses with each breath, leaving shadow afterimages as it lunges."
+  },
+  "moon_umbraboa_serpent": {
+    "name": "Umbraboa",
+    "description": "A dark violet, gold-etched young boa coiled in a smooth spiral, its translucent belly window revealing a glowing silhouette of a tiny elephant."
+  },
+  "mythic_earth_bastion_triceratops": {
+    "name": "Terragis Bastion",
+    "description": "Its broad frill bears terraced mountain reliefs and stone seal carvings, its three crystal horns hard enough to shatter cliff faces."
+  },
+  "mythic_earth_citadel_overload": {
+    "name": "Terragis Citadel",
+    "description": "Overload deploys twin fractured jade halos and orbiting rock shields behind its shoulders, glowing with molten-gold core veins."
+  },
+  "mythic_earth_crag_calf": {
+    "name": "Terragis Calf",
+    "description": "A stout mythic calf bearing a compact rectangular granite frill and three budding jade horns, marching like a small boulder."
+  },
+  "mythic_earth_sovereign_triceratops": {
+    "name": "Terragis Sovereign",
+    "description": "The full Mountain sovereign of the Four Mythic Pillars, raising a monumental jade-inlaid mountain shield and three towering basalt-crystal horns."
+  },
+  "mythic_fire_ember_tyrant": {
+    "name": "Pyrorex Hatchling",
+    "description": "A fiery little tyrannosaur clad in dark-red char-rock scales, striking orange sparks between its teeth as it crunches stones."
+  },
+  "mythic_fire_inferno_overload": {
+    "name": "Pyrorex Inferno",
+    "description": "In overload its obsidian armor fissures with white-hot fire as jaw flames and tail scythe swell into solar-prominence pillars."
+  },
+  "mythic_fire_magma_tyrant": {
+    "name": "Pyrorex Magma",
+    "description": "Obsidian magma vents rise along its spine while its tail tip condenses into a searing flame blade that radiates intense heat."
+  },
+  "mythic_fire_sovereign_tyrannosaur": {
+    "name": "Pyrorex Sovereign",
+    "description": "The full Fire sovereign of the Four Mythic Pillars, venting solar flames from a furnace-like chest beneath volcanic obsidian dorsal spires."
+  },
+  "mythic_thunder_gilt_fledgling": {
+    "name": "Garudavolt Fledgling",
+    "description": "A snowy-downed mythic fledgling threaded with gilded blade-feathers and cyan-gold brow arcs, humming with faint thunder."
+  },
+  "mythic_thunder_halo_roc": {
+    "name": "Garudavolt Roc",
+    "description": "Its wingspan stretches into razor-angled golden blade-plumes before a half-ring thunder halo, diving like a bolt from heaven."
+  },
+  "mythic_thunder_sovereign_garuda": {
+    "name": "Garudavolt Sovereign",
+    "description": "A mythic golden garuda of luminous white and sky-spanning gold wings, crowned with a thunder-halberd crest before a complete geometric halo."
+  },
+  "mythic_thunder_zenith_overload": {
+    "name": "Garudavolt Zenith",
+    "description": "In overload its primary feathers detach into an orbiting array of golden thunder halberds while triple concentric halos blaze with cyan lightning."
+  },
+  "mythic_water_abyss_fry": {
+    "name": "Kunpeng Abyss Fry",
+    "description": "A round deep-indigo mythic fry whose translucent ink-violet fins trail glints of silver starlight as though cradling a pocket night sea."
+  },
+  "mythic_water_eclipse_overload": {
+    "name": "Kunpeng Eclipse",
+    "description": "In overload its ink-tide wings whirl into twin nebula abyssal vortices linking sea and sky as six silver water-mirror satellites orbit its eclipse ring."
+  },
+  "mythic_water_sovereign_kunpeng": {
+    "name": "Kunpeng Sovereign",
+    "description": "The sovereign abyssal leviathan-roc whose ink-tide veil wings hang like sky-draping clouds beneath a dark-silver eclipse water-ring."
+  },
+  "mythic_water_tide_kun": {
+    "name": "Kunpeng Tide",
+    "description": "Its pectoral and dorsal fins unfurl into translucent ink-tide cloud wings beneath a cool silver crescent water-ring on its brow."
+  },
+  "mythic_wind_crest_glider": {
+    "name": "Zephyris Glider",
+    "description": "Its crest stretches back into twin jade-blue wind pennants, slender wings slicing vacuum air-blades across the sky."
+  },
+  "mythic_wind_gale_hatchling": {
+    "name": "Zephyris Hatchling",
+    "description": "A newborn wind-mythic hatchling with jade-cyan slipstreams along its short wings and twin pale-jade crest plumes."
+  },
+  "mythic_wind_sovereign_pterosaur": {
+    "name": "Zephyris Sovereign",
+    "description": "The full Gale sovereign of the Four Mythic Pillars, soaring on vacuum wing-membranes with a floating golden eye-of-the-storm ring."
+  },
+  "mythic_wind_tempest_overload": {
+    "name": "Zephyris Tempest",
+    "description": "In overload it unleashes twin storm-eye rings and blue-white plasma slipstream ribbons, triggering supersonic cyclones with each wingbeat."
+  },
+  "mythic_wood_canopy_sauropod": {
+    "name": "Sylvanis Canopy",
+    "description": "Bearing a double-tiered pagoda-like canopy along its neck and glowing dewdrop vine curtains that nourish the land."
+  },
+  "mythic_wood_grove_overload": {
+    "name": "Sylvanis Grove",
+    "description": "Overload awakens an emerald halo and a mist curtain of countless vines, blooming flowers that trail dense filaments of restorative light."
+  },
+  "mythic_wood_sovereign_sauropod": {
+    "name": "Sylvanis Sovereign",
+    "description": "The full Forest sovereign of the Four Mythic Pillars, a walking ancient grove with triple-tiered canopies and a pulsing amber growth-ring core."
+  },
+  "mythic_wood_sprout_sauropod": {
+    "name": "Sylvanis Hatchling",
+    "description": "A gentle long-necked mythic hatchling sprouting its first tender canopy along its spine, stepping on moss-etched hooves."
+  },
+  "shadow_abyss_nautilus": {
+    "name": "Abyss Nautilus",
+    "description": "A mysterious abyssal nautilus whose ink-violet shell shimmers with iridescent mother-of-pearl, its tentacles dotted with bioluminescent stars."
+  },
+  "shadow_abyss_nautilus_overload": {
+    "name": "Abyss Nautilus Overload",
+    "description": "Overload crowns its spiral shell with a translucent night-tide nebula ring as its long tentacles fan into a star-flecked ink-mist veil."
+  },
+  "shadow_false_balance": {
+    "name": "False Balance",
+    "description": "An adolescent lopsided scale construct whose dark-eclipse pivot quietly siphons energy from the weak to enforce unjust rations and rulings."
+  },
+  "shadow_false_scale": {
+    "name": "False Scale",
+    "description": "An adult totalitarian judgment artifact with hovering black-gold pans tilted by design, harvesting targets' resistances and vitality under a facade of justice."
+  },
+  "shadow_horizon_crocuta": {
+    "name": "Horizon Crocuta",
+    "description": "An adult Black Hole Party dark-sector scavenger streaked in obsidian and violet, wielding void jaws capable of crushing heavy armor."
+  },
+  "shadow_horizon_cub": {
+    "name": "Horizon Cub",
+    "description": "A juvenile abyssal spotted hyena raised by the Black Hole Party vanguard, wearing a faintly glowing accretion collar to track dissidents."
+  },
+  "shadow_horizon_hyena": {
+    "name": "Horizon Hyena",
+    "description": "An adolescent patrol hyena whose golden accretion collar spins steadily, hunting targets in packs and erasing trails with bone-crushing jaws."
+  },
+  "shadow_horizon_matriarch": {
+    "name": "Horizon Matriarch",
+    "description": "An overloaded pack alpha ringed by twin accretion halos that warp local gravity, leading patrol packs to swallow every spark of dissent."
+  },
+  "shadow_horizon_panopticon": {
+    "name": "Horizon Panopticon",
+    "description": "An overloaded panoramic surveillance array combining a central screen, four flanking sub-monitors, a high-voltage radar crown, and triple cable-claw arms."
+  },
+  "shadow_iron_cavalier": {
+    "name": "Thrumarch",
+    "description": "An arctic black steed in heavy iron armor etched with world-tree boughs, riding resonant frost echoes on ultra-long piercing charges."
+  },
+  "shadow_leaflet_dove": {
+    "name": "Leaflet Dove",
+    "description": "An adolescent cross-district propaganda dove that scatters forged public-opinion leaflets and shimmering illusion down to cloud local intelligence."
+  },
+  "shadow_micro_screen": {
+    "name": "Microscreen",
+    "description": "A juvenile surveillance construct with a compact retro obsidian CRT chassis, twin rabbit-ear antennas, and a glowing violet-gold horizon eye."
+  },
+  "shadow_nautilus_drifter": {
+    "name": "Shadecoil Nautilus",
+    "description": "Its spiral shell gleams with wavy pearl markings while elongated tentacles trail pale-blue water-shadow mist as it drifts."
+  },
+  "shadow_nautilus_spat": {
+    "name": "Inkshell Nautilus",
+    "description": "A palm-sized dark-violet nautilus with a one-and-a-half-turn white spiral shell, wiggling eight tiny tentacles in dark currents."
+  },
+  "shadow_panoptic_screen": {
+    "name": "Panoptic Screen",
+    "description": "An adult beveled obsidian-and-bronze main monitor with a curved dark-glass staring eye and parabolic radar crown watching over entire districts."
+  },
+  "shadow_propaganda_flock": {
+    "name": "Propaganda Flock",
+    "description": "An overloaded synchronized swarm of broadcast pigeons blotting out the sky with illusion feather-veils and overwhelming enemy morale with relentless slogans."
+  },
+  "shadow_reverb_charger": {
+    "name": "Thrumare",
+    "description": "A sleek warhorse plated in layered dark iron, its mane branching like frost-rimmed world-tree boughs on piercing straight charges."
+  },
+  "shadow_rigged_tribunal": {
+    "name": "Rigged Tribunal",
+    "description": "An overloaded colossal eclipse tribunal where layered black-gold scales orbit an obsidian sun-core, devouring battlefield order with rigged verdicts."
+  },
+  "shadow_rumor_squab": {
+    "name": "Rumor Squab",
+    "description": "A juvenile obsidian carrier pigeon raised by the Black Hole Party propaganda bureau, wearing a neon-violet neck ring and carrying miniature gold message tubes."
+  },
+  "shadow_slogan_pigeon": {
+    "name": "Slogan Pigeon",
+    "description": "An adult obsidian broadcast pigeon whose iridescent charcoal wings project dazzling violet-gold mirages while repeating totalitarian slogans overhead."
+  },
+  "shadow_tilted_plumb": {
+    "name": "Tilted Plumb",
+    "description": "A juvenile rigged-tribunal artifact consisting of a forged black-gold plumb suspended from a matte-violet beam that tilts deliberately from birth."
+  },
+  "shadow_tundra_foal": {
+    "name": "Thrumlet",
+    "description": "An ink-black foal dappled with cold steel-gray patches whose neck hums with low metallic resonance as it gallops."
+  },
+  "shadow_wiretap_monitor": {
+    "name": "Wiretap Monitor",
+    "description": "An adolescent eavesdropping terminal featuring a widened brass-riveted frame, dual speaker grilles, and high-voltage cathode coils."
+  },
+  "star_astrodra_overload": {
+    "name": "Astrodra",
+    "description": "Four colossal plasma tusks blaze with gold-and-cyan arcs as its ears open into nebula radar domes and three dorsal vents erupt with golden plasma pillars."
+  },
+  "star_blaze_foal": {
+    "name": "Voltfoal",
+    "description": "An eager young foal whose hooves strike sparks as it charges ahead, trailing crackles of static."
+  },
+  "star_hatcalf_elephant": {
+    "name": "Hatcalf",
+    "description": "A little white elephant with wide hat-like ears, wearing a tilted navy top hat pinned with a golden star and rose while static clouds puff from its back."
+  },
+  "star_skyhoof_steed": {
+    "name": "Voltrazent",
+    "description": "A celestial steed whose golden wings shimmer with starlit arcs, channeling lightning through its crescent horn on thunderous charges."
+  },
+  "star_storm_colt": {
+    "name": "Voltrmane",
+    "description": "A storm-born colt with a mane of leaping golden arcs and nascent gilded wing buds sprouting from its shoulders."
+  },
+  "star_tetracloud_elephant": {
+    "name": "Tetracloud",
+    "description": "Awakening four double-tiered thunder tusks arcing with gold lightning, its back saddle holds three storm vents and an astrolabe compass of Earth resonance."
+  },
+  "star_volttusk_elephant": {
+    "name": "Volttusk",
+    "description": "Armored with bronze astrolabe ear-brims and a fluttering golden scarf beneath a star-ringed hat, its curved tusks crackle with bright thunder rings."
+  },
+  "sun_array_skyheron": {
+    "name": "Mirravault",
+    "description": "A sky-soaring heron bearing a ringed heliostat array and cloud-buoy tubes, focusing sunlight into searing beams."
+  },
+  "sun_heliostat_heron": {
+    "name": "Mirravel",
+    "description": "A graceful heron that balances on one leg, fanning its wings into a solar mirror array to concentrate light."
+  },
+  "sun_hexarose_fox": {
+    "name": "Hexarose",
+    "description": "An elegant six-tailed rose fox adorned with gold-and-crimson ribbons, the twin verdant leaves on its chest signaling its awakened Wood affinity."
+  },
+  "sun_mirror_chick": {
+    "name": "Mirrill",
+    "description": "A plump sunlit chick whose mirror-like crest feathers automatically tilt to track and gather sunlight."
+  },
+  "sun_solakitsune_overload": {
+    "name": "Solakitsune",
+    "description": "At the pinnacle of Light and Wood overload, its three-tiered solar-rose ears bloom wide while nine tails fan out in five radiant layers."
+  },
+  "sun_solpip_fox": {
+    "name": "Solpip",
+    "description": "A warm cream-and-gold fennec cub with petal-shaped ears cradling rose-gold buds and emerald sprouts, raising a glowing vermilion tail."
+  },
+  "sun_trisol_fox": {
+    "name": "Trisol",
+    "description": "A slender digitigrade spirit fox with layered rose-petal ears and emerald sepals, unfurling three flowing tails of warm golden foxfire."
+  },
+  "thunder_arc_weaver": {
+    "name": "Arc Weaver",
+    "description": "An adolescent jamming spider that spins charged pulse webs with black-gold chelicerae to sever civilian comms and paralyze intruders."
+  },
+  "thunder_aurora_lynx": {
+    "name": "Aurora Lynx",
+    "description": "A sleek, razor-sharp polar predator whose ear tufts fork into plasma antennae above ice-crystal snowshoe claws."
+  },
+  "thunder_aurora_lynx_overload": {
+    "name": "Aurora Lynx Overload",
+    "description": "Overload ignites flowing violet-cyan aurora arcs along its shoulders and ruffs as hexagonal ice-crystal reticles hover before its eyes."
+  },
+  "thunder_crimson_crawler": {
+    "name": "Dunarcrawl",
+    "description": "Its crimson body bristles with dry desert-thorn spines, opening wide mandibles to unleash a fan of high-voltage arcs."
+  },
+  "thunder_dune_larva": {
+    "name": "Dunarcling",
+    "description": "A plump crimson desert larva ringed with leaping yellow arcs, discharging a defensive ring of current when startled."
+  },
+  "thunder_emp_tarantula": {
+    "name": "EMP Tarantula",
+    "description": "An adult high-voltage jamming node whose abdomen crackles with neon-yellow arcs, disabling nearby electronics to enforce one-way party broadcasts."
+  },
+  "thunder_gobi_voltwyrm": {
+    "name": "Dunarcwyrm",
+    "description": "Half-submerged in rolling dunes, this colossal crimson wyrm charges its dorsal magnetic rings to fire long-range plasma beams."
+  },
+  "thunder_grid_arachnid": {
+    "name": "Grid Arachnid",
+    "description": "An overloaded electromagnetic arachnid titan whose eight legs act as high-voltage pylons weaving a region-wide EMP cage."
+  },
+  "thunder_jammer_mite": {
+    "name": "Jammer Mite",
+    "description": "A juvenile electric arachnid deployed by Black Hole Party researchers to emit static bursts that disrupt short-range radio links."
+  },
+  "thunder_lynx_kitten": {
+    "name": "Sparkear Lynx",
+    "description": "A fluffy snow-white lynx kitten with broad snowshoe paws and playful violet-blue conductive tufts atop its large ears."
+  },
+  "thunder_lynx_stalker": {
+    "name": "Frostvolt Lynx",
+    "description": "Lean and agile with fluffy ice-cyan cheek ruffs and straight conductive ear tufts, stalking swiftly across frozen plains."
+  },
+  "water_abyss_angler": {
+    "name": "Abyss Angler",
+    "description": "An adult ferocious aquatic ambusher with blood-red eyes hidden in pitch-black trenches, snapping shut its void maw the instant prey nears its false light."
+  },
+  "water_abyssal_leviathan": {
+    "name": "Ivorrath",
+    "description": "Its massive fluke whips up roaring maelstroms, bristling with snapped steel harpoons and ship-mast timber as an apex dread of the deep."
+  },
+  "water_catamaran_serpent": {
+    "name": "Brinamar",
+    "description": "A colossal catamaran-like sea serpent with painted hydro-hulls along its flanks, racing across monsoon swells like a living galleon."
+  },
+  "water_gloom_fry": {
+    "name": "Gloom Fry",
+    "description": "A juvenile deep-trench angler lurking in dark currents, flickering a faint electric-cyan lure to mimic signal beacons and draw prey closer."
+  },
+  "water_hadal_devourer": {
+    "name": "Hadal Devourer",
+    "description": "An overloaded hadal leviathan ringed by multiple electric-cyan decoy lights, generating abyssal maelstroms powerful enough to swallow vessels whole."
+  },
+  "water_harpoon_cetacean": {
+    "name": "Ivorrake",
+    "description": "Scarred along its flanks with dark marine striations, this whale trails a broken mast and snapped harpoons as it churns deep currents."
+  },
+  "water_ivory_calf": {
+    "name": "Ivorrin",
+    "description": "A plump snow-white whale calf bearing faint old scars, a lively blowhole, and a faintly glinting harpoon-like crest."
+  },
+  "water_lotus_manatee": {
+    "name": "Lotus Manatee",
+    "description": "A serene giant manatee crowned with double-tiered jade lotus pads and a blooming pale-pink sacred lotus, glowing with springwater light."
+  },
+  "water_lotus_manatee_overload": {
+    "name": "Lotus Manatee Overload",
+    "description": "Overload transforms its bloom into a translucent emerald light-lotus ringed by seven hovering luminous pads and a soothing spring-bubble veil."
+  },
+  "water_manatee_calf": {
+    "name": "Lotusbud Manatee",
+    "description": "A plump pale-blue manatee calf balancing a tiny round lotus leaf and rice-grain blossom bud atop its gentle back."
+  },
+  "water_manatee_wader": {
+    "name": "Lotuspad Manatee",
+    "description": "Broad-flippered and stout, it carries a full dew-beaded lotus leaf across its back cradling a budding pink lotus."
+  },
+  "water_skiff_eel": {
+    "name": "Brinavela",
+    "description": "A wave-skimming sea eel armored with twin wood-grain outrigger hulls and a rigid crab-claw dorsal sail."
+  },
+  "water_trench_lure": {
+    "name": "Trench Lure",
+    "description": "An adolescent midnight-blue ambusher whose uncanny electric lure guides unwary targets straight into Black Hole Party underwater surveillance nets."
+  },
+  "water_wave_elver": {
+    "name": "Brinelle",
+    "description": "A slender silver elver sporting a translucent crab-claw water-membrane fin along its back to skim across rolling waves."
+  },
+  "wind_bergglider_gull": {
+    "name": "Nebatross",
+    "description": "Spreading long wings like square-rigged ship sails, its tips refract emerald iceberg mist as it dives like a cyclone arrow."
+  },
+  "wind_blackwing_corvus": {
+    "name": "Blackwing Corvus",
+    "description": "An adult iridescent ink-black corvid whose wings fan out into rows of cold-silver scythe blades, severing aerial support and comms links."
+  },
+  "wind_crossbow_fledgling": {
+    "name": "Nebalin",
+    "description": "A pale-gray seabird chick with fine bowstring markings along its wingtips, darting swiftly along coastal gusts."
+  },
+  "wind_dusk_corvid": {
+    "name": "Dusk Corvid",
+    "description": "A juvenile night-recon raven of the Black Hole Party with cold-steel serrated wingtips and crimson infrared eyes piercing the dark."
+  },
+  "wind_flute_cruiser": {
+    "name": "Reevilane",
+    "description": "An aerodynamic air-cruiser spreading embroidered glider wings lined with panpipe vents to surf high-altitude gusts."
+  },
+  "wind_frigate_chick": {
+    "name": "Redpouch Frigate",
+    "description": "A downy charcoal seabird chick already puffing a pale crimson throat pouch and sporting a short forked tail."
+  },
+  "wind_frigate_glider": {
+    "name": "Sonic Frigate",
+    "description": "An aerodynamic giant frigatebird with razor-sharp forked tail blades and barometric markings glowing across its crimson throat pouch."
+  },
+  "wind_frigate_glider_overload": {
+    "name": "Sonic Frigate Overload",
+    "description": "Overload trails twin white sonic-boom vapor cones from its wingtips while cyan-silver static pulses across its crimson pouch."
+  },
+  "wind_frigate_skimmer": {
+    "name": "Shearwind Frigate",
+    "description": "Its narrow wings stretch into a sharp W-shaped angle edged with sky-silver windbreaker feathers and a spear-like beak."
+  },
+  "wind_monsoon_galeon": {
+    "name": "Reevilora",
+    "description": "A tiered sky-galleon hung with geometrically embroidered cloud sails, unleashing roaring hurricanes when its flute vents open wide."
+  },
+  "wind_pelagic_soarer": {
+    "name": "Nebatrion",
+    "description": "Spanning the sky with trailing sea mist and tattered sailcloth tassels, each wingbeat unleashes a sweeping pelagic gale."
+  },
+  "wind_razor_raven": {
+    "name": "Razor Raven",
+    "description": "An adolescent high-altitude interceptor raven that dives in near silence, slicing through enemy antennas and drones with articulated steel pinions."
+  },
+  "wind_reed_skiff": {
+    "name": "Reevilo",
+    "description": "A shuttle-shaped floating reed skiff fitted with three slender bamboo flute pipes at its prow that sing softly on the breeze."
+  },
+  "wind_voidgale_nevermore": {
+    "name": "Voidgale Nevermore",
+    "description": "An overloaded sky-reaping raven sovereign whipping floating steel sickle-feathers through void gales, leaving crimson infrared trails across the night."
+  },
+  "wood_abyss_nepenthes": {
+    "name": "Abyss Nepenthes",
+    "description": "An adult giant carnivorous nepenthes brimming with boiling corrosive acid, deployed by the Black Hole Party to seal chokepoints and trap foes."
+  },
+  "wood_acid_bud": {
+    "name": "Acid Bud",
+    "description": "A juvenile bio-containment pitcher plant with dark waxy leaves cradling a tiny violet acid sac that wafts sweet, toxic mist."
+  },
+  "wood_bamboo_okapi": {
+    "name": "Bamboospear Okapi",
+    "description": "A graceful adult bamboo okapi whose triple-noded hollow jade horns open into fluted blowgun tips beneath dew-beaded shoulder vines."
+  },
+  "wood_bamboo_okapi_overload": {
+    "name": "Bamboospear Okapi Overload",
+    "description": "In overload its horns lengthen alongside six hovering emerald bamboo lance-barrels, framed by a dew-lit jade leaf halo."
+  },
+  "wood_betel_sprout": {
+    "name": "Arecette",
+    "description": "A slender jade snake coiled around forest branches, topped with a cluster of white betel blossoms and delicate trailing ribbons."
+  },
+  "wood_blight_pitcher": {
+    "name": "Blight Pitcher",
+    "description": "An adolescent carnivorous pitcher whose bloated violet-veined trap drips fluorescent acid from its wide lid, turning the ground into a corrosive mire."
+  },
+  "wood_canopy_regent": {
+    "name": "Vireloria",
+    "description": "A seven-hued sovereign bird atop giant canopies, trailing twin iridescent vine-like plumes amidst blooming jade blossoms."
+  },
+  "wood_eclipse_carnivore": {
+    "name": "Eclipse Carnivore",
+    "description": "An overloaded apex carnivorous flora ringed by boiling violet acid pitchers that instantly dissolve entire battlefields into venomous swamps."
+  },
+  "wood_fern_chick": {
+    "name": "Virellet",
+    "description": "A fluffy emerald chick crowned with a freshly unfurling fern-frond crest, perching on delicately carved wood-and-gold feet."
+  },
+  "wood_garland_serpent": {
+    "name": "Arecoil",
+    "description": "Scaled in overlapping emerald palm fronds, it flares blossoming twigs and translucent silk-like leaf collars along its neck."
+  },
+  "wood_lotus_wyrm": {
+    "name": "Arecorona",
+    "description": "Towering with a seven-tiered floral serpent hood, its long body weaves giant tree vines and swirling water-blossom mantles."
+  },
+  "wood_okapi_fawn": {
+    "name": "Bambooshoot Okapi",
+    "description": "A big-eared, long-legged okapi fawn sprouting twin tender bamboo shoots on its brow, its hind legs already striped in soft white."
+  },
+  "wood_okapi_stalker": {
+    "name": "Greennode Okapi",
+    "description": "Slender and sharply striped, it extends twin double-noded jade bamboo horns from its brow with verdant leaf tassels at its neck."
+  },
+  "wood_plume_peafowl": {
+    "name": "Virelume",
+    "description": "A radiant tropical peafowl draped in flowing scrolled vines, its talons plated in resilient ironwood scales."
+  }
+}

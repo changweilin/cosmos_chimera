@@ -15,6 +15,7 @@ namespace Cosmimera.WorldGen
     /// <remarks>
     /// Runs after <see cref="RunPlanner.Generate"/> with its own version so RunPlanner's snapshots stay valid. Each spawn's
     /// draws use a stream derived from (seed, spawn index) only, so one spawn's draw never shifts another's.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class RunEcology
     {

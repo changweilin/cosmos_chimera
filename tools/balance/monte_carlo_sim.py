@@ -1,0 +1,1701 @@
+"""P5-07 ten-element auto-battle Monte Carlo balance simulator; Python 3.11+, stdlib only.
+
+REQ: SM-01 / docs/design/combat.md, status-ailments.md, creatures.md, derived-stats.md.
+Uses the exact integer fixed-point DamageModel table (Assets/Scripts/Combat/DamageModel.cs),
+AilmentBook rules (Assets/Scripts/Combat/Ailments.cs), DerivedStats (derived_stats.py),
+and LevelProgression (level_progression.py) with Data/balance.json and Data/_catalog/.
+
+All randomness is isolated to an explicit seeded random.Random instance so repeated runs
+with the same seed produce byte-identical JSON and Markdown reports.
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+import glob
+import json
+import math
+from pathlib import Path
+import random
+import statistics
+from typing import Any
+
+from derived_stats import DerivedStats, INT32_MAX, PERMILLE, REPO, _ceil_div
+from level_progression import LevelProgression
+
+
+ELEMENTS: tuple[str, ...] = (
+    "metal",
+    "wood",
+    "water",
+    "fire",
+    "earth",
+    "ice",
+    "wind",
+    "thunder",
+    "light",
+    "shadow",
+)
+
+ELEMENT_NAMES_ZH: dict[str, str] = {
+    "metal": "金",
+    "wood": "木",
+    "water": "水",
+    "fire": "火",
+    "earth": "土",
+    "ice": "冰",
+    "wind": "風",
+    "thunder": "雷",
+    "light": "光",
+    "shadow": "影",
+}
+
+AILMENT_BY_ELEMENT: dict[str, str] = {
+    "metal": "sunder",
+    "wood": "toxin",
+    "water": "soaked",
+    "fire": "burn",
+    "earth": "weighted",
+    "ice": "frostbite",
+    "wind": "turbulent",
+    "thunder": "shock",
+    "light": "dazzle",
+    "shadow": "eclipse",
+}
+
+ELEMENT_BY_AILMENT: dict[str, str] = {v: k for k, v in AILMENT_BY_ELEMENT.items()}
+
+AILMENT_BASE_DURATION_MS: dict[str, int] = {
+    "sunder": 6000,
+    "toxin": 7000,
+    "soaked": 8000,
+    "burn": 6000,
+    "weighted": 6000,
+    "frostbite": 5000,
+    "turbulent": 5000,
+    "shock": 6000,
+    "dazzle": 5000,
+    "eclipse": 6000,
+}
+
+# Exact fixed-point table from Assets/Scripts/Combat/DamageModel.cs:
+# round(2^(r / 50) * 2^20) for r = 0..49.
+POW2_STEP_TABLE: tuple[int, ...] = (
+    1048576, 1063214, 1078055, 1093105, 1108364, 1123836, 1139524, 1155431, 1171560, 1187915,
+    1204498, 1221312, 1238361, 1255647, 1273176, 1290948, 1308969, 1327242, 1345770, 1364556,
+    1383604, 1402919, 1422503, 1442360, 1462495, 1482910, 1503611, 1524601, 1545883, 1567463,
+    1589344, 1611530, 1634027, 1656837, 1679965, 1703417, 1727196, 1751306, 1775754, 1800542,
+    1825677, 1851162, 1877004, 1903206, 1929773, 1956712, 1984027, 2011723, 2039805, 2068280,
+)
+
+MAX_POWER = 100_000
+MAX_MASTERY_PERCENT = 1_000
+RESIST_CLAMP = 300
+NEUTRAL_STAT = 100
+PPM_ONE = 1_000_000
+
+# Ailment tuning constants from Assets/Scripts/Combat/Ailments.cs.
+AILMENT_BASE_THRESHOLD = 100
+AILMENT_DR_STEP_PERMILLE = 350
+AILMENT_DR_CAP_PERMILLE = 2400
+AILMENT_DECAY_DELAY_MS = 3000
+AILMENT_DECAY_PER_SEC = 15
+AILMENT_TICK_STEP_MS = 1000
+SHOCK_PULSE_MS = 1500
+SHOCK_INTERRUPT_WINDUP_MS = 600
+SUNDER_MOVE_TRIGGER_MM = 2000
+
+TICK_MS = 100
+MAX_BATTLE_MS = 120_000
+BALANCE_TARGET_MAX_GAP_PERCENT = 10.0
+
+
+def damage_compute(
+    power: int,
+    mastery_percent: int,
+    resist_percent: int,
+    attack: int = NEUTRAL_STAT,
+    defence: int = NEUTRAL_STAT,
+    level_diff: int = 0,
+    attacker_level_ppm: int = PPM_ONE,
+) -> int:
+    """Compute exact integer fixed-point damage mirroring DamageModel.cs.
+
+    Pre: 0 <= power <= MAX_POWER; 0 <= mastery_percent <= MAX_MASTERY_PERCENT;
+         attack >= 0; defence >= 0; 1 <= attacker_level_ppm <= PPM_ONE.
+    Post: 0 iff power == 0, else >= 1 (capped at INT32_MAX).
+    Side effects: none.
+    """
+    if power < 0 or power > MAX_POWER:
+        raise ValueError(f"power outside [0, {MAX_POWER}]: {power}")
+    if mastery_percent < 0 or mastery_percent > MAX_MASTERY_PERCENT:
+        raise ValueError(f"mastery_percent outside [0, {MAX_MASTERY_PERCENT}]: {mastery_percent}")
+    if attack < 0 or defence < 0:
+        raise ValueError("attack and defence must be non-negative")
+    if attacker_level_ppm <= 0 or attacker_level_ppm > PPM_ONE:
+        raise ValueError(f"attacker_level_ppm outside [1, {PPM_ONE}]: {attacker_level_ppm}")
+    if power == 0:
+        return 0
+
+    resist = max(-RESIST_CLAMP, min(RESIST_CLAMP, resist_percent))
+    delta = attack - defence + mastery_percent - resist + level_diff * 2
+    # C# integer floor division for negative numbers:
+    k = delta // 50
+    r = delta - k * 50
+
+    if k >= 20:
+        return INT32_MAX
+    if k <= -30:
+        return 1
+
+    num = power * POW2_STEP_TABLE[r]
+    if attacker_level_ppm != PPM_ONE:
+        num = (num * attacker_level_ppm + PPM_ONE // 2) // PPM_ONE
+
+    shift = 20 - k
+    damage = (num + (1 << (shift - 1))) >> shift
+    if damage < 1:
+        return 1
+    return min(INT32_MAX, damage)
+
+
+def apply_crit(damage: int, crit_damage_percent: int) -> int:
+    """Apply critical hit multiplier with half-up rounding (DamageModel.ApplyCrit)."""
+    if damage <= 0:
+        return 0
+    scaled = (damage * crit_damage_percent + 50) // 100
+    return min(INT32_MAX, scaled)
+
+
+def primary_element_of(creature: dict[str, Any]) -> str:
+    """Return a creature's primary element (highest mastery, tie-broken by ELEMENTS order)."""
+    mastery = creature.get("mastery", {})
+    return max(ELEMENTS, key=lambda e: (int(mastery.get(e, 0)), -ELEMENTS.index(e)))
+
+
+@dataclass(frozen=True)
+class MoveSpec:
+    id: str
+    element: str
+    kind: str  # damage | effect | both
+    polarity: str | None  # yin | yang | None
+    power: int
+    cooldown_ms: int
+    windup_ms: int
+    accuracy: int
+    base_range_mm: int
+    range_class: str
+    star: int = 1
+    effect: dict[str, Any] | None = None
+    effect_chance: int = 100
+    effect_duration_ms: int = 5000
+    self_cost_hp_percent: int = 0
+    self_effects: tuple[dict[str, Any], ...] = ()
+    self_effect_duration_ms: int = 5000
+
+
+@dataclass(frozen=True)
+class CreatureSpec:
+    id: str
+    line_id: str
+    stage: str
+    primary_element: str
+    stats: dict[str, int]
+    resist: dict[str, int]
+    mastery: dict[str, int]
+    signature_move: str
+    trait_id: str
+    mythic: bool = False
+    ai_style: str = "close_in"
+
+
+@dataclass
+class CatalogData:
+    creatures: dict[str, CreatureSpec]
+    moves: dict[str, MoveSpec]
+    traits: dict[str, dict[str, Any]]
+    retired_ids: set[str]
+
+    def creatures_by_element(
+        self,
+        stage: str | None = "adult",
+        include_mythic: bool = True,
+    ) -> dict[str, list[CreatureSpec]]:
+        """Group active creatures by primary element, optionally filtered by stage."""
+        grouped: dict[str, list[CreatureSpec]] = {e: [] for e in ELEMENTS}
+        for c in self.creatures.values():
+            if stage is not None and c.stage != stage:
+                continue
+            if not include_mythic and c.mythic:
+                continue
+            grouped[c.primary_element].append(c)
+        for e in ELEMENTS:
+            grouped[e].sort(key=lambda c: c.id)
+        return grouped
+
+
+def load_catalog(
+    catalog_dir: Path | None = None,
+    retired_path: Path | None = None,
+    traits_dir: Path | None = None,
+) -> CatalogData:
+    """Load creatures, moves, optional traits, and retired IDs from Data/_catalog."""
+    data_root = REPO / "Data"
+    cat_root = Path(catalog_dir) if catalog_dir is not None else data_root / "_catalog"
+    ret_file = Path(retired_path) if retired_path is not None else data_root / "retired-ids.txt"
+
+    retired_ids: set[str] = set()
+    if ret_file.exists():
+        for line in ret_file.read_text(encoding="utf-8").splitlines():
+            s = line.strip()
+            if s and not s.startswith("#"):
+                retired_ids.add(s.split()[0])
+
+    creatures: dict[str, CreatureSpec] = {}
+    creatures_dir = cat_root / "creatures"
+    for path in sorted(creatures_dir.glob("*.json")):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(raw, list):
+            continue
+        for item in raw:
+            cid = item["id"]
+            if cid in retired_ids:
+                continue
+            creatures[cid] = CreatureSpec(
+                id=cid,
+                line_id=item.get("line_id", ""),
+                stage=item.get("stage", "adult"),
+                primary_element=primary_element_of(item),
+                stats={k: int(v) for k, v in item["stats"].items()},
+                resist={e: int(item["resist"].get(e, NEUTRAL_STAT)) for e in ELEMENTS},
+                mastery={e: int(item.get("mastery", {}).get(e, 0)) for e in ELEMENTS},
+                signature_move=item.get("signature_move", ""),
+                trait_id=item.get("trait", ""),
+                mythic=bool(item.get("mythic", False)),
+                ai_style=item.get("ai_style", "close_in"),
+            )
+
+    moves: dict[str, MoveSpec] = {}
+    moves_dir = cat_root / "moves"
+    for path in sorted(moves_dir.glob("*.json")):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(raw, list):
+            continue
+        for item in raw:
+            mid = item["id"]
+            if mid in retired_ids:
+                continue
+            self_effs = item.get("self_effects") or []
+            moves[mid] = MoveSpec(
+                id=mid,
+                element=item["element"],
+                kind=item["kind"],
+                polarity=item.get("polarity"),
+                power=int(item.get("power", 0)),
+                cooldown_ms=int(item.get("cooldown_ms", 2000)),
+                windup_ms=int(item.get("windup_ms", 300)),
+                accuracy=int(item.get("accuracy", 100)),
+                base_range_mm=int(item.get("base_range_mm", 4000)),
+                range_class=item.get("range_class", "melee"),
+                star=int(item.get("star", 1)),
+                effect=item.get("effect"),
+                effect_chance=int(item.get("effect_chance") or 100),
+                effect_duration_ms=int(item.get("effect_duration_ms") or 5000),
+                self_cost_hp_percent=int(item.get("self_cost_hp_percent") or 0),
+                self_effects=tuple(self_effs),
+                self_effect_duration_ms=int(item.get("self_effect_duration_ms") or 5000),
+            )
+
+    traits: dict[str, dict[str, Any]] = {}
+    candidate_trait_dirs = []
+    if traits_dir is not None:
+        candidate_trait_dirs.append(Path(traits_dir))
+    else:
+        candidate_trait_dirs.extend([cat_root / "traits", data_root / "_demo" / "traits"])
+    for tdir in candidate_trait_dirs:
+        if tdir.exists():
+            for path in sorted(tdir.glob("*.json")):
+                raw = json.loads(path.read_text(encoding="utf-8"))
+                if isinstance(raw, list):
+                    for item in raw:
+                        tid = item.get("id")
+                        if tid and tid not in retired_ids:
+                            traits[tid] = item
+
+    return CatalogData(creatures=creatures, moves=moves, traits=traits, retired_ids=retired_ids)
+
+
+def build_loadout(creature: CreatureSpec, moves: dict[str, MoveSpec]) -> list[MoveSpec]:
+    """Assemble a deterministic 4-move combat loadout for a creature.
+
+    Includes the creature's signature_move (if present in combat moves) plus top
+    primary-element damage and ailment moves matching the creature's dominant attack
+    polarity, and a secondary-mastery coverage move if available.
+    """
+    loadout: list[MoveSpec] = []
+    used_ids: set[str] = set()
+
+    def add(m: MoveSpec | None) -> None:
+        if m is not None and m.id not in used_ids and len(loadout) < 4:
+            loadout.append(m)
+            used_ids.add(m.id)
+
+    preferred_pol = "yang" if creature.stats["yang_atk"] >= creature.stats["yin_atk"] else "yin"
+    primary = creature.primary_element
+
+    # 1. Signature move if it exists in moves catalog
+    sig = moves.get(creature.signature_move)
+    if sig is not None:
+        add(sig)
+
+    # Candidate pools for primary element
+    primary_moves = [m for m in moves.values() if m.element == primary]
+
+    def dmg_score(m: MoveSpec) -> tuple[int, float, str]:
+        pol_match = 1 if m.polarity == preferred_pol else 0
+        dps = m.power / max(500, m.cooldown_ms)
+        return (pol_match, dps, m.id)
+
+    # 2. Best primary-element ailment move (both or effect with apply_ailment)
+    ailment_moves = [
+        m for m in primary_moves
+        if isinstance(m.effect, dict) and m.effect.get("type") == "apply_ailment"
+    ]
+    if ailment_moves:
+        ailment_moves.sort(
+            key=lambda m: (
+                1 if m.power > 0 else 0,
+                1 if m.polarity == preferred_pol else 0,
+                int(m.effect["params"].get("buildup", 0)) * m.effect_chance,
+                m.power,
+                m.id,
+            ),
+            reverse=True,
+        )
+        add(ailment_moves[0])
+
+    # 3. Best primary-element pure/high-DPS damage moves
+    primary_dmg = [m for m in primary_moves if m.power > 0 and m.id not in used_ids]
+    primary_dmg.sort(key=dmg_score, reverse=True)
+    for m in primary_dmg:
+        if len(loadout) >= 3:
+            break
+        add(m)
+
+    # 4. Secondary mastery coverage move (mastery >= 80, different element)
+    secondary_elems = [
+        e for e in ELEMENTS if e != primary and creature.mastery.get(e, 0) >= 80
+    ]
+    secondary_elems.sort(key=lambda e: (-creature.mastery[e], ELEMENTS.index(e)))
+    for sec in secondary_elems:
+        sec_dmg = [m for m in moves.values() if m.element == sec and m.power > 0 and m.id not in used_ids]
+        if sec_dmg:
+            sec_dmg.sort(key=dmg_score, reverse=True)
+            add(sec_dmg[0])
+            break
+
+    # Fill any remaining slots up to 4 with primary moves
+    for m in primary_dmg:
+        if len(loadout) >= 4:
+            break
+        add(m)
+
+    # Fallback: guarantee at least one damaging move
+    if not any(m.power > 0 for m in loadout):
+        fallback = MoveSpec(
+            id=f"_fallback_{primary}",
+            element=primary,
+            kind="damage",
+            polarity=preferred_pol,
+            power=45,
+            cooldown_ms=2000,
+            windup_ms=300,
+            accuracy=100,
+            base_range_mm=4000,
+            range_class="melee",
+        )
+        loadout.append(fallback)
+
+    return loadout
+
+
+class AilmentState:
+    """Python port of Assets/Scripts/Combat/Ailments.cs AilmentBook."""
+
+    def __init__(self, is_boss: bool = False, combat_balance: dict[str, Any] | None = None):
+        self.is_boss = is_boss
+        cb = combat_balance or {}
+        self.frostbite_phase1_permille: int = int(cb.get("frostbite_phase1_permille", 500))
+        self.frostbite_freeze_duration_ms: int = int(cb.get("frostbite_freeze_duration_ms", 1800))
+        self.burn_dot_power: int = int(cb.get("burn_dot_power", 18))
+        self.ailment_buildup_permille: dict[str, int] = {
+            k: int(v) for k, v in cb.get("ailment_buildup_permille", {}).items()
+        }
+        self.gauge: dict[str, int] = {a: 0 for a in AILMENT_BASE_DURATION_MS}
+        self.last_hit_ms: dict[str, int] = {a: 0 for a in AILMENT_BASE_DURATION_MS}
+        self.trigger_count: dict[str, int] = {a: 0 for a in AILMENT_BASE_DURATION_MS}
+        self.active_until_ms: dict[str, int] = {a: 0 for a in AILMENT_BASE_DURATION_MS}
+        self.is_frozen: bool = False
+        self.last_decay_step_ms: int = 0
+        self.next_toxin_tick_ms: int = 0
+        self.next_burn_tick_ms: int = 0
+        self.next_shock_tick_ms: int = 0
+        self.sunder_move_accum_mm: int = 0
+
+        # Frozen caster stats for DoTs
+        self.burn_mastery = NEUTRAL_STAT
+        self.burn_attack = NEUTRAL_STAT
+        self.burn_level_ppm = PPM_ONE
+        self.shock_mastery = NEUTRAL_STAT
+        self.shock_attack = NEUTRAL_STAT
+        self.shock_level_ppm = PPM_ONE
+        self.sunder_mastery = NEUTRAL_STAT
+        self.sunder_attack = NEUTRAL_STAT
+        self.sunder_level_ppm = PPM_ONE
+
+    def is_active(self, ailment: str, now_ms: int) -> bool:
+        return now_ms < self.active_until_ms[ailment]
+
+    def is_frozen_at(self, now_ms: int) -> bool:
+        return (not self.is_boss) and self.is_frozen and now_ms < self.active_until_ms["frostbite"]
+
+    def threshold(self, ailment: str) -> int:
+        dr_permille = min(
+            AILMENT_DR_CAP_PERMILLE,
+            PERMILLE + self.trigger_count[ailment] * AILMENT_DR_STEP_PERMILLE,
+        )
+        base_t = AILMENT_BASE_THRESHOLD * (2 if self.is_boss else 1)
+        return (base_t * dr_permille + 500) // 1000
+
+    def _toxin_tick_damage(self, target_max_hp: int, wood_resist: int) -> int:
+        capped_hp = max(1, target_max_hp // 3) if self.is_boss else target_max_hp
+        base_dmg = max(1, min(MAX_POWER, capped_hp * 25 // 1000))
+        return damage_compute(base_dmg, NEUTRAL_STAT, wood_resist)
+
+    def apply_buildup(
+        self,
+        ailment: str,
+        base_buildup: int,
+        target_element_resist: int,
+        target_ailment_resist_delta: int,
+        attacker_mastery: int,
+        attacker_attack: int,
+        attacker_level_ppm: int,
+        target_max_hp: int,
+        now_ms: int,
+    ) -> dict[str, Any]:
+        ail_elem = ELEMENT_BY_AILMENT.get(ailment, "")
+        buildup_mult = self.ailment_buildup_permille.get(
+            ailment, self.ailment_buildup_permille.get(ail_elem, PERMILLE)
+        )
+        scaled_base_buildup = (base_buildup * buildup_mult + PERMILLE // 2) // PERMILLE if buildup_mult != PERMILLE else base_buildup
+        combined_resist = max(-RESIST_CLAMP, min(RESIST_CLAMP, target_element_resist + target_ailment_resist_delta))
+        buildup = damage_compute(scaled_base_buildup, NEUTRAL_STAT, combined_resist)
+        if self.is_active("soaked", now_ms) and ailment in ("shock", "frostbite"):
+            buildup = (buildup * 1500 + 500) // 1000
+        if buildup <= 0:
+            return {"triggered": False, "reaction": None, "bonus_damage": 0}
+
+        self.gauge[ailment] += buildup
+        self.last_hit_ms[ailment] = now_ms
+        thresh = self.threshold(ailment)
+
+        triggered = False
+        reaction = None
+        bonus_damage = 0
+
+        # Frostbite phase 1 at >= 50% gauge
+        if (
+            ailment == "frostbite"
+            and self.gauge[ailment] * PERMILLE >= thresh * self.frostbite_phase1_permille
+            and self.gauge[ailment] < thresh
+            and not self.is_frozen_at(now_ms)
+        ):
+            self.is_frozen = False
+            self.active_until_ms["frostbite"] = max(
+                self.active_until_ms["frostbite"], now_ms + AILMENT_BASE_DURATION_MS["frostbite"]
+            )
+            triggered = True
+
+        if self.gauge[ailment] >= thresh:
+            self.gauge[ailment] = 0
+            self.trigger_count[ailment] += 1
+            triggered = True
+
+            duration_ms = AILMENT_BASE_DURATION_MS[ailment]
+            if ailment == "frostbite":
+                if self.is_boss:
+                    self.is_frozen = False
+                    duration_ms = 3000
+                else:
+                    self.is_frozen = True
+                    duration_ms = self.frostbite_freeze_duration_ms
+            self.active_until_ms[ailment] = now_ms + duration_ms
+
+            if ailment == "toxin":
+                self.next_toxin_tick_ms = now_ms + AILMENT_TICK_STEP_MS
+            elif ailment == "burn":
+                self.burn_mastery = attacker_mastery
+                self.burn_attack = attacker_attack
+                self.burn_level_ppm = attacker_level_ppm
+                self.next_burn_tick_ms = now_ms + AILMENT_TICK_STEP_MS
+            elif ailment == "shock":
+                self.shock_mastery = attacker_mastery
+                self.shock_attack = attacker_attack
+                self.shock_level_ppm = attacker_level_ppm
+                self.next_shock_tick_ms = now_ms + SHOCK_PULSE_MS
+            elif ailment == "sunder":
+                self.sunder_mastery = attacker_mastery
+                self.sunder_attack = attacker_attack
+                self.sunder_level_ppm = attacker_level_ppm
+                self.sunder_move_accum_mm = 0
+            elif ailment == "turbulent":
+                reaction = "airflow_spread"
+
+            # Cross-element reactions on trigger
+            if ailment == "soaked" and self.is_active("burn", now_ms):
+                self.active_until_ms["burn"] = 0
+                reaction = "steam_extinguish"
+            elif ailment == "burn" and self.is_active("soaked", now_ms):
+                self.active_until_ms["burn"] = 0
+                reaction = "steam_extinguish"
+            elif ailment == "burn" and self.is_active("toxin", now_ms):
+                remaining_ms = max(0, self.active_until_ms["toxin"] - now_ms)
+                remaining_ticks = (remaining_ms + 999) // 1000
+                per_tick = self._toxin_tick_damage(target_max_hp, target_element_resist)
+                bonus_damage = (per_tick * remaining_ticks * 13 + 5) // 10
+                self.active_until_ms["toxin"] = 0
+                self.active_until_ms["burn"] = now_ms + 2000
+                reaction = "toxic_ignition"
+            elif (ailment == "dazzle" and self.is_active("eclipse", now_ms)) or (
+                ailment == "eclipse" and self.is_active("dazzle", now_ms)
+            ):
+                self.active_until_ms["dazzle"] = 0
+                self.active_until_ms["eclipse"] = 0
+                eff_hp = max(1, target_max_hp // 2) if self.is_boss else target_max_hp
+                bonus_damage = max(1, eff_hp * 8 // 100)
+                reaction = "light_shadow_clash"
+
+        return {"triggered": triggered, "reaction": reaction, "bonus_damage": bonus_damage}
+
+    def on_elemental_hit(
+        self,
+        element: str,
+        target_resist: int,
+        target_max_hp: int,
+        attacker_mastery: int,
+        attacker_attack: int,
+        attacker_level_ppm: int,
+        now_ms: int,
+    ) -> tuple[str | None, int]:
+        if self.is_frozen_at(now_ms) and element in ("earth", "metal"):
+            self.active_until_ms["frostbite"] = 0
+            self.is_frozen = False
+            dmg = max(1, damage_compute(65, attacker_mastery, target_resist, attacker_attack, 100, 0, attacker_level_ppm))
+            return ("shatter", dmg)
+        if self.is_frozen_at(now_ms) and element == "fire":
+            self.active_until_ms["frostbite"] = 0
+            self.is_frozen = False
+            self.active_until_ms["soaked"] = max(self.active_until_ms["soaked"], now_ms + 3000)
+            dmg = max(1, damage_compute(55, attacker_mastery, target_resist, attacker_attack, 100, 0, attacker_level_ppm))
+            return ("melt_burst", dmg)
+        if self.is_active("turbulent", now_ms) and element == "earth":
+            self.active_until_ms["turbulent"] = 0
+            dmg = max(1, damage_compute(50, attacker_mastery, target_resist, attacker_attack, 100, 0, attacker_level_ppm))
+            return ("heavy_slam", dmg)
+        if self.is_active("burn", now_ms) and element == "water":
+            self.active_until_ms["burn"] = 0
+            return ("steam_extinguish", 0)
+        if self.is_active("toxin", now_ms) and element == "fire":
+            remaining_ms = max(0, self.active_until_ms["toxin"] - now_ms)
+            remaining_ticks = max(1, (remaining_ms + 999) // 1000)
+            per_tick = self._toxin_tick_damage(target_max_hp, target_resist)
+            dmg = (per_tick * remaining_ticks * 13 + 5) // 10
+            self.active_until_ms["toxin"] = 0
+            self.active_until_ms["burn"] = max(self.active_until_ms["burn"], now_ms + 2000)
+            return ("toxic_ignition", dmg)
+        return (None, 0)
+
+    def step(
+        self,
+        now_ms: int,
+        target_max_hp: int,
+        wood_resist: int,
+        fire_resist: int,
+        thunder_resist: int,
+        metal_resist: int,
+        yang_def: int,
+        yin_def: int,
+        move_speed_mm_s: int,
+    ) -> dict[str, Any]:
+        if self.last_decay_step_ms == 0:
+            self.last_decay_step_ms = now_ms
+        while now_ms - self.last_decay_step_ms >= AILMENT_TICK_STEP_MS:
+            self.last_decay_step_ms += AILMENT_TICK_STEP_MS
+            for a in AILMENT_BASE_DURATION_MS:
+                if self.gauge[a] > 0 and self.last_decay_step_ms - self.last_hit_ms[a] >= AILMENT_DECAY_DELAY_MS:
+                    self.gauge[a] = max(0, self.gauge[a] - AILMENT_DECAY_PER_SEC)
+
+        toxin_dmg = 0
+        if self.is_active("toxin", now_ms) and self.next_toxin_tick_ms > 0:
+            while self.next_toxin_tick_ms <= now_ms and self.next_toxin_tick_ms <= self.active_until_ms["toxin"]:
+                toxin_dmg += self._toxin_tick_damage(target_max_hp, wood_resist)
+                self.next_toxin_tick_ms += AILMENT_TICK_STEP_MS
+
+        burn_dmg = 0
+        if self.is_active("burn", now_ms) and self.next_burn_tick_ms > 0:
+            while self.next_burn_tick_ms <= now_ms and self.next_burn_tick_ms <= self.active_until_ms["burn"]:
+                burn_dmg += max(
+                    1,
+                    damage_compute(
+                        self.burn_dot_power,
+                        self.burn_mastery,
+                        fire_resist,
+                        self.burn_attack,
+                        yang_def,
+                        0,
+                        self.burn_level_ppm,
+                    ),
+                )
+                self.next_burn_tick_ms += AILMENT_TICK_STEP_MS
+
+        shock_dmg = 0
+        shock_pulse = False
+        if self.is_active("shock", now_ms) and self.next_shock_tick_ms > 0:
+            while self.next_shock_tick_ms <= now_ms and self.next_shock_tick_ms <= self.active_until_ms["shock"]:
+                shock_pulse = True
+                shock_dmg += max(
+                    1,
+                    damage_compute(
+                        14,
+                        self.shock_mastery,
+                        thunder_resist,
+                        self.shock_attack,
+                        yin_def,
+                        0,
+                        self.shock_level_ppm,
+                    ),
+                )
+                self.next_shock_tick_ms += SHOCK_PULSE_MS
+
+        # Sunder movement laceration: combat repositioning moves at ~35% of base speed
+        sunder_dmg = 0
+        if self.is_active("sunder", now_ms):
+            self.sunder_move_accum_mm += (move_speed_mm_s * TICK_MS * 35) // (1000 * 100)
+            while self.sunder_move_accum_mm >= SUNDER_MOVE_TRIGGER_MM:
+                self.sunder_move_accum_mm -= SUNDER_MOVE_TRIGGER_MM
+                sunder_dmg += max(
+                    1,
+                    damage_compute(
+                        14,
+                        self.sunder_mastery,
+                        metal_resist,
+                        self.sunder_attack,
+                        yang_def,
+                        0,
+                        self.sunder_level_ppm,
+                    ),
+                )
+        else:
+            self.sunder_move_accum_mm = 0
+
+        return {
+            "toxin": toxin_dmg,
+            "burn": burn_dmg,
+            "shock": shock_dmg,
+            "sunder": sunder_dmg,
+            "shock_pulse": shock_pulse,
+        }
+
+
+@dataclass
+class Combatant:
+    spec: CreatureSpec
+    level: int
+    max_hp: int
+    hp: int
+    speed: int
+    yin_atk: int
+    yang_atk: int
+    yin_def: int
+    yang_def: int
+    level_ppm: int
+    loadout: list[MoveSpec]
+    trait: dict[str, Any] | None
+    combat_balance: dict[str, Any] = field(default_factory=dict)
+    ailments: AilmentState = field(default_factory=AilmentState)
+    cd_ready_ms: list[int] = field(default_factory=list)
+    casting_idx: int | None = None
+    cast_finish_ms: int = 0
+    cast_windup_ms: int = 0
+    temp_effects: list[tuple[int, dict[str, Any]]] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if not self.cd_ready_ms:
+            self.cd_ready_ms = [0 for _ in self.loadout]
+
+    def active_modifiers(self, now_ms: int) -> dict[str, Any]:
+        """Aggregate active ailment, temporary buff/debuff, and passive trait modifiers."""
+        mods: dict[str, Any] = {
+            "mastery": defaultdict(int),
+            "resist": defaultdict(int),
+            "all_resist": 0,
+            "cd_percent": 0,
+            "evasion_percent": 0,
+            "move_speed_percent": 0,
+            "accuracy_delta": 0,
+            "crit_rate_delta": 0,
+            "crit_damage_delta": 0,
+            "ailment_resist_delta": 0,
+            "attack_delta": 0,
+        }
+
+        # Prune expired temp effects
+        self.temp_effects = [(exp, eff) for exp, eff in self.temp_effects if now_ms < exp]
+        for _, eff in self.temp_effects:
+            self._apply_effect_mod(mods, eff)
+
+        # Passive trait: always / on_hp_below / on_hp_above
+        if self.trait is not None:
+            trig = self.trait.get("trigger", {})
+            ttype = trig.get("type")
+            tparams = trig.get("params", {})
+            hp_pct = (self.hp * 100) // max(1, self.max_hp)
+            active = (
+                ttype == "always"
+                or (ttype == "on_hp_below" and hp_pct <= int(tparams.get("percent", 0)))
+                or (ttype == "on_hp_above" and hp_pct >= int(tparams.get("percent", 100)))
+            )
+            if active:
+                for eff in self.trait.get("effects", []):
+                    self._apply_effect_mod(mods, eff)
+
+        # Optional combat_balance speed-to-crit scaling (agile strikers above neutral speed)
+        cb = self.combat_balance
+        spd_crit = int(cb.get("speed_crit_permille_per_100", 0))
+        if spd_crit > 0 and self.spec.stats["speed"] > NEUTRAL_STAT:
+            bonus_permille = (self.spec.stats["speed"] - NEUTRAL_STAT) * spd_crit // 100
+            mods["crit_rate_delta"] += bonus_permille // 10
+
+        # Active ailment modifiers (mirroring Ailments.cs CollectModifiers + optional combat_balance)
+        burn_atk_pen = int(cb.get("burn_attack_penalty", 10))
+        frost_cd_pen = int(cb.get("frostbite_cd_penalty_percent", 20))
+        turb_res_pen = int(cb.get("turbulent_all_resist_penalty", 0))
+        if self.ailments.is_active("burn", now_ms):
+            mods["attack_delta"] -= burn_atk_pen
+        if self.ailments.is_active("soaked", now_ms):
+            mods["move_speed_percent"] -= 15
+        if self.ailments.is_active("weighted", now_ms):
+            mods["move_speed_percent"] -= 20
+        if self.ailments.is_active("frostbite", now_ms) and not self.ailments.is_frozen_at(now_ms):
+            mods["move_speed_percent"] -= 20
+            mods["cd_percent"] += frost_cd_pen
+        if self.ailments.is_active("dazzle", now_ms):
+            mods["accuracy_delta"] -= 25
+        if self.ailments.is_active("eclipse", now_ms):
+            mods["all_resist"] -= 15
+        if turb_res_pen > 0 and self.ailments.is_active("turbulent", now_ms):
+            mods["all_resist"] -= turb_res_pen
+
+        return mods
+
+    @staticmethod
+    def _apply_effect_mod(mods: dict[str, Any], eff: dict[str, Any]) -> None:
+        etype = eff.get("type")
+        params = eff.get("params", {})
+        if etype == "mastery_mod":
+            elem = params.get("element")
+            delta = int(params.get("delta", 0))
+            if elem == "any":
+                for e in ELEMENTS:
+                    mods["mastery"][e] += delta
+            elif elem in ELEMENTS:
+                mods["mastery"][elem] += delta
+        elif etype == "resist_mod":
+            elem = params.get("element")
+            delta = int(params.get("delta", 0))
+            if elem == "any":
+                mods["all_resist"] += delta
+            elif elem in ELEMENTS:
+                mods["resist"][elem] += delta
+        elif etype == "cd_mod_percent":
+            mods["cd_percent"] += int(params.get("delta", 0))
+        elif etype == "evasion_mod_percent":
+            mods["evasion_percent"] += int(params.get("delta", 0))
+        elif etype == "move_speed_mod_percent":
+            mods["move_speed_percent"] += int(params.get("delta", 0))
+        elif etype == "accuracy_mod":
+            mods["accuracy_delta"] += int(params.get("delta", 0))
+        elif etype == "crit_rate_mod":
+            mods["crit_rate_delta"] += int(params.get("delta", 0))
+        elif etype == "crit_damage_mod":
+            mods["crit_damage_delta"] += int(params.get("delta", 0))
+        elif etype == "ailment_resist_mod":
+            mods["ailment_resist_delta"] += int(params.get("delta", 0))
+
+    def effective_resist(self, element: str, mods: dict[str, Any]) -> int:
+        return max(-RESIST_CLAMP, min(RESIST_CLAMP, self.spec.resist[element] + mods["all_resist"] + mods["resist"][element]))
+
+    def effective_mastery(self, element: str, mods: dict[str, Any]) -> int:
+        return max(0, min(MAX_MASTERY_PERCENT, self.spec.mastery[element] + mods["mastery"][element]))
+
+
+class BattleEngine:
+    """Deterministic real-time-ticking 1v1 auto-battle engine."""
+
+    def __init__(
+        self,
+        balance_path: Path | None = None,
+        catalog: CatalogData | None = None,
+    ):
+        self.balance_path = Path(balance_path) if balance_path is not None else REPO / "Data/balance.json"
+        self.balance = json.loads(self.balance_path.read_text(encoding="utf-8"))
+        self.derived = DerivedStats(self.balance_path)
+        self.progression = LevelProgression(self.balance_path)
+        self.catalog = catalog if catalog is not None else load_catalog()
+        self.hp_per_point = int(self.balance["hp"]["per_point"])
+        self.crit_base_rate = int(self.balance["crit"]["base_rate_permille"])
+        self.crit_base_dmg = int(self.balance["crit"]["base_damage_percent"])
+        self.hit_floor = int(self.balance["hit"]["floor_permille"])
+        self.cd_floor_ms = int(self.balance["cd"]["floor_ms"])
+        self.combat_balance: dict[str, Any] = dict(self.balance.get("combat_balance", {}))
+        self.hp_base_flat: int = int(self.combat_balance.get("hp_base_flat", 0))
+        self.element_damage_permille: dict[str, int] = {
+            e: int(self.combat_balance.get("element_damage_permille", {}).get(e, PERMILLE))
+            for e in ELEMENTS
+        }
+        self._loadout_cache: dict[str, list[MoveSpec]] = {}
+
+    def get_loadout(self, spec: CreatureSpec) -> list[MoveSpec]:
+        if spec.id not in self._loadout_cache:
+            self._loadout_cache[spec.id] = build_loadout(spec, self.catalog.moves)
+        return self._loadout_cache[spec.id]
+
+    def spawn_combatant(self, spec: CreatureSpec, level: int) -> Combatant:
+        level_ppm = self.progression.level_scale_ppm(level)
+        hp_pts = self.progression.scaled_hp(spec.stats["hp"], level)
+        hp_flat_bonus = (self.hp_base_flat * level_ppm + PPM_ONE // 2) // PPM_ONE if self.hp_base_flat > 0 else 0
+        max_hp = max(1, hp_pts * self.hp_per_point + hp_flat_bonus)
+        return Combatant(
+            spec=spec,
+            level=level,
+            max_hp=max_hp,
+            hp=max_hp,
+            speed=self.progression.scaled_stat(spec.stats["speed"], level),
+            yin_atk=self.progression.scaled_stat(spec.stats["yin_atk"], level),
+            yang_atk=self.progression.scaled_stat(spec.stats["yang_atk"], level),
+            yin_def=self.progression.scaled_stat(spec.stats["yin_def"], level),
+            yang_def=self.progression.scaled_stat(spec.stats["yang_def"], level),
+            level_ppm=level_ppm,
+            loadout=self.get_loadout(spec),
+            trait=self.catalog.traits.get(spec.trait_id),
+            combat_balance=self.combat_balance,
+            ailments=AilmentState(is_boss=False, combat_balance=self.combat_balance),
+        )
+
+    def _effective_move_power(self, move: MoveSpec) -> int:
+        if move.power <= 0:
+            return 0
+        mult = self.element_damage_permille.get(move.element, PERMILLE)
+        if mult == PERMILLE:
+            return move.power
+        return max(1, min(MAX_POWER, (move.power * mult + PERMILLE // 2) // PERMILLE))
+
+    def _effective_cd_ms(self, base_cd_ms: int, speed: int, cd_mod_percent: int) -> int:
+        d = self.derived.derive(0, 100, speed, speed, cooldown_ms=base_cd_ms)
+        eff = d["effective_cd_ms"]
+        if cd_mod_percent != 0:
+            mult = max(10, min(300, 100 + cd_mod_percent))
+            eff = _ceil_div(eff * mult, 100)
+        return max(self.cd_floor_ms, eff)
+
+    def _hit_chance_permille(self, move_acc: int, atk_acc_delta: int, def_speed: int, def_eva_pct: int) -> int:
+        d = self.derived.derive(0, 100, def_speed, def_speed, accuracy_percent=100)
+        evasion_p = d["evasion_permille"]
+        if def_eva_pct != 0:
+            evasion_p = max(0, min(900, evasion_p * max(10, min(300, 100 + def_eva_pct)) // 100))
+        eff_acc = max(0, min(100, move_acc + atk_acc_delta))
+        return max(self.hit_floor, min(PERMILLE, eff_acc * (PERMILLE - evasion_p) // 100))
+
+    def _choose_move(self, actor: Combatant, target: Combatant, now_ms: int, rng: random.Random) -> int | None:
+        ready = [i for i, ready_t in enumerate(actor.cd_ready_ms) if now_ms >= ready_t]
+        if not ready:
+            return None
+        actor_mods = actor.active_modifiers(now_ms)
+        target_mods = target.active_modifiers(now_ms)
+        best_idx = ready[0]
+        best_score = -1.0
+        for idx in ready:
+            m = actor.loadout[idx]
+            score = 0.0
+            if m.power > 0:
+                atk = max(0, (actor.yang_atk if m.polarity == "yang" else actor.yin_atk) + actor_mods["attack_delta"])
+                defn = target.yang_def if m.polarity == "yang" else target.yin_def
+                mast = actor.effective_mastery(m.element, actor_mods)
+                res = target.effective_resist(m.element, target_mods)
+                eff_power = self._effective_move_power(m)
+                expected_dmg = damage_compute(eff_power, mast, res, atk, defn, actor.level - target.level, actor.level_ppm)
+                score += expected_dmg * (m.accuracy / 100.0)
+            if isinstance(m.effect, dict):
+                etype = m.effect.get("type")
+                if etype == "apply_ailment":
+                    ail = m.effect["params"]["ailment"]
+                    if not target.ailments.is_active(ail, now_ms):
+                        buildup = int(m.effect["params"].get("buildup", 45))
+                        score += buildup * (m.effect_chance / 100.0) * 1.4
+                elif etype == "heal_percent_max_hp":
+                    missing_ratio = 1.0 - (actor.hp / max(1, actor.max_hp))
+                    if missing_ratio > 0.25:
+                        score += actor.max_hp * (int(m.effect["params"].get("percent", 15)) / 100.0) * missing_ratio * 2.0
+                else:
+                    score += 35.0
+            # Tiny jitter for tie-breaking
+            score += rng.random() * 0.01
+            if score > best_score:
+                best_score = score
+                best_idx = idx
+        return best_idx
+
+    def _resolve_cast(
+        self,
+        actor: Combatant,
+        target: Combatant,
+        move: MoveSpec,
+        now_ms: int,
+        rng: random.Random,
+        stats: dict[str, Any],
+        side: int,
+    ) -> None:
+        actor_mods = actor.active_modifiers(now_ms)
+        target_mods = target.active_modifiers(now_ms)
+
+        # Self HP cost
+        if move.self_cost_hp_percent > 0:
+            cost = max(1, actor.max_hp * move.self_cost_hp_percent // 100)
+            actor.hp = max(1, actor.hp - cost)
+
+        # Self effects (buffs / heals)
+        for seff in move.self_effects:
+            if seff.get("type") == "heal_percent_max_hp":
+                pct = int(seff.get("params", {}).get("percent", 0))
+                heal = max(1, actor.max_hp * pct // 100)
+                if actor.ailments.is_active("toxin", now_ms):
+                    heal //= 2
+                actor.hp = min(actor.max_hp, actor.hp + heal)
+            else:
+                actor.temp_effects.append((now_ms + move.self_effect_duration_ms, seff))
+
+        # Pure self-heal effect moves
+        if isinstance(move.effect, dict) and move.effect.get("type") == "heal_percent_max_hp" and move.power == 0:
+            pct = int(move.effect.get("params", {}).get("percent", 0))
+            heal = max(1, actor.max_hp * pct // 100)
+            if actor.ailments.is_active("toxin", now_ms):
+                heal //= 2
+            actor.hp = min(actor.max_hp, actor.hp + heal)
+            return
+
+        # Hit check
+        hit_p = self._hit_chance_permille(
+            move.accuracy,
+            actor_mods["accuracy_delta"],
+            target.speed,
+            target_mods["evasion_percent"],
+        )
+        if rng.randrange(PERMILLE) >= hit_p:
+            stats["misses"][side] += 1
+            return
+
+        stats["hits"][side] += 1
+        atk_stat = max(0, (actor.yang_atk if move.polarity == "yang" else actor.yin_atk) + actor_mods["attack_delta"])
+        def_stat = target.yang_def if move.polarity == "yang" else target.yin_def
+        mast = actor.effective_mastery(move.element, actor_mods)
+        res = target.effective_resist(move.element, target_mods)
+
+        if move.power > 0:
+            eff_power = self._effective_move_power(move)
+            dmg = damage_compute(eff_power, mast, res, atk_stat, def_stat, actor.level - target.level, actor.level_ppm)
+            crit_rate = max(0, min(PERMILLE, self.crit_base_rate + actor_mods["crit_rate_delta"] * 10))
+            if rng.randrange(PERMILLE) < crit_rate:
+                crit_mult = max(100, min(1000, self.crit_base_dmg + actor_mods["crit_damage_delta"]))
+                dmg = apply_crit(dmg, crit_mult)
+                stats["crits"][side] += 1
+            target.hp = max(0, target.hp - dmg)
+            stats["damage_dealt"][side] += dmg
+
+            # Hit-triggered elemental reactions
+            reaction, bonus_dmg = target.ailments.on_elemental_hit(
+                move.element, res, target.max_hp, mast, atk_stat, actor.level_ppm, now_ms
+            )
+            if reaction is not None:
+                stats["reactions"][reaction] += 1
+                if bonus_dmg > 0:
+                    target.hp = max(0, target.hp - bonus_dmg)
+                    stats["damage_dealt"][side] += bonus_dmg
+                    stats["reaction_damage"][reaction] += bonus_dmg
+
+        # Move secondary effect (ailment or debuff)
+        if isinstance(move.effect, dict) and target.hp > 0:
+            if move.effect_chance >= 100 or rng.randrange(100) < move.effect_chance:
+                etype = move.effect.get("type")
+                if etype == "apply_ailment":
+                    ail = move.effect["params"]["ailment"]
+                    buildup = int(move.effect["params"].get("buildup", 45))
+                    ail_elem = ELEMENT_BY_AILMENT[ail]
+                    ail_res = target.effective_resist(ail_elem, target_mods)
+                    res_obj = target.ailments.apply_buildup(
+                        ail,
+                        buildup,
+                        ail_res,
+                        target_mods["ailment_resist_delta"],
+                        mast,
+                        atk_stat,
+                        actor.level_ppm,
+                        target.max_hp,
+                        now_ms,
+                    )
+                    if res_obj["triggered"]:
+                        stats["ailments_triggered"][side][ail] += 1
+                    if res_obj["reaction"] is not None:
+                        rx = res_obj["reaction"]
+                        stats["reactions"][rx] += 1
+                        if res_obj["bonus_damage"] > 0:
+                            target.hp = max(0, target.hp - res_obj["bonus_damage"])
+                            stats["damage_dealt"][side] += res_obj["bonus_damage"]
+                            stats["reaction_damage"][rx] += res_obj["bonus_damage"]
+                elif etype != "heal_percent_max_hp":
+                    target.temp_effects.append((now_ms + move.effect_duration_ms, move.effect))
+
+        # Trigger on_move_used trait
+        if actor.trait is not None:
+            trig = actor.trait.get("trigger", {})
+            if trig.get("type") == "on_move_used":
+                telem = trig.get("params", {}).get("element")
+                if telem in ("any", move.element):
+                    dur = int(trig.get("params", {}).get("duration_ms", 4000))
+                    for eff in actor.trait.get("effects", []):
+                        actor.temp_effects.append((now_ms + dur, eff))
+
+        # Trigger target on_hit_taken trait
+        if target.trait is not None and target.hp > 0:
+            trig = target.trait.get("trigger", {})
+            if trig.get("type") == "on_hit_taken":
+                telem = trig.get("params", {}).get("element")
+                if telem in ("any", move.element):
+                    dur = int(trig.get("params", {}).get("duration_ms", 4000))
+                    for eff in target.trait.get("effects", []):
+                        if eff.get("type") == "heal_percent_max_hp":
+                            pct = int(eff.get("params", {}).get("percent", 0))
+                            heal = max(1, target.max_hp * pct // 100)
+                            if target.ailments.is_active("toxin", now_ms):
+                                heal //= 2
+                            target.hp = min(target.max_hp, target.hp + heal)
+                        else:
+                            target.temp_effects.append((now_ms + dur, eff))
+
+    def simulate_duel(
+        self,
+        spec_a: CreatureSpec,
+        spec_b: CreatureSpec,
+        level: int,
+        rng: random.Random,
+    ) -> dict[str, Any]:
+        """Simulate a single deterministic 1v1 duel between spec_a and spec_b."""
+        a = self.spawn_combatant(spec_a, level)
+        b = self.spawn_combatant(spec_b, level)
+        combatants = (a, b)
+
+        stats: dict[str, Any] = {
+            "damage_dealt": [0, 0],
+            "dot_damage": [Counter(), Counter()],
+            "hits": [0, 0],
+            "misses": [0, 0],
+            "crits": [0, 0],
+            "ailments_triggered": [Counter(), Counter()],
+            "reactions": Counter(),
+            "reaction_damage": Counter(),
+        }
+
+        now_ms = 0
+        while now_ms < MAX_BATTLE_MS and a.hp > 0 and b.hp > 0:
+            now_ms += TICK_MS
+
+            # 1. Step ailments (DoTs, decay, shock interrupt)
+            for idx, (unit, opp) in enumerate(((a, b), (b, a))):
+                if unit.hp <= 0:
+                    continue
+                umods = unit.active_modifiers(now_ms)
+                spd_info = self.derived.derive(0, 100, unit.speed, unit.speed)
+                eff_move_spd = max(
+                    1000,
+                    spd_info["move_speed_mm_s"] * max(10, min(300, 100 + umods["move_speed_percent"])) // 100,
+                )
+                step_res = unit.ailments.step(
+                    now_ms,
+                    unit.max_hp,
+                    unit.effective_resist("wood", umods),
+                    unit.effective_resist("fire", umods),
+                    unit.effective_resist("thunder", umods),
+                    unit.effective_resist("metal", umods),
+                    unit.yang_def,
+                    unit.yin_def,
+                    eff_move_spd,
+                )
+                attacker_side = 1 - idx
+                for ail_key in ("toxin", "burn", "shock", "sunder"):
+                    d = step_res[ail_key]
+                    if d > 0:
+                        unit.hp = max(0, unit.hp - d)
+                        stats["damage_dealt"][attacker_side] += d
+                        stats["dot_damage"][attacker_side][ail_key] += d
+                if step_res["shock_pulse"] and unit.casting_idx is not None and unit.cast_windup_ms >= SHOCK_INTERRUPT_WINDUP_MS:
+                    unit.casting_idx = None
+
+            if a.hp <= 0 or b.hp <= 0:
+                break
+
+            # 2. Action order: faster unit acts first each tick (ties broken by RNG)
+            order = (0, 1) if a.speed > b.speed else ((1, 0) if b.speed > a.speed else ((0, 1) if rng.randrange(2) == 0 else (1, 0)))
+
+            for side in order:
+                actor = combatants[side]
+                target = combatants[1 - side]
+                if actor.hp <= 0 or target.hp <= 0:
+                    continue
+                if actor.ailments.is_frozen_at(now_ms):
+                    actor.casting_idx = None
+                    continue
+
+                if actor.casting_idx is not None:
+                    if now_ms >= actor.cast_finish_ms:
+                        m = actor.loadout[actor.casting_idx]
+                        actor.casting_idx = None
+                        self._resolve_cast(actor, target, m, now_ms, rng, stats, side)
+                        if target.hp <= 0:
+                            break
+                else:
+                    chosen = self._choose_move(actor, target, now_ms, rng)
+                    if chosen is not None:
+                        m = actor.loadout[chosen]
+                        amods = actor.active_modifiers(now_ms)
+                        cd_ms = self._effective_cd_ms(m.cooldown_ms, actor.speed, amods["cd_percent"])
+                        actor.cd_ready_ms[chosen] = now_ms + m.windup_ms + cd_ms
+                        if m.windup_ms <= TICK_MS:
+                            self._resolve_cast(actor, target, m, now_ms, rng, stats, side)
+                            if target.hp <= 0:
+                                break
+                        else:
+                            actor.casting_idx = chosen
+                            actor.cast_windup_ms = m.windup_ms
+                            actor.cast_finish_ms = now_ms + m.windup_ms
+
+        if a.hp > 0 and b.hp <= 0:
+            winner = "A"
+        elif b.hp > 0 and a.hp <= 0:
+            winner = "B"
+        else:
+            ratio_a = a.hp / max(1, a.max_hp)
+            ratio_b = b.hp / max(1, b.max_hp)
+            if abs(ratio_a - ratio_b) < 1e-9:
+                winner = "draw"
+            else:
+                winner = "A" if ratio_a > ratio_b else "B"
+
+        return {
+            "winner": winner,
+            "duration_ms": now_ms,
+            "hp_remaining_ratio": [round(a.hp / max(1, a.max_hp), 4), round(b.hp / max(1, b.max_hp), 4)],
+            "damage_dealt": stats["damage_dealt"],
+            "dot_damage": [dict(stats["dot_damage"][0]), dict(stats["dot_damage"][1])],
+            "hits": stats["hits"],
+            "misses": stats["misses"],
+            "crits": stats["crits"],
+            "ailments_triggered": [dict(stats["ailments_triggered"][0]), dict(stats["ailments_triggered"][1])],
+            "reactions": dict(stats["reactions"]),
+            "reaction_damage": dict(stats["reaction_damage"]),
+        }
+
+
+def run_monte_carlo(
+    *,
+    seed: int = 20261214,
+    trials_per_pair: int = 200,
+    level: int = 50,
+    stage: str = "adult",
+    include_mythic: bool = True,
+    balance_path: Path | None = None,
+    catalog: CatalogData | None = None,
+) -> dict[str, Any]:
+    """Run a full 10x10 elemental Monte Carlo auto-battle simulation.
+
+    Pre: trials_per_pair >= 1; level in 1..100.
+    Post: deterministic JSON-serializable report with win-rate matrix, per-element
+          summaries, ailment impact analytics, and actionable balance recommendations.
+    Side effects: none (pure in-memory computation given loaded files).
+    """
+    if trials_per_pair < 1:
+        raise ValueError("trials_per_pair must be >= 1")
+    if level < 1 or level > 100:
+        raise ValueError("level must be in 1..100")
+
+    engine = BattleEngine(balance_path=balance_path, catalog=catalog)
+    pools = engine.catalog.creatures_by_element(stage=stage, include_mythic=include_mythic)
+    missing = [e for e in ELEMENTS if not pools[e]]
+    if missing:
+        raise ValueError(f"no creatures found for elements {missing} at stage={stage}")
+
+    rng = random.Random(seed)
+    matrix_wins: dict[str, dict[str, float]] = {e: {o: 0.0 for o in ELEMENTS} for e in ELEMENTS}
+    matrix_games: dict[str, dict[str, int]] = {e: {o: 0 for o in ELEMENTS} for e in ELEMENTS}
+
+    elem_stats: dict[str, dict[str, Any]] = {
+        e: {
+            "games": 0,
+            "wins": 0.0,
+            "non_mirror_games": 0,
+            "non_mirror_wins": 0.0,
+            "total_duration_ms": 0,
+            "total_damage": 0,
+            "total_hits": 0,
+            "total_misses": 0,
+            "total_crits": 0,
+            "ailment_triggers": 0,
+        }
+        for e in ELEMENTS
+    }
+
+    ailment_stats: dict[str, dict[str, Any]] = {
+        a: {
+            "element": ELEMENT_BY_AILMENT[a],
+            "triggers": 0,
+            "dot_damage": 0,
+            "games_triggered": 0,
+            "wins_when_triggered": 0.0,
+            "games_not_triggered": 0,
+            "wins_when_not_triggered": 0.0,
+        }
+        for a in AILMENT_BASE_DURATION_MS
+    }
+    reaction_counts: Counter[str] = Counter()
+    reaction_damage: Counter[str] = Counter()
+
+    total_duels = 0
+    for i, elem_a in enumerate(ELEMENTS):
+        for j in range(i, len(ELEMENTS)):
+            elem_b = ELEMENTS[j]
+            pool_a = pools[elem_a]
+            pool_b = pools[elem_b]
+            pair_trials = trials_per_pair if i == j else trials_per_pair * 2
+
+            for t in range(pair_trials):
+                spec_a = pool_a[rng.randrange(len(pool_a))]
+                spec_b = pool_b[rng.randrange(len(pool_b))]
+                # Swap sides on odd trials to eliminate any residual positional bias
+                if t % 2 == 1:
+                    res = engine.simulate_duel(spec_b, spec_a, level, rng)
+                    winner = "A" if res["winner"] == "B" else ("B" if res["winner"] == "A" else "draw")
+                    dmg = [res["damage_dealt"][1], res["damage_dealt"][0]]
+                    dots = [res["dot_damage"][1], res["dot_damage"][0]]
+                    hits = [res["hits"][1], res["hits"][0]]
+                    misses = [res["misses"][1], res["misses"][0]]
+                    crits = [res["crits"][1], res["crits"][0]]
+                    ails = [res["ailments_triggered"][1], res["ailments_triggered"][0]]
+                else:
+                    res = engine.simulate_duel(spec_a, spec_b, level, rng)
+                    winner = res["winner"]
+                    dmg = res["damage_dealt"]
+                    dots = res["dot_damage"]
+                    hits = res["hits"]
+                    misses = res["misses"]
+                    crits = res["crits"]
+                    ails = res["ailments_triggered"]
+
+                total_duels += 1
+                win_a = 1.0 if winner == "A" else (0.5 if winner == "draw" else 0.0)
+                win_b = 1.0 - win_a
+
+                matrix_games[elem_a][elem_b] += 1
+                matrix_wins[elem_a][elem_b] += win_a
+                matrix_games[elem_b][elem_a] += 1
+                matrix_wins[elem_b][elem_a] += win_b
+
+                for side, elem, w_val in ((0, elem_a, win_a), (1, elem_b, win_b)):
+                    es = elem_stats[elem]
+                    es["games"] += 1
+                    es["wins"] += w_val
+                    if i != j:
+                        es["non_mirror_games"] += 1
+                        es["non_mirror_wins"] += w_val
+                    es["total_duration_ms"] += res["duration_ms"]
+                    es["total_damage"] += dmg[side]
+                    es["total_hits"] += hits[side]
+                    es["total_misses"] += misses[side]
+                    es["total_crits"] += crits[side]
+                    es["ailment_triggers"] += sum(ails[side].values())
+
+                    # Track native ailment impact for this element's attacker
+                    native_ail = AILMENT_BY_ELEMENT[elem]
+                    trig_cnt = ails[side].get(native_ail, 0)
+                    if trig_cnt > 0:
+                        ailment_stats[native_ail]["games_triggered"] += 1
+                        ailment_stats[native_ail]["wins_when_triggered"] += w_val
+                    else:
+                        ailment_stats[native_ail]["games_not_triggered"] += 1
+                        ailment_stats[native_ail]["wins_when_not_triggered"] += w_val
+
+                    for ail_name, cnt in ails[side].items():
+                        ailment_stats[ail_name]["triggers"] += cnt
+                    for ail_name, ddmg in dots[side].items():
+                        ailment_stats[ail_name]["dot_damage"] += ddmg
+
+                for rx, cnt in res["reactions"].items():
+                    reaction_counts[rx] += cnt
+                for rx, rdmg in res["reaction_damage"].items():
+                    reaction_damage[rx] += rdmg
+
+    # Build 10x10 win rate matrix (%)
+    win_rate_matrix: dict[str, dict[str, float]] = {}
+    for e_a in ELEMENTS:
+        win_rate_matrix[e_a] = {}
+        for e_b in ELEMENTS:
+            g = matrix_games[e_a][e_b]
+            rate = (matrix_wins[e_a][e_b] / g * 100.0) if g > 0 else 50.0
+            win_rate_matrix[e_a][e_b] = round(rate, 2)
+
+    # Build per-element summaries and roster stat profiles
+    element_summary: dict[str, dict[str, Any]] = {}
+    for e in ELEMENTS:
+        es = elem_stats[e]
+        roster = pools[e]
+        avg_hp = statistics.mean(c.stats["hp"] for c in roster)
+        avg_spd = statistics.mean(c.stats["speed"] for c in roster)
+        avg_max_atk = statistics.mean(max(c.stats["yin_atk"], c.stats["yang_atk"]) for c in roster)
+        avg_def = statistics.mean((c.stats["yin_def"] + c.stats["yang_def"]) / 2.0 for c in roster)
+        avg_bst = statistics.mean(sum(c.stats.values()) for c in roster)
+        avg_resist_sum = statistics.mean(sum(c.resist.values()) for c in roster)
+        weakness_count = statistics.mean(sum(1 for r in c.resist.values() if r < NEUTRAL_STAT) for c in roster)
+
+        non_mirror_wr = (es["non_mirror_wins"] / es["non_mirror_games"] * 100.0) if es["non_mirror_games"] else 50.0
+        overall_wr = (es["wins"] / es["games"] * 100.0) if es["games"] else 50.0
+        total_attempts = es["total_hits"] + es["total_misses"]
+
+        # Best / worst matchups (excluding mirror)
+        matchups = [(o, win_rate_matrix[e][o]) for o in ELEMENTS if o != e]
+        matchups.sort(key=lambda x: x[1], reverse=True)
+
+        element_summary[e] = {
+            "element_zh": ELEMENT_NAMES_ZH[e],
+            "roster_count": len(roster),
+            "win_rate_percent": round(non_mirror_wr, 2),
+            "overall_win_rate_with_mirror_percent": round(overall_wr, 2),
+            "games_non_mirror": es["non_mirror_games"],
+            "avg_duration_s": round((es["total_duration_ms"] / max(1, es["games"])) / 1000.0, 2),
+            "avg_damage_per_duel": round(es["total_damage"] / max(1, es["games"]), 1),
+            "hit_rate_percent": round(es["total_hits"] / max(1, total_attempts) * 100.0, 2),
+            "crit_rate_percent": round(es["total_crits"] / max(1, es["total_hits"]) * 100.0, 2),
+            "avg_ailment_triggers_per_duel": round(es["ailment_triggers"] / max(1, es["games"]), 3),
+            "best_matchup": {"opponent": matchups[0][0], "win_rate_percent": matchups[0][1]},
+            "worst_matchup": {"opponent": matchups[-1][0], "win_rate_percent": matchups[-1][1]},
+            "roster_profile": {
+                "avg_hp": round(avg_hp, 1),
+                "avg_speed": round(avg_spd, 1),
+                "avg_max_atk": round(avg_max_atk, 1),
+                "avg_def": round(avg_def, 1),
+                "avg_bst": round(avg_bst, 1),
+                "avg_resist_sum": round(avg_resist_sum, 1),
+                "avg_weakness_count": round(weakness_count, 2),
+            },
+        }
+
+    # Global balance metrics
+    win_rates = [element_summary[e]["win_rate_percent"] for e in ELEMENTS]
+    sorted_elems = sorted(ELEMENTS, key=lambda e: element_summary[e]["win_rate_percent"], reverse=True)
+    max_wr = element_summary[sorted_elems[0]]["win_rate_percent"]
+    min_wr = element_summary[sorted_elems[-1]]["win_rate_percent"]
+    max_gap = round(max_wr - min_wr, 2)
+    std_dev = round(statistics.pstdev(win_rates), 2)
+
+    # Ailment impact report
+    ailment_report: dict[str, dict[str, Any]] = {}
+    for a, data in ailment_stats.items():
+        gt = data["games_triggered"]
+        gnt = data["games_not_triggered"]
+        wr_t = (data["wins_when_triggered"] / gt * 100.0) if gt > 0 else None
+        wr_nt = (data["wins_when_not_triggered"] / gnt * 100.0) if gnt > 0 else None
+        delta = round(wr_t - wr_nt, 2) if (wr_t is not None and wr_nt is not None) else None
+        ailment_report[a] = {
+            "element": data["element"],
+            "element_zh": ELEMENT_NAMES_ZH[data["element"]],
+            "total_triggers": data["triggers"],
+            "total_dot_damage": data["dot_damage"],
+            "avg_dot_per_trigger": round(data["dot_damage"] / max(1, data["triggers"]), 1),
+            "trigger_rate_in_native_duels_percent": round(gt / max(1, gt + gnt) * 100.0, 2),
+            "win_rate_when_triggered_percent": round(wr_t, 2) if wr_t is not None else None,
+            "win_rate_when_not_triggered_percent": round(wr_nt, 2) if wr_nt is not None else None,
+            "win_rate_lift_percent": delta,
+        }
+
+    recommendations = _build_recommendations(element_summary, ailment_report, max_gap)
+
+    return {
+        "schema_version": 1,
+        "task_id": "SM-01",
+        "config": {
+            "seed": seed,
+            "trials_per_pair": trials_per_pair,
+            "total_duels": total_duels,
+            "level": level,
+            "stage": stage,
+            "include_mythic": include_mythic,
+            "tick_ms": TICK_MS,
+            "max_battle_ms": MAX_BATTLE_MS,
+            "target_max_win_rate_gap_percent": BALANCE_TARGET_MAX_GAP_PERCENT,
+        },
+        "balance_metrics": {
+            "top_element": sorted_elems[0],
+            "top_win_rate_percent": max_wr,
+            "bottom_element": sorted_elems[-1],
+            "bottom_win_rate_percent": min_wr,
+            "max_win_rate_gap_percent": max_gap,
+            "win_rate_std_dev_percent": std_dev,
+            "meets_target_under_10_percent": max_gap < BALANCE_TARGET_MAX_GAP_PERCENT,
+            "ranking": [
+                {"rank": idx + 1, "element": e, "element_zh": ELEMENT_NAMES_ZH[e], "win_rate_percent": element_summary[e]["win_rate_percent"]}
+                for idx, e in enumerate(sorted_elems)
+            ],
+        },
+        "win_rate_matrix": win_rate_matrix,
+        "element_summary": element_summary,
+        "ailment_impact": {
+            "by_ailment": ailment_report,
+            "cross_element_reactions": {
+                rx: {"count": cnt, "total_bonus_damage": reaction_damage.get(rx, 0)}
+                for rx, cnt in sorted(reaction_counts.items())
+            },
+        },
+        "imbalance_recommendations": recommendations,
+    }
+
+
+def _build_recommendations(
+    element_summary: dict[str, dict[str, Any]],
+    ailment_report: dict[str, dict[str, Any]],
+    max_gap: float,
+) -> list[dict[str, Any]]:
+    """Generate concrete, data-driven tuning recommendations for imbalanced elements."""
+    global_avg_hp = statistics.mean(element_summary[e]["roster_profile"]["avg_hp"] for e in ELEMENTS)
+    global_avg_def = statistics.mean(element_summary[e]["roster_profile"]["avg_def"] for e in ELEMENTS)
+    global_avg_atk = statistics.mean(element_summary[e]["roster_profile"]["avg_max_atk"] for e in ELEMENTS)
+    global_avg_spd = statistics.mean(element_summary[e]["roster_profile"]["avg_speed"] for e in ELEMENTS)
+
+    recs: list[dict[str, Any]] = []
+    for e in sorted(ELEMENTS, key=lambda x: abs(element_summary[x]["win_rate_percent"] - 50.0), reverse=True):
+        s = element_summary[e]
+        wr = s["win_rate_percent"]
+        delta_wr = round(wr - 50.0, 2)
+        if abs(delta_wr) < 5.0:
+            continue
+
+        prof = s["roster_profile"]
+        severity = "high" if abs(delta_wr) >= 12.0 else "medium"
+        direction = "nerf" if delta_wr > 0 else "buff"
+        causes: list[str] = []
+        actions: list[str] = []
+
+        if direction == "nerf":
+            if prof["avg_hp"] > global_avg_hp + 10:
+                causes.append(f"平均 HP 偏高（{prof['avg_hp']} vs 全體均值 {global_avg_hp:.1f}）")
+                hp_cut = max(5, min(20, int(round((prof["avg_hp"] - global_avg_hp) * 0.5))))
+                actions.append(f"建議將 {ELEMENT_NAMES_ZH[e]} 屬性成年期平均 HP 預算下調 {hp_cut} 點（約 {hp_cut * 10} MaxHP），或將部分預算移往次要攻防。")
+            if prof["avg_def"] > global_avg_def + 8:
+                causes.append(f"雙防均值偏高（{prof['avg_def']} vs 全體均值 {global_avg_def:.1f}）")
+                actions.append(f"將 {ELEMENT_NAMES_ZH[e]} 屬性平均陽守/陰守各下調 6–10 點，縮短指數減傷優勢。")
+            if prof["avg_max_atk"] > global_avg_atk + 5:
+                causes.append(f"主攻均值高於基準（{prof['avg_max_atk']} vs 全體均值 {global_avg_atk:.1f}）")
+                actions.append(f"微調 {ELEMENT_NAMES_ZH[e]} 屬性主力高星主動技威力 -5 至 -10，或增加冷卻 200–400 ms。")
+            ail_name = AILMENT_BY_ELEMENT[e]
+            ail_lift = ailment_report[ail_name]["win_rate_lift_percent"]
+            if ail_lift is not None and ail_lift > 8.0:
+                causes.append(f"對應異常狀態 {ail_name} 觸發後勝率提升達 +{ail_lift}%")
+                actions.append(f"下調 {ail_name} 招式 buildup 10–15 點或縮短持續時間 1000 ms。")
+            if not causes:
+                causes.append(f"整體六維與招式循環效率顯著優於基準（勝率 {wr}%）")
+                actions.append(f"整體下調 {ELEMENT_NAMES_ZH[e]} 屬性主力招式威力 5–8% 或增加 1 項抗性弱點（-15）。")
+        else:
+            if prof["avg_hp"] < global_avg_hp - 10:
+                causes.append(f"平均 HP 過低導致容錯不足（{prof['avg_hp']} vs 全體均值 {global_avg_hp:.1f}）")
+                hp_add = max(8, min(25, int(round((global_avg_hp - prof["avg_hp"]) * 0.55))))
+                actions.append(f"建議將 {ELEMENT_NAMES_ZH[e]} 屬性成年期平均 HP 預算上調 +{hp_add} 點（+{hp_add * 10} MaxHP），從溢出速度或次要攻擊轉移。")
+            if prof["avg_def"] < global_avg_def - 8:
+                causes.append(f"雙防偏低使指數傷害放大（{prof['avg_def']} vs 全體均值 {global_avg_def:.1f}）")
+                actions.append(f"上調 {ELEMENT_NAMES_ZH[e]} 屬性平均雙防 +6 至 +10 點，減緩被高攻屬性秒殺風險。")
+            if prof["avg_max_atk"] < global_avg_atk - 8:
+                causes.append(f"主攻均值偏低（{prof['avg_max_atk']} vs 全體均值 {global_avg_atk:.1f}）")
+                actions.append(f"上調 {ELEMENT_NAMES_ZH[e]} 屬性主攻 +10 至 +15 點，或提高主力招式威力 +8 至 +12。")
+            if prof["avg_speed"] < global_avg_spd - 15:
+                causes.append(f"速度偏低導致出手頻率與閃避落後（{prof['avg_speed']} vs 全體均值 {global_avg_spd:.1f}）")
+                actions.append(f"縮短 {ELEMENT_NAMES_ZH[e]} 屬性主力招式冷卻 300–500 ms，補償低速造成的 DPS 落差。")
+            if not causes:
+                causes.append(f"對抗多數主流屬性時換血效率偏低（勝率 {wr}%）")
+                actions.append(f"上調 {ELEMENT_NAMES_ZH[e]} 屬性核心招式威力 +5–10% 並強化異常狀態累積值 +10。")
+
+        recs.append({
+            "element": e,
+            "element_zh": ELEMENT_NAMES_ZH[e],
+            "current_win_rate_percent": wr,
+            "deviation_from_50_percent": delta_wr,
+            "severity": severity,
+            "direction": direction,
+            "root_causes": causes,
+            "suggested_actions": actions,
+        })
+
+    if not recs and max_gap < BALANCE_TARGET_MAX_GAP_PERCENT:
+        recs.append({
+            "element": "all",
+            "element_zh": "全屬性",
+            "current_win_rate_percent": 50.0,
+            "deviation_from_50_percent": 0.0,
+            "severity": "info",
+            "direction": "keep",
+            "root_causes": [f"所有屬性跨屬性勝率差為 {max_gap}%，低於 10% 門檻。"],
+            "suggested_actions": ["維持現行六維預算與異常狀態係數，持續於新宙獸入庫時回歸測試。"],
+        })
+    return recs
+
+
+def render_markdown_report(report: dict[str, Any]) -> str:
+    """Render a concise, human-readable Markdown summary from a simulation report."""
+    cfg = report["config"]
+    bm = report["balance_metrics"]
+    es = report["element_summary"]
+    mat = report["win_rate_matrix"]
+    ail = report["ailment_impact"]
+
+    status_badge = "PASS（< 10%）" if bm["meets_target_under_10_percent"] else "NEEDS TUNING（>= 10%）"
+    lines: list[str] = [
+        "# P5-07 十屬性自動對戰 Monte Carlo 數值平衡報告（SM-01）",
+        "",
+        "## 1. 模擬設定與總覽",
+        f"- **固定隨機種子（Seed）**：`{cfg['seed']}`（100% 可重現）",
+        f"- **模擬規模**：每組屬性對戰基準 `{cfg['trials_per_pair']}` 場（跨屬性對稱正反交換共 `{cfg['trials_per_pair'] * 2}` 場），總計 **`{cfg['total_duels']:,}`** 場 1v1 自動對戰",
+        f"- **參戰基準**：階段 `{cfg['stage']}` / 等級 `LV{cfg['level']}` / 含神獸：`{cfg['include_mythic']}` / 步長 `{cfg['tick_ms']} ms`",
+        f"- **最高勝率屬性**：**{ELEMENT_NAMES_ZH[bm['top_element']]}（`{bm['top_element']}`）** — `{bm['top_win_rate_percent']:.2f}%`",
+        f"- **最低勝率屬性**：**{ELEMENT_NAMES_ZH[bm['bottom_element']]}（`{bm['bottom_element']}`）** — `{bm['bottom_win_rate_percent']:.2f}%`",
+        f"- **最大勝率差**：**`{bm['max_win_rate_gap_percent']:.2f}%`**（標準差 `{bm['win_rate_std_dev_percent']:.2f}%`）｜目標 `< 10.0%`：**{status_badge}**",
+        "",
+        "## 2. 各屬性總勝率與六維體質排名（排除鏡像對戰）",
+        "",
+        "| 排名 | 屬性 | 樣本數 | 跨屬性勝率 | 平均戰時(s) | 場均傷害 | 命中率 | 暴擊率 | 平均HP | 平均速度 | 平均主攻 | 平均雙防 | 最佳對局 | 最差對局 |",
+        "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|",
+    ]
+    for row in bm["ranking"]:
+        e = row["element"]
+        s = es[e]
+        p = s["roster_profile"]
+        best = s["best_matchup"]
+        worst = s["worst_matchup"]
+        lines.append(
+            f"| {row['rank']} | {s['element_zh']} (`{e}`) | {s['roster_count']} | **{s['win_rate_percent']:.2f}%** "
+            f"| {s['avg_duration_s']:.2f} | {s['avg_damage_per_duel']:.1f} | {s['hit_rate_percent']:.1f}% | {s['crit_rate_percent']:.1f}% "
+            f"| {p['avg_hp']:.1f} | {p['avg_speed']:.1f} | {p['avg_max_atk']:.1f} | {p['avg_def']:.1f} "
+            f"| vs {ELEMENT_NAMES_ZH[best['opponent']]} ({best['win_rate_percent']:.1f}%) "
+            f"| vs {ELEMENT_NAMES_ZH[worst['opponent']]} ({worst['win_rate_percent']:.1f}%) |"
+        )
+
+    lines.extend([
+        "",
+        "## 3. 10×10 屬性勝率矩陣（列屬性對欄屬性勝率 %）",
+        "",
+        "| 攻\\守 | " + " | ".join(f"{ELEMENT_NAMES_ZH[e]}" for e in ELEMENTS) + " |",
+        "|---|" + "|".join("---:" for _ in ELEMENTS) + "|",
+    ])
+    for e_a in ELEMENTS:
+        vals = " | ".join(f"{mat[e_a][e_b]:.1f}%" for e_b in ELEMENTS)
+        lines.append(f"| **{ELEMENT_NAMES_ZH[e_a]}** (`{e_a}`) | {vals} |")
+
+    lines.extend([
+        "",
+        "## 4. 異常狀態影響統計",
+        "",
+        "| 異常狀態 | 屬性 | 總觸發次數 | 本屬場次觸發率 | 總 DoT 傷害 | 觸發時勝率 | 未觸發勝率 | 勝率提升 |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
+    ])
+    for a_name, ad in ail["by_ailment"].items():
+        wr_t = f"{ad['win_rate_when_triggered_percent']:.2f}%" if ad["win_rate_when_triggered_percent"] is not None else "N/A"
+        wr_nt = f"{ad['win_rate_when_not_triggered_percent']:.2f}%" if ad["win_rate_when_not_triggered_percent"] is not None else "N/A"
+        lift = f"{ad['win_rate_lift_percent']:+.2f}%" if ad["win_rate_lift_percent"] is not None else "N/A"
+        lines.append(
+            f"| `{a_name}` | {ad['element_zh']} | {ad['total_triggers']:,} | {ad['trigger_rate_in_native_duels_percent']:.1f}% "
+            f"| {ad['total_dot_damage']:,} | {wr_t} | {wr_nt} | {lift} |"
+        )
+
+    if ail["cross_element_reactions"]:
+        lines.extend(["", "### 跨元素異常反應統計", ""])
+        for rx, rdata in ail["cross_element_reactions"].items():
+            lines.append(f"- **`{rx}`**：觸發 `{rdata['count']:,}` 次，累計額外反應傷害 `{rdata['total_bonus_damage']:,}`")
+
+    lines.extend(["", "## 5. 失衡診斷與調參建議（目標：全屬性勝率差 < 10%）", ""])
+    for rec in report["imbalance_recommendations"]:
+        tag = "削弱建議" if rec["direction"] == "nerf" else ("強化建議" if rec["direction"] == "buff" else "維持建議")
+        lines.append(
+            f"### {rec['element_zh']}（`{rec['element']}`）— 勝率 `{rec['current_win_rate_percent']:.2f}%`（{rec['deviation_from_50_percent']:+.2f}%）｜[{rec['severity'].upper()} / {tag}]"
+        )
+        lines.append("- **根因分析**：" + "；".join(rec["root_causes"]))
+        for act in rec["suggested_actions"]:
+            lines.append(f"- **建議調參**：{act}")
+        lines.append("")
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint for running the deterministic Monte Carlo balance simulator."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", type=int, default=20261214, help="Fixed PRNG seed (default: 20261214)")
+    parser.add_argument("--trials", type=int, default=200, help="Base trials per pair (default: 200)")
+    parser.add_argument("--level", type=int, default=50, help="Combatant level 1..100 (default: 50)")
+    parser.add_argument("--stage", type=str, default="adult", choices=("juvenile", "adolescent", "adult", "overload"))
+    parser.add_argument("--no-mythic", action="store_true", help="Exclude mythic creatures from pools")
+    parser.add_argument("--balance-path", type=Path, default=None, help="Path to Data/balance.json")
+    parser.add_argument("--catalog-dir", type=Path, default=None, help="Path to Data/_catalog directory")
+    parser.add_argument("--json-out", type=Path, default=None, help="Write JSON report to this path")
+    parser.add_argument("--md-out", type=Path, default=None, help="Write Markdown summary to this path")
+    args = parser.parse_args(argv)
+
+    catalog = load_catalog(catalog_dir=args.catalog_dir) if args.catalog_dir else None
+    report = run_monte_carlo(
+        seed=args.seed,
+        trials_per_pair=args.trials,
+        level=args.level,
+        stage=args.stage,
+        include_mythic=not args.no_mythic,
+        balance_path=args.balance_path,
+        catalog=catalog,
+    )
+    json_text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    md_text = render_markdown_report(report)
+
+    if args.json_out:
+        args.json_out.parent.mkdir(parents=True, exist_ok=True)
+        args.json_out.write_text(json_text, encoding="utf-8", newline="\n")
+    if args.md_out:
+        args.md_out.parent.mkdir(parents=True, exist_ok=True)
+        args.md_out.write_text(md_text, encoding="utf-8", newline="\n")
+
+    if not args.json_out and not args.md_out:
+        print(md_text)
+    else:
+        bm = report["balance_metrics"]
+        print(
+            f"[SM-01] duels={report['config']['total_duels']} seed={args.seed} "
+            f"top={bm['top_element']}({bm['top_win_rate_percent']}%) "
+            f"bottom={bm['bottom_element']}({bm['bottom_win_rate_percent']}%) "
+            f"gap={bm['max_win_rate_gap_percent']}%"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

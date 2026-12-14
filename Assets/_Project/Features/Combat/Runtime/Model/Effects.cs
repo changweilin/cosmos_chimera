@@ -484,6 +484,7 @@ namespace Cosmimera.Combat
     /// Time watermark as in <see cref="TeamState"/>: commands (Apply / Notify* / Clear) record nowMs; every call taking
     /// nowMs requires nowMs >= the watermark; Collect never moves it.
     /// Allocation: slots live in a pre-sized list; Apply only allocates when more distinct sources are live than ever before.
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class EffectBook
     {
@@ -833,7 +834,10 @@ namespace Cosmimera.Combat
         /// <summary>The creature entered the field by a switch (not the opening summon): fires on_ally_swap.</summary>
         /// <remarks>
         /// REQ: combat.md#被動技觸發 (user decision 2026-11-06: the creature swapped in). Call in addition to
-        /// <see cref="NotifySummoned"/>. Pre/Post/Side effects: as NotifySummoned for on_ally_swap.
+        /// <see cref="NotifySummoned"/>.
+        /// Pre: nowMs in CombatTime and >= watermark.
+        /// Post: if the trait is on_ally_swap, its effects are applied with the trigger's window.
+        /// Side effects: records the watermark. Instant trait effects are returned through <paramref name="healPercent"/>.
         /// </remarks>
         public void NotifySwappedIn(long nowMs, out int healPercent)
         {
@@ -871,7 +875,11 @@ namespace Cosmimera.Combat
         }
 
         /// <summary>The creature used a move of <paramref name="moveElement"/>: fires on_move_used for that element.</summary>
-        /// <remarks>Pre/Post/Side effects: as NotifyHitTaken (no 'any' scope).</remarks>
+        /// <remarks>
+        /// Pre: moveElement defined; nowMs in CombatTime and >= watermark.
+        /// Post: fires iff the trait is on_move_used and its element matches <paramref name="moveElement"/> (no 'any' scope).
+        /// Side effects: records the watermark. Instant trait effects are returned through <paramref name="healPercent"/>.
+        /// </remarks>
         public void NotifyMoveUsed(Element moveElement, long nowMs, out int healPercent)
         {
             if (_delegateBook != null)
@@ -1046,6 +1054,7 @@ namespace Cosmimera.Combat
     /// relative: all of one kind are summed, the multiplier 100 + Σ is clamped to the config band, applied once, and
     /// the derived value's own cap/floor is re-applied (user decision 2026-11-06). Summing first keeps the result
     /// independent of the order effects were applied in, which peers cannot agree on.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class EffectMath
     {

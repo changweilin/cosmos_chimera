@@ -10,6 +10,7 @@ namespace Cosmimera.Combat
     /// <remarks>
     /// Integer-only fixed-point (2^20 scale with a 50-entry table and one half-up rounding at the end) so host and
     /// clients agree bit-for-bit without floating-point pow drift. Non-zero power always deals at least 1 damage.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class DamageModel
     {
@@ -173,5 +174,31 @@ namespace Cosmimera.Combat
         /// <summary>Upper bound of a weapon power multiplier (permille), grip bonus included.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const int MaxWeaponPermille = 10_000;
+
+        /// <summary>Scales move power by a permille balance multiplier (e.g. <c>combat_balance.element_damage_permille</c>).</summary>
+        /// <remarks>
+        /// Pre: 0 &lt;= power &lt;= MaxPower; 1 &lt;= multiplierPermille &lt;= MaxWeaponPermille.
+        /// Post: 0 if power == 0; otherwise round_half_up(power * multiplierPermille / 1000) clamped to [1, MaxPower];
+        ///       equals power when multiplierPermille == 1000.
+        /// Side effects: none (pure).
+        /// </remarks>
+        public static int ScalePowerByPermille(int power, int multiplierPermille)
+        {
+            Contract.Requires(power >= 0 && power <= MaxPower, "power must be in 0..MaxPower");
+            Contract.Requires(multiplierPermille >= 1 && multiplierPermille <= MaxWeaponPermille,
+                "multiplierPermille must be 1..MaxWeaponPermille");
+            if (power == 0 || multiplierPermille == 1000)
+            {
+                return power;
+            }
+
+            long scaled = ((long)power * multiplierPermille + 500L) / 1000L;
+            if (scaled < 1)
+            {
+                return 1;
+            }
+
+            return scaled > MaxPower ? MaxPower : (int)scaled;
+        }
     }
 }

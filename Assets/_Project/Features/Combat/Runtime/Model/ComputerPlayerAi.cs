@@ -401,6 +401,7 @@ namespace Cosmimera.Combat
     /// <remarks>
     /// Zero-allocation pure functions driven by a dedicated AI <see cref="Pcg32"/> stream so combat hit/crit
     /// determinism is unaffected.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class ComputerPlayerAi
     {

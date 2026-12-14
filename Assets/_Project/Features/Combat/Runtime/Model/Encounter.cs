@@ -620,6 +620,7 @@ namespace Cosmimera.Combat
     /// D0 simplifications (recorded in docs/tech-debt.md): steering is direct great-circle movement without obstacle
     /// avoidance; movement speed ignores move_speed effects. All of these are presentation-visible but never break a rule-layer contract.
     /// Pre: one owner, main thread. Side effects: owns its units and RNG stream.
+    /// Post: maintains type invariants across operations as documented per member.
     /// </remarks>
     public sealed partial class Encounter
     {
@@ -2763,6 +2764,7 @@ namespace Cosmimera.Combat
             var combatant = new Combatant(_balance.Stats, _balance.Effects, s, mastery, resist, book, slots);
             combatant.ConfigureOverloadGauge(_balance.OverloadGauge);
             combatant.Level = level;
+            combatant.ConfigureCombatBalance(_balance.Tuning);
             float radius = BodyRadiusFor(def.SizeClass);
             int collisionMm = _balance.Collision.BodyMm(def.SizeClass);
             if (boss)
@@ -2841,8 +2843,8 @@ namespace Cosmimera.Combat
             }
 
             CreatureStats s = u.Def.Stats.AtLevel(level);
-            u.Combatant.Rescale(s);
             u.Combatant.Level = level;
+            u.Combatant.Rescale(s);
             u.Speed = s.Speed;
             u.Level = level;
         }

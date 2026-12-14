@@ -16,6 +16,7 @@ namespace Cosmimera.WorldGen
     /// Determinism: every random choice comes from one Pcg32(seed, 'R') stream in a fixed order. Geometry uses float
     /// math; Q-T6 (cross-backend bit equality) is open, so decisions only compare distances between sites that are
     /// far apart relative to float error (sites are ≥ ~0.2 rad apart), never thresholds on terrain height.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class RunPlanner
     {

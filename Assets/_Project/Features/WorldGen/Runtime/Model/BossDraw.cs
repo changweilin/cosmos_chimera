@@ -13,6 +13,7 @@ namespace Cosmimera.WorldGen
     /// Own stream Pcg32(seed, 'B') so the draw never shifts RunPlanner's 'R' or TemplatePlanner's 'T' sequences.
     /// The same seed under a different unlock cap may draw a different stage; the star card therefore carries the drawn
     /// stage into RunSetup instead of re-deriving it at launch.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class BossDraw
     {

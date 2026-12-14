@@ -442,7 +442,12 @@ namespace Cosmimera.Combat.Tests
             int FirstHit(int defence)
             {
                 var e = new Encounter(_planet, _balance, new FlatSurface(), 3);
-                e.AddWildT(Creature("w", Habit.Aggressive), null, AtMeters(0f), 50);
+                var heavyBite = ScriptableObject.CreateInstance<MoveDef>();
+                _created.Add(heavyBite);
+                heavyBite.SetId("heavy_bite");
+                heavyBite.Set(Element.Fire, MoveKind.Damage, 48, null, 0, 0, 1500, 100, RangeClass.Melee, MoveShape.Front, 2000,
+                    MoveMovement.None, BurstOrigin.Caster);
+                e.AddWildT(Creature("w", Habit.Aggressive, heavyBite), null, AtMeters(0f), 50);
                 e.AttachPlayer(new PlayerVitals(new PlayerVitalsConfig(1_000_000, 600, 400, 800)), defence, defence);
                 for (int t = 1; t <= 400; t++)
                 {

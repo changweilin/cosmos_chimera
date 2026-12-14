@@ -1,0 +1,442 @@
+{
+  "chr_quest_camp_beacon": {
+    "name": "Leo Beacon",
+    "title": "Frontier Beacon Ranger",
+    "quest_name": "Expedition Beacon",
+    "quest_goal": "Deploy a temporary field camp beacon to enable short-range fast travel and basic resupply."
+  },
+  "chr_quest_campfire_revive": {
+    "name": "Nora Hearth",
+    "title": "Campfire Hearthkeeper",
+    "quest_name": "Campfire Revival",
+    "quest_goal": "Pitch camp and light a campfire to revive 1 fainted core Cosmimera back into the party."
+  },
+  "chr_quest_cast_net": {
+    "name": "Marco Net",
+    "title": "Harbor Netcaster",
+    "quest_name": "Thousand-Net Harvest",
+    "quest_goal": "Cast nets in coastal shallows to haul in 10 portions of affordable fish and shellfish."
+  },
+  "chr_quest_catch_rate_up": {
+    "name": "Oliver Pendulum",
+    "title": "Chrono Capture Specialist",
+    "quest_name": "Precision Capture",
+    "quest_goal": "Use timing calibration and lock-on support to capture a high-alert wild Cosmimera."
+  },
+  "chr_quest_chill_brew": {
+    "name": "Shalu Chill",
+    "title": "Frostmarket Mixologist",
+    "quest_name": "Chilled Specialty Brew",
+    "quest_goal": "Prepare cooling smoothies and chilled soup specialties without lighting a fire."
+  },
+  "chr_quest_cliff_climb": {
+    "name": "Kai Crag",
+    "title": "Great-Cliff Mountaineer",
+    "quest_name": "Sheer-Wall Ascent",
+    "quest_goal": "Scale sheer cliffs and crags with rope and grip before unlocking flight."
+  },
+  "chr_quest_cook_fire": {
+    "name": "A-Yan",
+    "title": "Fire Camp-Cooking Mentor"
+  },
+  "chr_quest_craft_carpentry_earth": {
+    "name": "Gareth Ironwood",
+    "title": "Ironwood Carpenter",
+    "quest_name": "Ironwood Reconstruction",
+    "quest_goal": "Shape petrified hardwood and ancient roots into high-durability heavy wooden shields and blades."
+  },
+  "chr_quest_craft_carpentry_wind": {
+    "name": "Luca Woodwind",
+    "title": "Windvalley Flute Carver",
+    "quest_name": "Windflute Woodcarving",
+    "quest_goal": "Carve hollow resonant lightwood into agile wooden gear that generates wind pressure when swung."
+  },
+  "chr_quest_craft_carpentry_wood": {
+    "name": "Ryota Joinery",
+    "title": "Joinery Woodwright",
+    "quest_name": "Mortise-and-Tenon Craft",
+    "quest_goal": "Craft nimble wooden weapons and furnishings with pure mortise-and-tenon joinery and zero nails."
+  },
+  "chr_quest_craft_dye_light": {
+    "name": "Aurora Foil",
+    "title": "Temple Goldfoil Dyer",
+    "quest_name": "Starlight Gold-Foil Dye",
+    "quest_goal": "Dye ceremonial fabric with Light stardust so it emits a soft sacred glow in darkness."
+  },
+  "chr_quest_craft_dye_water": {
+    "name": "Dani Marbling",
+    "title": "Watercity Marbling Dyer",
+    "quest_name": "Water-Marbled Hues",
+    "quest_goal": "Use floating water-surface marbling to imprint flowing aquatic camouflage onto cloth."
+  },
+  "chr_quest_craft_dye_wood": {
+    "name": "Akane Dyemoon",
+    "title": "Botanical Dyer",
+    "quest_name": "Botanical Dye Works",
+    "quest_goal": "Extract natural pigments from blooms, leaves, and bark to dye warm verdant attire."
+  },
+  "chr_quest_craft_enchant_fire": {
+    "name": "Himura Vermilion",
+    "title": "Shrine Vermilion Enchanter",
+    "quest_name": "Blazing Enchantment",
+    "quest_goal": "Spend essence to inscribe burn and armor-shredding Fire enchantments onto weapons."
+  },
+  "chr_quest_craft_enchant_light": {
+    "name": "Saeed Lightrune",
+    "title": "Temple Light Enchanter",
+    "quest_name": "Sacred Light Inscription",
+    "quest_goal": "Spend elemental essence to inscribe Light protection and healing enchantments onto gear."
+  },
+  "chr_quest_craft_enchant_shadow": {
+    "name": "Morgana Pact",
+    "title": "Arcane Tower Pact-Mage",
+    "quest_name": "Umbral Pact",
+    "quest_goal": "Spend essence to inscribe lifesteal and ailment enchantments onto armor and weapons."
+  },
+  "chr_quest_craft_jewelcraft_earth": {
+    "name": "Yulin Jade",
+    "title": "Jade Lapidary Master",
+    "quest_name": "Earthen Inlay",
+    "quest_goal": "Polish amber, jade, and earth minerals into gemstone charms that boost defense and loot drops."
+  },
+  "chr_quest_craft_jewelcraft_ice": {
+    "name": "Elsa Frostgem",
+    "title": "Glacial Gem Carver",
+    "quest_name": "Permafrost Gemcraft",
+    "quest_goal": "Carve never-melting polar ice gems into accessories that reduce skill cooldowns."
+  },
+  "chr_quest_craft_jewelcraft_light": {
+    "name": "Valerie Facet",
+    "title": "Prism Jewelcrafter",
+    "quest_name": "Prism Gemcutting",
+    "quest_goal": "Facet prismatic gemstones with precision and set them into radiance-and-insight accessories."
+  },
+  "chr_quest_craft_smelt_fire": {
+    "name": "Igna Furnace",
+    "title": "Volcanic Furnace Smelter",
+    "quest_name": "Blazing Blast Furnace",
+    "quest_goal": "Smelt raw ore in the field with intense flames into high-purity metal ingots."
+  },
+  "chr_quest_craft_smelt_metal": {
+    "name": "Hans Diecast",
+    "title": "Refinery Diecast Engineer",
+    "quest_name": "Precision Diecasting",
+    "quest_goal": "Use high-pressure metallic resonance to diecast impurity-free alloy ingots."
+  },
+  "chr_quest_craft_smith_earth": {
+    "name": "Dario Rockhammer",
+    "title": "Quarry Heavy-Smith",
+    "quest_name": "Bedrock Heavy-Forging",
+    "quest_goal": "Hammer with a basalt maul to forge heavy weapons with high stagger power."
+  },
+  "chr_quest_craft_smith_fire": {
+    "name": "Gozo Flameforge",
+    "title": "Flameforge Bladesmith",
+    "quest_name": "Flame-Pattern Forging",
+    "quest_goal": "Combine blazing quenching to forge weapons imbued with thermal power bonuses."
+  },
+  "chr_quest_craft_smith_metal": {
+    "name": "Freya Anvil",
+    "title": "Silver-Anvil Weaponsmith",
+    "quest_name": "Tempered by a Thousand Strikes",
+    "quest_goal": "Forge high-durability steel weapons through precise metallic hammering."
+  },
+  "chr_quest_craft_tailor_shadow": {
+    "name": "Camilla Stitch",
+    "title": "Nightstreet Shadow Tailor",
+    "quest_name": "Nightfall Stitching",
+    "quest_goal": "Stitch night-prowler armor with shadow thread for stealth and critical-strike perks."
+  },
+  "chr_quest_craft_tailor_wood": {
+    "name": "Fiona Leafcut",
+    "title": "Sylvan Leaf Tailor",
+    "quest_name": "Leaf-Vein Tailoring",
+    "quest_goal": "Sew woodland battle garb with resilient plant thread that grants natural HP regeneration."
+  },
+  "chr_quest_craft_weave_wind": {
+    "name": "Celine Gossamer",
+    "title": "Windmill Gossamer Spinner",
+    "quest_name": "Wind-Spun Silk",
+    "quest_goal": "Harness high-altitude wind currents to spin featherlight, high-evasion gale silk."
+  },
+  "chr_quest_craft_weave_wood": {
+    "name": "Aliya Flax",
+    "title": "Woodland Flax Weaver",
+    "quest_name": "Vine-Fiber Weaving",
+    "quest_goal": "Spin natural plant fibers and bark into breathable, resilient botanical cloth."
+  },
+  "chr_quest_culinary_prep": {
+    "name": "Claire Prep",
+    "title": "Township Prep Chef",
+    "quest_name": "Refined Field Prep",
+    "quest_goal": "Complete chilled-mix, grinding, and steaming prep in the field to cook top-quality dishes."
+  },
+  "chr_quest_dive": {
+    "name": "Moana Kai",
+    "title": "Deep-Trench Diver",
+    "quest_name": "Abyssal Dive",
+    "quest_goal": "Dive into trench ruins deeper than 1 m and retrieve luminescent deep-sea coral."
+  },
+  "chr_quest_egg_hatch_boost": {
+    "name": "Meilin Hatch",
+    "title": "Verdant Hatchery Keeper",
+    "quest_name": "Steady-Warmth Incubation",
+    "quest_goal": "Nurture a rare Cosmimera egg with steady warm firelight to shorten its hatching distance."
+  },
+  "chr_quest_ferment_cure": {
+    "name": "Takada Koji",
+    "title": "Mountain Ferment Master",
+    "quest_name": "Aged Fermentation",
+    "quest_goal": "Ferment and cure fresh meat or fish to extend the duration of meal buffs."
+  },
+  "chr_quest_fishing_water": {
+    "name": "Haisheng",
+    "title": "Water Fishing Mentor"
+  },
+  "chr_quest_fly": {
+    "name": "Icaro Sol",
+    "title": "Highland Aviator",
+    "quest_name": "Ride the Skyward Wind",
+    "quest_goal": "Fly up to the sky-island tribe below the stratosphere and recover the high-altitude wind vane."
+  },
+  "chr_quest_fly_wind": {
+    "name": "Kazami",
+    "title": "Wind Wayfaring Mentor"
+  },
+  "chr_quest_forage_fungi": {
+    "name": "Merlin Fungi",
+    "title": "Cavern Mycologist",
+    "quest_name": "Hollow Mushroom Foray",
+    "quest_goal": "Forage luminescent mushrooms and truffles inside caves and shadowy marshes."
+  },
+  "chr_quest_forage_wood": {
+    "name": "Wakaba",
+    "title": "Wood Foraging Mentor"
+  },
+  "chr_quest_forge_metal": {
+    "name": "Tiexin",
+    "title": "Metal Forging Mentor"
+  },
+  "chr_quest_freeze_ice": {
+    "name": "Xueling",
+    "title": "Ice Cryo-Prep Mentor"
+  },
+  "chr_quest_gather_essence": {
+    "name": "Selena Vein",
+    "title": "Crystal-Vein Extractor",
+    "quest_name": "Crystal Vein Extraction",
+    "quest_goal": "Extract 5 units of high-purity elemental essence from mineral veins and crystals for enchanting."
+  },
+  "chr_quest_harvest_crops": {
+    "name": "Honoka Minori",
+    "title": "Terrace Harvest Grower",
+    "quest_name": "Bountiful Fields",
+    "quest_goal": "Harvest grains, tubers, and oilseeds from settlement fields to supply food processing."
+  },
+  "chr_quest_hunt_ground": {
+    "name": "Kenya Lionheart",
+    "title": "Savanna Ground Hunter",
+    "quest_name": "Savanna Pursuit",
+    "quest_goal": "Hunt land-dwelling wildlife to gather 5 portions of fresh terrestrial meat."
+  },
+  "chr_quest_hunt_sky": {
+    "name": "Yar Hawkeye",
+    "title": "Cliffside Sky-Hunter",
+    "quest_name": "Skyward Plume Hunt",
+    "quest_goal": "Hunt airborne fowl around cliffs and high skies to obtain poultry meat and eggs."
+  },
+  "chr_quest_ice_stride": {
+    "name": "Yuri Iceblade",
+    "title": "Frozen-Lake Strider",
+    "quest_name": "Glacial Footwork",
+    "quest_goal": "Sprint across a frozen lake without slipping while keeping steady balance."
+  },
+  "chr_quest_illuminate": {
+    "name": "Lumiere Lantern",
+    "title": "Deep-Pit Lantern Guide",
+    "quest_name": "Dawn in the Deep",
+    "quest_goal": "Dispel darkness at night, in caverns, and in the deep sea to reveal hidden terrain and paths."
+  },
+  "chr_quest_levitate": {
+    "name": "Lyra Orbit",
+    "title": "Orbital Levitation Scout",
+    "quest_name": "Star-Orbit Levitation",
+    "quest_goal": "Cross the 1.0 R stratospheric limit and levitate up to the 1.25 R space station to collect samples."
+  },
+  "chr_quest_mentor_train": {
+    "name": "Iris Mentor",
+    "title": "Verdant Academy Tactics Mentor",
+    "quest_name": "Combat Arts Mentorship",
+    "quest_goal": "Establish a post-battle review rhythm to boost EXP inheritance across the party and reserves."
+  },
+  "chr_quest_merchant_haggle": {
+    "name": "Selina Ledger",
+    "title": "Freeport Trade Broker",
+    "quest_name": "Trade-Route Bargaining",
+    "quest_goal": "Negotiate lower settlement gear purchase prices and boost consignment payouts for materials."
+  },
+  "chr_quest_mining_earth": {
+    "name": "Barton",
+    "title": "Earth Mining Mentor"
+  },
+  "chr_quest_mount": {
+    "name": "Batu Windhoof",
+    "title": "Steppe Outrider",
+    "quest_name": "Plains Express",
+    "quest_goal": "Mount a Cosmimera to race across bogs and deep sand and deliver an urgent parcel on time."
+  },
+  "chr_quest_open_obstacle": {
+    "name": "Rock Anvil",
+    "title": "Canyon Pathbreaker",
+    "quest_name": "Shatter the Wall",
+    "quest_goal": "Guide a Cosmimera to smash the boulder blocking the mine tunnel and open a shortcut."
+  },
+  "chr_quest_party_stealth": {
+    "name": "Vela Duskveil",
+    "title": "Duskveil Infiltrator",
+    "quest_name": "Silent Passage",
+    "quest_goal": "Activate party stealth to slip past patrolling elites and recover the ruin's sealed letter unscathed."
+  },
+  "chr_quest_prevent_escape": {
+    "name": "Sif Frostlock",
+    "title": "Tundra Lock-Hunter",
+    "quest_name": "Frostbound Retreat",
+    "quest_goal": "Lock down a high-mobility target in blizzards or open wilds to keep it from fleeing combat."
+  },
+  "chr_quest_produce_milk": {
+    "name": "Heidi Bell",
+    "title": "Alpine Dairy Keeper",
+    "quest_name": "Morning-Dew Milk",
+    "quest_goal": "Tend herbivorous mammal Cosmimeras and regularly collect 3 portions of fresh milk."
+  },
+  "chr_quest_quick_escape": {
+    "name": "Kagemaru Swift",
+    "title": "Shadowstep Scout",
+    "quest_name": "Lightning Disengage",
+    "quest_goal": "Use a flash-step retreat inside a strong foe's territory and withdraw safely to the border camp."
+  },
+  "chr_quest_repair_armor": {
+    "name": "Blanca Rivet",
+    "title": "Bastion Armor Armorer",
+    "quest_name": "Emergency Armor Patch",
+    "quest_goal": "Patch damaged shields and armor in the field using 25% of damaged-rate materials."
+  },
+  "chr_quest_repair_weapon": {
+    "name": "Tanji Edge",
+    "title": "Field Blade Maintainer",
+    "quest_name": "Field Edge Repair",
+    "quest_goal": "Repair and sharpen damaged weapons in the field using 25% of damaged-rate materials."
+  },
+  "chr_quest_salvage_gear": {
+    "name": "Gale Salvage",
+    "title": "Scrapyard Salvage Tech",
+    "quest_name": "Scrap Reclamation",
+    "quest_goal": "Dismantle obsolete weapons and armor to reclaim a quarter of their processed materials."
+  },
+  "chr_quest_scout_potential": {
+    "name": "Nabil Astrolabe",
+    "title": "Observatory Potential Analyst",
+    "quest_name": "True-Sight Appraisal",
+    "quest_goal": "Scan and analyze the elemental weaknesses and individual potential of 3 wild Cosmimeras before battle."
+  },
+  "chr_quest_sense_treasure": {
+    "name": "Jack Seeker",
+    "title": "Ruins Treasure Seeker",
+    "quest_name": "Treasure Pulse",
+    "quest_goal": "Sense and triangulate pulse bearings toward hidden chests and buried caches."
+  },
+  "chr_quest_set_trap": {
+    "name": "Toby Snare",
+    "title": "Woodland Trapper",
+    "quest_name": "Clever Snare Harvest",
+    "quest_goal": "Set ground traps for critters and insects, then return after exploring to collect the yield."
+  },
+  "chr_quest_smelt_thunder": {
+    "name": "Rainie",
+    "title": "Thunder Arc-Smelting Mentor"
+  },
+  "chr_quest_smoke_dry": {
+    "name": "Bjorn Smoke",
+    "title": "Frostcabin Smoke-Chef",
+    "quest_name": "Wind-Dried Smoking",
+    "quest_goal": "Use hot smoke and dry drafts to craft portable, long-keeping trail rations."
+  },
+  "chr_quest_steal_item": {
+    "name": "Felix Nightkey",
+    "title": "Nightmarket Pilferer",
+    "quest_name": "Shadow Pilfer",
+    "quest_goal": "Steal the rare crystal carried by a wild Cosmimera without knocking it out."
+  },
+  "chr_quest_swim": {
+    "name": "Shione Namishi",
+    "title": "Archipelago Swimmer",
+    "quest_name": "Wavebreaker Crossing",
+    "quest_goal": "Ride a Water or Ice Cosmimera swiftly across the strait to deliver supplies to an island settlement."
+  },
+  "chr_quest_tailor_light": {
+    "name": "Aria",
+    "title": "Light Tailoring Mentor"
+  },
+  "chr_quest_vessel_salvage": {
+    "name": "Nox Reclaim",
+    "title": "Backalley Vessel Reclaimer",
+    "quest_name": "Vessel Recovery",
+    "quest_goal": "Quickly reclaim intact crafted capture vessels after a failed capture attempt."
+  },
+  "chr_quest_weather_control": {
+    "name": "Anahi Cloud",
+    "title": "Highland Weather Shaman",
+    "quest_name": "Summon Wind and Rain",
+    "quest_goal": "Actively shift regional weather to rain or thunderstorm and verify tactical field bonuses."
+  },
+  "chr_quest_weather_ward": {
+    "name": "Sofia Ward",
+    "title": "Lighthouse Stormwarden",
+    "quest_name": "Tempest Shelter",
+    "quest_goal": "Shield the party from status ailments during severe blizzards and thunderstorms."
+  },
+  "chr_quest_weave_shadow": {
+    "name": "Yeaya",
+    "title": "Shadow Weaving Mentor"
+  },
+  "chr_warden_cave_earth": {
+    "name": "Viraj Sinha",
+    "title": "Mine Trial Master"
+  },
+  "chr_warden_deepsea_water": {
+    "name": "Tarani Keao",
+    "title": "Deep Sea Trial Master"
+  },
+  "chr_warden_icecap_ice": {
+    "name": "Astrid Endby",
+    "title": "Ice Shelf Trial Master"
+  },
+  "chr_warden_lab_metal": {
+    "name": "Kassin Rashid",
+    "title": "Server Lab Trial Master"
+  },
+  "chr_warden_labyrinth_shadow": {
+    "name": "Nadia Kali",
+    "title": "Labyrinth Trial Master"
+  },
+  "chr_warden_rainforest_wood": {
+    "name": "Li Cuiyun",
+    "title": "Rainforest Trial Master"
+  },
+  "chr_warden_space_wind": {
+    "name": "Sierra Tasman",
+    "title": "Space Facility Trial Master"
+  },
+  "chr_warden_temple_light": {
+    "name": "Arjun Lothar",
+    "title": "Temple Trial Master"
+  },
+  "chr_warden_tower_thunder": {
+    "name": "Davite Tigre",
+    "title": "Tower Trial Master"
+  },
+  "chr_warden_volcano_fire": {
+    "name": "Kaldu Bell",
+    "title": "Volcano Trial Master"
+  }
+}

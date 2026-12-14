@@ -14,6 +14,7 @@ namespace Cosmimera.WorldGen
     /// Pure and deterministic: Pcg32(seed, 'T'). Landforms whose terrain tags overlap the planet type's come first, so
     /// a fjord planet is mostly fjords. Centers come from an evenly spaced, randomly rotated lattice, which keeps
     /// stamps apart without rejection sampling.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class TemplatePlanner
     {

@@ -1,22 +1,47 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Cosmimera.Combat;
 using Cosmimera.Core.Contracts;
 using Cosmimera.GameData;
 using NUnit.Framework;
-using UnityEngine;
 
 namespace Cosmimera.Crafting.Tests
 {
     public sealed class ComputerAutoLoadoutTests
     {
-        private readonly List<ScriptableObject> _created = new List<ScriptableObject>();
+        private readonly List<object> _created = new List<object>();
 
         [TearDown]
         public void TearDown()
         {
-            foreach (ScriptableObject so in _created) UnityEngine.Object.DestroyImmediate(so);
+            foreach (object obj in _created) DestroyDef(obj);
             _created.Clear();
+        }
+
+        private static T CreateDef<T>() where T : class
+        {
+            for (Type cur = typeof(T); cur != null && cur != typeof(object); cur = cur.BaseType)
+            {
+                MethodInfo create = cur.GetMethod("CreateInstance", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(Type) }, null);
+                if (create != null) return (T)create.Invoke(null, new object[] { typeof(T) });
+            }
+            return Activator.CreateInstance<T>();
+        }
+
+        private static void DestroyDef(object instance)
+        {
+            if (instance == null) return;
+            for (Type cur = instance.GetType(); cur != null && cur != typeof(object); cur = cur.BaseType)
+            {
+                MethodInfo destroy = cur.GetMethod("DestroyImmediate", BindingFlags.Public | BindingFlags.Static, null, new[] { cur }, null);
+                if (destroy != null)
+                {
+                    destroy.Invoke(null, new[] { instance });
+                    return;
+                }
+            }
+            if (instance is IDisposable disposable) disposable.Dispose();
         }
 
         private CreatureDef MakeCreature(
@@ -27,16 +52,16 @@ namespace Cosmimera.Crafting.Tests
             RangeClass range = RangeClass.Melee,
             Polarity polarity = Polarity.Yang)
         {
-            var move = ScriptableObject.CreateInstance<MoveDef>();
+            var move = CreateDef<MoveDef>();
             move.SetId("m_" + id);
             move.Set(el, MoveKind.Damage, 55, null, 0, 0, 2000, 100, range, MoveShape.Front, 2000,
                 MoveMovement.None, BurstOrigin.Caster);
             move.SetSkill(1, polarity);
-            var trait = ScriptableObject.CreateInstance<TraitDef>();
+            var trait = CreateDef<TraitDef>();
             trait.SetId("t_" + id);
             trait.Set(new TriggerDef(TriggerType.Always, false, el, 0, 0),
                 new List<EffectDef> { new EffectDef(EffectType.ResistMod, false, el, 10, 0, 1) });
-            var def = ScriptableObject.CreateInstance<CreatureDef>();
+            var def = CreateDef<CreatureDef>();
             def.SetId(id);
             var stats = new CreatureStats(100, 100, 100, 100, 100, 100);
             var resists = new[] { 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 };

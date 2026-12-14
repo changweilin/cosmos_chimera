@@ -1,0 +1,825 @@
+{
+  "schema_version": "2.5.0",
+  "coverage": {
+    "races_supported": 15,
+    "amateur_professions": 10,
+    "amateur_roster_count": 60,
+    "black_hole_bureaus": 4,
+    "black_hole_grunts_count": 40,
+    "black_hole_executives": 5,
+    "trial_masters": 10
+  },
+  "townsfolk_and_schedules": [
+    {
+      "id": "town_s1_morning_fisher",
+      "npc_group": "settlement_1",
+      "race": "fishfolk",
+      "time_of_day": "morning",
+      "text": {
+        "zh-TW": "#1 潮見宿場 小鎮清晨的退潮最清澈，河口的生鱸魚正肥美呢！",
+        "en": "Morning low tide at #1 Shiomi Harbor Post Town is crystal clear—the estuary bass are biting!",
+        "ja": "#1 潮見宿場 町の朝の引き潮は澄んでいて、河口のスズキがちょうど旬だよ！"
+      }
+    },
+    {
+      "id": "town_s3_day_scholar",
+      "npc_group": "settlement_3",
+      "race": "human",
+      "time_of_day": "day",
+      "text": {
+        "zh-TW": "在 #3 安地斯高地古都 城市生活很安穩，只是長老們總提醒別抬頭看天幕太久。",
+        "en": "Life in #3 Andean Highland Capital City is orderly, though elders always warn not to stare past the canopy.",
+        "ja": "#3 アンデス高地古都 都市の暮らしは穏やかだが、長老たちは天幕の向こうを見上げすぎるなと言う。"
+      }
+    },
+    {
+      "id": "town_s7_night_smuggler",
+      "npc_group": "settlement_7",
+      "race": "starborn",
+      "time_of_day": "night",
+      "text": {
+        "zh-TW": "#7 沉星雜港 城市的霧氣最能藏住秘密——只要你守信用，這裡連星帆同盟的舊星圖抄本都找得到。",
+        "en": "The fog in #7 Sunkenstar Free-Port City keeps secrets well—keep your word, and you can even find Star-Sail starmap copies.",
+        "ja": "#7 沈星雑港 都市の霧は秘密を隠してくれる――信用さえ守れば、星帆同盟の古星図の写本だって手に入るさ。"
+      }
+    },
+    {
+      "id": "town_s8_eternal_day_watcher",
+      "npc_group": "settlement_8",
+      "race": "angel",
+      "time_of_day": "day",
+      "text": {
+        "zh-TW": "#8 永晝日晷 部落的太陽永不落下，但黑洞黨連一束真正的光屬性共鳴都不准留存。",
+        "en": "The sun never sets on #8 Eternal Sundial Tribe, yet the Black Hole Party forbids even a spark of true Light resonance.",
+        "ja": "#8 永昼日時計 集落では太陽が沈まないのに、ブラックホール党は真の光共鳴すら禁じている。"
+      }
+    },
+    {
+      "id": "town_s9_eternal_night_keeper",
+      "npc_group": "settlement_9",
+      "race": "tengu",
+      "time_of_day": "night",
+      "text": {
+        "zh-TW": "抬頭看看 #9 永夜巨石 部落上空那座倒懸的巨構——那是奇點穹宮，整片靜默天幕的心臟。",
+        "en": "Look up above #9 Eternal Monolith Tribe—that inverted monolith is the Singularity Dome Palace, heart of the Silent Canopy.",
+        "ja": "#9 永夜巨石 集落の頭上に逆さに浮かぶ巨構を見ろ――あれが静黙の天幕の心臓、特異点穹宮だ。"
+      }
+    }
+  ],
+  "battle_travelers_by_profession": {
+    "trv_rookie": {
+      "pre": {
+        "zh-TW": "見習旅人也要踏出第一步！來一場堂堂正正的切磋吧！",
+        "en": "Every rookie starts somewhere—let's have a fair match!",
+        "ja": "見習い旅人だって最初の一歩を踏み出すんだ！正々堂々勝負しよう！"
+      },
+      "post": {
+        "zh-TW": "好厲害的配合！我會把今天學到的節奏記進手冊裡。",
+        "en": "Awesome coordination! I'm writing today's lesson into my handbook.",
+        "ja": "すごい連携だ！今日学んだリズムを手帳に書き留めておくよ。"
+      }
+    },
+    "trv_hiker": {
+      "pre": {
+        "zh-TW": "翻過三座山脊才遇到像樣的對手，試試我跟岩石夥伴的份量！",
+        "en": "Three ridges crossed and finally a worthy rival—test my rocky team's weight!",
+        "ja": "三つの尾根を越えてやっと手強い相手に出会えたな。俺たちの重みを受けてみろ！"
+      },
+      "post": {
+        "zh-TW": "哈哈，比山坡上的強風還俐落！祝你前路順風。",
+        "en": "Haha, sharper than a ridge gale! Fair winds ahead.",
+        "ja": "ははっ、尾根の突風より鋭いな！良い旅を。"
+      }
+    },
+    "trv_angler": {
+      "pre": {
+        "zh-TW": "剛收竿就遇上旅人，趁水氣正旺來較量一場吧！",
+        "en": "Just reeled in my line—let's spar while the tide is high!",
+        "ja": "ちょうど竿を上げたところだ。潮が満ちているうちに一戦どうだ！"
+      },
+      "post": {
+        "zh-TW": "這條大魚我可釣不住啊，甘拜下風！",
+        "en": "Too big a catch for my reel—I concede!",
+        "ja": "こいつは大物すぎて釣り上げられないな、参ったよ！"
+      }
+    },
+    "trv_ranger": {
+      "pre": {
+        "zh-TW": "森林巡守在此檢驗你的腳步——別驚擾林間的野生宙獸！",
+        "en": "Forest Ranger checking your stride—show me you respect the wilds!",
+        "ja": "森林レンジャーとして腕を試させてもらう――森の宙獣を脅かすなよ！"
+      },
+      "post": {
+        "zh-TW": "你與夥伴的呼吸很自然，林間的風會歡迎你。",
+        "en": "You breathe in tune with your partners. The forest winds welcome you.",
+        "ja": "君と相棒の呼吸は自然だ。森の風も君を歓迎するだろう。"
+      }
+    },
+    "trv_brawler": {
+      "pre": {
+        "zh-TW": "廢話少說，用正面碰撞檢驗誰的熱血更滾燙！",
+        "en": "Skip the chatter—let's clash head-on and see whose fire burns hotter!",
+        "ja": "能書きはいい、真っ向勝負でどちらの熱血が上か確かめようぜ！"
+      },
+      "post": {
+        "zh-TW": "痛快！這才是活著吹風的感覺！",
+        "en": "Exhilarating! That's what living under the open wind feels like!",
+        "ja": "痛快だ！これこそ風を受けて生きるって感覚だな！"
+      }
+    },
+    "trv_scholar": {
+      "pre": {
+        "zh-TW": "請容我記錄你的屬性相剋數據——實戰是最好的檢驗。",
+        "en": "Allow me to log your elemental matchup data—combat is the finest experiment.",
+        "ja": "属性相性のデータを記録させてくれ――実戦こそ最良の検証だ。"
+      },
+      "post": {
+        "zh-TW": "遠超紙上推演的變數……太值得寫進新星曆了。",
+        "en": "Variables far beyond textbook models... worthy of the new star-almanac.",
+        "ja": "机上の計算を超える変数だ……新星暦に記す価値がある。"
+      }
+    },
+    "trv_bard": {
+      "pre": {
+        "zh-TW": "星海旅人的詩歌需要激昂的副歌，借你的招式合奏一曲吧！",
+        "en": "A starfarer's ballad needs a bold chorus—lend me your moves for a duet!",
+        "ja": "星海旅人の詩には熱いサビがいる。君の技で一曲合奏しよう！"
+      },
+      "post": {
+        "zh-TW": "多麼清澈的旋律，這段戰歌我一定傳唱到下座聚落。",
+        "en": "What a clear melody—I'll sing this battle-song at the next town.",
+        "ja": "なんて澄んだ旋律だ。この戦歌は次の集落でも歌い継ごう。"
+      }
+    },
+    "trv_pilgrim": {
+      "pre": {
+        "zh-TW": "光與影本是同源的星潮，讓我試探你是否懷抱偏見。",
+        "en": "Light and Shadow flow from one tide—let me test if your heart holds bias.",
+        "ja": "光と影は本来ひとつの星潮。君に偏見がないか試させてもらう。"
+      },
+      "post": {
+        "zh-TW": "你既不畏懼暗影，也不盲從靜默。願星光引路。",
+        "en": "You neither fear shadow nor obey silence blindly. May starlight guide you.",
+        "ja": "影を恐れず、静黙にも盲従しない。星光の導きがあらんことを。"
+      }
+    },
+    "trv_nightwalker": {
+      "pre": {
+        "zh-TW": "在霧與夜色裡還能察覺我？那就別怪我不留情面。",
+        "en": "You spotted me through mist and dusk? Then don't expect mercy.",
+        "ja": "霧と夜闇の中で俺に気づいたか？なら容赦はしないぞ。"
+      },
+      "post": {
+        "zh-TW": "好眼力……黑洞黨的監控網大概也困不住你。",
+        "en": "Sharp eyes... doubt the Black Hole surveillance grid can hold you either.",
+        "ja": "いい目だ……ブラックホール党の監視網も君は止められまい。"
+      }
+    },
+    "trv_bounty": {
+      "pre": {
+        "zh-TW": "聽說有位連試煉主都讚賞的新星旅人——讓我驗驗你的懸賞成色！",
+        "en": "Heard a rising starfarer impressed the Trial Masters—let's test your mettle!",
+        "ja": "試練主も一目置く新星の旅人だそうだな――その実力、確かめさせてもらう！"
+      },
+      "post": {
+        "zh-TW": "名不虛傳。往後若在天幕外遇見，我們當盟友比較划算。",
+        "en": "Every bit as good as rumored. Beyond the canopy, I'd rather have you as an ally.",
+        "ja": "噂以上だ。天幕の外で会うなら、敵より味方のほうが得だな。"
+      }
+    }
+  },
+  "black_hole_bureaus_grunts": {
+    "dark_band_patrol": {
+      "pre": {
+        "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+        "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+        "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+      },
+      "post": {
+        "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+        "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+        "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+      }
+    },
+    "gravity_calibration": {
+      "pre": {
+        "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+        "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+        "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+      },
+      "post": {
+        "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+        "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+        "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+      }
+    },
+    "star_canon_archive": {
+      "pre": {
+        "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+        "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+        "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+      },
+      "post": {
+        "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+        "en": "The archive satchel tore... the old star names are scattering!",
+        "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+      }
+    },
+    "frontier_mobilization": {
+      "pre": {
+        "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+        "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+        "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+      },
+      "post": {
+        "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+        "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+        "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+      }
+    }
+  },
+  "black_hole_executives": {
+    "chairman_disguised_probe1": {
+      "pre": {
+        "zh-TW": "旅人，真正的自由不是任由風把船吹散，而是免於失去的安穩。加入黑洞黨，成為替大家擋風的守門人吧——先讓我看看你的器量。",
+        "en": "Traveler, true freedom is not drifting helplessly in the gale, but safety from loss. Join the Black Hole Party as a guardian of order—show me your resolve.",
+        "ja": "旅人よ、真の自由とは風に流されることではなく、喪失から守られる安寧だ。ブラックホール党へ加わり、風を防ぐ門番となれ――まずは器量を見せてもらおう。"
+      },
+      "mid": {
+        "zh-TW": "多麼清澈的進攻……正因如此，才更不該浪費在混亂的星潮裡。",
+        "en": "Such clarity in your strike... all the more reason not to waste it on chaotic tides.",
+        "ja": "なんと澄んだ一撃だ……だからこそ、無秩序な星潮に浪費してはならない。"
+      },
+      "post": {
+        "zh-TW": "令人驚豔的節奏。記住我今天說的話——等你見過失序的代價，我們還會再見面。",
+        "en": "Remarkable cadence. Remember my words—when you witness the cost of chaos, we shall meet again.",
+        "ja": "見事な拍子だ。今日の言葉を覚えておけ――無秩序の代償を知ったとき、また会おう。"
+      }
+    },
+    "chairman_true_finale": {
+      "pre": {
+        "zh-TW": "（摘下灰袍，黑手套托起王棋）我就是赫利俄斯·諾克斯。棋盤必須停在和局，一切變數皆是誤差——就由我與你的舊友親自將這場遠航將死。",
+        "en": "(Lowering the grey hood, obsidian gloves raising the King) I am Helios Nox. The board must freeze in stalemate; every variable is an error—your old friend and I will checkmate this voyage.",
+        "ja": "（灰衣を脱ぎ、黒手袋が王駒を掲げる）私こそがヘリオス・ノックス。盤面は引き分けで静止せねばならぬ。すべての変数は誤差――旧友と共に、この遠航に詰みを告げよう。"
+      },
+      "mid": {
+        "zh-TW": "情感、好奇、星光……全都是引發斷潮的雜訊！",
+        "en": "Emotion, curiosity, starlight... all of it is noise inviting another Tide-Break!",
+        "ja": "感情も好奇心も星光も……すべて断潮を招く雑音に過ぎない！"
+      },
+      "post": {
+        "zh-TW": "不可能……棋盤裂開了？那就連同搖籃星與這顆棋子一併歸零重鑄！",
+        "en": "Impossible... the board cracked? Then Cradle Moon and every pawn upon it will be compressed to zero!",
+        "ja": "あり得ぬ……盤面が砕けたか？ならばゆりかご星もその駒も、まとめて零へ再鋳造してくれる！"
+      }
+    },
+    "leader_baiye_cang": {
+      "pre": {
+        "zh-TW": "你的每一句私語都在我的暗頻裡回響。交出星帆殘片，別逼我把整條暗渠靜音。",
+        "en": "Every whisper you spoke echoed on my dark band. Hand over the Star-Sail shard before I mute this whole alley.",
+        "ja": "君の囁きはすべて暗頻に響いている。星帆の断片を渡せ、この暗渠ごと黙らせる前に。"
+      },
+      "mid": {
+        "zh-TW": "訊號干擾鎖定——連你的隊友都聽不見指令！",
+        "en": "Jamming locked—not even your partner can hear your call!",
+        "ja": "ジャミング固定――相棒にも指示は届かない！"
+      },
+      "post": {
+        "zh-TW": "（摘下破損目鏡）……看來有些聲音，本來就不該被關掉。",
+        "en": "(Removing cracked visor) ...Perhaps some voices were never meant to be silenced.",
+        "ja": "（壊れたゴーグルを外す）……どうやら、消してはならない声もあるらしい。"
+      }
+    },
+    "leader_barba_ngu": {
+      "pre": {
+        "zh-TW": "想飛上天的人都只是心太輕！吃我這記玄鐵方印，腳踏實地活在標準重力裡吧！",
+        "en": "Dreamers who chase the sky simply have hearts too light! Take this Iron Seal and stay grounded!",
+        "ja": "空へ飛びたがる者は心が軽すぎる！この玄鉄方印で標準重力へ押し戻してやる！"
+      },
+      "mid": {
+        "zh-TW": "加壓三倍！看你還怎麼邁出下一步！",
+        "en": "Triple gravity! Let's see you take another step!",
+        "ja": "重力三倍！次の一歩が踏み出せるものか！"
+      },
+      "post": {
+        "zh-TW": "哼……承得住千鈞之重還抬得起頭，倒不像我想的那麼輕浮。",
+        "en": "Hmph... standing tall under a thousand tons. Not as flighty as I judged.",
+        "ja": "ふん……千鈞の重みに耐えて顔を上げるとは、思ったほど軽薄ではないな。"
+      }
+    },
+    "leader_evelyn_kovacs": {
+      "pre": {
+        "zh-TW": "沒有詞彙，就沒有妄想。讓我替你洗去腦中那些多餘的古星名吧。",
+        "en": "Without words, there are no delusions. Let me rinse those obsolete star names from your mind.",
+        "ja": "語彙がなければ妄想も生まれない。余計な古星名ごと洗い流してあげましょう。"
+      },
+      "mid": {
+        "zh-TW": "水銀墨潮覆寫——這段記憶不予收錄！",
+        "en": "Mercury Ink-Tide overwrite—this memory is stricken from the canon!",
+        "ja": "水銀墨潮上書き――この記憶は正史より抹消します！"
+      },
+      "post": {
+        "zh-TW": "備份迴路外洩了……那些早該沉沒的舊名字，竟然還在發光？",
+        "en": "The backup circuit leaked... why are those buried star names still glowing?",
+        "ja": "バックアップ回路が漏れた……沈めたはずの古い星名が、まだ光っているの？"
+      }
+    },
+    "leader_sara_moretti": {
+      "pre": {
+        "zh-TW": "警報拉響了！敢動赤焰號角堡的人，就是全母星的公敵！",
+        "en": "Sound the horns! Anyone touching Crimson Horn Bastion is an enemy of Mother Planet!",
+        "ja": "警報を鳴らせ！赤焔号角砦に手を出す者は母惑星の公敵だ！"
+      },
+      "mid": {
+        "zh-TW": "黑金戰甲全速突擊！把異議者碾碎在號角塔下！",
+        "en": "Blackgold Warplate full charge! Crush the dissidents beneath the horn tower!",
+        "ja": "黒金戦甲、全速突撃！異議者を号角塔の下へ踏み潰せ！"
+      },
+      "post": {
+        "zh-TW": "可惡！號角塔斷電了……不准把外星海的影像播出去！",
+        "en": "Damn it! The horn tower lost power—stop broadcasting those outer-sea feeds!",
+        "ja": "くそっ！号角塔が落ちた……外星海の映像を流すな！"
+      }
+    }
+  },
+  "trial_masters": {
+    "laboratory": {
+      "name": "卡辛·拉西德 機房試煉主",
+      "pre": {
+        "zh-TW": "通行證呢？……呵，這不是搖籃星的舊星舟零件嗎。進來吧，讓我測測你的齒輪咬合度。",
+        "en": "Where's your pass? ...Heh, an old Cradle star-skiff gear. Step inside—let's test your calibration.",
+        "ja": "通行証は？……ほう、ゆりかご星の旧星舟パーツか。入れ、歯車の噛み合いを測ってやろう。"
+      },
+      "mid": {
+        "zh-TW": "共振誤差計算完畢——可別被機房的節奏甩開！",
+        "en": "Resonance offset locked—don't fall behind the lab's rhythm!",
+        "ja": "共振誤差の計算完了――機関室の拍子に振り落とされるな！"
+      },
+      "post": {
+        "zh-TW": "好身手。這份跨星航標校準值拿好，順便給你一條沉星雜港暗渠的監聽頻段。",
+        "en": "Fine work. Take this star-beacon calibration—and a dark-band frequency from the relay cellar.",
+        "ja": "見事だ。この星間航標の校正値と、沈星雑港の暗渠周波数をくれてやろう。"
+      }
+    },
+    "rainforest": {
+      "name": "黎翠雲 雨林試煉主",
+      "pre": {
+        "zh-TW": "黑洞黨的監控浮標剛被我拆光！想借古樹 雨林的力量，就拿出配得上林冠信任的實力！",
+        "en": "I just tore down the Party's spy buoys! Prove you deserve the trust of Elderwood Rainforest!",
+        "ja": "ブラックホール党の監視ブイは全部壊した！古樹 熱帯雨林の信頼に足る力を見せてごらん！"
+      },
+      "mid": {
+        "zh-TW": "翡翠竹簡陣展開——讓草木與你共鳴！",
+        "en": "Jade bamboo array unfurl—resonate with the living canopy!",
+        "ja": "翡翠竹簡陣展開――草木と共鳴せよ！"
+      },
+      "post": {
+        "zh-TW": "痛快！幫我把這份重衡廢液檢體交給聯絡人，雨林永遠站在自由航道這邊。",
+        "en": "Splendid! Deliver this runoff sample to our contact—the rainforest stands with open lanes.",
+        "ja": "見事！この廃液検体を連絡員へ届けて。雨林はいつでも自由航路の味方よ。"
+      }
+    },
+    "deep_sea": {
+      "name": "塔拉妮·凱奧 深海試煉主",
+      "pre": {
+        "zh-TW": "海流往哪吹，我往哪潛。想挑戰體制？先在發光珊瑚 深海的高壓裡活下來再說吧！",
+        "en": "I dive wherever the current flows. Want to fight the regime? Survive Luminous Coral Deep Sea first!",
+        "ja": "海流の向くまま潜るだけ。体制に挑むなら、まず発光珊瑚 深海の水圧に耐えてみなよ！"
+      },
+      "mid": {
+        "zh-TW": "深海潮壓上升——別以為理想能替你擋住海浪！",
+        "en": "Abyssal pressure rising—ideals alone won't hold back the tide!",
+        "ja": "深海圧上昇――理想だけじゃ波は防げないよ！"
+      },
+      "post": {
+        "zh-TW": "……原來伊芙琳連神殿都想封死。算我輸了，跟我來，海溝密道裡還藏著真正的古星航海圖！",
+        "en": "...Evelyn really tried to bury the temple. You win—follow me to the trench vault for the real charts!",
+        "ja": "……エヴリンは神殿ごと塞ぐ気だったんだね。私の負け。来て、海溝の隠し通路に本物の星図がある！"
+      }
+    },
+    "volcano": {
+      "name": "卡爾杜·貝爾 火山試煉主",
+      "pre": {
+        "zh-TW": "巴爾巴的壓印機壓不垮鍛造谷的爐火！來吧，讓我看看你能不能破鐵而出！",
+        "en": "Barba's press will never crush Forge Valley's hearth! Show me you can shatter iron!",
+        "ja": "バルバの圧印機に鍛造谷の炉火は潰せない！さあ、鉄を打ち破る覚悟を見せろ！"
+      },
+      "mid": {
+        "zh-TW": "熔岩脈衝全開——這就是工匠反抗的溫度！",
+        "en": "Magma pulse wide open—feel the heat of the forge's defiance!",
+        "ja": "溶岩パルス全開――これが職人の反骨の熱さだ！"
+      },
+      "post": {
+        "zh-TW": "哈哈！這枚黑曜石徽記送你。終局開戰那天，鍛造谷替你們守住後路！",
+        "en": "Haha! Take this obsidian crest. When the final battle starts, Forge Valley holds your retreat!",
+        "ja": "ははっ！この黒曜石の紋章をやろう。決戦の日、退路は鍛造谷が守る！"
+      }
+    },
+    "cave": {
+      "name": "維拉吉·辛哈 礦坑試煉主",
+      "pre": {
+        "zh-TW": "白天的罵名我背得住，只要礦工與地底星碑平安無事。今夜在古星碑 礦坑深處，讓我檢驗你是否能承接這份真相。",
+        "en": "I can bear their scorn by day if the miners and stele stay safe. Tonight in Ancient Star-Stele Mine, prove you can carry the truth.",
+        "ja": "昼の汚名など背負える。坑夫と古星碑を守れるならな。今夜この古星碑 坑道で、真実を託せる器か確かめよう。"
+      },
+      "mid": {
+        "zh-TW": "岩層不動如山——唯有沉得住氣的人能守住火種！",
+        "en": "Bedrock unyielding—only the steadfast can guard the ember!",
+        "ja": "岩盤は揺るがぬ――耐え抜く者だけが火種を守れる！"
+      },
+      "post": {
+        "zh-TW": "這份私藏二十年的原始星碑拓片交給你了……別讓群星共牧紀的記憶熄滅。",
+        "en": "Take this twenty-year-hidden stele rubbing... never let the Star-Herding Era fade.",
+        "ja": "二十年隠し続けた原始星碑の拓本を託す……群星共牧紀の記憶を消すな。"
+      }
+    },
+    "space": {
+      "name": "席艾拉·塔斯曼 太空設施試煉主",
+      "pre": {
+        "zh-TW": "（壓低聲音）高空平台沒有竊聽器。想拿到太空電梯的昇空許可與赤焰號角堡潛入圖，就先贏過我。",
+        "en": "(Lowering voice) No bugs on the upper deck. Beat me here, and the elevator clearance and bastion map are yours.",
+        "ja": "（声を潜めて）高空デッキに盗聴器はない。エレベーター許可と砦の潜入図が欲しければ、私に勝ってみせろ。"
+      },
+      "mid": {
+        "zh-TW": "高空風切加速——天幕外的氣流比這更狂暴！",
+        "en": "High-altitude wind shear accelerating—outer canopy currents hit even harder!",
+        "ja": "高空ウィンドシア加速――天幕外の気流はもっと荒いぞ！"
+      },
+      "post": {
+        "zh-TW": "漂亮。這是天幕每週三分鐘的校準空窗表——我會當你們衝破天幕的領航人。",
+        "en": "Cleanly done. Here's the three-minute weekly canopy gap—I'll be your navigator through the sky.",
+        "ja": "見事だ。天幕の週三分間の校正空白表を渡す――天幕突破の案内人は引き受けた。"
+      }
+    },
+    "ice_cap": {
+      "name": "阿斯翠·恩德比 冰棚試煉主",
+      "pre": {
+        "zh-TW": "星帆舊部罵我簽下極地封鎖協約……但若連冰冠城堡 冰棚的暴雪都看不穿，又怎麼去得了北極永晝？",
+        "en": "Old Star-Sail allies curse my polar pact... yet if you can't read a blizzard at Icecrown Bastion Ice Shelf, how will you reach the North Pole?",
+        "ja": "旧友に裏切り者と呼ばれても構わぬ。だが氷冠城 氷棚の吹雪すら見通せぬ者に、北極永昼は越えられまい。"
+      },
+      "mid": {
+        "zh-TW": "零度極風吹襲——在絕望中找回你的航向！",
+        "en": "Zero-degree gale—find your bearing inside despair!",
+        "ja": "零度の極風――絶望の中で航路を見出せ！"
+      },
+      "post": {
+        "zh-TW": "這具黃銅六分儀內側刻著極圈安全航線。去吧，替我們把星帆誓言帶回 #8 永晝日晷 部落。",
+        "en": "The safe polar route is etched inside this brass sextant. Go—carry the Star-Sail oath back to #8 Eternal Sundial Tribe.",
+        "ja": "この真鍮六分儀の内側に極圏安全航路が刻まれている。行け、星帆の誓いを #8 永昼日時計 集落へ届けてくれ。"
+      }
+    },
+    "tower": {
+      "name": "達維特·提格雷 高塔試煉主",
+      "pre": {
+        "zh-TW": "拿夢想對抗重力？真天真。我在方尖碑 高塔只把籌碼押在勝算更高的一邊——證明你值得我倒戈吧！",
+        "en": "Fighting gravity with dreams? Naive. At Obelisk Spire Tower I bet only on winners—prove you're worth backing!",
+        "ja": "夢で重力に挑むとは甘いな。オベリスク 高塔では勝算の高い側にしか賭けない――寝返る価値を証明してみろ！"
+      },
+      "mid": {
+        "zh-TW": "百萬伏特電漿釋放——看清技術與空想的差距！",
+        "en": "Megavolt plasma discharge—see the gap between tech and wishful thinking!",
+        "ja": "メガボルトプラズマ放出――技術と空想の差を思い知れ！"
+      },
+      "post": {
+        "zh-TW": "算盤撥清了——黑洞黨只會收割、絕不分享未來。終戰前夕，南極外圍雷達網由我替你們斷電！",
+        "en": "Numbers don't lie—the Party only harvests and never shares the future. Before the finale, I'll blackout the South Pole radar for you!",
+        "ja": "計算は済んだ――党は搾取するだけだ。決戦前夜、南極外縁のレーダー網は俺が落としてやる！"
+      }
+    },
+    "temple": {
+      "name": "阿爾俊·洛塔爾 神廟試煉主",
+      "pre": {
+        "zh-TW": "（褪去學徒偽裝，亮出聖金香爐）你不是黑洞黨的眼線……在北極永晝光 神廟最後一脈光紋熄滅前，請接受我的試煉。",
+        "en": "(Dropping his apprentice cloak, raising the golden censer) You're no Party spy... before the last light-vein of North Pole Eternal-Day Temple fades, accept my trial.",
+        "ja": "（見習いの装いを解き、聖金香炉を掲げる）党の密偵じゃないね……北極永昼光 神殿の最後の光紋が消える前に、試練を受けて。"
+      },
+      "mid": {
+        "zh-TW": "極晝光環綻放——讓天幕看見它最恐懼的光芒！",
+        "en": "Eternal-day halo bloom—show the canopy the light it fears most!",
+        "ja": "永昼光輪よ咲け――天幕が最も恐れる光を今ここに！"
+      },
+      "post": {
+        "zh-TW": "這道光之信物足以抗衡『絕對靜默』。諾克斯的部隊快到了，帶著星帆三誓原碑的拓印快走！",
+        "en": "This Light token can counter Absolute Silence. Nox's forces are closing in—take the original oath rubbing and go!",
+        "ja": "この光の印なら「絶対静黙」に抗える。ノックスの部隊が来る、三誓言原碑の写しを持って急いで！"
+      }
+    },
+    "labyrinth": {
+      "name": "納迪亞·卡莉 迷宮試煉主",
+      "pre": {
+        "zh-TW": "（戴著白色珊瑚枝半面具）空泛的正義救不了任何人。在南極永夜影 迷宮裡，直面你對宿敵的猶豫與恐懼吧。",
+        "en": "(Behind a white coral half-mask) Hollow justice saves no one. In South Pole Eternal-Night Labyrinth, confront your doubt toward your rival.",
+        "ja": "（白珊瑚の半面越しに）空虚な正義では誰も救えない。南極永夜影 迷宮で、宿敵への迷いと恐怖に向き合え。"
+      },
+      "mid": {
+        "zh-TW": "地磁暗影折疊——連退路都被吞沒時，你還敢前進嗎？",
+        "en": "Geomagnetic shadow fold—when retreat vanishes, do you still step forward?",
+        "ja": "地磁気の影が畳まれる――退路が消えてもまだ進めるか？"
+      },
+      "post": {
+        "zh-TW": "（揭開半面具）你們的眼神沒有動搖。隨我來——奇點穹宮地底的暗影秘道，現在為你們打開。",
+        "en": "(Lifting her half-mask) Your eyes didn't waver. Follow me—the shadow passage beneath Singularity Dome Palace opens now.",
+        "ja": "（半面を外す）その瞳は揺らがなかった。来て――特異点穹宮の地下暗影通路を、今開く。"
+      }
+    }
+  },
+  "follower_2v2_recruitment_and_coop": {
+    "unlock_requirement": "friend_codex_complete",
+    "protagonists_as_followers": [
+      {
+        "character_id": "chr_yeh_chengxi",
+        "name_zh": "葉澄汐",
+        "recruit_native": {
+          "zh-TW": "風向對了，就別猶豫！我帶著原本的宙獸跟琉璃珠跟你並肩上陣！",
+          "en": "The wind is right—no hesitation! I'm joining you with my native Chimeras and Glass Beads!",
+          "ja": "風向きが合ったら迷わない！いつもの宙獣と瑠璃玉で一緒に戦うよ！"
+        },
+        "recruit_custom": {
+          "zh-TW": "你想幫我換一套隊伍？沒問題，我最喜歡試試新的航路和戰術了！",
+          "en": "Want to build a custom squad for me? Count me in—I love trying new routes and tactics!",
+          "ja": "私のチームを組んでくれるの？大歓迎、新しい航路と戦術を試すの大好き！"
+        },
+        "coop_battle_start": {
+          "zh-TW": "雙打就交給我們吧！我從側翼切入，替你把風口打開！",
+          "en": "Leave this 2vs2 to us! I'll flank from the side and open a path for you!",
+          "ja": "ダブルバトルは任せて！私が側面から切り込んで風穴を開けるよ！"
+        }
+      },
+      {
+        "character_id": "chr_roen",
+        "name_zh": "洛恩",
+        "recruit_native": {
+          "zh-TW": "先看清軌跡，再決定怎麼破局。我用自己的宙獸與魔術方塊配置支援你。",
+          "en": "Read the trajectory first, then break the pattern. I'll back you up with my native Chimeras and Magic Cube loadout.",
+          "ja": "軌道を見極めてから崩す。自分の宙獣とルービックキューブ編成で援護しよう。"
+        },
+        "recruit_custom": {
+          "zh-TW": "把你的主力與裝備交給我指揮？很有意思的排列組合，我會把勝率算到最高。",
+          "en": "Entrusting your own Chimeras and gear to me? An intriguing permutation—I'll optimize our win rate.",
+          "ja": "君の宙獣と装備を任せてくれるのか？面白い組み合わせだ、勝率を最大化しよう。"
+        },
+        "coop_battle_start": {
+          "zh-TW": "2vs2 的變數比單打多了一倍——不過只要我們同步節奏，勝局早已註定。",
+          "en": "2vs2 doubles the variables—yet as long as we synchronize our tempo, victory is already calculated.",
+          "ja": "2vs2は変数が倍になるが、僕たちのリズムを合わせれば勝利は確定している。"
+        }
+      },
+      {
+        "character_id": "chr_amemori_sumiha",
+        "name_zh": "雨森澄羽",
+        "recruit_native": {
+          "zh-TW": "萬物皆有其節拍，聽見了就能並肩前行。我會以原本的宙獸與符籙卡片為你護航。",
+          "en": "All things have a rhythm; once you hear it, we can walk side by side. I'll escort you with my native Chimeras and Talisman Cards.",
+          "ja": "万物にはその拍がある。聴き取れれば共に歩めるわ。固有の宙獣と符籙カードで護衛するね。"
+        },
+        "recruit_custom": {
+          "zh-TW": "承蒙你託付自己的夥伴與裝備，我會細心傾聽牠們的呼吸，不負你的信任。",
+          "en": "Thank you for entrusting your own partners and gear to me. I'll listen closely to their rhythm and honor your trust.",
+          "ja": "あなたの大切な仲間と装備を預けてくれるのね。その呼吸に耳を澄ませ、信頼に応えるわ。"
+        },
+        "coop_battle_start": {
+          "zh-TW": "一呼一吸，雙人成陣。放心往前吧，背後交給我來照看。",
+          "en": "One breath in, one out—two as one formation. Step forward with confidence; I'll watch your back.",
+          "ja": "一呼一吸、二人で一つの陣。安心して前へ出て、背中は私が守るから。"
+        }
+      }
+    ],
+    "trial_masters_as_followers": [
+      {
+        "character_id": "chr_trial_kassin_rasheed",
+        "title_zh": "卡辛·拉西德 機房試煉主",
+        "recruit_line": {
+          "zh-TW": "星盤 機房的齒輪暫時交給徒弟看管——無論用我原生編成或你替我配的裝備，我都陪你打這場 2vs2。",
+          "en": "My apprentices can watch the Astrolabe Server Room—native gear or your custom squad, I'll stand with you in 2vs2.",
+          "ja": "星盤 サーバールームは弟子に任せた。固有編成でも君のカスタム編成でも、2vs2に付き合おう。"
+        },
+        "coop_line": {
+          "zh-TW": "力場校準完畢！你主攻，我封鎖對方的能量迴路！",
+          "en": "Field calibrated! You take point while I lock down their energy circuit!",
+          "ja": "フィールド較正完了！君が主攻だ、敵のエネルギー回路は私が封じる！"
+        }
+      },
+      {
+        "character_id": "chr_trial_li_cuiyun",
+        "title_zh": "黎翠雲 雨林試煉主",
+        "recruit_line": {
+          "zh-TW": "古樹 雨林的藤蔓可不會坐視不理！想用我的原生組合，還是借你的宙獸一起衝，儘管挑！",
+          "en": "The vines of the Ancient Tree Rainforest never sit idle! Native team or your own Chimeras—pick whichever you like!",
+          "ja": "古樹 熱帯雨林の蔓は黙って見ちゃいないよ！私の固有編成でも君の宙獣でも好きに選んで！"
+        },
+        "coop_line": {
+          "zh-TW": "雙打講究互相照應，就像共生林一樣——上吧！",
+          "en": "Double battles thrive on symbiosis, just like the rainforest—let's go!",
+          "ja": "ダブルバトルは共生林と同じ、支え合いが肝心さ——いくよ！"
+        }
+      },
+      {
+        "character_id": "chr_trial_tarani_keo",
+        "title_zh": "塔拉妮·凱奧 深海試煉主",
+        "recruit_line": {
+          "zh-TW": "哇，雙打邀約嗎？發光珊瑚 深海可比陸地熱鬧多了，原生或你幫我搭的裝備我都很期待喔！",
+          "en": "Ooh, a 2vs2 invite? Glowing Coral Deep Sea is way livelier—native or your custom kit, I'm excited either way!",
+          "ja": "わっ、2vs2のお誘い？発光サンゴ 深海みたいに賑やかだね、固有でもカスタムでも楽しみ！"
+        },
+        "coop_line": {
+          "zh-TW": "潮汐合拍囉！趁海流捲起來的時候一口氣反擊！",
+          "en": "The tide is in sync! Ride the surge and strike back together!",
+          "ja": "潮の流れが合ったよ！うねりに乗って一気に反撃しよう！"
+        }
+      },
+      {
+        "character_id": "chr_trial_kardu_bell",
+        "title_zh": "卡爾杜·貝爾 火山試煉主",
+        "recruit_line": {
+          "zh-TW": "哈哈！正想活動筋骨！用我地熱鍛造谷 火山的原生老夥計，還是你鍛造的新配裝，都痛快打一場！",
+          "en": "Ha! Just when I needed a warmup! My Geothermal Forge Volcano veterans or your custom loadout—let's make it fiery!",
+          "ja": "ははっ！ちょうど体を動かしたかったところだ！地熱鍛造谷 火山の相棒でも君の装備でも派手にやろう！"
+        },
+        "coop_line": {
+          "zh-TW": "熱度拉滿了！你來牽制，我把正面熔穿！",
+          "en": "Heat at maximum! You hold them down while I melt straight through the front!",
+          "ja": "火力全開だ！君が足止めしてくれ、正面は俺が溶かし抜く！"
+        }
+      },
+      {
+        "character_id": "chr_trial_viraj_sinha",
+        "title_zh": "維拉吉·辛哈 礦坑試煉主",
+        "recruit_line": {
+          "zh-TW": "老骨頭還能撐起半邊岩壁。原生隊伍也好、你的編隊也罷，只要能護住年輕人前行，老夫便同行。",
+          "en": "These old bones can still hold up half a cavern wall. Native team or your formation—I'll march beside you.",
+          "ja": "この老骨でも岩壁の半分は支えられる。固有編成でも君の編成でも、若者の道を護るため同行しよう。"
+        },
+        "coop_line": {
+          "zh-TW": "陣腳穩如古星碑 礦坑——放手進攻吧！",
+          "en": "Footing solid as the Ancient Stele Mine—strike freely!",
+          "ja": "足場は古星碑 鉱坑のごとく盤石だ——思い切り攻めなさい！"
+        }
+      },
+      {
+        "character_id": "chr_trial_sierra_tasman",
+        "title_zh": "席艾拉·塔斯曼 太空設施試煉主",
+        "recruit_line": {
+          "zh-TW": "太空電梯 太空設施剛好進入空窗期。要我帶原生空戰組，還是換穿你配的裝備執行雙打任務？",
+          "en": "Space Elevator Space Facility is in a quiet window. Want my native aerial squad or your custom kit for this 2vs2 op?",
+          "ja": "軌道エレベーター 宇宙施設はちょうど空き時間よ。固有の空戦組か、あなたのカスタム装備か選んで。"
+        },
+        "coop_line": {
+          "zh-TW": "高空視野已鎖定，雙人夾擊窗口打開了！",
+          "en": "High-altitude sightline locked—pincer window is open!",
+          "ja": "高空視界ロックオン、二人での挟撃ウィンドウが開いたわ！"
+        }
+      },
+      {
+        "character_id": "chr_trial_astrid_enderby",
+        "title_zh": "阿斯翠·恩德比 冰棚試煉主",
+        "recruit_line": {
+          "zh-TW": "冰冠城堡 冰棚的寒風教會我如何與同伴共暖。無論原生或你安排的隊伍，我都會冷靜執行。",
+          "en": "Ice Crown Castle Ice Shelf taught me how allies endure the cold together. Native or custom, I'll execute cleanly.",
+          "ja": "氷冠城 氷棚の寒風は仲間と支え合う術を教えてくれた。固有でもカスタムでも冷静に遂行するわ。"
+        },
+        "coop_line": {
+          "zh-TW": "封凍目標的退路——接下來交給你收尾。",
+          "en": "Their escape route is frozen shut—finish it.",
+          "ja": "退路は凍らせた——仕上げは任せるわ。"
+        }
+      },
+      {
+        "character_id": "chr_trial_dawit_tigray",
+        "title_zh": "達維特·提格雷 高塔試煉主",
+        "recruit_line": {
+          "zh-TW": "既然押注在你身上，雙打當然不能少了我！原生雷網還是你自訂的酷炫裝備，儘管端出來吧！",
+          "en": "Since I'm betting on you, count me in for 2vs2! My native lightning grid or your custom gear—let's see it!",
+          "ja": "君に賭けた以上、2vs2も外せないな！固有の雷網でも君のカスタム装備でも見せてくれ！"
+        },
+        "coop_line": {
+          "zh-TW": "電流串聯成功！這波 2vs2 連擊絕對帥翻全場！",
+          "en": "Current linked! This 2vs2 combo is going to light up the whole arena!",
+          "ja": "電流リンク成功！この2vs2コンボで会場を沸かせてやろう！"
+        }
+      },
+      {
+        "character_id": "chr_trial_arjun_lothal",
+        "title_zh": "阿爾俊·洛塔爾 神廟試煉主",
+        "recruit_line": {
+          "zh-TW": "北極永晝光 神廟的光不該只照著我一個人。無論原生夥伴或你替我準備的隊伍，我都願與你同行！",
+          "en": "The light of North Pole Eternal-Day Light Temple shouldn't shine on me alone. Native or custom team, I'll fight with you!",
+          "ja": "北極白夜光 神殿の光は僕一人のものじゃない。固有編成でも君の編成でも、一緒に戦うよ！"
+        },
+        "coop_line": {
+          "zh-TW": "光芒交會了！我們兩個一起把陰霾驅散吧！",
+          "en": "Our light converges! Together we'll scatter the gloom!",
+          "ja": "光が重なった！二人で暗雲を吹き飛ばそう！"
+        }
+      },
+      {
+        "character_id": "chr_trial_nadia_kali",
+        "title_zh": "納迪亞·卡莉 迷宮試煉主",
+        "recruit_line": {
+          "zh-TW": "南極永夜影 迷宮很寂靜，但偶爾與你並肩作戰也不錯。原生組隊或用你的配置都可以，走吧。",
+          "en": "South Pole Eternal-Night Shadow Maze is quiet, yet fighting beside you feels right. Native or your custom squad—let's move.",
+          "ja": "南極極夜影 迷宮は静かだけど、あなたと共闘するのも悪くないわ。固有でもカスタムでも構わない、行きましょう。"
+        },
+        "coop_line": {
+          "zh-TW": "影線已牽制住另一側——現在是你的回合。",
+          "en": "Shadow threads are pinning the other flank—your move.",
+          "ja": "影の糸でもう片方を縛ったわ——今よ、あなたの番。"
+        }
+      }
+    ],
+    "double_battle_category_barks": {
+      "WildNicheConflict": {
+        "zh-TW": "兩隻野生宙獸正在爭奪這片生態位！啟動 2vs2 協戰，小心牠們同時反撲！",
+        "en": "Two wild Chimeras are clashing over this ecological niche! Engaging 2vs2—watch for a double counterattack!",
+        "ja": "2体の野生宙獣が生態ニッチを巡って衝突している！2vs2共闘を開始、同時反撃に気をつけて！"
+      },
+      "DoubleNpcBattle": {
+        "zh-TW": "對面的雙人搭檔擺開陣勢了——正好讓他們見識我們的雙打默契！",
+        "en": "The rival duo has taken formation—let's show them what real 2vs2 synergy looks like!",
+        "ja": "向こうのコンビも陣形を整えたね——私たちのダブル連携を見せてやろう！"
+      },
+      "DoubleArenaBattle": {
+        "zh-TW": "雙打競技場的聚光燈亮起來了！全力配合，拿下這場勝利吧！",
+        "en": "The Double Arena spotlights are on! Sync up and claim this victory!",
+        "ja": "ダブルアリーナのスポットライトが点いた！息を合わせて勝利を掴もう！"
+      }
+    },
+    "rival_bond_easter_eggs": [
+      {
+        "id": "egg_2v2_licuiyun_vs_baiye",
+        "follower_id": "chr_trial_li_cuiyun",
+        "opponent_or_context": "chr_blackhole_leader_scout",
+        "opening_line": {
+          "zh-TW": "白夜·蒼！你在古樹 雨林埋下的竊聽種子，今天連根拔起還給你！",
+          "en": "Baiye Cang! Every wiretap seed you planted in Ancient Tree Rainforest gets uprooted right here!",
+          "ja": "白夜・蒼！古樹 熱帯雨林に仕掛けた盗聴の種、今日ここで根こそぎ返してやるよ！"
+        },
+        "victory_line": {
+          "zh-TW": "林間的風只替自由吹，不替監聽網傳話！漂亮的一仗！",
+          "en": "The forest wind carries freedom, not surveillance—what a clean win!",
+          "ja": "森の風は自由のために吹くものさ、盗聴網のためじゃない！見事な勝利だね！"
+        }
+      },
+      {
+        "id": "egg_2v2_viraj_vs_barba",
+        "follower_id": "chr_trial_viraj_sinha",
+        "opponent_or_context": "chr_blackhole_leader_enforcer",
+        "opening_line": {
+          "zh-TW": "巴爾巴，你把重力當成枷鎖，卻忘了大地真正的力量是承托萬物！",
+          "en": "Barba, you turned gravity into shackles and forgot that earth's true strength is holding life up!",
+          "ja": "バルバよ、重力を枷に変えてしまったな。大地の真の力は万物を支えることにあるのだ！"
+        },
+        "victory_line": {
+          "zh-TW": "古星碑的石脈不會說謊。願這場雙打能敲醒你沉重的心。",
+          "en": "The stone veins of the Ancient Stele Mine never lie. May this battle lighten your heavy heart.",
+          "ja": "古星碑の石脈は嘘をつかぬ。この戦いがそなたの重い心を解き放つことを願う。"
+        }
+      },
+      {
+        "id": "egg_2v2_dawit_vs_sara",
+        "follower_id": "chr_trial_dawit_tigray",
+        "opponent_or_context": "chr_blackhole_leader_vanguard",
+        "opening_line": {
+          "zh-TW": "薩拉統領，抱歉囉——方尖碑 高塔的高壓電網從今天起改接在自由這邊！",
+          "en": "Sorry Commander Sara—the Obelisk Tower grid is wired to the side of freedom starting today!",
+          "ja": "悪いなサラ統領——オベリスク 高塔の高圧電網は今日から自由側に繋ぎ替えたんだ！"
+        },
+        "victory_line": {
+          "zh-TW": "假警報的時代結束啦！你看，這道閃電比你的號角響亮多了吧？",
+          "en": "The era of false alarms is over! This lightning rings way louder than your horn, huh?",
+          "ja": "偽警報の時代は終わりだ！どうだ、この稲妻の方が角笛よりよっぽど響くだろ？"
+        }
+      },
+      {
+        "id": "egg_2v2_nadia_at_singularity",
+        "follower_id": "chr_trial_nadia_kali",
+        "opponent_or_context": "singularity_palace",
+        "opening_line": {
+          "zh-TW": "從南極永夜影 迷宮仰望這座倒懸高塔好幾年了……今天由我們親手替它關燈。",
+          "en": "I stared up at this inverted tower from the South Pole Shadow Maze for years... today we turn off its lights together.",
+          "ja": "南極極夜影 迷宮から何年もこの逆さの塔を見上げてきた……今日、私たちが灯りを落とすわ。"
+        },
+        "victory_line": {
+          "zh-TW": "黑影散去後，連南極的星空都變得清澈了。謝謝你帶我同行。",
+          "en": "Once the false shadow clears, even the South Pole sky shines crystal-bright. Thank you for bringing me.",
+          "ja": "偽りの影が晴れたら、南極の星空まで澄み渡ったわ。連れてきてくれてありがとう。"
+        }
+      },
+      {
+        "id": "egg_2v2_ngp_rematch_nox",
+        "follower_id": "rival_or_redeemed_executive",
+        "opponent_or_context": "chr_blackhole_chairman_nihilus_rematch",
+        "opening_line": {
+          "zh-TW": "諾克斯先生，這一次我們不是你的棋子，而是站在同一邊迎向星海的旅伴！",
+          "en": "Mr. Nox—this time we aren't pieces on your board, but travel partners facing the star-sea side by side!",
+          "ja": "ノクスさん、今度は盤面の駒じゃない。星海へ向かう対等な相棒として挑むよ！"
+        },
+        "victory_line": {
+          "zh-TW": "看吧，沒有玻璃罩的世界，我們依然走得既穩又遠！",
+          "en": "See? Even without a glass dome, we still walk steady and far!",
+          "ja": "見てよ、ガラスの蓋がなくても、私たちはこんなに遠くまで歩けるんだ！"
+        }
+      }
+    ]
+  }
+}

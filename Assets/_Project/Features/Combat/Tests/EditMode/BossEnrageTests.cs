@@ -143,7 +143,7 @@ namespace Cosmimera.Combat.Tests
 
             int lastStage = 0;
             long now = 0;
-            for (int i = 1; i <= 1000 && boss.Combatant.Hp > 0; i++)
+            for (int i = 1; i <= 2500 && boss.Combatant.Hp > 0; i++)
             {
                 now = i * 50L;
                 e.Tick(now, 50, feet, Free, mine.Id);

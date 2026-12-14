@@ -17,6 +17,7 @@ namespace Cosmimera.WorldGen
     /// <remarks>
     /// Pure and deterministic: every step uses its own fixed Pcg32 stream derived from <paramref name="seed"/>.
     /// Does not modify any random-planet planner or snapshot.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class LobbyPlanetPlanner
     {

@@ -1,0 +1,1026 @@
+{
+  "cr_aqua_slime_adolescent": {
+    "name": "碧浪鰭凝膠水怪",
+    "description": "身軀演化出流線型仿生水獺與海天使輪廓，翠海青藍水體更加凝聚，能靈巧破浪滑行。"
+  },
+  "cr_aqua_slime_adult": {
+    "name": "澤影水母史萊姆",
+    "description": "頂部化作八瓣流體水母鐘形傘蓋，內部蘊藏高壓冷液腔室，傘緣垂落六條發光的螺旋流體觸鬚。"
+  },
+  "cr_aqua_slime_juvenile": {
+    "name": "微露凝膠水滴",
+    "description": "渾圓半透明的晶藍凝膠水滴，通體散發果凍般柔和微光，落地時會帶著極高彈性輕快震顫。"
+  },
+  "cr_aqua_slime_overload": {
+    "name": "暴雨渦旋水神將",
+    "description": "溫和水母身形徹底解放為上下貫通的暴風水龍捲漏斗，高速抽吸地脈水分並捲起深藍暴雨雲幕。"
+  },
+  "cr_chrono_beetle_adolescent": {
+    "name": "雙叉游絲甲蟲",
+    "description": "前胸背板隆起如頭盔拱弧，前緣伸出分叉胸角與 Y 字雙叉頭角，內部游絲蓄能更加澎湃。"
+  },
+  "cr_chrono_beetle_adult": {
+    "name": "巨角避雷懷錶金龜",
+    "description": "頭頂延伸出超過體長三分之一的青銅三叉避雷巨角，厚重懷錶結構與甲蟲力學完美融合。"
+  },
+  "cr_chrono_beetle_juvenile": {
+    "name": "發條幼甲蟲",
+    "description": "剛從青銅發條蛋破殼而出的幼甲蟲，頭胸腹一體連通的單流形外骨骼中隱約傳來清脆滴答聲。"
+  },
+  "cr_chrono_beetle_overload": {
+    "name": "逆時雷暴機神金龜",
+    "description": "主發條扭力與靜電蓄能突破臨界點，鞘翅沿電磁滑軌懸浮展開，後翅全幅震盪出逆時雷暴力場。"
+  },
+  "cr_earth_golem_adolescent": {
+    "name": "裂紋重錘石偶",
+    "description": "經大地靈力淬鍊出陶泥核心與拼接岩板護甲，雙臂凝結成沉重裂紋石錘，每擊皆可撼地。"
+  },
+  "cr_earth_golem_adult": {
+    "name": "珀核晶簇岩怪",
+    "description": "寬肩厚背的重裝堡壘岩怪，厚實岩背與琥珀晶簇核心穩定共振，是難以撼動的大地壁壘。"
+  },
+  "cr_earth_golem_juvenile": {
+    "name": "萌芽圓墩泥偶",
+    "description": "由高密度黃土陶泥捏合而成的圓滾葫蘆墩小偶，頭頂嫩芽隨步伐輕晃，觸感溫潤厚實。"
+  },
+  "cr_earth_golem_overload": {
+    "name": "熔岩群峰泰坦",
+    "description": "琥珀地核進入極限超載，背部隆起三座聳立山峰，化身為步履間地動山搖的移動熔岩泰坦。"
+  },
+  "cr_fire_wisp_adolescent": {
+    "name": "雙棍火爪侍",
+    "description": "底部擴展為雙層熔岩結晶炭座，流線火軀抽高並凝結雙棍火爪，能施展迅捷連綿的烈焰打擊。"
+  },
+  "cr_fire_wisp_adult": {
+    "name": "浮灶雙劍衛",
+    "description": "焦炭與玄武熔岩重組為漂浮爐灶重甲，敞開式拱門灶口燃燒熾火，揮舞雙劍焚盡來敵。"
+  },
+  "cr_fire_wisp_juvenile": {
+    "name": "躍火炭芯靈",
+    "description": "以裂隙黑炭為基底的躍動火靈，粗糙炭隙中透出溫暖紅光，頂端火苗隨情緒歡快跳躍。"
+  },
+  "cr_fire_wisp_overload": {
+    "name": "日冕等離子炎神",
+    "description": "爐灶裝甲因極限高溫徹底燒紅並向外擴張，釋放出宛如太陽日冕般的熾白等離子烈焰。"
+  },
+  "cr_frostblade_penguin_adolescent": {
+    "name": "疾行滑刃企",
+    "description": "歷經換羽後體態化為流體力學水滴流線型，雙鰭凝聚薄冰利刃，能在冰面高速滑行切擊。"
+  },
+  "cr_frostblade_penguin_adult": {
+    "name": "霜刃重裝企鵝",
+    "description": "極地深海與暴雪淬鍊出的主力獵手，披覆霜鋼肩甲與防寒重羽，雙翼武裝為極光冰鋼斬刀。"
+  },
+  "cr_frostblade_penguin_juvenile": {
+    "name": "冰絨圓雛",
+    "description": "從幽藍冰蛋破殼滾出的圓滾企鵝幼雛，披覆蓬鬆銀灰絨毛，頭頂立著微光冰晶絨冠。"
+  },
+  "cr_frostblade_penguin_overload": {
+    "name": "極光絕對零度刀皇",
+    "description": "胸前冰川紋章突破極限，解放絕對零度核心並於頭頂展開五連極光刀冠，斬擊凍結一切。"
+  },
+  "cr_ice_snowman_adolescent": {
+    "name": "霜錐魔晶侍",
+    "description": "鬆散粉雪被高壓凝練為兩段式雪霜胸甲，周身環繞鋒銳霜錐魔晶，能精準投射寒冰碎刃。"
+  },
+  "cr_ice_snowman_adult": {
+    "name": "凜風冰鎧衛",
+    "description": "下半身重塑為倒立八稜旋轉暴風雪錐，能如高速自轉的冰霜鑽頭般破陣突進。"
+  },
+  "cr_ice_snowman_juvenile": {
+    "name": "絨雪微錐球",
+    "description": "由兩顆飽滿壓雪雪球疊合而成的小雪靈，柔和散射著清冷白光，頂著迷你冰錐帽搖晃前行。"
+  },
+  "cr_ice_snowman_overload": {
+    "name": "極寒暴雪魔神",
+    "description": "零度極光震碎壓雪鎧甲為四塊懸浮冰盾，裸露的深藍冰髓核心釋放出席捲戰場的極寒暴雪。"
+  },
+  "cr_ink_stele_adolescent": {
+    "name": "負碑墨玄龜",
+    "description": "青玄石硯化為六角格紋古岩龜甲，背甲中央龜趺石座矗立著嵌有發光硃砂印文的黑石殘碑。"
+  },
+  "cr_ink_stele_adult": {
+    "name": "玄岩龍龜馱碑獸",
+    "description": "巍峨如山的太古贔屭巨構，肩甲聳立斧劈皴山峰般的護山岩脊，背負鎮界古碑威嚴昂首。"
+  },
+  "cr_ink_stele_juvenile": {
+    "name": "懸空墨硯精",
+    "description": "圓潤古雅的八角青玄石端硯，中央墨池深蓄泛著幽紫光澤的活水墨，三顆懸浮墨珠隨念舞動。"
+  },
+  "cr_ink_stele_overload": {
+    "name": "萬古太虛墨碑山神",
+    "description": "太古禁制全面解封，鎮界神碑昇華為通天玄石神柱、三重飛簷古閣與八座環繞副碑的太虛矩陣。"
+  },
+  "cr_light_khepri_adolescent": {
+    "name": "荷魯斯金翼聖甲蟲",
+    "description": "青金石鞘翅微幅展開並浮現象形光紋，翅下伸出鏤空黃金薄翅，振翅時灑落神聖光屑。"
+  },
+  "cr_light_khepri_adult": {
+    "name": "凱布利神光巨甲蟲",
+    "description": "威嚴雄偉的巨型神聖甲蟲，寬闊拱形鞘翅上交織純金浮雕肋條與深藍青金石，舉足間聖光四射。"
+  },
+  "cr_light_khepri_juvenile": {
+    "name": "晨曦珠光小金甲",
+    "description": "嬌小渾圓的金工外骨骼與青金石背甲，散發如晨曦珠光般的溫潤金彩，喜愛追逐初升朝陽。"
+  },
+  "cr_light_khepri_overload": {
+    "name": "天穹拉神至高神殿態",
+    "description": "光屬性星界能量突破臨界，聖甲蟲半懸浮化為黃金圖騰神像，雙側浮現神殿方尖碑光刃。"
+  },
+  "cr_metal_vault_adolescent": {
+    "name": "武裝貨櫃輪式裝甲車",
+    "description": "箱體擴展為模組化戰術武裝貨櫃，加裝高承重輪組與背部氣動推進器，能高速壓制前線。"
+  },
+  "cr_metal_vault_adult": {
+    "name": "重裝工兵防暴堡壘",
+    "description": "主軀幹由三層咬合的六角形合金密封貨櫃構成，如移動防暴堡壘般為全隊撐起鋼鐵防線。"
+  },
+  "cr_metal_vault_juvenile": {
+    "name": "裝甲彈藥補給爬箱",
+    "description": "倒角方盒裝甲箱體配四隅防撞角件與警示條紋，雖體型小巧卻擁有驚人的結構抗震力。"
+  },
+  "cr_metal_vault_overload": {
+    "name": "太空電梯要塞堡壘",
+    "description": "內部聚變核心超載，貨櫃外壁如花瓣爆開露出鈦合金武器模組架，展現軌道要塞級火力。"
+  },
+  "cr_shadow_eye_adolescent": {
+    "name": "破篷幽爪靈",
+    "description": "黑霧拉長凝成暗紫血紋破舊斗篷，高拱兜帽陰影中懸浮血絲毒紫單眼，雙側探出利爪。"
+  },
+  "cr_shadow_eye_adult": {
+    "name": "破面虛空魔客",
+    "description": "戴著鑲嵌猩紅與幽青咒紋的黑曜破裂面具，長幾何鋸齒影子披風隨虛空氣流獵獵翻湧。"
+  },
+  "cr_shadow_eye_juvenile": {
+    "name": "黑霧絨球瞳",
+    "description": "圓滾的深淵黑霧小毛球，頭頂冒著紫青漸變鬼火絨角，中央大瞳靜靜凝視著周遭暗影。"
+  },
+  "cr_shadow_eye_overload": {
+    "name": "深淵巨瞳視界",
+    "description": "完全解放為深淵巨瞳形態，八道遮天黑影觸芒環繞引力場旋轉，凡被凝視者皆感時空凝滯。"
+  },
+  "cr_solmane_lion_adolescent": {
+    "name": "烈陽鬃獅",
+    "description": "進入亞成年抽長期，肩臀肌肉輪廓日趨鮮明，頸周熾金鬃毛在陽光下如躍動火焰般奪目。"
+  },
+  "cr_solmane_lion_adult": {
+    "name": "火鬃日曜聖獅",
+    "description": "頭頂加冕五芒純金太陽皇冠的王廷守護聖獸，每道烈陽鬃毛皆蘊含淨化暗影的熾熱王威。"
+  },
+  "cr_solmane_lion_juvenile": {
+    "name": "晨光幼獅",
+    "description": "剛從溫熱太陽火晶蛋破殼而出的圓潤幼獅，有著柔軟肚皮與短粗肉墊，眼瞳透出旭日金芒。"
+  },
+  "cr_solmane_lion_overload": {
+    "name": "全曜日冕天界聖天獅",
+    "description": "心臟神聖聚變核心完全解封，突破肉體極限化為沐浴全曜日冕的天界聖獅，威光普照穹宇。"
+  },
+  "cr_thunder_drone_adolescent": {
+    "name": "四軸電針巡邏機",
+    "description": "消光深灰立方體機殼配四軸碳纖維涵道推進器，下顎雙側高壓電極針隨時準備截擊目標。"
+  },
+  "cr_thunder_drone_adult": {
+    "name": "六軸特斯拉哨戒塔",
+    "description": "重裝懸浮六軸哨戒塔，機背搭載雙聯超導電容與太陽能板，前伸電漿放電叉能遠距壓制戰區。"
+  },
+  "cr_thunder_drone_juvenile": {
+    "name": "微電同軸偵察球",
+    "description": "掌上型軍規白導角球形偵察機，正面配備無遮擋大光圈掃描鏡頭，能靈巧懸浮探勘地形。"
+  },
+  "cr_thunder_drone_overload": {
+    "name": "天頂軌道電磁衛星",
+    "description": "超導電容進入極限超頻，展開雙座前傾高壓特斯拉線圈塔，如軌道衛星般從天頂傾瀉電磁轟擊。"
+  },
+  "cr_verdant_aquila_adolescent": {
+    "name": "碧羽風隼",
+    "description": "換羽後具備全時滯空能力，翼尖開縫初級飛羽能精準切開上升氣流，於林冠高空俯瞰全境。"
+  },
+  "cr_verdant_aquila_adult": {
+    "name": "千葉翡冠天鷲",
+    "description": "古樹神廟與翡翠風穹的領空霸主，深橄欖綠羽衣配古銅金領羽，展現絲緞般的王者光澤。"
+  },
+  "cr_verdant_aquila_juvenile": {
+    "name": "嫩芽小鷹",
+    "description": "剛從古木蛋破殼的幼雛，全身覆著春日山毛櫸嫩葉般的鮮亮黃綠背羽，目光清澈好奇。"
+  },
+  "cr_verdant_aquila_overload": {
+    "name": "神木穹天暴風鷲",
+    "description": "胸前古木核心綻放晨曦金生命射線，高空懸停展開三層式神木羽陣，捲動翠綠生機風暴。"
+  },
+  "cr_wind_bird_adolescent": {
+    "name": "青冠流風刃雀",
+    "description": "脫去稚氣化為高速氣動流線梭形身軀，青色冠羽與薄刃飛羽能切開強風高速穿梭。"
+  },
+  "cr_wind_bird_adult": {
+    "name": "嵐天三尾翔風鳥",
+    "description": "翼展近三米的嵐天寬翼猛禽，三道流風長尾穩定高空氣流，優雅俯衝即可掀起裂空狂風。"
+  },
+  "cr_wind_bird_juvenile": {
+    "name": "絨雲旋尾雛雀",
+    "description": "宛如剛從晴空摘下的飽滿棉花雲球雛雀，身後小旋尾一擺就能乘微風輕盈躍起。"
+  },
+  "cr_wind_bird_overload": {
+    "name": "罡風天穹狂鷹",
+    "description": "氣旋核心進入超載共振，青白雲羽因高壓離子化轉為深邃風暴灰，振翼震碎雲海。"
+  },
+  "cr_wood_puppet_adolescent": {
+    "name": "藤纏木刺傀儡",
+    "description": "木樁身軀經木靈力塑形出球窩關節與荊棘藤蔓，動作靈巧敏捷，能以木刺反制貼身來敵。"
+  },
+  "cr_wood_puppet_adult": {
+    "name": "古木盆景守衛魔偶",
+    "description": "外覆百年鐵杉與古樟樹皮重鎧，肩部聳立魯班鎖機關，宛如守護古林聖域的活體盆景巨偶。"
+  },
+  "cr_wood_puppet_juvenile": {
+    "name": "十字稻草木樁偶",
+    "description": "由兩段未去皮冷杉短木樁以圓木榫串接而成的質樸木偶，保留著天然樹皮與淡淡松木香氣。"
+  },
+  "cr_wood_puppet_overload": {
+    "name": "千機靈木神將",
+    "description": "年輪核心超載共鳴，全身木質卡榫懸浮解鎖化為千機木構陣列，隨心意重組攻防萬象。"
+  },
+  "earth_ankylo_hammer": {
+    "name": "岩砧甲龍",
+    "description": "背甲轉為方正整齊的玄武板岩塊並伸出鐵鏽短刺，尾槌膨大為沉重的方型鍛石槌。"
+  },
+  "earth_ankylo_pebble": {
+    "name": "石錘幼甲龍",
+    "description": "矮胖結實的小甲龍，背甲覆著幾塊圓滑小礫石，尾巴末端頂著一顆小巧結實的圓鐵球。"
+  },
+  "earth_anvil_ankylosaur": {
+    "name": "玄鐵鍛砧甲龍",
+    "description": "厚實寬闊的鐵岩甲龍完全體，雙肩展開古銅鉚邊厚盾，尾部鍛砧尾槌閃耀冷冽鋼灰光澤。"
+  },
+  "earth_anvil_ankylosaur_overload": {
+    "name": "超載重砧玄鋼甲皇",
+    "description": "超載時背甲板塊微幅浮起透出古銅金脈紋，周身張開六角鍛鋼力場，尾槌化為雙層巨砧。"
+  },
+  "earth_auric_sovereign": {
+    "name": "金塵岩偶",
+    "description": "巍然屹立的重岩金祭聖偶，雙臂如神殿立柱般厚重，通體鎏金結晶與翡翠石脈共鳴。"
+  },
+  "earth_cable_rat": {
+    "name": "噬纜渠鼠",
+    "description": "少年型態的地下破壞鼠，能憑藉外露的熔銅鑿齒輕鬆咬斷民用通訊電纜，並以長節環紋尾探測地脈震動。"
+  },
+  "earth_gilded_warden": {
+    "name": "金塵衛",
+    "description": "佩帶幾何金面甲的岩土行者，肩背覆蓋層疊板狀黏土與自然生長的璀璨金晶。"
+  },
+  "earth_lotus_cub": {
+    "name": "柱獅仔",
+    "description": "灰褐砂岩雕塑般的小獅獸，鼻尖翹起小巧象牙，能踩踏碎石在地形間迅速滑步穿梭。"
+  },
+  "earth_pebble_pawn": {
+    "name": "金塵偶",
+    "description": "圓潤敦實的小石偶，周身覆蓋薄金微粒，胸膛嵌有一顆散發溫潤微光的綠寶石晶核。"
+  },
+  "earth_pillar_chimera": {
+    "name": "柱獅獸",
+    "description": "雙肩扛著神廟石柱護甲，象鼻與利爪皆為硬質花崗岩構造，騰躍撲擊蘊含千鈞衝擊力。"
+  },
+  "earth_sewer_pip": {
+    "name": "暗渠幼鼠",
+    "description": "潛伏於城市下水道的幼年炭灰巨鼠，門牙已覆有微亮熔銅色琺瑯，擅長鑽入狹窄管線竊聽地下動向。"
+  },
+  "earth_subterranean_vermin": {
+    "name": "超載地脈蝕鼠王",
+    "description": "超載暴走的巨型暗渠掘道霸主，熾熱熔銅鑿齒與裝甲環紋尾可撕裂鋼筋地層，將整座街區的地下管網化為廢墟。"
+  },
+  "earth_temple_tuskbeast": {
+    "name": "柱獅廟衛",
+    "description": "身披蓮座與神廟石柱雕刻的宏偉石獸，象牙如雙重岩槍向前延伸，能遠距貫穿堅硬岩脈。"
+  },
+  "earth_tunnel_rat": {
+    "name": "掘道噬訊巨鼠",
+    "description": "黑洞黨地下暗渠破壞部隊的成年主力，炭灰拱背覆蓋厚實粗毛，能迅速挖掘秘密坑道並令敵軍地基崩塌。"
+  },
+  "fire_beacon_pylon": {
+    "name": "焰訊廣播柱",
+    "description": "加高桁架結構的少年型宣傳塔，四向高溫喇叭同步噴吐灼熱氣浪與單向洗腦口號，令戰場陷入焦躁狂熱。"
+  },
+  "fire_blazepanda": {
+    "name": "赤焰紅熊貓",
+    "description": "身形敦實的紅熊貓，頸間環繞奶油白與熾金火紋毛領，耳後與環紋尾端綻放雙層躍動焰毛。"
+  },
+  "fire_ember_crocodilian": {
+    "name": "爐鱷獸",
+    "description": "背甲呈現猴麵包樹般圓碩樹瘤，內部燃燒著熾紅火脈，橫掃尾擊會揚起漫天灼熱灰燼。"
+  },
+  "fire_ember_cub": {
+    "name": "燼鬃仔",
+    "description": "滾燙的赤褐小獅，頸圈生有一圈暗紅餘燼絨毛，奔跑時爪尖會踏出點點微小火星。"
+  },
+  "fire_emberkit_panda": {
+    "name": "火尾小熊貓",
+    "description": "寬頰圓臉、雙眼呈琥珀金光的幼年紅熊貓，背後微翹著短厚赤栗環紋尾與溫暖的橘金火星簇。"
+  },
+  "fire_hearth_monolith": {
+    "name": "爐鱷巨岩",
+    "description": "背負如高地立石與猴麵包巨樹共生的火山口甲盾，深淵大顎中常年含著熾熱赤紅火球。"
+  },
+  "fire_hornbill_casque": {
+    "name": "岩盔炎犀鳥",
+    "description": "巨喙明顯延長並於額頂成型黑曜石方盔，盔甲邊緣透出隱約灼熱的熔岩紅縫。"
+  },
+  "fire_hornbill_squab": {
+    "name": "炭喙小犀鳥",
+    "description": "黑白絨毛分明的小犀鳥，寬大暖橘鳥喙格外醒目，額頭上方微微隆起一小塊黑曜小瘤。"
+  },
+  "fire_inferno_broadcast": {
+    "name": "超載煉獄廣播塔",
+    "description": "爐心突破熔融臨界的超載巨塔，四向音波與煉獄熱浪交織成焚世共振場，將戰場化作無法冷卻的狂熱火海。"
+  },
+  "fire_magma_hornbill": {
+    "name": "黑曜熔盔巨犀鳥",
+    "description": "威嚴壯碩的成年巨犀鳥，巨型彎喙與高聳黑曜盔冠佈滿炙熱橘紅岩漿脈紋，羽甲厚重。"
+  },
+  "fire_magma_hornbill_overload": {
+    "name": "超載熔冠炎壁犀鳥皇",
+    "description": "超載時黑曜盔冠裂開浮現懸浮火山岩冠片，雙翼羽緣燃起橘金岩漿壁壘光紋，氣勢磅礴。"
+  },
+  "fire_mane_stalker": {
+    "name": "燼鬃獅",
+    "description": "肌肉結實的烈焰荒原獅，鬃毛如翻騰火浪般熾烈，額前凝結著三道發光熔岩裂紋。"
+  },
+  "fire_pyre_monarch": {
+    "name": "燼鬃焰獅",
+    "description": "威儀萬丈的三面烈火霸獅，鬃毛化為熊熊金紅蓮華火冠，每聲咆哮皆引動砂岩爆震。"
+  },
+  "fire_pyropanda": {
+    "name": "烈焰紅熊武者",
+    "description": "肩背展開三層焦紅至熾金的火焰鬃披肩，腕踝環繞焰毛護腕的紅熊武者，步伐沉穩而威儀凜然。"
+  },
+  "fire_siren_beacon": {
+    "name": "熾焰廣播塔",
+    "description": "黑洞黨標準恆戰狂熱廣播擴音塔，焦黑鍛鐵桁架支撐赤紅燃室與巨型亮金喇叭，日夜轟鳴灼燒意志與空氣。"
+  },
+  "fire_siren_horn": {
+    "name": "熾鳴擴音筒",
+    "description": "黑洞黨恆戰宣傳系統的幼年構裝體，焦黑鍛鐵底座內燃燒熾橘爐心，透過亮金喇叭口不斷放送刺耳警報與熱風。"
+  },
+  "fire_solapanda_overload": {
+    "name": "熾天聖炎紅熊",
+    "description": "額頂綻放立體三叉熾金焰冠，雙肩展開流體烈焰羽翼，尾端盛放十瓣外層與六瓣內核的聖炎蓮簇。"
+  },
+  "fire_spark_barkling": {
+    "name": "爐鱷仔",
+    "description": "披著厚實木皮斑紋甲殼的小鱷魚，甲縫間透出微弱紅火光澤，不時噴出零星火星。"
+  },
+  "ice_chill_wisp": {
+    "name": "寒寂幼靈",
+    "description": "漂浮於極夜冰霜中的幼年幽影靈體，碎裂黑冰殼內隱約閃爍冰晶青微光，會無聲吸取周圍微弱熱能。"
+  },
+  "ice_entropy_shade": {
+    "name": "熵寂冰影",
+    "description": "少年型態的熱寂靜默體，周身環繞懸浮黑冰棺片與幽紫寒霧，所過之處連聲音與電流都會迅速凝固衰減。"
+  },
+  "ice_frost_fledgling": {
+    "name": "霜角雛",
+    "description": "覆蓋厚實白絨的雪原幼獸，額頂生出一對冰晶小角，四肢嵌有穩固防滑的金屬掌爪。"
+  },
+  "ice_heatdeath_specter": {
+    "name": "超載熱寂幽皇",
+    "description": "超載降臨的終末熱寂靈尊，崩裂的黑冰巨棺展開冰晶青與幽紫寒域，令萬物步入永恆無聲的絕對靜止。"
+  },
+  "ice_hull_cutter": {
+    "name": "冰橇艇",
+    "description": "弧形木甲船身覆滿冰晶裝甲，桅頂架設旋轉觀測銅儀，能乘浮冰高速衝撞敵陣。"
+  },
+  "ice_narwhal_calf": {
+    "name": "冰芽小鯨",
+    "description": "圓潤可愛的靛灰幼鯨，額頭剛冒出一小截乳白短冰錐，透明胸鰭在寒流中輕盈擺動。"
+  },
+  "ice_narwhal_lancer": {
+    "name": "霜稜獨角鯨",
+    "description": "身形拉長並顯現六角雪晶背脊塊，額前長出帶有清晰螺旋紋的透亮冰牙，突刺銳利。"
+  },
+  "ice_polar_icebreaker": {
+    "name": "冰橇方舟",
+    "description": "圓弧重裝木船底配巨型冰刃雪橇，甲板列滿深海採水柱與天文觀測儀，破冰全速突襲。"
+  },
+  "ice_prism_narwhal": {
+    "name": "極淵稜晶一角鯨",
+    "description": "莊嚴修長的極海巨鯨，螺旋冰牙折射出極光翠青流彩，背部排列三枚六角冰淵晶柱。"
+  },
+  "ice_prism_narwhal_overload": {
+    "name": "超載極光稜鏡鯨皇",
+    "description": "超載時體側環繞六面懸浮六角冰鏡稜柱，尾鰭展開如北極極光帷幕般流轉璀璨。"
+  },
+  "ice_rime_strider": {
+    "name": "霜角獵獸",
+    "description": "雙翼裝配鍛鐵鉸鏈與金箔鞍軛的冰原獵獸，冰柱狀分叉巨角能精準導引極地寒氣。"
+  },
+  "ice_sled_buoy": {
+    "name": "冰橇仔",
+    "description": "手掌大小的雙橇冰滑構裝，中央玻璃採水瓶閃爍著冰藍結晶，貼地滑行時幾近無聲。"
+  },
+  "ice_tundra_dreadnought": {
+    "name": "霜角巨獸",
+    "description": "永凍裝甲巨型鹿角霜獸，機械冰裂翼展覆滿寒霜，破冰金屬尖爪能輕易粉碎堅硬凍土。"
+  },
+  "ice_zero_wraith": {
+    "name": "絕對零度棺靈",
+    "description": "成年型態的冰棺幽影使徒，中空熵寂核心不斷抽乾周遭熱力，以絕對零度領域凍結所有異議聲浪與能量流動。"
+  },
+  "light_foil_spark": {
+    "name": "箔環珠",
+    "description": "漂浮在半空的金色薄箔稜鏡，表面不時閃爍螢光點點，遇敵時以銳利光刺護身。"
+  },
+  "light_orbit_beacon": {
+    "name": "箔環儀",
+    "description": "外框為半圓閃爍螢光屏，胸口金箔核心穩定匯聚能量，能射出筆直聚焦的熾白光槍。"
+  },
+  "light_peacock_crest": {
+    "name": "日冕翠孔雀",
+    "description": "身形高挑優雅，長尾羽拖曳數枚金框日輪眼斑，頭頂三叉冠羽末端閃現暖橙火尖。"
+  },
+  "light_peacock_peachick": {
+    "name": "曦羽雛孔雀",
+    "description": "毛茸茸的翡翠綠小孔雀，頭頂立著三根金黃小羽芽，小尾羽帶著一顆閃亮的紅金小眼點。"
+  },
+  "light_radiant_cyclotron": {
+    "name": "箔環聖像",
+    "description": "懸浮電磁線圈托起璀璨七彩散射光扇，行星軌環高速公轉，可向遠方傾瀉扇形稜鏡光束。"
+  },
+  "light_solar_peacock": {
+    "name": "耀陽金屏綠孔雀",
+    "description": "華貴耀眼的成年孔雀，巨大對稱扇屏鑲嵌十餘枚發光日曜赤紅眼斑，冠羽如金焰綻放。"
+  },
+  "light_solar_peacock_overload": {
+    "name": "超載萬曜金屏孔雀皇",
+    "description": "超載時整個扇形尾屏化為懸浮金焰光輪，眼斑迸射純白日光與赤紅餘燼火星，耀眼奪目。"
+  },
+  "metal_anvil_calf": {
+    "name": "小砧幼犀",
+    "description": "圓滾敦實的幼年鍛鋼犀牛，鼻端豎立迷你鐵匠砧座短角與古銅鉚環，臉頰帶暖橘散熱氣孔，生性剛勇好衝撞。"
+  },
+  "metal_anvil_rhino": {
+    "name": "重鍛鐵砧犀牛",
+    "description": "完全體熔爐重裝巨犀，鼻端塑形為標準鐵匠鐵砧冠，肩背覆蓋四節交疊鍛鋼鞍甲與雙鑄鐵排氣煙囪，衝鋒足以震裂敵陣。"
+  },
+  "metal_anvil_rhino_overload": {
+    "name": "超載巨砧熔鍛犀",
+    "description": "突破熱力臨界的超載巨獸，肩後懸浮亮鋼巨砧神環與六片幾何散熱鰭陣列，蓄熱衝撞時如行走的移動熔爐要塞。"
+  },
+  "metal_armillary_sentry": {
+    "name": "渾天哨戒儀",
+    "description": "配備三軸正交黑金星環的少年型軌道哨兵，能即時解算彈道並從高空傾斜聚束金屬火力壓制地面。"
+  },
+  "metal_celestial_dreadnought": {
+    "name": "超載天球無畏艦",
+    "description": "過載解放的軌道殲滅要塞，外層展開多層正交星環砲陣與暗紅聚束光柵，單機即足以封鎖整片空域。"
+  },
+  "metal_chronos_engine": {
+    "name": "漏輪巨象",
+    "description": "巍峨的重裝機械巨象機兵，軀幹內嵌沉水浮碗水力計時輪系，雙足如鐵樁般鎮守陣線。"
+  },
+  "metal_citadel_colossus": {
+    "name": "闕翼城獸",
+    "description": "體型巍峨如王城門像，額戴角冠與青銅髭紋假面，雙重鋼翼可高拋重鐵砧轟擊遠距來敵。"
+  },
+  "metal_clock_chick": {
+    "name": "漏輪雛",
+    "description": "圓弧青銅齒輪幼雛，胸口嵌有微型浮碗漏刻水槽，每一步都伴隨清脆的齒輪發條滴答聲。"
+  },
+  "metal_forge_charger": {
+    "name": "鍛甲衝鋒犀",
+    "description": "低重心突擊姿態的少年鍛鋼犀，鼻橋演化為前後雙連鍛造鐵砧角，雙肩配古銅鉚釘護甲與胸前熔爐散熱格柵。"
+  },
+  "metal_gate_calf": {
+    "name": "闕翼犢",
+    "description": "四足短壯的青銅小牛，背脊嵌有迷你雙翼銅板與拱門紋章護額，每一步都踏得沉穩堅實。"
+  },
+  "metal_gear_strider": {
+    "name": "漏輪衛",
+    "description": "半披重甲的機械機關獸，雙肩裝配盤龍青銅連桿與報時鳴鐘音板，步履沉穩精準。"
+  },
+  "metal_gimbal_orb": {
+    "name": "衡環砲球",
+    "description": "黑洞黨軌道砲台系的幼年機兵，以黑曜鍛鋼雙軸平衡環包覆懸浮瞄準核心，能發射短促暗紅雷射標定目標。"
+  },
+  "metal_gyro_hummingbird": {
+    "name": "同軸磁軌蜂鳥",
+    "description": "精緻鋒銳的金屬蜂鳥構裝完全體，雙軸同心陀螺核心於鏤空胸腔自轉，雙軌針喙如超長狙擊管。"
+  },
+  "metal_gyro_hummingbird_overload": {
+    "name": "超載十字磁軌蜂鳥皇",
+    "description": "超載時四片電磁薄翼展開為對稱十字光翼，胸腔雙陀螺擴散三重高速氣流準星環。"
+  },
+  "metal_halberd_pangolin": {
+    "name": "玄鋼戟甲穿山皇",
+    "description": "身披三層交錯冷鍛瓦鱗甲的威猛巨穿山甲，長尾末段構成完整雙面月牙長戟與赤銅護環。"
+  },
+  "metal_halberd_pangolin_overload": {
+    "name": "超載熾戟玄甲皇",
+    "description": "超載展開十二片懸浮半圓鋼鱗護盾與熾白雙刃光戟，周身環繞高溫鍛鐵赤銅火花環。"
+  },
+  "metal_hummingbird_dart": {
+    "name": "針喙小蜂鳥",
+    "description": "掌心大小的珠白金屬小蜂鳥，長著一根纖細針管小嘴與單圈翡翠金環，振翅輕盈高速。"
+  },
+  "metal_hummingbird_hover": {
+    "name": "磁翼陀螺鳥",
+    "description": "身軀化為流線珠白鈦金機體，雙翼高頻振動成碧藍透明扇影，喙管加裝雙線散熱槽。"
+  },
+  "metal_orbital_armillary": {
+    "name": "軌道渾天砲台",
+    "description": "黑洞黨標準制空與精準火力投射機兵，拉絲吸積金渾天環高速旋轉鎖定座標，自遠距發動毀滅性聚束齊射。"
+  },
+  "metal_pangolin_lancer": {
+    "name": "戟尾鐵山甲",
+    "description": "背部鋼鱗明顯層疊加厚並浮現赤銅鉚釘，長尾末段長出單側銳利月牙戟刃，攻守兼備。"
+  },
+  "metal_pangolin_squire": {
+    "name": "鋼鱗幼穿山",
+    "description": "圓滾的冷鍛銀鋼幼年穿山甲，尾尖冒出小巧鈍口銅月刃芽，前爪包覆厚實鐵護套。"
+  },
+  "metal_winged_bull": {
+    "name": "闕翼牛",
+    "description": "肩甲化為神殿拱門門楣造型，鋼翼可彈射銳利金屬破片，靜止時呈現威嚴的五足浮雕姿態。"
+  },
+  "moon_longnight_wolf": {
+    "name": "夜痕霜狼",
+    "description": "身形巍峨如雪丘的巨型灰狼，拖著能震裂凍土的長尾，貼地繞背發動凜冽突襲。"
+  },
+  "moon_lunaveil_serpent": {
+    "name": "透月幻蟒",
+    "description": "如正弦波浪般游動的修長幻蟒，雙頰展露半透明水霧月鰭，透視腹內由斜向星軌環繞發光小象。"
+  },
+  "moon_night_pup": {
+    "name": "夜痕仔",
+    "description": "尾尖閃爍星光的幼狼，總能投下比自身龐大的影子，繞至敵後出爪奇襲。"
+  },
+  "moon_noctoboros_overload": {
+    "name": "超載永夜銜尾皇",
+    "description": "張開吞天巨口與三十片懸浮碎金星鱗，雙股星河貫穿透視腹，巨尾迴環為永夜銜尾星幕。"
+  },
+  "moon_ouroshade_serpent": {
+    "name": "銜尾幽宙蟒",
+    "description": "頸側展開五層水霧褶領宣告水副軸覺醒，張開四毒牙巨顎，以三環星象儀映照腹中小象與沙漏尾鉤。"
+  },
+  "moon_shade_wolf": {
+    "name": "夜痕狼",
+    "description": "墨藍孤狼，皮毛上的星斑隨呼吸明滅，疾衝時會在夜幕中拖曳出數道影殘像。"
+  },
+  "moon_umbraboa_serpent": {
+    "name": "影砂幼蟒",
+    "description": "以優雅螺旋盤踞成圓堆的暗紫金紋幼蟒，中段透視腹窗映照著一隻立體發光的小象剪影。"
+  },
+  "mythic_earth_bastion_triceratops": {
+    "name": "階巒山神角龍",
+    "description": "寬大頭盾刻出階梯山巒浮雕與抽象石印紋，三支礦晶角已具備正面撞碎岩壁的驚人硬度。"
+  },
+  "mythic_earth_citadel_overload": {
+    "name": "超載鎮嶽山神皇",
+    "description": "超載展開肩後雙重斷裂玄玉光輪與浮空岩盾群，角尖與盾脈透出熔金地心脈光，堅不可摧。"
+  },
+  "mythic_earth_crag_calf": {
+    "name": "磐岩幼角龍",
+    "description": "頂著小巧矩形花崗岩頭盾與三枚玉質萌芽小角的厚實幼龍，步伐沉穩如移動小岩丘。"
+  },
+  "mythic_earth_sovereign_triceratops": {
+    "name": "不動山神角龍",
+    "description": "風林火山四象之「不動山」完全體，巨型山巒頭盾嵌有古玉印紋，三支玄武岩晶巨角如山峰矗立。"
+  },
+  "mythic_fire_ember_tyrant": {
+    "name": "餘燼幼霸龍",
+    "description": "覆著暗紅焦岩鱗甲的小霸王龍，性格勇猛好鬥，咀嚼石塊時牙縫會濺出橘紅火星。"
+  },
+  "mythic_fire_inferno_overload": {
+    "name": "超載劫炎火神皇",
+    "description": "超載時黑曜岩甲裂解透出白熾烈焰，顎焰與尾鐮膨脹為太陽日珥般的高能火柱，焚盡一切阻礙。"
+  },
+  "mythic_fire_magma_tyrant": {
+    "name": "熔煙炎霸龍",
+    "description": "背脊隆起黑曜岩熔煙氣孔，尾部末段凝結成高溫焰刃，每一步都踏出焦灼熱浪。"
+  },
+  "mythic_fire_sovereign_tyrannosaur": {
+    "name": "烈火神霸龍",
+    "description": "風林火山四象之「烈火」完全體，下顎與胸腔如半敞熔爐噴吐陽炎，沿背脊排列火山黑曜煙囪棘。"
+  },
+  "mythic_thunder_gilt_fledgling": {
+    "name": "金羽幼雷鵬",
+    "description": "純白絨羽中夾著數根垂金初生刃羽的小神禽，額頂閃爍著青金電紋，振翅自帶細微雷鳴。"
+  },
+  "mythic_thunder_halo_roc": {
+    "name": "日輪雷鵬",
+    "description": "雙翼展幅大幅拉長為銳角金刃飛羽，身後浮現半環形雷光日輪，俯衝時如天雷降世。"
+  },
+  "mythic_thunder_sovereign_garuda": {
+    "name": "煌翼雷神鵬",
+    "description": "聖潔電白身軀配垂天煌金巨翼的神話金鵬，頭戴抽象雷戟金冠，背負完整幾何雷光日輪。"
+  },
+  "mythic_thunder_zenith_overload": {
+    "name": "超載天極雷神皇",
+    "description": "超載時主飛羽離體浮游如金色雷戟陣列，三重同心日輪迸發熾青雷弧，制霸蒼穹。"
+  },
+  "mythic_water_abyss_fry": {
+    "name": "玄冥幼鯤",
+    "description": "深青墨藍的圓潤小玄鯤，半透明墨紫鰭尾隨游動曳出點點銀星微光，彷彿懷抱一片袖珍夜海。"
+  },
+  "mythic_water_eclipse_overload": {
+    "name": "超載蝕月冥海皇",
+    "description": "超載時墨潮翼幕化為貫穿天海的雙重星雲深淵渦流，蝕月水環裂出六枚寒銀水鏡衛星。"
+  },
+  "mythic_water_sovereign_kunpeng": {
+    "name": "北冥玄潮鯤鵬",
+    "description": "修長流線的深海玄鯤化鵬形態，雙側墨潮紗幕巨翼如垂天之雲，額背懸浮暗銀蝕月水環。"
+  },
+  "mythic_water_tide_kun": {
+    "name": "墨潮玄鯤",
+    "description": "雙側胸鰭與背鰭大幅舒展為半透明墨潮雲翼，額頂浮現新月狀冷銀水環，於深海與高空自如穿梭。"
+  },
+  "mythic_wind_crest_glider": {
+    "name": "碧冠風神翼龍",
+    "description": "頭冠向後拉長為雙道青玉風旗標，修長雙翼能輕易切出劃破長空的真空氣流刃。"
+  },
+  "mythic_wind_gale_hatchling": {
+    "name": "疾風幼神龍",
+    "description": "初生的風神幼龍，短翼緣滲出碧青氣流薄邊，頭冠已冒出象徵風神血脈的小巧玉色雙羽。"
+  },
+  "mythic_wind_sovereign_pterosaur": {
+    "name": "疾風神翼龍",
+    "description": "風林火山四象之「疾風」完全體，雙道戰旗風冠與真空翼膜貫穿長空，胸前懸浮單一風眼金環。"
+  },
+  "mythic_wind_tempest_overload": {
+    "name": "超載蒼穹風神皇",
+    "description": "超載解放雙重環狀暴風眼輪與高能藍白電漿氣流尾帶，振翼即可引發震撼天穹的超音速氣旋。"
+  },
+  "mythic_wood_canopy_sauropod": {
+    "name": "翠簷林神龍",
+    "description": "頸背長出如古亭飛簷般的雙層林冠，頸側垂下柔和發光的瑩綠水露藤簾，滋養周遭萬物。"
+  },
+  "mythic_wood_grove_overload": {
+    "name": "超載森羅林神皇",
+    "description": "超載喚醒蒼翠光輪與萬藤水霧帷幕，頭頂繁花盛綻並垂落高密度生命螢絲，淨化戰場。"
+  },
+  "mythic_wood_sovereign_sauropod": {
+    "name": "徐林神腕龍",
+    "description": "風林火山四象之「徐林」完全體，三層翠林飛簷與盤根四足宛如移動古林，胸前年輪琥珀核緩緩脈動。"
+  },
+  "mythic_wood_sprout_sauropod": {
+    "name": "嫩林幼神龍",
+    "description": "肩脊萌生第一層嫩翠葉冠的長頸幼龍，四足踩踏苔蘚紋護蹄，步伐安詳而充滿生機。"
+  },
+  "shadow_abyss_nautilus": {
+    "name": "冥淵珠螺皇",
+    "description": "氣勢神祕的深淵鸚鵡螺，墨紫螺殼閃爍虹彩珍珠母貝層光，觸腕點綴幽藍深海發光星點。"
+  },
+  "shadow_abyss_nautilus_overload": {
+    "name": "超載夜潮星淵螺皇",
+    "description": "超載時螺旋貝殼外圍浮現半透明夜潮星雲光輪，長觸腕分化為閃爍星點的墨霧披紗。"
+  },
+  "shadow_false_balance": {
+    "name": "偏衡暗秤",
+    "description": "少年型態的失衡天秤構裝體，中央黑核日蝕樞軸悄然抽吸弱者能量，藉此執行不公配給與裁決。"
+  },
+  "shadow_false_scale": {
+    "name": "蝕日失衡天秤",
+    "description": "成年型態的極權審判法器，懸浮於半空的黑金鍛鋼雙秤盤刻意傾斜，藉虛假公正之名收割目標抗性與生機。"
+  },
+  "shadow_horizon_crocuta": {
+    "name": "碎骨視界鬣",
+    "description": "黑洞黨暗域巡邏清道夫的成年主力，玄黑紫羅蘭斑紋間流轉吸積金芒，虛空顎口足以咬碎重甲與通訊機匣。"
+  },
+  "shadow_horizon_cub": {
+    "name": "視界幼鬣",
+    "description": "黑洞黨先鋒隊培育的幼年暗淵斑鬣狗，斜背覆有玄黑紫紋，頸部配戴微光吸積盤項圈，擅長嗅探異議者行蹤。"
+  },
+  "shadow_horizon_hyena": {
+    "name": "暗淵巡鬣",
+    "description": "體格漸趨強健的巡邏斑鬣狗，頸部吸積盤金環穩定旋轉，能成群圍獵目標並以碎骨顎口清除殘留痕跡。"
+  },
+  "shadow_horizon_matriarch": {
+    "name": "超載蝕界鬣后",
+    "description": "突破臨界的暗淵鬣群首領，雙重吸積金環懸浮於肩背並牽引局部重力場，率領巡邏犬群吞噬一切異議火種。"
+  },
+  "shadow_horizon_panopticon": {
+    "name": "視界全監塔",
+    "description": "過載型態的巨型全景監視陣列，主屏結合四座側翼副監控屏、高壓雷達冠與絕緣電纜三爪臂，令目標無所遁形。"
+  },
+  "shadow_iron_cavalier": {
+    "name": "鐵弦騎",
+    "description": "身披繁枝巨樹紋玄鐵重鎧的極寒黑馬，蹄踏霜影伴隨共鳴嘯音，發動超長距貫穿衝鋒。"
+  },
+  "shadow_leaflet_dove": {
+    "name": "傳單密鴿",
+    "description": "少年型態的跨區宣傳信鴿，飛行時會灑落偽造民意傳單與微弱幻光羽粉，擾亂地方情報判斷。"
+  },
+  "shadow_micro_screen": {
+    "name": "微屏幼監",
+    "description": "幼年型態的黑洞黨監控構裝體，具備精巧復古黑曜映像管機身、雙兔耳天線與發光紫金事件視界獨眼。"
+  },
+  "shadow_nautilus_drifter": {
+    "name": "幽紋旋螺",
+    "description": "螺旋硬殼顯現優雅波狀珍珠斑紋，伸長的觸腕邊緣拖曳著淡藍水影霧絲，靜謐漂游。"
+  },
+  "shadow_nautilus_spat": {
+    "name": "墨殼小螺",
+    "description": "掌心大小的袖珍暗紫鸚鵡螺，白色螺紋繞了一圈半，八條短短小觸腕輕晃著探索暗流。"
+  },
+  "shadow_panoptic_screen": {
+    "name": "全視監控屏",
+    "description": "成年型態的倒角黑曜與古銅監控主屏，搭載曲面實體暗玻璃凝視之眼與拋物面雷達冠，將整片街區納入無死角監控。"
+  },
+  "shadow_propaganda_flock": {
+    "name": "超載洗腦鴿群",
+    "description": "超載分裂並同步共振的廣播信鴿編隊，無數幻光羽幕遮蔽天日，以鋪天蓋地的口號洪流瓦解敵軍士氣。"
+  },
+  "shadow_reverb_charger": {
+    "name": "鐵弦馬",
+    "description": "披覆層疊玄鐵甲片的修長戰駒，鬃毛宛如世界巨樹枝枒結著黑霜，直線突進迅捷凌厲。"
+  },
+  "shadow_rigged_tribunal": {
+    "name": "超載黑箱審判庭",
+    "description": "超載展開的巨型蝕日審判聖壇，多重黑金失衡天秤環繞黑曜蝕日核運轉，以不可逆的偽造判決吞噬戰場秩序。"
+  },
+  "shadow_rumor_squab": {
+    "name": "流言幼鴿",
+    "description": "黑洞黨宣傳部門飼養的幼年黑曜信鴿，頸部套著發光霓虹紫環，雙爪攜帶迷你吸積金密信筒穿梭巷弄。"
+  },
+  "shadow_slogan_pigeon": {
+    "name": "口號廣播信鴿",
+    "description": "成年型態的黑曜廣播信鴿，深炭灰虹彩雙翼振動間投射炫目紫金光幕，於高空重複播放極權口號迷惑敵方視聽。"
+  },
+  "shadow_tilted_plumb": {
+    "name": "傾衡幼錘",
+    "description": "黑洞黨黑箱審判法器的幼年構裝體，以黑曜鍛鋼小錘懸掛於暗紫霧面秤桿一端，自誕生起便刻意偏斜。"
+  },
+  "shadow_tundra_foal": {
+    "name": "鐵弦駒",
+    "description": "墨黑短毛覆著冷硬青灰鐵斑的小馬駒，奔跑時頸側會發出低沉如鐵弦共鳴般的震音。"
+  },
+  "shadow_wiretap_monitor": {
+    "name": "竊聽監屏",
+    "description": "進化為少年型態的竊聽終端，配備加寬黃銅鉚釘監視框體、雙側揚聲柵欄與高壓陰極射線線圈，專門截收地下通訊。"
+  },
+  "star_astrodra_overload": {
+    "name": "超載天雷星舟象",
+    "description": "四根巨型電漿星牙迸射金青雙色雷弧，雙耳舒展為星雲雷達穹傘，背部三座火山口直噴電漿金柱。"
+  },
+  "star_blaze_foal": {
+    "name": "星蹄駒",
+    "description": "蹄下迸濺火星、總是興沖沖往前衝刺的小馬，奔跑時會留下細碎的靜電火花。"
+  },
+  "star_hatcalf_elephant": {
+    "name": "帽耳電象",
+    "description": "垂耳如禮帽般寬大的小白象，頭戴別著金星與迷你金玫瑰的深藍紳士帽，背脊小火山口冒著靜電雲。"
+  },
+  "star_skyhoof_steed": {
+    "name": "星蹄天驥",
+    "description": "展開綴滿星點電光的黃金雙翼，以額上彎月角導引落雷，衝鋒時拖曳出震天雷軌。"
+  },
+  "star_storm_colt": {
+    "name": "星蹄騏",
+    "description": "長鬃化作持續跳躍的金色電弧，肩胛處已萌發出蓄勢待展的黃金翼芽。"
+  },
+  "star_tetracloud_elephant": {
+    "name": "四牙星穹象",
+    "description": "顎側覺醒四根跳躍金色電弧的雙層星牙，背鞍承載三座放電火山口與觀星羅盤，同步覺醒土系副軸。"
+  },
+  "star_volttusk_elephant": {
+    "name": "雙牙雲象",
+    "description": "雙耳覆著星軌古銅簷甲，寬簷帽拖曳三節飄飛金圍巾與星環，雙牙纏繞著噼啪作響的亮金雷環。"
+  },
+  "sun_array_skyheron": {
+    "name": "鏡環天鷺",
+    "description": "背負環形定日鏡陣與汲雲氣球管的天空鷺，能合焦萬道日光射出熾熱光束。"
+  },
+  "sun_heliostat_heron": {
+    "name": "鏡羽鷺",
+    "description": "單腳優雅佇立的光羽鷺，雙翼展開時會構成扇形鏡陣凝聚烈日光能。"
+  },
+  "sun_hexarose_fox": {
+    "name": "六尾玫靈狐",
+    "description": "弓頸修長、繫著金紅雙尾絲帶的六尾靈狐，胸前嫩綠雙葉標誌著木屬性副軸的覺醒。"
+  },
+  "sun_mirror_chick": {
+    "name": "鏡芽雀",
+    "description": "圓滾的日系雛鳥，頭頂的鏡面冠羽會隨太陽軌跡自動偏轉聚光。"
+  },
+  "sun_solakitsune_overload": {
+    "name": "九尾天陽狐",
+    "description": "三層盛開太陽玫瑰聖耳配翠綠花萼，身後九尾呈五層立體扇形綻放，達到光木雙軸的巔峰超載態。"
+  },
+  "sun_solpip_fox": {
+    "name": "曜尾幼狐",
+    "description": "奶白暖金的小耳廓狐，花瓣耳內襯著粉金花蕾與雙翠芽，身後高揚著微光朱紅狐尾。"
+  },
+  "sun_trisol_fox": {
+    "name": "三尾晨狐",
+    "description": "姿態修長的趾行靈狐，雙層玫瑰花瓣耳點綴翠綠萼葉，身後舒展三條 S 形暖金狐火長尾。"
+  },
+  "thunder_arc_weaver": {
+    "name": "電弧織網蛛",
+    "description": "進化為少年型態的干擾魔蛛，能以黑金螯肢編織帶電脈衝絲網，切斷民間通訊並麻痺闖入者。"
+  },
+  "thunder_aurora_lynx": {
+    "name": "極光電刃猞猁",
+    "description": "極致優雅凌厲的極地猛獸，雙耳簇化為叉狀電漿天線，四掌覆著冰晶雪鞋利爪。"
+  },
+  "thunder_aurora_lynx_overload": {
+    "name": "超載極光閃刃猞猁皇",
+    "description": "超載時肩背與頰髯燃起流動的極光紫青電弧披毛，六角冰晶準星紋懸浮於雙瞳前方。"
+  },
+  "thunder_crimson_crawler": {
+    "name": "赤磁蠕",
+    "description": "赤紅軀體佈滿荒原梭梭木般枯硬棘刺，張開雙顎可噴出撕裂沙塵的扇形高壓電弧。"
+  },
+  "thunder_dune_larva": {
+    "name": "赤磁仔",
+    "description": "圓潤鮮紅的沙漠幼蟲，身軀節環纏繞著跳躍明黃電弧，遇警即刻釋放近身電流環自衛。"
+  },
+  "thunder_emp_tarantula": {
+    "name": "脈衝電磁狼蛛",
+    "description": "成年型態的高壓訊號干擾節點，腹部高壓電容蓄滿螢光黃電弧，一舉癱瘓周遭電子設備並維持黑洞黨單向廣播網。"
+  },
+  "thunder_gobi_voltwyrm": {
+    "name": "赤磁沙龍",
+    "description": "龐大赤紅蟲軀半潛於沙浪之中，背脊磁環蓄能對準遠方後，轟出極長直線電漿雷射。"
+  },
+  "thunder_grid_arachnid": {
+    "name": "超載電網魔蛛",
+    "description": "超載啟動的巨型電磁蛛皇，八足化作高壓避雷塔支架，編織覆蓋整座區域的絕緣電磁牢籠。"
+  },
+  "thunder_jammer_mite": {
+    "name": "干擾電蟎",
+    "description": "黑洞黨科研員投放於基地與荒野的幼年電蛛，深炭黑甲殼閃爍電光紫紋，能釋放微弱雜訊干擾近距無線電。"
+  },
+  "thunder_lynx_kitten": {
+    "name": "電耳小猞猁",
+    "description": "毛絨雪白的小猞猁，寬大肉掌宛如穿上小雪鞋，兩隻大耳尖端立著一撮紫藍導電呆毛。"
+  },
+  "thunder_lynx_stalker": {
+    "name": "霜電雪猞猁",
+    "description": "身形變得修長敏捷，頰側長出蓬鬆冰青飾毛，耳尖延伸出筆直導電細簇，悄聲疾馳雪原。"
+  },
+  "water_abyss_angler": {
+    "name": "深淵黑顎巨鮟",
+    "description": "成年型態的兇殘伏擊型水棲宙獸，血紅雙瞳隱於漆黑海溝，待獵物逼近偽造光點便張開黑洞巨顎一口吞噬。"
+  },
+  "water_abyssal_leviathan": {
+    "name": "白渦海王",
+    "description": "巨尾一擺即掀動咆哮大漩渦，額頭與脊背橫斜著數支鋼製斷叉與船桅殘骨，威壓震懾深海。"
+  },
+  "water_catamaran_serpent": {
+    "name": "潮帆巨鰻",
+    "description": "巨大如浮島的雙體風帆巨鰻舟，雙側連綴彩繪水流側舷，乘踏季風怒濤疾速破浪。"
+  },
+  "water_gloom_fry": {
+    "name": "幽海幼鮟",
+    "description": "潛伏於深海裂谷暗流中的幼年鮟鱇宙獸，額前微弱電青誘燈能模擬訊號光點，誘騙小型目標靠近。"
+  },
+  "water_hadal_devourer": {
+    "name": "超載超淵吞噬鮟",
+    "description": "突破深淵水壓極限的超載海魔，周身懸浮多枚電青偽光誘餌，巨顎張合間捲起吞噬艦艇的深海渦流。"
+  },
+  "water_harpoon_cetacean": {
+    "name": "白渦鯨",
+    "description": "體側佈滿交錯暗藍海蝕疤痕，背上拖曳半截木桅與斷裂鐵叉，游動時在海面捲起深沉暗流。"
+  },
+  "water_ivory_calf": {
+    "name": "白渦仔",
+    "description": "圓潤雪白的小鯨魚，額頭帶著淡淡舊傷痕與小型水花噴孔，魚叉飾角在浪光下閃爍微光。"
+  },
+  "water_lotus_manatee": {
+    "name": "翠蓮溫瀾海牛",
+    "description": "從容溫厚的巨大海牛，背上雙層翠玉蓮葉正中綻開重瓣粉白聖蓮，鰭緣流淌柔和清泉光。"
+  },
+  "water_lotus_manatee_overload": {
+    "name": "超載清泉聖蓮海皇",
+    "description": "超載時粉白蓮花化為半透明翡翠光蓮，周身環繞七片懸浮發光小荷盤與療癒清泉氣泡幕。"
+  },
+  "water_manatee_calf": {
+    "name": "荷芽小海牛",
+    "description": "圓嘟嘟的淺藍灰小海牛，背脊中央頂著一片小圓嫩荷葉與米粒大花芽，性情溫順可親。"
+  },
+  "water_manatee_wader": {
+    "name": "蓮苞瀾海牛",
+    "description": "體軀圓壯且前槳寬闊，背脊舒展出一整片綴滿露珠的嫩荷葉盤，葉心托起含苞粉蓮。"
+  },
+  "water_skiff_eel": {
+    "name": "潮帆舟鰻",
+    "description": "腹部長出木紋雙浮筒外甲的飛浪海鰻，脊背張開硬質蟹爪帆，能藉季風破浪滑翔。"
+  },
+  "water_trench_lure": {
+    "name": "海溝誘燈鮟",
+    "description": "體色化作深海黑藍的少年伏擊獸，頭頂誘敵電燈光芒更為詭譎，專為黑洞黨引誘目標踏入水下監控網。"
+  },
+  "water_wave_elver": {
+    "name": "潮帆鰻",
+    "description": "身軀如銀色細鰻，背部生出半透明蟹爪形水膜小翼，能在起伏波浪間輕盈滑行。"
+  },
+  "wind_bergglider_gull": {
+    "name": "霧翼鷗",
+    "description": "修長雙翼如古船橫帆展開，羽尖折射著翠綠冰山霧光，高空俯衝迅疾如氣旋利箭。"
+  },
+  "wind_blackwing_corvus": {
+    "name": "墨翼鋼刃渡鴉",
+    "description": "成年型態的墨黑虹彩鋼刃渡鴉，雙翼展開如成排冷銀鐮刃，是黑洞黨切斷空中支援與通訊鏈的致命暗影。"
+  },
+  "wind_crossbow_fledgling": {
+    "name": "霧翼雛",
+    "description": "白灰絨毛的小海鳥，翼梢刻有細緻木弓張弦紋路，能順著海風疾速貼地竄行。"
+  },
+  "wind_dusk_corvid": {
+    "name": "暮刃幼鴉",
+    "description": "黑洞黨夜間偵察用的幼年黑羽渡鴉，狹長羽翼邊緣已長出冷銀鍛鋼鋸齒，暗紅夜視雙瞳能穿透黑夜薄霧。"
+  },
+  "wind_flute_cruiser": {
+    "name": "笛風巡舟",
+    "description": "張開彩繡滑翔翼的氣動巡航飛舟，兩側排列著排笛風孔，能乘高空疾風優雅滑行。"
+  },
+  "wind_frigate_chick": {
+    "name": "緋囊雛軍艦",
+    "description": "裹著絨毛的黑灰小海鳥，胸前已鼓著一顆淡紅小氣囊與短短剪叉尾，眼神機靈好動。"
+  },
+  "wind_frigate_glider": {
+    "name": "平流音爆軍艦鳥",
+    "description": "極具氣動美感的成年巨型軍艦鳥，W 字翼展俐落修長、雙叉剪尾銳如風刃，胸囊閃爍氣壓紋。"
+  },
+  "wind_frigate_glider_overload": {
+    "name": "超載音障破穹艦皇",
+    "description": "超載時翼尖拖曳雙重音爆雲白錐環，緋紅喉囊與胸羽脈動青銀靜電弧流，疾速突破音障。"
+  },
+  "wind_frigate_skimmer": {
+    "name": "剪風掠海鳥",
+    "description": "雙翼拉長呈現俐落 W 字窄長折角，翼緣覆著晴空青銀破風羽片，喙尖銳利如矛。"
+  },
+  "wind_monsoon_galeon": {
+    "name": "笛風天舟",
+    "description": "流線重層的御風天舟，舟翼懸垂繁複幾何刺繡雲帆，長笛風門全開即可噴湧席捲長空的颶風。"
+  },
+  "wind_pelagic_soarer": {
+    "name": "霧翼天翁",
+    "description": "翼展蔽天、羽梢拖曳幽海霧氣與破冰帆布流蘇，振翼即可掀出席捲遠方的扇形狂颶。"
+  },
+  "wind_razor_raven": {
+    "name": "鋼刃掠鴉",
+    "description": "少年型態的高空攔截渡鴉，飛行幾乎不發聲響，俯衝時以鉸接鍛鋼飛羽瞬間斬斷敵方天線與無人機。"
+  },
+  "wind_reed_skiff": {
+    "name": "笛風舟",
+    "description": "梭形浮空音管小舟，舟首飾有三孔細竹笛管，隨微風飄行時會發出悠揚清越的鳴響。"
+  },
+  "wind_voidgale_nevermore": {
+    "name": "超載虛風絕鴉",
+    "description": "超載覺醒的蒼穹斬刃鴉王，疾風捲動無數浮空鋼羽鐮刀，於夜空劃出宣告絕望的紅外殘影。"
+  },
+  "wood_abyss_nepenthes": {
+    "name": "深淵蝕籠巨植",
+    "description": "成年型態的巨型食肉豬籠植獸，囊中沸騰著劇毒蝕骨酸液，常被黑洞黨部署於要道以封鎖區域並誘捕敵軍。"
+  },
+  "wood_acid_bud": {
+    "name": "蝕酸幼籠",
+    "description": "黑洞黨生化封鎖植獸的幼年形態，暗墨綠蠟質葉冠包覆微小的深紫腐蝕酸液囊，會散發甜膩毒霧吸引獵物。"
+  },
+  "wood_bamboo_okapi": {
+    "name": "翠槍穿雲霍加狓",
+    "description": "修長典雅的成年翠竹霍加狓，三節中空翠竹長角末端開出裂瓣吹口，肩背垂掛露珠藤蔓。"
+  },
+  "wood_bamboo_okapi_overload": {
+    "name": "超載萬竹翠槍皇",
+    "description": "超載時雙角延伸並於背脊浮現六支懸浮翠竹槍管陣列，頸肩綻放含露翡翠光葉環。"
+  },
+  "wood_betel_sprout": {
+    "name": "檳冠仔",
+    "description": "盤繞在林間枝條上的翡翠細蛇，頭頂綻放一束潔白檳榔小花與隨風輕舞的細絲飄帶。"
+  },
+  "wood_blight_pitcher": {
+    "name": "腐沼豬籠草",
+    "description": "捕蟲囊膨脹成深紫網紋毒壺的少年植獸，寬唇折蓋不停滴落螢光毒紫酸液，於地面形成難以跨越的腐蝕泥沼。"
+  },
+  "wood_canopy_regent": {
+    "name": "蔓冠虹禽",
+    "description": "盤踞巨木頂端的七彩神禽，雙重虹彩長尾如垂藤流光，周身綻放生機盎然的翠玉繁花。"
+  },
+  "wood_eclipse_carnivore": {
+    "name": "超載蝕日食肉王",
+    "description": "超載變異的極巨化蝕腐植魔，數座沸騰紫酸巨囊環繞王冠葉瓣，能瞬間將整片陣地化為吞噬一切的腐毒沼澤。"
+  },
+  "wood_fern_chick": {
+    "name": "蔓冠雛",
+    "description": "蓬鬆翠綠的小幼鳥，頭頂生出初萌的捲曲蕨葉冠羽，雙足踏著金木雕花般的輕巧枝座。"
+  },
+  "wood_garland_serpent": {
+    "name": "檳冠蛇",
+    "description": "鱗片如青翠棕櫚葉層疊排布，頸側展開繁茂花枝與綢緞般半透明的木葉領巾。"
+  },
+  "wood_lotus_wyrm": {
+    "name": "檳冠龍",
+    "description": "七重繁花蛇冠高聳展開，修長軀體纏繞巨樹藤蔓與漩渦水花披肩，氣勢華麗非凡。"
+  },
+  "wood_okapi_fawn": {
+    "name": "竹芽幼加狓",
+    "description": "大耳長腿的小霍加狓幼獸，額頂冒出兩截嫩綠短竹芽，後腿已浮現優雅淡白條紋。"
+  },
+  "wood_okapi_stalker": {
+    "name": "青節霍加狓",
+    "description": "四肢修長且覆上清晰白紋，額頂延伸出兩支雙節翠竹直管角，頸側垂掛生機嫩葉纓。"
+  },
+  "wood_plume_peafowl": {
+    "name": "蔓冠翎",
+    "description": "羽翼舒展的熱帶孔雀型錦鳥，背負流線捲紋蔓藤，雙爪覆蓋堅韌的金屬木質硬鱗。"
+  }
+}

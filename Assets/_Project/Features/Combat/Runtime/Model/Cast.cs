@@ -206,6 +206,7 @@ namespace Cosmimera.Combat
     /// REQ: docs/design/combat.md#CD; user decision 2026-11-07: a cooldown starts at the instant the cast is accepted.
     /// Time watermark: every call taking nowMs requires nowMs >= the latest nowMs passed to <see cref="Start"/> or <see cref="Reset"/>.
     /// Invariant: ReadyAtMs(slot) &lt;= CombatTime.MaxMs + int.MaxValue for every slot (no Int64 wrap).
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class MoveCooldowns
     {
@@ -457,9 +458,10 @@ namespace Cosmimera.Combat
             int damageScalePermille = 1000, bool isGuardAttack = false, WeaponTrait weaponTrait = WeaponTrait.None,
             int ailmentBuildupPermille = 1000, int buffBonusPercent = 0,
             bool isPlusMove = false, PlusMoveTuning plusTuning = null, bool guaranteedCrit = false,
-            int ailmentDurationPermille = 1000)
+            int ailmentDurationPermille = 1000, int elementDamagePermille = 1000)
         {
             WeaponTrait = weaponTrait;
+            ElementDamageOffsetPermille = elementDamagePermille - 1000;
             AilmentBuildupOffsetPermille = ailmentBuildupPermille - 1000;
             AilmentDurationOffsetPermille = ailmentDurationPermille - 1000;
             BuffBonusPercent = buffBonusPercent;
@@ -526,6 +528,8 @@ namespace Cosmimera.Combat
         public int PowerDeltaPercent { get; }
 
         private int WeaponPowerOffsetPermille { get; }
+
+        private int ElementDamageOffsetPermille { get; }
 
         private int AttackerLevelPpmOffset { get; }
 
@@ -624,9 +628,14 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: 1..DamageModel.MaxWeaponPermille for an Accepted cast. Side effects: none.</remarks>
         public int WeaponPowerPermille => 1000 + WeaponPowerOffsetPermille;
 
-        /// <summary>Move power after the frozen weather delta and weapon multiplier.</summary>
-        /// <remarks>Pre: obtained from an Accepted BeginCast. Post: as DamageModel.ScalePower(power, delta, weapon). Side effects: none.</remarks>
-        public int EffectivePower => DamageModel.ScalePower(Move.Power, PowerDeltaPercent, WeaponPowerPermille);
+        /// <summary>Elemental balance damage multiplier frozen at cast time, permille (1000 in v1).</summary>
+        /// <remarks>Pre: none. Post: 1..CombatBalanceTuning.MaxElementPermille (1000 on default). Side effects: none.</remarks>
+        public int ElementDamagePermille => 1000 + ElementDamageOffsetPermille;
+
+        /// <summary>Move power after the frozen weather delta, weapon multiplier, and elemental balance multiplier.</summary>
+        /// <remarks>Pre: obtained from an Accepted BeginCast. Post: as DamageModel.ScalePowerByPermille(DamageModel.ScalePower(power, delta, weapon), elementDamage). Side effects: none.</remarks>
+        public int EffectivePower => DamageModel.ScalePowerByPermille(
+            DamageModel.ScalePower(Move.Power, PowerDeltaPercent, WeaponPowerPermille), ElementDamagePermille);
 
         /// <summary>Whether this cast was upgraded into a Z-A Plus Move.</summary>
         /// <remarks>Pre: none. Post: false on default(CastContext). Side effects: none.</remarks>
@@ -674,7 +683,8 @@ namespace Cosmimera.Combat
             return new CastContext(Move, MasteryPercent, RangePercentSum, CooldownMs, CastAtMs,
                 PowerDeltaPercent, WeaponPowerPermille, AccuracyDelta, CritRatePermille, CritDamagePercent,
                 Attack, AttackerLevelPpm, DamageScalePermille, IsGuardAttack, WeaponTrait,
-                AilmentBuildupPermille, BuffBonusPercent, IsPlusMove, plus, guaranteedCrit, AilmentDurationPermille);
+                AilmentBuildupPermille, BuffBonusPercent, IsPlusMove, plus, guaranteedCrit, AilmentDurationPermille,
+                ElementDamagePermille);
         }
 
         internal CastContext WithAccuracyDeltaOffset(int delta)
@@ -691,7 +701,8 @@ namespace Cosmimera.Combat
             return new CastContext(Move, MasteryPercent, RangePercentSum, CooldownMs, CastAtMs,
                 PowerDeltaPercent, WeaponPowerPermille, AccuracyDelta + delta, CritRatePermille, CritDamagePercent,
                 Attack, AttackerLevelPpm, DamageScalePermille, IsGuardAttack, WeaponTrait,
-                AilmentBuildupPermille, BuffBonusPercent, IsPlusMove, plus, GuaranteedCrit, AilmentDurationPermille);
+                AilmentBuildupPermille, BuffBonusPercent, IsPlusMove, plus, GuaranteedCrit, AilmentDurationPermille,
+                ElementDamagePermille);
         }
     }
 
@@ -780,6 +791,7 @@ namespace Cosmimera.Combat
     /// Heals from trait events go through the same HP path and are reported back via NotifyHpChanged too, keeping
     /// the "notify after every HP change" contract of <see cref="EffectBook.NotifyHpChanged"/>.
     /// Invariant: 0 &lt;= Hp &lt;= MaxHp.
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class Combatant
     {
@@ -793,6 +805,7 @@ namespace Cosmimera.Combat
         private readonly ModifierTotals _totals = new ModifierTotals();
         private readonly AilmentBook _ownAilments;
         private AilmentBook _boundAilments;
+        private CombatBalanceTuning _combatBalance = CombatBalanceTuning.Default;
         private int _hpMultiplier = 1;
         private int _gearHpPoints;
         private int _gearHpPercent;
@@ -855,6 +868,35 @@ namespace Cosmimera.Combat
             OverloadGauge = new OverloadGauge(tuning.Max, tuning.SegmentCost);
         }
 
+        /// <summary>Active combat balance tuning for HP floor, speed-to-crit, Burn attack penalty, and elemental damage scale.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public CombatBalanceTuning CombatBalance => _combatBalance;
+
+        /// <summary>Applies a <see cref="CombatBalanceTuning"/> set to this combatant and its own ailment book, re-deriving MaxHp.</summary>
+        /// <remarks>
+        /// Pre: tuning != null.
+        /// Post: CombatBalance == tuning; own Ailments.Tuning == tuning; MaxHp re-derived with current Level and HpBaseFlat;
+        ///       Hp preserves damage taken when MaxHp grows or clamps to MaxHp when MaxHp shrinks.
+        /// Side effects: mutates CombatBalance, own AilmentBook tuning, MaxHp, and Hp.
+        /// </remarks>
+        public void ConfigureCombatBalance(CombatBalanceTuning tuning)
+        {
+            Contract.Requires(tuning != null, "tuning must not be null");
+            _combatBalance = tuning;
+            _ownAilments.ConfigureCombatBalance(tuning);
+            int oldMax = MaxHp;
+            int newMax = DeriveMaxHp(_core.Hp);
+            MaxHp = newMax;
+            if (newMax >= oldMax)
+            {
+                Hp += newMax - oldMax;
+            }
+            else if (Hp > newMax)
+            {
+                Hp = newMax;
+            }
+        }
+
         /// <summary>This combatant's elemental status ailment gauges and active windows (follows the bound creature when synced).</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public AilmentBook Ailments => _boundAilments ?? _ownAilments;
@@ -911,7 +953,10 @@ namespace Cosmimera.Combat
         /// </remarks>
         private int DeriveMaxHp(int hpPoints)
         {
-            long baseHp = (long)_stats.MaxHpFromPoints(hpPoints + _gearHpPoints) * _hpMultiplier;
+            int rawHp = _combatBalance.HpBaseFlat > 0
+                ? _stats.MaxHpFromPoints(hpPoints + _gearHpPoints, _combatBalance.HpBaseFlat, LevelCurve.Ppm(_level))
+                : _stats.MaxHpFromPoints(hpPoints + _gearHpPoints);
+            long baseHp = (long)rawHp * _hpMultiplier;
             long scaled = baseHp * (100L + _gearHpPercent) / 100L;
             if (scaled < 1)
             {
@@ -1272,7 +1317,9 @@ namespace Cosmimera.Combat
                 cooldownsOverride.Start(slot, nowMs, cd);
             }
 
-            int critRatePermille = (int)ClampLong(_rules.CritBaseRatePermille + (_totals.CritRateDelta + weaponCritRate) * 10,
+            int speedCritPermille = _combatBalance.SpeedCritBonusPermille(_core.Speed);
+            int critRatePermille = (int)ClampLong(
+                _rules.CritBaseRatePermille + (_totals.CritRateDelta + weaponCritRate) * 10 + speedCritPermille,
                 0, DerivedStats.Permille);
             int critDamagePercent = (int)ClampLong(_rules.CritBaseDamagePercent + _totals.CritDamageDelta + weaponCritDmg,
                 100, DamageModel.MaxCritDamagePercent);
@@ -1285,7 +1332,7 @@ namespace Cosmimera.Combat
             int attack = _core.Attack(move.Polarity);
             if (Ailments.IsActive(Ailment.Burn, nowMs))
             {
-                attack = System.Math.Max(0, attack - 10);
+                attack = System.Math.Max(0, attack - _combatBalance.BurnAttackPenalty);
             }
 
             PlusMoveTuning resolvedPlus = isPlusMove ? (plusTuning ?? PlusMoveTuning.Default) : null;
@@ -1320,7 +1367,8 @@ namespace Cosmimera.Combat
                 damageScalePermille, isGuardAttack, trait,
                 buildupPermille,
                 trait == WeaponTrait.BuffBoost ? weaponTraits.BuffBonusPercent : 0,
-                isPlusMove, resolvedPlus, guaranteedCrit, ailmentDurationPermille);
+                isPlusMove, resolvedPlus, guaranteedCrit, ailmentDurationPermille,
+                _combatBalance.ElementDamagePermille(move.Element));
 
             if (move.SelfEffects != null && move.SelfEffects.Count > 0)
             {
@@ -1502,7 +1550,9 @@ namespace Cosmimera.Combat
         // REQ: combat.md#暴擊 — base from balance.json#crit, raised by crit_rate_mod / crit_damage_mod percentage points.
         private int CritRatePermille()
         {
-            return (int)ClampLong(_rules.CritBaseRatePermille + _totals.CritRateDelta * 10, 0, DerivedStats.Permille);
+            int speedCritPermille = _combatBalance.SpeedCritBonusPermille(_core.Speed);
+            return (int)ClampLong(_rules.CritBaseRatePermille + _totals.CritRateDelta * 10 + speedCritPermille,
+                0, DerivedStats.Permille);
         }
 
         private int CritDamagePercent()

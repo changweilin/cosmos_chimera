@@ -14,6 +14,7 @@ namespace Cosmimera.WorldGen
     /// Pure function of (planet radius, layout, margin): every client gets the same answer for the same direction, so
     /// scatter stays reproducible in co-op. Distances are straight-line in metres to straight road segments: a ≤ 8 m
     /// segment sags ≤ 3 cm below the sphere at R ≥ 320 m, which moves a lateral distance of ≥ 1 m by under a millimetre.
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class LayoutClearance
     {

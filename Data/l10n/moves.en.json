@@ -1,0 +1,1042 @@
+{
+  "earth_boulder_roll": {
+    "name": "Boulder Roll",
+    "description": "Unleashes a mid-range Earth attack in a straight line (Power 58); inflicts 45 Weighted buildup."
+  },
+  "earth_conduit_collapse": {
+    "name": "Conduit Collapse",
+    "description": "Unleashes a close-range Earth attack in a frontal strike (Power 119); inflicts 42 Weighted buildup."
+  },
+  "earth_dust_cloud": {
+    "name": "Dust Cloud",
+    "description": "Unleashes a close-range Earth attack in a sweeping slash (Power 52); inflicts 45 Weighted buildup."
+  },
+  "earth_fault_dash": {
+    "name": "Riftleap Pounce",
+    "description": "Dashes forward to unleash a close-range Earth attack in a straight line (Power 73); inflicts 65 Weighted buildup."
+  },
+  "earth_flint_thrust": {
+    "name": "Flint Thrust",
+    "description": "Unleashes a close-range Earth attack in a frontal strike (Power 33); inflicts 65 Weighted buildup."
+  },
+  "earth_granite_stance": {
+    "name": "Granite Stance",
+    "description": "An Earth-element support skill (self) that modifies the user's cooldown by -22%, modifies the user's Move Speed by +15%, and modifies the user's Evasion by -18%."
+  },
+  "earth_lithic_plating": {
+    "name": "Lithic Plating",
+    "description": "An Earth-element support skill (self) that modifies the user's Range by +20%."
+  },
+  "earth_mineral_communion": {
+    "name": "Mineral Communion",
+    "description": "An Earth-element support skill (self) that modifies the user's Crit Damage by +40%, modifies the user's Move Speed by +15%, modifies the user's Wind Resistance by -20, and costs 10% of the user's max HP."
+  },
+  "earth_monolith_charge": {
+    "name": "Monolith Charge",
+    "description": "Dashes forward to unleash a long-range Earth attack in a straight line (Power 77); inflicts 55 Weighted buildup."
+  },
+  "earth_monolith_quarry": {
+    "name": "Monolith Quarry",
+    "description": "An Earth-element support skill (self) that restores 24% max HP to the user."
+  },
+  "earth_mud_sling": {
+    "name": "Mud Sling",
+    "description": "Unleashes a mid-range Earth attack in a wide arc (Power 39)."
+  },
+  "earth_pebble_shot": {
+    "name": "Pebblegrain Shot",
+    "description": "Unleashes a mid-range Earth attack in a straight line (Power 51); modifies the target's cooldown by +16%."
+  },
+  "earth_quicksand_sink": {
+    "name": "Quicksand Sink",
+    "description": "An Earth-element support skill (self) that modifies the user's cooldown by -20%."
+  },
+  "earth_rampart_rush": {
+    "name": "Rampartborne Rush",
+    "description": "Dashes forward to unleash a long-range Earth attack in a straight line (Power 74); modifies the target's Earth Mastery by -16, and restores 8% max HP to the user."
+  },
+  "earth_ritual_quake": {
+    "name": "Ritual Quake",
+    "description": "An Earth-element support skill (self) that restores 26% max HP to the user."
+  },
+  "earth_sand_sweep": {
+    "name": "Sand Sweep",
+    "description": "Unleashes a mid-range Earth attack in a forward cone (Power 130)."
+  },
+  "earth_scree_spray": {
+    "name": "Scree Spray",
+    "description": "Unleashes a close-range Earth attack in a sweeping slash (Power 96); modifies the target's Range by -16%."
+  },
+  "earth_seismic_slam": {
+    "name": "Faultpulse Slam",
+    "description": "An Earth-element support skill (an ally) that restores 23% max HP."
+  },
+  "earth_shale_bolt": {
+    "name": "Shale Bolt",
+    "description": "Unleashes a mid-range Earth attack in a straight line (Power 72); modifies the user's Evasion by -16%."
+  },
+  "earth_sovereign_tectonic_bastion": {
+    "name": "Sovereign Tectonic Bastion",
+    "description": "Unleashes a close-range Earth attack in a radial burst (Power 84); inflicts 65 Weighted buildup, and modifies the user's Block Mitigation by +18%."
+  },
+  "earth_stalagmite_field": {
+    "name": "Stalagmite Field",
+    "description": "An Earth-element support skill (self) that restores 20% max HP to the user."
+  },
+  "earth_stone_skate": {
+    "name": "Gravelskate Dash",
+    "description": "Dashes forward to unleash a close-range Earth attack in a straight line (Power 32); modifies the target's Accuracy by -14%."
+  },
+  "earth_tectonic_lance": {
+    "name": "Tuskstone Lance",
+    "description": "Unleashes a long-range Earth attack in a wide arc (Power 72); modifies the target's Move Speed by -18%, modifies the user's Earth Mastery by +16, and modifies the user's Wind Resistance by -14."
+  },
+  "earth_tremor_ring": {
+    "name": "Tremor Ring",
+    "description": "An Earth-element support skill (an ally) that restores 16% max HP, and costs 8% of the user's max HP."
+  },
+  "earth_tremor_stomp": {
+    "name": "Tremor Stomp",
+    "description": "An Earth-element support skill (an ally) that modifies the target's Earth Mastery by +28, modifies the user's Move Speed by +15%, modifies the user's Block Mitigation by -18%, and costs 10% of the user's max HP."
+  },
+  "fire_ash_fan": {
+    "name": "Ash Fan",
+    "description": "Unleashes a mid-range Fire attack in a wide arc (Power 32); inflicts 65 Burn buildup."
+  },
+  "fire_blaze_charge": {
+    "name": "Blazemane Drive",
+    "description": "Dashes forward to unleash a mid-range Fire attack in a straight line (Power 56); inflicts 55 Burn buildup."
+  },
+  "fire_caldera_burst": {
+    "name": "Hearthmouth Burst",
+    "description": "A Fire-element support skill (an ally) that restores 16% max HP."
+  },
+  "fire_cinder_claw": {
+    "name": "Cinder Claw",
+    "description": "Unleashes a close-range Fire attack in a radial burst (Power 29); modifies the target's Evasion by -16%."
+  },
+  "fire_cinder_slash": {
+    "name": "Cinderscald Sweep",
+    "description": "Unleashes a close-range Fire attack in a sweeping slash (Power 84); modifies the target's cooldown by +16%."
+  },
+  "fire_cinder_slide": {
+    "name": "Cinder Slide",
+    "description": "Dashes forward to unleash a mid-range Fire attack in a straight line (Power 90)."
+  },
+  "fire_ember_carpet": {
+    "name": "Ember Carpet",
+    "description": "A Fire-element support skill (an ally) that modifies the target's Move Speed by +22%."
+  },
+  "fire_ember_lash": {
+    "name": "Embertail Sweep",
+    "description": "Unleashes a close-range Fire attack in a radial burst (Power 31); modifies the target's Move Speed by -18%."
+  },
+  "fire_flare_nova": {
+    "name": "Flare Nova",
+    "description": "A Fire-element support skill (a persistent field) that modifies the target's cooldown by +24%."
+  },
+  "fire_furnace_vent": {
+    "name": "Furnace Vent",
+    "description": "A Fire-element support skill (a persistent field) that inflicts 30 Burn buildup."
+  },
+  "fire_inferno_cataclysm": {
+    "name": "Pyrefall Expanse",
+    "description": "A Fire-element support skill (a persistent field) that inflicts 30 Burn buildup."
+  },
+  "fire_kindle_ward": {
+    "name": "Kindle Ward",
+    "description": "A Fire-element support skill (self) that modifies the user's Fire Mastery by +28, modifies the user's Move Speed by +15%, modifies the user's Evasion by -18%, and costs 10% of the user's max HP."
+  },
+  "fire_magma_wave": {
+    "name": "Magma Wave",
+    "description": "Unleashes a close-range Fire attack in a radial burst (Power 53); modifies the target's Move Speed by -18%."
+  },
+  "fire_mane_pounce": {
+    "name": "Mane Pounce",
+    "description": "Dashes forward to unleash a mid-range Fire attack in a straight line (Power 58); modifies the target's Evasion by -16%."
+  },
+  "fire_meteor_rush": {
+    "name": "Meteor Rush",
+    "description": "Unleashes a long-range Fire attack in a wide arc (Power 61); modifies the target's Evasion by -16%, and restores 8% max HP to the user."
+  },
+  "fire_pyre_lunge": {
+    "name": "Pyre Lunge",
+    "description": "Dashes forward to unleash a close-range Fire attack in a straight line (Power 36)."
+  },
+  "fire_pyroclast_sweep": {
+    "name": "Pyroclast Sweep",
+    "description": "Unleashes a close-range Fire attack in a frontal strike (Power 152)."
+  },
+  "fire_scorch_beam": {
+    "name": "Scorch Beam",
+    "description": "Unleashes a long-range Fire attack in a straight line (Power 80); modifies the target's Fire Mastery by -16."
+  },
+  "fire_searing_ray": {
+    "name": "Searing Ray",
+    "description": "Unleashes a mid-range Fire attack in a straight line (Power 105)."
+  },
+  "fire_siren_heatwave": {
+    "name": "Siren Heatwave",
+    "description": "Unleashes a close-range Fire attack in a radial burst (Power 99); inflicts 35 Burn buildup."
+  },
+  "fire_slag_rake": {
+    "name": "Slag Rake",
+    "description": "Unleashes a close-range Fire attack in a sweeping slash (Power 72)."
+  },
+  "fire_solar_crucible": {
+    "name": "Solar Crucible",
+    "description": "Unleashes a long-range Fire attack in a radial burst (Power 83); modifies the target's cooldown by +16%."
+  },
+  "fire_sovereign_caldera_rend": {
+    "name": "Sovereign Caldera Rend",
+    "description": "Dashes forward to unleash a close-range Fire attack in a straight line (Power 95); inflicts 65 Burn buildup, and modifies the user's Crit Rate by +15%."
+  },
+  "fire_spark_jab": {
+    "name": "Emberbite Jab",
+    "description": "Unleashes a close-range Fire attack in a radial burst (Power 32)."
+  },
+  "fire_thermal_sprint": {
+    "name": "Thermal Sprint",
+    "description": "A Fire-element support skill (self) that modifies the user's Crit Rate by +20%, modifies the user's Move Speed by +15%, and modifies the user's Block Mitigation by -18%."
+  },
+  "ice_antler_javelin": {
+    "name": "Antler Javelin",
+    "description": "Unleashes a long-range Ice attack in a straight line (Power 72); inflicts 55 Frostbite buildup."
+  },
+  "ice_avalanche_charge": {
+    "name": "Icebreak Charge",
+    "description": "Unleashes a long-range Ice attack in a wide arc (Power 94)."
+  },
+  "ice_blizzard_vortex": {
+    "name": "Snowwhorl Bloom",
+    "description": "An Ice-element support skill (a radial burst) that modifies the target's Accuracy by -22%."
+  },
+  "ice_brittle_strike": {
+    "name": "Brittle Strike",
+    "description": "Unleashes a close-range Ice attack in a frontal strike (Power 56); inflicts 65 Frostbite buildup."
+  },
+  "ice_claw_cleave": {
+    "name": "Ice Claw Cleave",
+    "description": "Unleashes a close-range Ice attack in a sweeping slash (Power 29); modifies the target's Ice Mastery by -16."
+  },
+  "ice_entropy_shatter": {
+    "name": "Entropy Shatter",
+    "description": "Unleashes a mid-range Ice attack in a wide arc (Power 49); inflicts 40 Frostbite buildup."
+  },
+  "ice_floe_crash": {
+    "name": "Floeram Crash",
+    "description": "Unleashes a mid-range Ice attack in a wide arc (Power 69); modifies the target's Move Speed by -18%."
+  },
+  "ice_frigid_breath": {
+    "name": "Frigid Breath",
+    "description": "Unleashes a close-range Ice attack in a frontal strike (Power 67); modifies the target's Ice Mastery by -16."
+  },
+  "ice_frost_tap": {
+    "name": "Frost Tap",
+    "description": "Unleashes a close-range Ice attack in a radial burst (Power 26); modifies the target's cooldown by +16%."
+  },
+  "ice_frostfall_impact": {
+    "name": "Frostfall Impact",
+    "description": "An Ice-element support skill (a radial burst) that modifies the target's Accuracy by -22%."
+  },
+  "ice_glacial_mirror": {
+    "name": "Glacial Mirror",
+    "description": "An Ice-element support skill (self) that modifies the user's Crit Rate by +20%, modifies the user's Move Speed by +15%, and modifies the user's Fire Resistance by -20."
+  },
+  "ice_glacier_lance": {
+    "name": "Glaciergrain Lance",
+    "description": "Unleashes a long-range Ice attack in a straight line (Power 113)."
+  },
+  "ice_glacier_prism_collapse": {
+    "name": "Glacier Prism Collapse",
+    "description": "Unleashes a close-range Ice attack in a radial burst (Power 102); inflicts 60 Frostbite buildup."
+  },
+  "ice_glaze_slide": {
+    "name": "Glazeskid Slide",
+    "description": "Dashes forward to unleash a close-range Ice attack in a straight line (Power 36)."
+  },
+  "ice_hail_burst": {
+    "name": "Hail Burst",
+    "description": "An Ice-element support skill (a radial burst) that inflicts 80 Frostbite buildup."
+  },
+  "ice_hoarfrost_ray": {
+    "name": "Hoarfrost Ray",
+    "description": "Unleashes a close-range Ice attack in a frontal strike (Power 68); modifies the target's cooldown by +16%."
+  },
+  "ice_icicle_beam": {
+    "name": "Icicle Beam",
+    "description": "Unleashes a mid-range Ice attack in a straight line (Power 96); modifies the target's Ice Mastery by -16."
+  },
+  "ice_numbing_haze": {
+    "name": "Numbing Haze",
+    "description": "An Ice-element support skill (a forward cone) that inflicts 80 Frostbite buildup."
+  },
+  "ice_permafrost_halo": {
+    "name": "Permafrost Halo",
+    "description": "An Ice-element support skill (self) that restores 26% max HP to the user."
+  },
+  "ice_permafrost_surge": {
+    "name": "Permafrost Surge",
+    "description": "Unleashes a close-range Ice attack in a radial burst (Power 70)."
+  },
+  "ice_polar_sweep": {
+    "name": "Polar Sweep",
+    "description": "Unleashes a long-range Ice attack in a forward cone (Power 93)."
+  },
+  "ice_rime_breath": {
+    "name": "Rime Breath",
+    "description": "Unleashes a mid-range Ice attack in a forward cone (Power 63); modifies the user's Evasion by -16%."
+  },
+  "ice_rime_skate": {
+    "name": "Rime Skate",
+    "description": "Dashes forward to unleash a close-range Ice attack in a straight line (Power 72)."
+  },
+  "ice_shard_flurry": {
+    "name": "Rimeglass Fan",
+    "description": "Unleashes a mid-range Ice attack in a forward cone (Power 64)."
+  },
+  "ice_tundra_expanse": {
+    "name": "Tundra Expanse",
+    "description": "Unleashes a close-range Ice attack in a sweeping slash (Power 118)."
+  },
+  "light_aurora_drift": {
+    "name": "Aurora Drift",
+    "description": "Dashes forward to unleash a long-range Light attack in a straight line (Power 50); inflicts 45 Dazzle buildup."
+  },
+  "light_beacon_lunge": {
+    "name": "Beacon Lunge",
+    "description": "Dashes forward to unleash a close-range Light attack in a straight line (Power 28); inflicts 65 Dazzle buildup."
+  },
+  "light_chromatic_fan": {
+    "name": "Prismspread Fan",
+    "description": "Unleashes a close-range Light attack in a frontal strike (Power 111); inflicts 45 Dazzle buildup."
+  },
+  "light_corona_sweep": {
+    "name": "Corona Sweep",
+    "description": "Unleashes a mid-range Light attack in a wide arc (Power 35); inflicts 65 Dazzle buildup."
+  },
+  "light_crown_radiance": {
+    "name": "Crown Radiance",
+    "description": "A Light-element support skill (self) that modifies the user's Ailment Resistance by +30."
+  },
+  "light_dawn_flash": {
+    "name": "Dawn Flash",
+    "description": "Unleashes a close-range Light attack in a radial burst (Power 46); modifies the target's Evasion by -16%."
+  },
+  "light_dazzling_crescent": {
+    "name": "Dazzling Crescent",
+    "description": "Unleashes a close-range Light attack in a sweeping slash (Power 58); modifies the target's Evasion by -16%."
+  },
+  "light_glint_jab": {
+    "name": "Glintfoil Jab",
+    "description": "Unleashes a close-range Light attack in a radial burst (Power 28); modifies the target's Block Mitigation by -16%."
+  },
+  "light_halo_burst": {
+    "name": "Halo Burst",
+    "description": "A Light-element support skill (self) that restores 24% max HP to the user."
+  },
+  "light_harmonic_cadence": {
+    "name": "Harmonic Cadence",
+    "description": "A Light-element support skill (self) that modifies the user's Light Mastery by +20."
+  },
+  "light_heliostat_beam": {
+    "name": "Suntrack Beam",
+    "description": "Unleashes a long-range Light attack in a forward cone (Power 51); modifies the target's Range by -16%, modifies the user's Light Mastery by +16, and modifies the user's Shadow Resistance by -14."
+  },
+  "light_luminous_glide": {
+    "name": "Luminous Glide",
+    "description": "Dashes forward to unleash a close-range Light attack in a straight line (Power 69)."
+  },
+  "light_mirror_glint": {
+    "name": "Mirrorflash",
+    "description": "Unleashes a long-range Light attack in a forward cone (Power 54); costs 10% of the user's max HP."
+  },
+  "light_nine_rose_helios": {
+    "name": "Nine-Tail Solar Rose",
+    "description": "Unleashes a close-range Light attack in a radial burst (Power 112); inflicts 60 Dazzle buildup."
+  },
+  "light_optic_lance": {
+    "name": "Focal Lance",
+    "description": "Unleashes a close-range Light attack in a sweeping slash (Power 82); modifies the target's Move Speed by -18%."
+  },
+  "light_photon_flash": {
+    "name": "Photon Flash",
+    "description": "Unleashes a close-range Light attack in a sweeping slash (Power 38)."
+  },
+  "light_prism_beam": {
+    "name": "Prism Beam",
+    "description": "Unleashes a long-range Light attack in a straight line (Power 47)."
+  },
+  "light_prismatic_exposure": {
+    "name": "Prismatic Exposure",
+    "description": "A Light-element support skill (a persistent field) that modifies the target's Accuracy by -22%."
+  },
+  "light_radiant_benediction": {
+    "name": "Radiant Benediction",
+    "description": "A Light-element support skill (an ally) that modifies the target's Range by +20%."
+  },
+  "light_radiant_step": {
+    "name": "Radiant Step",
+    "description": "Dashes forward to unleash a mid-range Light attack in a straight line (Power 122)."
+  },
+  "light_solar_array_lance": {
+    "name": "Solar Array Lance",
+    "description": "Unleashes a long-range Light attack in a forward cone (Power 95); modifies the target's Range by -16%."
+  },
+  "light_solar_burst": {
+    "name": "Solar Burst",
+    "description": "Unleashes a mid-range Light attack in a forward cone (Power 105)."
+  },
+  "light_stellar_nova": {
+    "name": "Stellar Nova",
+    "description": "Unleashes a long-range Light attack in a radial burst (Power 87)."
+  },
+  "light_wheatfield_foxfire": {
+    "name": "Golden Wheat Foxfire",
+    "description": "Unleashes a mid-range Light attack in a forward cone (Power 80); inflicts 45 Dazzle buildup."
+  },
+  "light_zenith_lance": {
+    "name": "Zenith Lance",
+    "description": "Unleashes a long-range Light attack in a persistent field (Power 13)."
+  },
+  "metal_alloy_polish": {
+    "name": "Alloy Polish",
+    "description": "A Metal-element support skill (self) that restores 15% max HP to the user."
+  },
+  "metal_anvil_drop": {
+    "name": "Anvilfall Drop",
+    "description": "Unleashes a long-range Metal attack in a radial burst (Power 61); inflicts 65 Sunder buildup."
+  },
+  "metal_armillary_salvo": {
+    "name": "Armillary Salvo",
+    "description": "Unleashes a long-range Metal attack in a straight line (Power 72)."
+  },
+  "metal_blade_rush": {
+    "name": "Blade Rush",
+    "description": "Dashes forward to unleash a close-range Metal attack in a straight line (Power 28); inflicts 45 Sunder buildup."
+  },
+  "metal_caltrop_zone": {
+    "name": "Caltrop Zone",
+    "description": "Unleashes a close-range Metal attack in a frontal strike (Power 130)."
+  },
+  "metal_citadel_halberd_cleave": {
+    "name": "Citadel Halberd Cleave",
+    "description": "Unleashes a close-range Metal attack in a sweeping slash (Power 197); costs 6% of the user's max HP."
+  },
+  "metal_corrosion_edge": {
+    "name": "Verdigris Edge",
+    "description": "Unleashes a close-range Metal attack in a frontal strike (Power 58); inflicts 45 Sunder buildup."
+  },
+  "metal_drill_drive": {
+    "name": "Drill Drive",
+    "description": "Unleashes a mid-range Metal attack in a wide arc (Power 32); inflicts 65 Sunder buildup."
+  },
+  "metal_escapement_jab": {
+    "name": "Escapement Jab",
+    "description": "Dashes forward to unleash a close-range Metal attack in a straight line (Power 29); inflicts 55 Sunder buildup."
+  },
+  "metal_ferro_temper": {
+    "name": "Ferro Temper",
+    "description": "A Metal-element support skill (self) that restores 19% max HP to the user."
+  },
+  "metal_flechette_beam": {
+    "name": "Flechette Beam",
+    "description": "Unleashes a mid-range Metal attack in a straight line (Power 67); inflicts 45 Sunder buildup."
+  },
+  "metal_flux_guillotine": {
+    "name": "Flux Guillotine",
+    "description": "Unleashes a close-range Metal attack in a radial burst (Power 76); inflicts 40 Sunder buildup."
+  },
+  "metal_iron_cleave": {
+    "name": "Ironwheel Cleave",
+    "description": "Unleashes a close-range Metal attack in a radial burst (Power 110)."
+  },
+  "metal_lance_charge": {
+    "name": "Rivetlance Rush",
+    "description": "Dashes forward to unleash a long-range Metal attack in a straight line (Power 101); modifies the target's Block Mitigation by -16%."
+  },
+  "metal_magnet_strike": {
+    "name": "Magnet Strike",
+    "description": "Unleashes a close-range Metal attack in a frontal strike (Power 69); modifies the target's Metal Mastery by -16."
+  },
+  "metal_mercury_drift": {
+    "name": "Mercury Drift",
+    "description": "Dashes forward to unleash a close-range Metal attack in a straight line (Power 72)."
+  },
+  "metal_needle_thrust": {
+    "name": "Needlewheel Thrust",
+    "description": "Unleashes a close-range Metal attack in a radial burst (Power 49); modifies the user's Evasion by -16%."
+  },
+  "metal_pendulum_ram": {
+    "name": "Pendulum Ram",
+    "description": "Unleashes a long-range Metal attack in a forward cone (Power 72); modifies the target's cooldown by +16%, and restores 8% max HP to the user."
+  },
+  "metal_rail_slug": {
+    "name": "Rail Slug",
+    "description": "Unleashes a long-range Metal attack in a straight line (Power 88); modifies the target's Metal Resistance by -15, modifies the user's Metal Mastery by +16, and modifies the user's Fire Resistance by -14."
+  },
+  "metal_ratchet_sweep": {
+    "name": "Ratchet Sweep",
+    "description": "Dashes forward to unleash a close-range Metal attack in a straight line (Power 127); costs 10% of the user's max HP."
+  },
+  "metal_razor_spin": {
+    "name": "Razor Spin",
+    "description": "Unleashes a close-range Metal attack in a radial burst (Power 33)."
+  },
+  "metal_scrap_barrage": {
+    "name": "Scrapshard Barrage",
+    "description": "Unleashes a mid-range Metal attack in a radial burst (Power 108)."
+  },
+  "metal_shard_volley": {
+    "name": "Shard Volley",
+    "description": "Unleashes a long-range Metal attack in a forward cone (Power 83)."
+  },
+  "metal_shrapnel_spray": {
+    "name": "Shrapnel Spray",
+    "description": "Unleashes a mid-range Metal attack in a forward cone (Power 89)."
+  },
+  "metal_siege_bombard": {
+    "name": "Siege Bombard",
+    "description": "Unleashes a long-range Metal attack in a persistent field (Power 14)."
+  },
+  "metal_tungsten_pierce": {
+    "name": "Tungsten Pierce",
+    "description": "Unleashes a mid-range Metal attack in a persistent field (Power 11)."
+  },
+  "shadow_abyss_ray": {
+    "name": "Abyss Ray",
+    "description": "Unleashes a long-range Shadow attack in a straight line (Power 80); inflicts 55 Eclipse buildup."
+  },
+  "shadow_abyssal_shroud": {
+    "name": "Abyssal Shroud",
+    "description": "Unleashes a mid-range Shadow attack in a persistent field (Power 9); inflicts 26 Eclipse buildup."
+  },
+  "shadow_accretion_choke": {
+    "name": "Accretion Choke",
+    "description": "Dashes forward to unleash a close-range Shadow attack in a straight line (Power 90); inflicts 35 Eclipse buildup."
+  },
+  "shadow_boa_devour": {
+    "name": "Boa's Devouring Maw",
+    "description": "Dashes forward to unleash a close-range Shadow attack in a straight line (Power 85); modifies the target's Shadow Resistance by -15."
+  },
+  "shadow_dusk_fang": {
+    "name": "Duskfang Bite",
+    "description": "Unleashes a close-range Shadow attack in a frontal strike (Power 35); inflicts 45 Eclipse buildup."
+  },
+  "shadow_eclipse_collapse": {
+    "name": "Eclipse Collapse",
+    "description": "Unleashes a mid-range Shadow attack in a radial burst (Power 98); inflicts 65 Eclipse buildup."
+  },
+  "shadow_enervating_mire": {
+    "name": "Enervating Mire",
+    "description": "A Shadow-element support skill (a radial burst) that modifies the target's cooldown by +24%."
+  },
+  "shadow_entropy_wave": {
+    "name": "Entropy Wave",
+    "description": "Unleashes a close-range Shadow attack in a frontal strike (Power 152)."
+  },
+  "shadow_gloom_pulse": {
+    "name": "Gloom Pulse",
+    "description": "Unleashes a close-range Shadow attack in a radial burst (Power 33)."
+  },
+  "shadow_lone_hunter_ambush": {
+    "name": "Loneshade Ambush",
+    "description": "Dashes forward to unleash a close-range Shadow attack in a straight line (Power 105); modifies the target's Shadow Resistance by -15."
+  },
+  "shadow_longnight_lunge": {
+    "name": "Longnight Lunge",
+    "description": "Dashes forward to unleash a close-range Shadow attack in a straight line (Power 109); costs 10% of the user's max HP."
+  },
+  "shadow_nightmare_cleave": {
+    "name": "Nightmare Cleave",
+    "description": "Unleashes a close-range Shadow attack in a radial burst (Power 94)."
+  },
+  "shadow_nightpaw_swipe": {
+    "name": "Nightpaw Strike",
+    "description": "Dashes forward to unleash a close-range Shadow attack in a straight line (Power 31); modifies the target's Shadow Resistance by -15."
+  },
+  "shadow_ouroboros_eclipse": {
+    "name": "Ouroboros Eternal Eclipse",
+    "description": "Unleashes a close-range Shadow attack in a radial burst (Power 115); inflicts 60 Eclipse buildup."
+  },
+  "shadow_panoptic_gaze_lock": {
+    "name": "Panoptic Gaze Lock",
+    "description": "Unleashes a mid-range Shadow attack in a target-centered burst (Power 64); modifies the target's Move Speed by -20% for 3s."
+  },
+  "shadow_penumbra_spike": {
+    "name": "Penumbra Spike",
+    "description": "Unleashes a close-range Shadow attack in a sweeping slash (Power 86); modifies the target's Accuracy by -14%."
+  },
+  "shadow_pitch_lob": {
+    "name": "Pitch Lob",
+    "description": "Unleashes a close-range Shadow attack in a frontal strike (Power 82); modifies the target's Range by -16%."
+  },
+  "shadow_rigged_verdict": {
+    "name": "Rigged Verdict",
+    "description": "Unleashes a close-range Shadow attack in a frontal strike (Power 136); modifies the target's Shadow Resistance by -12 for 3.5s, and restores 5% max HP to the user."
+  },
+  "shadow_shade_dart": {
+    "name": "Shade Dart",
+    "description": "Unleashes a mid-range Shadow attack in a straight line (Power 50)."
+  },
+  "shadow_singularity_maw": {
+    "name": "Singularity Maw",
+    "description": "Unleashes a long-range Shadow attack in a radial burst (Power 95)."
+  },
+  "shadow_slogan_dazzle": {
+    "name": "Slogan Dazzle",
+    "description": "Unleashes a long-range Shadow attack in a straight line (Power 46); inflicts 42 Dazzle buildup."
+  },
+  "shadow_stygian_pit": {
+    "name": "Stygian Pit",
+    "description": "Unleashes a close-range Shadow attack in a sweeping slash (Power 118)."
+  },
+  "shadow_tidal_pendulum": {
+    "name": "Tidal Pendulum",
+    "description": "Unleashes a mid-range Shadow attack in a persistent field (Power 7, lasting 4s); modifies the target's Move Speed by -30% for 2.5s (downgraded: Power 48, -18% Move Speed for 2s)."
+  },
+  "shadow_twilight_phase": {
+    "name": "Gloaming Phase",
+    "description": "Unleashes a mid-range Shadow attack in a persistent field (Power 11)."
+  },
+  "shadow_umbra_curse": {
+    "name": "Umbra Curse",
+    "description": "Unleashes a close-range Shadow attack in a sweeping slash (Power 128)."
+  },
+  "shadow_umbral_fang": {
+    "name": "Umbral Fang",
+    "description": "Unleashes a close-range Shadow attack in a radial burst (Power 37)."
+  },
+  "shadow_veiling_mist": {
+    "name": "Veiling Mist",
+    "description": "A Shadow-element support skill (an ally) that modifies the target's Shadow Mastery by +20."
+  },
+  "shadow_void_step": {
+    "name": "Void Step",
+    "description": "Dashes forward to unleash a close-range Shadow attack in a straight line (Power 78)."
+  },
+  "shadow_void_well": {
+    "name": "Void Well",
+    "description": "Unleashes a long-range Shadow attack in a persistent field (Power 9); inflicts 26 Eclipse buildup."
+  },
+  "shadow_wraith_charge": {
+    "name": "Wraithride Charge",
+    "description": "Unleashes a long-range Shadow attack in a wide arc (Power 79)."
+  },
+  "thunder_airavata_astral_storm": {
+    "name": "Airavata Astral Tempest",
+    "description": "Unleashes a close-range Thunder attack in a radial burst (Power 114); inflicts 65 Shock buildup."
+  },
+  "thunder_amplifying_spark": {
+    "name": "Amplifying Spark",
+    "description": "A Thunder-element support skill (an ally) that modifies the target's cooldown by -20%."
+  },
+  "thunder_arc_discharge": {
+    "name": "Arcspray Discharge",
+    "description": "Unleashes a mid-range Thunder attack in a forward cone (Power 46); inflicts 55 Shock buildup."
+  },
+  "thunder_b612_starfall": {
+    "name": "B-612 Thunder Starfall",
+    "description": "Unleashes a mid-range Thunder attack in a radial burst (Power 82); inflicts 50 Shock buildup."
+  },
+  "thunder_clap_nova": {
+    "name": "Thunderclap Nova",
+    "description": "Unleashes a close-range Thunder attack in a radial burst (Power 103); inflicts 55 Shock buildup."
+  },
+  "thunder_conductive_grid": {
+    "name": "Conductive Grid",
+    "description": "Unleashes a close-range Thunder attack in a sweeping slash (Power 98); inflicts 45 Shock buildup."
+  },
+  "thunder_draining_bolt": {
+    "name": "Draining Bolt",
+    "description": "Unleashes a close-range Thunder attack in a frontal strike (Power 107); inflicts 45 Shock buildup."
+  },
+  "thunder_dynamo_charge": {
+    "name": "Dynamo Charge",
+    "description": "Unleashes a close-range Thunder attack in a frontal strike (Power 135); modifies the target's Block Mitigation by -16%."
+  },
+  "thunder_emp_web": {
+    "name": "EMP Web",
+    "description": "Unleashes a mid-range Thunder attack in a forward cone (Power 74); inflicts 35 Shock buildup."
+  },
+  "thunder_fork_barrage": {
+    "name": "Fork Barrage",
+    "description": "Unleashes a long-range Thunder attack in a forward cone (Power 74); modifies the target's Accuracy by -14%, and restores 8% max HP to the user."
+  },
+  "thunder_fulgur_dive": {
+    "name": "Fulgur Dive",
+    "description": "Dashes forward to unleash a long-range Thunder attack in a straight line (Power 58); modifies the target's Thunder Resistance by -15, modifies the user's Thunder Mastery by +16, and modifies the user's Earth Resistance by -14."
+  },
+  "thunder_galloping_discharge": {
+    "name": "Galloping Discharge",
+    "description": "Unleashes a close-range Thunder attack in a radial burst (Power 154); costs 10% of the user's max HP."
+  },
+  "thunder_megavolt_burst": {
+    "name": "Megavolt Burst",
+    "description": "Unleashes a long-range Thunder attack in a radial burst (Power 87)."
+  },
+  "thunder_overclock_charge": {
+    "name": "Overclock Charge",
+    "description": "A Thunder-element support skill (self) that modifies the user's Move Speed by +22%."
+  },
+  "thunder_overload_spray": {
+    "name": "Overload Spray",
+    "description": "Unleashes a close-range Thunder attack in a sweeping slash (Power 118)."
+  },
+  "thunder_piercing_needle": {
+    "name": "Piercing Needle",
+    "description": "Unleashes a mid-range Thunder attack in a straight line (Power 52); modifies the target's Block Mitigation by -16%."
+  },
+  "thunder_plasma_rail": {
+    "name": "Plasmarail Shot",
+    "description": "Unleashes a long-range Thunder attack in a straight line (Power 125)."
+  },
+  "thunder_pulse_ring": {
+    "name": "Pulsering Burst",
+    "description": "Unleashes a close-range Thunder attack in a radial burst (Power 33)."
+  },
+  "thunder_shock_prod": {
+    "name": "Shock Prod",
+    "description": "Unleashes a close-range Thunder attack in a frontal strike (Power 44)."
+  },
+  "thunder_skyhoof_stampede": {
+    "name": "Skyhoof Stampede",
+    "description": "Unleashes a mid-range Thunder attack in a radial burst (Power 161); costs 10% of the user's max HP."
+  },
+  "thunder_sovereign_garuda_dive": {
+    "name": "Sovereign Garuda Dive",
+    "description": "Dashes forward to unleash a long-range Thunder attack in a straight line (Power 63); inflicts 65 Shock buildup."
+  },
+  "thunder_spark_dash": {
+    "name": "Spark Dash",
+    "description": "Dashes forward to unleash a close-range Thunder attack in a straight line (Power 43)."
+  },
+  "thunder_starblaze_charge": {
+    "name": "Starspark Charge",
+    "description": "Dashes forward to unleash a close-range Thunder attack in a straight line (Power 55); costs 10% of the user's max HP."
+  },
+  "thunder_static_prick": {
+    "name": "Static Prick",
+    "description": "Unleashes a close-range Thunder attack in a radial burst (Power 32)."
+  },
+  "thunder_storm_cell": {
+    "name": "Storm Cell",
+    "description": "Unleashes a mid-range Thunder attack in a radial burst (Power 74)."
+  },
+  "thunder_volt_drift": {
+    "name": "Volt Drift",
+    "description": "Unleashes a mid-range Thunder attack in a wide arc (Power 43)."
+  },
+  "thunder_voltage_tracer": {
+    "name": "Voltage Tracer",
+    "description": "Unleashes a close-range Thunder attack in a frontal strike (Power 110); modifies the target's Accuracy by -14%."
+  },
+  "water_brine_spray": {
+    "name": "Brine Spray",
+    "description": "Unleashes a mid-range Water attack in a wide arc (Power 82)."
+  },
+  "water_bubble_pop": {
+    "name": "Bubble Pop",
+    "description": "Unleashes a close-range Water attack in a radial burst (Power 33)."
+  },
+  "water_cascade_jab": {
+    "name": "Spoutburst Jab",
+    "description": "Unleashes a close-range Water attack in a frontal strike (Power 36); inflicts 65 Soaked buildup."
+  },
+  "water_crest_slicer": {
+    "name": "Rippleedge Ray",
+    "description": "Unleashes a mid-range Water attack in a straight line (Power 64); inflicts 65 Soaked buildup."
+  },
+  "water_deluge_crater": {
+    "name": "Deluge Hollow",
+    "description": "Unleashes a long-range Water attack in a radial burst (Power 70); inflicts 65 Soaked buildup."
+  },
+  "water_depth_charge": {
+    "name": "Depth Charge",
+    "description": "Unleashes a close-range Water attack in a sweeping slash (Power 118)."
+  },
+  "water_drenching_surge": {
+    "name": "Drenching Surge",
+    "description": "Unleashes a close-range Water attack in a frontal strike (Power 101); inflicts 45 Soaked buildup."
+  },
+  "water_flow_state": {
+    "name": "Flow State",
+    "description": "A Water-element support skill (self) that modifies the user's Evasion by +18%."
+  },
+  "water_froth_swipe": {
+    "name": "Froth Swipe",
+    "description": "Unleashes a close-range Water attack in a sweeping slash (Power 29); modifies the target's Evasion by -16%."
+  },
+  "water_geyser_pool": {
+    "name": "Geyser Pool",
+    "description": "Unleashes a mid-range Water attack in a radial burst (Power 49)."
+  },
+  "water_hadal_lure_snap": {
+    "name": "Hadal Lure Snap",
+    "description": "Unleashes a mid-range Water attack in a target-centered burst (Power 55); inflicts 42 Soaked buildup."
+  },
+  "water_healing_spring": {
+    "name": "Healing Spring",
+    "description": "A Water-element support skill (an ally) that modifies the target's Crit Damage by +40%, modifies the user's Move Speed by +15%, modifies the user's Block Mitigation by -18%, and costs 10% of the user's max HP."
+  },
+  "water_hydro_spray": {
+    "name": "Hydro Spray",
+    "description": "Unleashes a long-range Water attack in a forward cone (Power 80)."
+  },
+  "water_maelstrom_lance": {
+    "name": "Maelstrom Lance",
+    "description": "Unleashes a long-range Water attack in a wide arc (Power 66); modifies the target's Evasion by -16%, and restores 8% max HP to the user."
+  },
+  "water_monsoon_swell": {
+    "name": "Monsoon Swell",
+    "description": "Unleashes a long-range Water attack in a radial burst (Power 126); modifies the user's Evasion by -16%."
+  },
+  "water_rip_current": {
+    "name": "Rip Current",
+    "description": "Dashes forward to unleash a close-range Water attack in a straight line (Power 60); modifies the target's Range by -16%."
+  },
+  "water_sovereign_abyssal_maelstrom": {
+    "name": "Sovereign Abyssal Maelstrom",
+    "description": "Unleashes a long-range Water attack in a radial burst (Power 60); inflicts 65 Eclipse buildup."
+  },
+  "water_spray_fan": {
+    "name": "Spray Fan",
+    "description": "Unleashes a mid-range Water attack in a forward cone (Power 76); modifies the target's Water Resistance by -15."
+  },
+  "water_tidal_surge": {
+    "name": "Tidal Surge",
+    "description": "Dashes forward to unleash a close-range Water attack in a straight line (Power 106)."
+  },
+  "water_torrent_burst": {
+    "name": "Torrentfan Surge",
+    "description": "Unleashes a mid-range Water attack in a forward cone (Power 113)."
+  },
+  "water_tsunami_charge": {
+    "name": "Ragetide Charge",
+    "description": "Unleashes a long-range Water attack in a wide arc (Power 87)."
+  },
+  "water_undertow_rush": {
+    "name": "Undertow Rush",
+    "description": "Unleashes a close-range Water attack in a frontal strike (Power 101)."
+  },
+  "water_vapor_veil": {
+    "name": "Vapor Veil",
+    "description": "A Water-element support skill (self) that modifies the user's cooldown by -22%, modifies the user's Move Speed by +15%, and modifies the user's Thunder Resistance by -20."
+  },
+  "water_vortex_basin": {
+    "name": "Vortex Basin",
+    "description": "Unleashes a close-range Water attack in a frontal strike (Power 118); modifies the target's Move Speed by -18%."
+  },
+  "water_wake_jet": {
+    "name": "Wake Jet",
+    "description": "Unleashes a mid-range Water attack in a radial burst (Power 53); modifies the user's Evasion by -16%."
+  },
+  "wind_ballistic_focus": {
+    "name": "Ballistic Focus",
+    "description": "A Wind-element support skill (self) that modifies the user's Ailment Resistance by +30."
+  },
+  "wind_blackwing_scythe": {
+    "name": "Blackwing Scythe",
+    "description": "Unleashes a close-range Wind attack in a sweeping slash (Power 94)."
+  },
+  "wind_breeze_gust": {
+    "name": "Breeze Gust",
+    "description": "Unleashes a mid-range Wind attack in a wide arc (Power 34); inflicts 45 Turbulent buildup."
+  },
+  "wind_cyclone_dart": {
+    "name": "Cyclone Bolt",
+    "description": "Dashes forward to unleash a mid-range Wind attack in a straight line (Power 63)."
+  },
+  "wind_draft_step": {
+    "name": "Draftskim Step",
+    "description": "Dashes forward to unleash a close-range Wind attack in a straight line (Power 30); inflicts 45 Turbulent buildup."
+  },
+  "wind_flute_slash": {
+    "name": "Flute Slash",
+    "description": "Unleashes a close-range Wind attack in a radial burst (Power 32); inflicts 55 Turbulent buildup."
+  },
+  "wind_gale_claw": {
+    "name": "Galepaw Sweep",
+    "description": "Unleashes a close-range Wind attack in a radial burst (Power 44); modifies the target's Accuracy by -14%."
+  },
+  "wind_gale_symphony": {
+    "name": "Gale Symphony",
+    "description": "A Wind-element support skill (self) that restores 23% max HP to the user."
+  },
+  "wind_haste_current": {
+    "name": "Haste Current",
+    "description": "A Wind-element support skill (an ally) that modifies the target's cooldown by -22%, modifies the user's Move Speed by +15%, and modifies the user's Block Mitigation by -18%."
+  },
+  "wind_hurricane_sweep": {
+    "name": "Stormspan Sweep",
+    "description": "Unleashes a close-range Wind attack in a frontal strike (Power 140)."
+  },
+  "wind_jetstream_glide": {
+    "name": "Jetstream Glide",
+    "description": "Unleashes a close-range Wind attack in a sweeping slash (Power 110)."
+  },
+  "wind_monsoon_domain": {
+    "name": "Monsoon Domain",
+    "description": "A Wind-element support skill (a persistent field) that inflicts 30 Turbulent buildup."
+  },
+  "wind_reed_crescent": {
+    "name": "Reed Crescent",
+    "description": "Unleashes a long-range Wind attack in a straight line (Power 74); modifies the target's Block Mitigation by -16%, modifies the user's Wind Mastery by +16, and modifies the user's Ice Resistance by -14."
+  },
+  "wind_shear_fan": {
+    "name": "Wind-Shear Fan",
+    "description": "Unleashes a close-range Wind attack in a sweeping slash (Power 67); modifies the target's Wind Resistance by -15."
+  },
+  "wind_sovereign_gale_rend": {
+    "name": "Sovereign Gale Rend",
+    "description": "Dashes forward to unleash a mid-range Wind attack in a straight line (Power 63); inflicts 60 Turbulent buildup, and modifies the user's Evasion by +16%."
+  },
+  "wind_squall_vortex": {
+    "name": "Squall Vortex",
+    "description": "Unleashes a mid-range Wind attack in a radial burst (Power 71); modifies the target's Accuracy by -14%."
+  },
+  "wind_stratosphere_skyrend": {
+    "name": "Stratosphere Skyrend",
+    "description": "Dashes forward to unleash a long-range Wind attack in a straight line (Power 79); modifies the user's Move Speed by +16%."
+  },
+  "wind_tailwind_boon": {
+    "name": "Tailwind Boon",
+    "description": "A Wind-element support skill (self) that modifies the user's Crit Damage by +40%, modifies the user's Move Speed by +15%, modifies the user's Evasion by -18%, and costs 10% of the user's max HP."
+  },
+  "wind_tailwind_dive": {
+    "name": "Tailwind Dive",
+    "description": "Unleashes a long-range Wind attack in a persistent field (Power 9); inflicts 26 Turbulent buildup."
+  },
+  "wind_tempest_sphere": {
+    "name": "Stormsphere Bloom",
+    "description": "Unleashes a long-range Wind attack in a radial burst (Power 80)."
+  },
+  "wind_turbulent_arc": {
+    "name": "Turbulent Arc",
+    "description": "Unleashes a close-range Wind attack in a sweeping slash (Power 66); modifies the target's Wind Resistance by -15."
+  },
+  "wind_typhoon_spire": {
+    "name": "Typhoon Spire",
+    "description": "Unleashes a long-range Wind attack in a wide arc (Power 87)."
+  },
+  "wind_vacuum_blade": {
+    "name": "Hollowwind Edge",
+    "description": "Unleashes a long-range Wind attack in a straight line (Power 92)."
+  },
+  "wind_whirlwind_burst": {
+    "name": "Whirlwind Burst",
+    "description": "Unleashes a close-range Wind attack in a radial burst (Power 53)."
+  },
+  "wind_zephyr_cutter": {
+    "name": "Zephyr Cutter",
+    "description": "Unleashes a mid-range Wind attack in a wide arc (Power 39)."
+  },
+  "wind_zephyr_pierce": {
+    "name": "Zephyr Pierce",
+    "description": "Unleashes a close-range Wind attack in a frontal strike (Power 44)."
+  },
+  "wood_acorn_bombard": {
+    "name": "Acorn Bombard",
+    "description": "Unleashes a mid-range Wood attack in a forward cone (Power 70); inflicts 45 Toxin buildup."
+  },
+  "wood_bamboo_surge": {
+    "name": "Bamboo Surge",
+    "description": "Dashes forward to unleash a close-range Wood attack in a straight line (Power 83)."
+  },
+  "wood_bloom_detonation": {
+    "name": "Bloom Detonation",
+    "description": "Unleashes a mid-range Wood attack in a radial burst (Power 81); inflicts 65 Toxin buildup."
+  },
+  "wood_bramble_whip": {
+    "name": "Bramble Whip",
+    "description": "Unleashes a close-range Wood attack in a sweeping slash (Power 40)."
+  },
+  "wood_briar_dash": {
+    "name": "Briarsprout Dash",
+    "description": "Dashes forward to unleash a close-range Wood attack in a straight line (Power 63)."
+  },
+  "wood_canopy_crush": {
+    "name": "Verdant Crownfall",
+    "description": "Unleashes a mid-range Wood attack in a radial burst (Power 81); inflicts 55 Toxin buildup."
+  },
+  "wood_frond_dart": {
+    "name": "Frond Dart",
+    "description": "Dashes forward to unleash a close-range Wood attack in a straight line (Power 52); modifies the user's Evasion by -16%."
+  },
+  "wood_pine_salvo": {
+    "name": "Pine Salvo",
+    "description": "Unleashes a close-range Wood attack in a sweeping slash (Power 118)."
+  },
+  "wood_pitcher_mire": {
+    "name": "Pitcher Mire",
+    "description": "Unleashes a mid-range Wood attack in a persistent field (Power 5, lasting 4s); inflicts 32 Toxin buildup."
+  },
+  "wood_plumage_volley": {
+    "name": "Plumage Volley",
+    "description": "Unleashes a long-range Wood attack in a forward cone (Power 61); inflicts 55 Toxin buildup."
+  },
+  "wood_pollen_jet": {
+    "name": "Pollen Jet",
+    "description": "Unleashes a mid-range Wood attack in a straight line (Power 48); inflicts 45 Toxin buildup."
+  },
+  "wood_root_spear": {
+    "name": "Rootgrain Spear",
+    "description": "Unleashes a long-range Wood attack in a straight line (Power 107)."
+  },
+  "wood_sap_splash": {
+    "name": "Sap Splash",
+    "description": "Unleashes a close-range Wood attack in a radial burst (Power 33)."
+  },
+  "wood_sovereign_canopy_domain": {
+    "name": "Sovereign Canopy Domain",
+    "description": "Unleashes a mid-range Wood attack in a persistent field (Power 8); inflicts 35 Toxin buildup."
+  },
+  "wood_splinter_thrust": {
+    "name": "Splinterbud Thrust",
+    "description": "Unleashes a close-range Wood attack in a frontal strike (Power 44)."
+  },
+  "wood_spore_scatter": {
+    "name": "Spore Scatter",
+    "description": "A Wood-element support skill (self) that restores 26% max HP to the user."
+  },
+  "wood_sunlight_mend": {
+    "name": "Sunlight Mend",
+    "description": "A Wood-element support skill (self) that modifies the user's Wood Mastery by +28, modifies the user's Move Speed by +15%, modifies the user's Metal Resistance by -20, and costs 10% of the user's max HP."
+  },
+  "wood_tangle_grove": {
+    "name": "Tangle Grove",
+    "description": "Unleashes a close-range Wood attack in a sweeping slash (Power 98); modifies the target's Block Mitigation by -16%."
+  },
+  "wood_tendril_vault": {
+    "name": "Tendril Vault",
+    "description": "Unleashes a mid-range Wood attack in a persistent field (Power 8); inflicts 26 Toxin buildup."
+  },
+  "wood_thorn_ballista": {
+    "name": "Thorn Ballista",
+    "description": "Unleashes a long-range Wood attack in a wide arc (Power 87)."
+  },
+  "wood_thorn_snare": {
+    "name": "Thornbind Snare",
+    "description": "Unleashes a close-range Wood attack in a sweeping slash (Power 74); modifies the target's Range by -16%."
+  },
+  "wood_timber_fall": {
+    "name": "Timbercrash Fall",
+    "description": "Unleashes a long-range Wood attack in a radial burst (Power 80)."
+  },
+  "wood_verdant_infusion": {
+    "name": "Verdant Infusion",
+    "description": "A Wood-element support skill (an ally) that modifies the target's Crit Rate by +20%, modifies the user's Move Speed by +15%, and modifies the user's Evasion by -18%."
+  },
+  "wood_vernal_growth": {
+    "name": "Vernal Growth",
+    "description": "A Wood-element support skill (self) that modifies the user's Wood Resistance by +22."
+  },
+  "wood_vernal_spear_volley": {
+    "name": "Vernal Spear Volley",
+    "description": "Unleashes a mid-range Wood attack in a straight line (Power 78); modifies the target's Wood Resistance by -24."
+  },
+  "wood_vine_lunge": {
+    "name": "Vine Lunge",
+    "description": "Unleashes a long-range Wood attack in a wide arc (Power 72)."
+  }
+}

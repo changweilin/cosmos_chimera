@@ -5,6 +5,7 @@ using Cosmimera.GameData;
 namespace Cosmimera.Combat
 {
     /// <summary>Which life skills harvest which object substances (destructibles.md#傷害, Q-C76/Q-C77).</summary>
+    /// <remarks>Pre: per method. Post: deterministic results per method contract. Side effects: none.</remarks>
     public static class HarvestRules
     {
         /// <summary>Whether <paramref name="utility"/> harvests objects whose dominant substance is <paramref name="substanceId"/>.</summary>

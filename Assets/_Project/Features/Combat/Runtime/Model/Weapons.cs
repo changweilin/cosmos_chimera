@@ -40,6 +40,8 @@ namespace Cosmimera.Combat
     /// <remarks>Pre: constructed with bounded deltas. Post: immutable. Side effects: none.</remarks>
     public readonly struct WeaponAffixes
     {
+        /// <summary>Initializes a <see cref="WeaponAffixes"/> instance.</summary>
+        /// <remarks>Pre: arguments satisfy type invariants. Post: returns an immutable value populated with the supplied arguments. Side effects: none.</remarks>
         public WeaponAffixes(int accuracyDelta, int critRateDelta, int critDamageDelta, int cdPercentDelta)
         {
             AccuracyDelta = accuracyDelta;

@@ -12,6 +12,7 @@ namespace Cosmimera.WorldGen
     /// </summary>
     /// <remarks>
     /// Own stream Pcg32(seed, 'E') so element composition never shifts 'B', 'R', 'T', 'S', 'G', or 'L'.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class PlanetElementDraw
     {

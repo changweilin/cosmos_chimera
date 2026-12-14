@@ -1,0 +1,442 @@
+{
+  "chr_quest_camp_beacon": {
+    "name": "雷歐·烽火",
+    "title": "邊境哨站烽火手",
+    "quest_name": "遠征烽火",
+    "quest_goal": "於野外架設臨時營地信標，提供短距傳送與簡易補給點"
+  },
+  "chr_quest_campfire_revive": {
+    "name": "諾拉·星火",
+    "title": "營地星火看護",
+    "quest_name": "營火復甦",
+    "quest_goal": "紮營點燃營火，將 1 隻昏厥的主力宙獸復甦歸隊"
+  },
+  "chr_quest_cast_net": {
+    "name": "馬可·漁網",
+    "title": "漁港撒網老手",
+    "quest_name": "千網豐收",
+    "quest_goal": "於海岸淺灘撒網批次撈捕 10 份平價魚貝食材"
+  },
+  "chr_quest_catch_rate_up": {
+    "name": "奧利佛·鐘擺",
+    "title": "時計校準捕獲師",
+    "quest_name": "精準收服",
+    "quest_goal": "利用時間校準與鎖定補助，成功收服高警戒野生宙獸"
+  },
+  "chr_quest_chill_brew": {
+    "name": "夏露·冰飲",
+    "title": "冰晶市集冷飲師",
+    "quest_name": "冰鎮特調",
+    "quest_goal": "不需生火即調製出降溫冰沙與冷湯特調料理"
+  },
+  "chr_quest_cliff_climb": {
+    "name": "凱伊·岩壁",
+    "title": "大斷崖攀岩嚮導",
+    "quest_name": "絕壁攀登",
+    "quest_goal": "在習得飛行前徒手配索攀越峭壁與斷崖"
+  },
+  "chr_quest_cook_fire": {
+    "name": "阿炎",
+    "title": "火系營炊導師"
+  },
+  "chr_quest_craft_carpentry_earth": {
+    "name": "加雷斯·硬木",
+    "title": "古木區硬木木匠",
+    "quest_name": "鐵木重構",
+    "quest_goal": "加工石化硬木與樹根，製作高耐久重型木質盾劍"
+  },
+  "chr_quest_craft_carpentry_wind": {
+    "name": "盧卡·風笛",
+    "title": "風谷風笛雕木師",
+    "quest_name": "風笛雕木",
+    "quest_goal": "雕琢中空共振輕木，打造出揮舞時會產生風壓的輕型木器"
+  },
+  "chr_quest_craft_carpentry_wood": {
+    "name": "良太·榫卯",
+    "title": "木工坊榫卯匠師",
+    "quest_name": "榫卯木藝",
+    "quest_goal": "以不用一根鐵釘的榫卯木工，製作靈活的木製武器與家具"
+  },
+  "chr_quest_craft_dye_light": {
+    "name": "奧羅拉·金箔",
+    "title": "神殿區金箔染師",
+    "quest_name": "星輝金箔染",
+    "quest_goal": "以光屬性星塵染出在暗處微弱發光的聖潔禮裝布料"
+  },
+  "chr_quest_craft_dye_water": {
+    "name": "達尼·流彩",
+    "title": "水都流彩染師",
+    "quest_name": "水拓流彩",
+    "quest_goal": "利用水面浮染技術，為布料印上流動的水紋保護色"
+  },
+  "chr_quest_craft_dye_wood": {
+    "name": "茜草·染月",
+    "title": "染坊街草木染師",
+    "quest_name": "草木染坊",
+    "quest_goal": "萃取花葉樹皮天然色素，染製溫潤的植物系戰衣"
+  },
+  "chr_quest_craft_enchant_fire": {
+    "name": "緋村·朱印",
+    "title": "神社遺址朱印師",
+    "quest_name": "熾焰附魔",
+    "quest_goal": "消耗精粹為武器銘刻燃燒與破甲火屬性附魔"
+  },
+  "chr_quest_craft_enchant_light": {
+    "name": "賽義德·光銘",
+    "title": "神廟書庫光銘師",
+    "quest_name": "聖光銘刻",
+    "quest_goal": "消耗元素精粹為裝備銘刻光屬性防護與治癒附魔"
+  },
+  "chr_quest_craft_enchant_shadow": {
+    "name": "莫甘娜·墨契",
+    "title": "秘儀塔墨契術師",
+    "quest_name": "幽影密契",
+    "quest_goal": "消耗精粹為防具與武器銘刻吸血與狀態異常附魔"
+  },
+  "chr_quest_craft_jewelcraft_earth": {
+    "name": "玉琳·琢翠",
+    "title": "玉雕坊大地玉匠",
+    "quest_name": "大地鑲嵌",
+    "quest_goal": "磨製琥珀、翡翠與大地礦石，打造強化防禦與掉落的寶石飾品"
+  },
+  "chr_quest_craft_jewelcraft_ice": {
+    "name": "艾爾莎·冰琢",
+    "title": "寶石窟冰晶雕師",
+    "quest_name": "永凍冰雕",
+    "quest_goal": "雕琢永不融化的極地冰晶寶石，製成冷卻減免飾品"
+  },
+  "chr_quest_craft_jewelcraft_light": {
+    "name": "瓦萊麗·鑽切",
+    "title": "珠寶街鑽切名匠",
+    "quest_name": "聚光琢玉",
+    "quest_goal": "精密切割菱鏡寶石，鑲嵌為提升洞察與光輝的飾品"
+  },
+  "chr_quest_craft_smelt_fire": {
+    "name": "伊格納·熾爐",
+    "title": "熔岩星熾爐冶師",
+    "quest_name": "烈焰高爐",
+    "quest_goal": "以高溫火焰在野外熔煉礦石為高純度金屬錠"
+  },
+  "chr_quest_craft_smelt_metal": {
+    "name": "漢斯·壓鑄",
+    "title": "精煉廠壓鑄技師",
+    "quest_name": "精煉壓鑄",
+    "quest_goal": "透過高壓金屬共鳴壓鑄出無雜質合金錠"
+  },
+  "chr_quest_craft_smith_earth": {
+    "name": "達里奧·岩錘",
+    "title": "采石場岩錘重匠",
+    "quest_name": "岩骨重鍛",
+    "quest_goal": "以玄武岩重錘鍛壓出高失衡值重型武器"
+  },
+  "chr_quest_craft_smith_fire": {
+    "name": "剛藏·炎鍛",
+    "title": "熔岩坊炎紋刀匠",
+    "quest_name": "炎紋鍛造",
+    "quest_goal": "結合烈焰淬火鍛造出帶有熱能加成的武器"
+  },
+  "chr_quest_craft_smith_metal": {
+    "name": "芙蕾雅·銀砧",
+    "title": "鐵匠鋪銀砧名匠",
+    "quest_name": "千錘百鍛",
+    "quest_goal": "以精密金屬敲擊鍛造出高耐久鋼製武器"
+  },
+  "chr_quest_craft_tailor_shadow": {
+    "name": "卡米拉·夜針",
+    "title": "夜街暗影裁縫師",
+    "quest_name": "夜幕縫製",
+    "quest_goal": "以暗影絲線縫製具備隱蔽與暴擊特性的夜行防具"
+  },
+  "chr_quest_craft_tailor_wood": {
+    "name": "菲奧娜·葉裁",
+    "title": "林園葉脈裁縫師",
+    "quest_name": "葉脈剪裁",
+    "quest_goal": "以草木韌性針線縫製出帶有自然回血加成的林間戰衣"
+  },
+  "chr_quest_craft_weave_wind": {
+    "name": "瑟琳·雲紗",
+    "title": "風車鎮雲紗紡師",
+    "quest_name": "御風紡紗",
+    "quest_goal": "以高空強風氣流紡出極輕量且高閃避的風紋絲綢"
+  },
+  "chr_quest_craft_weave_wood": {
+    "name": "阿莉婭·麻織",
+    "title": "林村麻織紡師",
+    "quest_name": "蔓藤編織",
+    "quest_goal": "將天然植物纖維與樹皮紡織為透氣強韌的草木布料"
+  },
+  "chr_quest_culinary_prep": {
+    "name": "克萊兒·備膳",
+    "title": "小鎮精膳料理師",
+    "quest_name": "精細備料",
+    "quest_goal": "於野外完成涼拌／研磨／蒸製備料，達成最高品質料理"
+  },
+  "chr_quest_dive": {
+    "name": "莫阿娜·卡伊",
+    "title": "深海採珊潛水師",
+    "quest_name": "深淵潛行",
+    "quest_goal": "潛入水深超過 1 m 的海溝遺跡，採回深海發光珊瑚"
+  },
+  "chr_quest_egg_hatch_boost": {
+    "name": "梅琳·育雛",
+    "title": "翠綠星育雛牧主",
+    "quest_name": "恆溫育雛",
+    "quest_goal": "以恆溫火光陪伴孵化 1 顆稀有宙獸蛋，縮短孵化里程"
+  },
+  "chr_quest_ferment_cure": {
+    "name": "高田·麴翁",
+    "title": "山村發酵釀造翁",
+    "quest_name": "歲月發酵",
+    "quest_goal": "將生鮮肉魚發酵熟成，延長料理增益持續時間"
+  },
+  "chr_quest_fishing_water": {
+    "name": "海生",
+    "title": "水系漁獲導師"
+  },
+  "chr_quest_fly": {
+    "name": "伊卡洛·索爾",
+    "title": "高地御風飛行家",
+    "quest_name": "乘風登島",
+    "quest_goal": "飛行至平流層下方空島部落，取回高空風向標"
+  },
+  "chr_quest_fly_wind": {
+    "name": "風見",
+    "title": "風系歸返導師"
+  },
+  "chr_quest_forage_fungi": {
+    "name": "默林·菌叟",
+    "title": "幽谷採菌隱士",
+    "quest_name": "幽谷尋菇",
+    "quest_goal": "於洞穴與陰暗沼澤採集發光菌菇與松露食材"
+  },
+  "chr_quest_forage_wood": {
+    "name": "若葉",
+    "title": "木系採集導師"
+  },
+  "chr_quest_forge_metal": {
+    "name": "鐵心",
+    "title": "金系鍛鑄導師"
+  },
+  "chr_quest_freeze_ice": {
+    "name": "雪鈴",
+    "title": "冰系冷鮮導師"
+  },
+  "chr_quest_gather_essence": {
+    "name": "瑟蕾娜·晶脈",
+    "title": "晶脈萃靈礦師",
+    "quest_name": "晶脈萃靈",
+    "quest_goal": "從礦脈與結晶中萃取 5 份高純度元素精粹（附魔原料）"
+  },
+  "chr_quest_harvest_crops": {
+    "name": "穗乃果·實",
+    "title": "梯田豐收農主",
+    "quest_name": "豐饒農田",
+    "quest_goal": "於聚落農田收割穀物、塊莖與油料作物，供給加工"
+  },
+  "chr_quest_hunt_ground": {
+    "name": "肯亞·獅心",
+    "title": "草原陸獵領隊",
+    "quest_name": "原野追獵",
+    "quest_goal": "狩獵陸棲野生生物取得 5 份新鮮地面肉類食材"
+  },
+  "chr_quest_hunt_sky": {
+    "name": "亞爾·鷹眼",
+    "title": "懸崖獵空弓手",
+    "quest_name": "蒼穹獵羽",
+    "quest_goal": "於懸崖與高空區狩獵飛禽取得禽肉與蛋類食材"
+  },
+  "chr_quest_ice_stride": {
+    "name": "尤里·冰刃",
+    "title": "冰湖踏刃滑行者",
+    "quest_name": "冰面踏行",
+    "quest_goal": "在結冰湖面無打滑高速突進並穩固重心"
+  },
+  "chr_quest_illuminate": {
+    "name": "盧米埃·提燈",
+    "title": "深坑提燈引路人",
+    "quest_name": "深闇破曉",
+    "quest_goal": "驅散深夜、地穴與深海黑暗，照亮隱藏地形與通路"
+  },
+  "chr_quest_levitate": {
+    "name": "莉拉·星軌",
+    "title": "高軌道浮空觀測員",
+    "quest_name": "星軌浮空",
+    "quest_goal": "突破 1.0 R 平流層限制，浮空抵達 1.25 R 太空站採樣"
+  },
+  "chr_quest_mentor_train": {
+    "name": "艾莉絲·教習",
+    "title": "翠綠學院戰技教習",
+    "quest_name": "戰技傳習",
+    "quest_goal": "建立戰後複盤節奏，拉高全隊與副手經驗傳承"
+  },
+  "chr_quest_merchant_haggle": {
+    "name": "賽琳娜·算盤",
+    "title": "自由港商路議價師",
+    "quest_name": "商路議價",
+    "quest_goal": "壓低聚落裝備進貨價並提高素材寄售收益"
+  },
+  "chr_quest_mining_earth": {
+    "name": "巴頓",
+    "title": "土系採礦導師"
+  },
+  "chr_quest_mount": {
+    "name": "巴圖·風蹄",
+    "title": "草原疾騎信使",
+    "quest_name": "疾馳草原",
+    "quest_goal": "騎乘宙獸高速穿越沼澤與深沙地形，限時送達急件"
+  },
+  "chr_quest_open_obstacle": {
+    "name": "羅克·鐵砧",
+    "title": "峽谷開道工頭",
+    "quest_name": "開山破壁",
+    "quest_goal": "引導宙獸粉碎封鎖礦道口的巨岩路障，打通捷徑"
+  },
+  "chr_quest_party_stealth": {
+    "name": "薇拉·暮紗",
+    "title": "古林潛影嚮導",
+    "quest_name": "無聲潛行",
+    "quest_goal": "開啟隊伍隱身繞過巡邏菁英怪，無傷取得遺跡密函"
+  },
+  "chr_quest_prevent_escape": {
+    "name": "希芙·凍鎖",
+    "title": "苔原霜鎖獵手",
+    "quest_name": "霜封退路",
+    "quest_goal": "於暴雪或野外鎖定高機動目標，防止其脫戰逃逸"
+  },
+  "chr_quest_produce_milk": {
+    "name": "海蒂·牧鈴",
+    "title": "高山牧場乳農",
+    "quest_name": "晨露鮮乳",
+    "quest_goal": "照料草食哺乳類宙獸並定期收取 3 份營養鮮乳"
+  },
+  "chr_quest_quick_escape": {
+    "name": "影丸·疾風",
+    "title": "密林瞬步斥候",
+    "quest_name": "電光脫身",
+    "quest_goal": "在強敵領地內施展瞬步脫戰，安全撤離至邊界營地"
+  },
+  "chr_quest_repair_armor": {
+    "name": "布蘭卡·補甲",
+    "title": "堡壘補甲軍械師",
+    "quest_name": "盾甲應急補",
+    "quest_goal": "於野外以損壞率 25% 素材即時修補受損盾牌與護甲"
+  },
+  "chr_quest_repair_weapon": {
+    "name": "鍛冶·鋒",
+    "title": "鐵匠街礪鋒技師",
+    "quest_name": "礪鋒現場修",
+    "quest_goal": "於野外以損壞率 25% 素材即時整修磨利受損武器"
+  },
+  "chr_quest_salvage_gear": {
+    "name": "蓋爾·拆解",
+    "title": "回收場拆解技師",
+    "quest_name": "餘料再生",
+    "quest_goal": "拆解淘汰武器與防具，回收四分之一加工原料再利用"
+  },
+  "chr_quest_scout_potential": {
+    "name": "納比勒·星盤",
+    "title": "觀星台潛力解析師",
+    "quest_name": "真視洞察",
+    "quest_goal": "戰前掃描並解析 3 隻野生宙獸的弱點屬性與個體潛力"
+  },
+  "chr_quest_sense_treasure": {
+    "name": "傑克·尋金",
+    "title": "遺跡尋寶探勘家",
+    "quest_name": "尋寶脈衝",
+    "quest_goal": "感應並定位隱藏寶箱與地下埋藏物的脈衝方向"
+  },
+  "chr_quest_set_trap": {
+    "name": "托比·巧手",
+    "title": "林緣設陷巧匠",
+    "quest_name": "巧陷採獲",
+    "quest_goal": "於地表設置動物／昆蟲陷阱，探索後回來定時收成"
+  },
+  "chr_quest_smelt_thunder": {
+    "name": "雷妮",
+    "title": "雷系電冶導師"
+  },
+  "chr_quest_smoke_dry": {
+    "name": "比約恩·燻肉",
+    "title": "冰原燻製獵廚",
+    "quest_name": "風乾燻製",
+    "quest_goal": "以高溫煙燻與乾燥氣流製成便攜耐放乾糧"
+  },
+  "chr_quest_steal_item": {
+    "name": "菲利克斯·夜鑰",
+    "title": "夜街巧手俠盜",
+    "quest_name": "暗影探囊",
+    "quest_goal": "在不擊倒野生宙獸的前提下，偷取其攜帶的稀有結晶"
+  },
+  "chr_quest_swim": {
+    "name": "汐音·浪矢",
+    "title": "群島渡海航手",
+    "quest_name": "破浪渡礁",
+    "quest_goal": "乘水冰系宙獸高速橫渡海峽，登陸離島聚落遞送補給"
+  },
+  "chr_quest_tailor_light": {
+    "name": "艾莉雅",
+    "title": "光系裁縫導師"
+  },
+  "chr_quest_vessel_salvage": {
+    "name": "諾克斯·回籠",
+    "title": "暗巷器皿回收師",
+    "quest_name": "器皿餘韻",
+    "quest_goal": "於收服失敗時迅速回收完好製作器皿以備再戰"
+  },
+  "chr_quest_weather_control": {
+    "name": "阿娜伊·雲巫",
+    "title": "高原司雨雲巫",
+    "quest_name": "呼風喚雨",
+    "quest_goal": "主動切換區域天氣為降雨或雷暴，驗證戰術場域加成"
+  },
+  "chr_quest_weather_ward": {
+    "name": "索菲亞·避雷",
+    "title": "燈塔避雷守望者",
+    "quest_name": "天象庇護",
+    "quest_goal": "在極端暴雪與雷暴下保護隊伍免受異常狀態侵襲"
+  },
+  "chr_quest_weave_shadow": {
+    "name": "夜綾",
+    "title": "影系織紡導師"
+  },
+  "chr_warden_cave_earth": {
+    "name": "維拉吉·辛哈",
+    "title": "礦坑試煉主"
+  },
+  "chr_warden_deepsea_water": {
+    "name": "塔拉妮·凱奧",
+    "title": "深海試煉主"
+  },
+  "chr_warden_icecap_ice": {
+    "name": "阿斯翠·恩德比",
+    "title": "冰棚試煉主"
+  },
+  "chr_warden_lab_metal": {
+    "name": "卡辛·拉西德",
+    "title": "機房試煉主"
+  },
+  "chr_warden_labyrinth_shadow": {
+    "name": "納迪亞·卡莉",
+    "title": "迷宮試煉主"
+  },
+  "chr_warden_rainforest_wood": {
+    "name": "黎翠雲",
+    "title": "雨林試煉主"
+  },
+  "chr_warden_space_wind": {
+    "name": "席艾拉·塔斯曼",
+    "title": "太空設施試煉主"
+  },
+  "chr_warden_temple_light": {
+    "name": "阿爾俊·洛塔爾",
+    "title": "神廟試煉主"
+  },
+  "chr_warden_tower_thunder": {
+    "name": "達維特·提格雷",
+    "title": "高塔試煉主"
+  },
+  "chr_warden_volcano_fire": {
+    "name": "卡爾杜·貝爾",
+    "title": "火山試煉主"
+  }
+}

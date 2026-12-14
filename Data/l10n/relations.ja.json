@@ -1,0 +1,539 @@
+{
+  "cr_thunder_drone_adult--tool_kin--metal_gyro_hummingbird": {
+    "note": "ロクジュクテスラとジャイロハチドリは、ともに精密航太飛行構装の系譜に属し、滞空制圧と精密照準に長ける。"
+  },
+  "earth_ankylo_hammer--evolution_family--earth_ankylo_pebble": {
+    "note": "同進化系統：イシヅチヨウコウリュウ（幼年期）からイワキヌタコウリュウ（少年期）へと進化する。"
+  },
+  "earth_ankylo_hammer--evolution_family--earth_anvil_ankylosaur": {
+    "note": "同進化系統：イワキヌタコウリュウ（少年期）からゲンコツキヌタリュウ（成年期）へと進化する。"
+  },
+  "earth_anvil_ankylosaur--rival_symbiosis--earth_temple_tuskbeast": {
+    "note": "ゲンコツキヌタリュウとコリオナークは岩脈高原で力を競い合い、鍛砧の尾槌と石柱の双牙が激突する。"
+  },
+  "earth_auric_sovereign--evolution_family--earth_gilded_warden": {
+    "note": "同進化系統：ギルドマント（少年期）からギルドマラ（成年期）へと進化する。"
+  },
+  "earth_auric_sovereign--mentor--earth_lotus_cub": {
+    "note": "一直線に敵陣を突破するギルドマラが、砕石を滑るように駆けるコリオネットに岩脈突撃の極意を授ける。"
+  },
+  "earth_auric_sovereign--mentor--metal_clock_chick": {
+    "note": "前線に聳え立つギルドマラが、生まれたばかりの青銅のクレプスプロに近接戦での陣地防衛を指南する。"
+  },
+  "earth_cable_rat--evolution_family--earth_sewer_pip": {
+    "note": "同進化系統：スワーピップ（幼年期）からケーブルラット（少年期）へと進化する。"
+  },
+  "earth_cable_rat--evolution_family--earth_tunnel_rat": {
+    "note": "同進化系統：ケーブルラット（少年期）からトンネルラット（成年期）へと進化する。"
+  },
+  "earth_gilded_warden--evolution_family--earth_pebble_pawn": {
+    "note": "同進化系統：ギルドマ（幼年期）からギルドマント（少年期）へと進化する。"
+  },
+  "earth_gilded_warden--tool_kin--light_orbit_beacon": {
+    "note": "幾何学的な黄金仮面を佩びるギルドマントと金箔核のフォルクソルは、同じく黄金構装の人形偶である。"
+  },
+  "earth_lotus_cub--evolution_family--earth_pillar_chimera": {
+    "note": "同進化系統：コリオネット（幼年期）からコリオナード（少年期）へと進化する。"
+  },
+  "earth_lotus_cub--rival_symbiosis--wood_betel_sprout": {
+    "note": "砂岩彫刻のコリオネットと枝に絡むアレセットは、密林の磐石と蔓蛇の共生風景を体現する。"
+  },
+  "earth_pebble_pawn--mentor--metal_chronos_engine": {
+    "note": "鉄杭のような双脚で陣を固めるクレプサルケが、前線に随伴するギルドマへ守勢の要を教える。"
+  },
+  "earth_pebble_pawn--rival_symbiosis--fire_ember_cub": {
+    "note": "ギルドマが岩殻でシンドレルの残り火を守り、土と火が補い合う共生関係を築いている。"
+  },
+  "earth_pillar_chimera--evolution_family--earth_temple_tuskbeast": {
+    "note": "同進化系統：コリオナード（少年期）からコリオナーク（成年期）へと進化する。"
+  },
+  "earth_pillar_chimera--myth_kin--wood_garland_serpent": {
+    "note": "コリオナードの神殿石柱ヤリとアレコイルの花冠ナーガは、同じく神殿守護造像の神話伝統を共有する。"
+  },
+  "earth_pillar_chimera--tool_kin--metal_winged_bull": {
+    "note": "神殿石柱を背負うコリオナードと城門まぐさ甲のバスタウロンは、同じく建築門柱の守護彫像系に属する。"
+  },
+  "earth_temple_tuskbeast--mentor--metal_gate_calf": {
+    "note": "双牙の岩槍で敵陣を穿つコリオナークが、前線を守るバスタウリンに石礎を踏みしめて門戸を守る術を教える。"
+  },
+  "earth_temple_tuskbeast--rival_symbiosis--wood_lotus_wyrm": {
+    "note": "蓮座石柱を纏うコリオナークと巨樹の蔦を絡めるアレコロナは、古神殿と密林が共生する荘厳な景観を成す。"
+  },
+  "fire_beacon_pylon--evolution_family--fire_siren_beacon": {
+    "note": "同進化系統：ビーコンパイロン（少年期）からサイレンビーコン（成年期）へと進化する。"
+  },
+  "fire_beacon_pylon--evolution_family--fire_siren_horn": {
+    "note": "同進化系統：サイレンホーン（幼年期）からビーコンパイロン（少年期）へと進化する。"
+  },
+  "fire_blazepanda--evolution_family--fire_emberkit_panda": {
+    "note": "同進化系統：エンバーキット（幼年期）からブレイズパンダ（少年期）へと進化する。"
+  },
+  "fire_blazepanda--evolution_family--fire_pyropanda": {
+    "note": "同進化系統：ブレイズパンダ（少年期）からパイロパンダ（成年期）へと進化する。"
+  },
+  "fire_ember_crocodilian--evolution_family--fire_hearth_monolith": {
+    "note": "同進化系統：エンバオダイル（少年期）からエンバオリス（成年期）へと進化する。"
+  },
+  "fire_ember_crocodilian--evolution_family--fire_spark_barkling": {
+    "note": "同進化系統：エンバオビット（幼年期）からエンバオダイル（少年期）へと進化する。"
+  },
+  "fire_ember_crocodilian--rival_symbiosis--wood_garland_serpent": {
+    "note": "バオバブ背甲のエンバオダイルとヤシ鱗のアレコイルは、熱帯林潭での競猟と木火の共生を体現する。"
+  },
+  "fire_ember_cub--evolution_family--fire_mane_stalker": {
+    "note": "同進化系統：シンドレル（幼年期）からシンドラバ（少年期）へと進化する。"
+  },
+  "fire_ember_cub--mentor--moon_longnight_wolf": {
+    "note": "沈着に背後へ回り込むニヴェルバストが、逸りがちなシンドレルに身を伏せて好機を窺う奇襲を叩き込む。"
+  },
+  "fire_hearth_monolith--rival_symbiosis--thunder_gobi_voltwyrm": {
+    "note": "火口甲盾を背負うエンバオリスと砂嵐の電漿を放つデュナワームは、乾燥地帯の熔火と雷暴の激突を成す。"
+  },
+  "fire_hearth_monolith--tool_kin--fire_magma_hornbill": {
+    "note": "エンバオリスとヨウガンサイチョウは、ともに高熱の溶岩を堅牢な岩石構造の内側へ封じ込めて戦う。"
+  },
+  "fire_hornbill_casque--evolution_family--fire_hornbill_squab": {
+    "note": "同進化系統：スミハシサイチョウ（幼年期）からガンカイサイチョウ（少年期）へと進化する。"
+  },
+  "fire_hornbill_casque--evolution_family--fire_magma_hornbill": {
+    "note": "同進化系統：ガンカイサイチョウ（少年期）からヨウガンサイチョウ（成年期）へと進化する。"
+  },
+  "fire_mane_stalker--evolution_family--fire_pyre_monarch": {
+    "note": "同進化系統：シンドラバ（少年期）からシンドラバル（成年期）へと進化する。"
+  },
+  "fire_mane_stalker--rival_symbiosis--star_storm_colt": {
+    "note": "荒野に身を伏せるシンドラバと草原を駆けるボルトルメインは、捕食者と駿馬の天敵対峙を映し出す。"
+  },
+  "fire_pyre_monarch--mentor--sun_mirror_chick": {
+    "note": "金紅の火冠を戴くシンドラバルが、太陽を追って光を集めるミラリルに光を熱へ変える術を導く。"
+  },
+  "fire_pyre_monarch--rival_symbiosis--metal_chronos_engine": {
+    "note": "シンドラバルとクレプサルケは、巨獣同士の覇権争いと熔火が青銅を溶かす宿敵の構図を成す。"
+  },
+  "fire_pyropanda--evolution_family--fire_solapanda_overload": {
+    "note": "同進化系統：パイロパンダ（成年期）からソラパンダ（超載期）へと進化する。"
+  },
+  "fire_spark_barkling--mentor--wood_canopy_regent": {
+    "note": "巨木の頂から戦場を見渡すヴィレローリアが、樹皮甲を纏うエンバオビットに前線維持の要を導く。"
+  },
+  "fire_spark_barkling--rival_symbiosis--water_ivory_calf": {
+    "note": "樹皮甲から火花を漏らすエンバオビットと潮を吹くアイボリンは、水と火がせめぎ合う対峙の構図を描く。"
+  },
+  "ice_chill_wisp--evolution_family--ice_entropy_shade": {
+    "note": "同進化系統：チルウィスプ（幼年期）からエントロピーシェード（少年期）へと進化する。"
+  },
+  "ice_entropy_shade--evolution_family--ice_zero_wraith": {
+    "note": "同進化系統：エントロピーシェード（少年期）からゼロレイス（成年期）へと進化する。"
+  },
+  "ice_frost_fledgling--evolution_family--ice_rime_strider": {
+    "note": "同進化系統：リムブリル（幼年期）からリムブラベン（少年期）へと進化する。"
+  },
+  "ice_frost_fledgling--mentor--star_skyhoof_steed": {
+    "note": "草原の空を駆けるボルトラゼントが、生まれたばかりの霜角雛リムブリルを寒原の霜地へと導く。"
+  },
+  "ice_frost_fledgling--rival_symbiosis--wind_crossbow_fledgling": {
+    "note": "氷角の産毛を纏うリムブリルと海霧の雛ネバリンは、同じ極寒の雪原で縄張りを競う幼獣同士である。"
+  },
+  "ice_hull_cutter--evolution_family--ice_polar_icebreaker": {
+    "note": "同進化系統：フロキール（少年期）からフロクラフト（成年期）へと進化する。"
+  },
+  "ice_hull_cutter--evolution_family--ice_sled_buoy": {
+    "note": "同進化系統：フロキン（幼年期）からフロキール（少年期）へと進化する。"
+  },
+  "ice_hull_cutter--tool_kin--water_harpoon_cetacean": {
+    "note": "耐氷木甲のフロキールと折れた木帆柱を背負うアイボレイクは、同じく遠洋木造帆船の構造意匠を宿す。"
+  },
+  "ice_hull_cutter--tool_kin--wind_flute_cruiser": {
+    "note": "真鍮観測儀を備えたフロキールと彩繡滑空翼のリーヴィレインは、同じく中型航行機体の系譜に属する。"
+  },
+  "ice_narwhal_calf--evolution_family--ice_narwhal_lancer": {
+    "note": "同進化系統：ヒョウガコイッカク（幼年期）からソウリョウイッカク（少年期）へと進化する。"
+  },
+  "ice_narwhal_lancer--evolution_family--ice_prism_narwhal": {
+    "note": "同進化系統：ソウリョウイッカク（少年期）からキョクエンイッカク（成年期）へと進化する。"
+  },
+  "ice_polar_icebreaker--mentor--wind_crossbow_fledgling": {
+    "note": "流氷を割って全速突進するフロクラフトが、海風に乗って駆けるネバリンに極地の濃霧を突き抜ける進路を示す。"
+  },
+  "ice_polar_icebreaker--rival_symbiosis--ice_prism_narwhal": {
+    "note": "フロクラフトとキョクエンイッカクは同じ極地の氷海フィヨルドを往来し、破氷方舟と氷海の巨鯨として競い合う。"
+  },
+  "ice_polar_icebreaker--tool_kin--light_radiant_cyclotron": {
+    "note": "深海採水柱と観測儀を並べたフロクラフトと電磁光扇のフォルクシオンは、同じく近代科学巨構の系譜を共有する。"
+  },
+  "ice_rime_strider--evolution_family--ice_tundra_dreadnought": {
+    "note": "同進化系統：リムブラベン（少年期）からリムブラガルド（成年期）へと進化する。"
+  },
+  "ice_rime_strider--rival_symbiosis--moon_longnight_wolf": {
+    "note": "リムブラベンとニヴェルバストは同じ極寒の凍原に棲み、獲物を競い合う好敵手である。"
+  },
+  "ice_rime_strider--tool_kin--metal_gear_strider": {
+    "note": "リムブラベンの鍛鉄蝶番翼とクレプスワードの盤龍青銅連桿は、同じく金属連桿機関の系譜に属する。"
+  },
+  "ice_sled_buoy--tool_kin--light_foil_spark": {
+    "note": "採水瓶を備えたフロキンと金箔プリズムのフォルクセルは、ともに近代科学の精密観測計器に由来する。"
+  },
+  "ice_sled_buoy--tool_kin--wind_reed_skiff": {
+    "note": "双橇木そりのフロキンと紡錘小舟のリーヴィロは、同じく軽量木造滑走機体の系譜に連なる。"
+  },
+  "ice_tundra_dreadnought--myth_kin--star_skyhoof_steed": {
+    "note": "リムブラガルドとボルトラゼントは、ユーラシア草原の有翼鹿角神獣と黄金天馬の神話母題を共有する。"
+  },
+  "ice_tundra_dreadnought--tool_kin--metal_chronos_engine": {
+    "note": "機械氷翼のリムブラガルドと水力歯車のクレプサルケは、同じく重装機械巨獣の構装系譜に連なる。"
+  },
+  "light_foil_spark--evolution_family--light_orbit_beacon": {
+    "note": "同進化系統：フォルクセル（幼年期）からフォルクソル（少年期）へと進化する。"
+  },
+  "light_foil_spark--mentor--metal_citadel_colossus": {
+    "note": "重鉄砧を遠方へ投擲するバスタウレクスが、近接光刺で身を守るフォルクセルに射界を広げる立ち回りを教える。"
+  },
+  "light_orbit_beacon--evolution_family--light_radiant_cyclotron": {
+    "note": "同進化系統：フォルクソル（少年期）からフォルクシオン（成年期）へと進化する。"
+  },
+  "light_peacock_crest--evolution_family--light_peacock_peachick": {
+    "note": "同進化系統：アサバクジャク（幼年期）からコロナクジャク（少年期）へと進化する。"
+  },
+  "light_peacock_crest--evolution_family--light_solar_peacock": {
+    "note": "同進化系統：コロナクジャク（少年期）からヨウヨウクジャク（成年期）へと進化する。"
+  },
+  "light_radiant_cyclotron--mentor--thunder_dune_larva": {
+    "note": "電磁コイルで遠距離斉射を操るフォルクシオンが、近距離放電のデュナクリンへ電磁パルスの制御を導く。"
+  },
+  "light_solar_peacock--myth_kin--sun_array_skyheron": {
+    "note": "ヨウヨウクジャクとミラヴォルトは、日輪尾屏と定日鏡陣をそれぞれ担う光・火双軸の聖禽である。"
+  },
+  "metal_anvil_calf--evolution_family--metal_forge_charger": {
+    "note": "同進化系統：コカナトコサイ（幼年期）からタンコウチャージサイ（少年期）へと進化する。"
+  },
+  "metal_anvil_rhino--evolution_family--metal_forge_charger": {
+    "note": "同進化系統：タンコウチャージサイ（少年期）からジュウタンカナトコサイ（成年期）へと進化する。"
+  },
+  "metal_armillary_sentry--evolution_family--metal_gimbal_orb": {
+    "note": "同進化系統：ジンバルオーブ（幼年期）からアーミラリセントリー（少年期）へと進化する。"
+  },
+  "metal_armillary_sentry--evolution_family--metal_orbital_armillary": {
+    "note": "同進化系統：アーミラリセントリー（少年期）からオービタルアーミラリ（成年期）へと進化する。"
+  },
+  "metal_chronos_engine--evolution_family--metal_gear_strider": {
+    "note": "同進化系統：クレプスワード（少年期）からクレプサルケ（成年期）へと進化する。"
+  },
+  "metal_citadel_colossus--evolution_family--metal_winged_bull": {
+    "note": "同進化系統：バスタウロン（少年期）からバスタウレクス（成年期）へと進化する。"
+  },
+  "metal_citadel_colossus--tool_kin--metal_halberd_pangolin": {
+    "note": "バスタウレクスとゲンコウゲキザンコウは、同じく金属性の重厚な城防冷鍛武装構装系に属する。"
+  },
+  "metal_citadel_colossus--tool_kin--shadow_iron_cavalier": {
+    "note": "青銅仮面と双鋼翼のバスタウレクスと玄鉄重鎧のスラマーチは、同じく重装金属甲冑巨獣の系譜に属する。"
+  },
+  "metal_clock_chick--evolution_family--metal_gear_strider": {
+    "note": "同進化系統：クレプスプロ（幼年期）からクレプスワード（少年期）へと進化する。"
+  },
+  "metal_clock_chick--tool_kin--sun_mirror_chick": {
+    "note": "クレプスプロの水時計歯車とミラリルの追日集光鏡は、ともに測時・追光の精密計器を起源とする。"
+  },
+  "metal_gate_calf--evolution_family--metal_winged_bull": {
+    "note": "同進化系統：バスタウリン（幼年期）からバスタウロン（少年期）へと進化する。"
+  },
+  "metal_gate_calf--tool_kin--shadow_tundra_foal": {
+    "note": "青銅の額当てを戴くバスタウリンと玄鉄斑を宿すスラムレットは、ともに鍛造金属の獣甲意匠を備える。"
+  },
+  "metal_gyro_hummingbird--evolution_family--metal_hummingbird_hover": {
+    "note": "同進化系統：ジヨクハチドリ（少年期）からジャイロハチドリ（成年期）へと進化する。"
+  },
+  "metal_halberd_pangolin--evolution_family--metal_pangolin_lancer": {
+    "note": "同進化系統：ゲキビテツザンコウ（少年期）からゲンコウゲキザンコウ（成年期）へと進化する。"
+  },
+  "metal_hummingbird_dart--evolution_family--metal_hummingbird_hover": {
+    "note": "同進化系統：ハリハシハチドリ（幼年期）からジヨクハチドリ（少年期）へと進化する。"
+  },
+  "metal_pangolin_lancer--evolution_family--metal_pangolin_squire": {
+    "note": "同進化系統：コウリンセンザン（幼年期）からゲキビテツザンコウ（少年期）へと進化する。"
+  },
+  "moon_longnight_wolf--evolution_family--moon_shade_wolf": {
+    "note": "同進化系統：ニヴェレン（少年期）からニヴェルバスト（成年期）へと進化する。"
+  },
+  "moon_longnight_wolf--rival_symbiosis--thunder_aurora_lynx": {
+    "note": "ニヴェルバストとキョッコウヤマネコは極北の雪線で獲物を追う、雪原屈指の好敵手同士である。"
+  },
+  "moon_lunaveil_serpent--evolution_family--moon_ouroshade_serpent": {
+    "note": "同進化系統：ルナヴェイル（少年期）からウロシェイド（成年期）へと進化する。"
+  },
+  "moon_lunaveil_serpent--evolution_family--moon_umbraboa_serpent": {
+    "note": "同進化系統：アンブラボア（幼年期）からルナヴェイル（少年期）へと進化する。"
+  },
+  "moon_night_pup--evolution_family--moon_shade_wolf": {
+    "note": "同進化系統：ニヴェッチ（幼年期）からニヴェレン（少年期）へと進化する。"
+  },
+  "moon_night_pup--rival_symbiosis--star_blaze_foal": {
+    "note": "背後へ回り込むニヴェッチと電光を帯びて駆けるボルトフォルは、草原の狼と子馬の天敵関係を体現する。"
+  },
+  "moon_noctoboros_overload--evolution_family--moon_ouroshade_serpent": {
+    "note": "同進化系統：ウロシェイド（成年期）からノクトボロス（超載期）へと進化する。"
+  },
+  "moon_shade_wolf--rival_symbiosis--wind_bergglider_gull": {
+    "note": "極夜の氷原を駆けるニヴェレンと氷山の霧から急降下するネバトロスは、極圏の空と陸で競い合う猟手である。"
+  },
+  "mythic_earth_bastion_triceratops--evolution_family--mythic_earth_crag_calf": {
+    "note": "同進化系統：バンガンヨウカクリュウ（幼年期）からカイランサンリュウ（少年期）へと進化する。"
+  },
+  "mythic_earth_bastion_triceratops--evolution_family--mythic_earth_sovereign_triceratops": {
+    "note": "同進化系統：カイランサンリュウ（少年期）からフドウサンシンリュウ（成年期）へと進化する。"
+  },
+  "mythic_earth_sovereign_triceratops--myth_kin--mythic_wood_sovereign_sauropod": {
+    "note": "フドウサンシンリュウとジョリンシンワンリュウは、風林火山四象のうち堅守を司る「不動山」と「徐林」の古獣である。"
+  },
+  "mythic_earth_sovereign_triceratops--rival_symbiosis--mythic_fire_sovereign_tyrannosaur": {
+    "note": "侵略すること火のごときレッカシンハリュウと動かざること山のごときフドウサンシンリュウによる矛と盾の対峙。"
+  },
+  "mythic_fire_ember_tyrant--evolution_family--mythic_fire_magma_tyrant": {
+    "note": "同進化系統：ヨジンヨウハリュウ（幼年期）からヨウエンハリュウ（少年期）へと進化する。"
+  },
+  "mythic_fire_magma_tyrant--evolution_family--mythic_fire_sovereign_tyrannosaur": {
+    "note": "同進化系統：ヨウエンハリュウ（少年期）からレッカシンハリュウ（成年期）へと進化する。"
+  },
+  "mythic_fire_sovereign_tyrannosaur--myth_kin--mythic_wind_sovereign_pterosaur": {
+    "note": "レッカシンハリュウとシップウシンヨクリュウは、風林火山四象のうち高速攻伐を司る「烈火」と「疾風」の双柱である。"
+  },
+  "mythic_thunder_gilt_fledgling--evolution_family--mythic_thunder_halo_roc": {
+    "note": "同進化系統：キンウヨウライホウ（幼年期）からニチリンライホウ（少年期）へと進化する。"
+  },
+  "mythic_thunder_halo_roc--evolution_family--mythic_thunder_sovereign_garuda": {
+    "note": "同進化系統：ニチリンライホウ（少年期）からコウヨクライシンホウ（成年期）へと進化する。"
+  },
+  "mythic_thunder_sovereign_garuda--rival_symbiosis--mythic_water_sovereign_kunpeng": {
+    "note": "コウヨクライシンホウとホクメイコンホウは、雷陽と水影が鏡合わせとなる太極双極の神話関係を成す。"
+  },
+  "mythic_water_abyss_fry--evolution_family--mythic_water_tide_kun": {
+    "note": "同進化系統：ゲンメイヨウコン（幼年期）からボクチョウゲンコン（少年期）へと進化する。"
+  },
+  "mythic_water_sovereign_kunpeng--evolution_family--mythic_water_tide_kun": {
+    "note": "同進化系統：ボクチョウゲンコン（少年期）からホクメイコンホウ（成年期）へと進化する。"
+  },
+  "mythic_wind_crest_glider--evolution_family--mythic_wind_gale_hatchling": {
+    "note": "同進化系統：シップウヨウリュウ（幼年期）からヘキカンフウリュウ（少年期）へと進化する。"
+  },
+  "mythic_wind_crest_glider--evolution_family--mythic_wind_sovereign_pterosaur": {
+    "note": "同進化系統：ヘキカンフウリュウ（少年期）からシップウシンヨクリュウ（成年期）へと進化する。"
+  },
+  "mythic_wood_canopy_sauropod--evolution_family--mythic_wood_sovereign_sauropod": {
+    "note": "同進化系統：スイエンリンリュウ（少年期）からジョリンシンワンリュウ（成年期）へと進化する。"
+  },
+  "mythic_wood_canopy_sauropod--evolution_family--mythic_wood_sprout_sauropod": {
+    "note": "同進化系統：ワカバヤシヨウリュウ（幼年期）からスイエンリンリュウ（少年期）へと進化する。"
+  },
+  "shadow_abyss_nautilus--evolution_family--shadow_nautilus_drifter": {
+    "note": "同進化系統：ユウモンオウムガイ（少年期）からメイエンオウムガイ（成年期）へと進化する。"
+  },
+  "shadow_abyss_nautilus--rival_symbiosis--water_abyssal_leviathan": {
+    "note": "メイエンオウムガイとアイボラスは光の届かぬ深海溝を巡弋し、深淵の覇権を争い合う。"
+  },
+  "shadow_false_balance--evolution_family--shadow_false_scale": {
+    "note": "同進化系統：フォルスバランス（少年期）からフォルススケール（成年期）へと進化する。"
+  },
+  "shadow_false_balance--evolution_family--shadow_tilted_plumb": {
+    "note": "同進化系統：ティルテッドプラム（幼年期）からフォルスバランス（少年期）へと進化する。"
+  },
+  "shadow_horizon_crocuta--evolution_family--shadow_horizon_hyena": {
+    "note": "同進化系統：ホライズンハイエナ（少年期）からホライズンクロクタ（成年期）へと進化する。"
+  },
+  "shadow_horizon_cub--evolution_family--shadow_horizon_hyena": {
+    "note": "同進化系統：ホライズンカブ（幼年期）からホライズンハイエナ（少年期）へと進化する。"
+  },
+  "shadow_iron_cavalier--evolution_family--shadow_reverb_charger": {
+    "note": "同進化系統：スラメア（少年期）からスラマーチ（成年期）へと進化する。"
+  },
+  "shadow_iron_cavalier--myth_kin--star_skyhoof_steed": {
+    "note": "スラマーチとボルトラゼントは、玄鉄黒馬と金翼天馬という英雄叙事詩の神馬伝承を共有する。"
+  },
+  "shadow_leaflet_dove--evolution_family--shadow_rumor_squab": {
+    "note": "同進化系統：ルーマースクワブ（幼年期）からリーフレットダヴ（少年期）へと進化する。"
+  },
+  "shadow_leaflet_dove--evolution_family--shadow_slogan_pigeon": {
+    "note": "同進化系統：リーフレットダヴ（少年期）からスローガンピジョン（成年期）へと進化する。"
+  },
+  "shadow_micro_screen--evolution_family--shadow_wiretap_monitor": {
+    "note": "同進化系統：マイクロスクリーン（幼年期）からワイヤータップモニター（少年期）へと進化する。"
+  },
+  "shadow_nautilus_drifter--evolution_family--shadow_nautilus_spat": {
+    "note": "同進化系統：スミガラコオウムガイ（幼年期）からユウモンオウムガイ（少年期）へと進化する。"
+  },
+  "shadow_panoptic_screen--evolution_family--shadow_wiretap_monitor": {
+    "note": "同進化系統：ワイヤータップモニター（少年期）からパノプティックスクリーン（成年期）へと進化する。"
+  },
+  "shadow_reverb_charger--evolution_family--shadow_tundra_foal": {
+    "note": "同進化系統：スラムレット（幼年期）からスラメア（少年期）へと進化する。"
+  },
+  "shadow_reverb_charger--rival_symbiosis--thunder_crimson_crawler": {
+    "note": "凍原を駆けるスラメアと砂漠で電弧を噴くデュナクロウルは、内陸アジアの凍土と荒漠の生存競争を映す。"
+  },
+  "shadow_tundra_foal--mentor--thunder_gobi_voltwyrm": {
+    "note": "砂浪から長距離砲撃を放つデュナワームが、低く共鳴しながら側面へ回り込むスラムレットに伏撃の間合いを授ける。"
+  },
+  "star_astrodra_overload--evolution_family--star_tetracloud_elephant": {
+    "note": "同進化系統：テトラクラウド（成年期）からアストロドラ（超載期）へと進化する。"
+  },
+  "star_blaze_foal--evolution_family--star_storm_colt": {
+    "note": "同進化系統：ボルトフォル（幼年期）からボルトルメイン（少年期）へと進化する。"
+  },
+  "star_blaze_foal--mentor--wind_monsoon_galeon": {
+    "note": "季節風に乗って疾航するリーヴィローラが、まだ足取りのおぼつかないボルトフォルに風を駆るリズムを教える。"
+  },
+  "star_hatcalf_elephant--evolution_family--star_volttusk_elephant": {
+    "note": "同進化系統：ハットカーフ（幼年期）からボルトタスク（少年期）へと進化する。"
+  },
+  "star_skyhoof_steed--evolution_family--star_storm_colt": {
+    "note": "同進化系統：ボルトルメイン（少年期）からボルトラゼント（成年期）へと進化する。"
+  },
+  "star_tetracloud_elephant--evolution_family--star_volttusk_elephant": {
+    "note": "同進化系統：ボルトタスク（少年期）からテトラクラウド（成年期）へと進化する。"
+  },
+  "sun_array_skyheron--evolution_family--sun_heliostat_heron": {
+    "note": "同進化系統：ミラヴェル（少年期）からミラヴォルト（成年期）へと進化する。"
+  },
+  "sun_array_skyheron--mentor--wood_fern_chick": {
+    "note": "高空を旋回するミラヴォルトが、シダ冠を芽吹かせたばかりのヴィレレットに翼の広げ方と間合い制御を導く。"
+  },
+  "sun_array_skyheron--tool_kin--wind_monsoon_galeon": {
+    "note": "ミラヴォルトの雲気球鏡陣とリーヴィローラの刺繍雲帆は、同じく高空気動航行機体の系譜に属する。"
+  },
+  "sun_heliostat_heron--evolution_family--sun_mirror_chick": {
+    "note": "同進化系統：ミラリル（幼年期）からミラヴェル（少年期）へと進化する。"
+  },
+  "sun_heliostat_heron--rival_symbiosis--water_wave_elver": {
+    "note": "片足で佇むミラヴェルと波間を滑るブライネルは、水辺の鷺と銀鰻の天敵関係を映している。"
+  },
+  "sun_hexarose_fox--evolution_family--sun_solakitsune_overload": {
+    "note": "同進化系統：ヘキサローズ（成年期）からソラキツネ（超載期）へと進化する。"
+  },
+  "sun_hexarose_fox--evolution_family--sun_trisol_fox": {
+    "note": "同進化系統：トリソル（少年期）からヘキサローズ（成年期）へと進化する。"
+  },
+  "sun_solpip_fox--evolution_family--sun_trisol_fox": {
+    "note": "同進化系統：ソルピップ（幼年期）からトリソル（少年期）へと進化する。"
+  },
+  "thunder_arc_weaver--evolution_family--thunder_emp_tarantula": {
+    "note": "同進化系統：アークウィーバー（少年期）からEMPタランチュラ（成年期）へと進化する。"
+  },
+  "thunder_arc_weaver--evolution_family--thunder_jammer_mite": {
+    "note": "同進化系統：ジャマーマイト（幼年期）からアークウィーバー（少年期）へと進化する。"
+  },
+  "thunder_aurora_lynx--evolution_family--thunder_lynx_stalker": {
+    "note": "同進化系統：ソウデンオオヤマネコ（少年期）からキョッコウヤマネコ（成年期）へと進化する。"
+  },
+  "thunder_crimson_crawler--evolution_family--thunder_dune_larva": {
+    "note": "同進化系統：デュナクリン（幼年期）からデュナクロウル（少年期）へと進化する。"
+  },
+  "thunder_crimson_crawler--evolution_family--thunder_gobi_voltwyrm": {
+    "note": "同進化系統：デュナクロウル（少年期）からデュナワーム（成年期）へと進化する。"
+  },
+  "thunder_dune_larva--rival_symbiosis--wood_fern_chick": {
+    "note": "静電環で身を守るデュナクリンとシダ冠のヴィレレットは、鳥と幼虫の天敵関係を体現する。"
+  },
+  "thunder_lynx_kitten--evolution_family--thunder_lynx_stalker": {
+    "note": "同進化系統：デンミミオオヤマネコ（幼年期）からソウデンオオヤマネコ（少年期）へと進化する。"
+  },
+  "water_abyss_angler--evolution_family--water_trench_lure": {
+    "note": "同進化系統：トレンチルアー（少年期）からアビスアングラー（成年期）へと進化する。"
+  },
+  "water_abyssal_leviathan--evolution_family--water_harpoon_cetacean": {
+    "note": "同進化系統：アイボレイク（少年期）からアイボラス（成年期）へと進化する。"
+  },
+  "water_abyssal_leviathan--tool_kin--wind_pelagic_soarer": {
+    "note": "折れた帆柱と鋼銛を背負うアイボラスと破氷帆を曳くネバトリオンは、同じく古帆船の遠洋武備を宿す。"
+  },
+  "water_catamaran_serpent--evolution_family--water_skiff_eel": {
+    "note": "同進化系統：ブライナヴェラ（少年期）からブライナマール（成年期）へと進化する。"
+  },
+  "water_catamaran_serpent--tool_kin--wind_monsoon_galeon": {
+    "note": "ブライナマールの双胴蟹爪帆とリーヴィローラの重層雲帆は、同じく大型季節風帆船の系譜を共有する。"
+  },
+  "water_catamaran_serpent--tool_kin--wood_canopy_regent": {
+    "note": "ブライナマールの彩絵側舷とヴィレローリアの彫花台座は、ともに伝統的な手描き彩飾工芸の美を宿す。"
+  },
+  "water_gloom_fry--evolution_family--water_trench_lure": {
+    "note": "同進化系統：グルームフライ（幼年期）からトレンチルアー（少年期）へと進化する。"
+  },
+  "water_harpoon_cetacean--evolution_family--water_ivory_calf": {
+    "note": "同進化系統：アイボリン（幼年期）からアイボレイク（少年期）へと進化する。"
+  },
+  "water_ivory_calf--mentor--wood_lotus_wyrm": {
+    "note": "渦巻く水花で戦場を制するアレコロナが、前線で戦うアイボリンに呼吸の整え方と水流制御を指南する。"
+  },
+  "water_lotus_manatee--evolution_family--water_manatee_wader": {
+    "note": "同進化系統：レンホウカイギュウ（少年期）からスイレンカイギュウ（成年期）へと進化する。"
+  },
+  "water_lotus_manatee--tool_kin--wood_lotus_wyrm": {
+    "note": "スイレンカイギュウとアレコロナはともに湿地の浄水蓮と共生し、水と木の清らかな生気を併せ持つ。"
+  },
+  "water_manatee_calf--evolution_family--water_manatee_wader": {
+    "note": "同進化系統：ハスメジュゴン（幼年期）からレンホウカイギュウ（少年期）へと進化する。"
+  },
+  "water_skiff_eel--evolution_family--water_wave_elver": {
+    "note": "同進化系統：ブライネル（幼年期）からブライナヴェラ（少年期）へと進化する。"
+  },
+  "water_skiff_eel--tool_kin--wind_reed_skiff": {
+    "note": "ブライナヴェラの木目双浮筒とリーヴィロの紡錘小舟は、同じく軽量舟艇の系譜に連なる。"
+  },
+  "water_wave_elver--rival_symbiosis--wood_betel_sprout": {
+    "note": "波間を滑るブライネルと水辺の枝に潜むアレセットは、熱帯水域で棲み分け競い合う間柄である。"
+  },
+  "water_wave_elver--rival_symbiosis--wood_plume_peafowl": {
+    "note": "ヴィレルームとブライネルは、彩鳥が銀鰻を捕らえる水辺と林の天敵対峙を映し出す。"
+  },
+  "wind_bergglider_gull--evolution_family--wind_crossbow_fledgling": {
+    "note": "同進化系統：ネバリン（幼年期）からネバトロス（少年期）へと進化する。"
+  },
+  "wind_bergglider_gull--evolution_family--wind_pelagic_soarer": {
+    "note": "同進化系統：ネバトロス（少年期）からネバトリオン（成年期）へと進化する。"
+  },
+  "wind_blackwing_corvus--evolution_family--wind_razor_raven": {
+    "note": "同進化系統：レイザーレイヴン（少年期）からブラックウィングコルヴス（成年期）へと進化する。"
+  },
+  "wind_dusk_corvid--evolution_family--wind_razor_raven": {
+    "note": "同進化系統：ダスクコーヴィッド（幼年期）からレイザーレイヴン（少年期）へと進化する。"
+  },
+  "wind_flute_cruiser--evolution_family--wind_monsoon_galeon": {
+    "note": "同進化系統：リーヴィレイン（少年期）からリーヴィローラ（成年期）へと進化する。"
+  },
+  "wind_flute_cruiser--evolution_family--wind_reed_skiff": {
+    "note": "同進化系統：リーヴィロ（幼年期）からリーヴィレイン（少年期）へと進化する。"
+  },
+  "wind_frigate_chick--evolution_family--wind_frigate_skimmer": {
+    "note": "同進化系統：ヒノウヒナグンカン（幼年期）からセンフウグンカン（少年期）へと進化する。"
+  },
+  "wind_frigate_glider--evolution_family--wind_frigate_skimmer": {
+    "note": "同進化系統：センフウグンカン（少年期）からオンバクグンカン（成年期）へと進化する。"
+  },
+  "wind_frigate_glider--rival_symbiosis--wind_pelagic_soarer": {
+    "note": "オンバクグンカンとネバトリオンはともに遠洋の成層圏を巡航し、高空の航路で覇を競う。"
+  },
+  "wood_abyss_nepenthes--evolution_family--wood_blight_pitcher": {
+    "note": "同進化系統：ブライトピッチャー（少年期）からアビスネペンテス（成年期）へと進化する。"
+  },
+  "wood_acid_bud--evolution_family--wood_blight_pitcher": {
+    "note": "同進化系統：アシッドバッド（幼年期）からブライトピッチャー（少年期）へと進化する。"
+  },
+  "wood_bamboo_okapi--evolution_family--wood_okapi_stalker": {
+    "note": "同進化系統：アオブシオカピ（少年期）からスイソウオカピ（成年期）へと進化する。"
+  },
+  "wood_bamboo_okapi--myth_kin--wood_canopy_regent": {
+    "note": "スイソウオカピとヴィレローリアは古林の奥に棲み、林冠の水脈を守る木属性の守護者同士である。"
+  },
+  "wood_betel_sprout--evolution_family--wood_garland_serpent": {
+    "note": "同進化系統：アレセット（幼年期）からアレコイル（少年期）へと進化する。"
+  },
+  "wood_canopy_regent--evolution_family--wood_plume_peafowl": {
+    "note": "同進化系統：ヴィレルーム（少年期）からヴィレローリア（成年期）へと進化する。"
+  },
+  "wood_fern_chick--evolution_family--wood_plume_peafowl": {
+    "note": "同進化系統：ヴィレレット（幼年期）からヴィレルーム（少年期）へと進化する。"
+  },
+  "wood_garland_serpent--evolution_family--wood_lotus_wyrm": {
+    "note": "同進化系統：アレコイル（少年期）からアレコロナ（成年期）へと進化する。"
+  },
+  "wood_okapi_fawn--evolution_family--wood_okapi_stalker": {
+    "note": "同進化系統：タケメオカピ（幼年期）からアオブシオカピ（少年期）へと進化する。"
+  }
+}

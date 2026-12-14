@@ -14,6 +14,7 @@ namespace Cosmimera.WorldGen
     /// <remarks>
     /// Determinism: the boss is the lowest id among matching forms (no draw); the team draws from Pcg32(seed,
     /// TrialStreamBase + terrain index) over candidates sorted by id, so pool order never matters.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class TrialPlanner
     {

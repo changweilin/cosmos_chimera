@@ -191,6 +191,7 @@ namespace Cosmimera.Net.Runtime.Model
     /// Reuses <see cref="Cosmimera.Combat"/> primitives (<see cref="TeamState"/>, <see cref="PlayerVitals"/>,
     /// <see cref="Combatant"/>, <see cref="MoveGeometry"/>, <see cref="HitResolver"/>, <see cref="CombatAi"/>) so
     /// arena combat obeys the exact same damage, cooldown, evasion, and spherical-geometry rules as planet encounters.
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class ArenaMatch
     {

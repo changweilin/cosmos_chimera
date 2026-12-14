@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
@@ -27,7 +27,7 @@ namespace Cosmimera.Capture
     }
 
     /// <summary>Static egg definition: which species it can hatch into.</summary>
-    /// <remarks>Source is the egg data table (Data/eggs, not yet imported — tech-debt). Immutable.</remarks>
+    /// <remarks>Source is the egg data table (Data/eggs, not yet imported — tech-debt). Immutable. Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.</remarks>
     public sealed class EggDef
     {
         private readonly EggOutcome[] _outcomes;
@@ -130,6 +130,7 @@ namespace Cosmimera.Capture
     /// <remarks>
     /// Mutated only through <see cref="EggHatchery"/>. Vessel is the parent's capture vessel (Q-C13: hatched creatures
     /// inherit it) kept as the raw <c>VesselKind</c> value because Capture does not reference Creatures.
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class IncubatingEgg
     {
@@ -233,7 +234,10 @@ namespace Cosmimera.Capture
     /// <summary>Progress an egg earns from run events, in ppm. REQ: lobby-meta.md (Q-M3).</summary>
     /// <remarks>
     /// Pure integer math shared by the run (which tallies progress while it plays) and <see cref="EggHatchery"/>, so the
-    /// two can never disagree on a rate. Pre/Post per method; Side effects: none.
+    /// two can never disagree on a rate.
+    /// Pre: none (per-method preconditions documented on each static helper).
+    /// Post: pure deterministic integer ppm calculation per method.
+    /// Side effects: none.
     /// </remarks>
     public static class EggProgress
     {
@@ -272,6 +276,7 @@ namespace Cosmimera.Capture
     /// Pure and deterministic; the caller reports run events and owns the RNG. Progress is integer ppm so repeated
     /// small walks never lose precision to floats. Persistence (LobbySave) is deliberately not wired here: the save
     /// format is P4-06's and a format bump is review-required.
+    /// Pre: constructed via public factory/constructor with valid arguments. Post: maintains instance invariants across member calls. Side effects: mutates instance state only where documented per method.
     /// </remarks>
     public sealed class EggHatchery
     {

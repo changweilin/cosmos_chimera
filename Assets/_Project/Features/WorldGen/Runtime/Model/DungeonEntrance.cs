@@ -13,6 +13,7 @@ namespace Cosmimera.WorldGen
     /// </summary>
     /// <remarks>
     /// Determinism: own stream Pcg32(seed, EntranceStream), one draw, so it never shifts any other generator's sequence.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class DungeonEntrance
     {

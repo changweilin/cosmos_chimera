@@ -14,6 +14,7 @@ using Cosmimera.Planet;
 using Cosmimera.Player;
 using Cosmimera.Save;
 using Cosmimera.WorldGen;
+using FollowerLoadoutMode = Cosmimera.Save.FollowerLoadoutMode;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;

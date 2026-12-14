@@ -17,6 +17,7 @@ namespace Cosmimera.WorldGen
     /// open-border rolls). Decisions read region sites, road vertices and isLand only, never terrain height (ADR-0007).
     /// Float comparisons decide which cell a road vertex is in; a vertex within float error of a border can flip between
     /// hosts, the same known risk RunPlanner.RegionAt already carries.
+    /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class DungeonPlanner
     {
