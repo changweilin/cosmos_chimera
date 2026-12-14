@@ -212,7 +212,7 @@ namespace Cosmimera.WorldGen
             ScatterShape.Shrub => SizeM * 0.3f,
             ScatterShape.Bamboo => SizeM * 0.18f,
             ScatterShape.TallGrass => SizeM * 0.15f,
-            ScatterShape.Log => SizeM * 0.3f,
+            ScatterShape.Log => SizeM * 0.4f,
             ScatterShape.Cactus => SizeM * 0.12f,
             ScatterShape.Mushroom => SizeM * 0.08f,
             ScatterShape.Spire => SizeM * 0.2f,
@@ -302,10 +302,13 @@ namespace Cosmimera.WorldGen
         ///       every understory kind index by one; positions, sizes and canopy picks of planners without a
         ///       geology map are otherwise as in 4;
         ///       6 = tree health (planet-world.md#自然生物): living trees outside plantations with Health ≤ DeadHealth
-        ///       become snags; every item gains Age/Health; positions and other picks as in 5.
+        ///       become snags; every item gains Age/Health; positions and other picks as in 5;
+        ///       7 = latitude/altitude climate flora;
+        ///       8 = P3-25-S1/S2: plantations filter direct landform trees/logs to the stand's single species &amp; age,
+        ///       and Log BlockRadiusM raised from 0.3S to 0.4S to match ScatterField's CapsuleCollider half-length.
         /// Side effects: none.
         /// </remarks>
-        public const int GeneratorVersion = 7;
+        public const int GeneratorVersion = 8;
 
         /// <summary>Mean tree health (0–1000) outside secondary stands.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
@@ -762,7 +765,11 @@ namespace Cosmimera.WorldGen
             // REQ: planet-world.md#散佈 緯度×海拔 — read at the cell centre like the stand, so a stand shares its climate.
             ForestClimate climate = ClimateOf(centre);
             bool alpine = alt >= AlpineFractionOfRadius * _config.Radius;
-            if (kindIndex == ScatterBiomes.TreeSlot)
+            // REQ: planet-world.md#林型 (P3-25-S1) — a plantation is strictly one species, one age, no deadwood/logs,
+            // even when the landform table lists umbrella trees, snags or fallen logs outside the tree slot.
+            bool isPlantationWood = wooded && forest == ForestType.Plantation && kindIndex != ScatterBiomes.TreeSlot &&
+                (_kinds[kindIndex].Shape == ScatterShape.Tree || _kinds[kindIndex].Shape == ScatterShape.Log);
+            if (kindIndex == ScatterBiomes.TreeSlot || isPlantationWood)
             {
                 kindIndex = ScatterBiomes.PickTree(forest, climate, alt >= HighlandFractionOfRadius * _config.Radius, alpine,
                     standHash, treeRoll, out float lo, out float hi);

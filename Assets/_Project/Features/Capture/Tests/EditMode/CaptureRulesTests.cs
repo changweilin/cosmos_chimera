@@ -1,7 +1,9 @@
+using System.IO;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
 using Cosmimera.GameData;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Cosmimera.Capture.Tests
 {
@@ -201,6 +203,28 @@ namespace Cosmimera.Capture.Tests
             Assert.That(stealthBackstrike, Is.EqualTo(65));
             Assert.That(staggeredAilment, Is.EqualTo(83));
             Assert.That(eliteInBattle, Is.EqualTo(33));
+        }
+
+        [Test]
+        public void StageCurve_loads_from_balance_json_and_rejects_invalid_values()
+        {
+            string path = Path.Combine(Path.GetFullPath(Path.Combine(Application.dataPath, "..")), "Data", "balance.json");
+            CaptureStageCurve curve = CaptureStageCurve.FromBalanceJson(File.ReadAllText(path));
+            Assert.That(curve.HigherTierBonusPerStage, Is.EqualTo(CaptureRules.DefaultStageCurve.HigherTierBonusPerStage));
+            Assert.That(curve.LowerTierPenaltyPerStage, Is.EqualTo(CaptureRules.DefaultStageCurve.LowerTierPenaltyPerStage));
+
+            CaptureStageCurve custom = CaptureStageCurve.FromBalanceJson(
+                "{\"capture\":{\"stage_higher_bonus_percent\":20,\"stage_lower_penalty_percent\":30}}");
+            Assert.That(custom.HigherTierBonusPerStage, Is.EqualTo(20));
+            Assert.That(custom.LowerTierPenaltyPerStage, Is.EqualTo(30));
+
+            Assert.Throws<ContractException>(() => CaptureStageCurve.FromBalanceJson(""));
+            Assert.Throws<ContractException>(() => CaptureStageCurve.FromBalanceJson("{}"));
+            Assert.Throws<ContractException>(() => CaptureStageCurve.FromBalanceJson("{\"capture\":{}}"));
+            Assert.Throws<ContractException>(() => CaptureStageCurve.FromBalanceJson(
+                "{\"capture\":{\"stage_higher_bonus_percent\":101,\"stage_lower_penalty_percent\":25}}"));
+            Assert.Throws<ContractException>(() => CaptureStageCurve.FromBalanceJson(
+                "{\"capture\":{\"stage_higher_bonus_percent\":15,\"stage_lower_penalty_percent\":-1}}"));
         }
     }
 }

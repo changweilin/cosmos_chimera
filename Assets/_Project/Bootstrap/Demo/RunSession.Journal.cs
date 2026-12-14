@@ -615,6 +615,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void DrawItems(AdventurePanel ui)
         {
             ui.Heading(_copy.Ui("ui.journal.tab.Items"));
+            DrawReviveConsumables(ui);
             DrawCraftedItems(ui);
             ui.Label(_copy.Ui("ui.items.run_stock"));
             foreach (VesselKind vessel in Enum.GetValues(typeof(VesselKind)))
@@ -1038,13 +1039,17 @@ namespace Cosmimera.Bootstrap.Demo
                     bool canRevive = !_campfireReviveUsed && (_team == null || !_team.InCombat) && faintedId >= 0;
                     if (ui.Button(_copy.Ui("ui.skills.use"), canRevive))
                     {
-                        EncounterUnit fu = _encounter.Units[faintedId];
-                        fu.Combatant.ReviveByPercent(50, _nowMs);
-                        _team?.TryClearRetired(faintedId);
-                        CaptureLivePartyHpSnapshot();
-                        _campfireReviveUsed = true;
-                        _characterAnimDriver?.TriggerFieldDeploy();
-                        ui.Message = $"營火復甦：{_copy.Name(fu.Def.Id)} 已回復 50% HP！";
+                        PlanetSize tier = CurrentPlanetSize();
+                        if (_encounter.TryRevive(faintedId, ReviveSource.CampfireOrSpring, tier, inCombat: false, _nowMs) == ReviveResult.Ok)
+                        {
+                            EncounterUnit fu = _encounter.Units[faintedId];
+                            _team?.TryClearRetired(faintedId);
+                            CaptureLivePartyHpSnapshot();
+                            _campfireReviveUsed = true;
+                            _characterAnimDriver?.TriggerFieldDeploy();
+                            int pct = ReviveRules.RecoveryPercent(tier, inCombat: false);
+                            ui.Message = $"營火復甦：{_copy.Name(fu.Def.Id)} 已回復 {pct}% HP！";
+                        }
                         GUIUtility.ExitGUI();
                     }
                 }

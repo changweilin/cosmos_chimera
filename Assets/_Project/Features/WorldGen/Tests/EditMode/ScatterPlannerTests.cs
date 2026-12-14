@@ -58,12 +58,14 @@ namespace Cosmimera.WorldGen.Tests
         [Test]
         public void Snapshot_seed_12345()
         {
+            // Version 8 (P3-25-S1/S2): plantations filter direct landform trees/logs to the stand's single species & age,
+            // and Log BlockRadiusM raised from 0.3S to 0.4S to match ScatterField's CapsuleCollider half-length.
             // Version 7 (緯度×海拔 flora): five climate trees joined the canopy catalog and four plants the understory,
             // and the landform tables list them, so both digests were re-pinned.
             // Version 6 (P3-19): weak trees become snags, so the canopy digest was re-pinned; understory unchanged.
             // Version 5 (P3-24 a): granite_tor joined the canopy catalog, shifting every understory kind index by one,
             // so the understory digest was re-pinned; the canopy digest is version 4's (no geology map → same items).
-            Assert.That(ScatterPlanner.GeneratorVersion, Is.EqualTo(7), "new version: re-pin the digests below");
+            Assert.That(ScatterPlanner.GeneratorVersion, Is.EqualTo(8), "new version: re-pin the digests below");
             float3 up = math.normalize(new float3(1, 1, 1));
             Assert.That(Digest(Planner(), up, true), Is.EqualTo(UnderstoryDigest));
             Assert.That(Digest(Planner(), up), Is.EqualTo(SnapshotDigest));
@@ -129,7 +131,7 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         private const ulong SnapshotDigest = 10931489910376922669ul;
-        private const ulong UnderstoryDigest = 17176583231298225801ul;
+        private const ulong UnderstoryDigest = 153095783664297808ul;
 
         [Test]
         public void Understory_kinds_follow_their_altitude_band_and_keep_off_the_canopy()
@@ -324,11 +326,53 @@ namespace Cosmimera.WorldGen.Tests
             }));
             Assert.That(perType[ForestType.Conifer].ContainsKey("broadleaf"), Is.False);
             Assert.That(perType[ForestType.Mixed].Keys, Is.SupersetOf(new[] { "broadleaf", "conifer" }));
-            // (Logs can still lie in a plantation: the forest landform lists them outside the tree slot.)
+            // REQ: P3-25-S1 — plantations filter direct landform logs/snags too: zero deadwood or fallen logs.
             Assert.That(perType[ForestType.Plantation].ContainsKey("snag"), Is.False, "a plantation grows no deadwood");
+            Assert.That(perType[ForestType.Plantation].ContainsKey("log"), Is.False, "a plantation has no fallen logs");
             Assert.That(perType[ForestType.Secondary].Keys, Is.SupersetOf(new[] { "snag", "log" }));
             foreach (float t in plantationSizes) Assert.That(t, Is.InRange(0.449f, 0.601f), "one age class");
             Assert.That(plantationSizes.Count, Is.GreaterThan(100));
+        }
+
+        [Test]
+        public void Plantation_filters_landform_umbrella_and_log_and_log_block_radius_matches_collider()
+        {
+            // P3-25-S1: grassland directly lists umbrella trees outside TreeSlot; plantations must replace them.
+            ScatterPlanner grass = WithBiome("grassland");
+            int gn = grass.CellsPerFace;
+            int plantationTrees = 0;
+            for (long k = 0; k < 6L * gn * gn; k++)
+            {
+                if (grass.ForestTypeOfCell(k) != ForestType.Plantation) continue;
+                if (!grass.TryGetItem(k, out ScatterItem it)) continue;
+                ScatterKind kind = grass.Kinds[it.KindIndex];
+                Assert.That(kind.Id, Is.Not.EqualTo("umbrella"), "plantation must not keep direct landform umbrella trees");
+                Assert.That(kind.Id, Is.Not.EqualTo("snag"), "plantation must not have snags");
+                Assert.That(kind.Shape, Is.Not.EqualTo(ScatterShape.Log), "plantation must not have fallen logs");
+                if (kind.Shape == ScatterShape.Tree)
+                {
+                    float t = (it.SizeM - kind.MinSizeM) / (kind.MaxSizeM - kind.MinSizeM);
+                    Assert.That(t, Is.InRange(0.449f, 0.601f), "plantation trees share one age class");
+                    plantationTrees++;
+                }
+            }
+
+            Assert.That(plantationTrees, Is.GreaterThan(50));
+
+            // P3-25-S2: Log BlockRadiusM must match ScatterField's CapsuleCollider major-axis half-length (0.4 * SizeM).
+            ScatterPlanner forest = WithBiome("forest");
+            int fn = forest.CellsPerFace;
+            int logsChecked = 0;
+            for (long k = 0; k < 6L * fn * fn; k++)
+            {
+                if (!forest.TryGetItem(k, out ScatterItem it)) continue;
+                if (it.Shape != ScatterShape.Log) continue;
+                Assert.That(it.BlockRadiusM, Is.EqualTo(it.SizeM * 0.4f).Within(1e-5f));
+                logsChecked++;
+                if (logsChecked >= 20) break;
+            }
+
+            Assert.That(logsChecked, Is.GreaterThan(0));
         }
 
         [Test]

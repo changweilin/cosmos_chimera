@@ -1087,6 +1087,12 @@ namespace Cosmimera.Bootstrap.Demo
             _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, true);
         }
 
-        private void RestoreAllPartyVitals() => RestoreBeginnerParty();
+        private void RestoreAllPartyVitals()
+        {
+            ReviveAllFaintedParty(ReviveSource.NpcHeal, PlanetSize.Supergiant, healLiving: true);
+            _carriedHpBySaveId.Clear();
+            _characterAnimDriver?.SetDowned(false);
+            _characterAnimDriver?.TriggerGetUp();
+        }
     }
 }

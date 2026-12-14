@@ -988,7 +988,7 @@ namespace Cosmimera.Combat
         private CombatBalance(DerivedStats stats, HitVolumeDefaults hit, EffectRulesConfig effects, AiTuning ai,
             ComputerAiTuning computerAi,
             int switchCooldownMs, int moveSetSwitchCooldownMs, PlayerVitalsConfig player, int captureBasePercent, int captureBossPercent,
-            int captureFriendlyBonusPercent,
+            int captureFriendlyBonusPercent, int captureStageHigherBonusPercent, int captureStageLowerPenaltyPercent,
             TerritoryTuning territory, CollisionTuning collision, HorizonRangeTuning horizon,
             BossEnrageTuning enrage, int bossWindupPermille, StaggerTuning stagger, BlockTuning block,
             CreatureRollTuning creatureRoll, GripTuning grips, int playerBaseDefence, int harvestDamagePermille,
@@ -1022,6 +1022,8 @@ namespace Cosmimera.Combat
             CaptureBasePercent = captureBasePercent;
             CaptureBossPercent = captureBossPercent;
             CaptureFriendlyBonusPercent = captureFriendlyBonusPercent;
+            CaptureStageHigherBonusPercent = captureStageHigherBonusPercent;
+            CaptureStageLowerPenaltyPercent = captureStageLowerPenaltyPercent;
         }
 
         /// <summary>LV100 basis of the player character's yin and yang defence (player.base_defense; combat.md#玩家角色的守).</summary>
@@ -1116,6 +1118,14 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: 0..100. Side effects: none.</remarks>
         public int CaptureFriendlyBonusPercent { get; }
 
+        /// <summary>Capture chance bonus per tier above target stage (capture.stage_higher_bonus_percent; CE-O3).</summary>
+        /// <remarks>Pre: none. Post: 0..100. Side effects: none.</remarks>
+        public int CaptureStageHigherBonusPercent { get; }
+
+        /// <summary>Capture chance penalty per tier below target stage (capture.stage_lower_penalty_percent; CE-O3).</summary>
+        /// <remarks>Pre: none. Post: 0..100. Side effects: none.</remarks>
+        public int CaptureStageLowerPenaltyPercent { get; }
+
         /// <summary>Overload gauge capacity and gain rules (Z-A mode).</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public OverloadGaugeTuning OverloadGauge { get; }
@@ -1149,7 +1159,9 @@ namespace Cosmimera.Combat
                 d.capture != null, "balance json is missing a section");
             Contract.Requires(d.capture.base_percent >= 0 && d.capture.base_percent <= 100 &&
                 d.capture.boss_percent >= 0 && d.capture.boss_percent <= 100 &&
-                d.capture.friendly_bonus_percent >= 0 && d.capture.friendly_bonus_percent <= 100, "capture percents must be 0..100");
+                d.capture.friendly_bonus_percent >= 0 && d.capture.friendly_bonus_percent <= 100 &&
+                d.capture.stage_higher_bonus_percent >= 0 && d.capture.stage_higher_bonus_percent <= 100 &&
+                d.capture.stage_lower_penalty_percent >= 0 && d.capture.stage_lower_penalty_percent <= 100, "capture percents must be 0..100");
 
             var coefficients = new DerivedStatsCoefficients(d.model_version, d.stat_effective_cap,
                 d.hp.@base, d.hp.gain, d.hp.half_stat,
@@ -1246,7 +1258,8 @@ namespace Cosmimera.Combat
                 : ChemistryTuning.Default;
             return new CombatBalance(new DerivedStats(coefficients), hit, effects, ai, computerAi, d.team.switch_cooldown_ms,
                 d.team.moveset_switch_cooldown_ms, player,
-                d.capture.base_percent, d.capture.boss_percent, d.capture.friendly_bonus_percent, territory, collision, horizon, enrage,
+                d.capture.base_percent, d.capture.boss_percent, d.capture.friendly_bonus_percent,
+                d.capture.stage_higher_bonus_percent, d.capture.stage_lower_penalty_percent, territory, collision, horizon, enrage,
                 d.boss.windup_permille, stagger, block, creatureRoll,
                 RequireGrips(d.equipment), d.player.base_defense, d.field_utilities.harvest_damage_permille,
                 RequireWeaponTraits(d.weapon_traits), overloadGauge, plusMove, stealthEncounter, chemistry);
@@ -1391,7 +1404,7 @@ namespace Cosmimera.Combat
         [Serializable] private sealed class FieldDto { public int tick_ms; }
         [Serializable] private sealed class EffectsDto { public int multiplier_min_percent; public int multiplier_max_percent; }
         [Serializable] private sealed class CritDto { public int base_rate_permille; public int base_damage_percent; }
-        [Serializable] private sealed class CaptureDto { public int base_percent; public int boss_percent; public int friendly_bonus_percent; }
+        [Serializable] private sealed class CaptureDto { public int base_percent; public int boss_percent; public int friendly_bonus_percent; public int stage_higher_bonus_percent = -1; public int stage_lower_penalty_percent = -1; }
 
         [Serializable] private sealed class HitVolumeDto
         {

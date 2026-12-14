@@ -2,6 +2,7 @@ using System;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
 using Cosmimera.GameData;
+using UnityEngine;
 
 namespace Cosmimera.Capture
 {
@@ -235,6 +236,38 @@ namespace Cosmimera.Capture
         /// <summary>Percentage points subtracted per tier below the target's stage.</summary>
         /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
         public int LowerTierPenaltyPerStage { get; }
+
+        /// <summary>Parses the stage-difference curve from <c>Data/balance.json#capture</c> (CE-O3).</summary>
+        /// <remarks>
+        /// Pre: <paramref name="balanceJson"/> is non-empty JSON containing <c>capture.stage_higher_bonus_percent</c>
+        ///      and <c>capture.stage_lower_penalty_percent</c> in 0..100.
+        /// Post: returned curve echoes the parsed values.
+        /// Side effects: allocates during JSON parsing.
+        /// </remarks>
+        public static CaptureStageCurve FromBalanceJson(string balanceJson)
+        {
+            Contract.Requires(!string.IsNullOrEmpty(balanceJson), "balance json must not be empty");
+            BalanceRootDto root = JsonUtility.FromJson<BalanceRootDto>(balanceJson);
+            Contract.Requires(root != null && root.capture != null, "balance json is missing capture section");
+            Contract.Requires(root.capture.stage_higher_bonus_percent >= 0 && root.capture.stage_higher_bonus_percent <= 100,
+                "capture.stage_higher_bonus_percent must be 0..100");
+            Contract.Requires(root.capture.stage_lower_penalty_percent >= 0 && root.capture.stage_lower_penalty_percent <= 100,
+                "capture.stage_lower_penalty_percent must be 0..100");
+            return new CaptureStageCurve(root.capture.stage_higher_bonus_percent, root.capture.stage_lower_penalty_percent);
+        }
+
+        [Serializable]
+        private sealed class BalanceRootDto
+        {
+            public CaptureCurveDto capture;
+        }
+
+        [Serializable]
+        private sealed class CaptureCurveDto
+        {
+            public int stage_higher_bonus_percent = -1;
+            public int stage_lower_penalty_percent = -1;
+        }
     }
 
     /// <summary>When a capture throw is made (PLA stealth/mid-battle live capture or post-KO).</summary>

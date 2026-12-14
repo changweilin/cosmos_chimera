@@ -454,13 +454,14 @@ namespace Cosmimera.WorldGen
             if (climate == ForestClimate.Tropical)
             {
                 if (tree == conifer) return SpeciesIndex["tree_fern"];
-                if (tree == broadleaf && ((roll >> 12) % 100u) < 22u) return SpeciesIndex["tree_fern"];
+                if (type != ForestType.Plantation && tree == broadleaf && ((roll >> 12) % 100u) < 22u)
+                    return SpeciesIndex["tree_fern"];
             }
 
             if (alpine)
             {
                 if (tree == broadleaf) return SpeciesIndex["krummholz"];
-                if (tree == conifer && coin) return SpeciesIndex["krummholz"];
+                if (type != ForestType.Plantation && tree == conifer && coin) return SpeciesIndex["krummholz"];
             }
 
             return tree;

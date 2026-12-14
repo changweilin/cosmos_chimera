@@ -2891,6 +2891,10 @@ namespace Cosmimera.Bootstrap.Demo
                 ? w.DungeonElement
                 : (TrialInside && _trial != null ? _trial.Spec.Element : Element.Metal);
 
+            var stageCurve = new CaptureStageCurve(
+                _balance.CaptureStageHigherBonusPercent,
+                _balance.CaptureStageLowerPenaltyPercent);
+
             if (!isKnockedOut && !u.IsFriendlyAfterConfrontation)
             {
                 CaptureTarget liveTarget = w.IsDungeonBoss
@@ -2910,7 +2914,7 @@ namespace Cosmimera.Bootstrap.Demo
                     AlertRules.IsBackstrikeAngle(_rig.Config, u.Position, u.Forward, PlayerPosition(), _balance.StealthEncounter.BackstrikeHalfAngleDeg);
                 var ctx = new LiveCaptureContext(situation, hpPermille, isBackstrike, HasAnyActiveAilment(u.Combatant, _nowMs),
                     u.IsStaggered(_nowMs), u.IsElite);
-                return CaptureRules.LiveChancePercent(liveVessel, liveTarget, env, ctx);
+                return CaptureRules.LiveChancePercent(liveVessel, liveTarget, env, ctx, stageCurve);
             }
 
             if (w.IsDungeonBoss)
@@ -2923,18 +2927,21 @@ namespace Cosmimera.Bootstrap.Demo
                 return CaptureRules.ChancePercent(
                     vesselSpec,
                     CaptureTarget.DungeonBoss(w.DungeonBossStage, w.DungeonElement),
-                    new CaptureEnvironment(bounty, bonusTotal, true, w.DungeonElement));
+                    new CaptureEnvironment(bounty, bonusTotal, true, w.DungeonElement),
+                    stageCurve);
             }
 
-            if (captureSpec != null && captureSpec.Mode == "advanced")
+            if (captureSpec != null)
             {
                 CaptureTarget koTarget = role == SpawnRole.Boss
                     ? CaptureTarget.PlanetBoss(w.BossTierSize)
                     : CaptureTarget.Wild(u.Def.Stage);
-                CaptureVesselSpec advSpec = CaptureVesselSpec.Advanced(
-                    captureSpec.TerrainElement, captureSpec.BasePercent, captureSpec.AdvancedBonusPercent);
-                return CaptureRules.ChancePercent(advSpec, koTarget,
-                    new CaptureEnvironment(bounty, bonusTotal, inAdvancedTerrain, terrainElement));
+                CaptureVesselSpec koSpec = captureSpec.Mode == "advanced"
+                    ? CaptureVesselSpec.Advanced(captureSpec.TerrainElement, captureSpec.BasePercent, captureSpec.AdvancedBonusPercent)
+                    : CaptureVesselSpec.Basic(captureSpec.Tier, captureSpec.BasePercent);
+                return CaptureRules.ChancePercent(koSpec, koTarget,
+                    new CaptureEnvironment(bounty, bonusTotal, inAdvancedTerrain, terrainElement),
+                    stageCurve);
             }
 
             return CaptureRules.ChancePercent(role == SpawnRole.Boss, bounty, _balance.CaptureBasePercent,
