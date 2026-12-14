@@ -529,19 +529,32 @@ namespace Cosmimera.Bootstrap.Demo
             _serviceOverlay.AddDialogueBox(NpcRoleTitle(placement.Role),
                 "把原料和圖樣交給我吧！只要隊伍具備對應生活技能就能幫你打造。");
 
+            var completedTrials = new HashSet<string>(_setup.Services.Save.CompletedTrialsSnapshot(), StringComparer.Ordinal);
+            completedTrials.UnionWith(_outcome.CompletedTrials);
+            MaterialInventory lobbyMaterials = _setup.Services.Save.Materials;
+
             bool any = false;
             foreach (CraftRecipe recipe in _craftCatalog.Recipes)
             {
-                CraftResult preview = CraftRules.CanCraft(recipe, _utilities, _craftInventory);
-                if (preview == CraftResult.MissingSkill && !_craftShowLocked) continue;
+                CraftResult preview = CraftRules.CanCraft(recipe, _utilities, _craftInventory,
+                    completedTrials, (el, tier) => lobbyMaterials.Count(new MaterialKey(el, tier)));
+                if ((preview == CraftResult.MissingSkill || preview == CraftResult.Locked) && !_craftShowLocked) continue;
                 any = true;
                 var inputsText = new System.Text.StringBuilder();
                 for (int i = 0; i < recipe.Costs.Count; i++)
                 {
-                    if (i > 0) inputsText.Append(" + ");
+                    if (inputsText.Length > 0) inputsText.Append(" + ");
                     CraftStack st = recipe.Costs[i];
                     inputsText.Append(_copy.Ui(st.Id)).Append("×").Append(st.Quantity)
                         .Append(" (持有 ").Append(_craftInventory.Count(st.Id)).Append(')');
+                }
+                for (int i = 0; i < recipe.MaterialCosts.Count; i++)
+                {
+                    if (inputsText.Length > 0) inputsText.Append(" + ");
+                    ElementMaterialCost mc = recipe.MaterialCosts[i];
+                    var key = new MaterialKey(mc.Element, mc.Tier);
+                    inputsText.Append(_copy.Material(key)).Append("×").Append(mc.Quantity)
+                        .Append(" (持有 ").Append(lobbyMaterials.Count(key)).Append(')');
                 }
                 CraftStack primaryGain = recipe.Gains[0];
                 CraftRecipe captured = recipe;
@@ -557,8 +570,18 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         LobbySave candidate = _setup.Services.Save.Clone();
                         SyncBagIntoCandidate(candidate);
+                        var candidateTrials = new HashSet<string>(candidate.CompletedTrialsSnapshot(), StringComparer.Ordinal);
+                        candidateTrials.UnionWith(_outcome.CompletedTrials);
                         CraftResult res = CraftRules.TryCraft(captured, _utilities, candidate.CraftStock, _craftCatalog,
-                            _setup.Services.Save.LastPlanet);
+                            _setup.Services.Save.LastPlanet, candidateTrials,
+                            (el, tier) => candidate.Materials.Count(new MaterialKey(el, tier)),
+                            matCosts =>
+                            {
+                                var needs = new List<MaterialStack>(matCosts.Count);
+                                for (int m = 0; m < matCosts.Count; m++)
+                                    needs.Add(new MaterialStack(new MaterialKey(matCosts[m].Element, matCosts[m].Tier), matCosts[m].Quantity));
+                                return candidate.Materials.TryConsume(needs);
+                            });
                         if (res == CraftResult.Success && CommitNpcSave(candidate, out string err))
                         {
                             CraftStack craftedGain = captured.Gains[0];

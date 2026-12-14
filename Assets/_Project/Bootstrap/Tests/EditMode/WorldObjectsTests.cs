@@ -608,5 +608,34 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(objects.HasTreeCover(At(20f), At(-2f, 3f)), Is.False, "the sight line passes beside the trunk");
             Assert.That(objects.HasTreeCover(At(-20f), At(-2f)), Is.False, "the observer is on the intruder's side");
         }
+
+        // REQ: docs/design/planet-world.md#自然生物 (P3-19) — tree age shifts bark tone and girth; health yellows leaves and thins canopy.
+        [Test]
+        public void Tree_age_and_health_modulate_bark_girth_and_leaf_palette_in_discrete_steps()
+        {
+            float saplingHealthy = ScatterField.TreeVisualGirthFactor(age: 200, health: 800);
+            float matureHealthy = ScatterField.TreeVisualGirthFactor(age: 500, health: 800);
+            float ancientHealthy = ScatterField.TreeVisualGirthFactor(age: 850, health: 800);
+            float matureAiling = ScatterField.TreeVisualGirthFactor(age: 500, health: 500);
+            Assert.That(saplingHealthy, Is.LessThan(matureHealthy));
+            Assert.That(matureHealthy, Is.LessThan(ancientHealthy));
+            Assert.That(matureAiling, Is.LessThan(matureHealthy));
+
+            var baseBark = new ScatterField.Palette(new UnityEngine.Color(0.45f, 0.32f, 0.22f),
+                UnityEngine.Color.black, new UnityEngine.Color(0.50f, 0.36f, 0.25f), 0f, 0f);
+            ScatterField.Palette youngBark = ScatterField.AgedBark(baseBark, 150);
+            ScatterField.Palette midBark = ScatterField.AgedBark(baseBark, 500);
+            ScatterField.Palette oldBark = ScatterField.AgedBark(baseBark, 900);
+            Assert.That(midBark.Color, Is.EqualTo(baseBark.Color));
+            Assert.That(youngBark.Color.r, Is.GreaterThan(baseBark.Color.r), "sapling bark is lighter/warmer");
+            Assert.That(oldBark.Color.r, Is.LessThan(baseBark.Color.r), "ancient bark is darker/weathered");
+
+            var baseLeaf = new ScatterField.Palette(new UnityEngine.Color(0.22f, 0.56f, 0.25f),
+                UnityEngine.Color.black, new UnityEngine.Color(0.30f, 0.65f, 0.30f), 0f, 0.5f);
+            ScatterField.Palette healthyLeaf = ScatterField.Ailing(baseLeaf, 800);
+            ScatterField.Palette weakLeaf = ScatterField.Ailing(baseLeaf, 490);
+            Assert.That(healthyLeaf.Color, Is.EqualTo(baseLeaf.Color));
+            Assert.That(weakLeaf.Color.r, Is.GreaterThan(baseLeaf.Color.r), "ailing leaves shift toward dry yellow");
+        }
     }
 }

@@ -1679,5 +1679,175 @@
     "utility": "none",
     "quantity": 1,
     "season": "all"
+  },
+  {
+    "id": "craft_vessel_metal",
+    "category": "capture",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture": {
+      "mode": "advanced",
+      "element": "metal",
+      "base_percent": 60,
+      "advanced_bonus_percent": 25,
+      "vessel_kind": "talisman_card",
+      "crafted_only": true
+    }
+  },
+  {
+    "id": "craft_vessel_wood",
+    "category": "capture",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture": {
+      "mode": "advanced",
+      "element": "wood",
+      "base_percent": 60,
+      "advanced_bonus_percent": 25,
+      "vessel_kind": "glass_bead",
+      "crafted_only": true
+    }
+  },
+  {
+    "id": "craft_vessel_water",
+    "category": "capture",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture": {
+      "mode": "advanced",
+      "element": "water",
+      "base_percent": 60,
+      "advanced_bonus_percent": 25,
+      "vessel_kind": "glass_bead",
+      "crafted_only": true
+    }
+  },
+  {
+    "id": "craft_vessel_fire",
+    "category": "capture",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture": {
+      "mode": "advanced",
+      "element": "fire",
+      "base_percent": 60,
+      "advanced_bonus_percent": 25,
+      "vessel_kind": "talisman_card",
+      "crafted_only": true
+    }
+  },
+  {
+    "id": "craft_vessel_earth",
+    "category": "capture",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture": {
+      "mode": "advanced",
+      "element": "earth",
+      "base_percent": 60,
+      "advanced_bonus_percent": 25,
+      "vessel_kind": "glass_bead",
+      "crafted_only": true
+    }
+  },
+  {
+    "id": "craft_vessel_ice",
+    "category": "capture",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture": {
+      "mode": "advanced",
+      "element": "ice",
+      "base_percent": 60,
+      "advanced_bonus_percent": 25,
+      "vessel_kind": "glass_bead",
+      "crafted_only": true
+    }
+  },
+  {
+    "id": "craft_vessel_wind",
+    "category": "capture",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture": {
+      "mode": "advanced",
+      "element": "wind",
+      "base_percent": 60,
+      "advanced_bonus_percent": 25,
+      "vessel_kind": "talisman_card",
+      "crafted_only": true
+    }
+  },
+  {
+    "id": "craft_vessel_thunder",
+    "category": "capture",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture": {
+      "mode": "advanced",
+      "element": "thunder",
+      "base_percent": 60,
+      "advanced_bonus_percent": 25,
+      "vessel_kind": "talisman_card",
+      "crafted_only": true
+    }
+  },
+  {
+    "id": "craft_vessel_light",
+    "category": "capture",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture": {
+      "mode": "advanced",
+      "element": "light",
+      "base_percent": 60,
+      "advanced_bonus_percent": 25,
+      "vessel_kind": "talisman_card",
+      "crafted_only": true
+    }
+  },
+  {
+    "id": "craft_vessel_shadow",
+    "category": "capture",
+    "tier": 3,
+    "sources": [],
+    "utility": "none",
+    "quantity": 1,
+    "season": "all",
+    "capture": {
+      "mode": "advanced",
+      "element": "shadow",
+      "base_percent": 60,
+      "advanced_bonus_percent": 25,
+      "vessel_kind": "glass_bead",
+      "crafted_only": true
+    }
   }
 ]

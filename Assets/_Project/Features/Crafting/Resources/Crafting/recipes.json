@@ -1667,5 +1667,155 @@
     "tools": [
       "craft_needle"
     ]
+  },
+  {
+    "id": "recipe_vessel_metal",
+    "utility": "none",
+    "required_trial": "laboratory",
+    "costs": [],
+    "material_costs": [
+      { "element": "metal", "tier": 1, "quantity": 4 },
+      { "element": "metal", "tier": 2, "quantity": 2 },
+      { "element": "metal", "tier": 3, "quantity": 1 }
+    ],
+    "gains": [
+      { "item": "craft_vessel_metal", "quantity": 1 }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_vessel_wood",
+    "utility": "none",
+    "required_trial": "rainforest",
+    "costs": [],
+    "material_costs": [
+      { "element": "wood", "tier": 1, "quantity": 4 },
+      { "element": "wood", "tier": 2, "quantity": 2 },
+      { "element": "wood", "tier": 3, "quantity": 1 }
+    ],
+    "gains": [
+      { "item": "craft_vessel_wood", "quantity": 1 }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_vessel_water",
+    "utility": "none",
+    "required_trial": "deep_sea",
+    "costs": [],
+    "material_costs": [
+      { "element": "water", "tier": 1, "quantity": 4 },
+      { "element": "water", "tier": 2, "quantity": 2 },
+      { "element": "water", "tier": 3, "quantity": 1 }
+    ],
+    "gains": [
+      { "item": "craft_vessel_water", "quantity": 1 }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_vessel_fire",
+    "utility": "none",
+    "required_trial": "volcano",
+    "costs": [],
+    "material_costs": [
+      { "element": "fire", "tier": 1, "quantity": 4 },
+      { "element": "fire", "tier": 2, "quantity": 2 },
+      { "element": "fire", "tier": 3, "quantity": 1 }
+    ],
+    "gains": [
+      { "item": "craft_vessel_fire", "quantity": 1 }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_vessel_earth",
+    "utility": "none",
+    "required_trial": "cave",
+    "costs": [],
+    "material_costs": [
+      { "element": "earth", "tier": 1, "quantity": 4 },
+      { "element": "earth", "tier": 2, "quantity": 2 },
+      { "element": "earth", "tier": 3, "quantity": 1 }
+    ],
+    "gains": [
+      { "item": "craft_vessel_earth", "quantity": 1 }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_vessel_ice",
+    "utility": "none",
+    "required_trial": "ice_cap",
+    "costs": [],
+    "material_costs": [
+      { "element": "ice", "tier": 1, "quantity": 4 },
+      { "element": "ice", "tier": 2, "quantity": 2 },
+      { "element": "ice", "tier": 3, "quantity": 1 }
+    ],
+    "gains": [
+      { "item": "craft_vessel_ice", "quantity": 1 }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_vessel_wind",
+    "utility": "none",
+    "required_trial": "space",
+    "costs": [],
+    "material_costs": [
+      { "element": "wind", "tier": 1, "quantity": 4 },
+      { "element": "wind", "tier": 2, "quantity": 2 },
+      { "element": "wind", "tier": 3, "quantity": 1 }
+    ],
+    "gains": [
+      { "item": "craft_vessel_wind", "quantity": 1 }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_vessel_thunder",
+    "utility": "none",
+    "required_trial": "tower",
+    "costs": [],
+    "material_costs": [
+      { "element": "thunder", "tier": 1, "quantity": 4 },
+      { "element": "thunder", "tier": 2, "quantity": 2 },
+      { "element": "thunder", "tier": 3, "quantity": 1 }
+    ],
+    "gains": [
+      { "item": "craft_vessel_thunder", "quantity": 1 }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_vessel_light",
+    "utility": "none",
+    "required_trial": "temple",
+    "costs": [],
+    "material_costs": [
+      { "element": "light", "tier": 1, "quantity": 4 },
+      { "element": "light", "tier": 2, "quantity": 2 },
+      { "element": "light", "tier": 3, "quantity": 1 }
+    ],
+    "gains": [
+      { "item": "craft_vessel_light", "quantity": 1 }
+    ],
+    "tools": []
+  },
+  {
+    "id": "recipe_vessel_shadow",
+    "utility": "none",
+    "required_trial": "labyrinth",
+    "costs": [],
+    "material_costs": [
+      { "element": "shadow", "tier": 1, "quantity": 4 },
+      { "element": "shadow", "tier": 2, "quantity": 2 },
+      { "element": "shadow", "tier": 3, "quantity": 1 }
+    ],
+    "gains": [
+      { "item": "craft_vessel_shadow", "quantity": 1 }
+    ],
+    "tools": []
   }
 ]

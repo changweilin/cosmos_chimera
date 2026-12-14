@@ -16,11 +16,21 @@ namespace Cosmimera.Bootstrap.Demo
 {
     public sealed partial class RunSession
     {
+        /// <summary>Maximum distance from the player at which homestead placed-item colliders stay enabled (matches P1-03 ~128 m).</summary>
+        /// <remarks>REQ: docs/roadmap/phase-4.md (P4-13). Pre: none. Post: constant 128 m. Side effects: none.</remarks>
+        internal const float HomesteadColliderActiveRadiusM = 128f;
+
+        /// <summary>Hard cap on simultaneously enabled placed-item BoxColliders on a Homestead planet.</summary>
+        /// <remarks>REQ: docs/roadmap/phase-4.md (P4-13). Pre: none. Post: constant 64. Side effects: none.</remarks>
+        internal const int HomesteadMaxActiveColliders = 64;
+
         private sealed class HomesteadPlacedInstance
         {
             public HomesteadPlacedItem Item;
+            public float3 Direction;
             public GameObject Root;
             public MeshRenderer Renderer;
+            public BoxCollider Collider;
             public Material[] CompletedMaterials;
             public readonly List<UnityEngine.Object> Owned = new List<UnityEngine.Object>();
         }
@@ -29,10 +39,17 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<ICreatureView> _homesteadCreatureViews = new List<ICreatureView>();
         private readonly List<(float3 Dir, bool IsBuilding)> _homesteadOccupancyBuffer = new List<(float3, bool)>(128);
         private readonly List<Material> _homesteadSharedMaterials = new List<Material>();
+        private readonly Dictionary<(ArchRegion, ArchEra, BuildingKind), Material[]> _homesteadBuildingMaterialCache
+            = new Dictionary<(ArchRegion, ArchEra, BuildingKind), Material[]>();
+        private readonly List<(int Index, float DistSq)> _homesteadColliderScratch
+            = new List<(int, float)>(HomesteadPlanet.MaxPlacedItems);
+        private static readonly Comparison<(int Index, float DistSq)> HomesteadColliderDistCompare =
+            (a, b) => a.DistSq.CompareTo(b.DistSq);
 
         private Shader _homesteadSceneryShader;
         private Shader _homesteadToonShader;
         private Material _homesteadBlueprintMat;
+        private Material _homesteadFallbackMat;
         private Material[] _homesteadObjectMaterials;
         private Material _homesteadPreviewValidMat;
         private Material _homesteadPreviewInvalidMat;
@@ -97,6 +114,40 @@ namespace Cosmimera.Bootstrap.Demo
         internal bool IsHomesteadBuildMode => _homesteadBuildMode;
         internal bool IsHomesteadPeaceActiveForTests => _homesteadPeaceActive;
         internal int HomesteadPlacedViewCountForTests => _homesteadPlacedViews.Count;
+        internal int HomesteadActiveColliderCountForTests
+        {
+            get
+            {
+                int active = 0;
+                for (int i = 0; i < _homesteadPlacedViews.Count; i++)
+                {
+                    if (_homesteadPlacedViews[i].Collider != null && _homesteadPlacedViews[i].Collider.enabled)
+                    {
+                        active++;
+                    }
+                }
+                return active;
+            }
+        }
+        internal int HomesteadUniqueMaterialCountForTests
+        {
+            get
+            {
+                var set = new HashSet<Material>();
+                for (int i = 0; i < _homesteadPlacedViews.Count; i++)
+                {
+                    MeshRenderer r = _homesteadPlacedViews[i].Renderer;
+                    if (r == null) continue;
+                    Material[] mats = r.sharedMaterials;
+                    for (int m = 0; m < mats.Length; m++)
+                    {
+                        if (mats[m] != null) set.Add(mats[m]);
+                    }
+                }
+                return set.Count;
+            }
+        }
+        internal void SyncHomesteadColliderBudgetForTests() => SyncHomesteadColliderBudget();
 
         private void ConfigureHomestead(Shader toonShader, Shader sceneryShader)
         {
@@ -134,11 +185,16 @@ namespace Cosmimera.Bootstrap.Demo
                 _homesteadSharedMaterials.Add(_homesteadPreviewInvalidMat);
             }
 
+            if (_homesteadBlueprintMat != null) _homesteadBlueprintMat.enableInstancing = true;
+            if (_homesteadPreviewValidMat != null) _homesteadPreviewValidMat.enableInstancing = true;
+            if (_homesteadPreviewInvalidMat != null) _homesteadPreviewInvalidMat.enableInstancing = true;
+
             if (_homesteadSceneryShader != null)
             {
                 _homesteadObjectMaterials = ObjectMeshes.CreateMaterials(_homesteadSceneryShader);
                 for (int i = 0; i < _homesteadObjectMaterials.Length; i++)
                 {
+                    if (_homesteadObjectMaterials[i] != null) _homesteadObjectMaterials[i].enableInstancing = true;
                     _homesteadSharedMaterials.Add(_homesteadObjectMaterials[i]);
                 }
             }
@@ -148,6 +204,9 @@ namespace Cosmimera.Bootstrap.Demo
             RebuildHomesteadStationedViews();
         }
 
+        private HomesteadPlanet ResolveActiveHomestead() =>
+            _setup?.Services?.Save?.FindHomestead(_setup.HomesteadId) ?? _setup?.HomesteadOverrideForTests;
+
         internal void SyncHomesteadGuardianPeace()
         {
             if (_encounter == null || _setup == null || !_setup.IsHomesteadPlanet)
@@ -155,7 +214,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            HomesteadPlanet h = _setup.Services?.Save?.FindHomestead(_setup.HomesteadId);
+            HomesteadPlanet h = ResolveActiveHomestead();
             bool peaceful = h != null && h.IsGuardianPresent;
             _homesteadPeaceActive = peaceful;
             _encounter.SetWildProactiveAggroSuppressed(peaceful);
@@ -182,7 +241,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return true;
             }
 
-            HomesteadPlanet h = _setup.Services?.Save?.FindHomestead(_setup.HomesteadId);
+            HomesteadPlanet h = ResolveActiveHomestead();
             if (h != null)
             {
                 for (int i = 0; i < h.PlacedItems.Count; i++)
@@ -234,6 +293,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             StepRealtimeHomesteadBuilding(dt);
+            SyncHomesteadColliderBudget();
             if (!_homesteadBuildMode || _journal != null || _creatureBox != null || _serviceOverlayOpen || _interactTarget >= 0)
             {
                 SyncBuildInputEnabled(false);
@@ -772,7 +832,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            HomesteadPlanet h = _setup.Services?.Save?.FindHomestead(_setup.HomesteadId);
+            HomesteadPlanet h = ResolveActiveHomestead();
             if (h == null)
             {
                 return;
@@ -781,12 +841,66 @@ namespace Cosmimera.Bootstrap.Demo
             for (int i = 0; i < h.PlacedItems.Count; i++)
             {
                 HomesteadPlacedItem item = h.PlacedItems[i];
-                var inst = new HomesteadPlacedInstance { Item = item };
+                var inst = new HomesteadPlacedInstance
+                {
+                    Item = item,
+                    Direction = math.normalize(new float3(item.DirX, item.DirY, item.DirZ)),
+                };
                 if (_homesteadToonShader != null || _homesteadSceneryShader != null)
                 {
                     BuildHomesteadPlacedView(inst);
                 }
                 _homesteadPlacedViews.Add(inst);
+            }
+            SyncHomesteadColliderBudget();
+        }
+
+        // REQ: P4-13 / P1-03 — keep placed-item physics colliders enabled only within ~128 m of the player and capped
+        // at HomesteadMaxActiveColliders so a max-capacity (128-item) homestead stays within physics budget with zero GC.
+        private void SyncHomesteadColliderBudget()
+        {
+            if (_homesteadPlacedViews.Count == 0 || _rig == null)
+            {
+                return;
+            }
+
+            float radius = _rig.Config.Radius;
+            float3 playerDir = _rig.Config.ToDirection(PlayerPosition());
+            float maxChord = HomesteadColliderActiveRadiusM / math.max(1f, radius);
+            float maxChordSq = maxChord * maxChord;
+
+            _homesteadColliderScratch.Clear();
+            for (int i = 0; i < _homesteadPlacedViews.Count; i++)
+            {
+                HomesteadPlacedInstance inst = _homesteadPlacedViews[i];
+                if (inst.Collider == null) continue;
+                float distSq = math.distancesq(playerDir, inst.Direction);
+                if (distSq <= maxChordSq)
+                {
+                    _homesteadColliderScratch.Add((i, distSq));
+                }
+                else if (inst.Collider.enabled)
+                {
+                    inst.Collider.enabled = false;
+                }
+            }
+
+            if (_homesteadColliderScratch.Count <= HomesteadMaxActiveColliders)
+            {
+                for (int k = 0; k < _homesteadColliderScratch.Count; k++)
+                {
+                    BoxCollider col = _homesteadPlacedViews[_homesteadColliderScratch[k].Index].Collider;
+                    if (!col.enabled) col.enabled = true;
+                }
+                return;
+            }
+
+            _homesteadColliderScratch.Sort(HomesteadColliderDistCompare);
+            for (int k = 0; k < _homesteadColliderScratch.Count; k++)
+            {
+                BoxCollider col = _homesteadPlacedViews[_homesteadColliderScratch[k].Index].Collider;
+                bool shouldEnable = k < HomesteadMaxActiveColliders;
+                if (col.enabled != shouldEnable) col.enabled = shouldEnable;
             }
         }
 
@@ -826,24 +940,26 @@ namespace Cosmimera.Bootstrap.Demo
                 renderer.sharedMaterials = completedMats;
             }
 
+            BoxCollider collider;
             if (item.Kind == HomesteadItemKind.Building &&
                 HomesteadPlacementRules.TryFindBuilding(item.CatalogId, out HomesteadBlueprintSpec bp))
             {
                 var archSpec = new ArchSpec(bp.MeshKind, region, era, bp.WidthM, bp.DepthM, bp.Storeys, 0.35f, 1UL);
                 Vector3 body = ArchitectureMeshes.BodySize(archSpec);
-                var box = root.AddComponent<BoxCollider>();
-                box.size = body;
-                box.center = new Vector3(0f, body.y * 0.5f, 0f);
+                collider = root.AddComponent<BoxCollider>();
+                collider.size = body;
+                collider.center = new Vector3(0f, body.y * 0.5f, 0f);
             }
             else
             {
-                var box = root.AddComponent<BoxCollider>();
-                box.size = new Vector3(0.9f, 1.0f, 0.9f);
-                box.center = new Vector3(0f, 0.5f, 0f);
+                collider = root.AddComponent<BoxCollider>();
+                collider.size = new Vector3(0.9f, 1.0f, 0.9f);
+                collider.center = new Vector3(0f, 0.5f, 0f);
             }
 
             inst.Root = root;
             inst.Renderer = renderer;
+            inst.Collider = collider;
         }
 
         private Mesh BuildSandboxMesh(HomesteadItemKind kind, string catalogId, ArchRegion region, ArchEra era, ulong seed)
@@ -888,18 +1004,28 @@ namespace Cosmimera.Bootstrap.Demo
                 _homesteadSceneryShader != null &&
                 subMeshCount >= ArchitectureMeshes.SubMeshCount)
             {
-                ArchPalette p = ArchitectureMeshes.PaletteFor(region, era, bp.MeshKind);
-                var mats = new Material[ArchitectureMeshes.SubMeshCount];
-                mats[ArchitectureMeshes.WallSubMesh] = PlanetLook.SceneryMaterial(
-                    _homesteadSceneryShader, p.Wall, p.Weathering, p.WeatheringStrength, 0f, 0f, 0f);
-                mats[ArchitectureMeshes.RoofSubMesh] = PlanetLook.SceneryMaterial(
-                    _homesteadSceneryShader, p.Roof, p.Weathering, p.WeatheringStrength, 0f, 0f, 0f);
-                mats[ArchitectureMeshes.TrimSubMesh] = PlanetLook.SceneryMaterial(
-                    _homesteadSceneryShader, p.Trim, p.Trim, 0f, 0f, 0f, 0f);
-                mats[ArchitectureMeshes.GlowSubMesh] = PlanetLook.SceneryMaterial(
-                    _homesteadSceneryShader, p.Glow, p.Glow, 0f, 0f, 0f, 0.9f);
-                for (int i = 0; i < mats.Length; i++) owned.Add(mats[i]);
-                return mats;
+                var key = (region, era, bp.MeshKind);
+                if (!_homesteadBuildingMaterialCache.TryGetValue(key, out Material[] cached))
+                {
+                    // REQ: P4-13 — share instanced materials per (region, era, kind) so up to 128 buildings SRP-batch cleanly.
+                    ArchPalette p = ArchitectureMeshes.PaletteFor(region, era, bp.MeshKind);
+                    cached = new Material[ArchitectureMeshes.SubMeshCount];
+                    cached[ArchitectureMeshes.WallSubMesh] = PlanetLook.SceneryMaterial(
+                        _homesteadSceneryShader, p.Wall, p.Weathering, p.WeatheringStrength, 0f, 0f, 0f);
+                    cached[ArchitectureMeshes.RoofSubMesh] = PlanetLook.SceneryMaterial(
+                        _homesteadSceneryShader, p.Roof, p.Weathering, p.WeatheringStrength, 0f, 0f, 0f);
+                    cached[ArchitectureMeshes.TrimSubMesh] = PlanetLook.SceneryMaterial(
+                        _homesteadSceneryShader, p.Trim, p.Trim, 0f, 0f, 0f, 0f);
+                    cached[ArchitectureMeshes.GlowSubMesh] = PlanetLook.SceneryMaterial(
+                        _homesteadSceneryShader, p.Glow, p.Glow, 0f, 0f, 0f, 0.9f);
+                    for (int i = 0; i < cached.Length; i++)
+                    {
+                        if (cached[i] != null) cached[i].enableInstancing = true;
+                        _homesteadSharedMaterials.Add(cached[i]);
+                    }
+                    _homesteadBuildingMaterialCache[key] = cached;
+                }
+                return cached;
             }
 
             if (_homesteadObjectMaterials != null && subMeshCount == _homesteadObjectMaterials.Length)
@@ -907,12 +1033,16 @@ namespace Cosmimera.Bootstrap.Demo
                 return _homesteadObjectMaterials;
             }
 
-            Material fallback = _homesteadToonShader != null
-                ? PlanetLook.CreatureMaterial(_homesteadToonShader, new Color(0.82f, 0.78f, 0.68f), 0f)
-                : new Material(Shader.Find("Hidden/InternalErrorShader"));
-            owned.Add(fallback);
+            if (_homesteadFallbackMat == null)
+            {
+                _homesteadFallbackMat = _homesteadToonShader != null
+                    ? PlanetLook.CreatureMaterial(_homesteadToonShader, new Color(0.82f, 0.78f, 0.68f), 0f)
+                    : new Material(Shader.Find("Hidden/InternalErrorShader"));
+                _homesteadFallbackMat.enableInstancing = true;
+                _homesteadSharedMaterials.Add(_homesteadFallbackMat);
+            }
             var arr = new Material[Math.Max(1, subMeshCount)];
-            for (int i = 0; i < arr.Length; i++) arr[i] = fallback;
+            for (int i = 0; i < arr.Length; i++) arr[i] = _homesteadFallbackMat;
             return arr;
         }
 
@@ -1121,8 +1251,11 @@ namespace Cosmimera.Bootstrap.Demo
                 if (_homesteadSharedMaterials[i] != null) Destroy(_homesteadSharedMaterials[i]);
             }
             _homesteadSharedMaterials.Clear();
+            _homesteadBuildingMaterialCache.Clear();
+            _homesteadColliderScratch.Clear();
             _homesteadObjectMaterials = null;
             _homesteadBlueprintMat = null;
+            _homesteadFallbackMat = null;
             _homesteadPreviewValidMat = null;
             _homesteadPreviewInvalidMat = null;
             _homesteadBuildMode = false;

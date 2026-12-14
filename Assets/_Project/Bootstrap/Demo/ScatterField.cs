@@ -27,7 +27,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// </remarks>
     public sealed class ScatterField : MonoBehaviour
     {
-        private readonly struct Palette
+        internal readonly struct Palette
         {
             public readonly Color Color;  // crown, rock body, crystal, leaves or grass blades
             public readonly Color Accent; // trunk, shrub stems or canes
@@ -729,10 +729,17 @@ namespace Cosmimera.Bootstrap.Demo
 
             Mesh mesh = MeshFor(look.Archetype, hash);
             // Rocks keep the rule layer's size on every axis; everything that grows varies a little in girth.
+            // Living trees also express age (sapling slender → ancient full) and health (ailing sparser canopy).
+            float visualGirth = item.Shape == ScatterShape.Tree && item.Health > 0
+                ? girth * TreeVisualGirthFactor(item.Age, item.Health)
+                : girth;
             Vector3 scale = item.Shape == ScatterShape.Rock || item.Shape == ScatterShape.OreVein
                 ? Vector3.one * size
-                : new Vector3(size * girth, size, size * girth);
-            Material first = MaterialFor(look.A.Color, look.RoleA, look.A);
+                : new Vector3(size * visualGirth, size, size * visualGirth);
+            Palette firstPalette = item.Shape == ScatterShape.Tree && look.RoleA == Role.Bark && item.Health > 0
+                ? AgedBark(look.A, item.Age)
+                : look.A;
+            Material first = MaterialFor(firstPalette.Color, look.RoleA, firstPalette);
             if (mesh.subMeshCount < 2)
             {
                 Model(parent, mesh, scale, first);
@@ -746,9 +753,36 @@ namespace Cosmimera.Bootstrap.Demo
             Model(parent, mesh, scale, first, MaterialFor(second.Color, look.RoleB, second));
         }
 
+        // REQ: docs/design/planet-world.md#自然生物 — tree age shifts bark tone (sapling lighter, ancient weathered) in
+        // three discrete steps so materials stay cached per colour.
+        internal static Palette AgedBark(Palette bark, int age)
+        {
+            if (age < 350)
+            {
+                Color young = C(0x9C8462);
+                return new Palette(Color.Lerp(bark.Color, young, 0.22f), bark.Accent, Color.Lerp(bark.Top, young, 0.18f),
+                    bark.Glow, bark.Sway);
+            }
+            if (age >= 700)
+            {
+                Color weathered = C(0x433B34);
+                return new Palette(Color.Lerp(bark.Color, weathered, 0.24f), bark.Accent, Color.Lerp(bark.Top, weathered, 0.20f),
+                    bark.Glow, bark.Sway);
+            }
+            return bark;
+        }
+
+        // REQ: docs/design/planet-world.md#自然生物 — saplings are slender, ancient trees fuller, ailing trees sparser.
+        internal static float TreeVisualGirthFactor(int age, int health)
+        {
+            float ageFactor = age < 350 ? 0.90f : age >= 700 ? 1.08f : 1.00f;
+            float healthFactor = health < 520 ? 0.86f : health < 600 ? 0.92f : 1.00f;
+            return ageFactor * healthFactor;
+        }
+
         // REQ: docs/design/planet-world.md#自然生物 — weaker trees yellow. Three steps, not a ramp: materials are cached
         // per colour, and a continuous fade would create one material per tree.
-        private static Palette Ailing(Palette leaf, int health)
+        internal static Palette Ailing(Palette leaf, int health)
         {
             float fade = health >= 700 ? 0f : health >= 600 ? 0.18f : health >= 520 ? 0.34f : 0.5f;
             if (fade == 0f) return leaf;

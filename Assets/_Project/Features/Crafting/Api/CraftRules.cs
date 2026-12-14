@@ -12,20 +12,54 @@ namespace Cosmimera.Crafting
         Success = 0, MissingSkill = 1, MissingMaterials = 2, CapacityExceeded = 3,
         Depleted = 4, NoResource = 5,
         MissingTool = 6,
+        Locked = 7,
     }
 
     /// <summary>Atomic crafting rules independent of Unity presentation and equipment statistics.</summary>
     /// <remarks>Pre: single-threaded inventory access. Post: refused actions never consume materials. Side effects: inventory changes on success.</remarks>
     public static class CraftRules
     {
+        /// <summary>Returns whether a trial-gated recipe is unlocked by <paramref name="completedTrials"/>.</summary>
+        /// <remarks>
+        /// REQ: docs/design/crafting.md#進階收服器皿配方.
+        /// Pre: recipe non-null.
+        /// Post: true iff recipe.RequiredTrial is null or contained in completedTrials.
+        /// Side effects: none.
+        /// </remarks>
+        public static bool IsTrialRecipeUnlocked(CraftRecipe recipe, IReadOnlyCollection<string> completedTrials)
+        {
+            Contract.Requires(recipe != null, "recipe required");
+            if (string.IsNullOrEmpty(recipe.RequiredTrial)) return true;
+            if (completedTrials == null) return false;
+            foreach (string id in completedTrials)
+                if (string.Equals(id, recipe.RequiredTrial, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
         /// <summary>Previews a recipe against current team skills and inventory.</summary>
         /// <remarks>Pre: recipe, utilities and inventory non-null. Post: success iff the whole recipe can complete. Side effects: allocates scratch state.</remarks>
-        public static CraftResult CanCraft(CraftRecipe recipe, IReadOnlyCollection<FieldUtility> utilities, CraftInventory inventory)
+        public static CraftResult CanCraft(CraftRecipe recipe, IReadOnlyCollection<FieldUtility> utilities, CraftInventory inventory) =>
+            CanCraft(recipe, utilities, inventory, completedTrials: null, materialCount: null);
+
+        /// <summary>Previews a recipe against trial unlocks, team skills, crafting bag, and optional elemental material stock.</summary>
+        /// <remarks>
+        /// REQ: docs/design/crafting.md#進階收服器皿配方.
+        /// Pre: recipe, utilities and inventory non-null.
+        /// Post: Locked if RequiredTrial is not in completedTrials; MissingSkill if Utility != None and unsatisfied;
+        ///       MissingTool / MissingMaterials / CapacityExceeded as applicable; Success iff all checks pass.
+        /// Side effects: allocates scratch state.
+        /// </remarks>
+        public static CraftResult CanCraft(CraftRecipe recipe, IReadOnlyCollection<FieldUtility> utilities, CraftInventory inventory,
+            IReadOnlyCollection<string> completedTrials, Func<Element, int, int> materialCount)
         {
             Contract.Requires(recipe != null && utilities != null && inventory != null, "recipe, utilities and inventory required");
-            if (!HasUtility(utilities, recipe.Utility)) return CraftResult.MissingSkill;
+            if (!IsTrialRecipeUnlocked(recipe, completedTrials)) return CraftResult.Locked;
+            if (recipe.Utility != FieldUtility.None && !HasUtility(utilities, recipe.Utility)) return CraftResult.MissingSkill;
             foreach (string tool in recipe.Tools) if (inventory.Count(tool) == 0) return CraftResult.MissingTool;
-            if (!inventory.CanExchange(recipe.Costs, Array.Empty<CraftStack>())) return CraftResult.MissingMaterials;
+            if (recipe.MaterialCosts.Count > 0 && !HasElementalMaterials(recipe.MaterialCosts, materialCount))
+                return CraftResult.MissingMaterials;
+            if (recipe.Costs.Count > 0 && !inventory.CanExchange(recipe.Costs, Array.Empty<CraftStack>()))
+                return CraftResult.MissingMaterials;
             return inventory.CanExchange(recipe.Costs, recipe.Gains) ? CraftResult.Success : CraftResult.CapacityExceeded;
         }
 
@@ -38,6 +72,32 @@ namespace Cosmimera.Crafting
             return inventory.TryExchange(recipe.Costs, recipe.Gains) ? CraftResult.Success : CraftResult.CapacityExceeded;
         }
 
+        /// <summary>Commits a recipe once (including trial unlock and elemental material costs) and tags crafted equipment.</summary>
+        /// <remarks>
+        /// REQ: docs/design/crafting.md#進階收服器皿配方, docs/design/gear-looks.md#外觀與數值.
+        /// Pre: recipe, utilities, inventory and catalog non-null; origin constructed.
+        /// Post: result agrees with CanCraft; failure leaves both CraftInventory and elemental materials unchanged.
+        /// Side effects: mutates inventory and invokes consumeMaterials only on success.
+        /// </remarks>
+        public static CraftResult TryCraft(CraftRecipe recipe, IReadOnlyCollection<FieldUtility> utilities, CraftInventory inventory,
+            CraftCatalog catalog, GearOrigin origin, IReadOnlyCollection<string> completedTrials,
+            Func<Element, int, int> materialCount, Func<IReadOnlyList<ElementMaterialCost>, bool> consumeMaterials)
+        {
+            Contract.Requires(catalog != null, "catalog required");
+            CraftResult result = CanCraft(recipe, utilities, inventory, completedTrials, materialCount);
+            if (result != CraftResult.Success) return result;
+            if (recipe.MaterialCosts.Count > 0)
+            {
+                if (consumeMaterials == null || !consumeMaterials(recipe.MaterialCosts))
+                    return CraftResult.MissingMaterials;
+            }
+            var lookIds = new List<string>();
+            foreach (CraftStack gain in recipe.Gains)
+                if (catalog.TryGetItem(gain.Id, out CraftItem item) && item.Equipment != null) lookIds.Add(gain.Id);
+            return inventory.TryExchangeCrafted(recipe.Costs, recipe.Gains, lookIds, origin)
+                ? CraftResult.Success : CraftResult.CapacityExceeded;
+        }
+
         /// <summary>Commits a recipe once and tags every crafted equipment copy as made on <paramref name="origin"/>.</summary>
         /// <remarks>
         /// REQ: docs/design/gear-looks.md#外觀與數值.
@@ -46,16 +106,22 @@ namespace Cosmimera.Crafting
         /// Side effects: mutates inventory only on success.
         /// </remarks>
         public static CraftResult TryCraft(CraftRecipe recipe, IReadOnlyCollection<FieldUtility> utilities, CraftInventory inventory,
-            CraftCatalog catalog, GearOrigin origin)
+            CraftCatalog catalog, GearOrigin origin) =>
+            TryCraft(recipe, utilities, inventory, catalog, origin, null, null, null);
+
+        private static bool HasElementalMaterials(IReadOnlyList<ElementMaterialCost> costs, Func<Element, int, int> materialCount)
         {
-            Contract.Requires(catalog != null, "catalog required");
-            CraftResult result = CanCraft(recipe, utilities, inventory);
-            if (result != CraftResult.Success) return result;
-            var lookIds = new List<string>();
-            foreach (CraftStack gain in recipe.Gains)
-                if (catalog.TryGetItem(gain.Id, out CraftItem item) && item.Equipment != null) lookIds.Add(gain.Id);
-            return inventory.TryExchangeCrafted(recipe.Costs, recipe.Gains, lookIds, origin)
-                ? CraftResult.Success : CraftResult.CapacityExceeded;
+            if (materialCount == null) return false;
+            var totals = new Dictionary<(Element, int), long>();
+            for (int i = 0; i < costs.Count; i++)
+            {
+                var key = (costs[i].Element, costs[i].Tier);
+                totals.TryGetValue(key, out long sum);
+                totals[key] = sum + costs[i].Quantity;
+            }
+            foreach (KeyValuePair<(Element, int), long> entry in totals)
+                if (materialCount(entry.Key.Item1, entry.Key.Item2) < entry.Value) return false;
+            return true;
         }
 
         /// <summary>Consumes one unit of a consumable capture vessel from <paramref name="inventory"/>.</summary>

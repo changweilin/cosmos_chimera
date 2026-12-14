@@ -289,6 +289,24 @@ namespace Cosmimera.Bootstrap.Demo
                 ui.EndCard();
                 if (armed) { _vessel = vessel; _craftedVessel = id; GUIUtility.ExitGUI(); }
             }
+            // REQ: crafting.md#進階收服器皿配方 — allow arming crafted 10-element advanced vessels from the bag.
+            foreach (CraftItem item in _craftCatalog.Items)
+            {
+                if (item.Category != "capture" || item.Capture == null || item.Capture.Mode != "advanced") continue;
+                int count = _craftInventory.Count(item.Id);
+                if (count == 0) continue;
+                string text = _copy.Ui("ui.craft.capture_use").Replace("{item}", _copy.Ui(item.Id))
+                    .Replace("{bonus}", item.Capture.AdvancedBonusPercent.ToString());
+                ui.BeginVisualCard(Thumbnails().GetCraftItem(item), _copy.Ui(item.Id) + $" ×{count}");
+                bool armed = ui.Button(text);
+                ui.EndCard();
+                if (armed)
+                {
+                    _vessel = PartnerVesselKindFor(item.Capture.PartnerVesselKind);
+                    _craftedVessel = item.Id;
+                    GUIUtility.ExitGUI();
+                }
+            }
             if (_craftInventory.Count("craft_snare") > 0)
             {
                 Texture2D snareThumb = _craftCatalog.TryGetItem("craft_snare", out CraftItem snareItem)
@@ -312,6 +330,17 @@ namespace Cosmimera.Bootstrap.Demo
                 case VesselKind.GlassBead: return "craft_glass_bead";
                 case VesselKind.MagicCube: return "craft_magic_cube";
                 default: throw new ArgumentOutOfRangeException(nameof(vessel));
+            }
+        }
+
+        private static VesselKind PartnerVesselKindFor(string partnerVesselKind)
+        {
+            switch (partnerVesselKind)
+            {
+                case "talisman_card": return VesselKind.TalismanCard;
+                case "glass_bead": return VesselKind.GlassBead;
+                case "magic_cube": return VesselKind.MagicCube;
+                default: return VesselKind.GlassBead;
             }
         }
 

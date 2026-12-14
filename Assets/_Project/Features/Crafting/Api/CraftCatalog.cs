@@ -13,7 +13,7 @@ namespace Cosmimera.Crafting
     public sealed class CraftCaptureSpec
     {
         internal CraftCaptureSpec(string mode, CreatureStage tier, Element terrainElement,
-            int basePercent, int advancedBonusPercent, bool craftedOnly)
+            int basePercent, int advancedBonusPercent, bool craftedOnly, string partnerVesselKind = null)
         {
             Mode = mode;
             Tier = tier;
@@ -21,6 +21,7 @@ namespace Cosmimera.Crafting
             BasePercent = basePercent;
             AdvancedBonusPercent = advancedBonusPercent;
             CraftedOnly = craftedOnly;
+            PartnerVesselKind = partnerVesselKind;
         }
 
         /// <summary>Vessel mode: "basic" (4-tier) or "advanced" (10-element terrain/dungeon).</summary>
@@ -46,6 +47,39 @@ namespace Cosmimera.Crafting
         /// <summary>Whether the vessel can only be obtained via crafting.</summary>
         /// <remarks>Pre: none. Post: true for advanced vessels. Side effects: none.</remarks>
         public bool CraftedOnly { get; }
+
+        /// <summary>Optional partner vessel kind id ("talisman_card", "glass_bead", "magic_cube"), or null.</summary>
+        /// <remarks>Pre: none. Post: null or valid vessel kind id. Side effects: none.</remarks>
+        public string PartnerVesselKind { get; }
+    }
+
+    /// <summary>Elemental evolution/gemstone material requirement for a crafting recipe (crafting.md#進階收服器皿配方).</summary>
+    /// <remarks>Pre: element defined; tier in 1..3; quantity &gt;= 1. Post: immutable. Side effects: none.</remarks>
+    public readonly struct ElementMaterialCost
+    {
+        /// <summary>Constructs an elemental material cost.</summary>
+        /// <remarks>Pre: element defined; tier in 1..3; quantity &gt;= 1. Post: fields assigned. Side effects: none.</remarks>
+        public ElementMaterialCost(Element element, int tier, int quantity)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(Element), element), "element must be defined");
+            Contract.Requires(tier >= 1 && tier <= 3, "tier must be 1..3");
+            Contract.Requires(quantity >= 1, "quantity must be >= 1");
+            Element = element;
+            Tier = tier;
+            Quantity = quantity;
+        }
+
+        /// <summary>Required material element.</summary>
+        /// <remarks>Pre: none. Post: defined element. Side effects: none.</remarks>
+        public Element Element { get; }
+
+        /// <summary>Required material star tier (1..3).</summary>
+        /// <remarks>Pre: none. Post: 1..3. Side effects: none.</remarks>
+        public int Tier { get; }
+
+        /// <summary>Required unit count.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 1. Side effects: none.</remarks>
+        public int Quantity { get; }
     }
 
     /// <summary>Data-defined crafting item and its eligible gathering sources.</summary>
@@ -98,17 +132,26 @@ namespace Cosmimera.Crafting
     /// <remarks>Pre: loaded through CraftCatalog. Post: immutable lists and identifiers. Side effects: none.</remarks>
     public sealed class CraftRecipe
     {
-        internal CraftRecipe(string id, FieldUtility utility, CraftStack[] costs, CraftStack[] gains, string[] tools)
-        { Id = id; Utility = utility; Costs = Array.AsReadOnly(costs); Gains = Array.AsReadOnly(gains); Tools = Array.AsReadOnly(tools); }
+        internal CraftRecipe(string id, FieldUtility utility, CraftStack[] costs, CraftStack[] gains, string[] tools,
+            string requiredTrial = null, ElementMaterialCost[] materialCosts = null)
+        {
+            Id = id;
+            Utility = utility;
+            Costs = Array.AsReadOnly(costs);
+            Gains = Array.AsReadOnly(gains);
+            Tools = Array.AsReadOnly(tools);
+            RequiredTrial = requiredTrial;
+            MaterialCosts = Array.AsReadOnly(materialCosts ?? Array.Empty<ElementMaterialCost>());
+        }
 
         /// <summary>Stable recipe id.</summary>
         /// <remarks>Pre: none. Post: valid snake_case id. Side effects: none.</remarks>
         public string Id { get; }
-        /// <summary>Required active utility.</summary>
+        /// <summary>Required active utility, or None for trial-unlocked recipes that require no life skill.</summary>
         /// <remarks>Pre: none. Post: defined utility. Side effects: none.</remarks>
         public FieldUtility Utility { get; }
-        /// <summary>Materials consumed on success.</summary>
-        /// <remarks>Pre: none. Post: nonempty immutable list. Side effects: none.</remarks>
+        /// <summary>Crafting-bag materials consumed on success.</summary>
+        /// <remarks>Pre: none. Post: immutable list; nonempty unless MaterialCosts is nonempty. Side effects: none.</remarks>
         public IReadOnlyList<CraftStack> Costs { get; }
         /// <summary>Outputs granted on success.</summary>
         /// <remarks>Pre: none. Post: nonempty immutable list. Side effects: none.</remarks>
@@ -116,6 +159,12 @@ namespace Cosmimera.Crafting
         /// <summary>Reusable tools required in stock, preserved by the recipe.</summary>
         /// <remarks>Pre: none. Post: immutable known tool ids. Side effects: none.</remarks>
         public IReadOnlyList<string> Tools { get; }
+        /// <summary>Optional advanced terrain id whose trial completion unlocks this recipe, or null.</summary>
+        /// <remarks>Pre: none. Post: null or valid snake_case terrain id. Side effects: none.</remarks>
+        public string RequiredTrial { get; }
+        /// <summary>Optional elemental evolution/gemstone materials consumed from MaterialInventory.</summary>
+        /// <remarks>Pre: none. Post: immutable list. Side effects: none.</remarks>
+        public IReadOnlyList<ElementMaterialCost> MaterialCosts { get; }
     }
 
     /// <summary>Strict runtime reader for the schema-validated crafting TextAssets staged from Data.</summary>
@@ -181,8 +230,9 @@ namespace Cosmimera.Crafting
                 Check(recipe is JObject, "recipe must be an object");
                 string id = Id(recipe["id"]);
                 Check(ids.Add(id), "duplicate recipe id: " + id);
+                string requiredTrial = recipe["required_trial"] == null ? null : Id(recipe["required_trial"]);
                 FieldUtility utility = ParseUtility(recipe["utility"]);
-                Check(utility != FieldUtility.None, "recipe needs a utility");
+                Check(utility != FieldUtility.None || requiredTrial != null, "recipe needs a utility or required_trial");
                 var tools = new List<string>();
                 if (recipe["tools"] != null)
                 {
@@ -194,9 +244,13 @@ namespace Cosmimera.Crafting
                         tools.Add(tool);
                     }
                 }
-                CraftStack[] costs = Stacks(recipe["costs"]);
+                ElementMaterialCost[] materialCosts = recipe["material_costs"] == null
+                    ? Array.Empty<ElementMaterialCost>()
+                    : MaterialCostStacks(recipe["material_costs"]);
+                CraftStack[] costs = Stacks(recipe["costs"], allowEmpty: materialCosts.Length > 0);
+                Check(costs.Length > 0 || materialCosts.Length > 0, "recipe must have at least one cost");
                 foreach (CraftStack cost in costs) Check(!tools.Contains(cost.Id), "reusable tool cannot also be consumed");
-                _recipes.Add(new CraftRecipe(id, utility, costs, Stacks(recipe["gains"]), tools.ToArray()));
+                _recipes.Add(new CraftRecipe(id, utility, costs, Stacks(recipe["gains"]), tools.ToArray(), requiredTrial, materialCosts));
             }
             foreach (JToken row in Read(gripsJson))
             {
@@ -249,9 +303,9 @@ namespace Cosmimera.Crafting
             return _items.TryGetValue(id, out item);
         }
 
-        private CraftStack[] Stacks(JToken value)
+        private CraftStack[] Stacks(JToken value, bool allowEmpty = false)
         {
-            Check(value is JArray array && array.Count > 0, "costs and gains must be nonempty arrays");
+            Check(value is JArray array && (allowEmpty || array.Count > 0), "costs and gains must be nonempty arrays");
             var result = new List<CraftStack>();
             foreach (JToken stack in (JArray)value)
             {
@@ -259,6 +313,22 @@ namespace Cosmimera.Crafting
                 string id = Id(stack["item"]);
                 Check(_items.ContainsKey(id), "unknown crafting item: " + id);
                 result.Add(new CraftStack(id, Positive(stack["quantity"])));
+            }
+            return result.ToArray();
+        }
+
+        private static ElementMaterialCost[] MaterialCostStacks(JToken value)
+        {
+            Check(value is JArray, "material_costs must be an array");
+            var result = new List<ElementMaterialCost>();
+            foreach (JToken entry in (JArray)value)
+            {
+                Check(entry is JObject, "material cost must be an object");
+                Element element = ParseElement(entry["element"]);
+                int tier = Positive(entry["tier"]);
+                Check(tier >= 1 && tier <= 3, "material cost tier must be 1..3");
+                int quantity = Positive(entry["quantity"]);
+                result.Add(new ElementMaterialCost(element, tier, quantity));
             }
             return result.ToArray();
         }
@@ -319,7 +389,14 @@ namespace Cosmimera.Crafting
                 Check(obj["crafted_only"].Type == JTokenType.Boolean, "crafted_only must be boolean");
                 craftedOnly = (bool)obj["crafted_only"];
             }
-            return new CraftCaptureSpec(mode, tier, element, basePercent, advancedBonus, craftedOnly);
+            string partnerVesselKind = null;
+            if (obj["vessel_kind"] != null)
+            {
+                partnerVesselKind = Text(obj["vessel_kind"]);
+                Check(partnerVesselKind == "talisman_card" || partnerVesselKind == "glass_bead" || partnerVesselKind == "magic_cube",
+                    "unknown vessel_kind: " + partnerVesselKind);
+            }
+            return new CraftCaptureSpec(mode, tier, element, basePercent, advancedBonus, craftedOnly, partnerVesselKind);
         }
 
         private static int Percent(JToken value)

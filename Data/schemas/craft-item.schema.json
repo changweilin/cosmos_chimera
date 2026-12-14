@@ -66,6 +66,70 @@
         "minimum": 1,
         "maximum": 100
       },
+      "capture": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mode",
+          "base_percent"
+        ],
+        "properties": {
+          "mode": {
+            "enum": [
+              "basic",
+              "advanced"
+            ]
+          },
+          "tier": {
+            "enum": [
+              "juvenile",
+              "adolescent",
+              "adult",
+              "overload"
+            ]
+          },
+          "element": {
+            "$ref": "common.schema.json#/$defs/element"
+          },
+          "base_percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "advanced_bonus_percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "vessel_kind": {
+            "enum": [
+              "talisman_card",
+              "glass_bead",
+              "magic_cube"
+            ]
+          },
+          "crafted_only": {
+            "type": "boolean"
+          }
+        },
+        "if": {
+          "properties": {
+            "mode": {
+              "const": "basic"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "tier"
+          ]
+        },
+        "else": {
+          "required": [
+            "element"
+          ]
+        }
+      },
       "equipment": {
         "type": "object",
         "additionalProperties": false,
@@ -274,6 +338,20 @@
         "if": {
           "required": [
             "capture_bonus_percent"
+          ]
+        },
+        "then": {
+          "properties": {
+            "category": {
+              "const": "capture"
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "capture"
           ]
         },
         "then": {

@@ -204,5 +204,124 @@ namespace Cosmimera.Save.Tests
                 "],\"homestead_next_id\":2,\"homesteads\":[{\"homestead_id\":1,\"display_name\":\"H\",\"seed\":10,\"planet_type_id\":\"verdant_planet\",\"planet_size\":1,\"boss_stage\":2,\"main_element\":\"wood\",\"guardian_boss_instance_id\":2,\"next_placement_id\":2,\"placed_items\":[{\"placement_id\":1,\"kind\":0,\"catalog_id\":\"camp_hub\",\"arch_region\":0,\"arch_era\":0,\"dir_x\":0,\"dir_y\":0,\"dir_z\":0,\"yaw_deg\":0,\"build_progress_ppm\":0}]}]}";
             Assert.Throws<InvalidDataException>(() => Load(badCoords));
         }
+
+        // REQ: docs/roadmap/phase-4.md (P4-13) — 3 max-capacity homesteads (3x128 placed items, 3x24 stationed workers)
+        // enforce hard caps, stay within save payload budget, round-trip losslessly, reject over-cap JSON, and liberate cleanly.
+        [Test]
+        public void Max_capacity_save_enforces_caps_stays_under_payload_budget_and_round_trips_cleanly()
+        {
+            LobbySave save = CreateNgPlusSave(out _, out OwnedCreature boss1, out _);
+            save.SetHomesteadSlotUnlocked(2, true);
+            save.SetHomesteadSlotUnlocked(3, true);
+
+            var guardians = new[]
+            {
+                boss1,
+                save.Add("cr_earth_golem_adult", VesselKind.TalismanCard, 25000),
+                save.Add("cr_aqua_slime_juvenile", VesselKind.GlassBead, 25000),
+            };
+            var planetTypes = new[] { "verdant_planet", "lava_planet", "ice_crystal_planet" };
+            var elements = new[] { Element.Wood, Element.Fire, Element.Ice };
+            var buildingIds = new[] { "camp_hub", "hatchery", "workshop", "cottage", "watchtower", "grand_hall" };
+            var objectIds = new[] { "barrel", "crate", "lantern", "table", "chair", "signpost" };
+
+            for (int slot = 0; slot < HomesteadPlanet.MaxHomesteadSlots; slot++)
+            {
+                HomesteadPlanet h = save.CreateHomestead(
+                    $"滿配家園{slot + 1}",
+                    (ulong)(1000 + slot),
+                    planetTypes[slot],
+                    PlanetSize.Supergiant,
+                    CreatureStage.Overload,
+                    elements[slot],
+                    guardians[slot].InstanceId);
+
+                // Fill up to MaxStationedCreatures (24, including the guardian boss already stationed).
+                for (int w = 1; w < HomesteadPlanet.MaxStationedCreatures; w++)
+                {
+                    OwnedCreature worker = save.Add("cr_aqua_slime_juvenile", VesselKind.GlassBead, 5000);
+                    save.AssignCreatureToHomestead(h.HomesteadId, worker.InstanceId, (HomesteadJob)(w % 4));
+                }
+                Assert.That(h.Assignments.Count, Is.EqualTo(HomesteadPlanet.MaxStationedCreatures));
+
+                // 25th stationed creature must fail precondition.
+                OwnedCreature extraWorker = save.Add("cr_aqua_slime_juvenile", VesselKind.GlassBead, 1000);
+                Assert.Throws<ContractException>(() =>
+                    save.AssignCreatureToHomestead(h.HomesteadId, extraWorker.InstanceId, HomesteadJob.Production));
+
+                // Fill up to MaxPlacedItems (128: 64 buildings + 64 everyday objects).
+                for (int i = 0; i < HomesteadPlanet.MaxPlacedItems; i++)
+                {
+                    bool isBldg = (i & 1) == 0;
+                    float theta = (i + 1) * 0.17f;
+                    float phi = (i % 16) * 0.39f;
+                    float dx = Mathf.Sin(theta) * Mathf.Cos(phi);
+                    float dy = Mathf.Cos(theta);
+                    float dz = Mathf.Sin(theta) * Mathf.Sin(phi);
+                    if (Mathf.Abs(dx) + Mathf.Abs(dy) + Mathf.Abs(dz) < 0.01f) dy = 1f;
+                    save.PlaceHomesteadItem(
+                        h.HomesteadId,
+                        isBldg ? HomesteadItemKind.Building : HomesteadItemKind.EverydayObject,
+                        isBldg ? buildingIds[i % buildingIds.Length] : objectIds[i % objectIds.Length],
+                        i % 10,
+                        i % 8,
+                        dx, dy, dz,
+                        (i * 15f) % 360f,
+                        (i % 4 == 0) ? 500_000 : HomesteadPlacedItem.FullBuildProgressPpm);
+                }
+                Assert.That(h.PlacedItems.Count, Is.EqualTo(HomesteadPlanet.MaxPlacedItems));
+
+                // 129th placed item must fail precondition.
+                Assert.Throws<ContractException>(() => save.PlaceHomesteadItem(
+                    h.HomesteadId, HomesteadItemKind.EverydayObject, "barrel", 0, 0, 0f, 1f, 0f, 0f, 0));
+
+                save.AddHomesteadPendingProduction(
+                    h.HomesteadId,
+                    new[] { new MaterialStack(new MaterialKey(elements[slot], 1), 12) },
+                    new[] { new CraftStack("raw_stone", 8) });
+            }
+
+            // 4th homestead exceeds MaxHomesteadSlots.
+            OwnedCreature extraBoss = save.Add("cr_fire_wisp_adult", VesselKind.MagicCube, 30000);
+            Assert.Throws<ContractException>(() => save.CreateHomestead(
+                "超額家園", 9999UL, "storm_planet", PlanetSize.Moon, CreatureStage.Adult, Element.Wind, extraBoss.InstanceId));
+
+            // Verify serialized JSON size stays well under 512 KB for a fully maxed 3-homestead save.
+            string fullJson = save.ToJson();
+            int byteCount = System.Text.Encoding.UTF8.GetByteCount(fullJson);
+            Assert.That(byteCount, Is.LessThan(512 * 1024), $"Max 3-homestead save JSON was {byteCount} bytes");
+
+            // Lossless round-trip of all 3x128 = 384 placed items and 3x24 = 72 stationed assignments.
+            LobbySave loaded = Load(fullJson);
+            Assert.That(loaded.Homesteads.Count, Is.EqualTo(HomesteadPlanet.MaxHomesteadSlots));
+            int totalPlaced = 0;
+            int totalAssigned = 0;
+            for (int slot = 0; slot < loaded.Homesteads.Count; slot++)
+            {
+                totalPlaced += loaded.Homesteads[slot].PlacedItems.Count;
+                totalAssigned += loaded.Homesteads[slot].Assignments.Count;
+                Assert.That(loaded.Homesteads[slot].IsGuardianPresent, Is.True);
+            }
+            Assert.That(totalPlaced, Is.EqualTo(HomesteadPlanet.MaxHomesteadSlots * HomesteadPlanet.MaxPlacedItems));
+            Assert.That(totalAssigned, Is.EqualTo(HomesteadPlanet.MaxHomesteadSlots * HomesteadPlanet.MaxStationedCreatures));
+
+            // Tampered JSON exceeding MaxPlacedItems (129 items) is rejected by FromJson.
+            int pendingIdx = fullJson.IndexOf("\"pending_materials\"", System.StringComparison.Ordinal);
+            Assert.That(pendingIdx, Is.GreaterThan(0));
+            int placedCloseIdx = fullJson.LastIndexOf(']', pendingIdx);
+            Assert.That(placedCloseIdx, Is.GreaterThan(0));
+            string overCapJson = fullJson.Insert(placedCloseIdx,
+                ",{\"placement_id\":999,\"kind\":1,\"catalog_id\":\"barrel\",\"arch_region\":0,\"arch_era\":0,\"dir_x\":0.0,\"dir_y\":1.0,\"dir_z\":0.0,\"yaw_deg\":0.0,\"build_progress_ppm\":0}");
+            Assert.Throws<InvalidDataException>(() => Load(overCapJson));
+
+            // Liberating a max-capacity homestead preserves all 24 stationed creatures in Owned and shrinks save payload.
+            int ownedBefore = loaded.Owned.Count;
+            int liberatedId = loaded.Homesteads[0].HomesteadId;
+            Assert.That(loaded.LiberateHomestead(liberatedId), Is.True);
+            Assert.That(loaded.Homesteads.Count, Is.EqualTo(2));
+            Assert.That(loaded.Owned.Count, Is.EqualTo(ownedBefore), "liberating must never delete stationed creatures");
+            int afterBytes = System.Text.Encoding.UTF8.GetByteCount(loaded.ToJson());
+            Assert.That(afterBytes, Is.LessThan(byteCount), "liberating a full homestead must shrink save payload");
+        }
     }
 }

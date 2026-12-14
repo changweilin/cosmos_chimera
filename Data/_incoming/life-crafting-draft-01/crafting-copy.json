@@ -893,5 +893,65 @@
     "zh-TW": "清除染色",
     "en": "Clear dye",
     "ja": "染色を外す"
+  },
+  "craft.result.Locked": {
+    "zh-TW": "尚未通過對應地形試煉",
+    "en": "Locked (complete terrain trial)",
+    "ja": "未解放（対応する地形試練をクリア）"
+  },
+  "ui.craft.trial_required": {
+    "zh-TW": "需完成試煉：{trial}",
+    "en": "Requires trial: {trial}",
+    "ja": "必要試練：{trial}"
+  },
+  "craft_vessel_metal": {
+    "zh-TW": "機房進階符籙（金）",
+    "en": "Metal Advanced Talisman",
+    "ja": "機房の上級札（金）"
+  },
+  "craft_vessel_wood": {
+    "zh-TW": "雨林進階琉璃珠（木）",
+    "en": "Wood Advanced Glass Bead",
+    "ja": "雨林の上級琉璃珠（木）"
+  },
+  "craft_vessel_water": {
+    "zh-TW": "深海進階琉璃珠（水）",
+    "en": "Water Advanced Glass Bead",
+    "ja": "深海の上級琉璃珠（水）"
+  },
+  "craft_vessel_fire": {
+    "zh-TW": "火山進階符籙（火）",
+    "en": "Fire Advanced Talisman",
+    "ja": "火山の上級札（火）"
+  },
+  "craft_vessel_earth": {
+    "zh-TW": "礦坑進階琉璃珠（土）",
+    "en": "Earth Advanced Glass Bead",
+    "ja": "鉱坑の上級琉璃珠（土）"
+  },
+  "craft_vessel_ice": {
+    "zh-TW": "冰棚進階琉璃珠（冰）",
+    "en": "Ice Advanced Glass Bead",
+    "ja": "氷棚の上級琉璃珠（氷）"
+  },
+  "craft_vessel_wind": {
+    "zh-TW": "太空進階符籙（風）",
+    "en": "Wind Advanced Talisman",
+    "ja": "宇宙の上級札（風）"
+  },
+  "craft_vessel_thunder": {
+    "zh-TW": "高塔進階符籙（雷）",
+    "en": "Thunder Advanced Talisman",
+    "ja": "高塔の上級札（雷）"
+  },
+  "craft_vessel_light": {
+    "zh-TW": "神廟進階符籙（光）",
+    "en": "Light Advanced Talisman",
+    "ja": "神殿の上級札（光）"
+  },
+  "craft_vessel_shadow": {
+    "zh-TW": "迷宮進階琉璃珠（影）",
+    "en": "Shadow Advanced Glass Bead",
+    "ja": "迷宮の上級琉璃珠（影）"
   }
 }

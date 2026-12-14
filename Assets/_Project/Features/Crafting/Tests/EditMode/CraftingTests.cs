@@ -512,5 +512,78 @@ namespace Cosmimera.Crafting.Tests
                 Assert.Throws<InvalidDataException>(() => new CraftCatalog(items.ToString(), Data("craft-recipes")), id);
             }
         }
+
+        // REQ: docs/design/crafting.md#進階收服器皿配方 (P3-33)
+        [TestCase("craft_vessel_metal", "recipe_vessel_metal", Element.Metal, "laboratory", "talisman_card")]
+        [TestCase("craft_vessel_wood", "recipe_vessel_wood", Element.Wood, "rainforest", "glass_bead")]
+        [TestCase("craft_vessel_water", "recipe_vessel_water", Element.Water, "deep_sea", "glass_bead")]
+        [TestCase("craft_vessel_fire", "recipe_vessel_fire", Element.Fire, "volcano", "talisman_card")]
+        [TestCase("craft_vessel_earth", "recipe_vessel_earth", Element.Earth, "cave", "glass_bead")]
+        [TestCase("craft_vessel_ice", "recipe_vessel_ice", Element.Ice, "ice_cap", "glass_bead")]
+        [TestCase("craft_vessel_wind", "recipe_vessel_wind", Element.Wind, "space", "talisman_card")]
+        [TestCase("craft_vessel_thunder", "recipe_vessel_thunder", Element.Thunder, "tower", "talisman_card")]
+        [TestCase("craft_vessel_light", "recipe_vessel_light", Element.Light, "temple", "talisman_card")]
+        [TestCase("craft_vessel_shadow", "recipe_vessel_shadow", Element.Shadow, "labyrinth", "glass_bead")]
+        public void Advanced_vessel_recipe_unlocks_by_trial_and_consumes_elemental_materials(
+            string itemId, string recipeId, Element element, string trialId, string partnerKind)
+        {
+            Assert.That(_catalog.TryGetItem(itemId, out CraftItem item), Is.True);
+            Assert.That(item.Category, Is.EqualTo("capture"));
+            Assert.That(item.Capture, Is.Not.Null);
+            Assert.That(item.Capture.Mode, Is.EqualTo("advanced"));
+            Assert.That(item.Capture.TerrainElement, Is.EqualTo(element));
+            Assert.That(item.Capture.AdvancedBonusPercent, Is.EqualTo(25));
+            Assert.That(item.Capture.PartnerVesselKind, Is.EqualTo(partnerKind));
+            Assert.That(item.Capture.CraftedOnly, Is.True);
+
+            CraftRecipe recipe = null;
+            foreach (CraftRecipe r in _catalog.Recipes)
+                if (r.Id == recipeId) { recipe = r; break; }
+            Assert.That(recipe, Is.Not.Null);
+            Assert.That(recipe.RequiredTrial, Is.EqualTo(trialId));
+            Assert.That(recipe.Utility, Is.EqualTo(FieldUtility.None));
+            Assert.That(recipe.MaterialCosts.Count, Is.EqualTo(3));
+
+            var bag = new CraftInventory();
+            var mats = new Dictionary<(Element, int), int>
+            {
+                { (element, 1), 4 },
+                { (element, 2), 2 },
+                { (element, 3), 1 },
+            };
+            int CountMat(Element e, int t) => mats.TryGetValue((e, t), out int n) ? n : 0;
+            bool ConsumeMat(IReadOnlyList<ElementMaterialCost> costs)
+            {
+                foreach (ElementMaterialCost c in costs)
+                    if (CountMat(c.Element, c.Tier) < c.Quantity) return false;
+                foreach (ElementMaterialCost c in costs)
+                    mats[(c.Element, c.Tier)] -= c.Quantity;
+                return true;
+            }
+
+            // Locked before completing the matching terrain trial (no life skill required).
+            Assert.That(CraftRules.IsTrialRecipeUnlocked(recipe, Array.Empty<string>()), Is.False);
+            Assert.That(CraftRules.CanCraft(recipe, Array.Empty<FieldUtility>(), bag, Array.Empty<string>(), CountMat),
+                Is.EqualTo(CraftResult.Locked));
+
+            // Unlocked after trial completion; crafts with no life skills and consumes elemental materials atomically.
+            var trials = new[] { trialId };
+            Assert.That(CraftRules.IsTrialRecipeUnlocked(recipe, trials), Is.True);
+            Assert.That(CraftRules.CanCraft(recipe, Array.Empty<FieldUtility>(), bag, trials, CountMat),
+                Is.EqualTo(CraftResult.Success));
+            Assert.That(CraftRules.TryCraft(recipe, Array.Empty<FieldUtility>(), bag, _catalog, GearOrigin.Cradle, trials, CountMat, ConsumeMat),
+                Is.EqualTo(CraftResult.Success));
+            Assert.That(bag.Count(itemId), Is.EqualTo(1));
+            Assert.That(CountMat(element, 1), Is.EqualTo(0));
+            Assert.That(CountMat(element, 2), Is.EqualTo(0));
+            Assert.That(CountMat(element, 3), Is.EqualTo(0));
+
+            // Missing materials refuses without mutating bag.
+            Assert.That(CraftRules.CanCraft(recipe, Array.Empty<FieldUtility>(), bag, trials, CountMat),
+                Is.EqualTo(CraftResult.MissingMaterials));
+            Assert.That(CraftRules.TryCraft(recipe, Array.Empty<FieldUtility>(), bag, _catalog, GearOrigin.Cradle, trials, CountMat, ConsumeMat),
+                Is.EqualTo(CraftResult.MissingMaterials));
+            Assert.That(bag.Count(itemId), Is.EqualTo(1));
+        }
     }
 }

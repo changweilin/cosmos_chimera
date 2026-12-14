@@ -93,6 +93,12 @@ namespace Cosmimera.Bootstrap.Demo
                 AddEliteAura(root.transform, request, ownedMaterials);
             }
 
+            // REQ: docs/design/planet-world.md#自然生物 — injured wilds and scarred captures show scar/chipped-horn marks.
+            if (request.Look.Marks != InjuryMarks.None)
+            {
+                AddInjuryMarks(root.transform, request, ownedMaterials);
+            }
+
             Animator animator = model.GetComponentInChildren<Animator>(true);
             if (animator == null)
             {
@@ -340,6 +346,46 @@ namespace Cosmimera.Bootstrap.Demo
 
             owned.Add(mat);
             aura.GetComponent<Renderer>().sharedMaterial = mat;
+        }
+
+        private void AddInjuryMarks(Transform root, in CreatureViewRequest request, List<Material> owned)
+        {
+            float r = Mathf.Max(0.25f, request.BodyRadiusM * (request.Look.SizePermille / 1000f));
+            var scarColor = new Color(0.54f, 0.24f, 0.22f);
+            Material mat = _toonShader != null
+                ? PlanetLook.CreatureMaterial(_toonShader, scarColor, 0.004f)
+                : new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard")) { color = scarColor };
+            owned.Add(mat);
+
+            if ((request.Look.Marks & InjuryMarks.Scar) != 0)
+            {
+                GameObject scar = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                scar.name = "Scar";
+                CreatureGearAttachments.DestroyObject(scar.GetComponent<Collider>());
+                scar.transform.SetParent(root, false);
+                scar.transform.localPosition = new Vector3(r * 0.28f, r * 0.85f, r * 0.55f);
+                scar.transform.localRotation = Quaternion.Euler(0f, 0f, 35f);
+                scar.transform.localScale = new Vector3(r * 0.07f, r * 0.26f, r * 0.05f);
+                Renderer mr = scar.GetComponent<Renderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
+
+            if ((request.Look.Marks & InjuryMarks.ChippedHorn) != 0)
+            {
+                GameObject chip = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                chip.name = "Chip";
+                CreatureGearAttachments.DestroyObject(chip.GetComponent<Collider>());
+                chip.transform.SetParent(root, false);
+                chip.transform.localPosition = new Vector3(-r * 0.24f, r * 1.15f, r * 0.18f);
+                chip.transform.localRotation = Quaternion.Euler(20f, 0f, -30f);
+                chip.transform.localScale = new Vector3(r * 0.14f, r * 0.14f, r * 0.14f);
+                Renderer mr = chip.GetComponent<Renderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
         }
 
         private sealed class GlbCreatureView : ICreatureView, IAnimatedCreatureView

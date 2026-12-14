@@ -372,6 +372,9 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>True when this session is visiting a claimed NG+ Homestead planet.</summary>
         /// <remarks>Pre: none. Post: HomesteadId &gt; 0. Side effects: none.</remarks>
         public bool IsHomesteadPlanet => HomesteadId > 0;
+
+        /// <summary>Optional test-only HomesteadPlanet snapshot used when Services is null in isolated PlayMode tests.</summary>
+        internal HomesteadPlanet HomesteadOverrideForTests;
     }
 
     /// <summary>
@@ -2883,6 +2886,11 @@ namespace Cosmimera.Bootstrap.Demo
             int bonusTotal = _utilityModifiers.CatchRateBonusPercent + _foodBuffs.GetCatchRateBonusPercent(_nowMs) + craftBonus + friendlyBonus;
             bool isKnockedOut = w.KnockedOutAtMs >= 0 || u.Combatant.IsFainted;
 
+            bool inAdvancedTerrain = w.IsDungeonBoss || TrialInside;
+            Element terrainElement = w.IsDungeonBoss
+                ? w.DungeonElement
+                : (TrialInside && _trial != null ? _trial.Spec.Element : Element.Metal);
+
             if (!isKnockedOut && !u.IsFriendlyAfterConfrontation)
             {
                 CaptureTarget liveTarget = w.IsDungeonBoss
@@ -2893,7 +2901,7 @@ namespace Cosmimera.Bootstrap.Demo
                     : captureSpec != null
                         ? CaptureVesselSpec.Basic(captureSpec.Tier, captureSpec.BasePercent)
                         : CaptureVesselSpec.Basic(u.Def.Stage, role == SpawnRole.Boss ? _balance.CaptureBossPercent : _balance.CaptureBasePercent);
-                CaptureEnvironment env = new CaptureEnvironment(bounty, bonusTotal, w.IsDungeonBoss, w.IsDungeonBoss ? w.DungeonElement : Element.Metal);
+                CaptureEnvironment env = new CaptureEnvironment(bounty, bonusTotal, inAdvancedTerrain, terrainElement);
                 CaptureSituation situation = u.Engaged
                     ? CaptureSituation.InBattle
                     : (u.AlertState == AlertState.Suspicious ? CaptureSituation.StealthSuspicious : CaptureSituation.StealthUnaware);
@@ -2916,6 +2924,17 @@ namespace Cosmimera.Bootstrap.Demo
                     vesselSpec,
                     CaptureTarget.DungeonBoss(w.DungeonBossStage, w.DungeonElement),
                     new CaptureEnvironment(bounty, bonusTotal, true, w.DungeonElement));
+            }
+
+            if (captureSpec != null && captureSpec.Mode == "advanced")
+            {
+                CaptureTarget koTarget = role == SpawnRole.Boss
+                    ? CaptureTarget.PlanetBoss(w.BossTierSize)
+                    : CaptureTarget.Wild(u.Def.Stage);
+                CaptureVesselSpec advSpec = CaptureVesselSpec.Advanced(
+                    captureSpec.TerrainElement, captureSpec.BasePercent, captureSpec.AdvancedBonusPercent);
+                return CaptureRules.ChancePercent(advSpec, koTarget,
+                    new CaptureEnvironment(bounty, bonusTotal, inAdvancedTerrain, terrainElement));
             }
 
             return CaptureRules.ChancePercent(role == SpawnRole.Boss, bounty, _balance.CaptureBasePercent,
