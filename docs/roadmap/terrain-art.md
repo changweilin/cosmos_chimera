@@ -7,6 +7,7 @@
 | 01 | 2026-12-14 17:25 | OpenAI GPT-6（Codex，次版本未提供） | 冰晶星凍土，以冰河為主景 | 雪緣冷色陰影、藍冰裂隙與單側斷續霜邊，遠處淡出細紋 | [冰河與冰斗](#ice-01) |
 | 02 | 2026-12-14 18:02 | OpenAI GPT-6（Codex，次版本未提供） | 冰晶星凍土，以冰河驗證 | 降雪遮蓋冰隙、退雪露冰、濕冰反差、積沙染色、鑽石塵霜邊 | [天氣與退雪](#ice-02) |
 | 03 | 2026-12-14 18:35 | OpenAI GPT-6（Codex，次版本未提供） | 搖籃星全部五種實際地表 | 林地苔色、草原穗緣、沼澤泥炭與水色、冰斗藍冰、凍原殘雪，另測四季和天氣 | [搖籃星實景與模擬](#cradle-03) |
+| 04 | 2026-12-14 22:49 | OpenAI GPT-6（Codex，次版本未提供） | 晶礦星沙漠 | 順丘脊的斷續沙紋、背風陰影、濕沙與低窪積雪，四季各測 512 組天氣輸入 | [沙丘與四季](#desert-04) |
 
 每輪填寫實際執行模型的名稱與可確認版本（例如 Astra 6.3），另記天氣、季節與未驗證範圍。
 
@@ -33,7 +34,7 @@
 | 永晝海岸 | `eternal_day` | 太陽閃焰 | 待優化 |
 | 永夜海岸 | `eternal_night` | 瘴氣 | 待優化 |
 | 草原 | `grassland` | — | 部分（03） |
-| 沙漠 | `desert` | 龍捲風 | 待優化 |
+| 沙漠 | `desert` | 龍捲風 | 部分（04） |
 | 沼澤 | `swamp` | 孢子霧（翠綠星）、瘴氣 | 部分（03） |
 | 高山 | `mountain` | 龍捲風與離子風暴（均限風暴星） | 待優化 |
 | 凍原 | `tundra` | 鑽石塵 | 部分（01、03） |
@@ -130,3 +131,27 @@ Unity 6000.3.28f1，`cradle_planet`，新手任務種子 `20261117`，R = 320 m�
 - [草原積雪](terrain-03/grassland-Winter-snow.png)與[退雪](terrain-03/grassland-Winter-thaw.png)分別指定 58% 積雪、12% 殘雪加 16% 積水。雨與沙分別指定 42% 積水、40% 積沙。
 
 草原退雪圖右側橘色區域與地面疊在一起，來源未確認。季節預覽只換地表配色，樹冠、草葉及物種維持搖籃星原貌。天氣切換後等待 0.5 秒，可能留有前一組粒子。地表使用玩家所在地的天氣，未逐區繪製。未窮舉連續強度、混合天氣及其他星球實景，冰晶星與熔岩地表沿用專用材質。
+
+## <a id="desert-04"></a>04 晶礦星沙漠
+
+Unity 6000.3.28f1，`mineral_planet`，seed 1，R = 640 m，`desert#0`，原生春季。以 `COSMIMERA_CAPTURE=desert` 執行圖形模式 PlayMode 的 `LandformCaptureTests`，輸出至 `Logs/desert-desert-*.png`。
+
+| 晴天正午 | 原材質 | 沙丘材質 |
+|---|---|---|
+| 近景（退 8 m、升 6 m） | ![原沙地](terrain-04/before.png) | ![斷續的迎風亮邊和背風陰影](terrain-04/Day.png) |
+| 反向遠景（退 32 m、升 29 m） | ![原遠景](terrain-04/vista-before.png) | ![杏黃丘面與赤褐低地](terrain-04/vista.png) |
+
+同幀切換地表效果，保留霧距。另拍[日出](terrain-04/Dawn.png)、[黃昏](terrain-04/Dusk.png)、[午夜](terrain-04/Night.png)。強降雪時遠處丘脊仍受亮霧遮蔽。白色弧線在前後圖均可見，來源待查。
+
+### 四季與天氣
+
+固定晶礦星正午鏡位，只替換地表的季節色票。下列每張由左至右、由上至下排列 512 格，每列 16 格。編號從 0 起，雲、霧、風、雨、雪、沙、雷、熱、龍捲風依序占第 0～8 位元。各輸入取 0 或 1000，經 `WeatherDynamics.Resolve` 解析，積水、積雪、積沙各取有效強度的三分之一。無厚雲時雨雪無效，因此 2,048 格包含相同結果。
+
+| 季節 | 全組合 | 1280 × 720 抽查 |
+|---|---|---|
+| 春 | [矩陣](terrain-04/Spring-matrix.png) | [晴](terrain-04/Spring-clear.png)、[雨](terrain-04/Spring-rain.png)、[霧](terrain-04/Spring-fog.png) |
+| 夏 | [矩陣](terrain-04/Summer-matrix.png) | [熱浪](terrain-04/Summer-heat.png)、[雷](terrain-04/Summer-thunder.png)、[龍捲風](terrain-04/Summer-tornado.png) |
+| 秋 | [矩陣](terrain-04/Autumn-matrix.png) | [強風](terrain-04/Autumn-gale.png)、[半強度揚沙](terrain-04/Autumn-drift.png)、[沙暴](terrain-04/Autumn-sand.png)、[風停積沙](terrain-04/Autumn-settled.png) |
+| 冬 | [矩陣](terrain-04/Winter-matrix.png) | [陰](terrain-04/Winter-cloud.png)、[積雪](terrain-04/Winter-snow.png)、[退雪](terrain-04/Winter-thaw.png) |
+
+每季另拍上述 13 種狀態。積雪與退雪分別指定 58% 積雪、12% 殘雪加 16% 積水。揚沙與風停分別指定 20%、40% 積沙。矩陣驗證地表材質輸入，未等待粒子穩定，也不強制生成龍捲風漏斗。未窮舉連續強度、自然累積過程與其他星球實景。

@@ -15,6 +15,7 @@ namespace Cosmimera.Bootstrap.Demo
     {
         private static readonly int IceWeatherId = Shader.PropertyToID("_IceWeather");
         private static readonly int SurfaceWeatherId = Shader.PropertyToID("_SurfaceWeather");
+        private static readonly int DuneWeatherId = Shader.PropertyToID("_DuneWeather");
 
         private WeatherProfile WeatherAt(float3 direction, long nowMs) =>
             _setup.IsBeginnerQuest || TrialInside ? WeatherProfiles.For(WeatherKind.Clear) : _weather.ProfileAt(direction, nowMs);
@@ -299,6 +300,8 @@ namespace Cosmimera.Bootstrap.Demo
                     profile.GroundCoverPermille(GroundDeposit.Water),
                     profile.GroundCoverPermille(GroundDeposit.Sand),
                     state.Exotic == WeatherKind.DiamondDust ? state.ExoticStrengthPermille : 0) * 0.001f);
+                _terrainMaterial.SetVector(DuneWeatherId, new Vector4(state.WindPermille, state.SandPermille,
+                    state.Exotic == WeatherKind.Tornado ? state.ExoticStrengthPermille : 0, 0) * 0.001f);
                 _terrainMaterial.SetVector(SurfaceWeatherId, new Vector4(
                     state.RainPermille,
                     state.BaseKind == WeatherKind.Heatwave ? state.BaseStrengthPermille : 0,

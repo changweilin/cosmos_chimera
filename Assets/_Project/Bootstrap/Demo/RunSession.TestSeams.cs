@@ -599,6 +599,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal WeatherState CaptureWeatherForTests => _playerWeatherState;
         internal Vector4 IceWeatherForTests => _terrainMaterial.GetVector(IceWeatherId);
+        internal Vector4 DuneWeatherForTests => _terrainMaterial.GetVector(DuneWeatherId);
 
         private (WeatherState state, WeatherProfile profile)? _previewClimate;
 
@@ -610,20 +611,37 @@ namespace Cosmimera.Bootstrap.Demo
             UpdateEnvironment(PlayerPosition());
         }
 
-        internal void CaptureSurfaceForTests(string path, float3 toward, Season season)
+        internal void CaptureSurfaceForTests(string path, float3 toward, Season season,
+            RenderTexture tile = null, Texture2D sheet = null, int index = 0)
         {
             var material = _terrainMaterial;
             var low = material.GetColor("_Low");
             var mid = material.GetColor("_Mid");
-            PlanetLook.SeasonGround("verdant_planet", season, out Color seasonalLow, out Color seasonalMid);
+            PlanetLook.SeasonGround(IsOverworldCradle ? "verdant_planet" : _setup.PlanetType.Id,
+                season, out Color seasonalLow, out Color seasonalMid);
+            var previous = RenderTexture.active;
+            var target = _rig.Camera.targetTexture;
             try
             {
                 material.SetColor("_Low", seasonalLow);
                 material.SetColor("_Mid", seasonalMid);
-                CaptureGroundForTests(path, toward, 8f, 6f);
+                if (tile == null)
+                {
+                    CaptureGroundForTests(path, toward, 8f, 6f);
+                    return;
+                }
+                AimGroundForTests(toward, 8f, 6f);
+                _rig.Camera.targetTexture = tile;
+                _rig.Camera.Render();
+                RenderTexture.active = tile;
+                int columns = sheet.width / tile.width;
+                sheet.ReadPixels(new Rect(0, 0, tile.width, tile.height), index % columns * tile.width,
+                    sheet.height - (index / columns + 1) * tile.height, false);
             }
             finally
             {
+                _rig.Camera.targetTexture = target;
+                RenderTexture.active = previous;
                 material.SetColor("_Low", low);
                 material.SetColor("_Mid", mid);
             }

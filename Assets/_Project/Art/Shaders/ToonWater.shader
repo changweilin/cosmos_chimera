@@ -88,9 +88,9 @@ Shader "Cosmimera/ToonWater"
                 o.restWS = _PlanetCenter.xyz + dir * level;
                 // Resolve the broad marsh boundary once per ring vertex. Water height stays in sync with physics.
                 float snowLine;
-                float2 surface;
+                float3 surface;
                 CosmiBedrock(dir, 0.5, snowLine, surface);
-                o.marsh = CosmiMarsh(surface);
+                o.marsh = CosmiMarsh(surface.xy);
                 // Rings coarsen with distance (WaterSurface.RingGrowth): past ~150 m a vertex is wider than a swell,
                 // so displacing there would alias into jagged spikes. Lava never takes the wind sea.
                 o.waveFade = (1.0 - smoothstep(60.0, 150.0, i.uv.x)) * (1.0 - _WaterGlow);

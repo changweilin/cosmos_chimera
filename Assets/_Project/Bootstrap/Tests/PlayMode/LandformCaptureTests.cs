@@ -51,7 +51,8 @@ namespace Cosmimera.Bootstrap.Tests
             string capture = System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE");
             bool iceWeather = capture == "ice-weather";
             bool cradle = capture == "cradle";
-            if (capture != "1" && !iceWeather && !cradle)
+            bool desert = capture == "desert";
+            if (capture != "1" && !iceWeather && !cradle && !desert)
             {
                 Assert.Ignore("visual proof only: set COSMIMERA_CAPTURE=1 and run without -nographics");
             }
@@ -81,6 +82,7 @@ namespace Cosmimera.Bootstrap.Tests
             var stage = cradle ? CreatureStage.Juvenile : Stage;
             var config = new PlanetConfig(cradle ? DemoGame.RadiusFor(PlanetSize.Asteroid) : RadiusM, float3.zero);
             var targets = Wanted;
+            if (desert) targets = new[] { ("mineral_planet", new[] { "desert" }) };
             if (cradle)
             {
                 var host = new GameObject("Cradle definition");
@@ -156,6 +158,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
                 }
 
+                if (desert) Assert.That(shots.Count, Is.EqualTo(1));
                 if (iceWeather)
                 {
                     shots.RemoveAll(s => s.landform != "glacier");
@@ -243,9 +246,9 @@ namespace Cosmimera.Bootstrap.Tests
                         continue;
                     }
 
-                    if (cradle)
+                    if (cradle || desert)
                     {
-                        yield return CaptureCradle(session, dir, toward, landform, System.IO.Path.Combine(logs, $"cradle-{landform}"));
+                        yield return CaptureSurface(session, dir, toward, landform, System.IO.Path.Combine(logs, $"{capture}-{landform}"));
                         continue;
                     }
 
@@ -264,11 +267,12 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
-        private static IEnumerator CaptureCradle(RunSession session, float3 dir, float3 toward, string kind, string path)
+        private static IEnumerator CaptureSurface(RunSession session, float3 dir, float3 toward, string kind, string path)
         {
-            Assert.That(session.PlanetSeason, Is.Null);
+            bool desert = kind == "desert";
+            Assert.That(session.PlanetSeason.HasValue, Is.EqualTo(desert));
             float paint = Shader.GetGlobalFloat("_CosmiGeoSurface");
-            Assert.That(paint, Is.Positive);
+            if (!desert) Assert.That(paint, Is.Positive);
             // The atmosphere reads the camera's local up in LateUpdate.
             if (kind == "forest") toward = -toward;
             foreach (DayPhase phase in System.Enum.GetValues(typeof(DayPhase)))
@@ -277,6 +281,7 @@ namespace Cosmimera.Bootstrap.Tests
                 long target = noon + ((int)phase - 1) * SolarClock.DayLengthMs / 4;
                 long delta = (target - session.NowMsForTests) % SolarClock.DayLengthMs;
                 session.AdvanceNowMsForTests(delta < 0 ? delta + SolarClock.DayLengthMs : delta);
+                if (desert) session.PreviewClimateForTests(WeatherDynamics.Resolve(new int[WeatherField.AttrCount]), new int[4]);
                 session.AimGroundForTests(toward, 8f, 6f);
                 session.SyncSkyForTests();
                 yield return null;
@@ -290,7 +295,7 @@ namespace Cosmimera.Bootstrap.Tests
                 float light = Shader.GetGlobalVector("_CosmiSunDisc").w;
                 if (phase == DayPhase.Day) Assert.That(light, Is.EqualTo(1f));
                 if (phase == DayPhase.Night) Assert.That(light, Is.Zero);
-                Debug.Log($"CRADLE {kind} light={light} quarter={phase} phase={actual} elevation={SolarClock.SunElevationPermille(dir, session.NowMsForTests)}");
+                Debug.Log($"SURFACE {kind} season={session.PlanetSeason} light={light} quarter={phase} phase={actual} elevation={SolarClock.SunElevationPermille(dir, session.NowMsForTests)}");
                 Assert.That(session.CaptureWeatherForTests.BaseKind, Is.EqualTo(WeatherKind.Clear));
                 Assert.That(session.IceWeatherForTests, Is.EqualTo(Vector4.zero));
                 session.CaptureGroundForTests($"{path}-{phase}.png", toward, 8f, 6f);
@@ -306,17 +311,55 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     Shader.SetGlobalFloat("_CosmiGeoSurface", paint);
                 }
+                if (desert) yield return CaptureDesertMatrix(session, toward, path);
                 yield return CaptureClimates(session, toward, kind, path);
+            }
+            if (desert) session.PreviewClimateForTests(null);
+        }
+
+        private static IEnumerator CaptureDesertMatrix(RunSession session, float3 toward, string path)
+        {
+            var tile = new RenderTexture(112, 63, 24);
+            var sheet = new Texture2D(tile.width * 16, tile.height * 32, TextureFormat.RGB24, false);
+            var vector = new int[WeatherField.AttrCount];
+            try
+            {
+                foreach (Season season in System.Enum.GetValues(typeof(Season)))
+                {
+                    for (int mask = 0; mask < 512; mask++)
+                    {
+                        for (int bit = 0; bit < 8; bit++) vector[bit] = (mask >> bit & 1) * 1000;
+                        vector[(int)WeatherKind.Tornado] = (mask >> 8) * 1000;
+                        var state = WeatherDynamics.Resolve(vector);
+                        session.PreviewClimateForTests(state, new[] { state.RainPermille / 3, state.SnowPermille / 3,
+                            state.SandPermille / 3, 0 });
+                        Assert.That(session.CaptureWeatherForTests, Is.EqualTo(state));
+                        Vector4 dune = session.DuneWeatherForTests;
+                        Assert.That(dune.x, Is.EqualTo(state.WindPermille * 0.001f).Within(0.001f));
+                        Assert.That(dune.y, Is.EqualTo(state.SandPermille * 0.001f).Within(0.001f));
+                        Assert.That(dune.z, Is.EqualTo((float)(mask >> 8)).Within(0.001f));
+                        session.CaptureSurfaceForTests(null, toward, season, tile, sheet, mask);
+                        if (mask % 16 == 15) yield return null;
+                    }
+                    sheet.Apply();
+                    System.IO.File.WriteAllBytes($"{path}-{season}-matrix.png", sheet.EncodeToPNG());
+                }
+            }
+            finally
+            {
+                session.PreviewClimateForTests(null);
+                Object.Destroy(sheet);
+                Object.Destroy(tile);
             }
         }
 
         // Exercise shared materials without changing the fixed climate of the tutorial moon.
         private static IEnumerator CaptureClimates(RunSession session, float3 toward, string kind, string path)
         {
-            IEnumerator Render(string name, int attr = -1, int water = 0, int snow = 0, int sand = 0)
+            IEnumerator Render(string name, int attr = -1, int water = 0, int snow = 0, int sand = 0, int strength = 1000)
             {
                 var v = new int[WeatherField.AttrCount];
-                if (attr >= 0) v[attr] = 1000;
+                if (attr >= 0) v[attr] = strength;
                 if (water > 0 || snow > 0 || attr == (int)WeatherAttr.Thunder) v[(int)WeatherAttr.Clouds] = 1000;
                 var state = WeatherDynamics.Resolve(v);
                 session.PreviewClimateForTests(state, new[] { water, snow, sand, 0 });
@@ -345,6 +388,12 @@ namespace Cosmimera.Bootstrap.Tests
                 yield return Render("thaw", water: 160, snow: 120);
                 yield return Render("sand", (int)WeatherAttr.Sand, sand: 400);
                 yield return Render("heat", (int)WeatherAttr.Heat);
+                if (kind == "desert")
+                {
+                    yield return Render("tornado", (int)WeatherKind.Tornado);
+                    yield return Render("drift", (int)WeatherAttr.Sand, sand: 200, strength: 875);
+                    yield return Render("settled", sand: 400);
+                }
                 if (kind is "forest" or "swamp") yield return Render("spores", (int)WeatherKind.SporeHaze);
                 if (kind == "swamp") yield return Render("miasma", (int)WeatherKind.Miasma);
                 if (kind is "cirque" or "tundra") yield return Render("dust", (int)WeatherKind.DiamondDust);
