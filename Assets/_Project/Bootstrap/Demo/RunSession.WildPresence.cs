@@ -18,7 +18,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void StepWildPresence()
         {
-            if (!_wildPresenceEnabled || _nowMs < _nextWildPresenceMs || TrialInside || _plan == null)
+            if (!_wildPresenceEnabled || _nowMs < _nextWildPresenceMs || TrialInside || TunnelInside || _plan == null)
             {
                 return;
             }

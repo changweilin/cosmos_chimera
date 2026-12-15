@@ -1,4 +1,6 @@
+using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
+using Unity.Mathematics;
 
 namespace Cosmimera.WorldGen
 {
@@ -53,5 +55,76 @@ namespace Cosmimera.WorldGen
             planetTypeId is "verdant_planet" or "storm_planet" or "twilight_planet" or "mineral_planet" or "ocean_planet"
                 or "gale_planet" or "radiant_planet"
                 ? For(seed) : (Season?)null;
+
+        /// <summary>Minimum |y| (sin latitude) where winter ground snow accumulates on temperate/polar bands (P3-26).</summary>
+        /// <remarks>Pre: none. Post: constant == 0.35f. Side effects: none.</remarks>
+        public const float WinterSnowLatitudeThreshold = 0.35f;
+
+        /// <summary>Player ground walk speed multiplier on winter snow cover (P3-26, planet-world.md#季節).</summary>
+        /// <remarks>Pre: none. Post: constant == 0.90f. Side effects: none.</remarks>
+        public const float WinterSnowMoveSpeedMultiplier = 0.90f;
+
+        /// <summary>Player ground sprint speed multiplier on winter snow cover (P3-26, planet-world.md#季節).</summary>
+        /// <remarks>Pre: none. Post: constant == 0.90f. Side effects: none.</remarks>
+        public const float WinterSnowSprintSpeedMultiplier = 0.90f;
+
+        /// <summary>Player roll cooldown increase percentage (+10% == 1.10x) on winter snow cover (P3-26).</summary>
+        /// <remarks>Pre: none. Post: constant == 10. Side effects: none.</remarks>
+        public const int WinterSnowRollCooldownModPercent = 10;
+
+        /// <summary>Whether <paramref name="unitDirection"/> has winter seasonal ground snow cover (P3-26).</summary>
+        /// <remarks>
+        /// REQ: docs/design/planet-world.md#季節 — winter snow covers temperate (|y| in [0.35, 0.70]) and polar (|y| &gt; 0.70)
+        /// bands; tropical (|y| &lt; 0.35) remains snow-free; ice_crystal_planet is snow-covered globally when in winter.
+        /// Pre: unitDirection is finite and non-zero.
+        /// Post: true iff season == Season.Winter and (planetTypeId == "ice_crystal_planet" or |normalize(unitDirection).y| &gt;= 0.35).
+        /// Side effects: none.
+        /// </remarks>
+        public static bool IsWinterGroundSnowCovered(Season? season, string planetTypeId, float3 unitDirection)
+        {
+            Contract.Requires(math.all(math.isfinite(unitDirection)) && math.lengthsq(unitDirection) > 1e-6f,
+                "unitDirection must be finite and non-zero");
+            if (season != Season.Winter)
+            {
+                return false;
+            }
+
+            if (planetTypeId == "ice_crystal_planet")
+            {
+                return true;
+            }
+
+            return math.abs(math.normalize(unitDirection).y) >= WinterSnowLatitudeThreshold;
+        }
+
+        /// <summary>Computes player movement and roll cooldown modifiers from winter seasonal ground snow (P3-26).</summary>
+        /// <remarks>
+        /// REQ: docs/design/planet-world.md#季節 — 0.90x walk, 0.90x sprint, +10% roll cooldown; immune with immune_ice_cap or weather_ward.
+        /// Pre: unitDirection is finite and non-zero.
+        /// Post: moveSpeedMultiplier and sprintSpeedMultiplier in (0, 1]; rollCooldownModPercent &gt;= 0.
+        /// Side effects: none.
+        /// </remarks>
+        public static void EvaluateWinterSnowModifiers(
+            Season? season,
+            string planetTypeId,
+            float3 unitDirection,
+            bool hasImmuneIceCap,
+            bool hasWeatherWard,
+            out float moveSpeedMultiplier,
+            out float sprintSpeedMultiplier,
+            out int rollCooldownModPercent)
+        {
+            if (hasImmuneIceCap || hasWeatherWard || !IsWinterGroundSnowCovered(season, planetTypeId, unitDirection))
+            {
+                moveSpeedMultiplier = 1f;
+                sprintSpeedMultiplier = 1f;
+                rollCooldownModPercent = 0;
+                return;
+            }
+
+            moveSpeedMultiplier = WinterSnowMoveSpeedMultiplier;
+            sprintSpeedMultiplier = WinterSnowSprintSpeedMultiplier;
+            rollCooldownModPercent = WinterSnowRollCooldownModPercent;
+        }
     }
 }

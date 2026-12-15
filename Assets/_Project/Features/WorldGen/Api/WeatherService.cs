@@ -45,7 +45,8 @@ namespace Cosmimera.WorldGen
         private readonly Func<int, float3> _regionCenter;
         private readonly Func<float3, string> _terrainAt;
         private readonly WeatherControl _control;
-        private readonly Dictionary<(int, string), Site> _sites = new Dictionary<(int, string), Site>();
+        private readonly Func<float3, bool> _isFutureSettlementVicinity;
+        private readonly Dictionary<(int, string, bool), Site> _sites = new Dictionary<(int, string, bool), Site>();
         private readonly int[] _scratch = new int[WeatherField.AttrCount];
         // Vortices per 200 m block of the query point, for one simulation time: fire and debris ask many nearby points
         // per tick, and each list costs a few hundred stream draws.
@@ -62,7 +63,8 @@ namespace Cosmimera.WorldGen
         /// Post: no sites cached. Side effects: allocates.
         /// </remarks>
         public WeatherService(ulong seed, float radiusM, string planetTypeId, Season? season, Func<float3, int> regionAt,
-            Func<int, float3> regionCenter, Func<float3, string> terrainAt, WeatherControl control)
+            Func<int, float3> regionCenter, Func<float3, string> terrainAt, WeatherControl control,
+            Func<float3, bool> isFutureSettlementVicinity = null)
         {
             Contract.Requires(radiusM > 0f, "radiusM must be > 0");
             Contract.Requires(!string.IsNullOrEmpty(planetTypeId), "planetTypeId required");
@@ -76,6 +78,7 @@ namespace Cosmimera.WorldGen
             _regionCenter = regionCenter;
             _terrainAt = terrainAt;
             _control = control;
+            _isFutureSettlementVicinity = isFutureSettlementVicinity;
         }
 
         /// <summary>The run's weather control (shared cooldown and overrides).</summary>
@@ -116,7 +119,8 @@ namespace Cosmimera.WorldGen
         public bool IsNativeExotic(float3 direction, WeatherKind kind)
         {
             Contract.Requires(WeatherProfiles.IsExotic(kind), "kind must be exotic");
-            return WeatherTables.ExoticBias(kind, _planetTypeId, _terrainAt(direction)) > 0;
+            bool futureVicinity = _isFutureSettlementVicinity != null && _isFutureSettlementVicinity(direction);
+            return WeatherTables.ExoticBias(kind, _planetTypeId, _terrainAt(direction), futureVicinity) > 0;
         }
 
         /// <summary>Whether a surface point is inside a room-module dungeon.</summary>
@@ -232,10 +236,14 @@ namespace Cosmimera.WorldGen
             Contract.Requires(timeMs >= 0, "timeMs must be >= 0");
             int region = _regionAt(direction);
             string terrain = _terrainAt(direction);
-            if (!_sites.TryGetValue((region, terrain), out Site site))
+            bool futureVicinity = _isFutureSettlementVicinity != null && _isFutureSettlementVicinity(direction);
+            if (!_sites.TryGetValue((region, terrain, futureVicinity), out Site site))
             {
-                site = new Site { Where = new WeatherSite(_seed, _planetTypeId, _season, region, _regionCenter(region), terrain) };
-                _sites[(region, terrain)] = site;
+                site = new Site
+                {
+                    Where = new WeatherSite(_seed, _planetTypeId, _season, region, _regionCenter(region), terrain, futureVicinity),
+                };
+                _sites[(region, terrain, futureVicinity)] = site;
             }
 
             IReadOnlyList<WeatherOverride> overrides = _control.OverridesFor(region);

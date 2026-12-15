@@ -347,6 +347,28 @@ namespace Cosmimera.WorldGen.Tests
             Assert.Throws<ContractException>(() => new WeatherService(1, 640f, "", null, _ => 0, _ => float3.zero, _ => "x", control));
             Assert.Throws<ContractException>(() => new WeatherService(1, 640f, "verdant_planet", null, null, _ => float3.zero, _ => "x", control));
         }
+
+        // REQ: weather.md#屬性 (P3-34) — RadDust can form around future-era settlements even on non-laboratory terrain.
+        [Test]
+        public void RadDust_forms_near_future_era_settlements_but_not_outside()
+        {
+            var control = new WeatherControl(1);
+            var nearDir = new float3(1f, 0f, 0f);
+            var farDir = new float3(0f, 0f, 1f);
+            var service = new WeatherService(42, 640f, "verdant_planet", Season.Summer,
+                _ => 0, _ => nearDir, _ => "grassland", control,
+                d => math.dot(d, nearDir) > 0.99f);
+
+            Assert.That(service.IsNativeExotic(nearDir, WeatherKind.RadDust), Is.True);
+            Assert.That(service.IsNativeExotic(farDir, WeatherKind.RadDust), Is.False);
+
+            var vNear = new int[WeatherField.AttrCount];
+            var vFar = new int[WeatherField.AttrCount];
+            WeatherField.Evaluate(new WeatherSite(42, "verdant_planet", Season.Summer, 0, nearDir, "grassland", true), 0, null, vNear);
+            WeatherField.Evaluate(new WeatherSite(42, "verdant_planet", Season.Summer, 0, nearDir, "grassland", false), 0, null, vFar);
+            Assert.That(vNear[(int)WeatherKind.RadDust], Is.GreaterThan(0));
+            Assert.That(vFar[(int)WeatherKind.RadDust], Is.Zero);
+        }
     }
 
     internal static class ArrayCompare

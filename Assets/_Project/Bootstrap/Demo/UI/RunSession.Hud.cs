@@ -669,7 +669,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             long rollCdLeft = math.max(0L, _lastRollAtMs + math.max(_balance.Player.RollDurationMs,
                 (long)Math.Ceiling(_balance.Player.RollCooldownMs * _playerWeather.PlayerRollCooldownMultiplier *
-                    (100 + _foodBuffs.GetRollCooldownModPercent(_nowMs)) / 100d)) - _nowMs);
+                    (100 + _foodBuffs.GetRollCooldownModPercent(_nowMs) + _geothermalRollCdPercent + _winterSnowRollCdPercent) / 100d)) - _nowMs);
             int usesGamepad = _inputHints.UsesGamepad ? 1 : 0;
             int selectedUnitId = _encounter != null ? _encounter.PlayerSelectedUnitId : CombatAi.NoTarget;
 
@@ -1282,7 +1282,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             long rollCdTotal = math.max(_balance.Player.RollDurationMs,
                 (long)Math.Ceiling(_balance.Player.RollCooldownMs * _playerWeather.PlayerRollCooldownMultiplier *
-                    (100 + _foodBuffs.GetRollCooldownModPercent(_nowMs)) / 100d));
+                    (100 + _foodBuffs.GetRollCooldownModPercent(_nowMs) + _geothermalRollCdPercent + _winterSnowRollCdPercent) / 100d));
             long rollCdLeft = math.max(0L, _lastRollAtMs + rollCdTotal - _nowMs);
             bool showRoll = rollCdLeft > 0;
             float rollFrac = rollCdTotal > 0 ? math.clamp(1f - (float)rollCdLeft / rollCdTotal, 0f, 1f) : 1f;

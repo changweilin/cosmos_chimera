@@ -1053,9 +1053,17 @@ namespace Cosmimera.Bootstrap.Demo
             Season? weatherSeason = Seasons.ForPlanet(setup.Seed, setup.PlanetType.Id);
             if (weatherSeason.HasValue && setup.Season.HasValue) weatherSeason = setup.Season;
             RunPlan weatherPlan = _plan;
+            RunLayout weatherLayout = _layout;
+            float weatherRadius = config.Radius;
+            // REQ: weather.md#屬性 (P3-34) — RadDust can form around future-era inhabited settlements.
+            bool isFutureEraPlanet = !setup.IsLobbyPlanet && !setup.IsBeginnerQuest &&
+                ArchitectureMeshes.PlanetStyleFor(setup.PlanetType.Id, setup.Seed).Era == ArchEra.Future;
+            System.Func<float3, bool> futureVicinity = isFutureEraPlanet && clearance != null
+                ? (System.Func<float3, bool>)(d => clearance.IsInsideSettlement(d, 35f))
+                : null;
             _weather = new WeatherService(setup.Seed, config.Radius, setup.PlanetType.Id, weatherSeason,
                 d => RunPlanner.RegionAt(weatherPlan, d), r => weatherPlan.Regions[r].Center, d => _terrainAt(d).Id,
-                _weatherControl);
+                _weatherControl, futureVicinity);
             // Rule layer (destructibles.md#實作分層): creatures are blocked by and moves hit the same items ScatterField draws,
             // whether or not anything is drawn.
             // REQ: planet-world.md#奇觀地標 — wonders go on land that no wall band owns; scatter then keeps the same
@@ -1385,6 +1393,9 @@ namespace Cosmimera.Bootstrap.Demo
                         toonShader, scenery?.Props);
                 }
             }
+
+            ConfigureRoadCampNpcs(config, isLand, surface.GroundAltitude, toonShader, scenery?.Props);
+            ConfigureTunnels(config, isLand, _terrainMaterial, toonShader);
 
             if (_rig != null && _rig.Character != null)
             {
@@ -1823,6 +1834,8 @@ namespace Cosmimera.Bootstrap.Demo
             StepMainWorldNpcs(player);
             StepStarRifts(player);
             StepTrial(player);
+            StepTunnel();
+            StepRoadCampNpcs(TickMs / 1000f);
             if (_nowMs >= _nextAffixMs)
             {
                 _nextAffixMs = _nowMs + AffixRefreshMs;
@@ -1840,7 +1853,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _rollRequested = false;
                 bool playerFrozen = _encounter.PlayerCombatant != null && _encounter.PlayerCombatant.Ailments.IsFrozen(_nowMs);
-                int rollCdMod = math.clamp(_foodBuffs.GetRollCooldownModPercent(_nowMs) + _geothermalRollCdPercent, -100, 100);
+                int rollCdMod = math.clamp(_foodBuffs.GetRollCooldownModPercent(_nowMs) + _geothermalRollCdPercent + _winterSnowRollCdPercent, -100, 100);
                 if (!playerFrozen && _vitals.TryRoll(_nowMs, _playerWeather, rollCdMod, _utilityModifiers.CanWeatherWard) == RollResult.Ok)
                 {
                     _lastRollAtMs = _nowMs;
@@ -3964,6 +3977,7 @@ namespace Cosmimera.Bootstrap.Demo
             DisposeTrial();
             DisposeLobbyGatekeepers();
             DisposeMainWorldNpcs();
+            DisposeTunnels();
             DisposeCharacterFollowerView();
             DisposeStarRifts();
             DisposeHarvestPileViews();

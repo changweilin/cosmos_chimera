@@ -89,7 +89,7 @@ namespace Cosmimera.WorldGen
         };
 
         /// <summary>Exotic tendency (0..100) of <paramref name="kind"/> on a terrain; 0 = never appears there.</summary>
-        internal static int ExoticBias(WeatherKind kind, string planetTypeId, string terrainId)
+        internal static int ExoticBias(WeatherKind kind, string planetTypeId, string terrainId, bool futureSettlementVicinity = false)
         {
             bool verdant = planetTypeId == "verdant_planet";
             bool mineral = planetTypeId == "mineral_planet";
@@ -98,6 +98,7 @@ namespace Cosmimera.WorldGen
             {
                 case WeatherKind.RadDust:
                     if (terrainId == "laboratory") return 80;
+                    if (futureSettlementVicinity) return 70;
                     return mineral && terrainId is "cave" or "cavern_outer" ? 70 : 0;
                 case WeatherKind.SporeHaze:
                     if (!verdant) return 0;

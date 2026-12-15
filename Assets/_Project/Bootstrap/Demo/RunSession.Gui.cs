@@ -31,6 +31,7 @@ namespace Cosmimera.Bootstrap.Demo
                 DrawOxygenHud();
                 _feedback?.DrawFloatingTexts(_rig.Camera);
                 _hitFeel?.DrawOverlay();
+                DrawSolarFlareGlare();
                 DrawLockMarker();
             }
 
@@ -38,6 +39,27 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _journal.Draw(DrawJournal, CloseJournal);
             }
+        }
+
+        private void DrawSolarFlareGlare()
+        {
+            if (_encounter == null || !_encounter.IsSolarFlareFlashing || TrialInside || TunnelInside)
+            {
+                return;
+            }
+
+            // REQ: weather.md#屬性 (P3-34) — 0.5 s full-screen glare pulse every 20 s during SolarFlare.
+            float elapsed01 = math.clamp((_nowMs % 20000L) / 500f, 0f, 1f);
+            float alpha = (1f - elapsed01 * elapsed01) * 0.78f;
+            if (alpha <= 0.01f)
+            {
+                return;
+            }
+
+            Color prev = GUI.color;
+            GUI.color = new Color(1f, 0.96f, 0.82f, alpha);
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = prev;
         }
 
         // REQ: combat.md#指定目標 (D0-W4). Drawn for idle targets too (DrawWorldBars skips those), above where the HP bar

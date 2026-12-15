@@ -170,7 +170,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Computes authoritative integer permille roll cooldown multiplier (P6-07, D0-U1-O2).</summary>
         internal int ComputeAuthoritativeRollCooldownPermille()
         {
-            int modPercent = math.clamp(_foodBuffs.GetRollCooldownModPercent(_nowMs) + _geothermalRollCdPercent, -90, 900);
+            int modPercent = math.clamp(_foodBuffs.GetRollCooldownModPercent(_nowMs) + _geothermalRollCdPercent + _winterSnowRollCdPercent, -90, 900);
             return AuthoritativeCooldownPermille.ClampMultiplierPermille(AuthoritativeCooldownPermille.BasePermille + modPercent * 10);
         }
 

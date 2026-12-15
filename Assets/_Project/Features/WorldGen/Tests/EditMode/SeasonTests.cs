@@ -1,4 +1,6 @@
+using Cosmimera.Core.Contracts;
 using NUnit.Framework;
+using Unity.Mathematics;
 
 namespace Cosmimera.WorldGen.Tests
 {
@@ -86,6 +88,43 @@ namespace Cosmimera.WorldGen.Tests
             Assert.That((int)Season.Autumn, Is.EqualTo(2));
             Assert.That((int)Season.Winter, Is.EqualTo(3));
             Assert.That(Seasons.Count, Is.EqualTo(4));
+        }
+
+        // REQ: planet-world.md#季節 (P3-26) — winter ground snow covers temperate/polar bands (|y| >= 0.35),
+        // applies 0.90x walk/sprint and +10% roll cooldown, and is negated by immune_ice_cap or weather_ward.
+        [Test]
+        public void Winter_ground_snow_applies_modifiers_in_temperate_and_polar_bands_only()
+        {
+            float3 tropical = math.normalize(new float3(1f, 0.20f, 0f));
+            float3 temperate = math.normalize(new float3(1f, 0.50f, 0f));
+            float3 polar = math.normalize(new float3(0f, -0.85f, 0.52f));
+
+            Assert.That(Seasons.IsWinterGroundSnowCovered(Season.Summer, "verdant_planet", polar), Is.False);
+            Assert.That(Seasons.IsWinterGroundSnowCovered(null, "verdant_planet", polar), Is.False);
+            Assert.That(Seasons.IsWinterGroundSnowCovered(Season.Winter, "verdant_planet", tropical), Is.False);
+            Assert.That(Seasons.IsWinterGroundSnowCovered(Season.Winter, "verdant_planet", temperate), Is.True);
+            Assert.That(Seasons.IsWinterGroundSnowCovered(Season.Winter, "verdant_planet", polar), Is.True);
+            Assert.That(Seasons.IsWinterGroundSnowCovered(Season.Winter, "ice_crystal_planet", tropical), Is.True);
+
+            Seasons.EvaluateWinterSnowModifiers(Season.Winter, "verdant_planet", temperate, false, false,
+                out float move, out float sprint, out int rollCd);
+            Assert.That(move, Is.EqualTo(Seasons.WinterSnowMoveSpeedMultiplier));
+            Assert.That(sprint, Is.EqualTo(Seasons.WinterSnowSprintSpeedMultiplier));
+            Assert.That(rollCd, Is.EqualTo(Seasons.WinterSnowRollCooldownModPercent));
+
+            Seasons.EvaluateWinterSnowModifiers(Season.Winter, "verdant_planet", temperate, true, false,
+                out move, out sprint, out rollCd);
+            Assert.That(move, Is.EqualTo(1f));
+            Assert.That(sprint, Is.EqualTo(1f));
+            Assert.That(rollCd, Is.EqualTo(0));
+
+            Seasons.EvaluateWinterSnowModifiers(Season.Winter, "verdant_planet", polar, false, true,
+                out move, out sprint, out rollCd);
+            Assert.That(move, Is.EqualTo(1f));
+            Assert.That(sprint, Is.EqualTo(1f));
+            Assert.That(rollCd, Is.EqualTo(0));
+
+            Assert.Throws<ContractException>(() => Seasons.IsWinterGroundSnowCovered(Season.Winter, "verdant_planet", float3.zero));
         }
     }
 }

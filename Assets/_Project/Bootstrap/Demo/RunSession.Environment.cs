@@ -21,10 +21,10 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int AshCoverId = Shader.PropertyToID("_AshCover");
 
         private WeatherProfile WeatherAt(float3 direction, long nowMs) =>
-            _setup.IsBeginnerQuest || TrialInside ? WeatherProfiles.For(WeatherKind.Clear) : _weather.ProfileAt(direction, nowMs);
+            _setup.IsBeginnerQuest || TrialInside || TunnelInside ? WeatherProfiles.For(WeatherKind.Clear) : _weather.ProfileAt(direction, nowMs);
 
         private WeatherState WeatherStateAt(float3 direction, long nowMs) =>
-            _setup.IsBeginnerQuest || TrialInside ? default : _weather.StateAt(direction, nowMs);
+            _setup.IsBeginnerQuest || TrialInside || TunnelInside ? default : _weather.StateAt(direction, nowMs);
 
         private float3 SunDirectionAt(float3 _, long nowMs) => SolarClock.SunDirection(nowMs);
 
@@ -334,6 +334,20 @@ namespace Cosmimera.Bootstrap.Demo
                 ? math.max(0f, PlanetLook.SeaLevelM - groundAltM)
                 : 0f;
             RefreshAdvancedTerrainHazard(direction);
+            // REQ: planet-world.md#季節 (P3-26) — winter ground snow slows movement & increases roll CD in temperate/polar bands.
+            if (_setup.IsBeginnerQuest || TrialInside || TunnelInside || _playerWaterDepthM > 0.05f)
+            {
+                _winterSnowMoveScale = 1f;
+                _winterSnowSprintScale = 1f;
+                _winterSnowRollCdPercent = 0;
+            }
+            else
+            {
+                bool immuneIce = _utilities != null && _utilities.Contains(FieldUtility.ImmuneIceCap);
+                Seasons.EvaluateWinterSnowModifiers(_planetSeason, _setup.PlanetType.Id, direction,
+                    immuneIce, _utilityModifiers.CanWeatherWard,
+                    out _winterSnowMoveScale, out _winterSnowSprintScale, out _winterSnowRollCdPercent);
+            }
             _playerWeather = WeatherAt(direction, _nowMs);
             WeatherState state = _weather.StateAt(direction, _nowMs);
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
@@ -392,13 +406,17 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 vis = math.min(vis, _activeTerrainHazard.Value.MaxVisibilityM);
             }
-            bool isDark = IsNightAt(direction, _nowMs) || TrialInside ||
+            bool isDark = IsNightAt(direction, _nowMs) || TrialInside || TunnelInside ||
                 _playerWaterDepthM > FieldUtilityRules.DiveDepthThresholdM ||
                 (_activeTerrainHazard.HasValue &&
                  (_activeTerrainHazard.Value.TerrainId is "cave" or "labyrinth" or "deep_sea"));
             vis = FieldUtilityRules.AdjustIlluminationVisibilityM(vis, isDark, _utilityModifiers.CanIlluminate);
             _atmosphere.SetVisibilityRadius(vis);
         }
+
+        private float _winterSnowMoveScale = 1f;
+        private float _winterSnowSprintScale = 1f;
+        private int _winterSnowRollCdPercent;
 
         private bool _playerRootedByShield;
 
@@ -432,8 +450,8 @@ namespace Cosmimera.Bootstrap.Demo
                 ? water.SurfaceSpeedPermille / 1000f
                 : 1f;
             _rig.Character.SetTerrainModifiers(
-                terrain * _geothermalMoveScale * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerMoveSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f),
-                sprint * _geothermalMoveScale * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerSprintSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f), acceleration);
+                terrain * _geothermalMoveScale * _winterSnowMoveScale * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerMoveSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f),
+                sprint * _geothermalMoveScale * _winterSnowSprintScale * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerSprintSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f), acceleration);
             _rig.Character.SetJumpHeightMultiplier(ground);
             bool enforceWater = _hasOcean && (_playerWaterDepthM > 0f || _playerAltitudeM <= PlanetLook.SeaLevelM + 0.5f);
             bool canGlide = _utilities != null && FieldUtilityRules.CanGlide(_utilities);

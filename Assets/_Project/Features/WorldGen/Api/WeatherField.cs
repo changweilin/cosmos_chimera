@@ -32,7 +32,8 @@ namespace Cosmimera.WorldGen
         /// Pre: planetTypeId and terrainId non-empty; region &gt;= 0; regionCenter a unit direction.
         /// Post: Indoor is true for room-module dungeons; Fixed is true on the cradle planet. Side effects: none.
         /// </remarks>
-        public WeatherSite(ulong seed, string planetTypeId, Season? season, int region, float3 regionCenter, string terrainId)
+        public WeatherSite(ulong seed, string planetTypeId, Season? season, int region, float3 regionCenter, string terrainId,
+            bool futureSettlementVicinity = false)
         {
             Contract.Requires(!string.IsNullOrEmpty(planetTypeId) && !string.IsNullOrEmpty(terrainId), "ids required");
             Contract.Requires(region >= 0, "region must be >= 0");
@@ -46,6 +47,7 @@ namespace Cosmimera.WorldGen
             TerrainId = terrainId;
             Indoor = TerrainProfiles.For(terrainId).Dungeon == DungeonKind.RoomModule;
             Fixed = planetTypeId == "cradle_planet";
+            FutureSettlementVicinity = futureSettlementVicinity;
         }
 
         /// <summary>Run seed.</summary>
@@ -79,6 +81,10 @@ namespace Cosmimera.WorldGen
         /// <summary>True on the cradle planet, whose weather is always clear.</summary>
         /// <remarks>Pre: none. Post: as derived. Side effects: none.</remarks>
         public bool Fixed { get; }
+
+        /// <summary>True near an inhabited future-era settlement where RadDust can form (REQ: weather.md#屬性, P3-34).</summary>
+        /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
+        public bool FutureSettlementVicinity { get; }
     }
 
     /// <summary>A weather-control request: attributes pinned for a while, then relaxed back to nature.</summary>
@@ -209,7 +215,7 @@ namespace Cosmimera.WorldGen
                 }
                 else
                 {
-                    int exotic = WeatherTables.ExoticBias((WeatherKind)i, site.PlanetTypeId, site.TerrainId) * 10;
+                    int exotic = WeatherTables.ExoticBias((WeatherKind)i, site.PlanetTypeId, site.TerrainId, site.FutureSettlementVicinity) * 10;
                     mu = exotic * (phaseSum[i] / samples) / 1000;
                     // REQ: weather.md#屬性 — an exotic is impossible (not merely unlikely) where its tendency is zero.
                     if (mu == 0)
@@ -271,7 +277,7 @@ namespace Cosmimera.WorldGen
                 // Overrides cover a whole region; an exotic summoned on its native terrain must not appear on the region's
                 // other terrains (REQ: weather.md#天氣操縱 — 召喚只限原生地貌).
                 if (i >= WeatherTables.BaseCount && pinned > 0
-                    && WeatherTables.ExoticBias((WeatherKind)i, site.PlanetTypeId, site.TerrainId) == 0) continue;
+                    && WeatherTables.ExoticBias((WeatherKind)i, site.PlanetTypeId, site.TerrainId, site.FutureSettlementVicinity) == 0) continue;
                 into[i] = math.clamp(pinned + (into[i] - pinned) * relax / 1000, 0, 1000);
             }
         }
@@ -341,6 +347,10 @@ namespace Cosmimera.WorldGen
             }
 
             h ^= (ulong)site.Region * 0x9E3779B97F4A7C15UL;
+            if (site.FutureSettlementVicinity)
+            {
+                h ^= 0x5241444655545552UL;
+            }
             return site.Seed ^ h;
         }
     }
