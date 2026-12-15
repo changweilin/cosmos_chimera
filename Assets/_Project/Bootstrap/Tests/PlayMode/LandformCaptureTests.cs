@@ -59,6 +59,7 @@ namespace Cosmimera.Bootstrap.Tests
                 "grassland-all" => ("grassland", 1f, "grassland"),
                 "forest-all" => ("forest", 2f, "forest"),
                 "swamp-all" => ("swamp", 3f, "swamp"),
+                "volcano-all" => ("volcano", 17f, "volcano"),
                 "rift_valley-all" => ("rift_valley", 16f, "rift_valley"),
                 "fjord-all" => ("fjord", 15f, "fjord"),
                 "river_valley-all" => ("river_valley", 14f, "river_valley"),
@@ -144,7 +145,7 @@ namespace Cosmimera.Bootstrap.Tests
                     string[] drawn = TemplatePlanner.Kinds(s, type.TerrainTags, count, out var placements);
                     int found = drawn.Intersect(kinds).Count();
                     // Leave enough solar elevation for both full daylight and night at the camera.
-                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
+                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
                         continue;
                     if (found > most)
                     {
@@ -184,6 +185,14 @@ namespace Cosmimera.Bootstrap.Tests
                             continue;
                         }
                         TemplateStamp stamp = view.Stamp(i);
+                        if (allPlanets && kind == "volcano")
+                        {
+                            // Look across the cone so the crater rim and the apron both break the skyline.
+                            float3 flank = math.normalize(stamp.Center + stamp.Right * (stamp.TanHalf * 0.43f));
+                            Assert.That(view.IsSea(flank), Is.False, typeId);
+                            shots.Add((kind, flank, math.normalize(stamp.Up - stamp.Right * 0.62f)));
+                            continue;
+                        }
                         if (allPlanets && kind == "rift_valley")
                         {
                             // The valley rotates independently of the stamp. Find the nearest dry scarp above the lake.
@@ -321,7 +330,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
 
                     // The first hop can precede the local collider. Re-anchor on the loaded surface.
-                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley") session.PlaceCharacterForTests(dir);
+                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano") session.PlaceCharacterForTests(dir);
 
                     for (int f = 0; f < 60; f++)
                     {
@@ -419,7 +428,7 @@ namespace Cosmimera.Bootstrap.Tests
                     WeatherKind exotic = capturePlanet switch
                     {
                         _ when IsCold(kind) && kind != "moraine" => WeatherKind.DiamondDust,
-                        _ when kind == "rift_valley" => WeatherKind.VolcanicAsh,
+                        _ when kind is "rift_valley" or "volcano" => WeatherKind.VolcanicAsh,
                         _ when kind == "fjord" => WeatherKind.SaltSpray,
                         _ when kind == "swamp" => WeatherKind.Miasma,
                         "verdant_planet" when kind == "forest" => WeatherKind.SporeHaze,
