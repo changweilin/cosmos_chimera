@@ -17,6 +17,7 @@ CBUFFER_START(UnityPerMaterial)
     float4 _IceWeather;
     float4 _SurfaceWeather;
     float4 _DuneWeather;
+    float _SaltSpray;
     float _AshCover;
     float _SnowLine;
     float _PolarLat;
@@ -58,6 +59,7 @@ float _CosmiGeoSurface;
 #define COSMI_GLACIER 12
 #define COSMI_MORAINE 13
 #define COSMI_RIVER_VALLEY 14
+#define COSMI_FJORD 15
 
 // Rock colour at a point. Same gnomonic square and 65 % blend start as Planet.TemplateView.TryGetStamp, so the colour
 // changes where the scatter's rock species do; `jitter` (0..1 noise) breaks the edge into patches the way the
@@ -106,6 +108,7 @@ half3 CosmiTurfTint(float kind, float sunlit, float heads)
 {
     if (kind == 1) return lerp(half3(0.58, 0.81, 1.08), half3(1.43, 1.12, 0.69), heads);
     if (kind == 2) return lerp(half3(0.33, 0.56, 0.94), half3(1.08, 1.01, 0.65), sunlit);
+    if (kind == COSMI_FJORD) return lerp(half3(0.46, 0.76, 0.89), half3(1.26, 1.10, 0.68), sunlit);
     if (kind == COSMI_RIVER_VALLEY) return lerp(half3(0.42, 0.76, 0.96), half3(1.32, 1.09, 0.66), sunlit);
     if (kind == 3) return lerp(half3(0.49, 0.63, 0.59), half3(1.15, 0.88, 0.61), sunlit);
     return 1.0;
@@ -444,6 +447,34 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint += _ShallowWater.rgb * damp * grazing * grazing * 0.32;
         shelter = lerp(1.27, 0.48, damp);
     }
+    else if (kind == COSMI_FJORD)
+    {
+        // Glacial polish follows the waterline. Wind carries spray higher up the rock.
+        float shore = g.height - _SeaLevel + (patch - 0.5) * 1.65 + fleck * 0.24;
+        float spray = _SaltSpray * (1.0 - _WaterGlow);
+        float reach = 1.15 + spray * (2.4 + 2.2 * _DuneWeather.x);
+        damp = 1.0 - smoothstep(reach - 0.6, reach + 0.4, shore);
+        float wall = max(smoothstep(0.035, 0.23, g.slope), 1.0 - smoothstep(1.2, 3.8, shore));
+        float band = g.height * 0.31 + n.x * 1.35 + broad.g * 0.09 + along * 0.047;
+        float span = fwidth(band);
+        float edge = frac(band) - 0.5;
+        float marks = near * (1.0 - smoothstep(0.08, 0.34, span)) * smoothstep(0.39, 0.63, n.y + fleck * 0.32);
+        float lip = marks * (1.0 - smoothstep(0.012, 0.068 + span, abs(edge - 0.068)));
+        float groove = marks * (1.0 - smoothstep(0.021, 0.12 + span, abs(edge + 0.044)));
+        half3 stone = lerp(c, _Rock.rgb, 0.21) * lerp(half3(0.46, 0.71, 0.86), half3(1.10, 1.06, 0.94), sunlit);
+        stone *= 1.0 - groove * 0.48;
+        stone += lerp(_Shore.rgb, _Snow.rgb, 0.68) * lip * 0.26;
+        half3 upland = _FrozenGround > 0.5
+            ? lerp(half3(0.54, 0.82, 1.02), half3(0.94, 1.03, 1.09), sunlit)
+            : CosmiTurfTint(kind, sunlit, 0);
+        paint = lerp(c * upland, stone, wall);
+        paint *= 1.0 - damp * half3(0.58, 0.36, 0.22);
+        paint += _ShallowWater.rgb * damp * (0.16 + grazing * grazing * 0.56);
+        float salt = near * (1.0 - smoothstep(0.035, 0.24, abs(shore - reach))) * saturate(0.56 + fine.r);
+        paint += _Snow.rgb * (1.0 - _WaterGlow) * (salt * 0.52 + spray * (fringe + lip) * 0.66);
+        turf = 1.0 - snow * settle;
+        shelter = lerp(1.28, 0.32, damp);
+    }
     else if (kind == COSMI_SLATE)
     {
         // Beds rise along the cuesta's local u axis. Keep broad planes after the thin cleavage edges fade.
@@ -633,7 +664,7 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         }
         paint += _Snow.rgb * _IceWeather.w * fringe * 0.44;
     }
-    if (kind < 3.5 || kind == COSMI_RIVER_VALLEY)
+    if (kind < 3.5 || kind == COSMI_RIVER_VALLEY || kind == COSMI_FJORD)
     {
         float ash = smoothstep(0.0, 0.82, _AshCover * shelter * settle);
         paint = lerp(paint, half3(0.24, 0.21, 0.22) * (1.0 + fleck * 0.45), ash);
@@ -741,6 +772,14 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
         float sandDrift = smoothstep(0.0, 0.55, _IceWeather.z * (0.5 + n.y + broad.g)) * settle;
         c = lerp(c, half3(0.66, 0.49, 0.32), sandDrift * (1.0 - powder) * 0.75);
         c = lerp(c, _Snow.rgb, _IceWeather.w * lip * detail * 0.85);
+        if (_CosmiGeoSurface >= 0 && surface.x == COSMI_FJORD)
+        {
+            float near = 1.0 - smoothstep(40.0, 90.0, distance(positionWS, _WorldSpaceCameraPos));
+            float weight = surface.y * smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height);
+            half3 fjord = CosmiSurfacePaint(lerp(snowColor, ice, exposure), surface.x, g, n, fine, broad,
+                near, 1.0 - exposure, grazing, surface.z, river);
+            c = lerp(c, fjord, weight);
+        }
         grass = 0.0;
     }
     else
@@ -873,7 +912,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             }
         }
 
-        if ((_WaterGlow <= 0.5 || (surface.x > 0 && surface.x < 3.5) || surface.x == COSMI_RIVER_VALLEY || surface.x == COSMI_CANYON || surface.x == COSMI_KARST || surface.x == COSMI_GRANITE || surface.x == COSMI_SLATE)
+        if ((_WaterGlow <= 0.5 || (surface.x > 0 && surface.x < 3.5) || surface.x == COSMI_FJORD || surface.x == COSMI_RIVER_VALLEY || surface.x == COSMI_CANYON || surface.x == COSMI_KARST || surface.x == COSMI_GRANITE || surface.x == COSMI_SLATE)
             && _CosmiGeoSurface >= 0 && (_CosmiGeoSurface > 0 || surface.x > 0))
         {
             marsh = CosmiMarsh(surface.xy) * (1.0 - _WaterGlow);

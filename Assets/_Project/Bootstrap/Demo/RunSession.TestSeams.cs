@@ -422,6 +422,35 @@ namespace Cosmimera.Bootstrap.Demo
                 Quaternion.LookRotation(player + ahead * backM - (float3)_rig.Camera.transform.position, up);
         }
 
+        internal void CaptureShoreForTests(string path, float3 toward)
+        {
+            float3 up = _rig.Config.ToDirection(PlayerPosition());
+            float3 ahead = math.normalize(toward - math.dot(toward, up) * up);
+            float3 target = _rig.Config.ToWorld(up, PlanetLook.SeaLevelM + 2.5f);
+            _rig.Camera.transform.position = target - ahead * 13f + up * 1.5f;
+            _rig.Camera.transform.rotation = Quaternion.LookRotation(ahead - up * 0.12f, up);
+            RenderCameraTo(path);
+        }
+
+        // Full salt fog hides the rock. Isolate the same material inputs under clear light.
+        internal void CaptureSaltDetailForTests(string path, float3 toward)
+        {
+            float salt = SaltSprayForTests;
+            Vector4 dune = DuneWeatherForTests;
+            try
+            {
+                _terrainMaterial.SetFloat(SaltSprayId, 1f);
+                CaptureShoreForTests(path + "-salt.png", toward);
+                _terrainMaterial.SetVector(DuneWeatherId, new Vector4(1f, dune.y, dune.z, dune.w));
+                CaptureShoreForTests(path + "-salt-wind.png", toward);
+            }
+            finally
+            {
+                _terrainMaterial.SetFloat(SaltSprayId, salt);
+                _terrainMaterial.SetVector(DuneWeatherId, dune);
+            }
+        }
+
         internal void SyncSkyForTests()
         {
             // Otherwise the brain restores the landing camera before the sky samples the local up.
@@ -603,6 +632,7 @@ namespace Cosmimera.Bootstrap.Demo
         internal Vector4 IceWeatherForTests => _terrainMaterial.GetVector(IceWeatherId);
         internal Vector4 DuneWeatherForTests => _terrainMaterial.GetVector(DuneWeatherId);
         internal Vector4 SurfaceWeatherForTests => _terrainMaterial.GetVector(SurfaceWeatherId);
+        internal float SaltSprayForTests => _terrainMaterial.GetFloat(SaltSprayId);
         internal float AshCoverForTests => _terrainMaterial.GetFloat(AshCoverId);
 
         private (WeatherState state, WeatherProfile profile)? _previewClimate;

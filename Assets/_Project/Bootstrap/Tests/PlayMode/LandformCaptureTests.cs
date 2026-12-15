@@ -59,6 +59,7 @@ namespace Cosmimera.Bootstrap.Tests
                 "grassland-all" => ("grassland", 1f, "grassland"),
                 "forest-all" => ("forest", 2f, "forest"),
                 "swamp-all" => ("swamp", 3f, "swamp"),
+                "fjord-all" => ("fjord", 15f, "fjord"),
                 "river_valley-all" => ("river_valley", 14f, "river_valley"),
                 "slate-all" => ("slate_cliffs", 10f, "slate"),
                 "granite-all" => ("granite_domes", 9f, "granite"),
@@ -105,7 +106,7 @@ namespace Cosmimera.Bootstrap.Tests
             if (allPlanets)
             {
                 // Ice field, fjord and four glacial affinities fill all six slots on ice crystals.
-                bool cold = IsCold(targetKind);
+                bool cold = IsCold(targetKind) || targetKind == "fjord";
                 targets = types.Keys.Where(id => cold || id != "ice_crystal_planet").OrderBy(id => id)
                     .Select(id => (id, new[] { targetKind })).ToArray();
                 Assert.That(targets.Length, Is.EqualTo(cold ? 10 : 9));
@@ -142,7 +143,7 @@ namespace Cosmimera.Bootstrap.Tests
                     string[] drawn = TemplatePlanner.Kinds(s, type.TerrainTags, count, out var placements);
                     int found = drawn.Intersect(kinds).Count();
                     // Leave enough solar elevation for both full daylight and night at the camera.
-                    if ((IsCold(targetKind) || targetKind == "river_valley") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
+                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
                         continue;
                     if (found > most)
                     {
@@ -182,6 +183,29 @@ namespace Cosmimera.Bootstrap.Tests
                             continue;
                         }
                         TemplateStamp stamp = view.Stamp(i);
+                        if (allPlanets && kind == "fjord")
+                        {
+                            // Frame a dry bank across the inlet, inside the full-weight core.
+                            for (int k = 0; k < 96; k++)
+                            {
+                                float angle = k * (2f * math.PI / 96f);
+                                float3 radial = stamp.Right * math.cos(angle) + stamp.Up * math.sin(angle);
+                                float3 sea = math.normalize(stamp.Center + radial * (stamp.TanHalf * 0.46f));
+                                if (!view.IsSea(sea)) continue;
+                                float3 across = math.normalize(math.cross(sea, radial));
+                                for (int m = 1; m <= 28; m++)
+                                {
+                                    float3 bank = math.normalize(sea + across * (m / RadiusM));
+                                    if (view.IsSea(bank)) continue;
+                                    float3 inland = math.normalize(bank + across * (3f / RadiusM));
+                                    if (view.IsSea(inland)) continue;
+                                    shots.Add((kind, inland, math.normalize(across + radial * 0.85f)));
+                                    break;
+                                }
+                                if (shots.Count > 0) break;
+                            }
+                            continue;
+                        }
                         // Walk out from the centre until the ground is land; stay inside the stamp's full-weight core.
                         float highest = float.NegativeInfinity;
                         float3 dry = default;
@@ -281,7 +305,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
 
                     // The first hop can precede the local collider. Re-anchor on the loaded surface.
-                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley") session.PlaceCharacterForTests(dir);
+                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord") session.PlaceCharacterForTests(dir);
 
                     for (int f = 0; f < 60; f++)
                     {
@@ -379,6 +403,7 @@ namespace Cosmimera.Bootstrap.Tests
                     WeatherKind exotic = capturePlanet switch
                     {
                         _ when IsCold(kind) && kind != "moraine" => WeatherKind.DiamondDust,
+                        _ when kind == "fjord" => WeatherKind.SaltSpray,
                         _ when kind == "swamp" => WeatherKind.Miasma,
                         "verdant_planet" when kind == "forest" => WeatherKind.SporeHaze,
                         "lava_planet" => WeatherKind.VolcanicAsh,
@@ -477,6 +502,7 @@ namespace Cosmimera.Bootstrap.Tests
                         Assert.That(dune.x, Is.EqualTo(state.WindPermille * 0.001f).Within(0.001f));
                         Assert.That(dune.y, Is.EqualTo(state.SandPermille * 0.001f).Within(0.001f));
                         float strength = state.ExoticStrengthPermille * 0.001f;
+                        Assert.That(session.SaltSprayForTests, Is.EqualTo(state.Exotic == WeatherKind.SaltSpray ? strength : 0f).Within(0.001f));
                         Vector4 surface = session.SurfaceWeatherForTests;
                         Assert.That(surface.z, Is.EqualTo(state.Exotic == WeatherKind.SporeHaze ? strength : 0f).Within(0.001f));
                         Assert.That(surface.w, Is.EqualTo(state.Exotic == WeatherKind.Miasma ? strength : 0f).Within(0.001f));
@@ -487,6 +513,11 @@ namespace Cosmimera.Bootstrap.Tests
                         Assert.That(session.IceWeatherForTests.y, Is.EqualTo(state.RainPermille / 3000f).Within(0.004f));
                         Assert.That(session.IceWeatherForTests.z, Is.EqualTo(state.SandPermille / 3000f).Within(0.004f));
                         Assert.That(session.AshCoverForTests, Is.EqualTo(state.AshPermille / 3000f).Within(0.004f));
+                        if (exotic == WeatherKind.SaltSpray && mask is 0 or 256 or 260)
+                        {
+                            session.CaptureShoreForTests($"{path}-shore-{mask}.png", toward);
+                            if (mask == 0) session.CaptureSaltDetailForTests(path, toward);
+                        }
                         session.CaptureSurfaceForTests(null, toward, season, tile, sheet, mask);
                         if (mask % 16 == 15) yield return null;
                     }
