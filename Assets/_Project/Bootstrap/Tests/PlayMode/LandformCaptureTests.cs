@@ -59,6 +59,7 @@ namespace Cosmimera.Bootstrap.Tests
                 "grassland-all" => ("grassland", 1f, "grassland"),
                 "forest-all" => ("forest", 2f, "forest"),
                 "swamp-all" => ("swamp", 3f, "swamp"),
+                "rift_valley-all" => ("rift_valley", 16f, "rift_valley"),
                 "fjord-all" => ("fjord", 15f, "fjord"),
                 "river_valley-all" => ("river_valley", 14f, "river_valley"),
                 "slate-all" => ("slate_cliffs", 10f, "slate"),
@@ -143,7 +144,7 @@ namespace Cosmimera.Bootstrap.Tests
                     string[] drawn = TemplatePlanner.Kinds(s, type.TerrainTags, count, out var placements);
                     int found = drawn.Intersect(kinds).Count();
                     // Leave enough solar elevation for both full daylight and night at the camera.
-                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
+                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
                         continue;
                     if (found > most)
                     {
@@ -183,6 +184,21 @@ namespace Cosmimera.Bootstrap.Tests
                             continue;
                         }
                         TemplateStamp stamp = view.Stamp(i);
+                        if (allPlanets && kind == "rift_valley")
+                        {
+                            // The valley rotates independently of the stamp. Find the nearest dry scarp above the lake.
+                            for (int k = 1; k <= 48 && shots.Count == 0; k++)
+                            for (int j = 0; j < 16; j++)
+                            {
+                                float angle = j * (2f * math.PI / 16f);
+                                float3 across = stamp.Right * math.cos(angle) + stamp.Up * math.sin(angle);
+                                float3 slope = math.normalize(stamp.Center + across * (stamp.TanHalf * k / 96f));
+                                if (view.IsSea(slope) || view.Apply(slope, 0f) < stamp.Amplitude * 0.27f) continue;
+                                shots.Add((kind, slope, math.normalize(math.cross(slope, across) + across * 0.52f)));
+                                break;
+                            }
+                            continue;
+                        }
                         if (allPlanets && kind == "fjord")
                         {
                             // Frame a dry bank across the inlet, inside the full-weight core.
@@ -305,7 +321,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
 
                     // The first hop can precede the local collider. Re-anchor on the loaded surface.
-                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord") session.PlaceCharacterForTests(dir);
+                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley") session.PlaceCharacterForTests(dir);
 
                     for (int f = 0; f < 60; f++)
                     {
@@ -403,6 +419,7 @@ namespace Cosmimera.Bootstrap.Tests
                     WeatherKind exotic = capturePlanet switch
                     {
                         _ when IsCold(kind) && kind != "moraine" => WeatherKind.DiamondDust,
+                        _ when kind == "rift_valley" => WeatherKind.VolcanicAsh,
                         _ when kind == "fjord" => WeatherKind.SaltSpray,
                         _ when kind == "swamp" => WeatherKind.Miasma,
                         "verdant_planet" when kind == "forest" => WeatherKind.SporeHaze,

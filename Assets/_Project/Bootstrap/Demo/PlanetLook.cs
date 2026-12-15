@@ -224,13 +224,14 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int GeoSurfaceId = Shader.PropertyToID("_CosmiGeoSurface");
 
         // _CosmiGeoSnow.y selects a paint treatment, independently of the rock and snow line.
-        private enum SurfacePaint { None, Meadow, Forest, Marsh, Cirque, Tundra, Desert, Canyon, Karst, Granite, Slate, IceField, Glacier, Moraine, RiverValley, Fjord }
+        private enum SurfacePaint { None, Meadow, Forest, Marsh, Cirque, Tundra, Desert, Canyon, Karst, Granite, Slate, IceField, Glacier, Moraine, RiverValley, Fjord, RiftValley }
 
         private static SurfacePaint PaintFor(string kind) => kind switch
         {
             "grassland" => SurfacePaint.Meadow,
             "forest" => SurfacePaint.Forest,
             "swamp" => SurfacePaint.Marsh,
+            "rift_valley" => SurfacePaint.RiftValley,
             "fjord" => SurfacePaint.Fjord,
             "river_valley" => SurfacePaint.RiverValley,
             "cirque" => SurfacePaint.Cirque,
@@ -302,7 +303,7 @@ namespace Cosmimera.Bootstrap.Demo
                 var paint = landforms == null ? SurfacePaint.None : PaintFor(landforms[i]);
                 snow[i] = new Vector4(snowLine, (float)paint, 0f, 0f);
                 // Grass vertices also need the stamp below the snow line wherever turf changes colour.
-                if (paint is SurfacePaint.Meadow or SurfacePaint.Forest or SurfacePaint.Marsh or SurfacePaint.RiverValley) minSnow = 0f;
+                if (paint is SurfacePaint.Meadow or SurfacePaint.Forest or SurfacePaint.Marsh or SurfacePaint.RiverValley or SurfacePaint.RiftValley) minSnow = 0f;
                 if (snowLine > 0f)
                 {
                     minSnow = math.min(minSnow, snowLine);
