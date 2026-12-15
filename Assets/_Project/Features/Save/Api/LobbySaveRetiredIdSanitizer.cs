@@ -33,6 +33,7 @@ namespace Cosmimera.Save
         public bool HasChanges => StarterLineSanitized || RemappedSpeciesCount > 0 || RemovedCodexCount > 0;
 
         /// <summary>Creates a sanitization report.</summary>
+        /// <remarks>Pre: counts non-negative; sanitizedIds may be null. Post: immutable report with non-null SanitizedIds. Side effects: none.</remarks>
         public RetiredIdSanitizeReport(
             bool starterLineSanitized,
             int remappedSpeciesCount,
@@ -75,6 +76,7 @@ namespace Cosmimera.Save
         /// <summary>
         /// Parses <c>Data/retired-ids.txt</c> text (one ID per line; <c>#</c> starts a comment).
         /// </summary>
+        /// <remarks>Pre: content may be null or empty. Post: returns ordinal HashSet of trimmed non-empty retired IDs. Side effects: none.</remarks>
         public static HashSet<string> ParseRetiredIds(string content)
         {
             var result = new HashSet<string>(StringComparer.Ordinal);
@@ -107,6 +109,7 @@ namespace Cosmimera.Save
         /// Remaps or clears a retired <c>starter_line</c> directly in JSON before <see cref="LobbySave.FromJson"/>
         /// without modifying <see cref="LobbySave"/> schema or setters.
         /// </summary>
+        /// <remarks>Pre: json and retiredIds may be null/empty; lineReplacements optional. Post: returns updated JSON and sets sanitizedStarterId if replaced. Side effects: none.</remarks>
         public static string SanitizeStarterLineInJson(
             string json,
             ISet<string> retiredIds,
@@ -143,6 +146,7 @@ namespace Cosmimera.Save
         /// <summary>
         /// Removes any <see cref="CodexRecord"/> whose <see cref="CodexRecord.Id"/> is in <paramref name="retiredIds"/>.
         /// </summary>
+        /// <remarks>Pre: save != null; retiredIds and touchedIds may be null. Post: returns count of removed codex entries (&gt;= 0). Side effects: restores filtered codex on save and appends touchedIds when provided.</remarks>
         public static int SanitizeCodex(LobbySave save, ISet<string> retiredIds, ISet<string> touchedIds = null)
         {
             Contract.Requires(save != null, "save is required");
@@ -180,6 +184,7 @@ namespace Cosmimera.Save
         /// Remaps any owned creature with a retired <c>species_id</c> when a replacement mapping is provided,
         /// preserving instance ID, XP, vessel, ecology, diel, look, and affix.
         /// </summary>
+        /// <remarks>Pre: save != null; retiredIds, speciesReplacements, and touchedIds may be null. Post: returns count of remapped owned creatures (&gt;= 0). Side effects: mutates matching owned creatures in save via SetSpecies and appends touchedIds when provided.</remarks>
         public static int SanitizeOwnedSpecies(
             LobbySave save,
             ISet<string> retiredIds,
@@ -214,6 +219,7 @@ namespace Cosmimera.Save
         /// <summary>
         /// Loads a <see cref="LobbySave"/> from JSON and sanitizes retired IDs in a single non-corrupting pass.
         /// </summary>
+        /// <remarks>Pre: valid json, progression, and stageOf per LobbySave.FromJson; retiredIds optional. Post: returns sanitized LobbySave and populated non-null report. Side effects: none.</remarks>
         public static LobbySave LoadAndSanitize(
             string json,
             Progression progression,

@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "1f9a3a11",
+  "source_spec": "_game_specs/design/planet-world.md#季節",
+  "seasonal_planet_types": [
+    "verdant_planet",
+    "storm_planet",
+    "twilight_planet",
+    "mineral_planet",
+    "ocean_planet",
+    "gale_planet",
+    "radiant_planet"
+  ],
+  "seasonless_planet_types": [
+    "lava_planet",
+    "ice_crystal_planet",
+    "metal_planet"
+  ],
+  "exemptions": {
+    "exempt_planet_types": [
+      "ice_crystal_planet",
+      "lava_planet",
+      "metal_planet"
+    ],
+    "cold_band_abs_y_gt": 0.7,
+    "cold_band_landforms": [
+      "ice_field",
+      "ice_cap",
+      "tundra",
+      "glacier",
+      "cirque",
+      "moraine"
+    ],
+    "fallback_behavior": "use_terrain_table"
+  },
+  "seasons": [
+    {
+      "id": "spring",
+      "name_zh": "春",
+      "draw_weight_permille": 250,
+      "excluded_weather_kinds": [
+        "blizzard",
+        "heatwave"
+      ],
+      "excluded_weather_attrs": [
+        "snow",
+        "heat"
+      ],
+      "understory_weight_multipliers_permille": {
+        "flowers": 1500
+      },
+      "wild_creature_element_bonus_permille": {
+        "wood": 1200,
+        "wind": 1200
+      },
+      "exclusive_ingredient": {
+        "ingredient_id": "ing_spring_blossom",
+        "name_zh": "春櫻花瓣",
+        "tier": 1,
+        "gather_nodes": [
+          "flowers"
+        ]
+      },
+      "name_en": "Spring",
+      "name_ja": "春"
+    },
+    {
+      "id": "summer",
+      "name_zh": "夏",
+      "draw_weight_permille": 250,
+      "excluded_weather_kinds": [
+        "blizzard"
+      ],
+      "excluded_weather_attrs": [
+        "snow"
+      ],
+      "understory_weight_multipliers_permille": {
+        "fern": 1300,
+        "reed": 1300
+      },
+      "wild_creature_element_bonus_permille": {
+        "fire": 1200,
+        "thunder": 1200
+      },
+      "exclusive_ingredient": {
+        "ingredient_id": "ing_summer_berry",
+        "name_zh": "盛夏漿果",
+        "tier": 1,
+        "gather_nodes": [
+          "shrub",
+          "orchard"
+        ]
+      },
+      "name_en": "Summer",
+      "name_ja": "夏"
+    },
+    {
+      "id": "autumn",
+      "name_zh": "秋",
+      "draw_weight_permille": 250,
+      "excluded_weather_kinds": [
+        "heatwave"
+      ],
+      "excluded_weather_attrs": [
+        "heat"
+      ],
+      "understory_weight_multipliers_permille": {
+        "mushroom": 1500
+      },
+      "wild_creature_element_bonus_permille": {
+        "earth": 1200,
+        "shadow": 1200
+      },
+      "exclusive_ingredient": {
+        "ingredient_id": "ing_autumn_truffle",
+        "name_zh": "秋露松露",
+        "tier": 1,
+        "gather_nodes": [
+          "giant_mushroom",
+          "forest"
+        ]
+      },
+      "name_en": "Autumn",
+      "name_ja": "秋"
+    },
+    {
+      "id": "winter",
+      "name_zh": "冬",
+      "draw_weight_permille": 250,
+      "excluded_weather_kinds": [
+        "heatwave",
+        "thunderstorm"
+      ],
+      "excluded_weather_attrs": [
+        "heat",
+        "thunder"
+      ],
+      "understory_weight_multipliers_permille": {
+        "flowers": 0
+      },
+      "wild_creature_element_bonus_permille": {
+        "ice": 1200,
+        "water": 1200
+      },
+      "exclusive_ingredient": {
+        "ingredient_id": "ing_winter_frostleaf",
+        "name_zh": "冬霜冰葉",
+        "tier": 1,
+        "gather_nodes": [
+          "conifer",
+          "snow_rock"
+        ]
+      },
+      "name_en": "Winter",
+      "name_ja": "冬"
+    }
+  ]
+}

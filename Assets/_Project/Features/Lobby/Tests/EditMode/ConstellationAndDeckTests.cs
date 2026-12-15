@@ -1,7 +1,7 @@
+using System;
 using System.IO;
 using Cosmimera.Core.Contracts;
 using NUnit.Framework;
-using UnityEngine;
 
 namespace Cosmimera.Lobby.Tests
 {
@@ -15,7 +15,7 @@ namespace Cosmimera.Lobby.Tests
                 "verdant_planet", "lava_planet", "ice_crystal_planet", "storm_planet", "mineral_planet",
                 "twilight_planet", "ocean_planet", "gale_planet", "radiant_planet", "metal_planet",
             };
-            string strings = File.ReadAllText(Path.Combine(Application.dataPath, "_Project", "Data", "Copy", "strings.json"));
+            string strings = File.ReadAllText(ResolveStringsJsonPath());
 
             Assert.That(ConstellationCatalog.All.Count, Is.EqualTo(10));
             foreach (string id in planetTypes)
@@ -60,6 +60,24 @@ namespace Cosmimera.Lobby.Tests
 
             Assert.Throws<ContractException>(() => SteamDeckCompliance.Evaluate(0, 800, 14, true,
                 PerformancePreset.SteamDeck800p, "/home/deck/lobby.json"));
+        }
+
+        private static string ResolveStringsJsonPath()
+        {
+            string relative = Path.Combine("Assets", "_Project", "Data", "Copy", "strings.json");
+            string[] roots = { Directory.GetCurrentDirectory(), AppContext.BaseDirectory };
+            foreach (string root in roots)
+            {
+                if (string.IsNullOrEmpty(root)) continue;
+                DirectoryInfo dir = new DirectoryInfo(root);
+                while (dir != null)
+                {
+                    string candidate = Path.Combine(dir.FullName, relative);
+                    if (File.Exists(candidate)) return candidate;
+                    dir = dir.Parent;
+                }
+            }
+            return Path.GetFullPath(relative);
         }
     }
 }

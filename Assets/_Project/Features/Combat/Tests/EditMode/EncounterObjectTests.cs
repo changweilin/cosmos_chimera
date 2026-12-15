@@ -383,7 +383,7 @@ namespace Cosmimera.Combat.Tests
             Assert.That(e.Units[support].TargetId, Is.EqualTo(CombatAi.NoTarget));
         }
 
-        // FENCE check for FillObjectEnemy: reach counts from the hit sphere's surface. The footprint keeps the main 5 m
+        // FENCE: check for FillObjectEnemy — reach counts from the hit sphere's surface. The footprint keeps the main 5 m
         // from the centre and the move reaches 1.5 m, so aiming at the centre would never cast.
         [Test]
         public void A_building_wider_than_the_reach_is_hit_from_its_wall()

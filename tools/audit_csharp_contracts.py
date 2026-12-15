@@ -34,6 +34,7 @@ TARGET_MODULES = [
 ]
 
 PURE_DOTNET_MODULES = {"Core", "Codex", "Crafting", "Food"}
+TIER4_MATH_ONLY_MODULES = {"Lobby", "Net", "WorldGen"}
 
 # Regexes for C# parsing
 TYPE_DECL_RE = re.compile(
@@ -259,6 +260,35 @@ def scan_cs_file(
                     ),
                     "snippet": raw_line.strip(),
                 })
+            elif module in TIER4_MATH_ONLY_MODULES:
+                if not is_test:
+                    findings.append({
+                        "severity": "high",
+                        "rule": "TIER4_PROD_USING_UNITYENGINE",
+                        "module": module,
+                        "file": rel_path,
+                        "line": idx,
+                        "symbol": None,
+                        "message": (
+                            f"Tier 4 math-only production module '{module}' contains `using UnityEngine` "
+                            "(only `Unity.Mathematics` is allowed; must have zero `UnityEngine` dependency)."
+                        ),
+                        "snippet": raw_line.strip(),
+                    })
+                else:
+                    findings.append({
+                        "severity": "low",
+                        "rule": "TIER4_TEST_USING_UNITYENGINE",
+                        "module": module,
+                        "file": rel_path,
+                        "line": idx,
+                        "symbol": None,
+                        "message": (
+                            f"Tier 4 EditMode test in '{module}' contains `using UnityEngine` "
+                            "(prefer pure .NET tests unless ScriptableObject fixtures are required)."
+                        ),
+                        "snippet": raw_line.strip(),
+                    })
 
         if FORBIDDEN_UNITY_RANDOM_RE.search(code):
             findings.append({
@@ -517,7 +547,7 @@ def scan_asmdef_file(rel_path: str, full_path: Path, module: str, findings: List
                 "snippet": ref,
             })
 
-    # Pure .NET module production asmdef should ideally set noEngineReferences: true
+    # Pure .NET / Tier 4 math-only module production asmdef should set noEngineReferences: true
     if not is_test and module in PURE_DOTNET_MODULES and not no_engine:
         findings.append({
             "severity": "low",
@@ -529,6 +559,20 @@ def scan_asmdef_file(rel_path: str, full_path: Path, module: str, findings: List
             "message": (
                 f"Pure .NET module production assembly `{asm_name}` has `noEngineReferences: false` "
                 "(setting `noEngineReferences: true` enforces pure .NET isolation at compile time)."
+            ),
+            "snippet": f'"noEngineReferences": {str(no_engine).lower()}',
+        })
+    elif not is_test and module in TIER4_MATH_ONLY_MODULES and not no_engine:
+        findings.append({
+            "severity": "low",
+            "rule": "TIER4_ASMDEF_ENGINE_REFS_ENABLED",
+            "module": module,
+            "file": rel_path,
+            "line": 1,
+            "symbol": asm_name,
+            "message": (
+                f"Tier 4 production assembly `{asm_name}` has `noEngineReferences: false` "
+                "(setting `noEngineReferences: true` enforces zero UnityEngine dependency at compile time)."
             ),
             "snippet": f'"noEngineReferences": {str(no_engine).lower()}',
         })
@@ -673,6 +717,7 @@ def main() -> None:
             "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "scanned_modules": TARGET_MODULES,
             "pure_dotnet_modules": sorted(PURE_DOTNET_MODULES),
+            "tier4_math_only_modules": sorted(TIER4_MATH_ONLY_MODULES),
         },
         "summary": {
             "total_files_scanned": len(all_files),
@@ -720,7 +765,7 @@ def main() -> None:
         "",
         "| 嚴重度 | 問題數 | 主要規則 |",
         "| --- | ---: | --- |",
-        f"| **High** | {totals.get('high', 0)} | 禁用 API、跨模組 Internal 引用、純 .NET 模組 `using UnityEngine` |",
+        f"| **High** | {totals.get('high', 0)} | 禁用 API、跨模組 Internal 引用、Tier 3/4 模組 `using UnityEngine` |",
         f"| **Med** | {totals.get('med', 0)} | Public API 缺漏 `Pre/Post/Side effects` 契約註解、`// FENCE:` 格式完整性 |",
         f"| **Low** | {totals.get('low', 0)} | 契約簡寫、partial 續檔無註解、純 .NET `.asmdef` `noEngineReferences`、UTF-8 BOM 等 |",
         f"| **合計** | **{len(findings)}** | — |",

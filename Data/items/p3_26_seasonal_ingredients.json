@@ -1,0 +1,122 @@
+[
+  {
+    "id": "ing_spring_blossom",
+    "category": "berry_herb",
+    "source": "forage_berries",
+    "element": "wood",
+    "tier": 1,
+    "raw_heal_percent": 6,
+    "role": "effect",
+    "tags": [
+      "herb"
+    ],
+    "cook_heal_percent": 8,
+    "effect": {
+      "family": "tame",
+      "element": "wood",
+      "points": 1
+    },
+    "l10n": {
+      "name": {
+        "zh-TW": "春櫻花瓣",
+        "en": "Spring Blossom Petal",
+        "ja": "春桜の花びら"
+      },
+      "description": {
+        "zh-TW": "僅於春季綻放的清香木屬花瓣，生食微甜回甘，入饌可調和溫潤花氣並提升野外收服親和力。",
+        "en": "Fragrant wood-attuned petals that bloom only in spring. Mildly sweet raw, and when brewed they soothe wild creatures to raise capture affinity.",
+        "ja": "春にのみ咲く芳香豊かな木属性の花びら。生でもほのかに甘く、料理に用いると野生宙獣の警戒を和らげ捕獲親和性を高める。"
+      }
+    }
+  },
+  {
+    "id": "ing_summer_berry",
+    "category": "berry_herb",
+    "source": "forage_berries",
+    "element": "fire",
+    "tier": 1,
+    "raw_heal_percent": 10,
+    "role": "effect",
+    "tags": [
+      "fruit"
+    ],
+    "cook_heal_percent": 12,
+    "effect": {
+      "family": "mastery",
+      "element": "fire",
+      "points": 1
+    },
+    "l10n": {
+      "name": {
+        "zh-TW": "盛夏熾莓",
+        "en": "Summer Sunberry",
+        "ja": "盛夏の熾ベリー"
+      },
+      "description": {
+        "zh-TW": "飽吸盛夏烈陽熟成的火屬漿果，果肉多汁微辣，入饌後能點燃體內元素熱流並強化火屬精通。",
+        "en": "Fire-attuned berries ripened under the summer sun. Juicy with a warm zest, cooking them kindles elemental heat and boosts Fire Mastery.",
+        "ja": "真夏の陽光をたっぷり浴びて熟した炎属性の漿果。瑞々しくほのかな辛味があり、調理すると炎属性の熟練度を引き上げる。"
+      }
+    }
+  },
+  {
+    "id": "ing_autumn_truffle",
+    "category": "fungi",
+    "source": "forage_fungi",
+    "element": "earth",
+    "tier": 1,
+    "raw_heal_percent": 0,
+    "role": "effect",
+    "tags": [
+      "mushroom"
+    ],
+    "cook_heal_percent": 10,
+    "effect": {
+      "family": "bounty",
+      "element": "earth",
+      "points": 1
+    },
+    "l10n": {
+      "name": {
+        "zh-TW": "秋露松露",
+        "en": "Autumn Dew Truffle",
+        "ja": "秋露トリュフ"
+      },
+      "description": {
+        "zh-TW": "深秋林地落葉層下孕育的地屬珍稀菌塊，不宜生食，經慢火燉煮可釋放濃郁土香與豐收祝福。",
+        "en": "A rare earth-attuned truffle unearthed beneath autumn leaf litter. Inedible raw, yet slow-simmering unlocks deep savory aroma and bountiful fortune.",
+        "ja": "晩秋の落ち葉の下で育まれる地属性の希少な菌塊。生食には向かないが、じっくり煮込むと芳醇な香りと収穫の恵みをもたらす。"
+      }
+    }
+  },
+  {
+    "id": "ing_winter_frostleaf",
+    "category": "berry_herb",
+    "source": "forage_berries",
+    "element": "ice",
+    "tier": 1,
+    "raw_heal_percent": 5,
+    "role": "effect",
+    "tags": [
+      "herb"
+    ],
+    "cook_heal_percent": 6,
+    "effect": {
+      "family": "resist",
+      "element": "ice",
+      "points": 1
+    },
+    "l10n": {
+      "name": {
+        "zh-TW": "冬霜葉",
+        "en": "Winter Frostleaf",
+        "ja": "冬霜の葉"
+      },
+      "description": {
+        "zh-TW": "覆著細碎銀霜仍翠綠不凋的冰屬草葉，入口沁涼醒神，蒸煮入湯可凝結寒意並增強冰屬抗性。",
+        "en": "Crisp ice-attuned leaves dusted with winter rime. Refreshingly cool raw, and steaming them fortifies the body with steady Ice Resistance.",
+        "ja": "銀霜をまとっても枯れぬ氷属性の薬草葉。口に含むと清涼感があり、蒸し煮にすると身体の氷属性耐性を高めてくれる。"
+      }
+    }
+  }
+]

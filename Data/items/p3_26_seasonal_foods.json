@@ -1,0 +1,172 @@
+[
+  {
+    "id": "food_spring_blossom_tea",
+    "cooking_method": "chill_brew",
+    "target": "player_and_party",
+    "element": "wood",
+    "tier": 1,
+    "output_qty": 1,
+    "ingredients": [
+      {
+        "ingredient_id": "ing_spring_blossom",
+        "qty": 2
+      },
+      {
+        "ingredient_id": "ing_tea_leaf",
+        "qty": 1
+      }
+    ],
+    "heal_percent": 18,
+    "player_heal_percent": 20,
+    "catch_rate_bonus_percent": 10,
+    "duration_ms": 120000,
+    "effects": [
+      {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": 8
+        }
+      }
+    ],
+    "l10n": {
+      "name": {
+        "zh-TW": "春櫻冷泡花茶",
+        "en": "Spring Blossom Cold-Brew Tea",
+        "ja": "春桜の冷浸し花茶"
+      },
+      "description": {
+        "zh-TW": "以春櫻花瓣與嫩茶葉冷泡而成的清雅茶飲。回復角色與隊伍生命，並在 120 秒內提升移動速度 8% 與收服成功率 10%。",
+        "en": "A crisp cold-brewed infusion of spring petals and tender tea leaves. Restores player and party HP while granting +8% movement speed and +10% capture rate for\n120s.",
+        "ja": "春桜の花びらと若茶葉を冷水でじっくり抽出した花茶。主人公と手持ちのHPを回復し、120秒間移動速度を8%、捕獲成功率を10%上昇させる。"
+      }
+    }
+  },
+  {
+    "id": "food_summer_berry_compote",
+    "cooking_method": "cold_mix",
+    "target": "player_and_party",
+    "element": "fire",
+    "tier": 1,
+    "output_qty": 1,
+    "ingredients": [
+      {
+        "ingredient_id": "ing_summer_berry",
+        "qty": 2
+      },
+      {
+        "ingredient_id": "ing_cane_sugar",
+        "qty": 1
+      }
+    ],
+    "heal_percent": 24,
+    "player_heal_percent": 25,
+    "duration_ms": 120000,
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "fire",
+          "delta": 12
+        }
+      }
+    ],
+    "l10n": {
+      "name": {
+        "zh-TW": "盛夏熾莓蜜漬盅",
+        "en": "Summer Sunberry Compote",
+        "ja": "盛夏熾ベリーの蜜漬けコンポート"
+      },
+      "description": {
+        "zh-TW": "以盛夏熾莓與蔗糖冰鎮拌漬的酸甜果盅。回復角色與隊伍生命，並在 120 秒內提升火屬性元素精通 12 點。",
+        "en": "A chilled, tangy-sweet compote of summer sunberries and cane sugar. Restores player and party HP while boosting Fire Mastery by 12 for 120s.",
+        "ja": "盛夏の熾ベリーをきび糖で冷やし漬けた甘酸っぱい果物鉢。主人公と手持ちのHPを回復し、120秒間炎属性の元素熟練度を12上昇させる。"
+      }
+    }
+  },
+  {
+    "id": "food_autumn_truffle_soup",
+    "cooking_method": "stew",
+    "target": "player_and_party",
+    "element": "earth",
+    "tier": 1,
+    "output_qty": 1,
+    "ingredients": [
+      {
+        "ingredient_id": "ing_autumn_truffle",
+        "qty": 2
+      },
+      {
+        "ingredient_id": "ing_chimera_milk",
+        "qty": 1
+      }
+    ],
+    "heal_percent": 26,
+    "player_heal_percent": 25,
+    "drop_rate_bonus_percent": 12,
+    "duration_ms": 150000,
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "earth",
+          "delta": 10
+        }
+      }
+    ],
+    "l10n": {
+      "name": {
+        "zh-TW": "秋露松露奶香濃湯",
+        "en": "Autumn Truffle Cream Soup",
+        "ja": "秋露トリュフのクリームスープ"
+      },
+      "description": {
+        "zh-TW": "以秋露松露與宙獸鮮乳文火慢燉的醇厚濃湯。回復角色與隊伍生命，並在 150 秒內提升地屬性抗性 10 點與素材掉落率 12%。",
+        "en": "A velvety soup slow-simmered with autumn truffles and chimera milk. Restores player and party HP while granting +10 Earth Resistance and +12% drop rate for\n150s.",
+        "ja": "秋露トリュフと宙獣ミルクを弱火で煮込んだ濃厚スープ。主人公と手持ちのHPを回復し、150秒間地属性耐性を10、ドロップ率を12%上昇させる。"
+      }
+    }
+  },
+  {
+    "id": "food_winter_frostleaf_brew",
+    "cooking_method": "steam",
+    "target": "player_and_party",
+    "element": "ice",
+    "tier": 1,
+    "output_qty": 1,
+    "ingredients": [
+      {
+        "ingredient_id": "ing_winter_frostleaf",
+        "qty": 2
+      },
+      {
+        "ingredient_id": "ing_wild_root",
+        "qty": 1
+      }
+    ],
+    "heal_percent": 20,
+    "player_heal_percent": 22,
+    "cleanse_negative_effects": true,
+    "duration_ms": 150000,
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "ice",
+          "delta": 15
+        }
+      }
+    ],
+    "l10n": {
+      "name": {
+        "zh-TW": "冬霜清心蒸露",
+        "en": "Winter Frostleaf Steamed Brew",
+        "ja": "冬霜の清心蒸し煎じ"
+      },
+      "description": {
+        "zh-TW": "以冬霜葉與野根隔水蒸煉而成的清冽熱飲。回復角色與隊伍生命、立即淨化負面異常，並在 150 秒內提升冰屬性抗性 15 點。",
+        "en": "A clarifying steamed decoction of winter frostleaf and wild root. Restores player and party HP, cleanses negative ailments, and grants +15 Ice Resistance for\n150s.",
+        "ja": "冬霜の葉と野根を蒸し煎じた清冽な温飲。主人公と手持ちのHPを回復し状態異常を浄化、さらに150秒間氷属性耐性を15上昇させる。"
+      }
+    }
+  }
+]

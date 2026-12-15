@@ -145,6 +145,12 @@ namespace Cosmimera.Lobby
         public IReadOnlyList<StoryDialogueLine> Dialogue { get; }
         public IReadOnlyList<StoryChoice> Choices { get; }
 
+        /// <summary>Creates an immutable Black Hole core encounter plan.</summary>
+        /// <remarks>
+        /// Pre: battleId defined; eventId non-empty; anchorSettlementIndex in 0..8.
+        /// Post: all properties initialized with non-null strings and lists.
+        /// Side effects: none.
+        /// </remarks>
         public BlackHoleEncounterPlan(
             BlackHoleCoreBattleId battleId,
             string eventId,

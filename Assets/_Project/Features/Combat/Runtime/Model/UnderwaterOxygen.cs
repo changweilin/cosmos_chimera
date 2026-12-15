@@ -13,6 +13,9 @@ namespace Cosmimera.Combat
     /// Pure integer-millisecond state machine. Base capacity 90 s; Dive halves drain (0.5x = 180 s);
     /// ImmuneDeepSea grants infinite oxygen; surface (&lt;= 1 m), DeepSeaCity bubble dome, or DeepSeaVent bubble
     /// column recovers at 30 s/s. Hypoxia ticks every 1000 ms at 0 oxygen.
+    /// Pre: constructed with maxOxygenMs &gt;= 1000.
+    /// Post: OxygenMs stays within [0, MaxOxygenMs] and hypoxia accumulates deterministically in ms.
+    /// Side effects: mutates internal oxygen and hypoxia timers on step/reset calls.
     /// </remarks>
     public sealed class PlayerOxygen
     {

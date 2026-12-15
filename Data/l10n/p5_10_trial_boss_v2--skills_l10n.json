@@ -1,0 +1,630 @@
+{
+  "schema_version": "2.0",
+  "task_id": "WAVE3A-ISSUE-03",
+  "baseline_commit": "1f9a3a11",
+  "counts_per_locale": {
+    "moves": 30,
+    "traits": 20,
+    "total": 50
+  },
+  "locales": {
+    "zh-TW": {
+      "moves": {
+        "metal_trial_laboratory_strike": {
+          "name": "機房試煉強襲",
+          "description": "機房地形試煉王專屬★1金屬性基礎試煉主動技（威力 55）。"
+        },
+        "metal_trial_laboratory_surge": {
+          "name": "機房試煉狂潮",
+          "description": "機房地形試煉王專屬★2金屬性進階試煉高壓技能（威力 82）。"
+        },
+        "metal_trial_laboratory_cataclysm": {
+          "name": "機房試煉終焉",
+          "description": "機房地形試煉王專屬★3金屬性超載階專屬試煉奧義（威力 112）。"
+        },
+        "wood_trial_rainforest_strike": {
+          "name": "雨林試煉強襲",
+          "description": "雨林地形試煉王專屬★1木屬性基礎試煉主動技（威力 55）。"
+        },
+        "wood_trial_rainforest_surge": {
+          "name": "雨林試煉狂潮",
+          "description": "雨林地形試煉王專屬★2木屬性進階試煉高壓技能（威力 82）。"
+        },
+        "wood_trial_rainforest_cataclysm": {
+          "name": "雨林試煉終焉",
+          "description": "雨林地形試煉王專屬★3木屬性超載階專屬試煉奧義（威力 112）。"
+        },
+        "water_trial_deep_sea_strike": {
+          "name": "深海試煉強襲",
+          "description": "深海地形試煉王專屬★1水屬性基礎試煉主動技（威力 55）。"
+        },
+        "water_trial_deep_sea_surge": {
+          "name": "深海試煉狂潮",
+          "description": "深海地形試煉王專屬★2水屬性進階試煉高壓技能（威力 82）。"
+        },
+        "water_trial_deep_sea_cataclysm": {
+          "name": "深海試煉終焉",
+          "description": "深海地形試煉王專屬★3水屬性超載階專屬試煉奧義（威力 112）。"
+        },
+        "fire_trial_volcano_strike": {
+          "name": "火山試煉強襲",
+          "description": "火山地形試煉王專屬★1火屬性基礎試煉主動技（威力 55）。"
+        },
+        "fire_trial_volcano_surge": {
+          "name": "火山試煉狂潮",
+          "description": "火山地形試煉王專屬★2火屬性進階試煉高壓技能（威力 82）。"
+        },
+        "fire_trial_volcano_cataclysm": {
+          "name": "火山試煉終焉",
+          "description": "火山地形試煉王專屬★3火屬性超載階專屬試煉奧義（威力 112）。"
+        },
+        "earth_trial_cave_strike": {
+          "name": "洞窟試煉強襲",
+          "description": "洞窟地形試煉王專屬★1地屬性基礎試煉主動技（威力 55）。"
+        },
+        "earth_trial_cave_surge": {
+          "name": "洞窟試煉狂潮",
+          "description": "洞窟地形試煉王專屬★2地屬性進階試煉高壓技能（威力 82）。"
+        },
+        "earth_trial_cave_cataclysm": {
+          "name": "洞窟試煉終焉",
+          "description": "洞窟地形試煉王專屬★3地屬性超載階專屬試煉奧義（威力 112）。"
+        },
+        "ice_trial_ice_cap_strike": {
+          "name": "冰原試煉強襲",
+          "description": "冰原地形試煉王專屬★1冰屬性基礎試煉主動技（威力 55）。"
+        },
+        "ice_trial_ice_cap_surge": {
+          "name": "冰原試煉狂潮",
+          "description": "冰原地形試煉王專屬★2冰屬性進階試煉高壓技能（威力 82）。"
+        },
+        "ice_trial_ice_cap_cataclysm": {
+          "name": "冰原試煉終焉",
+          "description": "冰原地形試煉王專屬★3冰屬性超載階專屬試煉奧義（威力 112）。"
+        },
+        "thunder_trial_tower_strike": {
+          "name": "高塔試煉強襲",
+          "description": "高塔地形試煉王專屬★1雷屬性基礎試煉主動技（威力 55）。"
+        },
+        "thunder_trial_tower_surge": {
+          "name": "高塔試煉狂潮",
+          "description": "高塔地形試煉王專屬★2雷屬性進階試煉高壓技能（威力 82）。"
+        },
+        "thunder_trial_tower_cataclysm": {
+          "name": "高塔試煉終焉",
+          "description": "高塔地形試煉王專屬★3雷屬性超載階專屬試煉奧義（威力 112）。"
+        },
+        "wind_trial_space_strike": {
+          "name": "太空試煉強襲",
+          "description": "太空地形試煉王專屬★1風屬性基礎試煉主動技（威力 55）。"
+        },
+        "wind_trial_space_surge": {
+          "name": "太空試煉狂潮",
+          "description": "太空地形試煉王專屬★2風屬性進階試煉高壓技能（威力 82）。"
+        },
+        "wind_trial_space_cataclysm": {
+          "name": "太空試煉終焉",
+          "description": "太空地形試煉王專屬★3風屬性超載階專屬試煉奧義（威力 112）。"
+        },
+        "shadow_trial_labyrinth_strike": {
+          "name": "迷宮試煉強襲",
+          "description": "迷宮地形試煉王專屬★1暗屬性基礎試煉主動技（威力 55）。"
+        },
+        "shadow_trial_labyrinth_surge": {
+          "name": "迷宮試煉狂潮",
+          "description": "迷宮地形試煉王專屬★2暗屬性進階試煉高壓技能（威力 82）。"
+        },
+        "shadow_trial_labyrinth_cataclysm": {
+          "name": "迷宮試煉終焉",
+          "description": "迷宮地形試煉王專屬★3暗屬性超載階專屬試煉奧義（威力 112）。"
+        },
+        "light_trial_temple_strike": {
+          "name": "神殿試煉強襲",
+          "description": "神殿地形試煉王專屬★1光屬性基礎試煉主動技（威力 55）。"
+        },
+        "light_trial_temple_surge": {
+          "name": "神殿試煉狂潮",
+          "description": "神殿地形試煉王專屬★2光屬性進階試煉高壓技能（威力 82）。"
+        },
+        "light_trial_temple_cataclysm": {
+          "name": "神殿試煉終焉",
+          "description": "神殿地形試煉王專屬★3光屬性超載階專屬試煉奧義（威力 112）。"
+        }
+      },
+      "traits": {
+        "trait_trial_laboratory_ward": {
+          "name": "機房試煉庇護",
+          "description": "★1試煉被動技：常駐強化對應試煉屬性之防護抗性。"
+        },
+        "trait_trial_laboratory_dominion": {
+          "name": "機房試煉主宰",
+          "description": "★2試煉被動技：生命低於門檻時覺醒試煉主宰之力，強化屬性精熟與異常抗性。"
+        },
+        "trait_trial_rainforest_ward": {
+          "name": "雨林試煉庇護",
+          "description": "★1試煉被動技：常駐強化對應試煉屬性之防護抗性。"
+        },
+        "trait_trial_rainforest_dominion": {
+          "name": "雨林試煉主宰",
+          "description": "★2試煉被動技：生命低於門檻時覺醒試煉主宰之力，強化屬性精熟與異常抗性。"
+        },
+        "trait_trial_deep_sea_ward": {
+          "name": "深海試煉庇護",
+          "description": "★1試煉被動技：常駐強化對應試煉屬性之防護抗性。"
+        },
+        "trait_trial_deep_sea_dominion": {
+          "name": "深海試煉主宰",
+          "description": "★2試煉被動技：生命低於門檻時覺醒試煉主宰之力，強化屬性精熟與異常抗性。"
+        },
+        "trait_trial_volcano_ward": {
+          "name": "火山試煉庇護",
+          "description": "★1試煉被動技：常駐強化對應試煉屬性之防護抗性。"
+        },
+        "trait_trial_volcano_dominion": {
+          "name": "火山試煉主宰",
+          "description": "★2試煉被動技：生命低於門檻時覺醒試煉主宰之力，強化屬性精熟與異常抗性。"
+        },
+        "trait_trial_cave_ward": {
+          "name": "洞窟試煉庇護",
+          "description": "★1試煉被動技：常駐強化對應試煉屬性之防護抗性。"
+        },
+        "trait_trial_cave_dominion": {
+          "name": "洞窟試煉主宰",
+          "description": "★2試煉被動技：生命低於門檻時覺醒試煉主宰之力，強化屬性精熟與異常抗性。"
+        },
+        "trait_trial_ice_cap_ward": {
+          "name": "冰原試煉庇護",
+          "description": "★1試煉被動技：常駐強化對應試煉屬性之防護抗性。"
+        },
+        "trait_trial_ice_cap_dominion": {
+          "name": "冰原試煉主宰",
+          "description": "★2試煉被動技：生命低於門檻時覺醒試煉主宰之力，強化屬性精熟與異常抗性。"
+        },
+        "trait_trial_tower_ward": {
+          "name": "高塔試煉庇護",
+          "description": "★1試煉被動技：常駐強化對應試煉屬性之防護抗性。"
+        },
+        "trait_trial_tower_dominion": {
+          "name": "高塔試煉主宰",
+          "description": "★2試煉被動技：生命低於門檻時覺醒試煉主宰之力，強化屬性精熟與異常抗性。"
+        },
+        "trait_trial_space_ward": {
+          "name": "太空試煉庇護",
+          "description": "★1試煉被動技：常駐強化對應試煉屬性之防護抗性。"
+        },
+        "trait_trial_space_dominion": {
+          "name": "太空試煉主宰",
+          "description": "★2試煉被動技：生命低於門檻時覺醒試煉主宰之力，強化屬性精熟與異常抗性。"
+        },
+        "trait_trial_labyrinth_ward": {
+          "name": "迷宮試煉庇護",
+          "description": "★1試煉被動技：常駐強化對應試煉屬性之防護抗性。"
+        },
+        "trait_trial_labyrinth_dominion": {
+          "name": "迷宮試煉主宰",
+          "description": "★2試煉被動技：生命低於門檻時覺醒試煉主宰之力，強化屬性精熟與異常抗性。"
+        },
+        "trait_trial_temple_ward": {
+          "name": "神殿試煉庇護",
+          "description": "★1試煉被動技：常駐強化對應試煉屬性之防護抗性。"
+        },
+        "trait_trial_temple_dominion": {
+          "name": "神殿試煉主宰",
+          "description": "★2試煉被動技：生命低於門檻時覺醒試煉主宰之力，強化屬性精熟與異常抗性。"
+        }
+      }
+    },
+    "en": {
+      "moves": {
+        "metal_trial_laboratory_strike": {
+          "name": "Laboratory Trial Strike",
+          "description": "Core trial active attack of the Laboratory trial guardian (1-star Metal, power 55)."
+        },
+        "metal_trial_laboratory_surge": {
+          "name": "Laboratory Trial Surge",
+          "description": "Advanced high-pressure trial skill of the Laboratory trial guardian (2-star Metal, power 82)."
+        },
+        "metal_trial_laboratory_cataclysm": {
+          "name": "Lab Trial Cataclysm",
+          "description": "Overload-tier signature trial ultimate of the Laboratory trial guardian (3-star Metal, power 112)."
+        },
+        "wood_trial_rainforest_strike": {
+          "name": "Rainforest Trial Strike",
+          "description": "Core trial active attack of the Rainforest trial guardian (1-star Wood, power 55)."
+        },
+        "wood_trial_rainforest_surge": {
+          "name": "Rainforest Trial Surge",
+          "description": "Advanced high-pressure trial skill of the Rainforest trial guardian (2-star Wood, power 82)."
+        },
+        "wood_trial_rainforest_cataclysm": {
+          "name": "Rainforest Cataclysm",
+          "description": "Overload-tier signature trial ultimate of the Rainforest trial guardian (3-star Wood, power 112)."
+        },
+        "water_trial_deep_sea_strike": {
+          "name": "Deep-Sea Trial Strike",
+          "description": "Core trial active attack of the Deep-Sea trial guardian (1-star Water, power 55)."
+        },
+        "water_trial_deep_sea_surge": {
+          "name": "Deep-Sea Trial Surge",
+          "description": "Advanced high-pressure trial skill of the Deep-Sea trial guardian (2-star Water, power 82)."
+        },
+        "water_trial_deep_sea_cataclysm": {
+          "name": "Deep-Sea Trial Cataclysm",
+          "description": "Overload-tier signature trial ultimate of the Deep-Sea trial guardian (3-star Water, power 112)."
+        },
+        "fire_trial_volcano_strike": {
+          "name": "Volcanic Trial Strike",
+          "description": "Core trial active attack of the Volcanic trial guardian (1-star Fire, power 55)."
+        },
+        "fire_trial_volcano_surge": {
+          "name": "Volcanic Trial Surge",
+          "description": "Advanced high-pressure trial skill of the Volcanic trial guardian (2-star Fire, power 82)."
+        },
+        "fire_trial_volcano_cataclysm": {
+          "name": "Volcanic Trial Cataclysm",
+          "description": "Overload-tier signature trial ultimate of the Volcanic trial guardian (3-star Fire, power 112)."
+        },
+        "earth_trial_cave_strike": {
+          "name": "Cavern Trial Strike",
+          "description": "Core trial active attack of the Cavern trial guardian (1-star Earth, power 55)."
+        },
+        "earth_trial_cave_surge": {
+          "name": "Cavern Trial Surge",
+          "description": "Advanced high-pressure trial skill of the Cavern trial guardian (2-star Earth, power 82)."
+        },
+        "earth_trial_cave_cataclysm": {
+          "name": "Cavern Trial Cataclysm",
+          "description": "Overload-tier signature trial ultimate of the Cavern trial guardian (3-star Earth, power 112)."
+        },
+        "ice_trial_ice_cap_strike": {
+          "name": "Ice-Cap Trial Strike",
+          "description": "Core trial active attack of the Ice-Cap trial guardian (1-star Ice, power 55)."
+        },
+        "ice_trial_ice_cap_surge": {
+          "name": "Ice-Cap Trial Surge",
+          "description": "Advanced high-pressure trial skill of the Ice-Cap trial guardian (2-star Ice, power 82)."
+        },
+        "ice_trial_ice_cap_cataclysm": {
+          "name": "Ice-Cap Trial Cataclysm",
+          "description": "Overload-tier signature trial ultimate of the Ice-Cap trial guardian (3-star Ice, power 112)."
+        },
+        "thunder_trial_tower_strike": {
+          "name": "Sky-Tower Trial Strike",
+          "description": "Core trial active attack of the Sky-Tower trial guardian (1-star Thunder, power 55)."
+        },
+        "thunder_trial_tower_surge": {
+          "name": "Sky-Tower Trial Surge",
+          "description": "Advanced high-pressure trial skill of the Sky-Tower trial guardian (2-star Thunder, power 82)."
+        },
+        "thunder_trial_tower_cataclysm": {
+          "name": "Sky-Tower Cataclysm",
+          "description": "Overload-tier signature trial ultimate of the Sky-Tower trial guardian (3-star Thunder, power 112)."
+        },
+        "wind_trial_space_strike": {
+          "name": "Orbital Trial Strike",
+          "description": "Core trial active attack of the Orbital Space trial guardian (1-star Wind, power 55)."
+        },
+        "wind_trial_space_surge": {
+          "name": "Orbital Trial Surge",
+          "description": "Advanced high-pressure trial skill of the Orbital Space trial guardian (2-star Wind, power 82)."
+        },
+        "wind_trial_space_cataclysm": {
+          "name": "Orbital Cataclysm",
+          "description": "Overload-tier signature trial ultimate of the Orbital Space trial guardian (3-star Wind, power 112)."
+        },
+        "shadow_trial_labyrinth_strike": {
+          "name": "Labyrinth Trial Strike",
+          "description": "Core trial active attack of the Labyrinth trial guardian (1-star Shadow, power 55)."
+        },
+        "shadow_trial_labyrinth_surge": {
+          "name": "Labyrinth Trial Surge",
+          "description": "Advanced high-pressure trial skill of the Labyrinth trial guardian (2-star Shadow, power 82)."
+        },
+        "shadow_trial_labyrinth_cataclysm": {
+          "name": "Labyrinth Cataclysm",
+          "description": "Overload-tier signature trial ultimate of the Labyrinth trial guardian (3-star Shadow, power 112)."
+        },
+        "light_trial_temple_strike": {
+          "name": "Temple Trial Strike",
+          "description": "Core trial active attack of the Temple trial guardian (1-star Light, power 55)."
+        },
+        "light_trial_temple_surge": {
+          "name": "Temple Trial Surge",
+          "description": "Advanced high-pressure trial skill of the Temple trial guardian (2-star Light, power 82)."
+        },
+        "light_trial_temple_cataclysm": {
+          "name": "Temple Trial Cataclysm",
+          "description": "Overload-tier signature trial ultimate of the Temple trial guardian (3-star Light, power 112)."
+        }
+      },
+      "traits": {
+        "trait_trial_laboratory_ward": {
+          "name": "Laboratory Trial Ward",
+          "description": "1-star trial passive: Permanently bolsters elemental resistance aligned to the trial terrain."
+        },
+        "trait_trial_laboratory_dominion": {
+          "name": "Laboratory Trial Dominion",
+          "description": "2-star trial passive: Awakens trial dominion below the HP threshold, boosting elemental mastery and ailment resistance."
+        },
+        "trait_trial_rainforest_ward": {
+          "name": "Rainforest Trial Ward",
+          "description": "1-star trial passive: Permanently bolsters elemental resistance aligned to the trial terrain."
+        },
+        "trait_trial_rainforest_dominion": {
+          "name": "Rainforest Trial Dominion",
+          "description": "2-star trial passive: Awakens trial dominion below the HP threshold, boosting elemental mastery and ailment resistance."
+        },
+        "trait_trial_deep_sea_ward": {
+          "name": "Deep-Sea Trial Ward",
+          "description": "1-star trial passive: Permanently bolsters elemental resistance aligned to the trial terrain."
+        },
+        "trait_trial_deep_sea_dominion": {
+          "name": "Deep-Sea Trial Dominion",
+          "description": "2-star trial passive: Awakens trial dominion below the HP threshold, boosting elemental mastery and ailment resistance."
+        },
+        "trait_trial_volcano_ward": {
+          "name": "Volcanic Trial Ward",
+          "description": "1-star trial passive: Permanently bolsters elemental resistance aligned to the trial terrain."
+        },
+        "trait_trial_volcano_dominion": {
+          "name": "Volcanic Trial Dominion",
+          "description": "2-star trial passive: Awakens trial dominion below the HP threshold, boosting elemental mastery and ailment resistance."
+        },
+        "trait_trial_cave_ward": {
+          "name": "Cavern Trial Ward",
+          "description": "1-star trial passive: Permanently bolsters elemental resistance aligned to the trial terrain."
+        },
+        "trait_trial_cave_dominion": {
+          "name": "Cavern Trial Dominion",
+          "description": "2-star trial passive: Awakens trial dominion below the HP threshold, boosting elemental mastery and ailment resistance."
+        },
+        "trait_trial_ice_cap_ward": {
+          "name": "Ice-Cap Trial Ward",
+          "description": "1-star trial passive: Permanently bolsters elemental resistance aligned to the trial terrain."
+        },
+        "trait_trial_ice_cap_dominion": {
+          "name": "Ice-Cap Trial Dominion",
+          "description": "2-star trial passive: Awakens trial dominion below the HP threshold, boosting elemental mastery and ailment resistance."
+        },
+        "trait_trial_tower_ward": {
+          "name": "Sky-Tower Trial Ward",
+          "description": "1-star trial passive: Permanently bolsters elemental resistance aligned to the trial terrain."
+        },
+        "trait_trial_tower_dominion": {
+          "name": "Sky-Tower Trial Dominion",
+          "description": "2-star trial passive: Awakens trial dominion below the HP threshold, boosting elemental mastery and ailment resistance."
+        },
+        "trait_trial_space_ward": {
+          "name": "Orbital Space Trial Ward",
+          "description": "1-star trial passive: Permanently bolsters elemental resistance aligned to the trial terrain."
+        },
+        "trait_trial_space_dominion": {
+          "name": "Orbital Space Trial Dominion",
+          "description": "2-star trial passive: Awakens trial dominion below the HP threshold, boosting elemental mastery and ailment resistance."
+        },
+        "trait_trial_labyrinth_ward": {
+          "name": "Labyrinth Trial Ward",
+          "description": "1-star trial passive: Permanently bolsters elemental resistance aligned to the trial terrain."
+        },
+        "trait_trial_labyrinth_dominion": {
+          "name": "Labyrinth Trial Dominion",
+          "description": "2-star trial passive: Awakens trial dominion below the HP threshold, boosting elemental mastery and ailment resistance."
+        },
+        "trait_trial_temple_ward": {
+          "name": "Temple Trial Ward",
+          "description": "1-star trial passive: Permanently bolsters elemental resistance aligned to the trial terrain."
+        },
+        "trait_trial_temple_dominion": {
+          "name": "Temple Trial Dominion",
+          "description": "2-star trial passive: Awakens trial dominion below the HP threshold, boosting elemental mastery and ailment resistance."
+        }
+      }
+    },
+    "ja": {
+      "moves": {
+        "metal_trial_laboratory_strike": {
+          "name": "電算機室・試練強襲",
+          "description": "電算機室試練王の専用★1鋼属性基本試練アクティブ技（威力 55）。"
+        },
+        "metal_trial_laboratory_surge": {
+          "name": "電算機室・試練狂潮",
+          "description": "電算機室試練王の専用★2鋼属性上級高圧試練スキル（威力 82）。"
+        },
+        "metal_trial_laboratory_cataclysm": {
+          "name": "電算機室・試練終焉",
+          "description": "電算機室試練王の専用★3鋼属性過負荷体専用の試練奥義（威力 112）。"
+        },
+        "wood_trial_rainforest_strike": {
+          "name": "熱帯雨林・試練強襲",
+          "description": "熱帯雨林試練王の専用★1木属性基本試練アクティブ技（威力 55）。"
+        },
+        "wood_trial_rainforest_surge": {
+          "name": "熱帯雨林・試練狂潮",
+          "description": "熱帯雨林試練王の専用★2木属性上級高圧試練スキル（威力 82）。"
+        },
+        "wood_trial_rainforest_cataclysm": {
+          "name": "熱帯雨林・試練終焉",
+          "description": "熱帯雨林試練王の専用★3木属性過負荷体専用の試練奥義（威力 112）。"
+        },
+        "water_trial_deep_sea_strike": {
+          "name": "深海・試練強襲",
+          "description": "深海試練王の専用★1水属性基本試練アクティブ技（威力 55）。"
+        },
+        "water_trial_deep_sea_surge": {
+          "name": "深海・試練狂潮",
+          "description": "深海試練王の専用★2水属性上級高圧試練スキル（威力 82）。"
+        },
+        "water_trial_deep_sea_cataclysm": {
+          "name": "深海・試練終焉",
+          "description": "深海試練王の専用★3水属性過負荷体専用の試練奥義（威力 112）。"
+        },
+        "fire_trial_volcano_strike": {
+          "name": "火山・試練強襲",
+          "description": "火山試練王の専用★1炎属性基本試練アクティブ技（威力 55）。"
+        },
+        "fire_trial_volcano_surge": {
+          "name": "火山・試練狂潮",
+          "description": "火山試練王の専用★2炎属性上級高圧試練スキル（威力 82）。"
+        },
+        "fire_trial_volcano_cataclysm": {
+          "name": "火山・試練終焉",
+          "description": "火山試練王の専用★3炎属性過負荷体専用の試練奥義（威力 112）。"
+        },
+        "earth_trial_cave_strike": {
+          "name": "洞窟・試練強襲",
+          "description": "洞窟試練王の専用★1地属性基本試練アクティブ技（威力 55）。"
+        },
+        "earth_trial_cave_surge": {
+          "name": "洞窟・試練狂潮",
+          "description": "洞窟試練王の専用★2地属性上級高圧試練スキル（威力 82）。"
+        },
+        "earth_trial_cave_cataclysm": {
+          "name": "洞窟・試練終焉",
+          "description": "洞窟試練王の専用★3地属性過負荷体専用の試練奥義（威力 112）。"
+        },
+        "ice_trial_ice_cap_strike": {
+          "name": "氷原・試練強襲",
+          "description": "氷原試練王の専用★1氷属性基本試練アクティブ技（威力 55）。"
+        },
+        "ice_trial_ice_cap_surge": {
+          "name": "氷原・試練狂潮",
+          "description": "氷原試練王の専用★2氷属性上級高圧試練スキル（威力 82）。"
+        },
+        "ice_trial_ice_cap_cataclysm": {
+          "name": "氷原・試練終焉",
+          "description": "氷原試練王の専用★3氷属性過負荷体専用の試練奥義（威力 112）。"
+        },
+        "thunder_trial_tower_strike": {
+          "name": "高塔・試練強襲",
+          "description": "高塔試練王の専用★1雷属性基本試練アクティブ技（威力 55）。"
+        },
+        "thunder_trial_tower_surge": {
+          "name": "高塔・試練狂潮",
+          "description": "高塔試練王の専用★2雷属性上級高圧試練スキル（威力 82）。"
+        },
+        "thunder_trial_tower_cataclysm": {
+          "name": "高塔・試練終焉",
+          "description": "高塔試練王の専用★3雷属性過負荷体専用の試練奥義（威力 112）。"
+        },
+        "wind_trial_space_strike": {
+          "name": "宇宙空間・試練強襲",
+          "description": "宇宙空間試練王の専用★1風属性基本試練アクティブ技（威力 55）。"
+        },
+        "wind_trial_space_surge": {
+          "name": "宇宙空間・試練狂潮",
+          "description": "宇宙空間試練王の専用★2風属性上級高圧試練スキル（威力 82）。"
+        },
+        "wind_trial_space_cataclysm": {
+          "name": "宇宙空間・試練終焉",
+          "description": "宇宙空間試練王の専用★3風属性過負荷体専用の試練奥義（威力 112）。"
+        },
+        "shadow_trial_labyrinth_strike": {
+          "name": "迷宮・試練強襲",
+          "description": "迷宮試練王の専用★1闇属性基本試練アクティブ技（威力 55）。"
+        },
+        "shadow_trial_labyrinth_surge": {
+          "name": "迷宮・試練狂潮",
+          "description": "迷宮試練王の専用★2闇属性上級高圧試練スキル（威力 82）。"
+        },
+        "shadow_trial_labyrinth_cataclysm": {
+          "name": "迷宮・試練終焉",
+          "description": "迷宮試練王の専用★3闇属性過負荷体専用の試練奥義（威力 112）。"
+        },
+        "light_trial_temple_strike": {
+          "name": "神殿・試練強襲",
+          "description": "神殿試練王の専用★1光属性基本試練アクティブ技（威力 55）。"
+        },
+        "light_trial_temple_surge": {
+          "name": "神殿・試練狂潮",
+          "description": "神殿試練王の専用★2光属性上級高圧試練スキル（威力 82）。"
+        },
+        "light_trial_temple_cataclysm": {
+          "name": "神殿・試練終焉",
+          "description": "神殿試練王の専用★3光属性過負荷体専用の試練奥義（威力 112）。"
+        }
+      },
+      "traits": {
+        "trait_trial_laboratory_ward": {
+          "name": "電算機室試練庇護",
+          "description": "★1試練パッシブ：常時、試練地形に対応する属性耐性を高める。"
+        },
+        "trait_trial_laboratory_dominion": {
+          "name": "電算機室試練主宰",
+          "description": "★2試練パッシブ：HPが閾値を下回ると試練主宰の力を覚醒させ、属性熟練と状態異常耐性を高める。"
+        },
+        "trait_trial_rainforest_ward": {
+          "name": "熱帯雨林試練庇護",
+          "description": "★1試練パッシブ：常時、試練地形に対応する属性耐性を高める。"
+        },
+        "trait_trial_rainforest_dominion": {
+          "name": "熱帯雨林試練主宰",
+          "description": "★2試練パッシブ：HPが閾値を下回ると試練主宰の力を覚醒させ、属性熟練と状態異常耐性を高める。"
+        },
+        "trait_trial_deep_sea_ward": {
+          "name": "深海試練庇護",
+          "description": "★1試練パッシブ：常時、試練地形に対応する属性耐性を高める。"
+        },
+        "trait_trial_deep_sea_dominion": {
+          "name": "深海試練主宰",
+          "description": "★2試練パッシブ：HPが閾値を下回ると試練主宰の力を覚醒させ、属性熟練と状態異常耐性を高める。"
+        },
+        "trait_trial_volcano_ward": {
+          "name": "火山試練庇護",
+          "description": "★1試練パッシブ：常時、試練地形に対応する属性耐性を高める。"
+        },
+        "trait_trial_volcano_dominion": {
+          "name": "火山試練主宰",
+          "description": "★2試練パッシブ：HPが閾値を下回ると試練主宰の力を覚醒させ、属性熟練と状態異常耐性を高める。"
+        },
+        "trait_trial_cave_ward": {
+          "name": "洞窟試練庇護",
+          "description": "★1試練パッシブ：常時、試練地形に対応する属性耐性を高める。"
+        },
+        "trait_trial_cave_dominion": {
+          "name": "洞窟試練主宰",
+          "description": "★2試練パッシブ：HPが閾値を下回ると試練主宰の力を覚醒させ、属性熟練と状態異常耐性を高める。"
+        },
+        "trait_trial_ice_cap_ward": {
+          "name": "氷原試練庇護",
+          "description": "★1試練パッシブ：常時、試練地形に対応する属性耐性を高める。"
+        },
+        "trait_trial_ice_cap_dominion": {
+          "name": "氷原試練主宰",
+          "description": "★2試練パッシブ：HPが閾値を下回ると試練主宰の力を覚醒させ、属性熟練と状態異常耐性を高める。"
+        },
+        "trait_trial_tower_ward": {
+          "name": "高塔試練庇護",
+          "description": "★1試練パッシブ：常時、試練地形に対応する属性耐性を高める。"
+        },
+        "trait_trial_tower_dominion": {
+          "name": "高塔試練主宰",
+          "description": "★2試練パッシブ：HPが閾値を下回ると試練主宰の力を覚醒させ、属性熟練と状態異常耐性を高める。"
+        },
+        "trait_trial_space_ward": {
+          "name": "宇宙空間試練庇護",
+          "description": "★1試練パッシブ：常時、試練地形に対応する属性耐性を高める。"
+        },
+        "trait_trial_space_dominion": {
+          "name": "宇宙空間試練主宰",
+          "description": "★2試練パッシブ：HPが閾値を下回ると試練主宰の力を覚醒させ、属性熟練と状態異常耐性を高める。"
+        },
+        "trait_trial_labyrinth_ward": {
+          "name": "迷宮試練庇護",
+          "description": "★1試練パッシブ：常時、試練地形に対応する属性耐性を高める。"
+        },
+        "trait_trial_labyrinth_dominion": {
+          "name": "迷宮試練主宰",
+          "description": "★2試練パッシブ：HPが閾値を下回ると試練主宰の力を覚醒させ、属性熟練と状態異常耐性を高める。"
+        },
+        "trait_trial_temple_ward": {
+          "name": "神殿試練庇護",
+          "description": "★1試練パッシブ：常時、試練地形に対応する属性耐性を高める。"
+        },
+        "trait_trial_temple_dominion": {
+          "name": "神殿試練主宰",
+          "description": "★2試練パッシブ：HPが閾値を下回ると試練主宰の力を覚醒させ、属性熟練と状態異常耐性を高める。"
+        }
+      }
+    }
+  }
+}

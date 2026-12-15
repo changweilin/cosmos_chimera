@@ -42,6 +42,8 @@ namespace Cosmimera.Lobby
         /// <summary>Followers recruited via the Character Codex are always AI-controlled in 2vs2 combat.</summary>
         public bool IsAiControlled => true;
 
+        /// <summary>Creates an immutable AI-controlled follower selection for 2vs2 combat.</summary>
+        /// <remarks>Pre: valid loadoutMode; null characterId normalizes to empty string. Post: immutable selection initialized. Side effects: none.</remarks>
         public FollowerPartnerSelection(string characterId, FollowerLoadoutMode loadoutMode)
         {
             CharacterId = characterId ?? string.Empty;
@@ -55,6 +57,11 @@ namespace Cosmimera.Lobby
     /// After obtaining the Friend Codex, 2vs2 unlocks and any character whose codex entry has been obtained
     /// can be recruited as an AI-controlled follower with either their native loadout or a player-built team.
     /// </summary>
+    /// <remarks>
+    /// Pre: progression flags and codex ID collections supplied by callers.
+    /// Post: deterministic unlock, battle-format, and follower-recruitment decisions.
+    /// Side effects: none.
+    /// </remarks>
     public static class Companion2v2UnlockRules
     {
         /// <summary>Returns true iff 2vs2 battles and the AI Follower system are unlocked.</summary>

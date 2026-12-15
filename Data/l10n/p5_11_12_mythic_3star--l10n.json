@@ -1,0 +1,1788 @@
+{
+  "schema_version": "2.0",
+  "task_id": "P5-11-MYTHIC-3STAR",
+  "baseline_commit": "1f9a3a11",
+  "counts_per_locale": {
+    "creatures": 68,
+    "moves": 10,
+    "traits": 13,
+    "eggs": 17,
+    "relations": 49,
+    "total": 157
+  },
+  "locales": {
+    "zh-TW": {
+      "creatures": {
+        "mythic_wind_gale_hatchling": {
+          "name": "疾風幼神龍",
+          "description": "初生的風神幼龍，短翼緣滲出碧青氣流薄邊，頭冠已冒出象徵風神血脈的小巧玉色雙羽。"
+        },
+        "mythic_wind_crest_glider": {
+          "name": "碧冠風神翼龍",
+          "description": "頭冠向後拉長為雙道青玉風旗標，修長雙翼能輕易切出劃破長空的真空氣流刃。"
+        },
+        "mythic_wind_sovereign_pterosaur": {
+          "name": "疾風神翼龍",
+          "description": "風林火山四象之「疾風」完全體，雙道戰旗風冠與真空翼膜貫穿長空，胸前懸浮單一風眼金環。"
+        },
+        "mythic_wind_tempest_overload": {
+          "name": "超載蒼穹風神皇",
+          "description": "超載解放雙重環狀暴風眼輪與高能藍白電漿氣流尾帶，振翼即可引發震撼天穹的超音速氣旋。"
+        },
+        "mythic_wood_sprout_sauropod": {
+          "name": "嫩林幼神龍",
+          "description": "肩脊萌生第一層嫩翠葉冠的長頸幼龍，四足踩踏苔蘚紋護蹄，步伐安詳而充滿生機。"
+        },
+        "mythic_wood_canopy_sauropod": {
+          "name": "翠簷林神龍",
+          "description": "頸背長出如古亭飛簷般的雙層林冠，頸側垂下柔和發光的瑩綠水露藤簾，滋養周遭萬物。"
+        },
+        "mythic_wood_sovereign_sauropod": {
+          "name": "徐林神腕龍",
+          "description": "風林火山四象之「徐林」完全體，三層翠林飛簷與盤根四足宛如移動古林，胸前年輪琥珀核緩緩脈動。"
+        },
+        "mythic_wood_grove_overload": {
+          "name": "超載森羅林神皇",
+          "description": "超載喚醒蒼翠光輪與萬藤水霧帷幕，頭頂繁花盛綻並垂落高密度生命螢絲，淨化戰場。"
+        },
+        "mythic_fire_ember_tyrant": {
+          "name": "餘燼幼霸龍",
+          "description": "覆著暗紅焦岩鱗甲的小霸王龍，性格勇猛好鬥，咀嚼石塊時牙縫會濺出橘紅火星。"
+        },
+        "mythic_fire_magma_tyrant": {
+          "name": "熔煙炎霸龍",
+          "description": "背脊隆起黑曜岩熔煙氣孔，尾部末段凝結成高溫焰刃，每一步都踏出焦灼熱浪。"
+        },
+        "mythic_fire_sovereign_tyrannosaur": {
+          "name": "烈火神霸龍",
+          "description": "風林火山四象之「烈火」完全體，下顎與胸腔如半敞熔爐噴吐陽炎，沿背脊排列火山黑曜煙囪棘。"
+        },
+        "mythic_fire_inferno_overload": {
+          "name": "超載劫炎火神皇",
+          "description": "超載時黑曜岩甲裂解透出白熾烈焰，顎焰與尾鐮膨脹為太陽日珥般的高能火柱，焚盡一切阻礙。"
+        },
+        "mythic_earth_crag_calf": {
+          "name": "磐岩幼角龍",
+          "description": "頂著小巧矩形花崗岩頭盾與三枚玉質萌芽小角的厚實幼龍，步伐沉穩如移動小岩丘。"
+        },
+        "mythic_earth_bastion_triceratops": {
+          "name": "階巒山神角龍",
+          "description": "寬大頭盾刻出階梯山巒浮雕與抽象石印紋，三支礦晶角已具備正面撞碎岩壁的驚人硬度。"
+        },
+        "mythic_earth_sovereign_triceratops": {
+          "name": "不動山神角龍",
+          "description": "風林火山四象之「不動山」完全體，巨型山巒頭盾嵌有古玉印紋，三支玄武岩晶巨角如山峰矗立。"
+        },
+        "mythic_earth_citadel_overload": {
+          "name": "超載鎮嶽山神皇",
+          "description": "超載展開肩後雙重斷裂玄玉光輪與浮空岩盾群，角尖與盾脈透出熔金地心脈光，堅不可摧。"
+        },
+        "mythic_thunder_gilt_fledgling": {
+          "name": "金羽幼雷鵬",
+          "description": "純白絨羽中夾著數根垂金初生刃羽的小神禽，額頂閃爍著青金電紋，振翅自帶細微雷鳴。"
+        },
+        "mythic_thunder_halo_roc": {
+          "name": "日輪雷鵬",
+          "description": "雙翼展幅大幅拉長為銳角金刃飛羽，身後浮現半環形雷光日輪，俯衝時如天雷降世。"
+        },
+        "mythic_thunder_sovereign_garuda": {
+          "name": "煌翼雷神鵬",
+          "description": "聖潔電白身軀配垂天煌金巨翼的神話金鵬，頭戴抽象雷戟金冠，背負完整幾何雷光日輪。"
+        },
+        "mythic_thunder_zenith_overload": {
+          "name": "超載天極雷神皇",
+          "description": "超載時主飛羽離體浮游如金色雷戟陣列，三重同心日輪迸發熾青雷弧，制霸蒼穹。"
+        },
+        "mythic_water_abyss_fry": {
+          "name": "玄冥幼鯤",
+          "description": "深青墨藍的圓潤小玄鯤，半透明墨紫鰭尾隨游動曳出點點銀星微光，彷彿懷抱一片袖珍夜海。"
+        },
+        "mythic_water_tide_kun": {
+          "name": "墨潮玄鯤",
+          "description": "雙側胸鰭與背鰭大幅舒展為半透明墨潮雲翼，額頂浮現新月狀冷銀水環，於深海與高空自如穿梭。"
+        },
+        "mythic_water_sovereign_kunpeng": {
+          "name": "北冥玄潮鯤鵬",
+          "description": "修長流線的深海玄鯤化鵬形態，雙側墨潮紗幕巨翼如垂天之雲，額背懸浮暗銀蝕月水環。"
+        },
+        "mythic_water_eclipse_overload": {
+          "name": "超載蝕月冥海皇",
+          "description": "超載時墨潮翼幕化為貫穿天海的雙重星雲深淵渦流，蝕月水環裂出六枚寒銀水鏡衛星。"
+        },
+        "metal_pangolin_squire": {
+          "name": "鋼鱗幼穿山",
+          "description": "圓滾的冷鍛銀鋼幼年穿山甲，尾尖冒出小巧鈍口銅月刃芽，前爪包覆厚實鐵護套。"
+        },
+        "metal_pangolin_lancer": {
+          "name": "戟尾鐵山甲",
+          "description": "背部鋼鱗明顯層疊加厚並浮現赤銅鉚釘，長尾末段長出單側銳利月牙戟刃，攻守兼備。"
+        },
+        "metal_halberd_pangolin": {
+          "name": "玄鋼戟甲穿山皇",
+          "description": "身披三層交錯冷鍛瓦鱗甲的威猛巨穿山甲，長尾末段構成完整雙面月牙長戟與赤銅護環。"
+        },
+        "metal_halberd_pangolin_overload": {
+          "name": "超載熾戟玄甲皇",
+          "description": "超載展開十二片懸浮半圓鋼鱗護盾與熾白雙刃光戟，周身環繞高溫鍛鐵赤銅火花環。"
+        },
+        "wood_okapi_fawn": {
+          "name": "竹芽幼加狓",
+          "description": "大耳長腿的小霍加狓幼獸，額頂冒出兩截嫩綠短竹芽，後腿已浮現優雅淡白條紋。"
+        },
+        "wood_okapi_stalker": {
+          "name": "青節霍加狓",
+          "description": "四肢修長且覆上清晰白紋，額頂延伸出兩支雙節翠竹直管角，頸側垂掛生機嫩葉纓。"
+        },
+        "wood_bamboo_okapi": {
+          "name": "翠槍穿雲霍加狓",
+          "description": "修長典雅的成年翠竹霍加狓，三節中空翠竹長角末端開出裂瓣吹口，肩背垂掛露珠藤蔓。"
+        },
+        "wood_bamboo_okapi_overload": {
+          "name": "超載萬竹翠槍皇",
+          "description": "超載時雙角延伸並於背脊浮現六支懸浮翠竹槍管陣列，頸肩綻放含露翡翠光葉環。"
+        },
+        "ice_narwhal_calf": {
+          "name": "冰芽小鯨",
+          "description": "圓潤可愛的靛灰幼鯨，額頭剛冒出一小截乳白短冰錐，透明胸鰭在寒流中輕盈擺動。"
+        },
+        "ice_narwhal_lancer": {
+          "name": "霜稜獨角鯨",
+          "description": "身形拉長並顯現六角雪晶背脊塊，額前長出帶有清晰螺旋紋的透亮冰牙，突刺銳利。"
+        },
+        "ice_prism_narwhal": {
+          "name": "極淵稜晶一角鯨",
+          "description": "莊嚴修長的極海巨鯨，螺旋冰牙折射出極光翠青流彩，背部排列三枚六角冰淵晶柱。"
+        },
+        "ice_prism_narwhal_overload": {
+          "name": "超載極光稜鏡鯨皇",
+          "description": "超載時體側環繞六面懸浮六角冰鏡稜柱，尾鰭展開如北極極光帷幕般流轉璀璨。"
+        },
+        "wind_frigate_chick": {
+          "name": "緋囊雛軍艦",
+          "description": "裹著絨毛的黑灰小海鳥，胸前已鼓著一顆淡紅小氣囊與短短剪叉尾，眼神機靈好動。"
+        },
+        "wind_frigate_skimmer": {
+          "name": "剪風掠海鳥",
+          "description": "雙翼拉長呈現俐落 W 字窄長折角，翼緣覆著晴空青銀破風羽片，喙尖銳利如矛。"
+        },
+        "wind_frigate_glider": {
+          "name": "平流音爆軍艦鳥",
+          "description": "極具氣動美感的成年巨型軍艦鳥，W 字翼展俐落修長、雙叉剪尾銳如風刃，胸囊閃爍氣壓紋。"
+        },
+        "wind_frigate_glider_overload": {
+          "name": "超載音障破穹艦皇",
+          "description": "超載時翼尖拖曳雙重音爆雲白錐環，緋紅喉囊與胸羽脈動青銀靜電弧流，疾速突破音障。"
+        },
+        "earth_ankylo_pebble": {
+          "name": "石錘幼甲龍",
+          "description": "矮胖結實的小甲龍，背甲覆著幾塊圓滑小礫石，尾巴末端頂著一顆小巧結實的圓鐵球。"
+        },
+        "earth_ankylo_hammer": {
+          "name": "岩砧甲龍",
+          "description": "背甲轉為方正整齊的玄武板岩塊並伸出鐵鏽短刺，尾槌膨大為沉重的方型鍛石槌。"
+        },
+        "earth_anvil_ankylosaur": {
+          "name": "玄鐵鍛砧甲龍",
+          "description": "厚實寬闊的鐵岩甲龍完全體，雙肩展開古銅鉚邊厚盾，尾部鍛砧尾槌閃耀冷冽鋼灰光澤。"
+        },
+        "earth_anvil_ankylosaur_overload": {
+          "name": "超載重砧玄鋼甲皇",
+          "description": "超載時背甲板塊微幅浮起透出古銅金脈紋，周身張開六角鍛鋼力場，尾槌化為雙層巨砧。"
+        },
+        "water_manatee_calf": {
+          "name": "荷芽小海牛",
+          "description": "圓嘟嘟的淺藍灰小海牛，背脊中央頂著一片小圓嫩荷葉與米粒大花芽，性情溫順可親。"
+        },
+        "water_manatee_wader": {
+          "name": "蓮苞瀾海牛",
+          "description": "體軀圓壯且前槳寬闊，背脊舒展出一整片綴滿露珠的嫩荷葉盤，葉心托起含苞粉蓮。"
+        },
+        "water_lotus_manatee": {
+          "name": "翠蓮溫瀾海牛",
+          "description": "從容溫厚的巨大海牛，背上雙層翠玉蓮葉正中綻開重瓣粉白聖蓮，鰭緣流淌柔和清泉光。"
+        },
+        "water_lotus_manatee_overload": {
+          "name": "超載清泉聖蓮海皇",
+          "description": "超載時粉白蓮花化為半透明翡翠光蓮，周身環繞七片懸浮發光小荷盤與療癒清泉氣泡幕。"
+        },
+        "shadow_nautilus_spat": {
+          "name": "墨殼小螺",
+          "description": "掌心大小的袖珍暗紫鸚鵡螺，白色螺紋繞了一圈半，八條短短小觸腕輕晃著探索暗流。"
+        },
+        "shadow_nautilus_drifter": {
+          "name": "幽紋旋螺",
+          "description": "螺旋硬殼顯現優雅波狀珍珠斑紋，伸長的觸腕邊緣拖曳著淡藍水影霧絲，靜謐漂游。"
+        },
+        "shadow_abyss_nautilus": {
+          "name": "冥淵珠螺皇",
+          "description": "氣勢神祕的深淵鸚鵡螺，墨紫螺殼閃爍虹彩珍珠母貝層光，觸腕點綴幽藍深海發光星點。"
+        },
+        "shadow_abyss_nautilus_overload": {
+          "name": "超載夜潮星淵螺皇",
+          "description": "超載時螺旋貝殼外圍浮現半透明夜潮星雲光輪，長觸腕分化為閃爍星點的墨霧披紗。"
+        },
+        "light_peacock_peachick": {
+          "name": "曦羽雛孔雀",
+          "description": "毛茸茸的翡翠綠小孔雀，頭頂立著三根金黃小羽芽，小尾羽帶著一顆閃亮的紅金小眼點。"
+        },
+        "light_peacock_crest": {
+          "name": "日冕翠孔雀",
+          "description": "身形高挑優雅，長尾羽拖曳數枚金框日輪眼斑，頭頂三叉冠羽末端閃現暖橙火尖。"
+        },
+        "light_solar_peacock": {
+          "name": "耀陽金屏綠孔雀",
+          "description": "華貴耀眼的成年孔雀，巨大對稱扇屏鑲嵌十餘枚發光日曜赤紅眼斑，冠羽如金焰綻放。"
+        },
+        "light_solar_peacock_overload": {
+          "name": "超載萬曜金屏孔雀皇",
+          "description": "超載時整個扇形尾屏化為懸浮金焰光輪，眼斑迸射純白日光與赤紅餘燼火星，耀眼奪目。"
+        },
+        "fire_hornbill_squab": {
+          "name": "炭喙小犀鳥",
+          "description": "黑白絨毛分明的小犀鳥，寬大暖橘鳥喙格外醒目，額頭上方微微隆起一小塊黑曜小瘤。"
+        },
+        "fire_hornbill_casque": {
+          "name": "岩盔炎犀鳥",
+          "description": "巨喙明顯延長並於額頂成型黑曜石方盔，盔甲邊緣透出隱約灼熱的熔岩紅縫。"
+        },
+        "fire_magma_hornbill": {
+          "name": "黑曜熔盔巨犀鳥",
+          "description": "威嚴壯碩的成年巨犀鳥，巨型彎喙與高聳黑曜盔冠佈滿炙熱橘紅岩漿脈紋，羽甲厚重。"
+        },
+        "fire_magma_hornbill_overload": {
+          "name": "超載熔冠炎壁犀鳥皇",
+          "description": "超載時黑曜盔冠裂開浮現懸浮火山岩冠片，雙翼羽緣燃起橘金岩漿壁壘光紋，氣勢磅礴。"
+        },
+        "thunder_lynx_kitten": {
+          "name": "電耳小猞猁",
+          "description": "毛絨雪白的小猞猁，寬大肉掌宛如穿上小雪鞋，兩隻大耳尖端立著一撮紫藍導電呆毛。"
+        },
+        "thunder_lynx_stalker": {
+          "name": "霜電雪猞猁",
+          "description": "身形變得修長敏捷，頰側長出蓬鬆冰青飾毛，耳尖延伸出筆直導電細簇，悄聲疾馳雪原。"
+        },
+        "thunder_aurora_lynx": {
+          "name": "極光電刃猞猁",
+          "description": "極致優雅凌厲的極地猛獸，雙耳簇化為叉狀電漿天線，四掌覆著冰晶雪鞋利爪。"
+        },
+        "thunder_aurora_lynx_overload": {
+          "name": "超載極光閃刃猞猁皇",
+          "description": "超載時肩背與頰髯燃起流動的極光紫青電弧披毛，六角冰晶準星紋懸浮於雙瞳前方。"
+        },
+        "metal_hummingbird_dart": {
+          "name": "針喙小蜂鳥",
+          "description": "掌心大小的珠白金屬小蜂鳥，長著一根纖細針管小嘴與單圈翡翠金環，振翅輕盈高速。"
+        },
+        "metal_hummingbird_hover": {
+          "name": "磁翼陀螺鳥",
+          "description": "身軀化為流線珠白鈦金機體，雙翼高頻振動成碧藍透明扇影，喙管加裝雙線散熱槽。"
+        },
+        "metal_gyro_hummingbird": {
+          "name": "同軸磁軌蜂鳥",
+          "description": "精緻鋒銳的金屬蜂鳥構裝完全體，雙軸同心陀螺核心於鏤空胸腔自轉，雙軌針喙如超長狙擊管。"
+        },
+        "metal_gyro_hummingbird_overload": {
+          "name": "超載十字磁軌蜂鳥皇",
+          "description": "超載時四片電磁薄翼展開為對稱十字光翼，胸腔雙陀螺擴散三重高速氣流準星環。"
+        }
+      },
+      "moves": {
+        "wind_sovereign_gale_rend": {
+          "name": "疾風裂穹斬",
+          "description": "高速突進並以中距離直線貫穿施放風屬性攻擊（威力 63），同時累積 60 點「亂流」異常值、使自身閃避率提升 16%。"
+        },
+        "wood_sovereign_canopy_domain": {
+          "name": "徐林穹冠領域",
+          "description": "以中距離持續領域施放木屬性攻擊（威力 8），同時累積 35 點「劇毒」異常值。"
+        },
+        "fire_sovereign_caldera_rend": {
+          "name": "烈火破釜裂",
+          "description": "高速突進並以近距離直線貫穿施放火屬性攻擊（威力 95），同時累積 65 點「灼傷」異常值、使自身暴擊率提升 15%。"
+        },
+        "earth_sovereign_tectonic_bastion": {
+          "name": "不動山嶽壁壘",
+          "description": "以近距離周身爆發施放土屬性攻擊（威力 84），同時累積 65 點「沉重」異常值、使自身格擋減傷提升 18%。"
+        },
+        "thunder_sovereign_garuda_dive": {
+          "name": "金鵬天雷俯擊",
+          "description": "高速突進並以遠距離直線貫穿施放雷屬性攻擊（威力 63），同時累積 65 點「感電」異常值。"
+        },
+        "water_sovereign_abyssal_maelstrom": {
+          "name": "北冥深淵大渦",
+          "description": "以遠距離周身爆發施放水屬性攻擊（威力 60），同時累積 65 點「蝕影」異常值。"
+        },
+        "metal_citadel_halberd_cleave": {
+          "name": "玄鋼城戟劈",
+          "description": "以近距離橫掃施放金屬性攻擊（威力 197），同時施放時消耗自身 6% 最大生命值。"
+        },
+        "wood_vernal_spear_volley": {
+          "name": "春竹翠槍齊射",
+          "description": "以中距離直線貫穿施放木屬性攻擊（威力 78），同時使目標木屬性抗性降低 24。"
+        },
+        "ice_glacier_prism_collapse": {
+          "name": "冰淵稜鏡崩落",
+          "description": "以近距離周身爆發施放冰屬性攻擊（威力 102），同時累積 60 點「凍傷」異常值。"
+        },
+        "wind_stratosphere_skyrend": {
+          "name": "平流音障裂空",
+          "description": "高速突進並以遠距離直線貫穿施放風屬性攻擊（威力 79），同時使自身移動速度提升 16%。"
+        }
+      },
+      "traits": {
+        "trait_thunder_swift_squall": {
+          "name": "疾雷御風",
+          "description": "施放風屬性主動技後 4.5 秒內，移動速度提高 18% 且全冷卻縮短 12%（可疊 2 層）。"
+        },
+        "trait_water_verdant_tide": {
+          "name": "森海生息",
+          "description": "HP 首次跌破 60% 時回復 18% 最大 HP，並於 5 秒內提高木屬性抗性 20 點。"
+        },
+        "trait_earth_molten_rampage": {
+          "name": "熔岩狂怒",
+          "description": "HP 低於 65% 時常駐提升暴擊率 20%、暴擊傷害 35% 與火屬性元素攻擊 20 點。"
+        },
+        "trait_metal_immovable_peak": {
+          "name": "不動如岳",
+          "description": "常駐提升失衡槽容量 45% 與格擋減免率 20%。"
+        },
+        "trait_light_zenith_thunder": {
+          "name": "天陽雷威",
+          "description": "登場後 6 秒內提升雷、光屬性元素攻擊各 25 點，且移動速度提高 20%。"
+        },
+        "trait_shadow_unfathomable_abyss": {
+          "name": "難知如陰",
+          "description": "受擊後 5 秒內提升水、影屬性元素攻擊各 25 點，且閃避率提高 20%。"
+        },
+        "trait_metal_aegis_resonance": {
+          "name": "金盾共鳴",
+          "description": "常駐提升格擋減免率 18%、失衡槽容量 35% 與金屬性抗性 15 點。"
+        },
+        "trait_wood_verdant_rebirth": {
+          "name": "青木回生",
+          "description": "HP 首次跌破 55% 時回復 16% 最大 HP，並於 5 秒內提升木抗 22 點與全異常抗性 20 點。"
+        },
+        "trait_water_pelagic_cadence": {
+          "name": "深洋律動",
+          "description": "施放水屬性主動技後 4.5 秒內，全技能冷卻縮短 12% 且移速提高 14%（可疊 2 層）。"
+        },
+        "trait_fire_cinder_overdrive": {
+          "name": "餘燼過載",
+          "description": "HP 低於 60% 時常駐提升暴擊率 18%、暴擊傷害 30% 與火屬性元素攻擊 18 點。"
+        },
+        "trait_earth_seismic_bulwark": {
+          "name": "震岩壁壘",
+          "description": "受到任何攻擊命中後 5 秒內，提升土屬性元素攻擊 22 點、格擋減免率 16% 與失衡槽容量 28%。"
+        },
+        "trait_ice_glacial_sightline": {
+          "name": "冰鏡鎖定",
+          "description": "HP 高於 70% 時常駐提升命中率 18%、暴擊傷害 28% 與冰屬性元素攻擊 18 點。"
+        },
+        "trait_wind_jetstream_vanguard": {
+          "name": "噴流先鋒",
+          "description": "換手上場後 6 秒內提升移動速度 22%、閃避率 16% 與技能射程 16%。"
+        }
+      },
+      "eggs": {
+        "egg_mythic_wind": {
+          "name": "巽風神獸蛋",
+          "description": "神獸擊倒後褪形而成的神獸蛋，可孵化出 LV1 幼年神獸「疾風幼神龍」。"
+        },
+        "egg_mythic_wood": {
+          "name": "古林神獸蛋",
+          "description": "神獸擊倒後褪形而成的神獸蛋，可孵化出 LV1 幼年神獸「嫩林幼神龍」。"
+        },
+        "egg_mythic_fire": {
+          "name": "赤炎神獸蛋",
+          "description": "神獸擊倒後褪形而成的神獸蛋，可孵化出 LV1 幼年神獸「餘燼幼霸龍」。"
+        },
+        "egg_mythic_earth": {
+          "name": "玄岳神獸蛋",
+          "description": "神獸擊倒後褪形而成的神獸蛋，可孵化出 LV1 幼年神獸「磐岩幼角龍」。"
+        },
+        "egg_mythic_thunder": {
+          "name": "金鵬神獸蛋",
+          "description": "神獸擊倒後褪形而成的神獸蛋，可孵化出 LV1 幼年神獸「金羽幼雷鵬」。"
+        },
+        "egg_mythic_water": {
+          "name": "鯤鵬神獸蛋",
+          "description": "神獸擊倒後褪形而成的神獸蛋，可孵化出 LV1 幼年神獸「玄冥幼鯤」。"
+        },
+        "egg_metal_halberd_pangolin": {
+          "name": "戟鱗穿山甲蛋",
+          "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「鋼鱗幼穿山」。"
+        },
+        "egg_wood_bamboo_okapi": {
+          "name": "翠竹霍加狓蛋",
+          "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「竹芽幼加狓」。"
+        },
+        "egg_ice_prism_narwhal": {
+          "name": "稜牙一角鯨蛋",
+          "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「冰芽小鯨」。"
+        },
+        "egg_wind_frigate_glider": {
+          "name": "長空軍艦鳥蛋",
+          "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「緋囊雛軍艦」。"
+        },
+        "egg_earth_anvil_ankylosaur": {
+          "name": "鐵砧甲龍蛋",
+          "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「石錘幼甲龍」。"
+        },
+        "egg_water_lotus_manatee": {
+          "name": "蓮葉海牛蛋",
+          "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「荷芽小海牛」。"
+        },
+        "egg_shadow_abyss_nautilus": {
+          "name": "幽螺鸚鵡螺蛋",
+          "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「墨殼小螺」。"
+        },
+        "egg_light_solar_peacock": {
+          "name": "日屏孔雀蛋",
+          "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「曦羽雛孔雀」。"
+        },
+        "egg_fire_magma_hornbill": {
+          "name": "熔盔犀鳥蛋",
+          "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「炭喙小犀鳥」。"
+        },
+        "egg_thunder_aurora_lynx": {
+          "name": "極光猞猁蛋",
+          "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「電耳小猞猁」。"
+        },
+        "egg_metal_gyro_hummingbird": {
+          "name": "陀螺蜂鳥蛋",
+          "description": "蘊含三星專精血脈的宙獸蛋，可孵化出 LV1 幼年「針喙小蜂鳥」。"
+        }
+      },
+      "relations": {
+        "mythic_wind_crest_glider--evolution_family--mythic_wind_gale_hatchling": {
+          "note": "同進化線：疾風幼神龍（幼年期）進化為碧冠風神翼龍（少年期）。"
+        },
+        "mythic_wind_crest_glider--evolution_family--mythic_wind_sovereign_pterosaur": {
+          "note": "同進化線：碧冠風神翼龍（少年期）進化為疾風神翼龍（成年期）。"
+        },
+        "mythic_wood_canopy_sauropod--evolution_family--mythic_wood_sprout_sauropod": {
+          "note": "同進化線：嫩林幼神龍（幼年期）進化為翠簷林神龍（少年期）。"
+        },
+        "mythic_wood_canopy_sauropod--evolution_family--mythic_wood_sovereign_sauropod": {
+          "note": "同進化線：翠簷林神龍（少年期）進化為徐林神腕龍（成年期）。"
+        },
+        "mythic_fire_ember_tyrant--evolution_family--mythic_fire_magma_tyrant": {
+          "note": "同進化線：餘燼幼霸龍（幼年期）進化為熔煙炎霸龍（少年期）。"
+        },
+        "mythic_fire_magma_tyrant--evolution_family--mythic_fire_sovereign_tyrannosaur": {
+          "note": "同進化線：熔煙炎霸龍（少年期）進化為烈火神霸龍（成年期）。"
+        },
+        "mythic_earth_bastion_triceratops--evolution_family--mythic_earth_crag_calf": {
+          "note": "同進化線：磐岩幼角龍（幼年期）進化為階巒山神角龍（少年期）。"
+        },
+        "mythic_earth_bastion_triceratops--evolution_family--mythic_earth_sovereign_triceratops": {
+          "note": "同進化線：階巒山神角龍（少年期）進化為不動山神角龍（成年期）。"
+        },
+        "mythic_thunder_gilt_fledgling--evolution_family--mythic_thunder_halo_roc": {
+          "note": "同進化線：金羽幼雷鵬（幼年期）進化為日輪雷鵬（少年期）。"
+        },
+        "mythic_thunder_halo_roc--evolution_family--mythic_thunder_sovereign_garuda": {
+          "note": "同進化線：日輪雷鵬（少年期）進化為煌翼雷神鵬（成年期）。"
+        },
+        "mythic_water_abyss_fry--evolution_family--mythic_water_tide_kun": {
+          "note": "同進化線：玄冥幼鯤（幼年期）進化為墨潮玄鯤（少年期）。"
+        },
+        "mythic_water_sovereign_kunpeng--evolution_family--mythic_water_tide_kun": {
+          "note": "同進化線：墨潮玄鯤（少年期）進化為北冥玄潮鯤鵬（成年期）。"
+        },
+        "mythic_thunder_sovereign_garuda--rival_symbiosis--mythic_water_sovereign_kunpeng": {
+          "note": "煌翼雷神鵬與北冥玄潮鯤鵬構成雷陽與水影互為鏡像的太極雙極關係。"
+        },
+        "mythic_fire_sovereign_tyrannosaur--myth_kin--mythic_wind_sovereign_pterosaur": {
+          "note": "烈火神霸龍與疾風神翼龍同為風林火山四象中主司高速攻伐的「烈火」與「疾風」神獸。"
+        },
+        "mythic_earth_sovereign_triceratops--myth_kin--mythic_wood_sovereign_sauropod": {
+          "note": "不動山神角龍與徐林神腕龍同為風林火山四象中主司穩守陣地的「不動山」與「徐林」古獸。"
+        },
+        "mythic_earth_sovereign_triceratops--rival_symbiosis--mythic_fire_sovereign_tyrannosaur": {
+          "note": "侵掠如火的烈火神霸龍與不動如山的不動山神角龍形成古典矛與盾的宿敵對峙。"
+        },
+        "metal_pangolin_lancer--evolution_family--metal_pangolin_squire": {
+          "note": "同進化線：鋼鱗幼穿山（幼年期）進化為戟尾鐵山甲（少年期）。"
+        },
+        "metal_halberd_pangolin--evolution_family--metal_pangolin_lancer": {
+          "note": "同進化線：戟尾鐵山甲（少年期）進化為玄鋼戟甲穿山皇（成年期）。"
+        },
+        "metal_citadel_colossus--tool_kin--metal_halberd_pangolin": {
+          "note": "闕翼城獸與玄鋼戟甲穿山皇同屬金屬性厚重城防冷鍛武裝構裝系。"
+        },
+        "wood_okapi_fawn--evolution_family--wood_okapi_stalker": {
+          "note": "同進化線：竹芽幼加狓（幼年期）進化為青節霍加狓（少年期）。"
+        },
+        "wood_bamboo_okapi--evolution_family--wood_okapi_stalker": {
+          "note": "同進化線：青節霍加狓（少年期）進化為翠槍穿雲霍加狓（成年期）。"
+        },
+        "wood_bamboo_okapi--myth_kin--wood_canopy_regent": {
+          "note": "翠槍穿雲霍加狓與蔓冠虹禽同棲於古林深處，並列守護林冠水脈的木系守望者。"
+        },
+        "ice_narwhal_calf--evolution_family--ice_narwhal_lancer": {
+          "note": "同進化線：冰芽小鯨（幼年期）進化為霜稜獨角鯨（少年期）。"
+        },
+        "ice_narwhal_lancer--evolution_family--ice_prism_narwhal": {
+          "note": "同進化線：霜稜獨角鯨（少年期）進化為極淵稜晶一角鯨（成年期）。"
+        },
+        "ice_polar_icebreaker--rival_symbiosis--ice_prism_narwhal": {
+          "note": "冰橇方舟與極淵稜晶一角鯨同在極地冰海峽灣穿梭，形成構裝破冰船與極海巨鯨的競逐。"
+        },
+        "wind_frigate_chick--evolution_family--wind_frigate_skimmer": {
+          "note": "同進化線：緋囊雛軍艦（幼年期）進化為剪風掠海鳥（少年期）。"
+        },
+        "wind_frigate_glider--evolution_family--wind_frigate_skimmer": {
+          "note": "同進化線：剪風掠海鳥（少年期）進化為平流音爆軍艦鳥（成年期）。"
+        },
+        "wind_frigate_glider--rival_symbiosis--wind_pelagic_soarer": {
+          "note": "平流音爆軍艦鳥與霧翼天翁同在遠洋平流層巡航，於高空航道彼此競逐。"
+        },
+        "earth_ankylo_hammer--evolution_family--earth_ankylo_pebble": {
+          "note": "同進化線：石錘幼甲龍（幼年期）進化為岩砧甲龍（少年期）。"
+        },
+        "earth_ankylo_hammer--evolution_family--earth_anvil_ankylosaur": {
+          "note": "同進化線：岩砧甲龍（少年期）進化為玄鐵鍛砧甲龍（成年期）。"
+        },
+        "earth_anvil_ankylosaur--rival_symbiosis--earth_temple_tuskbeast": {
+          "note": "玄鐵鍛砧甲龍與柱獅廟衛同在岩脈高原角力，展現重裝甲龍與石柱神獸的力量對決。"
+        },
+        "water_manatee_calf--evolution_family--water_manatee_wader": {
+          "note": "同進化線：荷芽小海牛（幼年期）進化為蓮苞瀾海牛（少年期）。"
+        },
+        "water_lotus_manatee--evolution_family--water_manatee_wader": {
+          "note": "同進化線：蓮苞瀾海牛（少年期）進化為翠蓮溫瀾海牛（成年期）。"
+        },
+        "water_lotus_manatee--tool_kin--wood_lotus_wyrm": {
+          "note": "翠蓮溫瀾海牛與檳冠龍同與濕地淨水蓮花共生，兼具水木相生的清靈氣息。"
+        },
+        "shadow_nautilus_drifter--evolution_family--shadow_nautilus_spat": {
+          "note": "同進化線：墨殼小螺（幼年期）進化為幽紋旋螺（少年期）。"
+        },
+        "shadow_abyss_nautilus--evolution_family--shadow_nautilus_drifter": {
+          "note": "同進化線：幽紋旋螺（少年期）進化為冥淵珠螺皇（成年期）。"
+        },
+        "shadow_abyss_nautilus--rival_symbiosis--water_abyssal_leviathan": {
+          "note": "冥淵珠螺皇與白渦海王同在無光深海溝域巡弋，彼此競爭深淵霸主之位。"
+        },
+        "light_peacock_crest--evolution_family--light_peacock_peachick": {
+          "note": "同進化線：曦羽雛孔雀（幼年期）進化為日冕翠孔雀（少年期）。"
+        },
+        "light_peacock_crest--evolution_family--light_solar_peacock": {
+          "note": "同進化線：日冕翠孔雀（少年期）進化為耀陽金屏綠孔雀（成年期）。"
+        },
+        "light_solar_peacock--myth_kin--sun_array_skyheron": {
+          "note": "耀陽金屏綠孔雀與鏡環天鷺同為光火雙軸聖禽，分別承載日輪尾屏與日光鏡陣。"
+        },
+        "fire_hornbill_casque--evolution_family--fire_hornbill_squab": {
+          "note": "同進化線：炭喙小犀鳥（幼年期）進化為岩盔炎犀鳥（少年期）。"
+        },
+        "fire_hornbill_casque--evolution_family--fire_magma_hornbill": {
+          "note": "同進化線：岩盔炎犀鳥（少年期）進化為黑曜熔盔巨犀鳥（成年期）。"
+        },
+        "fire_hearth_monolith--tool_kin--fire_magma_hornbill": {
+          "note": "爐鱷巨岩與黑曜熔盔巨犀鳥同將高熱熔岩封存於堅硬岩石構造之中，以岩甲蓄熱禦敵。"
+        },
+        "thunder_lynx_kitten--evolution_family--thunder_lynx_stalker": {
+          "note": "同進化線：電耳小猞猁（幼年期）進化為霜電雪猞猁（少年期）。"
+        },
+        "thunder_aurora_lynx--evolution_family--thunder_lynx_stalker": {
+          "note": "同進化線：霜電雪猞猁（少年期）進化為極光電刃猞猁（成年期）。"
+        },
+        "moon_longnight_wolf--rival_symbiosis--thunder_aurora_lynx": {
+          "note": "夜痕霜狼與極光電刃猞猁同在極北寒原雪線獵食奔馳，互為雪原勁敵。"
+        },
+        "metal_hummingbird_dart--evolution_family--metal_hummingbird_hover": {
+          "note": "同進化線：針喙小蜂鳥（幼年期）進化為磁翼陀螺鳥（少年期）。"
+        },
+        "metal_gyro_hummingbird--evolution_family--metal_hummingbird_hover": {
+          "note": "同進化線：磁翼陀螺鳥（少年期）進化為同軸磁軌蜂鳥（成年期）。"
+        },
+        "cr_thunder_drone_adult--tool_kin--metal_gyro_hummingbird": {
+          "note": "六軸特斯拉哨戒塔與同軸磁軌蜂鳥同屬精密航太飛行構裝體系，擅長懸停制空與精準鎖定。"
+        }
+      }
+    },
+    "en": {
+      "creatures": {
+        "mythic_wind_gale_hatchling": {
+          "name": "Zephyris Hatchling",
+          "description": "A newborn wind-mythic hatchling with jade-cyan slipstreams along its short wings and twin pale-jade crest plumes."
+        },
+        "mythic_wind_crest_glider": {
+          "name": "Zephyris Glider",
+          "description": "Its crest stretches back into twin jade-blue wind pennants, slender wings slicing vacuum air-blades across the sky."
+        },
+        "mythic_wind_sovereign_pterosaur": {
+          "name": "Zephyris Sovereign",
+          "description": "The full Gale sovereign of the Four Mythic Pillars, soaring on vacuum wing-membranes with a floating golden eye-of-the-storm ring."
+        },
+        "mythic_wind_tempest_overload": {
+          "name": "Zephyris Tempest",
+          "description": "In overload it unleashes twin storm-eye rings and blue-white plasma slipstream ribbons, triggering supersonic cyclones with each wingbeat."
+        },
+        "mythic_wood_sprout_sauropod": {
+          "name": "Sylvanis Hatchling",
+          "description": "A gentle long-necked mythic hatchling sprouting its first tender canopy along its spine, stepping on moss-etched hooves."
+        },
+        "mythic_wood_canopy_sauropod": {
+          "name": "Sylvanis Canopy",
+          "description": "Bearing a double-tiered pagoda-like canopy along its neck and glowing dewdrop vine curtains that nourish the land."
+        },
+        "mythic_wood_sovereign_sauropod": {
+          "name": "Sylvanis Sovereign",
+          "description": "The full Forest sovereign of the Four Mythic Pillars, a walking ancient grove with triple-tiered canopies and a pulsing amber growth-ring core."
+        },
+        "mythic_wood_grove_overload": {
+          "name": "Sylvanis Grove",
+          "description": "Overload awakens an emerald halo and a mist curtain of countless vines, blooming flowers that trail dense filaments of restorative light."
+        },
+        "mythic_fire_ember_tyrant": {
+          "name": "Pyrorex Hatchling",
+          "description": "A fiery little tyrannosaur clad in dark-red char-rock scales, striking orange sparks between its teeth as it crunches stones."
+        },
+        "mythic_fire_magma_tyrant": {
+          "name": "Pyrorex Magma",
+          "description": "Obsidian magma vents rise along its spine while its tail tip condenses into a searing flame blade that radiates intense heat."
+        },
+        "mythic_fire_sovereign_tyrannosaur": {
+          "name": "Pyrorex Sovereign",
+          "description": "The full Fire sovereign of the Four Mythic Pillars, venting solar flames from a furnace-like chest beneath volcanic obsidian dorsal spires."
+        },
+        "mythic_fire_inferno_overload": {
+          "name": "Pyrorex Inferno",
+          "description": "In overload its obsidian armor fissures with white-hot fire as jaw flames and tail scythe swell into solar-prominence pillars."
+        },
+        "mythic_earth_crag_calf": {
+          "name": "Terragis Calf",
+          "description": "A stout mythic calf bearing a compact rectangular granite frill and three budding jade horns, marching like a small boulder."
+        },
+        "mythic_earth_bastion_triceratops": {
+          "name": "Terragis Bastion",
+          "description": "Its broad frill bears terraced mountain reliefs and stone seal carvings, its three crystal horns hard enough to shatter cliff faces."
+        },
+        "mythic_earth_sovereign_triceratops": {
+          "name": "Terragis Sovereign",
+          "description": "The full Mountain sovereign of the Four Mythic Pillars, raising a monumental jade-inlaid mountain shield and three towering basalt-crystal horns."
+        },
+        "mythic_earth_citadel_overload": {
+          "name": "Terragis Citadel",
+          "description": "Overload deploys twin fractured jade halos and orbiting rock shields behind its shoulders, glowing with molten-gold core veins."
+        },
+        "mythic_thunder_gilt_fledgling": {
+          "name": "Garudavolt Fledgling",
+          "description": "A snowy-downed mythic fledgling threaded with gilded blade-feathers and cyan-gold brow arcs, humming with faint thunder."
+        },
+        "mythic_thunder_halo_roc": {
+          "name": "Garudavolt Roc",
+          "description": "Its wingspan stretches into razor-angled golden blade-plumes before a half-ring thunder halo, diving like a bolt from heaven."
+        },
+        "mythic_thunder_sovereign_garuda": {
+          "name": "Garudavolt Sovereign",
+          "description": "A mythic golden garuda of luminous white and sky-spanning gold wings, crowned with a thunder-halberd crest before a complete geometric halo."
+        },
+        "mythic_thunder_zenith_overload": {
+          "name": "Garudavolt Zenith",
+          "description": "In overload its primary feathers detach into an orbiting array of golden thunder halberds while triple concentric halos blaze with cyan lightning."
+        },
+        "mythic_water_abyss_fry": {
+          "name": "Kunpeng Abyss Fry",
+          "description": "A round deep-indigo mythic fry whose translucent ink-violet fins trail glints of silver starlight as though cradling a pocket night sea."
+        },
+        "mythic_water_tide_kun": {
+          "name": "Kunpeng Tide",
+          "description": "Its pectoral and dorsal fins unfurl into translucent ink-tide cloud wings beneath a cool silver crescent water-ring on its brow."
+        },
+        "mythic_water_sovereign_kunpeng": {
+          "name": "Kunpeng Sovereign",
+          "description": "The sovereign abyssal leviathan-roc whose ink-tide veil wings hang like sky-draping clouds beneath a dark-silver eclipse water-ring."
+        },
+        "mythic_water_eclipse_overload": {
+          "name": "Kunpeng Eclipse",
+          "description": "In overload its ink-tide wings whirl into twin nebula abyssal vortices linking sea and sky as six silver water-mirror satellites orbit its eclipse ring."
+        },
+        "metal_pangolin_squire": {
+          "name": "Steelscale Squire",
+          "description": "A plump cold-forged silver-steel pangolin cub with a budding bronze crescent blade at its tail tip and heavy iron claw gauntlets."
+        },
+        "metal_pangolin_lancer": {
+          "name": "Halbertail Pangolin",
+          "description": "Its dorsal steel scales thicken in riveted copper-studded tiers while a razor-sharp crescent halberd blade grows along its tail."
+        },
+        "metal_halberd_pangolin": {
+          "name": "Halberd Pangolin",
+          "description": "A formidable giant pangolin clad in three interlocking layers of cold-forged tile scales, wielding a full double-crescent tail halberd."
+        },
+        "metal_halberd_pangolin_overload": {
+          "name": "Halberd Pangolin Overload",
+          "description": "Overload unfurls twelve hovering semicircular steel scale-shields and a white-hot twin light-halberd ringed in glowing forge sparks."
+        },
+        "wood_okapi_fawn": {
+          "name": "Bambooshoot Okapi",
+          "description": "A big-eared, long-legged okapi fawn sprouting twin tender bamboo shoots on its brow, its hind legs already striped in soft white."
+        },
+        "wood_okapi_stalker": {
+          "name": "Greennode Okapi",
+          "description": "Slender and sharply striped, it extends twin double-noded jade bamboo horns from its brow with verdant leaf tassels at its neck."
+        },
+        "wood_bamboo_okapi": {
+          "name": "Bamboospear Okapi",
+          "description": "A graceful adult bamboo okapi whose triple-noded hollow jade horns open into fluted blowgun tips beneath dew-beaded shoulder vines."
+        },
+        "wood_bamboo_okapi_overload": {
+          "name": "Bamboospear Okapi Overload",
+          "description": "In overload its horns lengthen alongside six hovering emerald bamboo lance-barrels, framed by a dew-lit jade leaf halo."
+        },
+        "ice_narwhal_calf": {
+          "name": "Frostbud Narwhal",
+          "description": "A chubby indigo-gray narwhal calf sporting a tiny milky ice cone on its brow and translucent flippers that flutter in chill currents."
+        },
+        "ice_narwhal_lancer": {
+          "name": "Rimespire Narwhal",
+          "description": "Elongated with hexagonal snow-crystal dorsal plates, it thrusts forward a luminous spiraled ice tusk."
+        },
+        "ice_prism_narwhal": {
+          "name": "Prism Narwhal",
+          "description": "A stately polar giant whose spiraled ice tusk refracts emerald aurora hues beneath three hexagonal abyssal-ice dorsal prisms."
+        },
+        "ice_prism_narwhal_overload": {
+          "name": "Prism Narwhal Overload",
+          "description": "Overload orbits six hexagonal ice-mirror prisms along its flanks while its tail fluke unfurls like a shimmering aurora curtain."
+        },
+        "wind_frigate_chick": {
+          "name": "Redpouch Frigate",
+          "description": "A downy charcoal seabird chick already puffing a pale crimson throat pouch and sporting a short forked tail."
+        },
+        "wind_frigate_skimmer": {
+          "name": "Shearwind Frigate",
+          "description": "Its narrow wings stretch into a sharp W-shaped angle edged with sky-silver windbreaker feathers and a spear-like beak."
+        },
+        "wind_frigate_glider": {
+          "name": "Sonic Frigate",
+          "description": "An aerodynamic giant frigatebird with razor-sharp forked tail blades and barometric markings glowing across its crimson throat pouch."
+        },
+        "wind_frigate_glider_overload": {
+          "name": "Sonic Frigate Overload",
+          "description": "Overload trails twin white sonic-boom vapor cones from its wingtips while cyan-silver static pulses across its crimson pouch."
+        },
+        "earth_ankylo_pebble": {
+          "name": "Pebbleclub Ankylo",
+          "description": "A stout, compact ankylosaur hatchling studded with smooth pebbles along its back and a sturdy little iron ball on its tail."
+        },
+        "earth_ankylo_hammer": {
+          "name": "Craghammer Ankylo",
+          "description": "Its carapace hardens into squared basalt slabs lined with rust-iron spikes as its tail swells into a heavy forged-stone hammer."
+        },
+        "earth_anvil_ankylosaur": {
+          "name": "Anvil Ankylosaur",
+          "description": "A massive iron-rock ankylosaur armored in bronze-riveted shoulder shields and a cold steel-gray anvil tail club."
+        },
+        "earth_anvil_ankylosaur_overload": {
+          "name": "Anvil Ankylosaur Overload",
+          "description": "Overload lifts its dorsal plates to reveal glowing bronze-gold veins, projecting a hexagonal forged-steel barrier around a twin-tiered anvil tail."
+        },
+        "water_manatee_calf": {
+          "name": "Lotusbud Manatee",
+          "description": "A plump pale-blue manatee calf balancing a tiny round lotus leaf and rice-grain blossom bud atop its gentle back."
+        },
+        "water_manatee_wader": {
+          "name": "Lotuspad Manatee",
+          "description": "Broad-flippered and stout, it carries a full dew-beaded lotus leaf across its back cradling a budding pink lotus."
+        },
+        "water_lotus_manatee": {
+          "name": "Lotus Manatee",
+          "description": "A serene giant manatee crowned with double-tiered jade lotus pads and a blooming pale-pink sacred lotus, glowing with springwater light."
+        },
+        "water_lotus_manatee_overload": {
+          "name": "Lotus Manatee Overload",
+          "description": "Overload transforms its bloom into a translucent emerald light-lotus ringed by seven hovering luminous pads and a soothing spring-bubble veil."
+        },
+        "shadow_nautilus_spat": {
+          "name": "Inkshell Nautilus",
+          "description": "A palm-sized dark-violet nautilus with a one-and-a-half-turn white spiral shell, wiggling eight tiny tentacles in dark currents."
+        },
+        "shadow_nautilus_drifter": {
+          "name": "Shadecoil Nautilus",
+          "description": "Its spiral shell gleams with wavy pearl markings while elongated tentacles trail pale-blue water-shadow mist as it drifts."
+        },
+        "shadow_abyss_nautilus": {
+          "name": "Abyss Nautilus",
+          "description": "A mysterious abyssal nautilus whose ink-violet shell shimmers with iridescent mother-of-pearl, its tentacles dotted with bioluminescent stars."
+        },
+        "shadow_abyss_nautilus_overload": {
+          "name": "Abyss Nautilus Overload",
+          "description": "Overload crowns its spiral shell with a translucent night-tide nebula ring as its long tentacles fan into a star-flecked ink-mist veil."
+        },
+        "light_peacock_peachick": {
+          "name": "Dawnplume Peachick",
+          "description": "A fluffy emerald-green peachick topped with three tiny golden crest sprouts and a single gleaming crimson-gold tail eyespot."
+        },
+        "light_peacock_crest": {
+          "name": "Coronacrest Peacock",
+          "description": "Tall and graceful, trailing gold-rimmed solar eyespots along its train while warm orange flame tips glint atop its trident crest."
+        },
+        "light_solar_peacock": {
+          "name": "Solar Peacock",
+          "description": "A dazzling adult peacock spreading a vast symmetrical fan inlaid with glowing crimson solar eyespots beneath a golden-flame crown."
+        },
+        "light_solar_peacock_overload": {
+          "name": "Solar Peacock Overload",
+          "description": "Overload transforms its entire tail fan into a levitating golden-flame halo whose eyespots radiate pure white sunlight and crimson embers."
+        },
+        "fire_hornbill_squab": {
+          "name": "Charbeak Hornbill",
+          "description": "A crisp black-and-white hornbill squab with a warm orange bill and a tiny budding obsidian casque on its forehead."
+        },
+        "fire_hornbill_casque": {
+          "name": "Casqueflame Hornbill",
+          "description": "Its great bill lengthens beneath a squared obsidian casque whose armored seams glow faintly with molten red fissures."
+        },
+        "fire_magma_hornbill": {
+          "name": "Magma Hornbill",
+          "description": "A stalwart giant hornbill whose massive curved bill and towering obsidian casque pulse with searing orange-red magma veins."
+        },
+        "fire_magma_hornbill_overload": {
+          "name": "Magma Hornbill Overload",
+          "description": "Overload splits its obsidian casque into floating volcanic crown plates while orange-gold magma ramparts blaze along its wing edges."
+        },
+        "thunder_lynx_kitten": {
+          "name": "Sparkear Lynx",
+          "description": "A fluffy snow-white lynx kitten with broad snowshoe paws and playful violet-blue conductive tufts atop its large ears."
+        },
+        "thunder_lynx_stalker": {
+          "name": "Frostvolt Lynx",
+          "description": "Lean and agile with fluffy ice-cyan cheek ruffs and straight conductive ear tufts, stalking swiftly across frozen plains."
+        },
+        "thunder_aurora_lynx": {
+          "name": "Aurora Lynx",
+          "description": "A sleek, razor-sharp polar predator whose ear tufts fork into plasma antennae above ice-crystal snowshoe claws."
+        },
+        "thunder_aurora_lynx_overload": {
+          "name": "Aurora Lynx Overload",
+          "description": "Overload ignites flowing violet-cyan aurora arcs along its shoulders and ruffs as hexagonal ice-crystal reticles hover before its eyes."
+        },
+        "metal_hummingbird_dart": {
+          "name": "Needledart Hummer",
+          "description": "A palm-sized pearl-white metallic hummingbird with a slender needle bill and a single emerald-gold collar ring."
+        },
+        "metal_hummingbird_hover": {
+          "name": "Maghover Hummer",
+          "description": "A streamlined pearl-titanium construct whose wings blur into high-frequency cyan fans behind a dual-vented needle bill."
+        },
+        "metal_gyro_hummingbird": {
+          "name": "Gyro Hummingbird",
+          "description": "A precision metallic hummingbird construct with a concentric dual-axis gyro core spinning inside its open thorax behind a rail-sniper bill."
+        },
+        "metal_gyro_hummingbird_overload": {
+          "name": "Gyro Hummingbird Overload",
+          "description": "Overload unfolds four thin electromagnetic wings into a symmetrical light cross while its dual gyros project triple targeting rings."
+        }
+      },
+      "moves": {
+        "wind_sovereign_gale_rend": {
+          "name": "Sovereign Gale Rend",
+          "description": "Dashes forward to unleash a mid-range Wind attack in a straight line (Power 63); inflicts 60 Turbulent buildup, and modifies the user's Evasion by +16%."
+        },
+        "wood_sovereign_canopy_domain": {
+          "name": "Sovereign Canopy Domain",
+          "description": "Unleashes a mid-range Wood attack in a persistent field (Power 8); inflicts 35 Toxin buildup."
+        },
+        "fire_sovereign_caldera_rend": {
+          "name": "Sovereign Caldera Rend",
+          "description": "Dashes forward to unleash a close-range Fire attack in a straight line (Power 95); inflicts 65 Burn buildup, and modifies the user's Crit Rate by +15%."
+        },
+        "earth_sovereign_tectonic_bastion": {
+          "name": "Tectonic Bastion",
+          "description": "Unleashes a close-range Earth attack in a radial burst (Power 84); inflicts 65 Weighted buildup, and modifies the user's Block Mitigation by +18%."
+        },
+        "thunder_sovereign_garuda_dive": {
+          "name": "Sovereign Garuda Dive",
+          "description": "Dashes forward to unleash a long-range Thunder attack in a straight line (Power 63); inflicts 65 Shock buildup."
+        },
+        "water_sovereign_abyssal_maelstrom": {
+          "name": "Abyssal Maelstrom",
+          "description": "Unleashes a long-range Water attack in a radial burst (Power 60); inflicts 65 Eclipse buildup."
+        },
+        "metal_citadel_halberd_cleave": {
+          "name": "Citadel Halberd Cleave",
+          "description": "Unleashes a close-range Metal attack in a sweeping slash (Power 197); costs 6% of the user's max HP."
+        },
+        "wood_vernal_spear_volley": {
+          "name": "Vernal Spear Volley",
+          "description": "Unleashes a mid-range Wood attack in a straight line (Power 78); modifies the target's Wood Resistance by -24."
+        },
+        "ice_glacier_prism_collapse": {
+          "name": "Glacier Prism Collapse",
+          "description": "Unleashes a close-range Ice attack in a radial burst (Power 102); inflicts 60 Frostbite buildup."
+        },
+        "wind_stratosphere_skyrend": {
+          "name": "Stratosphere Skyrend",
+          "description": "Dashes forward to unleash a long-range Wind attack in a straight line (Power 79); modifies the user's Move Speed by +16%."
+        }
+      },
+      "traits": {
+        "trait_thunder_swift_squall": {
+          "name": "Squall Surge",
+          "description": "Using a wind move boosts move speed by 18% and shortens cooldowns by 12% for 4.5s, stacking twice."
+        },
+        "trait_water_verdant_tide": {
+          "name": "Verdant Tide",
+          "description": "When HP drops below 60%, restore 18% max HP and gain 20 wood resistance for 5s."
+        },
+        "trait_earth_molten_rampage": {
+          "name": "Molten Rampage",
+          "description": "While HP is below 65%, gain 20% crit rate, 35% crit damage, and 20 fire mastery."
+        },
+        "trait_metal_immovable_peak": {
+          "name": "Immovable Peak",
+          "description": "Always increases stagger capacity by 45% and block reduction by 20%."
+        },
+        "trait_light_zenith_thunder": {
+          "name": "Zenith Thunder",
+          "description": "For 6s on summon, gain 25 thunder and light mastery plus 20% move speed."
+        },
+        "trait_shadow_unfathomable_abyss": {
+          "name": "Unfathomable Abyss",
+          "description": "For 5s after taking a hit, gain 25 water and shadow mastery plus 20% evasion."
+        },
+        "trait_metal_aegis_resonance": {
+          "name": "Aegis Resonance",
+          "description": "Always gain 18% block reduction, 35% stagger capacity, and 15 metal resistance."
+        },
+        "trait_wood_verdant_rebirth": {
+          "name": "Verdant Rebirth",
+          "description": "When HP first drops below 55%, restore 16% max HP and gain 22 wood resist plus 20 all-ailment resist for 5s."
+        },
+        "trait_water_pelagic_cadence": {
+          "name": "Pelagic Cadence",
+          "description": "Using a water move grants -12% cooldown and +14% move speed for 4.5s, stacking up to 2 times."
+        },
+        "trait_fire_cinder_overdrive": {
+          "name": "Cinder Overdrive",
+          "description": "While HP is below 60%, gain +18% crit rate, +30% crit damage, and +18 fire mastery."
+        },
+        "trait_earth_seismic_bulwark": {
+          "name": "Seismic Bulwark",
+          "description": "For 5s after taking a hit, gain +22 earth mastery, +16% block reduction, and +28% stagger capacity."
+        },
+        "trait_ice_glacial_sightline": {
+          "name": "Glacial Sightline",
+          "description": "While HP is above 70%, gain +18% accuracy, +28% crit damage, and +18 ice mastery."
+        },
+        "trait_wind_jetstream_vanguard": {
+          "name": "Jetstream Vanguard",
+          "description": "For 6s on ally swap, gain +22% move speed, +16% evasion, and +16% skill range."
+        }
+      },
+      "eggs": {
+        "egg_mythic_wind": {
+          "name": "Zephyr Sovereign Egg",
+          "description": "A mythic sovereign egg formed upon defeat; hatches into a LV1 juvenile Zephyris Hatchling."
+        },
+        "egg_mythic_wood": {
+          "name": "Sylvan Sovereign Egg",
+          "description": "A mythic sovereign egg formed upon defeat; hatches into a LV1 juvenile Sylvanis Hatchling."
+        },
+        "egg_mythic_fire": {
+          "name": "Caldera Sovereign Egg",
+          "description": "A mythic sovereign egg formed upon defeat; hatches into a LV1 juvenile Pyrorex Hatchling."
+        },
+        "egg_mythic_earth": {
+          "name": "Bastion Sovereign Egg",
+          "description": "A mythic sovereign egg formed upon defeat; hatches into a LV1 juvenile Terragis Calf."
+        },
+        "egg_mythic_thunder": {
+          "name": "Garuda Sovereign Egg",
+          "description": "A mythic sovereign egg formed upon defeat; hatches into a LV1 juvenile Garudavolt Fledgling."
+        },
+        "egg_mythic_water": {
+          "name": "Kunpeng Sovereign Egg",
+          "description": "A mythic sovereign egg formed upon defeat; hatches into a LV1 juvenile Kunpeng Abyss Fry."
+        },
+        "egg_metal_halberd_pangolin": {
+          "name": "Halberd Pangolin Egg",
+          "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Steelscale Squire."
+        },
+        "egg_wood_bamboo_okapi": {
+          "name": "Bamboo Okapi Egg",
+          "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Bambooshoot Okapi."
+        },
+        "egg_ice_prism_narwhal": {
+          "name": "Prism Narwhal Egg",
+          "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Frostbud Narwhal."
+        },
+        "egg_wind_frigate_glider": {
+          "name": "Frigate Glider Egg",
+          "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Redpouch Frigate."
+        },
+        "egg_earth_anvil_ankylosaur": {
+          "name": "Anvil Ankylosaur Egg",
+          "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Pebbleclub Ankylo."
+        },
+        "egg_water_lotus_manatee": {
+          "name": "Lotus Manatee Egg",
+          "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Lotusbud Manatee."
+        },
+        "egg_shadow_abyss_nautilus": {
+          "name": "Abyss Nautilus Egg",
+          "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Inkshell Nautilus."
+        },
+        "egg_light_solar_peacock": {
+          "name": "Solar Peacock Egg",
+          "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Dawnplume Peachick."
+        },
+        "egg_fire_magma_hornbill": {
+          "name": "Magma Hornbill Egg",
+          "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Charbeak Hornbill."
+        },
+        "egg_thunder_aurora_lynx": {
+          "name": "Aurora Lynx Egg",
+          "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Sparkear Lynx."
+        },
+        "egg_metal_gyro_hummingbird": {
+          "name": "Gyro Hummingbird Egg",
+          "description": "A specialist chimera egg carrying a three-star lineage; hatches into a LV1 juvenile Needledart Hummer."
+        }
+      },
+      "relations": {
+        "mythic_wind_crest_glider--evolution_family--mythic_wind_gale_hatchling": {
+          "note": "Evolution family: Zephyris Hatchling (Juvenile) evolves into Zephyris Glider (Adolescent)."
+        },
+        "mythic_wind_crest_glider--evolution_family--mythic_wind_sovereign_pterosaur": {
+          "note": "Evolution family: Zephyris Glider (Adolescent) evolves into Zephyris Sovereign (Adult)."
+        },
+        "mythic_wood_canopy_sauropod--evolution_family--mythic_wood_sprout_sauropod": {
+          "note": "Evolution family: Sylvanis Hatchling (Juvenile) evolves into Sylvanis Canopy (Adolescent)."
+        },
+        "mythic_wood_canopy_sauropod--evolution_family--mythic_wood_sovereign_sauropod": {
+          "note": "Evolution family: Sylvanis Canopy (Adolescent) evolves into Sylvanis Sovereign (Adult)."
+        },
+        "mythic_fire_ember_tyrant--evolution_family--mythic_fire_magma_tyrant": {
+          "note": "Evolution family: Pyrorex Hatchling (Juvenile) evolves into Pyrorex Magma (Adolescent)."
+        },
+        "mythic_fire_magma_tyrant--evolution_family--mythic_fire_sovereign_tyrannosaur": {
+          "note": "Evolution family: Pyrorex Magma (Adolescent) evolves into Pyrorex Sovereign (Adult)."
+        },
+        "mythic_earth_bastion_triceratops--evolution_family--mythic_earth_crag_calf": {
+          "note": "Evolution family: Terragis Calf (Juvenile) evolves into Terragis Bastion (Adolescent)."
+        },
+        "mythic_earth_bastion_triceratops--evolution_family--mythic_earth_sovereign_triceratops": {
+          "note": "Evolution family: Terragis Bastion (Adolescent) evolves into Terragis Sovereign (Adult)."
+        },
+        "mythic_thunder_gilt_fledgling--evolution_family--mythic_thunder_halo_roc": {
+          "note": "Evolution family: Garudavolt Fledgling (Juvenile) evolves into Garudavolt Roc (Adolescent)."
+        },
+        "mythic_thunder_halo_roc--evolution_family--mythic_thunder_sovereign_garuda": {
+          "note": "Evolution family: Garudavolt Roc (Adolescent) evolves into Garudavolt Sovereign (Adult)."
+        },
+        "mythic_water_abyss_fry--evolution_family--mythic_water_tide_kun": {
+          "note": "Evolution family: Kunpeng Abyss Fry (Juvenile) evolves into Kunpeng Tide (Adolescent)."
+        },
+        "mythic_water_sovereign_kunpeng--evolution_family--mythic_water_tide_kun": {
+          "note": "Evolution family: Kunpeng Tide (Adolescent) evolves into Kunpeng Sovereign (Adult)."
+        },
+        "mythic_thunder_sovereign_garuda--rival_symbiosis--mythic_water_sovereign_kunpeng": {
+          "note": "Garudavolt Sovereign and Kunpeng Sovereign form a mythic taiji polarity mirroring radiant thunder and abyssal tide."
+        },
+        "mythic_fire_sovereign_tyrannosaur--myth_kin--mythic_wind_sovereign_pterosaur": {
+          "note": "Pyrorex Sovereign and Zephyris Sovereign stand together as the swift offensive pillars of Fire and Gale among the Four Mythics."
+        },
+        "mythic_earth_sovereign_triceratops--myth_kin--mythic_wood_sovereign_sauropod": {
+          "note": "Terragis Sovereign and Sylvanis Sovereign stand together as the steadfast defensive pillars of Mountain and Forest among the Four Mythics."
+        },
+        "mythic_earth_sovereign_triceratops--rival_symbiosis--mythic_fire_sovereign_tyrannosaur": {
+          "note": "Raging Pyrorex Sovereign and unyielding Terragis Sovereign enact the timeless mythic clash of unstoppable spear and immovable shield."
+        },
+        "metal_pangolin_lancer--evolution_family--metal_pangolin_squire": {
+          "note": "Evolution family: Steelscale Squire (Juvenile) evolves into Halbertail Pangolin (Adolescent)."
+        },
+        "metal_halberd_pangolin--evolution_family--metal_pangolin_lancer": {
+          "note": "Evolution family: Halbertail Pangolin (Adolescent) evolves into Halberd Pangolin (Adult)."
+        },
+        "metal_citadel_colossus--tool_kin--metal_halberd_pangolin": {
+          "note": "Bastaurex and Halberd Pangolin share the heavy cold-forged citadel-defense metallic armor lineage."
+        },
+        "wood_okapi_fawn--evolution_family--wood_okapi_stalker": {
+          "note": "Evolution family: Bambooshoot Okapi (Juvenile) evolves into Greennode Okapi (Adolescent)."
+        },
+        "wood_bamboo_okapi--evolution_family--wood_okapi_stalker": {
+          "note": "Evolution family: Greennode Okapi (Adolescent) evolves into Bamboospear Okapi (Adult)."
+        },
+        "wood_bamboo_okapi--myth_kin--wood_canopy_regent": {
+          "note": "Bamboospear Okapi and Vireloria dwell deep within ancient woods as twin Wood guardians of canopy waterways."
+        },
+        "ice_narwhal_calf--evolution_family--ice_narwhal_lancer": {
+          "note": "Evolution family: Frostbud Narwhal (Juvenile) evolves into Rimespire Narwhal (Adolescent)."
+        },
+        "ice_narwhal_lancer--evolution_family--ice_prism_narwhal": {
+          "note": "Evolution family: Rimespire Narwhal (Adolescent) evolves into Prism Narwhal (Adult)."
+        },
+        "ice_polar_icebreaker--rival_symbiosis--ice_prism_narwhal": {
+          "note": "Floekraft and Prism Narwhal cross paths in polar fjords as a mechanical icebreaker vying with an abyssal ice leviathan."
+        },
+        "wind_frigate_chick--evolution_family--wind_frigate_skimmer": {
+          "note": "Evolution family: Redpouch Frigate (Juvenile) evolves into Shearwind Frigate (Adolescent)."
+        },
+        "wind_frigate_glider--evolution_family--wind_frigate_skimmer": {
+          "note": "Evolution family: Shearwind Frigate (Adolescent) evolves into Sonic Frigate (Adult)."
+        },
+        "wind_frigate_glider--rival_symbiosis--wind_pelagic_soarer": {
+          "note": "Sonic Frigate and Nebatrion both patrol the pelagic stratosphere, competing along high-altitude oceanic airlanes."
+        },
+        "earth_ankylo_hammer--evolution_family--earth_ankylo_pebble": {
+          "note": "Evolution family: Pebbleclub Ankylo (Juvenile) evolves into Craghammer Ankylo (Adolescent)."
+        },
+        "earth_ankylo_hammer--evolution_family--earth_anvil_ankylosaur": {
+          "note": "Evolution family: Craghammer Ankylo (Adolescent) evolves into Anvil Ankylosaur (Adult)."
+        },
+        "earth_anvil_ankylosaur--rival_symbiosis--earth_temple_tuskbeast": {
+          "note": "Anvil Ankylosaur and Colyonarch test their might across rocky plateaus in a clash of forged-iron club and temple tusks."
+        },
+        "water_manatee_calf--evolution_family--water_manatee_wader": {
+          "note": "Evolution family: Lotusbud Manatee (Juvenile) evolves into Lotuspad Manatee (Adolescent)."
+        },
+        "water_lotus_manatee--evolution_family--water_manatee_wader": {
+          "note": "Evolution family: Lotuspad Manatee (Adolescent) evolves into Lotus Manatee (Adult)."
+        },
+        "water_lotus_manatee--tool_kin--wood_lotus_wyrm": {
+          "note": "Lotus Manatee and Arecorona both live in symbiosis with purifying wetland lotuses, blending Water serenity with Wood vitality."
+        },
+        "shadow_nautilus_drifter--evolution_family--shadow_nautilus_spat": {
+          "note": "Evolution family: Inkshell Nautilus (Juvenile) evolves into Shadecoil Nautilus (Adolescent)."
+        },
+        "shadow_abyss_nautilus--evolution_family--shadow_nautilus_drifter": {
+          "note": "Evolution family: Shadecoil Nautilus (Adolescent) evolves into Abyss Nautilus (Adult)."
+        },
+        "shadow_abyss_nautilus--rival_symbiosis--water_abyssal_leviathan": {
+          "note": "Abyss Nautilus and Ivorrath patrol the lightless ocean trenches, contesting dominance over the deep abyss."
+        },
+        "light_peacock_crest--evolution_family--light_peacock_peachick": {
+          "note": "Evolution family: Dawnplume Peachick (Juvenile) evolves into Coronacrest Peacock (Adolescent)."
+        },
+        "light_peacock_crest--evolution_family--light_solar_peacock": {
+          "note": "Evolution family: Coronacrest Peacock (Adolescent) evolves into Solar Peacock (Adult)."
+        },
+        "light_solar_peacock--myth_kin--sun_array_skyheron": {
+          "note": "Solar Peacock and Mirravault are twin solar sacred birds bearing blazing eye-spot fans and heliostat mirror arrays."
+        },
+        "fire_hornbill_casque--evolution_family--fire_hornbill_squab": {
+          "note": "Evolution family: Charbeak Hornbill (Juvenile) evolves into Casqueflame Hornbill (Adolescent)."
+        },
+        "fire_hornbill_casque--evolution_family--fire_magma_hornbill": {
+          "note": "Evolution family: Casqueflame Hornbill (Adolescent) evolves into Magma Hornbill (Adult)."
+        },
+        "fire_hearth_monolith--tool_kin--fire_magma_hornbill": {
+          "note": "Embaolith and Magma Hornbill both seal searing magma inside dense volcanic rock armor to channel intense heat."
+        },
+        "thunder_lynx_kitten--evolution_family--thunder_lynx_stalker": {
+          "note": "Evolution family: Sparkear Lynx (Juvenile) evolves into Frostvolt Lynx (Adolescent)."
+        },
+        "thunder_aurora_lynx--evolution_family--thunder_lynx_stalker": {
+          "note": "Evolution family: Frostvolt Lynx (Adolescent) evolves into Aurora Lynx (Adult)."
+        },
+        "moon_longnight_wolf--rival_symbiosis--thunder_aurora_lynx": {
+          "note": "Nivervast and Aurora Lynx hunt along the same far-northern snowline as fierce arctic rivals."
+        },
+        "metal_hummingbird_dart--evolution_family--metal_hummingbird_hover": {
+          "note": "Evolution family: Needledart Hummer (Juvenile) evolves into Maghover Hummer (Adolescent)."
+        },
+        "metal_gyro_hummingbird--evolution_family--metal_hummingbird_hover": {
+          "note": "Evolution family: Maghover Hummer (Adolescent) evolves into Gyro Hummingbird (Adult)."
+        },
+        "cr_thunder_drone_adult--tool_kin--metal_gyro_hummingbird": {
+          "note": "Hexatesla Sentry and Gyro Hummingbird share a precision aerospace hovering-construct lineage built for aerial lock-on."
+        }
+      }
+    },
+    "ja": {
+      "creatures": {
+        "mythic_wind_gale_hatchling": {
+          "name": "シップウヨウリュウ",
+          "description": "風神の血を引く幼龍。短い翼縁に碧青の気流を纏い、頭冠には玉色の小さな双羽が芽吹いている。"
+        },
+        "mythic_wind_crest_glider": {
+          "name": "ヘキカンフウリュウ",
+          "description": "後方に伸びた双条の青玉風旗冠を備え、細長い翼で真空の気流刃を切り出す風神翼龍。"
+        },
+        "mythic_wind_sovereign_pterosaur": {
+          "name": "シップウシンヨクリュウ",
+          "description": "風林火山四象の「疾風」を司る完全体。戦旗風冠と真空翼膜で蒼穹を貫き、胸前に黄金の風眼環を浮かべる。"
+        },
+        "mythic_wind_tempest_overload": {
+          "name": "ソウキュウフウジンオウ",
+          "description": "二重の暴風眼輪と蒼白のプラズマ気流帯を解放する超載態。一羽ばたきで超音速の気旋を巻き起こす。"
+        },
+        "mythic_wood_sprout_sauropod": {
+          "name": "ワカバヤシヨウリュウ",
+          "description": "背に初々しい嫩葉の林冠を芽吹かせた首長幼龍。苔紋の蹄で静かに大地を踏みしめる。"
+        },
+        "mythic_wood_canopy_sauropod": {
+          "name": "スイエンリンリュウ",
+          "description": "古亭の飛簷を思わせる二層の林冠を首背に戴き、淡く光る露の蔓簾を垂らして周囲を潤す林神龍。"
+        },
+        "mythic_wood_sovereign_sauropod": {
+          "name": "ジョリンシンワンリュウ",
+          "description": "風林火山四象の「徐林」を司る完全体。三層の翠林飛簷と盤根の四肢が移動する古林を成し、胸の年輪琥珀核が脈打つ。"
+        },
+        "mythic_wood_grove_overload": {
+          "name": "シンラリンジンオウ",
+          "description": "蒼翠の光輪と万蔓の水霧帷幕を呼び覚ます超載態。頭頂に大輪の花が咲き、濃密な生命の蛍糸が降り注ぐ。"
+        },
+        "mythic_fire_ember_tyrant": {
+          "name": "ヨジンヨウハリュウ",
+          "description": "暗紅の焦岩鱗に覆われた小さな覇王龍。石を噛み砕くたびに牙の隙間から橙紅の火花が飛び散る。"
+        },
+        "mythic_fire_magma_tyrant": {
+          "name": "ヨウエンハリュウ",
+          "description": "背筋に黒曜岩の熔煙気孔が隆起し、尾の先端が高熱の炎刃と化した炎覇龍。"
+        },
+        "mythic_fire_sovereign_tyrannosaur": {
+          "name": "レッカシンハリュウ",
+          "description": "風林火山四象の「烈火」を司る完全体。半開きの熔炉のごとき胸と顎から陽炎を噴き、背に火山黒曜の棘が並ぶ。"
+        },
+        "mythic_fire_inferno_overload": {
+          "name": "ゴウエンカジンオウ",
+          "description": "黒曜岩甲が裂けて白熾の烈炎が溢れ、顎炎と尾鎌が太陽プロミネンスのごとき火柱へと膨張する超載態。"
+        },
+        "mythic_earth_crag_calf": {
+          "name": "バンガンヨウカクリュウ",
+          "description": "矩形の花崗岩頭盾と三本の玉質芽角を備えた重厚な幼龍。小さな岩丘のようにどっしりと歩む。"
+        },
+        "mythic_earth_bastion_triceratops": {
+          "name": "カイランサンリュウ",
+          "description": "階段状の山巒浮彫と石印紋が刻まれた大頭盾を構え、三本の鉱晶角で岩壁をも砕く山神角龍。"
+        },
+        "mythic_earth_sovereign_triceratops": {
+          "name": "フドウサンシンリュウ",
+          "description": "風林火山四象の「不動山」を司る完全体。古玉印紋を嵌めた巨大な山巒頭盾と三峰の玄武岩晶巨角が聳え立つ。"
+        },
+        "mythic_earth_citadel_overload": {
+          "name": "チンガクサンジンオウ",
+          "description": "肩後に二重の玄玉光輪と浮遊岩盾群を展開する超載態。角先と盾脈から熔金の地心光が迸る。"
+        },
+        "mythic_thunder_gilt_fledgling": {
+          "name": "キンウヨウライホウ",
+          "description": "純白の産毛に黄金の初生刃羽を交えた小さな神禽。額に青金の電紋が閃き、羽ばたきに微かな雷鳴を伴う。"
+        },
+        "mythic_thunder_halo_roc": {
+          "name": "ニチリンライホウ",
+          "description": "鋭角の金刃飛羽へと翼を広げ、背後に半環状の雷光日輪を浮かべる雷鵬。天雷のごとく急降下する。"
+        },
+        "mythic_thunder_sovereign_garuda": {
+          "name": "コウヨクライシンホウ",
+          "description": "聖なる電白の躯に垂天の煌金巨翼を広げる神話の金鵬。雷戟金冠を戴き、完全な幾何雷光日輪を背負う。"
+        },
+        "mythic_thunder_zenith_overload": {
+          "name": "テンキョクライジンオウ",
+          "description": "主飛羽が離脱して黄金の雷戟陣列を成し、三重同心の日輪から熾青の雷弧が迸る天極の超載態。"
+        },
+        "mythic_water_abyss_fry": {
+          "name": "ゲンメイヨウコン",
+          "description": "深青墨藍の丸い小さな玄鯤。半透明の墨紫鰭が泳ぐたびに銀星の微光を曳き、小さな夜海を宿す。"
+        },
+        "mythic_water_tide_kun": {
+          "name": "ボクチョウゲンコン",
+          "description": "胸鰭と背鰭が半透明の墨潮雲翼へと広がり、額に三日月状の冷銀水環が浮かぶ玄鯤。"
+        },
+        "mythic_water_sovereign_kunpeng": {
+          "name": "ホクメイコンホウ",
+          "description": "深海の玄鯤が鵬へと化した神話完全体。垂天の雲のごとき墨潮紗幕の巨翼を広げ、暗銀の蝕月水環を懸ける。"
+        },
+        "mythic_water_eclipse_overload": {
+          "name": "ショクゲツメイカイオウ",
+          "description": "墨潮翼幕が天海を貫く二重星雲の深淵渦流へと変じ、蝕月水環から六枚の寒銀水鏡衛星が分かれ巡る超載態。"
+        },
+        "metal_pangolin_squire": {
+          "name": "コウリンセンザン",
+          "description": "冷鍛銀鋼の丸い幼年センザンコウ。尾先に小さな銅月刃の芽を宿し、前爪は分厚い鉄の籠手で守られている。"
+        },
+        "metal_pangolin_lancer": {
+          "name": "ゲキビテツザンコウ",
+          "description": "赤銅の鋲を打った鋼鱗が背に幾重にも重なり、長尾の先に鋭い片月牙の戟刃を備えた鉄山甲。"
+        },
+        "metal_halberd_pangolin": {
+          "name": "ゲンコウゲキザンコウ",
+          "description": "三層の冷鍛瓦鱗甲を纏う威猛な巨センザンコウ。長尾の先に双面の月牙長戟と赤銅の護環を完成させている。"
+        },
+        "metal_halberd_pangolin_overload": {
+          "name": "シゲキゲンコウオウ",
+          "description": "十二枚の浮遊鋼鱗盾と白熾の双刃光戟を展開し、高熱の鍛鉄火花環を纏う超載形態。"
+        },
+        "wood_okapi_fawn": {
+          "name": "タケメオカピ",
+          "description": "大きな耳と長い脚を持つオカピの幼獣。額に二本の若竹芽を伸ばし、後ろ脚には淡い白縞が浮かぶ。"
+        },
+        "wood_okapi_stalker": {
+          "name": "アオブシオカピ",
+          "description": "鮮明な白縞が走る細身の四肢を備え、額に二節の翠竹直管角と首元の若葉房を揺らす霍加狓。"
+        },
+        "wood_bamboo_okapi": {
+          "name": "スイソウオカピ",
+          "description": "端正な佇まいの成年翠竹オカピ。三節の中空翠竹角の先端が吹口状に開き、肩背に露を宿す蔦を垂らす。"
+        },
+        "wood_bamboo_okapi_overload": {
+          "name": "バンチクスイソウオウ",
+          "description": "双角が伸長し、背に六本の浮遊翠竹槍管陣列と露輝く翡翠光葉環を展開する超載形態。"
+        },
+        "ice_narwhal_calf": {
+          "name": "ヒョウガコイッカク",
+          "description": "丸く愛らしい藍灰色の幼鯨。額に乳白色の小さな氷錐が芽吹き、透明な胸鰭が寒流に揺れる。"
+        },
+        "ice_narwhal_lancer": {
+          "name": "ソウリョウイッカク",
+          "description": "六角雪晶の背塊が並び、明瞭な螺旋紋を刻んだ透き通る氷牙を額から伸ばす独角鯨。"
+        },
+        "ice_prism_narwhal": {
+          "name": "キョクエンイッカク",
+          "description": "荘厳な極海の巨鯨。螺旋氷牙が極光の翠青を屈折させ、背には三基の六角氷淵晶柱が並ぶ。"
+        },
+        "ice_prism_narwhal_overload": {
+          "name": "キョッコウイッカクオウ",
+          "description": "体側に六面の浮遊六角氷鏡プリズムを巡らせ、尾鰭が極光の帷幕のように煌めく超載形態。"
+        },
+        "wind_frigate_chick": {
+          "name": "ヒノウヒナグンカン",
+          "description": "黒灰の産毛に包まれた小さな海鳥。胸元に淡紅の小さな気嚢を膨らませ、短い燕尾を揺らす。"
+        },
+        "wind_frigate_skimmer": {
+          "name": "センフウグンカン",
+          "description": "鋭いW字に折れ曲がる細長い翼を備え、青銀の破風羽と槍のように鋭い嘴で海面を掠め飛ぶ。"
+        },
+        "wind_frigate_glider": {
+          "name": "オンバクグンカン",
+          "description": "洗練されたW字翼と風刃のごとき燕尾を誇る大型軍艦鳥。緋紅の喉嚢に気圧紋が脈打つ。"
+        },
+        "wind_frigate_glider_overload": {
+          "name": "オンショウグンカンオウ",
+          "description": "翼端に二重の音爆雲錐を曳き、緋紅の喉嚢と胸羽に青銀の静電弧流が走る音障突破の超載形態。"
+        },
+        "earth_ankylo_pebble": {
+          "name": "イシヅチヨウコウリュウ",
+          "description": "ずんぐり頑丈な小さな鎧竜。背に滑らかな小石を戴き、尾の先端に小さな鉄球を備える。"
+        },
+        "earth_ankylo_hammer": {
+          "name": "イワキヌタコウリュウ",
+          "description": "方正な玄武板岩の甲羅と赤錆の短棘を纏い、尾槌が重厚な角型の鍛石槌へと発達した鎧竜。"
+        },
+        "earth_anvil_ankylosaur": {
+          "name": "ゲンコツキヌタリュウ",
+          "description": "古銅鋲の厚盾を両肩に広げ、冷徹な鋼灰の鍛砧尾槌を振るう重厚な鉄岩鎧竜の完全体。"
+        },
+        "earth_anvil_ankylosaur_overload": {
+          "name": "ジュウチンコウリュウオウ",
+          "description": "背甲がわずかに浮いて古銅金の脈紋が輝き、六角鍛鋼の力場と二層巨砧の尾槌を展開する超載形態。"
+        },
+        "water_manatee_calf": {
+          "name": "ハスメジュゴン",
+          "description": "丸々とした淡青灰の小海牛。背の中央に小さな若蓮葉と米粒ほどの花芽を乗せた穏やかな幼体。"
+        },
+        "water_manatee_wader": {
+          "name": "レンホウカイギュウ",
+          "description": "広い前鰭を持つ丸健な海牛。露を宿した若蓮葉を背に広げ、その中央に蕾の桃蓮を抱く。"
+        },
+        "water_lotus_manatee": {
+          "name": "スイレンカイギュウ",
+          "description": "穏やかで包容力のある巨大海牛。二重の翠玉蓮葉に八重の桃白聖蓮が咲き、鰭縁から清泉の光が滴る。"
+        },
+        "water_lotus_manatee_overload": {
+          "name": "セイセンレンカイオウ",
+          "description": "桃白の蓮が半透明の翡翠光蓮へと変じ、七枚の浮遊光荷盤と清泉の気泡幕を巡らせる超載形態。"
+        },
+        "shadow_nautilus_spat": {
+          "name": "スミガラコオウムガイ",
+          "description": "手のひらサイズの暗紫色の小さなオウムガイ。一巻き半の白螺紋と八本の短い触腕を揺らして暗流を探る。"
+        },
+        "shadow_nautilus_drifter": {
+          "name": "ユウモンオウムガイ",
+          "description": "螺旋殻に優美な真珠の波紋が浮かび、伸びた触腕から淡藍の水影霧糸を曳いて静かに漂う旋螺。"
+        },
+        "shadow_abyss_nautilus": {
+          "name": "メイエンオウムガイ",
+          "description": "神秘的な威容を放つ深淵のオウムガイ。虹色に輝く墨紫の真珠母貝殻と、幽藍の星点を宿す触腕を持つ。"
+        },
+        "shadow_abyss_nautilus_overload": {
+          "name": "ヤチョウセイエンオウ",
+          "description": "螺旋殻の周囲に半透明の夜潮星雲光輪が浮かび、長触腕が星屑を宿す墨霧のベールへと広がる超載形態。"
+        },
+        "light_peacock_peachick": {
+          "name": "アサバクジャク",
+          "description": "ふわふわの翡翠緑の小孔雀。頭頂に三本の金羽芽を立て、小さな尾羽に紅金の眼紋をひとつ宿す。"
+        },
+        "light_peacock_crest": {
+          "name": "コロナクジャク",
+          "description": "気高くすらりとした姿の孔雀。長尾に金縁の日輪眼斑を連ね、三叉冠羽の先端に暖橙の火先が瞬く。"
+        },
+        "light_solar_peacock": {
+          "name": "ヨウヨウクジャク",
+          "description": "華麗に輝く成年孔雀。巨大な対称扇屏に十余りの日曜赤紅眼斑が灯り、冠羽が黄金の炎のように咲き誇る。"
+        },
+        "light_solar_peacock_overload": {
+          "name": "バンヨウクジャクオウ",
+          "description": "扇状の尾屏が浮遊する金炎光輪へと昇華し、眼斑から純白の陽光と赤紅の火の粉が迸る超載形態。"
+        },
+        "fire_hornbill_squab": {
+          "name": "スミハシサイチョウ",
+          "description": "白黒の産毛が鮮やかな小さなサイチョウ。暖橙の大きな嘴と、額に芽生えた小さな黒曜の瘤が特徴。"
+        },
+        "fire_hornbill_casque": {
+          "name": "ガンカイサイチョウ",
+          "description": "大きく伸びた嘴の上に黒曜石の方盔が形成され、鎧の継ぎ目から灼熱の溶岩紅光が覗く炎サイチョウ。"
+        },
+        "fire_magma_hornbill": {
+          "name": "ヨウガンサイチョウ",
+          "description": "威厳あふれる大型サイチョウ。巨大な湾曲嘴と聳え立つ黒曜の盔冠に炙熱の橙紅溶岩脈が走る。"
+        },
+        "fire_magma_hornbill_overload": {
+          "name": "ヨウカンサイチョウオウ",
+          "description": "黒曜の盔冠が裂けて浮遊火山岩片が冠を成し、双翼の縁に橙金の溶岩障壁が燃え立つ超載形態。"
+        },
+        "thunder_lynx_kitten": {
+          "name": "デンミミオオヤマネコ",
+          "description": "雪のように白いふわふわの子オオヤマネコ。かんじきのような大きな肉球と、耳先の紫藍の放電房毛が愛らしい。"
+        },
+        "thunder_lynx_stalker": {
+          "name": "ソウデンオオヤマネコ",
+          "description": "しなやかな体躯に氷青の頬毛を蓄え、耳先から真っ直ぐな導電房を伸ばして雪原を疾走する雪オオヤマネコ。"
+        },
+        "thunder_aurora_lynx": {
+          "name": "キョッコウヤマネコ",
+          "description": "優雅さと鋭さを極めた極地の猛獣。二股のプラズマアンテナ耳と氷晶のかんじき利爪で標的を仕留める。"
+        },
+        "thunder_aurora_lynx_overload": {
+          "name": "キョッコウセンジンオウ",
+          "description": "肩背と頬髯に流れる極光紫青の電弧毛が燃え上がり、双瞳の前に六角氷晶の照準紋が浮かぶ超載形態。"
+        },
+        "metal_hummingbird_dart": {
+          "name": "ハリハシハチドリ",
+          "description": "手のひらサイズの真珠白金属ハチドリ。細い針管状の嘴と翡翠金の首輪を備え、高速で軽やかに羽ばたく。"
+        },
+        "metal_hummingbird_hover": {
+          "name": "ジヨクハチドリ",
+          "description": "流線型の真珠チタン機体へと進化し、高周波振動で碧藍の残像翼を描きつつ双溝放熱嘴で狙いを定める。"
+        },
+        "metal_gyro_hummingbird": {
+          "name": "ジャイロハチドリ",
+          "description": "中空の胸腔内で同心二軸ジャイロ核が高速回転する精密金属ハチドリ。双軌針嘴が超長距離を狙撃する。"
+        },
+        "metal_gyro_hummingbird_overload": {
+          "name": "ジュウジジャイロオウ",
+          "description": "四枚の電磁薄翼が対称の十字光翼へと展開し、胸の双ジャイロから三重の高速照準環が広がる超載形態。"
+        }
+      },
+      "moves": {
+        "wind_sovereign_gale_rend": {
+          "name": "疾風裂穹斬",
+          "description": "突進しつつ中距離の直線へ風属性攻撃を放つ（威力63）。同時に「乱流」蓄積値60を付与、自身の回避率を16%上昇する。"
+        },
+        "wood_sovereign_canopy_domain": {
+          "name": "徐林穹冠領域",
+          "description": "中距離の持続領域へ木属性攻撃を放つ（威力8）。同時に「猛毒」蓄積値35を付与する。"
+        },
+        "fire_sovereign_caldera_rend": {
+          "name": "烈火破釜裂",
+          "description": "突進しつつ近距離の直線へ火属性攻撃を放つ（威力95）。同時に「火傷」蓄積値65を付与、自身の会心率を15%上昇する。"
+        },
+        "earth_sovereign_tectonic_bastion": {
+          "name": "不動山嶽壁塁",
+          "description": "近距離の周囲爆発へ土属性攻撃を放つ（威力84）。同時に「重圧」蓄積値65を付与、自身のガード軽減を18%上昇する。"
+        },
+        "thunder_sovereign_garuda_dive": {
+          "name": "金鵬天雷ダイブ",
+          "description": "突進しつつ遠距離の直線へ雷属性攻撃を放つ（威力63）。同時に「感電」蓄積値65を付与する。"
+        },
+        "water_sovereign_abyssal_maelstrom": {
+          "name": "北冥深淵大渦",
+          "description": "遠距離の周囲爆発へ水属性攻撃を放つ（威力60）。同時に「蝕影」蓄積値65を付与する。"
+        },
+        "metal_citadel_halberd_cleave": {
+          "name": "玄鋼城戟斬り",
+          "description": "近距離の薙ぎ払いへ金属性攻撃を放つ（威力197）。同時に発動時に自身の最大HPを6%消費する。"
+        },
+        "wood_vernal_spear_volley": {
+          "name": "春竹翠槍斉射",
+          "description": "中距離の直線へ木属性攻撃を放つ（威力78）。同時に対象の木属性耐性を24低下する。"
+        },
+        "ice_glacier_prism_collapse": {
+          "name": "氷淵プリズム崩落",
+          "description": "近距離の周囲爆発へ氷属性攻撃を放つ（威力102）。同時に「凍傷」蓄積値60を付与する。"
+        },
+        "wind_stratosphere_skyrend": {
+          "name": "成層圏裂空",
+          "description": "突進しつつ遠距離の直線へ風属性攻撃を放つ（威力79）。同時に自身の移動速度を16%上昇する。"
+        }
+      },
+      "traits": {
+        "trait_thunder_swift_squall": {
+          "name": "疾雷御風",
+          "description": "風属性のアクティブ技を発動後4.5秒間、移動速度が18%上昇し、全クールダウンが12%短縮される（最大2スタック）。"
+        },
+        "trait_water_verdant_tide": {
+          "name": "森海生息",
+          "description": "HPが初めて60%を下回った時、最大HPの18%を回復し、5秒間木属性耐性を20上昇する。"
+        },
+        "trait_earth_molten_rampage": {
+          "name": "熔岩狂怒",
+          "description": "HPが65%未満の時、常時会心率+20%、会心ダメージ+35%、火属性元素攻撃+20を得る。"
+        },
+        "trait_metal_immovable_peak": {
+          "name": "不動如岳",
+          "description": "常時、体勢ゲージ上限が45%上昇し、ガード軽減率が20%上昇する。"
+        },
+        "trait_light_zenith_thunder": {
+          "name": "天陽雷威",
+          "description": "登場後6秒間、雷・光属性の元素攻撃を各25上昇し、移動速度を20%上昇する。"
+        },
+        "trait_shadow_unfathomable_abyss": {
+          "name": "難知如陰",
+          "description": "被弾後5秒間、水・影属性の元素攻撃を各25上昇し、回避率を20%上昇する。"
+        },
+        "trait_metal_aegis_resonance": {
+          "name": "金盾共鳴",
+          "description": "常時、ガード軽減率+18%、体勢ゲージ上限+35%、金属性耐性+15を得る。"
+        },
+        "trait_wood_verdant_rebirth": {
+          "name": "青木回生",
+          "description": "HPが初めて55%を下回った時、最大HPの16%を回復し、5秒間木属性耐性+22、全状態異常耐性+20を得る。"
+        },
+        "trait_water_pelagic_cadence": {
+          "name": "深洋律動",
+          "description": "水属性のアクティブ技を発動後4.5秒間、全クールダウンが12%短縮され、移動速度が14%上昇する（最大2スタック）。"
+        },
+        "trait_fire_cinder_overdrive": {
+          "name": "余燼過負荷",
+          "description": "HPが60%未満の時、常時会心率+18%、会心ダメージ+30%、火属性元素攻撃+18を得る。"
+        },
+        "trait_earth_seismic_bulwark": {
+          "name": "震岩壁塁",
+          "description": "いずれかの攻撃を受けた後5秒間、土属性元素攻撃+22、ガード軽減率+16%、体勢ゲージ上限+28%を得る。"
+        },
+        "trait_ice_glacial_sightline": {
+          "name": "氷鏡照準",
+          "description": "HPが70%超の時、常時命中率+18%、会心ダメージ+28%、氷属性元素攻撃+18を得る。"
+        },
+        "trait_wind_jetstream_vanguard": {
+          "name": "噴流先鋒",
+          "description": "交代で登場後6秒間、移動速度+22%、回避率+16%、技の射程+16%を得る。"
+        }
+      },
+      "eggs": {
+        "egg_mythic_wind": {
+          "name": "巽風の神獣タマゴ",
+          "description": "神獣を撃破した際に還る神獣タマゴ。LV1の幼年神獣「シップウヨウリュウ」が孵化する。"
+        },
+        "egg_mythic_wood": {
+          "name": "古林の神獣タマゴ",
+          "description": "神獣を撃破した際に還る神獣タマゴ。LV1の幼年神獣「ワカバヤシヨウリュウ」が孵化する。"
+        },
+        "egg_mythic_fire": {
+          "name": "赤炎の神獣タマゴ",
+          "description": "神獣を撃破した際に還る神獣タマゴ。LV1の幼年神獣「ヨジンヨウハリュウ」が孵化する。"
+        },
+        "egg_mythic_earth": {
+          "name": "玄岳の神獣タマゴ",
+          "description": "神獣を撃破した際に還る神獣タマゴ。LV1の幼年神獣「バンガンヨウカクリュウ」が孵化する。"
+        },
+        "egg_mythic_thunder": {
+          "name": "金鵬の神獣タマゴ",
+          "description": "神獣を撃破した際に還る神獣タマゴ。LV1の幼年神獣「キンウヨウライホウ」が孵化する。"
+        },
+        "egg_mythic_water": {
+          "name": "鯤鵬の神獣タマゴ",
+          "description": "神獣を撃破した際に還る神獣タマゴ。LV1の幼年神獣「ゲンメイヨウコン」が孵化する。"
+        },
+        "egg_metal_halberd_pangolin": {
+          "name": "戟鱗センザンコウのタマゴ",
+          "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「コウリンセンザン」が孵化する。"
+        },
+        "egg_wood_bamboo_okapi": {
+          "name": "翠竹オカピのタマゴ",
+          "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「タケメオカピ」が孵化する。"
+        },
+        "egg_ice_prism_narwhal": {
+          "name": "稜牙イッカクのタマゴ",
+          "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「ヒョウガコイッカク」が孵化する。"
+        },
+        "egg_wind_frigate_glider": {
+          "name": "長空グンカンドリのタマゴ",
+          "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「ヒノウヒナグンカン」が孵化する。"
+        },
+        "egg_earth_anvil_ankylosaur": {
+          "name": "鉄砧アンキロサウルスのタマゴ",
+          "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「イシヅチヨウコウリュウ」が孵化する。"
+        },
+        "egg_water_lotus_manatee": {
+          "name": "蓮葉マナティーのタマゴ",
+          "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「ハスメジュゴン」が孵化する。"
+        },
+        "egg_shadow_abyss_nautilus": {
+          "name": "幽螺オウムガイのタマゴ",
+          "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「スミガラコオウムガイ」が孵化する。"
+        },
+        "egg_light_solar_peacock": {
+          "name": "日屏クジャクのタマゴ",
+          "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「アサバクジャク」が孵化する。"
+        },
+        "egg_fire_magma_hornbill": {
+          "name": "熔盔サイチョウのタマゴ",
+          "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「スミハシサイチョウ」が孵化する。"
+        },
+        "egg_thunder_aurora_lynx": {
+          "name": "極光オオヤマネコのタマゴ",
+          "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「デンミミオオヤマネコ」が孵化する。"
+        },
+        "egg_metal_gyro_hummingbird": {
+          "name": "陀螺ハチドリのタマゴ",
+          "description": "三つ星専精の血脈を宿す宙獣タマゴ。LV1の幼年「ハリハシハチドリ」が孵化する。"
+        }
+      },
+      "relations": {
+        "mythic_wind_crest_glider--evolution_family--mythic_wind_gale_hatchling": {
+          "note": "同進化系統：シップウヨウリュウ（幼年期）からヘキカンフウリュウ（少年期）へと進化する。"
+        },
+        "mythic_wind_crest_glider--evolution_family--mythic_wind_sovereign_pterosaur": {
+          "note": "同進化系統：ヘキカンフウリュウ（少年期）からシップウシンヨクリュウ（成年期）へと進化する。"
+        },
+        "mythic_wood_canopy_sauropod--evolution_family--mythic_wood_sprout_sauropod": {
+          "note": "同進化系統：ワカバヤシヨウリュウ（幼年期）からスイエンリンリュウ（少年期）へと進化する。"
+        },
+        "mythic_wood_canopy_sauropod--evolution_family--mythic_wood_sovereign_sauropod": {
+          "note": "同進化系統：スイエンリンリュウ（少年期）からジョリンシンワンリュウ（成年期）へと進化する。"
+        },
+        "mythic_fire_ember_tyrant--evolution_family--mythic_fire_magma_tyrant": {
+          "note": "同進化系統：ヨジンヨウハリュウ（幼年期）からヨウエンハリュウ（少年期）へと進化する。"
+        },
+        "mythic_fire_magma_tyrant--evolution_family--mythic_fire_sovereign_tyrannosaur": {
+          "note": "同進化系統：ヨウエンハリュウ（少年期）からレッカシンハリュウ（成年期）へと進化する。"
+        },
+        "mythic_earth_bastion_triceratops--evolution_family--mythic_earth_crag_calf": {
+          "note": "同進化系統：バンガンヨウカクリュウ（幼年期）からカイランサンリュウ（少年期）へと進化する。"
+        },
+        "mythic_earth_bastion_triceratops--evolution_family--mythic_earth_sovereign_triceratops": {
+          "note": "同進化系統：カイランサンリュウ（少年期）からフドウサンシンリュウ（成年期）へと進化する。"
+        },
+        "mythic_thunder_gilt_fledgling--evolution_family--mythic_thunder_halo_roc": {
+          "note": "同進化系統：キンウヨウライホウ（幼年期）からニチリンライホウ（少年期）へと進化する。"
+        },
+        "mythic_thunder_halo_roc--evolution_family--mythic_thunder_sovereign_garuda": {
+          "note": "同進化系統：ニチリンライホウ（少年期）からコウヨクライシンホウ（成年期）へと進化する。"
+        },
+        "mythic_water_abyss_fry--evolution_family--mythic_water_tide_kun": {
+          "note": "同進化系統：ゲンメイヨウコン（幼年期）からボクチョウゲンコン（少年期）へと進化する。"
+        },
+        "mythic_water_sovereign_kunpeng--evolution_family--mythic_water_tide_kun": {
+          "note": "同進化系統：ボクチョウゲンコン（少年期）からホクメイコンホウ（成年期）へと進化する。"
+        },
+        "mythic_thunder_sovereign_garuda--rival_symbiosis--mythic_water_sovereign_kunpeng": {
+          "note": "コウヨクライシンホウとホクメイコンホウは、雷陽と水影が鏡合わせとなる太極双極の神話関係を成す。"
+        },
+        "mythic_fire_sovereign_tyrannosaur--myth_kin--mythic_wind_sovereign_pterosaur": {
+          "note": "レッカシンハリュウとシップウシンヨクリュウは、風林火山四象のうち高速攻伐を司る「烈火」と「疾風」の双柱である。"
+        },
+        "mythic_earth_sovereign_triceratops--myth_kin--mythic_wood_sovereign_sauropod": {
+          "note": "フドウサンシンリュウとジョリンシンワンリュウは、風林火山四象のうち堅守を司る「不動山」と「徐林」の古獣である。"
+        },
+        "mythic_earth_sovereign_triceratops--rival_symbiosis--mythic_fire_sovereign_tyrannosaur": {
+          "note": "侵略すること火のごときレッカシンハリュウと動かざること山のごときフドウサンシンリュウによる矛と盾の対峙。"
+        },
+        "metal_pangolin_lancer--evolution_family--metal_pangolin_squire": {
+          "note": "同進化系統：コウリンセンザン（幼年期）からゲキビテツザンコウ（少年期）へと進化する。"
+        },
+        "metal_halberd_pangolin--evolution_family--metal_pangolin_lancer": {
+          "note": "同進化系統：ゲキビテツザンコウ（少年期）からゲンコウゲキザンコウ（成年期）へと進化する。"
+        },
+        "metal_citadel_colossus--tool_kin--metal_halberd_pangolin": {
+          "note": "バスタウレクスとゲンコウゲキザンコウは、同じく金属性の重厚な城防冷鍛武装構装系に属する。"
+        },
+        "wood_okapi_fawn--evolution_family--wood_okapi_stalker": {
+          "note": "同進化系統：タケメオカピ（幼年期）からアオブシオカピ（少年期）へと進化する。"
+        },
+        "wood_bamboo_okapi--evolution_family--wood_okapi_stalker": {
+          "note": "同進化系統：アオブシオカピ（少年期）からスイソウオカピ（成年期）へと進化する。"
+        },
+        "wood_bamboo_okapi--myth_kin--wood_canopy_regent": {
+          "note": "スイソウオカピとヴィレローリアは古林の奥に棲み、林冠の水脈を守る木属性の守護者同士である。"
+        },
+        "ice_narwhal_calf--evolution_family--ice_narwhal_lancer": {
+          "note": "同進化系統：ヒョウガコイッカク（幼年期）からソウリョウイッカク（少年期）へと進化する。"
+        },
+        "ice_narwhal_lancer--evolution_family--ice_prism_narwhal": {
+          "note": "同進化系統：ソウリョウイッカク（少年期）からキョクエンイッカク（成年期）へと進化する。"
+        },
+        "ice_polar_icebreaker--rival_symbiosis--ice_prism_narwhal": {
+          "note": "フロクラフトとキョクエンイッカクは同じ極地の氷海フィヨルドを往来し、破氷方舟と氷海の巨鯨として競い合う。"
+        },
+        "wind_frigate_chick--evolution_family--wind_frigate_skimmer": {
+          "note": "同進化系統：ヒノウヒナグンカン（幼年期）からセンフウグンカン（少年期）へと進化する。"
+        },
+        "wind_frigate_glider--evolution_family--wind_frigate_skimmer": {
+          "note": "同進化系統：センフウグンカン（少年期）からオンバクグンカン（成年期）へと進化する。"
+        },
+        "wind_frigate_glider--rival_symbiosis--wind_pelagic_soarer": {
+          "note": "オンバクグンカンとネバトリオンはともに遠洋の成層圏を巡航し、高空の航路で覇を競う。"
+        },
+        "earth_ankylo_hammer--evolution_family--earth_ankylo_pebble": {
+          "note": "同進化系統：イシヅチヨウコウリュウ（幼年期）からイワキヌタコウリュウ（少年期）へと進化する。"
+        },
+        "earth_ankylo_hammer--evolution_family--earth_anvil_ankylosaur": {
+          "note": "同進化系統：イワキヌタコウリュウ（少年期）からゲンコツキヌタリュウ（成年期）へと進化する。"
+        },
+        "earth_anvil_ankylosaur--rival_symbiosis--earth_temple_tuskbeast": {
+          "note": "ゲンコツキヌタリュウとコリオナークは岩脈高原で力を競い合い、鍛砧の尾槌と石柱の双牙が激突する。"
+        },
+        "water_manatee_calf--evolution_family--water_manatee_wader": {
+          "note": "同進化系統：ハスメジュゴン（幼年期）からレンホウカイギュウ（少年期）へと進化する。"
+        },
+        "water_lotus_manatee--evolution_family--water_manatee_wader": {
+          "note": "同進化系統：レンホウカイギュウ（少年期）からスイレンカイギュウ（成年期）へと進化する。"
+        },
+        "water_lotus_manatee--tool_kin--wood_lotus_wyrm": {
+          "note": "スイレンカイギュウとアレコロナはともに湿地の浄水蓮と共生し、水と木の清らかな生気を併せ持つ。"
+        },
+        "shadow_nautilus_drifter--evolution_family--shadow_nautilus_spat": {
+          "note": "同進化系統：スミガラコオウムガイ（幼年期）からユウモンオウムガイ（少年期）へと進化する。"
+        },
+        "shadow_abyss_nautilus--evolution_family--shadow_nautilus_drifter": {
+          "note": "同進化系統：ユウモンオウムガイ（少年期）からメイエンオウムガイ（成年期）へと進化する。"
+        },
+        "shadow_abyss_nautilus--rival_symbiosis--water_abyssal_leviathan": {
+          "note": "メイエンオウムガイとアイボラスは光の届かぬ深海溝を巡弋し、深淵の覇権を争い合う。"
+        },
+        "light_peacock_crest--evolution_family--light_peacock_peachick": {
+          "note": "同進化系統：アサバクジャク（幼年期）からコロナクジャク（少年期）へと進化する。"
+        },
+        "light_peacock_crest--evolution_family--light_solar_peacock": {
+          "note": "同進化系統：コロナクジャク（少年期）からヨウヨウクジャク（成年期）へと進化する。"
+        },
+        "light_solar_peacock--myth_kin--sun_array_skyheron": {
+          "note": "ヨウヨウクジャクとミラヴォルトは、日輪尾屏と定日鏡陣をそれぞれ担う光・火双軸の聖禽である。"
+        },
+        "fire_hornbill_casque--evolution_family--fire_hornbill_squab": {
+          "note": "同進化系統：スミハシサイチョウ（幼年期）からガンカイサイチョウ（少年期）へと進化する。"
+        },
+        "fire_hornbill_casque--evolution_family--fire_magma_hornbill": {
+          "note": "同進化系統：ガンカイサイチョウ（少年期）からヨウガンサイチョウ（成年期）へと進化する。"
+        },
+        "fire_hearth_monolith--tool_kin--fire_magma_hornbill": {
+          "note": "エンバオリスとヨウガンサイチョウは、ともに高熱の溶岩を堅牢な岩石構造の内側へ封じ込めて戦う。"
+        },
+        "thunder_lynx_kitten--evolution_family--thunder_lynx_stalker": {
+          "note": "同進化系統：デンミミオオヤマネコ（幼年期）からソウデンオオヤマネコ（少年期）へと進化する。"
+        },
+        "thunder_aurora_lynx--evolution_family--thunder_lynx_stalker": {
+          "note": "同進化系統：ソウデンオオヤマネコ（少年期）からキョッコウヤマネコ（成年期）へと進化する。"
+        },
+        "moon_longnight_wolf--rival_symbiosis--thunder_aurora_lynx": {
+          "note": "ニヴェルバストとキョッコウヤマネコは極北の雪線で獲物を追う、雪原屈指の好敵手同士である。"
+        },
+        "metal_hummingbird_dart--evolution_family--metal_hummingbird_hover": {
+          "note": "同進化系統：ハリハシハチドリ（幼年期）からジヨクハチドリ（少年期）へと進化する。"
+        },
+        "metal_gyro_hummingbird--evolution_family--metal_hummingbird_hover": {
+          "note": "同進化系統：ジヨクハチドリ（少年期）からジャイロハチドリ（成年期）へと進化する。"
+        },
+        "cr_thunder_drone_adult--tool_kin--metal_gyro_hummingbird": {
+          "note": "ロクジュクテスラとジャイロハチドリは、ともに精密航太飛行構装の系譜に属し、滞空制圧と精密照準に長ける。"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,337 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "P5-08-CONSISTENCY-V2",
+  "wave": "wave3c",
+  "priority": "P2",
+  "audit_date": "2026-12-14",
+  "generated_at": "2026-12-14T15:25:53Z",
+  "baseline_commit": "1f9a3a11",
+  "overall_status": "ALL_PASS",
+  "wave3_overrides_applied": {
+    "wave3_p5_10_12_fixes": {
+      "drive_id": "1-dLGRb1YMAAIR-uIAalbQI36fu5hp5om",
+      "replaced": [
+        "wave1_p5_10_to_13_catalog/p5_12_blackhole_19lines--creatures.json"
+      ],
+      "added": [
+        "p5_10_trial_boss_v2--moves.json",
+        "p5_10_trial_boss_v2--traits.json",
+        "p5_10_trial_boss_v2--skills_l10n.json",
+        "p5_12_blackhole_missing--moves.json",
+        "p5_12_blackhole_missing--traits.json",
+        "p5_12_blackhole_missing--skills_l10n.json"
+      ]
+    },
+    "wave3_p4_09_codex_fix": {
+      "drive_id": "18oXPnK2nrw5LoYIktAEuW7DjNofGKxi6",
+      "replaced": [
+        "wave1_copy_codex_store/p4_09_encyclopedia_entries.json",
+        "wave1_copy_codex_store/p4_09_codex_l10n_tiered.json"
+      ]
+    }
+  },
+  "scan_summary": {
+    "total_data_json_files": 92,
+    "total_records_scanned": 3777,
+    "unique_entities": {
+      "creatures": 356,
+      "moves_incl_field_utilities": 400,
+      "traits_incl_field_utilities": 207,
+      "relation_edge_pairs": 213,
+      "niches": 14,
+      "characters": 105,
+      "eggs": 17,
+      "encyclopedia_entries": 191,
+      "foods": 4,
+      "ingredients": 4,
+      "craft_items": 792,
+      "craft_materials": 43,
+      "craft_recipes": 792
+    },
+    "by_source": {
+      "standalone_modules/Data": {
+        "files": 1,
+        "records": 80
+      },
+      "standalone_modules/Data/_catalog": {
+        "files": 36,
+        "records": 2334
+      },
+      "standalone_modules/Data/_demo": {
+        "files": 6,
+        "records": 114
+      },
+      "wave1_copy_codex_store": {
+        "files": 3,
+        "records": 34
+      },
+      "wave1_d0_s1_p5_05": {
+        "files": 6,
+        "records": 111
+      },
+      "wave1_p3_26_p3_31": {
+        "files": 4,
+        "records": 29
+      },
+      "wave1_p5_02_p5_03": {
+        "files": 2,
+        "records": 42
+      },
+      "wave1_p5_10_to_13_catalog": {
+        "files": 25,
+        "records": 781
+      },
+      "wave3_p4_09_codex_fix": {
+        "files": 2,
+        "records": 116
+      },
+      "wave3_p5_10_12_fixes": {
+        "files": 7,
+        "records": 136
+      }
+    }
+  },
+  "issue_resolution_verification": {
+    "ISSUE-01": {
+      "title": "p5_12_blackhole_19lines--creatures.json 新增 7 線（28 型態）三池預算與專精 125 規則",
+      "previous_count": 28,
+      "current_count": 0,
+      "status": "PASS"
+    },
+    "ISSUE-02": {
+      "title": "p5_12_blackhole_19lines--creatures.json 未定義生態位 ID（36 處）",
+      "previous_count": 36,
+      "current_count": 0,
+      "status": "PASS"
+    },
+    "ISSUE-03": {
+      "title": "p5_10_trial_boss_v2 缺少 30 主動技與 20 被動技定義檔",
+      "previous_count": 50,
+      "current_count": 0,
+      "status": "PASS"
+    },
+    "ISSUE-04": {
+      "title": "p5_12_blackhole_19lines 缺少 2 主動技與 4 被動技定義檔",
+      "previous_count": 6,
+      "current_count": 0,
+      "status": "PASS"
+    },
+    "ISSUE-05": {
+      "title": "p4_09_encyclopedia_entries.json 12 筆新御三家 game_id/subject_id 不符",
+      "previous_count": 12,
+      "current_count": 0,
+      "status": "PASS"
+    }
+  },
+  "checks": {
+    "1_global_id_uniqueness": {
+      "status": "PASS",
+      "cross_namespace_collisions": [],
+      "by_entity_type": {
+        "creatures": {
+          "entity_type": "creatures",
+          "total_records": 472,
+          "unique_ids": 356,
+          "intra_file_duplicates": 0,
+          "intra_wave_collisions": 0,
+          "intra_standalone_collisions": 0,
+          "wave_vs_standalone_identical_mirrors": 116,
+          "wave_vs_standalone_updated_overrides": 0,
+          "critical_collisions": [],
+          "status": "PASS"
+        },
+        "moves": {
+          "entity_type": "moves",
+          "total_records": 384,
+          "unique_ids": 360,
+          "intra_file_duplicates": 0,
+          "intra_wave_collisions": 0,
+          "intra_standalone_collisions": 0,
+          "wave_vs_standalone_identical_mirrors": 24,
+          "wave_vs_standalone_updated_overrides": 0,
+          "critical_collisions": [],
+          "status": "PASS"
+        },
+        "traits": {
+          "entity_type": "traits",
+          "total_records": 167,
+          "unique_ids": 167,
+          "intra_file_duplicates": 0,
+          "intra_wave_collisions": 0,
+          "intra_standalone_collisions": 0,
+          "wave_vs_standalone_identical_mirrors": 0,
+          "wave_vs_standalone_updated_overrides": 0,
+          "critical_collisions": [],
+          "status": "PASS"
+        },
+        "niches": {
+          "entity_type": "niches",
+          "total_records": 28,
+          "unique_ids": 14,
+          "intra_file_duplicates": 0,
+          "intra_wave_collisions": 0,
+          "intra_standalone_collisions": 0,
+          "wave_vs_standalone_identical_mirrors": 10,
+          "wave_vs_standalone_updated_overrides": 4,
+          "critical_collisions": [],
+          "status": "PASS"
+        },
+        "characters": {
+          "entity_type": "characters",
+          "total_records": 105,
+          "unique_ids": 105,
+          "intra_file_duplicates": 0,
+          "intra_wave_collisions": 0,
+          "intra_standalone_collisions": 0,
+          "wave_vs_standalone_identical_mirrors": 0,
+          "wave_vs_standalone_updated_overrides": 0,
+          "critical_collisions": [],
+          "status": "PASS"
+        },
+        "eggs": {
+          "entity_type": "eggs",
+          "total_records": 17,
+          "unique_ids": 17,
+          "intra_file_duplicates": 0,
+          "intra_wave_collisions": 0,
+          "intra_standalone_collisions": 0,
+          "wave_vs_standalone_identical_mirrors": 0,
+          "wave_vs_standalone_updated_overrides": 0,
+          "critical_collisions": [],
+          "status": "PASS"
+        },
+        "entries": {
+          "entity_type": "entries",
+          "total_records": 191,
+          "unique_ids": 191,
+          "intra_file_duplicates": 0,
+          "intra_wave_collisions": 0,
+          "intra_standalone_collisions": 0,
+          "wave_vs_standalone_identical_mirrors": 0,
+          "wave_vs_standalone_updated_overrides": 0,
+          "critical_collisions": [],
+          "status": "PASS"
+        },
+        "foods": {
+          "entity_type": "foods",
+          "total_records": 4,
+          "unique_ids": 4,
+          "intra_file_duplicates": 0,
+          "intra_wave_collisions": 0,
+          "intra_standalone_collisions": 0,
+          "wave_vs_standalone_identical_mirrors": 0,
+          "wave_vs_standalone_updated_overrides": 0,
+          "critical_collisions": [],
+          "status": "PASS"
+        },
+        "ingredients": {
+          "entity_type": "ingredients",
+          "total_records": 4,
+          "unique_ids": 4,
+          "intra_file_duplicates": 0,
+          "intra_wave_collisions": 0,
+          "intra_standalone_collisions": 0,
+          "wave_vs_standalone_identical_mirrors": 0,
+          "wave_vs_standalone_updated_overrides": 0,
+          "critical_collisions": [],
+          "status": "PASS"
+        },
+        "craft_items": {
+          "entity_type": "craft_items",
+          "total_records": 792,
+          "unique_ids": 792,
+          "intra_file_duplicates": 0,
+          "intra_wave_collisions": 0,
+          "intra_standalone_collisions": 0,
+          "wave_vs_standalone_identical_mirrors": 0,
+          "wave_vs_standalone_updated_overrides": 0,
+          "critical_collisions": [],
+          "status": "PASS"
+        },
+        "craft_materials": {
+          "entity_type": "craft_materials",
+          "total_records": 43,
+          "unique_ids": 43,
+          "intra_file_duplicates": 0,
+          "intra_wave_collisions": 0,
+          "intra_standalone_collisions": 0,
+          "wave_vs_standalone_identical_mirrors": 0,
+          "wave_vs_standalone_updated_overrides": 0,
+          "critical_collisions": [],
+          "status": "PASS"
+        },
+        "craft_recipes": {
+          "entity_type": "craft_recipes",
+          "total_records": 792,
+          "unique_ids": 792,
+          "intra_file_duplicates": 0,
+          "intra_wave_collisions": 0,
+          "intra_standalone_collisions": 0,
+          "wave_vs_standalone_identical_mirrors": 0,
+          "wave_vs_standalone_updated_overrides": 0,
+          "critical_collisions": [],
+          "status": "PASS"
+        }
+      }
+    },
+    "2_retired_ids": {
+      "status": "PASS",
+      "retired_ids_checked": [
+        "thunder_chain_needle",
+        "wood_vine_grapple",
+        "trait_light_blinding_arrival",
+        "water_aqua_cutter",
+        "wind_air_slash",
+        "light_aureole_halo",
+        "line_fire_runefox"
+      ],
+      "violations_count": 0,
+      "violations": []
+    },
+    "3_naming_and_lore_consistency": {
+      "status": "PASS",
+      "snake_case_checked": 1653,
+      "snake_case_violations_count": 0,
+      "no_weapon_no_virtual_hand_contradictions_count": 0,
+      "compliance_assertions_verified": 34
+    },
+    "4a_evolution_chains": {
+      "status": "PASS",
+      "checked": 356,
+      "passed": 356,
+      "violations": []
+    },
+    "4b_relation_edges": {
+      "status": "PASS",
+      "total_records": 286,
+      "unique_pairs": 213,
+      "passed": 286,
+      "violations": []
+    },
+    "4c_cross_references": {
+      "status": "PASS",
+      "missing_signature_move_refs": [],
+      "missing_trait_refs": [],
+      "codex_broken_creature_refs": [],
+      "egg_broken_refs": [],
+      "star3_move_exclusivity_violations": {},
+      "star3_trait_exclusivity_violations": {}
+    },
+    "5a_enums_and_skill_schemas": {
+      "status": "PASS",
+      "creatures_checked": 356,
+      "moves_checked": 400,
+      "traits_checked": 207,
+      "creature_enum_violations": [],
+      "move_enum_violations": [],
+      "trait_enum_violations": []
+    },
+    "5b_three_pool_budget": {
+      "status": "PASS",
+      "creatures_checked": 356,
+      "strict_verified_pass": 356,
+      "violations_count": 0,
+      "violations": []
+    }
+  }
+}

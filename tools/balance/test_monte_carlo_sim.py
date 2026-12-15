@@ -252,5 +252,441 @@ class CombatBalanceTuningTests(unittest.TestCase):
         self.assertLess(bm["win_rate_std_dev_percent"], 5.0)
 
 
+class TuningPatchV3Tests(unittest.TestCase):
+    """Tests for native v3 balance tuning patch support and v1/v2 backward compatibility."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = sim.load_catalog()
+
+    def _make_mini_catalog(self) -> sim.CatalogData:
+        """Build a self-contained deterministic mini catalog covering all v3 patch surfaces."""
+        creatures = {
+            "thunder_aurora_lynx": sim.CreatureSpec(
+                id="thunder_aurora_lynx",
+                line_id="line_lynx",
+                stage="adult",
+                primary_element="thunder",
+                stats={"hp": 60, "speed": 90, "yin_atk": 80, "yang_atk": 70, "yin_def": 60, "yang_def": 60},
+                resist={e: 100 for e in sim.ELEMENTS},
+                mastery={e: (125 if e == "thunder" else 0) for e in sim.ELEMENTS},
+                signature_move="thunder_starblaze_charge",
+                trait_id="trait_ice_glacial_sightline",
+            ),
+            "water_lotus_manatee": sim.CreatureSpec(
+                id="water_lotus_manatee",
+                line_id="line_manatee",
+                stage="adult",
+                primary_element="water",
+                stats={"hp": 90, "speed": 50, "yin_atk": 70, "yang_atk": 80, "yin_def": 95, "yang_def": 95},
+                resist={e: 100 for e in sim.ELEMENTS},
+                mastery={e: (125 if e == "water" else 0) for e in sim.ELEMENTS},
+                signature_move="water_crest_slicer",
+                trait_id="trait_wood_verdant_rebirth",
+            ),
+            "wind_pelagic_soarer": sim.CreatureSpec(
+                id="wind_pelagic_soarer",
+                line_id="line_soarer",
+                stage="adult",
+                primary_element="wind",
+                stats={"hp": 48, "speed": 120, "yin_atk": 90, "yang_atk": 90, "yin_def": 66, "yang_def": 66},
+                resist={e: 100 for e in sim.ELEMENTS},
+                mastery={e: (125 if e == "wind" else 0) for e in sim.ELEMENTS},
+                signature_move="wind_hurricane_sweep",
+                trait_id="trait_thunder_storm_gallop",
+            ),
+        }
+        moves = {
+            "thunder_starblaze_charge": sim.MoveSpec(
+                id="thunder_starblaze_charge",
+                element="thunder",
+                kind="damage",
+                polarity="yang",
+                power=55,
+                cooldown_ms=1400,
+                windup_ms=200,
+                accuracy=95,
+                base_range_mm=4000,
+                range_class="melee",
+                star=2,
+                self_cost_hp_percent=10,
+            ),
+            "water_crest_slicer": sim.MoveSpec(
+                id="water_crest_slicer",
+                element="water",
+                kind="both",
+                polarity="yang",
+                power=64,
+                cooldown_ms=2400,
+                windup_ms=250,
+                accuracy=80,
+                base_range_mm=4000,
+                range_class="mid",
+                star=2,
+                effect={"type": "apply_ailment", "params": {"ailment": "soaked", "buildup": 60}},
+                effect_chance=75,
+            ),
+            "wind_hurricane_sweep": sim.MoveSpec(
+                id="wind_hurricane_sweep",
+                element="wind",
+                kind="damage",
+                polarity="yin",
+                power=140,
+                cooldown_ms=3600,
+                windup_ms=300,
+                accuracy=100,
+                base_range_mm=6000,
+                range_class="mid",
+                star=1,
+            ),
+        }
+        traits = {
+            "trait_ice_glacial_sightline": {
+                "id": "trait_ice_glacial_sightline",
+                "star": 3,
+                "trigger": {"type": "on_hp_above", "params": {"percent": 70}},
+                "effects": [
+                    {"type": "accuracy_mod", "params": {"delta": 18}},
+                    {"type": "crit_damage_mod", "params": {"delta": 28}},
+                    {"type": "mastery_mod", "params": {"element": "ice", "delta": 18}},
+                ],
+            },
+            "trait_wood_verdant_rebirth": {
+                "id": "trait_wood_verdant_rebirth",
+                "star": 3,
+                "trigger": {"type": "on_hp_cross_below", "params": {"percent": 55, "duration_ms": 5000}},
+                "effects": [
+                    {"type": "heal_percent_max_hp", "params": {"percent": 16}},
+                    {"type": "resist_mod", "params": {"element": "fire", "delta": 22}},
+                    {"type": "resist_mod", "params": {"element": "ice", "delta": 20}},
+                ],
+            },
+            "trait_thunder_storm_gallop": {
+                "id": "trait_thunder_storm_gallop",
+                "star": 3,
+                "trigger": {"type": "on_hit_taken", "params": {"element": "any", "duration_ms": 3000}},
+                "effects": [
+                    {"type": "mastery_mod", "params": {"element": "thunder", "delta": 24}},
+                    {"type": "move_speed_mod_percent", "params": {"delta": 15}},
+                ],
+            },
+        }
+        return sim.CatalogData(creatures=creatures, moves=moves, traits=traits, retired_ids=set())
+
+    def test_v3_patch_full_loading_and_immutability(self):
+        base = self._make_mini_catalog()
+        v3_patch = {
+            "schema_version": 3,
+            "task_id": "P5-07-BALANCE-SIM-V3",
+            "wave": "wave4",
+            "creature_element_adjustments": [
+                {"element": "thunder", "stages": ["adult"], "stat_deltas": {"hp": 3, "yang_def": 2, "yin_def": 2}},
+                {"element": "wind", "stages": ["adult"], "stat_deltas": {"speed": -18, "yang_def": -8, "yin_def": -8}},
+            ],
+            "creature_id_adjustments": [
+                {"id": "thunder_aurora_lynx", "stat_deltas": {"hp": 20, "yin_atk": 14, "yin_def": 14, "yang_def": 14}},
+                {"id": "wind_pelagic_soarer", "stat_deltas": {"hp": 28, "yin_def": 14, "yang_def": 14}},
+                {"id": "nonexistent_creature_id", "stat_deltas": {"hp": 10}},
+            ],
+            "move_adjustments": [
+                {"id": "thunder_starblaze_charge", "power": 88, "cooldown_ms": 2200, "self_cost_hp_percent": 4},
+                {"id": "water_crest_slicer", "power": 76, "cooldown_ms": 2400, "accuracy": 94, "effect_chance": 90},
+                {"id": "nonexistent_move_id", "power": 50},
+            ],
+            "trait_adjustments": [
+                {
+                    "id": "trait_ice_glacial_sightline",
+                    "trigger_param_overrides": {"percent": 45},
+                    "effect_param_overrides": {"0": {"delta": 24}, "1": {"delta": 40}, "2": {"delta": 24}},
+                },
+                {
+                    "id": "trait_wood_verdant_rebirth",
+                    "trigger_param_overrides": {"percent": 65, "duration_ms": 6000},
+                    "effect_param_overrides": {"0": {"percent": 26}, "1": {"delta": 26}, "2": {"delta": 30}},
+                },
+                {
+                    "id": "trait_thunder_storm_gallop",
+                    "trigger_param_overrides": {"duration_ms": 5000},
+                    "effect_param_overrides": {"0": {"delta": 32}, "1": {"delta": 24}},
+                },
+                {"id": "nonexistent_trait_id", "trigger_param_overrides": {"percent": 50}},
+            ],
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ppath = Path(tmp) / "patch_v3.json"
+            ppath.write_text(json.dumps(v3_patch), encoding="utf-8")
+            patched = sim.apply_tuning_patch(base, ppath)
+
+        # Element + creature_id adjustments stack accurately
+        self.assertEqual(83, patched.creatures["thunder_aurora_lynx"].stats["hp"])  # 60 + 3 + 20
+        self.assertEqual(94, patched.creatures["thunder_aurora_lynx"].stats["yin_atk"])  # 80 + 14
+        self.assertEqual(76, patched.creatures["thunder_aurora_lynx"].stats["yin_def"])  # 60 + 2 + 14
+        self.assertEqual(76, patched.creatures["wind_pelagic_soarer"].stats["hp"])  # 48 + 28
+        self.assertEqual(102, patched.creatures["wind_pelagic_soarer"].stats["speed"])  # 120 - 18
+        self.assertEqual(72, patched.creatures["wind_pelagic_soarer"].stats["yin_def"])  # 66 - 8 + 14
+
+        # Move v3 fields applied
+        m_charge = patched.moves["thunder_starblaze_charge"]
+        self.assertEqual(88, m_charge.power)
+        self.assertEqual(2200, m_charge.cooldown_ms)
+        self.assertEqual(4, m_charge.self_cost_hp_percent)
+
+        m_slicer = patched.moves["water_crest_slicer"]
+        self.assertEqual(76, m_slicer.power)
+        self.assertEqual(94, m_slicer.accuracy)
+        self.assertEqual(90, m_slicer.effect_chance)
+
+        # Trait trigger_param_overrides + effect_param_overrides applied
+        t_sight = patched.traits["trait_ice_glacial_sightline"]
+        self.assertEqual(45, t_sight["trigger"]["params"]["percent"])
+        self.assertEqual(40, t_sight["effects"][1]["params"]["delta"])
+
+        t_rebirth = patched.traits["trait_wood_verdant_rebirth"]
+        self.assertEqual(65, t_rebirth["trigger"]["params"]["percent"])
+        self.assertEqual(6000, t_rebirth["trigger"]["params"]["duration_ms"])
+        self.assertEqual(26, t_rebirth["effects"][0]["params"]["percent"])
+
+        t_gallop = patched.traits["trait_thunder_storm_gallop"]
+        self.assertEqual(5000, t_gallop["trigger"]["params"]["duration_ms"])
+        self.assertEqual(32, t_gallop["effects"][0]["params"]["delta"])
+
+        # Original catalog must remain completely unmutated
+        self.assertEqual(60, base.creatures["thunder_aurora_lynx"].stats["hp"])
+        self.assertEqual(10, base.moves["thunder_starblaze_charge"].self_cost_hp_percent)
+        self.assertEqual(80, base.moves["water_crest_slicer"].accuracy)
+        self.assertEqual(75, base.moves["water_crest_slicer"].effect_chance)
+        self.assertEqual(70, base.traits["trait_ice_glacial_sightline"]["trigger"]["params"]["percent"])
+        self.assertEqual(5000, base.traits["trait_wood_verdant_rebirth"]["trigger"]["params"]["duration_ms"])
+
+    def test_v3_move_fields_affect_combat_runtime(self):
+        base = self._make_mini_catalog()
+        patched = sim.apply_tuning_patch(
+            base,
+            {
+                "schema_version": 3,
+                "move_adjustments": [
+                    {"id": "thunder_starblaze_charge", "self_cost_hp_percent": 4},
+                    {"id": "water_crest_slicer", "accuracy": 100, "effect_chance": 100},
+                ],
+            },
+        )
+        eng_base = sim.BattleEngine(catalog=base)
+        eng_v3 = sim.BattleEngine(catalog=patched)
+
+        # 1. self_cost_hp_percent reduces caster HP recoil from 10% to 4%
+        a_base = eng_base.spawn_combatant(base.creatures["thunder_aurora_lynx"], 50)
+        b_base = eng_base.spawn_combatant(base.creatures["water_lotus_manatee"], 50)
+        a_v3 = eng_v3.spawn_combatant(patched.creatures["thunder_aurora_lynx"], 50)
+        b_v3 = eng_v3.spawn_combatant(patched.creatures["water_lotus_manatee"], 50)
+        dummy_stats = {
+            "damage_dealt": [0, 0],
+            "dot_damage": [sim.Counter(), sim.Counter()],
+            "hits": [0, 0],
+            "misses": [0, 0],
+            "crits": [0, 0],
+            "ailments_triggered": [sim.Counter(), sim.Counter()],
+            "reactions": sim.Counter(),
+            "reaction_damage": sim.Counter(),
+        }
+        eng_base._resolve_cast(a_base, b_base, base.moves["thunder_starblaze_charge"], 1000, random.Random(1), dummy_stats, 0)
+        eng_v3._resolve_cast(a_v3, b_v3, patched.moves["thunder_starblaze_charge"], 1000, random.Random(1), dummy_stats, 0)
+        self.assertGreater(a_v3.hp, a_base.hp)
+        self.assertEqual(a_base.max_hp - (a_base.max_hp * 10 // 100), a_base.hp)
+        self.assertEqual(a_v3.max_hp - (a_v3.max_hp * 4 // 100), a_v3.hp)
+
+        # 2. accuracy increases _hit_chance_permille
+        hit_base = eng_base._hit_chance_permille(base.moves["water_crest_slicer"].accuracy, 0, 100, 0)
+        hit_v3 = eng_v3._hit_chance_permille(patched.moves["water_crest_slicer"].accuracy, 0, 100, 0)
+        self.assertGreater(hit_v3, hit_base)
+
+        # 3. effect_chance=100 guarantees buildup on every landed hit vs lower chance
+        patched_low = sim.apply_tuning_patch(
+            base,
+            {"schema_version": 3, "move_adjustments": [{"id": "water_crest_slicer", "accuracy": 100, "effect_chance": 1}]},
+        )
+        eng_low = sim.BattleEngine(catalog=patched_low)
+        procs_high = 0
+        procs_low = 0
+        for seed in range(30):
+            atk_h = eng_v3.spawn_combatant(patched.creatures["water_lotus_manatee"], 50)
+            def_h = eng_v3.spawn_combatant(patched.creatures["thunder_aurora_lynx"], 50)
+            eng_v3._resolve_cast(atk_h, def_h, patched.moves["water_crest_slicer"], 1000, random.Random(seed), dummy_stats, 0)
+            if def_h.ailments.gauge["soaked"] > 0:
+                procs_high += 1
+
+            atk_l = eng_low.spawn_combatant(patched_low.creatures["water_lotus_manatee"], 50)
+            def_l = eng_low.spawn_combatant(patched_low.creatures["thunder_aurora_lynx"], 50)
+            eng_low._resolve_cast(atk_l, def_l, patched_low.moves["water_crest_slicer"], 1000, random.Random(seed), dummy_stats, 0)
+            if def_l.ailments.gauge["soaked"] > 0:
+                procs_low += 1
+        self.assertGreater(procs_high, procs_low)
+
+    def test_v3_trigger_param_overrides_affect_combat_runtime(self):
+        base = self._make_mini_catalog()
+        patched = sim.apply_tuning_patch(
+            base,
+            {
+                "schema_version": 3,
+                "trait_adjustments": [
+                    {
+                        "id": "trait_ice_glacial_sightline",
+                        "trigger_param_overrides": {"percent": 45},
+                        "effect_param_overrides": {"0": {"delta": 24}},
+                    },
+                    {
+                        "id": "trait_wood_verdant_rebirth",
+                        "trigger_param_overrides": {"percent": 65, "duration_ms": 6000},
+                        "effect_param_overrides": {"0": {"percent": 26}, "1": {"delta": 26}},
+                    },
+                    {
+                        "id": "trait_thunder_storm_gallop",
+                        "trigger_param_overrides": {"duration_ms": 5000},
+                        "effect_param_overrides": {"0": {"delta": 32}},
+                    },
+                ],
+            },
+        )
+        eng_base = sim.BattleEngine(catalog=base)
+        eng_v3 = sim.BattleEngine(catalog=patched)
+
+        # 1. on_hp_above threshold lowered 70% -> 45%: active at 55% HP only in v3
+        c_base = eng_base.spawn_combatant(base.creatures["thunder_aurora_lynx"], 50)
+        c_v3 = eng_v3.spawn_combatant(patched.creatures["thunder_aurora_lynx"], 50)
+        c_base.hp = int(c_base.max_hp * 0.55)
+        c_v3.hp = int(c_v3.max_hp * 0.55)
+        self.assertEqual(0, c_base.active_modifiers(1000)["accuracy_delta"])
+        self.assertEqual(24, c_v3.active_modifiers(1000)["accuracy_delta"])
+
+        # 2. on_hp_cross_below threshold 55% -> 65%, duration 5000 -> 6000ms, heal 16% -> 26%
+        m_base = eng_base.spawn_combatant(base.creatures["water_lotus_manatee"], 50)
+        m_v3 = eng_v3.spawn_combatant(patched.creatures["water_lotus_manatee"], 50)
+        prev_b = m_base.hp
+        prev_v = m_v3.hp
+        m_base.hp = int(m_base.max_hp * 0.60)
+        m_v3.hp = int(m_v3.max_hp * 0.60)
+        eng_base._check_hp_cross_below_trait(m_base, prev_b, 1000)
+        eng_v3._check_hp_cross_below_trait(m_v3, prev_v, 1000)
+        self.assertFalse(m_base.trait_cross_below_fired)
+        self.assertTrue(m_v3.trait_cross_below_fired)
+        self.assertGreater(m_v3.hp, int(m_v3.max_hp * 0.60))
+        # Buff active at 6500ms (1000 + 6000 = 7000) and expired at 7000ms
+        self.assertEqual(26, m_v3.active_modifiers(6500)["resist"]["fire"])
+        self.assertEqual(0, m_v3.active_modifiers(7000)["resist"]["fire"])
+
+        # 3. on_hit_taken duration_ms 3000 -> 5000ms
+        w_base = eng_base.spawn_combatant(base.creatures["wind_pelagic_soarer"], 50)
+        w_v3 = eng_v3.spawn_combatant(patched.creatures["wind_pelagic_soarer"], 50)
+        atk = eng_v3.spawn_combatant(patched.creatures["thunder_aurora_lynx"], 50)
+        sure_hit = sim.replace(base.moves["wind_hurricane_sweep"], power=10, accuracy=100)
+        dummy_stats = {
+            "damage_dealt": [0, 0],
+            "dot_damage": [sim.Counter(), sim.Counter()],
+            "hits": [0, 0],
+            "misses": [0, 0],
+            "crits": [0, 0],
+            "ailments_triggered": [sim.Counter(), sim.Counter()],
+            "reactions": sim.Counter(),
+            "reaction_damage": sim.Counter(),
+        }
+        eng_base._resolve_cast(atk, w_base, sure_hit, 1000, random.Random(1), dummy_stats, 0)
+        eng_v3._resolve_cast(atk, w_v3, sure_hit, 1000, random.Random(1), dummy_stats, 0)
+        # At t=4500ms: base (1000+3000=4000) expired, v3 (1000+5000=6000) still active
+        self.assertEqual(0, w_base.active_modifiers(4500)["mastery"]["thunder"])
+        self.assertEqual(32, w_v3.active_modifiers(4500)["mastery"]["thunder"])
+
+    def test_v1_and_v2_patch_backward_compatibility(self):
+        base = self._make_mini_catalog()
+        v1_patch = {
+            "schema_version": 1,
+            "task_id": "P5-07-BALANCE-SIM",
+            "creature_element_adjustments": [
+                {"element": "wind", "stages": ["adult"], "stat_deltas": {"speed": -12, "yang_def": -3}},
+            ],
+            "creature_id_adjustments": [
+                {"id": "wind_pelagic_soarer", "stat_deltas": {"hp": -100}},  # clamped to min_stat=1
+            ],
+            "move_adjustments": [
+                {"id": "wind_hurricane_sweep", "power": 120, "cooldown_ms": 4000},
+            ],
+            "trait_adjustments": [
+                {"id": "trait_thunder_storm_gallop", "effect_param_overrides": {"0": {"delta": 12}}},
+            ],
+        }
+        p1 = sim.apply_tuning_patch(base, v1_patch)
+        self.assertEqual(1, p1.creatures["wind_pelagic_soarer"].stats["hp"])
+        self.assertEqual(108, p1.creatures["wind_pelagic_soarer"].stats["speed"])
+        self.assertEqual(120, p1.moves["wind_hurricane_sweep"].power)
+        self.assertEqual(4000, p1.moves["wind_hurricane_sweep"].cooldown_ms)
+        self.assertEqual(100, p1.moves["wind_hurricane_sweep"].accuracy)  # untouched
+        self.assertEqual(12, p1.traits["trait_thunder_storm_gallop"]["effects"][0]["params"]["delta"])
+        self.assertEqual(3000, p1.traits["trait_thunder_storm_gallop"]["trigger"]["params"]["duration_ms"])
+
+        v2_patch = {
+            "schema_version": 2,
+            "task_id": "P5-07-BALANCE-SIM-V2",
+            "wave": "wave3c",
+            "move_adjustments": [{"id": "wind_hurricane_sweep", "power": 118, "cooldown_ms": 4000}],
+        }
+        p2 = sim.apply_tuning_patch(base, v2_patch)
+        self.assertEqual(118, p2.moves["wind_hurricane_sweep"].power)
+
+        # Minimal legacy dict without schema_version or optional sections
+        p_min = sim.apply_tuning_patch(base, {"move_adjustments": [{"id": "wind_hurricane_sweep", "power": 110}]})
+        self.assertEqual(110, p_min.moves["wind_hurricane_sweep"].power)
+
+    def test_tuning_patch_schema_boundary_validation(self):
+        base = self._make_mini_catalog()
+        invalid_patches = [
+            {"move_adjustments": [{"id": "water_crest_slicer", "accuracy": 101}]},
+            {"move_adjustments": [{"id": "water_crest_slicer", "effect_chance": 0}]},
+            {"move_adjustments": [{"id": "thunder_starblaze_charge", "self_cost_hp_percent": 51}]},
+            {"trait_adjustments": [{"id": "trait_ice_glacial_sightline", "trigger_param_overrides": {"percent": 0}}]},
+            {"trait_adjustments": [{"id": "trait_thunder_storm_gallop", "trigger_param_overrides": {"duration_ms": 600001}}]},
+            {"trait_adjustments": [{"id": "trait_thunder_storm_gallop", "effect_param_overrides": {"0": {"delta": 101}}}]},
+            {"creature_id_adjustments": [{"id": "wind_pelagic_soarer", "stat_deltas": {"unknown_stat": 5}}]},
+        ]
+        for bad in invalid_patches:
+            with self.assertRaises(ValueError, msg=f"expected ValueError for {bad}"):
+                sim.apply_tuning_patch(base, bad)
+
+    def test_cli_and_run_monte_carlo_with_v3_tuning_patch_deterministic(self):
+        patch_v3 = {
+            "schema_version": 3,
+            "task_id": "P5-07-BALANCE-SIM-V3",
+            "creature_element_adjustments": [
+                {"element": "wood", "stages": ["adult"], "stat_deltas": {"hp": 2, "yang_def": 1, "yin_def": 1}},
+            ],
+            "creature_id_adjustments": [
+                {"id": "mythic_water_sovereign_kunpeng", "stat_deltas": {"hp": -15, "yang_atk": -15, "yin_atk": -15}},
+            ],
+            "move_adjustments": [
+                {"id": "wind_hurricane_sweep", "power": 118, "cooldown_ms": 4000, "accuracy": 100},
+            ],
+            "trait_adjustments": [
+                {"id": "trait_wood_verdant_rebirth", "trigger_param_overrides": {"percent": 65, "duration_ms": 6000}},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            ppath = Path(tmp) / "v3.json"
+            jpath = Path(tmp) / "out.json"
+            mpath = Path(tmp) / "out.md"
+            ppath.write_text(json.dumps(patch_v3), encoding="utf-8")
+
+            r1 = sim.run_monte_carlo(seed=42, trials_per_pair=4, level=50, stage="adult", catalog=self.catalog, tuning_patch=ppath)
+            r2 = sim.run_monte_carlo(seed=42, trials_per_pair=4, level=50, stage="adult", catalog=self.catalog, tuning_patch=patch_v3)
+            self.assertEqual(3, r1["config"]["tuning_patch_schema_version"])
+            self.assertEqual("P5-07-BALANCE-SIM-V3", r1["config"]["tuning_patch_task_id"])
+            self.assertEqual(
+                json.dumps(r1, sort_keys=True, ensure_ascii=False),
+                json.dumps(r2, sort_keys=True, ensure_ascii=False),
+            )
+
+            rc = sim.main(["--seed", "42", "--trials", "4", "--level", "50", "--tuning-patch", str(ppath), "--json-out", str(jpath), "--md-out", str(mpath)])
+            self.assertEqual(0, rc)
+            parsed = json.loads(jpath.read_text(encoding="utf-8"))
+            self.assertEqual(3, parsed["config"]["tuning_patch_schema_version"])
+
+
 if __name__ == "__main__":
     unittest.main()

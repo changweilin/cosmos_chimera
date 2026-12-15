@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cosmimera.local/schemas/seasonal-weather-exclusion.schema.json",
+  "title": "Seasonal weather exclusion table & seasonal ecology hooks (P3-26)",
+  "description": "REQ: _game_specs/design/planet-world.md#季節 (P3-26). Companion Draft 2020-12 schema referencing common.schema.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "baseline_commit",
+    "source_spec",
+    "seasonal_planet_types",
+    "seasonless_planet_types",
+    "exemptions",
+    "seasons"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "baseline_commit": {
+      "type": "string",
+      "minLength": 7,
+      "maxLength": 40
+    },
+    "source_spec": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seasonal_planet_types": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      }
+    },
+    "seasonless_planet_types": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      }
+    },
+    "exemptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exempt_planet_types",
+        "cold_band_abs_y_gt",
+        "cold_band_landforms",
+        "fallback_behavior"
+      ],
+      "properties": {
+        "exempt_planet_types": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "cold_band_abs_y_gt": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "cold_band_landforms": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "fallback_behavior": {
+          "enum": [
+            "use_terrain_table"
+          ]
+        }
+      }
+    },
+    "seasons": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name_zh",
+          "draw_weight_permille",
+          "excluded_weather_kinds",
+          "excluded_weather_attrs",
+          "understory_weight_multipliers_permille",
+          "wild_creature_element_bonus_permille",
+          "exclusive_ingredient"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "spring",
+              "summer",
+              "autumn",
+              "winter"
+            ]
+          },
+          "name_zh": {
+            "type": "string",
+            "minLength": 1
+          },
+          "draw_weight_permille": {
+            "$ref": "common.schema.json#/$defs/positiveInt"
+          },
+          "excluded_weather_kinds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "clear",
+                "fog",
+                "rain",
+                "thunderstorm",
+                "blizzard",
+                "sandstorm",
+                "heatwave",
+                "gale"
+              ]
+            }
+          },
+          "excluded_weather_attrs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "clouds",
+                "fog",
+                "wind",
+                "rain",
+                "snow",
+                "sand",
+                "thunder",
+                "heat"
+              ]
+            }
+          },
+          "understory_weight_multipliers_permille": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "additionalProperties": {
+              "$ref": "common.schema.json#/$defs/nonNegativeInt"
+            }
+          },
+          "wild_creature_element_bonus_permille": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/element"
+            },
+            "additionalProperties": {
+              "$ref": "common.schema.json#/$defs/positiveInt"
+            }
+          },
+          "exclusive_ingredient": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ingredient_id",
+              "name_zh",
+              "tier",
+              "gather_nodes"
+            ],
+            "properties": {
+              "ingredient_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "name_zh": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tier": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "gather_nodes": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "common.schema.json#/$defs/id"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -13,7 +13,8 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
-from dataclasses import dataclass, field
+import copy
+from dataclasses import dataclass, field, replace
 import glob
 import json
 import math
@@ -325,6 +326,191 @@ def load_catalog(
                             traits[tid] = item
 
     return CatalogData(creatures=creatures, moves=moves, traits=traits, retired_ids=retired_ids)
+
+
+VALID_STAT_KEYS: tuple[str, ...] = (
+    "hp",
+    "speed",
+    "yin_atk",
+    "yang_atk",
+    "yin_def",
+    "yang_def",
+)
+
+
+def load_tuning_patch(patch_path: Path | str) -> dict[str, Any]:
+    """Load and validate the top-level structure of a v1/v2/v3 balance tuning patch JSON."""
+    raw = json.loads(Path(patch_path).read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("tuning patch must be a JSON object")
+    sv = raw.get("schema_version", 1)
+    if not isinstance(sv, int) or isinstance(sv, bool) or sv < 1:
+        raise ValueError(f"invalid tuning patch schema_version: {sv!r}")
+    return raw
+
+
+def _check_int_range(name: str, val: Any, lo: int, hi: int) -> int:
+    if not isinstance(val, int) or isinstance(val, bool):
+        raise ValueError(f"{name} must be an integer, got {val!r}")
+    if val < lo or val > hi:
+        raise ValueError(f"{name} outside [{lo}, {hi}]: {val}")
+    return val
+
+
+def apply_tuning_patch(
+    catalog: CatalogData,
+    patch: dict[str, Any] | Path | str,
+    *,
+    min_stat: int = 1,
+) -> CatalogData:
+    """Return a new CatalogData with a v1/v2/v3 balance tuning patch applied.
+
+    Supports all v1/v2 fields (`creature_element_adjustments`, `creature_id_adjustments`,
+    `move_adjustments` power/cooldown_ms, `trait_adjustments` effect_param_overrides)
+    as well as v3 fields (`accuracy`, `effect_chance`, `self_cost_hp_percent`,
+    `trigger_param_overrides`, plus optional move timing fields).
+
+    Pre: `patch` is a dict or path to a valid JSON object; `min_stat >= 0`.
+    Post: original `catalog` is not mutated; unknown IDs are safely skipped.
+    """
+    if min_stat < 0:
+        raise ValueError(f"min_stat must be >= 0, got {min_stat}")
+    patch_obj = load_tuning_patch(patch) if isinstance(patch, (str, Path)) else patch
+    if not isinstance(patch_obj, dict):
+        raise ValueError("tuning patch must be a dict")
+
+    # 1. Clone creatures with mutable stat dicts, then apply element -> creature_id adjustments
+    creature_stats: dict[str, dict[str, int]] = {
+        cid: dict(spec.stats) for cid, spec in catalog.creatures.items()
+    }
+
+    for entry in patch_obj.get("creature_element_adjustments") or []:
+        elem = entry.get("element")
+        if elem not in ELEMENTS:
+            raise ValueError(f"unknown element in creature_element_adjustments: {elem!r}")
+        stages = set(entry.get("stages") or ("adult",))
+        deltas = entry.get("stat_deltas") or {}
+        for k, d in deltas.items():
+            if k not in VALID_STAT_KEYS:
+                raise ValueError(f"unknown stat key in creature_element_adjustments: {k!r}")
+            if not isinstance(d, int) or isinstance(d, bool):
+                raise ValueError(f"stat delta must be int for {elem}.{k}: {d!r}")
+        for cid, spec in catalog.creatures.items():
+            if spec.primary_element == elem and spec.stage in stages:
+                st = creature_stats[cid]
+                for k, d in deltas.items():
+                    st[k] = max(min_stat, st[k] + d)
+
+    for entry in patch_obj.get("creature_id_adjustments") or []:
+        cid = entry.get("id")
+        if not isinstance(cid, str) or not cid:
+            raise ValueError(f"invalid id in creature_id_adjustments: {cid!r}")
+        deltas = entry.get("stat_deltas") or {}
+        for k, d in deltas.items():
+            if k not in VALID_STAT_KEYS:
+                raise ValueError(f"unknown stat key in creature_id_adjustments[{cid}]: {k!r}")
+            if not isinstance(d, int) or isinstance(d, bool):
+                raise ValueError(f"stat delta must be int for {cid}.{k}: {d!r}")
+        if cid in creature_stats:
+            st = creature_stats[cid]
+            for k, d in deltas.items():
+                st[k] = max(min_stat, st[k] + d)
+
+    patched_creatures: dict[str, CreatureSpec] = {
+        cid: replace(
+            spec,
+            stats=creature_stats[cid],
+            resist=dict(spec.resist),
+            mastery=dict(spec.mastery),
+        )
+        for cid, spec in catalog.creatures.items()
+    }
+
+    # 2. Clone and patch moves (v1/v2 power/cooldown_ms + v3 accuracy/effect_chance/self_cost_hp_percent)
+    patched_moves: dict[str, MoveSpec] = dict(catalog.moves)
+    move_field_bounds: dict[str, tuple[int, int]] = {
+        "power": (0, MAX_POWER),
+        "cooldown_ms": (0, INT32_MAX),
+        "windup_ms": (0, 10_000),
+        "accuracy": (0, 100),
+        "effect_chance": (1, 100),
+        "self_cost_hp_percent": (0, 50),
+        "effect_duration_ms": (1, 600_000),
+        "self_effect_duration_ms": (1, 600_000),
+    }
+    for entry in patch_obj.get("move_adjustments") or []:
+        mid = entry.get("id")
+        if not isinstance(mid, str) or not mid:
+            raise ValueError(f"invalid id in move_adjustments: {mid!r}")
+        updates: dict[str, Any] = {}
+        for field_name, (lo, hi) in move_field_bounds.items():
+            if field_name in entry and entry[field_name] is not None:
+                updates[field_name] = _check_int_range(f"move[{mid}].{field_name}", entry[field_name], lo, hi)
+        if mid in patched_moves and updates:
+            patched_moves[mid] = replace(patched_moves[mid], **updates)
+
+    # 3. Clone and patch traits (v1/v2 effect_param_overrides + v3 trigger_param_overrides)
+    patched_traits: dict[str, dict[str, Any]] = {
+        tid: copy.deepcopy(tdef) for tid, tdef in catalog.traits.items()
+    }
+    for entry in patch_obj.get("trait_adjustments") or []:
+        tid = entry.get("id")
+        if not isinstance(tid, str) or not tid:
+            raise ValueError(f"invalid id in trait_adjustments: {tid!r}")
+
+        trig_overrides = entry.get("trigger_param_overrides") or {}
+        if not isinstance(trig_overrides, dict):
+            raise ValueError(f"trait[{tid}].trigger_param_overrides must be an object")
+        for pk, pv in trig_overrides.items():
+            if pk == "percent":
+                _check_int_range(f"trait[{tid}].trigger.percent", pv, 1, 100)
+            elif pk == "duration_ms":
+                _check_int_range(f"trait[{tid}].trigger.duration_ms", pv, 1, 600_000)
+
+        eff_overrides = entry.get("effect_param_overrides") or {}
+        if not isinstance(eff_overrides, dict):
+            raise ValueError(f"trait[{tid}].effect_param_overrides must be an object")
+        for idx_str, overrides in eff_overrides.items():
+            try:
+                idx = int(idx_str)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"trait[{tid}] invalid effect index: {idx_str!r}") from exc
+            if idx < 0:
+                raise ValueError(f"trait[{tid}] negative effect index: {idx}")
+            if not isinstance(overrides, dict):
+                raise ValueError(f"trait[{tid}].effect_param_overrides[{idx_str}] must be an object")
+            for pk, pv in overrides.items():
+                if pk == "delta":
+                    _check_int_range(f"trait[{tid}].effects[{idx}].delta", pv, -100, 100)
+                elif pk == "percent":
+                    _check_int_range(f"trait[{tid}].effects[{idx}].percent", pv, 1, 100)
+                elif pk == "buildup":
+                    _check_int_range(f"trait[{tid}].effects[{idx}].buildup", pv, 1, 200)
+
+        if tid not in patched_traits:
+            continue
+        tdef = patched_traits[tid]
+        if trig_overrides:
+            trig = tdef.setdefault("trigger", {})
+            tparams = trig.setdefault("params", {})
+            for pk, pv in trig_overrides.items():
+                tparams[pk] = pv
+        if eff_overrides:
+            effects = tdef.get("effects")
+            if isinstance(effects, list):
+                for idx_str, overrides in eff_overrides.items():
+                    idx = int(idx_str)
+                    if 0 <= idx < len(effects):
+                        eparams = effects[idx].setdefault("params", {})
+                        for pk, pv in overrides.items():
+                            eparams[pk] = pv
+
+    return CatalogData(
+        creatures=patched_creatures,
+        moves=patched_moves,
+        traits=patched_traits,
+        retired_ids=set(catalog.retired_ids),
+    )
 
 
 def build_loadout(creature: CreatureSpec, moves: dict[str, MoveSpec]) -> list[MoveSpec]:
@@ -731,6 +917,7 @@ class Combatant:
     cast_finish_ms: int = 0
     cast_windup_ms: int = 0
     temp_effects: list[tuple[int, dict[str, Any]]] = field(default_factory=list)
+    trait_cross_below_fired: bool = False
 
     def __post_init__(self) -> None:
         if not self.cd_ready_ms:
@@ -958,6 +1145,31 @@ class BattleEngine:
                 best_idx = idx
         return best_idx
 
+    @staticmethod
+    def _check_hp_cross_below_trait(unit: Combatant, prev_hp: int, now_ms: int) -> None:
+        """Fire one-shot `on_hp_cross_below` passive trait if unit's HP crossed below threshold."""
+        if unit.trait is None or unit.trait_cross_below_fired or unit.hp <= 0 or unit.hp >= prev_hp:
+            return
+        trig = unit.trait.get("trigger", {})
+        if trig.get("type") != "on_hp_cross_below":
+            return
+        tparams = trig.get("params", {})
+        threshold_pct = int(tparams.get("percent", 0))
+        prev_pct = (prev_hp * 100) // max(1, unit.max_hp)
+        cur_pct = (unit.hp * 100) // max(1, unit.max_hp)
+        if prev_pct > threshold_pct and cur_pct <= threshold_pct:
+            unit.trait_cross_below_fired = True
+            dur = int(tparams.get("duration_ms", 5000))
+            for eff in unit.trait.get("effects", []):
+                if eff.get("type") == "heal_percent_max_hp":
+                    pct = int(eff.get("params", {}).get("percent", 0))
+                    heal = max(1, unit.max_hp * pct // 100)
+                    if unit.ailments.is_active("toxin", now_ms):
+                        heal //= 2
+                    unit.hp = min(unit.max_hp, unit.hp + heal)
+                else:
+                    unit.temp_effects.append((now_ms + dur, eff))
+
     def _resolve_cast(
         self,
         actor: Combatant,
@@ -970,11 +1182,14 @@ class BattleEngine:
     ) -> None:
         actor_mods = actor.active_modifiers(now_ms)
         target_mods = target.active_modifiers(now_ms)
+        prev_target_hp = target.hp
 
         # Self HP cost
         if move.self_cost_hp_percent > 0:
+            prev_actor_hp = actor.hp
             cost = max(1, actor.max_hp * move.self_cost_hp_percent // 100)
             actor.hp = max(1, actor.hp - cost)
+            self._check_hp_cross_below_trait(actor, prev_actor_hp, now_ms)
 
         # Self effects (buffs / heals)
         for seff in move.self_effects:
@@ -1077,6 +1292,9 @@ class BattleEngine:
                     for eff in actor.trait.get("effects", []):
                         actor.temp_effects.append((now_ms + dur, eff))
 
+        # Trigger target on_hp_cross_below trait (if HP dropped during cast)
+        self._check_hp_cross_below_trait(target, prev_target_hp, now_ms)
+
         # Trigger target on_hit_taken trait
         if target.trait is not None and target.hp > 0:
             trig = target.trait.get("trigger", {})
@@ -1143,12 +1361,15 @@ class BattleEngine:
                     eff_move_spd,
                 )
                 attacker_side = 1 - idx
+                prev_unit_hp = unit.hp
                 for ail_key in ("toxin", "burn", "shock", "sunder"):
                     d = step_res[ail_key]
                     if d > 0:
                         unit.hp = max(0, unit.hp - d)
                         stats["damage_dealt"][attacker_side] += d
                         stats["dot_damage"][attacker_side][ail_key] += d
+                if unit.hp < prev_unit_hp:
+                    self._check_hp_cross_below_trait(unit, prev_unit_hp, now_ms)
                 if step_res["shock_pulse"] and unit.casting_idx is not None and unit.cast_windup_ms >= SHOCK_INTERRUPT_WINDUP_MS:
                     unit.casting_idx = None
 
@@ -1226,6 +1447,7 @@ def run_monte_carlo(
     include_mythic: bool = True,
     balance_path: Path | None = None,
     catalog: CatalogData | None = None,
+    tuning_patch: dict[str, Any] | Path | str | None = None,
 ) -> dict[str, Any]:
     """Run a full 10x10 elemental Monte Carlo auto-battle simulation.
 
@@ -1239,7 +1461,17 @@ def run_monte_carlo(
     if level < 1 or level > 100:
         raise ValueError("level must be in 1..100")
 
-    engine = BattleEngine(balance_path=balance_path, catalog=catalog)
+    patch_meta: dict[str, Any] | None = None
+    effective_catalog = catalog
+    if tuning_patch is not None:
+        patch_obj = load_tuning_patch(tuning_patch) if isinstance(tuning_patch, (str, Path)) else tuning_patch
+        base_catalog = effective_catalog if effective_catalog is not None else load_catalog()
+        effective_catalog = apply_tuning_patch(base_catalog, patch_obj)
+        patch_meta = {
+            "tuning_patch_schema_version": int(patch_obj.get("schema_version", 1)),
+            "tuning_patch_task_id": str(patch_obj.get("task_id", "")),
+        }
+    engine = BattleEngine(balance_path=balance_path, catalog=effective_catalog)
     pools = engine.catalog.creatures_by_element(stage=stage, include_mythic=include_mythic)
     missing = [e for e in ELEMENTS if not pools[e]]
     if missing:
@@ -1451,6 +1683,7 @@ def run_monte_carlo(
             "tick_ms": TICK_MS,
             "max_battle_ms": MAX_BATTLE_MS,
             "target_max_win_rate_gap_percent": BALANCE_TARGET_MAX_GAP_PERCENT,
+            **(patch_meta or {}),
         },
         "balance_metrics": {
             "top_element": sorted_elems[0],
@@ -1660,6 +1893,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-mythic", action="store_true", help="Exclude mythic creatures from pools")
     parser.add_argument("--balance-path", type=Path, default=None, help="Path to Data/balance.json")
     parser.add_argument("--catalog-dir", type=Path, default=None, help="Path to Data/_catalog directory")
+    parser.add_argument("--tuning-patch", type=Path, default=None, help="Optional path to v1/v2/v3 balance tuning patch JSON")
     parser.add_argument("--json-out", type=Path, default=None, help="Write JSON report to this path")
     parser.add_argument("--md-out", type=Path, default=None, help="Write Markdown summary to this path")
     args = parser.parse_args(argv)
@@ -1673,6 +1907,7 @@ def main(argv: list[str] | None = None) -> int:
         include_mythic=not args.no_mythic,
         balance_path=args.balance_path,
         catalog=catalog,
+        tuning_patch=args.tuning_patch,
     )
     json_text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     md_text = render_markdown_report(report)

@@ -1,0 +1,1104 @@
+{
+  "schema_version": "1.1",
+  "task_id": "D0-S1-DATA-AUDIT",
+  "spec_ref": "creatures.md / combat.md / P4-08 / P4-09",
+  "baseline_commit": "1f9a3a11",
+  "generated_at": "2026-12-14",
+  "status": "審核定案（文案已清修；對應數值草稿待 Wave 2 平衡驗證）",
+  "languages": [
+    "zh-TW",
+    "en",
+    "ja"
+  ],
+  "counts": {
+    "creature_forms": 30,
+    "active_moves": 30,
+    "passive_traits": 10
+  },
+  "creature_forms": [
+    {
+      "id": "cui_ember_kettle",
+      "field_utility": "cook_fire",
+      "element": "fire",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "炭爐幼壺",
+        "en": "Emberkettle",
+        "ja": "炭火ヤカン"
+      },
+      "description": {
+        "zh-TW": "腹中常燃微溫白炭的幼年火壺獸，能以穩定文火慢燉湯底，壺嘴冒出的蒸氣帶著淡淡焦香。",
+        "en": "A juvenile hearth-kettle beast cradling steady white charcoal in its belly, simmering broths with a gentle fragrant steam.",
+        "ja": "腹に穏やかな白炭を宿す幼体の釜獣。とろ火で出汁を煮込み、注ぎ口から香ばしい湯気を立ち昇らせる。"
+      }
+    },
+    {
+      "id": "cui_hearth_cauldron",
+      "field_utility": "cook_fire",
+      "element": "fire",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "紅泥燉鍋獸",
+        "en": "Hearthcauldron",
+        "ja": "赤土ナベ獣"
+      },
+      "description": {
+        "zh-TW": "赤陶甲殼具備絕佳蓄熱性能，雙耳氣閥可精準控壓，擅長以武火快炒鎖住食材鮮汁。",
+        "en": "Clad in heat-retaining red terracotta armor with twin pressure-valve ears, it flash-sears ingredients to lock in rich juices.",
+        "ja": "蓄熱性に優れた赤土の甲殻と両耳の蒸気弁を備え、強火の炒めで食材の旨味を逃さず閉じ込める。"
+      }
+    },
+    {
+      "id": "cui_furnace_chefdrake",
+      "field_utility": "cook_fire",
+      "element": "fire",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "百味窯火龍",
+        "en": "Kilnchefdrake",
+        "ja": "百味カマド龍"
+      },
+      "description": {
+        "zh-TW": "胸腔化為三層星窯的成年火龍，能同時駕馭炙烤、煨燉與爆炒三種火候，是營地宴席的靈魂主廚。",
+        "en": "An adult kiln-drake whose chest houses a three-tier hearth, simultaneously mastering sear, braise, and roast for camp feasts.",
+        "ja": "胸部に三層構造の星窯を宿す成体の火龍。炙り・煮込み・強火炒めを自在に操る野営の料理長。"
+      }
+    },
+    {
+      "id": "cui_cream_calf",
+      "field_utility": "produce_milk",
+      "element": "earth",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "凝乳小犢",
+        "en": "Creamcalf",
+        "ja": "クリーム子牛"
+      },
+      "description": {
+        "zh-TW": "毛色如鮮奶油般柔滑的幼年牧犢，喜愛啃食晨露嫩草，所產初乳甘甜醇厚、回味清香。",
+        "en": "A velvet-coated pasture calf fond of dew-kissed clover, yielding sweet, silky milk with a clean meadow finish.",
+        "ja": "生クリームのように滑らかな毛並みの子牛。朝露の若草を好み、甘く澄んだ初乳をもたらす。"
+      }
+    },
+    {
+      "id": "cui_butter_yak",
+      "field_utility": "produce_milk",
+      "element": "earth",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "花鈴鮮乳犛",
+        "en": "Butteryak",
+        "ja": "ハナスズ乳牛"
+      },
+      "description": {
+        "zh-TW": "頸間鈴鐺隨步伐輕響，奔跑時的自然震動能將體內乳脂攪打成濃郁金黃酥油。",
+        "en": "As its floral neck bell chimes across alpine trails, its steady stride churns rich milk fat into golden butter.",
+        "ja": "首の花鈴を鳴らして草原を駆けるたび、歩調の揺れで乳脂が芳醇な黄金バターへと練り上がる。"
+      }
+    },
+    {
+      "id": "cui_pasture_matriarch",
+      "field_utility": "produce_milk",
+      "element": "earth",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "豐饒聖乳牛",
+        "en": "Pasturearch",
+        "ja": "豊穣セイニュウ"
+      },
+      "description": {
+        "zh-TW": "頭頂雙角環繞牧草花冠的成年巨犛，產出的高純度聖乳可提煉頂級乳酪，並能安撫整支探險隊的疲憊。",
+        "en": "A stately crowned matriarch whose pure, nutrient-dense milk crafts prized cheeses and restores weary expedition teams.",
+        "ja": "牧草の花冠を角に纏う成体の聖牛。高純度の乳は極上チーズの源となり、遠征隊の疲労を癒やす。"
+      }
+    },
+    {
+      "id": "cui_bobber_fry",
+      "field_utility": "fishing",
+      "element": "water",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "浮標小魚",
+        "en": "Bobberfry",
+        "ja": "ウキ稚魚"
+      },
+      "description": {
+        "zh-TW": "背鰭頂端生有紅白浮球般的感應器，能偵測水下十公尺內的魚群游動與暗流變化。",
+        "en": "Sporting a red-and-white bobber bulb atop its dorsal fin, it senses schooling fish and subtle currents ten meters below.",
+        "ja": "背びれの先に紅白の浮き玉を持つ稚魚。水深十メートルの魚群の動きと潮流を敏感に捉える。"
+      }
+    },
+    {
+      "id": "cui_reed_heron",
+      "field_utility": "fishing",
+      "element": "water",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "蘆竿釣鷺",
+        "en": "Reedheron",
+        "ja": "アシザオ鷺"
+      },
+      "description": {
+        "zh-TW": "喙部細長如柔韌竹竿，能甩出高張力水絲精準釣起急流中的珍稀溪魚。",
+        "en": "With a bill as lithe as a bamboo rod, it whips taut water-silk lines to hook elusive river fish in swift rapids.",
+        "ja": "しなやかな竹竿のような長嘴から水糸を放ち、急流に潜む希少な渓流魚を的確に釣り上げる。"
+      }
+    },
+    {
+      "id": "cui_tide_anglerking",
+      "field_utility": "fishing",
+      "element": "water",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "潮網漁王",
+        "en": "Tideangler",
+        "ja": "シオアミ漁王"
+      },
+      "description": {
+        "zh-TW": "雙翼展開即可織成星光潮網，能順著洋流精準捕撈深海珍味而不傷及幼魚生態。",
+        "en": "Spreading wings that weave starlit tide-nets, it harvests deep-sea delicacies along ocean currents while sparing young fry.",
+        "ja": "翼を広げて星光の潮網を織り上げ、稚魚を傷つけず深海の珍味だけを海流ごと掬い上げる。"
+      }
+    },
+    {
+      "id": "cui_dew_pip",
+      "field_utility": "forage_berries",
+      "element": "wood",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "露莓幼靈",
+        "en": "Dewpip",
+        "ja": "ツユベリー幼霊"
+      },
+      "description": {
+        "zh-TW": "頭頂垂掛晶瑩莓果的小巧森靈，嗅覺極為靈敏，總能領著旅人找到最先熟透的野生果叢。",
+        "en": "A diminutive forest sprite crowned with a dewy berry, whose keen nose leads travelers straight to the ripest wild thickets.",
+        "ja": "頭に瑞々しい果実を実らせる小さな森霊。鋭い嗅覚で旅人を完熟の野生ベリー群へ導く。"
+      }
+    },
+    {
+      "id": "cui_bramble_fox",
+      "field_utility": "forage_berries",
+      "element": "wood",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "棘莓採果狐",
+        "en": "Bramblefox",
+        "ja": "イバラ採果狐"
+      },
+      "description": {
+        "zh-TW": "蓬鬆尾毛間藏有柔和藤蔓，能靈巧穿梭荊棘叢採摘完好無損的高甜度漿果。",
+        "en": "Weaving soft vines through its bushy tail, it slips through thorny brambles to pluck sweet berries without a single bruise.",
+        "ja": "柔らかな蔓を尾に忍ばせ、鋭い茨の茂みを軽やかに抜けて傷ひとつない甘い果実を摘み取る。"
+      }
+    },
+    {
+      "id": "cui_orchard_stag",
+      "field_utility": "forage_berries",
+      "element": "wood",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "百果林冠鹿",
+        "en": "Orchardstag",
+        "ja": "百果リンカン鹿"
+      },
+      "description": {
+        "zh-TW": "宏偉鹿角隨季節綻放各色果實，所經之處林木加速結果，被譽為移動的星際果園。",
+        "en": "Its sweeping antlers bear seasonal fruits wherever it treads, accelerating orchard bloom like a living harvest grove.",
+        "ja": "季節ごとの果実を壮大な角に実らせ、歩んだ森に豊かな実りをもたらす歩く星間果樹園。"
+      }
+    },
+    {
+      "id": "cui_sheaf_vole",
+      "field_utility": "harvest_crops",
+      "element": "earth",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "穗尾田鼠",
+        "en": "Sheafvole",
+        "ja": "ホオ野ネズミ"
+      },
+      "description": {
+        "zh-TW": "尾巴形似金黃麥穗的勤勞小田鼠，擅長分辨穀粒飽滿度並將成熟作物整齊捆紮。",
+        "en": "A diligent field vole with a golden wheat-ear tail, gauging grain fullness and bundling ripe stalks in neat sheaves.",
+        "ja": "黄金の麦穂に似た尾を持つ働き者の野ネズミ。実の張りを見極めて完熟の穀物を丁寧に束ねる。"
+      }
+    },
+    {
+      "id": "cui_sickle_mantis",
+      "field_utility": "harvest_crops",
+      "element": "earth",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "割穗鐮螳",
+        "en": "Sicklemantis",
+        "ja": "カリホ鎌カマキリ"
+      },
+      "description": {
+        "zh-TW": "雙前肢打磨如新月農鐮，揮動時只切斷成熟莖稈而不驚擾根系，讓農田得以永續再生。",
+        "en": "Its crescent forelimbs sweep with razor precision, reaping only ripe stems while leaving root systems intact for regrowth.",
+        "ja": "三日月鎌のような前脚で実った茎だけを正確に刈り取り、根を傷めず次の実りを守る。"
+      }
+    },
+    {
+      "id": "cui_granary_boar",
+      "field_utility": "harvest_crops",
+      "element": "earth",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "豐收穀倉豬",
+        "en": "Granaryboar",
+        "ja": "ホウサク穀猪"
+      },
+      "description": {
+        "zh-TW": "寬厚背部披覆乾燥編織稻甲，獠牙能輕易翻鬆板結農土，一次便能搬運整座莊園的收成。",
+        "en": "Armored in woven straw plates with soil-turning tusks, this mighty boar tills hardened fields and hauls entire harvests.",
+        "ja": "編み藁の鎧を背負い、硬い土を耕す大牙を持つ巨猪。一頭で農園丸ごとの収穫物を運び切る。"
+      }
+    },
+    {
+      "id": "cui_spore_snout",
+      "field_utility": "forage_fungi",
+      "element": "shadow",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "孢鼻小菌豬",
+        "en": "Sporesnout",
+        "ja": "ホウシ鼻子猪"
+      },
+      "description": {
+        "zh-TW": "鼻尖能感應地底菌絲微弱脈動，即使在伸手不見五指的幽暗洞窟也能精準嗅出松露方位。",
+        "en": "Its sensitive snout detects faint subterranean mycelial pulses, pinpointing prized truffles even in pitch-black caverns.",
+        "ja": "地中の菌糸が放つ微かな鼓動を鼻先で捉え、漆黒の洞窟でも希少なトリュフの在り処を嗅ぎ当てる。"
+      }
+    },
+    {
+      "id": "cui_lantern_morel",
+      "field_utility": "forage_fungi",
+      "element": "shadow",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "提燈羊肚靈",
+        "en": "Lanternmorel",
+        "ja": "チョウチン茸霊"
+      },
+      "description": {
+        "zh-TW": "蜂巢狀菌傘散發幽藍螢光，能照亮陰濕林底並以孢子分辨可食珍蕈與劇毒菌種。",
+        "en": "Its honeycomb cap casts a soft indigo glow across damp forest floors, distinguishing gourmet mushrooms from toxic lookalikes.",
+        "ja": "網目状の傘が淡い藍色の光を放ち、湿った林床で食用の珍茸と毒茸を胞子の反応で見分ける。"
+      }
+    },
+    {
+      "id": "cui_mycelium_tapir",
+      "field_utility": "forage_fungi",
+      "element": "shadow",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "幽谷蕈皇貘",
+        "en": "Mycelitapir",
+        "ja": "ユウコク茸皇貘"
+      },
+      "description": {
+        "zh-TW": "身軀與龐大地下菌網共生，踏足處能喚醒沉睡千年的珍稀靈芝與極品羊肚菌。",
+        "en": "Symbiotic with vast underground mycelial webs, its footsteps awaken ancient gourmet fungi and rare cavernous truffles.",
+        "ja": "広大な地下菌糸網と共生する成体の貘。歩みを進めるだけで秘境の高級茸が次々と芽吹く。"
+      }
+    },
+    {
+      "id": "cui_frost_cube",
+      "field_utility": "freeze_prep",
+      "element": "ice",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "冰晶保鮮靈",
+        "en": "Frostcube",
+        "ja": "ヒョウショウ保鮮霊"
+      },
+      "description": {
+        "zh-TW": "半透明方冰般的幼小霜靈，能吐出零下薄霜將剛捕獲的漁獲瞬間鎖鮮，絕不結出破壞口感的粗冰晶。",
+        "en": "A translucent cube sprite that breathes micro-frost to flash-chill fresh catches without forming texture-ruining ice crystals.",
+        "ja": "半透明の角氷に似た霜霊。微細な冷気で獲れたての食材を瞬間保鮮し、細胞を壊さず鮮度を保つ。"
+      }
+    },
+    {
+      "id": "cui_brine_sledder",
+      "field_utility": "freeze_prep",
+      "element": "ice",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "鹽霧急凍橇",
+        "en": "Brinesled",
+        "ja": "エンム急凍ゾリ"
+      },
+      "description": {
+        "zh-TW": "腹下冰橇滑行時揚起低溫鹽霧，能以超低溫冷鏈快速運送生鮮食材穿越酷熱荒漠。",
+        "en": "Gliding on frosted runners wrapped in chilled brine mist, it rushes perishable ingredients intact across scorching deserts.",
+        "ja": "冷たい塩霧を纏う氷橇で滑走し、灼熱の荒野を越えて生鮮食材を低温のまま迅速に運搬する。"
+      }
+    },
+    {
+      "id": "cui_glacier_larder",
+      "field_utility": "freeze_prep",
+      "element": "ice",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "永凍冰窖方舟",
+        "en": "Glacierark",
+        "ja": "エイトウ氷室方舟"
+      },
+      "description": {
+        "zh-TW": "背甲內建多溫層冰室的龐然巨獸，從零度微凍到深層急凍皆能分區恆溫保存數百份盛宴食材。",
+        "en": "A colossal glacial ark carrying multi-zone cold vaults on its back, preserving hundreds of feast provisions at exact temperatures.",
+        "ja": "背甲に多温度帯の氷室を内蔵する巨獣。微冷蔵から超低温冷凍まで数百人分の食材を完璧に保管する。"
+      }
+    },
+    {
+      "id": "cui_koji_moth",
+      "field_utility": "ferment_cure",
+      "element": "wood",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "麴粉幼蛾",
+        "en": "Kojimoth",
+        "ja": "コウジ幼蛾"
+      },
+      "description": {
+        "zh-TW": "翅翼覆滿雪白益生麴粉，輕輕振翅即可均勻撒落發酵菌種，為穀物與豆類催生甘醇底韻。",
+        "en": "Its powdery white wings dust grains and beans with gentle starter cultures, coaxing out mellow umami during fermentation.",
+        "ja": "真っ白な麹粉を纏う幼蛾。羽ばたきひとつで穀物や豆に均一な種菌を蒔き、まろやかな旨味を育てる。"
+      }
+    },
+    {
+      "id": "cui_crock_badger",
+      "field_utility": "ferment_cure",
+      "element": "wood",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "陶甕釀造獾",
+        "en": "Crockbadger",
+        "ja": "トウガメ醸造アナグマ"
+      },
+      "description": {
+        "zh-TW": "總將深褐醃漬陶甕抱於懷中，能憑體溫調節發酵速率，釀出酸香爽脆的各式醬菜與味噌。",
+        "en": "Cradling a glazed stoneware crock against its warm chest, it regulates fermentation to craft crisp pickles and savory pastes.",
+        "ja": "褐色の陶甕を胸に抱き、自らの体温で発酵速度を微調整して芳醇な味噌や漬物を仕込む。"
+      }
+    },
+    {
+      "id": "cui_cellar_tortoise",
+      "field_utility": "ferment_cure",
+      "element": "wood",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "百年醇釀玄龜",
+        "en": "Cellartoise",
+        "ja": "ヒャクネン醇醸亀"
+      },
+      "description": {
+        "zh-TW": "厚重龜甲猶如恆濕橡木地窖，沉穩呼吸能加速時間沉澱，數日內便能熟成媲美百年的頂級醇釀。",
+        "en": "Its vaulted shell acts as a humidity-controlled oak cellar, compressing years of aging into days of deep, mellow maturity.",
+        "ja": "重厚な甲羅が恒湿の熟成蔵となっており、穏やかな呼吸で数日のうちに百年物さながらの醇醸へ仕上げる。"
+      }
+    },
+    {
+      "id": "cui_peat_chick",
+      "field_utility": "smoke_dry",
+      "element": "wind",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "燻木小隼",
+        "en": "Peatchick",
+        "ja": "クンボク小ハヤブサ"
+      },
+      "description": {
+        "zh-TW": "羽翼夾帶蘋果木與泥煤清香，鼓翅吹出的溫潤微風能替肉乾均勻覆上迷人金黃煙燻色。",
+        "en": "Scented with applewood and peat, its fluttering wings waft gentle smoke that glazes jerky in a warm golden hue.",
+        "ja": "林檎木と泥炭の香りを羽に纏う幼隼。柔らかな羽風で干し肉に美しい黄金色の燻香を纏わせる。"
+      }
+    },
+    {
+      "id": "cui_bellows_kestrel",
+      "field_utility": "smoke_dry",
+      "element": "wind",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "風箱燻焙隼",
+        "en": "Bellowskestrel",
+        "ja": "フイゴ燻焙ハヤブサ"
+      },
+      "description": {
+        "zh-TW": "氣囊伸縮如精巧風箱，能精準控制冷燻與熱燻氣流，將山珍海味風乾為極易保存的軍糧。",
+        "en": "Pumping its bellows-like air sacs, it fine-tunes cold and hot smoke currents to cure provisions into long-keeping rations.",
+        "ja": "鞴のような気嚢で冷燻と温燻の気流を自在に操り、山海の幸を保存性の高い携帯食へと仕上げる。"
+      }
+    },
+    {
+      "id": "cui_sirocco_smoker",
+      "field_utility": "smoke_dry",
+      "element": "wind",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "焚風燻爐飛隼",
+        "en": "Siroccosmoker",
+        "ja": "フェーン燻炉隼"
+      },
+      "description": {
+        "zh-TW": "展翼掀起乾燥芳醇的焚風渦流，能在高空盤旋間同時完成百斤食材的脫水、熟成與木香燻製。",
+        "en": "Soaring atop dry, aromatic sirocco drafts, it dehydrates, cures, and wood-smokes vast stores of provisions in midair.",
+        "ja": "乾いた芳香のフェーン渦流を翼で起こし、大空を舞いながら膨大な食材の乾燥と燻製を一気に成し遂げる。"
+      }
+    },
+    {
+      "id": "cui_slush_newt",
+      "field_utility": "chill_brew",
+      "element": "ice",
+      "stage": "juvenile",
+      "name": {
+        "zh-TW": "碎冰冷飲蠑",
+        "en": "Slushnewt",
+        "ja": "ミゾレ冷飲イモリ"
+      },
+      "description": {
+        "zh-TW": "尾鰭攪動水流即可凝出細綿冰沙，總在夏日營地裡為大家調製沁涼解暑的果露特飲。",
+        "en": "Whipping water with its frosted tail fin into silky slush, it mixes crisp, cooling fruit tonics for summer camps.",
+        "ja": "尾びれで水をかき混ぜてきめ細かな氷沙を作り出し、夏の野営地に爽やかな果実冷飲を振る舞う。"
+      }
+    },
+    {
+      "id": "cui_mint_shaker",
+      "field_utility": "chill_brew",
+      "element": "ice",
+      "stage": "adolescent",
+      "name": {
+        "zh-TW": "薄荷搖雪鼬",
+        "en": "Mintshaker",
+        "ja": "ハッカ揺雪イタチ"
+      },
+      "description": {
+        "zh-TW": "身手矯健如調飲名師，懷抱冰晶雪克杯高速搖盪，能瞬間萃取出薄荷與果皮的清冽芳香。",
+        "en": "Nimble as a master mixologist, it shakes crystalline tumblers at blinding speed to extract crisp mint and citrus aromatics.",
+        "ja": "熟練の調飲師のように氷晶シェイカーを高速で振り、薄荷と柑橘の清冽な香りを瞬時に引き出す。"
+      }
+    },
+    {
+      "id": "cui_aurora_sommelier",
+      "field_utility": "chill_brew",
+      "element": "ice",
+      "stage": "adult",
+      "name": {
+        "zh-TW": "極光冰釀鶴",
+        "en": "Aurorabrew",
+        "ja": "キョッコウ氷醸鶴"
+      },
+      "description": {
+        "zh-TW": "修長羽翼折射出七彩極光冰霧，能將星泉與花蜜冰釀成層次分明的澄澈瓊漿，令飲者精神百倍。",
+        "en": "Refracting aurora frost through graceful wings, it cold-brews starlight springs and nectar into revitalizing crystalline elixirs.",
+        "ja": "優美な翼に極光の氷霧を宿し、星泉と花蜜を澄み切った霊酒へと冷醸して飲む者の気力を満たす。"
+      }
+    }
+  ],
+  "active_moves": [
+    {
+      "id": "fire_cui_cook_fire_prep",
+      "element": "fire",
+      "star": 1,
+      "name": {
+        "zh-TW": "炙刃切配",
+        "en": "Searing Prep Cut",
+        "ja": "炙り下ごしらえ斬り"
+      },
+      "description": {
+        "zh-TW": "以燒紅廚刃俐落斬擊前方敵人，高溫焦化目標外甲並累積灼燒異常。",
+        "en": "Slices foes ahead with a white-hot cleaver, scorching armor and building burn.",
+        "ja": "赤熱した包丁で前方を鋭く斬りつけ、外殻を焦がして火傷を蓄積する。"
+      }
+    },
+    {
+      "id": "fire_cui_cook_fire_infuse",
+      "element": "fire",
+      "star": 2,
+      "name": {
+        "zh-TW": "武火提香爆",
+        "en": "Wok-Breath Sear",
+        "ja": "強火・香り爆ぜ"
+      },
+      "description": {
+        "zh-TW": "在自身周圍掀動猛烈鑊氣火浪，重創近身敵人並降低對方的火屬性抗性。",
+        "en": "Erupts a searing wok-flame ring around the caster, damaging nearby foes and lowering their fire resistance.",
+        "ja": "周囲に激しい強火の炎波を放ち、近接する敵に大ダメージを与え火耐性を下げる。"
+      }
+    },
+    {
+      "id": "fire_cui_cook_fire_feast",
+      "element": "fire",
+      "star": 2,
+      "name": {
+        "zh-TW": "窯火溫補宴",
+        "en": "Hearthstone Feast",
+        "ja": "星窯の温補宴"
+      },
+      "description": {
+        "zh-TW": "端出剛出窯的滾燙星火濃湯，瞬間恢復指定隊友生命值並鼓舞其鬥志。",
+        "en": "Serves piping-hot kiln broth to an ally, instantly restoring a solid portion of their max HP.",
+        "ja": "窯から出した熱々の星火スープで指定の味方を即座に回復する。"
+      }
+    },
+    {
+      "id": "earth_cui_produce_milk_prep",
+      "element": "earth",
+      "star": 1,
+      "name": {
+        "zh-TW": "凝乳重撞",
+        "en": "Curd-Churn Ram",
+        "ja": "凝乳チャージ"
+      },
+      "description": {
+        "zh-TW": "如攪打奶油般沉穩前衝撞擊，以厚實內勁震傷對手並施加沉重異常。",
+        "en": "Rams forward with heavy churning momentum, dealing blunt earth damage and building weighted.",
+        "ja": "どっしりとした体当たりで内側から衝撃を与え、重圧の状態異常を蓄積する。"
+      }
+    },
+    {
+      "id": "earth_cui_produce_milk_infuse",
+      "element": "earth",
+      "star": 2,
+      "name": {
+        "zh-TW": "金黃酥油壁",
+        "en": "Golden Butter Bulwark",
+        "ja": "黄金バターの壁"
+      },
+      "description": {
+        "zh-TW": "以濃郁凝脂護住周身，大幅提升自身格擋減免率以穩固前線架勢。",
+        "en": "Coats the caster in resilient dairy luster, boosting block damage reduction for sustained frontline defense.",
+        "ja": "濃厚な乳脂の膜で身を包み、一定時間自身のガード軽減率を大きく高める。"
+      }
+    },
+    {
+      "id": "earth_cui_produce_milk_feast",
+      "element": "earth",
+      "star": 2,
+      "name": {
+        "zh-TW": "聖乳厚土陣",
+        "en": "Pasture Cream Sanctuary",
+        "ja": "聖乳の豊穣陣"
+      },
+      "description": {
+        "zh-TW": "向中距離撒落濃稠乳酪地帶，持續震盪踏入其中的敵人並削弱其移動速度。",
+        "en": "Creates a thick pasture-curd field at mid-range that pulses earth damage and slows opposing movement.",
+        "ja": "中距離に濃厚な乳酪の場を展開し、範囲内の敵に継続ダメージと移動速度低下を与える。"
+      }
+    },
+    {
+      "id": "water_cui_fishing_prep",
+      "element": "water",
+      "star": 1,
+      "name": {
+        "zh-TW": "急流甩線",
+        "en": "Rapids Line Whip",
+        "ja": "急流ラインウィップ"
+      },
+      "description": {
+        "zh-TW": "朝直線遠處甩出高壓水絲鞭擊敵人，並附加潮濕異常累積。",
+        "en": "Snaps a high-tension water line straight ahead, striking mid-range foes and building soaked.",
+        "ja": "高張力の水糸を直線上に振り抜き、中距離の敵を打って湿潤を蓄積する。"
+      }
+    },
+    {
+      "id": "water_cui_fishing_infuse",
+      "element": "water",
+      "star": 2,
+      "name": {
+        "zh-TW": "收網拉扯浪",
+        "en": "Haul-Net Surge",
+        "ja": "大漁網の引き波"
+      },
+      "description": {
+        "zh-TW": "以扇形潮浪包抄中距離目標，強力水壓衝擊敵方並大幅降低其閃避率。",
+        "en": "Sweeps a wide tidal net cone at mid-range, battering targets and stripping their evasion.",
+        "ja": "扇状の潮波で中距離の敵を包み込み、水圧で打ち据えて回避率を低下させる。"
+      }
+    },
+    {
+      "id": "water_cui_fishing_feast",
+      "element": "water",
+      "star": 2,
+      "name": {
+        "zh-TW": "潮王鮮魚鍋",
+        "en": "Tideking Sashimi Burst",
+        "ja": "潮王の鮮魚奔流"
+      },
+      "description": {
+        "zh-TW": "於遠距鎖定點喚起深海湧泉爆破，以磅礴水壓重擊敵軍並延長其招式冷卻。",
+        "en": "Detonates a deep-sea geyser at a distant target, dealing heavy water damage and slowing enemy cooldowns.",
+        "ja": "遠距離の目標地点に深海の間欠泉を噴き上げ、水圧で痛打して敵のクールタイムを延ばす。"
+      }
+    },
+    {
+      "id": "wood_cui_forage_berries_prep",
+      "element": "wood",
+      "star": 1,
+      "name": {
+        "zh-TW": "棘莓飛彈",
+        "en": "Brambleberry Volley",
+        "ja": "イバラ果実弾"
+      },
+      "description": {
+        "zh-TW": "拋射帶著細刺的酸甜漿果至中距落點，刺傷敵人並累積劇毒異常。",
+        "en": "Lobs thorny wild berries in a mid-range arc, stinging foes and building toxin.",
+        "ja": "小さな棘を持つ野苺を中距離へ放物線状に投げつけ、毒の状態異常を蓄積する。"
+      }
+    },
+    {
+      "id": "wood_cui_forage_berries_infuse",
+      "element": "wood",
+      "star": 2,
+      "name": {
+        "zh-TW": "鮮果蜜露補",
+        "en": "Berry Nectar Tonic",
+        "ja": "鮮果の蜜露補給"
+      },
+      "description": {
+        "zh-TW": "啜飲現榨高糖度星露莓汁，立刻恢復自身可觀生命值。",
+        "en": "Drinks freshly pressed starberry nectar to immediately recover a generous share of max HP.",
+        "ja": "搾りたての星露ベリー果汁を飲み干し、自身のHPを即座に大きく回復する。"
+      }
+    },
+    {
+      "id": "wood_cui_forage_berries_feast",
+      "element": "wood",
+      "star": 2,
+      "name": {
+        "zh-TW": "百果林冠雨",
+        "en": "Orchard Canopy Shower",
+        "ja": "百果リンカンの恵み"
+      },
+      "description": {
+        "zh-TW": "將滿角果香灌注於指定隊友，大幅強化其木屬性元素攻擊力。",
+        "en": "Infuses an ally with rich orchard vitality, raising their wood mastery for the ensuing exchange.",
+        "ja": "豊かな果実の活力を味方に注ぎ込み、一定時間その木属性熟練度を大きく高める。"
+      }
+    },
+    {
+      "id": "earth_cui_harvest_crops_prep",
+      "element": "earth",
+      "star": 1,
+      "name": {
+        "zh-TW": "新月割穗斬",
+        "en": "Crescent Reap Sweep",
+        "ja": "三日月・刈穂払い"
+      },
+      "description": {
+        "zh-TW": "以農鐮橫掃前方廣大弧域，俐落割傷近身群敵。",
+        "en": "Sweeps a crescent reaping arc across close-range foes with crisp slashing force.",
+        "ja": "三日月鎌を大きく薙ぎ払い、近距離の敵をまとめて鋭く切り裂く。"
+      }
+    },
+    {
+      "id": "earth_cui_harvest_crops_infuse",
+      "element": "earth",
+      "star": 2,
+      "name": {
+        "zh-TW": "翻土破陣衝",
+        "en": "Furrow-Breaker Dash",
+        "ja": "耕土・破陣突進"
+      },
+      "description": {
+        "zh-TW": "如巨豬犁田般直線高速突進，撞破敵陣並削弱目標失衡槽容量。",
+        "en": "Charges forward in a straight plowing dash, smashing targets and reducing their stagger capacity.",
+        "ja": "大地を耕すように一直線へ突進し、敵を弾き飛ばして体勢上限を削る。"
+      }
+    },
+    {
+      "id": "earth_cui_harvest_crops_feast",
+      "element": "earth",
+      "star": 2,
+      "name": {
+        "zh-TW": "滿倉豐收壓",
+        "en": "Granary Harvest Crush",
+        "ja": "満倉・豊穣プレス"
+      },
+      "description": {
+        "zh-TW": "以沉重穀倉之勢向目標點猛砸，造成巨額土屬性震擊並同時提升自身土抗。",
+        "en": "Slams a mid-range area with granary weight while fortifying the caster's earth resistance.",
+        "ja": "穀倉の重みで中距離の目標地点を叩き潰し、同時に自身の土耐性を高める。"
+      }
+    },
+    {
+      "id": "shadow_cui_forage_fungi_prep",
+      "element": "shadow",
+      "star": 1,
+      "name": {
+        "zh-TW": "幽蕈孢彈",
+        "en": "Truffle Spore Puff",
+        "ja": "幽茸の胞子弾"
+      },
+      "description": {
+        "zh-TW": "朝中距離噴吐幽暗菌孢扇霧，侵蝕目標並累積蝕影異常。",
+        "en": "Exhales a mid-range cone of dark cavern spores, eroding targets and building eclipse.",
+        "ja": "中距離に暗い菌糸の胞子を扇状に吹き付け、蝕影の状態異常を蓄積する。"
+      }
+    },
+    {
+      "id": "shadow_cui_forage_fungi_infuse",
+      "element": "shadow",
+      "star": 2,
+      "name": {
+        "zh-TW": "提燈迷蕈霧",
+        "en": "Morel Lantern Haze",
+        "ja": "提灯茸の迷い霧"
+      },
+      "description": {
+        "zh-TW": "於遠處灑下螢光菌絲陷阱，持續干擾敵人視線並大幅降低其命中率。",
+        "en": "Scatters a glowing fungal haze at long range that damages foes and dims their accuracy.",
+        "ja": "遠距離に蛍光の菌糸霧を展開し、範囲内の敵にダメージを与え命中率を低下させる。"
+      }
+    },
+    {
+      "id": "shadow_cui_forage_fungi_feast",
+      "element": "shadow",
+      "star": 2,
+      "name": {
+        "zh-TW": "蕈皇汲味蝕",
+        "en": "Mycelial Umami Drain",
+        "ja": "茸皇の旨味吸収"
+      },
+      "description": {
+        "zh-TW": "以地下菌網汲取敵人生命精華，造成影屬性內傷並為自身回復少量生命。",
+        "en": "Taps enemy vitality through subterranean hyphae, dealing shadow damage while siphoning a self-heal.",
+        "ja": "地下の菌糸網で敵の精気を吸い取り、影属性の内傷を与えつつ自身のHPを回復する。"
+      }
+    },
+    {
+      "id": "ice_cui_freeze_prep_prep",
+      "element": "ice",
+      "star": 1,
+      "name": {
+        "zh-TW": "微晶急凍吐息",
+        "en": "Flash-Chill Breath",
+        "ja": "微晶急凍ブレス"
+      },
+      "description": {
+        "zh-TW": "噴出細密微晶冷霧鎖住前方目標體溫，造成冰屬性寒傷並累積凍傷異常。",
+        "en": "Breathes micro-crystal frost across a mid-range cone, chilling foes and building frostbite.",
+        "ja": "微細な氷晶ブレスを前方に吹き付け、冷気ダメージとともに凍傷を蓄積する。"
+      }
+    },
+    {
+      "id": "ice_cui_freeze_prep_infuse",
+      "element": "ice",
+      "star": 2,
+      "name": {
+        "zh-TW": "鹽霧冰橇斬",
+        "en": "Brine-Runner Cleave",
+        "ja": "塩霧の氷橇斬"
+      },
+      "description": {
+        "zh-TW": "踏著銳利冰橇貼身掠斬，切裂目標並疊加降低對方的移動速度。",
+        "en": "Skims past in a razor-edged sled slash, stacking progressive movement slow on hit.",
+        "ja": "鋭い氷橇で敵を掠め斬り、命中するたびに相手の移動速度を段階的に奪う。"
+      }
+    },
+    {
+      "id": "ice_cui_freeze_prep_feast",
+      "element": "ice",
+      "star": 2,
+      "name": {
+        "zh-TW": "冰窖方舟鎮壓",
+        "en": "Glacier Vault Crush",
+        "ja": "氷室方舟の鎮圧"
+      },
+      "description": {
+        "zh-TW": "釋放整座永凍冰窖的極寒氣浪，對周圍敵人造成強大寒傷並大幅提高自身失衡上限。",
+        "en": "Unleashes a glacial vault shockwave around the caster while reinforcing their own stagger resilience.",
+        "ja": "永凍氷室の極寒衝撃波を周囲に放ち、敵を凍らせつつ自身の失衡耐性を高める。"
+      }
+    },
+    {
+      "id": "wood_cui_ferment_cure_prep",
+      "element": "wood",
+      "star": 1,
+      "name": {
+        "zh-TW": "麴粉揚塵擊",
+        "en": "Koji Spore Strike",
+        "ja": "麹粉の揚塵撃"
+      },
+      "description": {
+        "zh-TW": "振翅揮出濃密麴粉衝擊近身敵人，干擾對手節奏並降低其暴擊率。",
+        "en": "Whips a dense cloud of starter koji at close range, dulling the target's critical strike focus.",
+        "ja": "濃密な麹粉を至近距離で浴びせ、相手の集中を乱して会心率を低下させる。"
+      }
+    },
+    {
+      "id": "wood_cui_ferment_cure_infuse",
+      "element": "wood",
+      "star": 2,
+      "name": {
+        "zh-TW": "陶甕醇酵釀",
+        "en": "Crock-Aged Fortitude",
+        "ja": "陶甕の醇酵熟成"
+      },
+      "description": {
+        "zh-TW": "以溫厚發酵元氣調理自身體質，顯著提高全屬性異常抗性。",
+        "en": "Tempers the caster's vitality with mellow fermentation, raising resistance against all elemental ailments.",
+        "ja": "穏やかな発酵の気で体質を整え、あらゆる状態異常への耐性を大きく高める。"
+      }
+    },
+    {
+      "id": "wood_cui_ferment_cure_feast",
+      "element": "wood",
+      "star": 2,
+      "name": {
+        "zh-TW": "百年醇露爆",
+        "en": "Vintage Cellar Surge",
+        "ja": "百年醇醸の奔流"
+      },
+      "description": {
+        "zh-TW": "傾瀉百年熟成精華衝擊中距目標，造成強烈木屬性內傷並削弱敵方木抗。",
+        "en": "Releases a concentrated wave of century-aged brew at mid-range, lowering enemy wood resistance.",
+        "ja": "百年熟成の精華を中距離の敵へ奔流させ、木属性ダメージとともに木耐性を削ぐ。"
+      }
+    },
+    {
+      "id": "wind_cui_smoke_dry_prep",
+      "element": "wind",
+      "star": 1,
+      "name": {
+        "zh-TW": "燻木風切",
+        "en": "Peat-Smoke Slice",
+        "ja": "燻木の風切り"
+      },
+      "description": {
+        "zh-TW": "夾帶微溫煙香斬出銳利風刃，劃傷遠距目標並累積亂流異常。",
+        "en": "Slices distant foes with a smoke-scented wind blade, building turbulent on impact.",
+        "ja": "燻香を帯びた鋭い風の刃を遠距離へ飛ばし、乱流の状態異常を蓄積する。"
+      }
+    },
+    {
+      "id": "wind_cui_smoke_dry_infuse",
+      "element": "wind",
+      "star": 2,
+      "name": {
+        "zh-TW": "風箱鼓燻勢",
+        "en": "Bellows Draft Focus",
+        "ja": "鞴の燻風集中"
+      },
+      "description": {
+        "zh-TW": "鼓動氣囊加速熱風循環，讓自身全屬性招式冷卻大幅縮短並可疊加。",
+        "en": "Pumps heated drafts through its air sacs, stacking cooldown haste across all moves.",
+        "ja": "気嚢を鼓動させて気流を加速し、自身の全招式のクールタイム短縮を累積させる。"
+      }
+    },
+    {
+      "id": "wind_cui_smoke_dry_feast",
+      "element": "wind",
+      "star": 2,
+      "name": {
+        "zh-TW": "焚風燻焙旋",
+        "en": "Sirocco Smoke Vortex",
+        "ja": "フェーン燻焙の渦"
+      },
+      "description": {
+        "zh-TW": "於遠距捲起炙乾煙燻氣旋，以高熱風刃切割敵人並壓縮其有效射程。",
+        "en": "Whips up a dry, smoky sirocco vortex at long range, slicing targets and shortening their attack reach.",
+        "ja": "遠距離に乾いた燻風の渦を巻き起こし、風の刃で斬り刻みつつ敵の射程を縮める。"
+      }
+    },
+    {
+      "id": "ice_cui_chill_brew_prep",
+      "element": "ice",
+      "star": 1,
+      "name": {
+        "zh-TW": "碎冰飛沫擊",
+        "en": "Slush-Splash Toss",
+        "ja": "みぞれ飛沫投げ"
+      },
+      "description": {
+        "zh-TW": "揮尾甩出銳利碎冰弧線砸向中距敵人，切傷對手並降低其命中準度。",
+        "en": "Flings a sharp arc of crushed ice at mid-range foes, stinging them and clouding accuracy.",
+        "ja": "鋭い砕氷を放物線状に放ち、中距離の敵を傷つけつつ命中率を低下させる。"
+      }
+    },
+    {
+      "id": "ice_cui_chill_brew_infuse",
+      "element": "ice",
+      "star": 2,
+      "name": {
+        "zh-TW": "薄荷搖雪勁",
+        "en": "Mint-Shaker Chill",
+        "ja": "ハッカ揺雪の冴え"
+      },
+      "description": {
+        "zh-TW": "高速搖盪冰晶調飲並奉予指定隊友，大幅提振其暴擊率與出手敏銳度。",
+        "en": "Shakes an icy mint elixir for an ally, sharply raising their critical strike rate.",
+        "ja": "高速で振った薄荷冷飲を味方に届け、一定時間その会心率を大きく高める。"
+      }
+    },
+    {
+      "id": "ice_cui_chill_brew_feast",
+      "element": "ice",
+      "star": 2,
+      "name": {
+        "zh-TW": "極光冰釀貫",
+        "en": "Aurora Elixir Beam",
+        "ja": "極光氷醸の閃光"
+      },
+      "description": {
+        "zh-TW": "射出折射極光的澄澈寒流光束貫穿遠距敵陣，並提高自身暴擊傷害。",
+        "en": "Fires an aurora-refracted chill beam across long range while sharpening the caster's critical damage.",
+        "ja": "極光を映す澄んだ冷気光線で遠距離を貫き、自身の会心ダメージを強化する。"
+      }
+    }
+  ],
+  "passive_traits": [
+    {
+      "id": "trait_cui_cook_fire_mastery",
+      "element": "fire",
+      "star": 1,
+      "name": {
+        "zh-TW": "炭火慢燉匠心",
+        "en": "Hearth Simmer Craft",
+        "ja": "竈火の煮込み匠"
+      },
+      "description": {
+        "zh-TW": "施展火屬性招式後點燃灶心餘熱，短時間內提升火屬性元素攻擊與灼燒抗性。",
+        "en": "Using a fire move stokes hearth embers, briefly raising fire mastery and burn resistance.",
+        "ja": "火属性の技を使うと竈の余熱が高まり、一定時間、火属性熟練度と火傷耐性が上がる。"
+      }
+    },
+    {
+      "id": "trait_cui_produce_milk_mastery",
+      "element": "earth",
+      "star": 1,
+      "name": {
+        "zh-TW": "鮮乳豐澤體質",
+        "en": "Rich Pasture Vigor",
+        "ja": "豊穣なる乳脂の恵み"
+      },
+      "description": {
+        "zh-TW": "生命高於七成時保持充沛元氣，常駐提升土屬性抗性與失衡槽上限。",
+        "en": "While above 70% HP, abundant pasture vigor increases earth resistance and stagger capacity.",
+        "ja": "HPが70%以上のあいだ豊潤な活力が満ち、土属性耐性と体勢上限が常に上昇する。"
+      }
+    },
+    {
+      "id": "trait_cui_fishing_mastery",
+      "element": "water",
+      "star": 1,
+      "name": {
+        "zh-TW": "靜水候魚眼",
+        "en": "Stillwater Angler Eye",
+        "ja": "静水の見切り眼"
+      },
+      "description": {
+        "zh-TW": "進場瞬間迅速判讀潮流與目標距離，短時間內提升命中率與招式射程。",
+        "en": "Reads battle currents on summon, briefly boosting accuracy and attack range.",
+        "ja": "登場時に戦場の潮流を素早く見極め、一定時間、命中率と技の射程が伸びる。"
+      }
+    },
+    {
+      "id": "trait_cui_forage_berries_mastery",
+      "element": "wood",
+      "star": 1,
+      "name": {
+        "zh-TW": "野莓甘露補給",
+        "en": "Wildberry Dew Reserve",
+        "ja": "野苺の甘露備蓄"
+      },
+      "description": {
+        "zh-TW": "生命首次跌破四成時吞下私藏熟莓，立即恢復部分最大生命值。",
+        "en": "When HP drops below 40%, consumes stored ripe berries to instantly restore a share of max HP.",
+        "ja": "HPが40%を下回った瞬間、蓄えた完熟ベリーを口にして最大HPの一部を即座に回復する。"
+      }
+    },
+    {
+      "id": "trait_cui_harvest_crops_mastery",
+      "element": "earth",
+      "star": 1,
+      "name": {
+        "zh-TW": "秋收鐮舞節奏",
+        "en": "Autumn Reap Cadence",
+        "ja": "秋収の刈りリズム"
+      },
+      "description": {
+        "zh-TW": "隊友輪替上場時延續農忙節拍，短時間內提升土屬性元素攻擊與格擋減免率。",
+        "en": "Swapping in extends harvest rhythm, briefly raising earth mastery and block reduction.",
+        "ja": "味方との交代時に収穫の調子を引き継ぎ、一定時間、土属性熟練度とガード軽減率が上がる。"
+      }
+    },
+    {
+      "id": "trait_cui_forage_fungi_mastery",
+      "element": "shadow",
+      "star": 1,
+      "name": {
+        "zh-TW": "幽洞菌絲反響",
+        "en": "Cavern Mycelium Reflex",
+        "ja": "幽洞菌糸の反響"
+      },
+      "description": {
+        "zh-TW": "受到影屬性攻擊時激發菌傘螢光反震，短時間內提升自身閃避率與蝕影抗性。",
+        "en": "Taking a shadow hit triggers a glowing spore reflex, briefly boosting evasion and eclipse resistance.",
+        "ja": "影属性の攻撃を受けると菌糸が反射的に反応し、一定時間、回避率と蝕影耐性が高まる。"
+      }
+    },
+    {
+      "id": "trait_cui_freeze_prep_mastery",
+      "element": "ice",
+      "star": 2,
+      "name": {
+        "zh-TW": "零度鎖鮮護層",
+        "en": "Zero-Degree Freshness Seal",
+        "ja": "零度鮮度シール"
+      },
+      "description": {
+        "zh-TW": "常駐包覆均勻冷鏈冰膜，提升冰屬性抗性、凍傷抗性與格擋減免率。",
+        "en": "Maintains an even cold-chain frost film, permanently raising ice resistance, frostbite resistance, and block reduction.",
+        "ja": "均一な氷膜を常に纏い、氷属性耐性・凍傷耐性・ガード軽減率を持続的に高める。"
+      }
+    },
+    {
+      "id": "trait_cui_ferment_cure_mastery",
+      "element": "wood",
+      "star": 2,
+      "name": {
+        "zh-TW": "醇酵越陳越香",
+        "en": "Mellow Aged Potency",
+        "ja": "醇酵・熟成の深み"
+      },
+      "description": {
+        "zh-TW": "施展木屬性招式時累積熟成精華，短時間內疊加提升木屬性元素攻擊並縮短木招冷卻。",
+        "en": "Using wood moves deepens aged potency, stacking bonus wood mastery and faster wood cooldowns.",
+        "ja": "木属性の技を使うたびに熟成が進み、木属性熟練度の上昇と木技クールタイム短縮が重なる。"
+      }
+    },
+    {
+      "id": "trait_cui_smoke_dry_mastery",
+      "element": "wind",
+      "star": 2,
+      "name": {
+        "zh-TW": "燻風輕身法",
+        "en": "Smokehouse Tailwind",
+        "ja": "燻風の軽身術"
+      },
+      "description": {
+        "zh-TW": "施展風屬性招式後借著乾燥熱氣流加速，短時間內提升移動速度與閃避率。",
+        "en": "Casting a wind move rides dry smokehouse drafts, briefly increasing movement speed and evasion.",
+        "ja": "風属性の技を放つと乾いた上昇気流に乗り、一定時間、移動速度と回避率が上がる。"
+      }
+    },
+    {
+      "id": "trait_cui_chill_brew_mastery",
+      "element": "ice",
+      "star": 2,
+      "name": {
+        "zh-TW": "冰釀澄澈心境",
+        "en": "Cold-Brew Clarity",
+        "ja": "冷醸の澄明心"
+      },
+      "description": {
+        "zh-TW": "生命低於五成時反而冷靜如冰釀瓊漿，常駐提升暴擊率與暴擊傷害以逆轉戰局。",
+        "en": "Below 50% HP, icy clarity sharpens focus, raising critical rate and critical damage.",
+        "ja": "HPが50%未満になると冷醸のように思考が研ぎ澄まされ、会心率と会心ダメージが上昇する。"
+      }
+    }
+  ]
+}

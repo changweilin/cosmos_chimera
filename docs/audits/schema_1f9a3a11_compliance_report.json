@@ -1,0 +1,751 @@
+{
+  "audit_id": "wave5_schema_1f9a3a11_compliance",
+  "review_item": "Wave 5 — Review 項目 A（1f9a3a11 新增／更新 5 份 Schema 合規回歸審查）",
+  "commit_ref": "1f9a3a11",
+  "audit_date": "2026-12-15",
+  "timezone": "+08:00",
+  "validator_engine": "Python jsonschema 4.23.0 (Draft 2020-12) + referencing.Registry",
+  "overall_verdict": "PASS",
+  "totals": {
+    "schemas_audited": 5,
+    "applicable_existing_files_validated": 5,
+    "applicable_existing_records_validated": 1738,
+    "applicable_schema_errors": 0,
+    "fixed_files_required": 0,
+    "out_of_domain_audio_pack_manifests_inspected": 6,
+    "out_of_domain_audio_pack_wav_records": 83,
+    "merged_finals_files_screened": 14,
+    "reference_samples_generated_and_validated": 1
+  },
+  "schemas_loaded": {
+    "achievement.schema.json": {
+      "drive_file_id": "1cs_0zrI9gS4VPstdF7qcLOeTdEreRKY7",
+      "schema_id": "https://cosmimera.local/schemas/achievement.schema.json",
+      "draft": "https://json-schema.org/draft/2020-12/schema",
+      "size_bytes": 4979,
+      "sha256": "168b558eab6c3c713c6242455fef4046609186f7cba08534914f308e7b7e445b"
+    },
+    "audio-manifest.schema.json": {
+      "drive_file_id": "1xr7vR6mSHVXIxEXMAO64ffFyfRvuQoDG",
+      "schema_id": "https://cosmimera.local/schemas/audio-manifest.schema.json",
+      "draft": "https://json-schema.org/draft/2020-12/schema",
+      "size_bytes": 14710,
+      "sha256": "4b7bbfb4c4e69204a766930ec7ed332fd88a8699598a48df8d63de3da5575407"
+    },
+    "common.schema.json": {
+      "drive_file_id": "1MLvZVAi_PppY35e1HOmo8lHehqPpu82n",
+      "schema_id": "https://cosmimera.local/schemas/common.schema.json",
+      "draft": "https://json-schema.org/draft/2020-12/schema",
+      "size_bytes": 13415,
+      "sha256": "1e8f6492dde704fa0c4b78940bc7e57c85f0b298f469d38662ad6f64c01a6ed9"
+    },
+    "craft-grip.schema.json": {
+      "drive_file_id": "1KeiePh52gBm6c4YZp-Ka7UEGTm2745K6",
+      "schema_id": "https://cosmimera.local/schemas/craft-grip.schema.json",
+      "draft": "https://json-schema.org/draft/2020-12/schema",
+      "size_bytes": 715,
+      "sha256": "26f85c831ade2ff6fad9d27f763a61c21768a1b7db81796327497a47b84fef07"
+    },
+    "craft-item.schema.json": {
+      "drive_file_id": "1chToAVeanFxtwa69vqdqwG4TAvGktsYd",
+      "schema_id": "https://cosmimera.local/schemas/craft-item.schema.json",
+      "draft": "https://json-schema.org/draft/2020-12/schema",
+      "size_bytes": 9354,
+      "sha256": "3f6d8b812230242f6dd9ac9ee1b2f21ff5253dd3c2b2db8967721ce73c284abf"
+    },
+    "craft-recipe.schema.json": {
+      "drive_file_id": "162SMtVoClAgNR2WnOGgPasQt7Y0CoeRM",
+      "schema_id": "https://cosmimera.local/schemas/craft-recipe.schema.json",
+      "draft": "https://json-schema.org/draft/2020-12/schema",
+      "size_bytes": 3764,
+      "sha256": "f2d81e9a9e69d9276bd85b0a14fbee383cafe91da9f6de177f2b68709068ba82"
+    },
+    "creature.schema.json": {
+      "drive_file_id": "1SsnotHKhyXWQRFxCF2XmASFSq5k542Cw",
+      "schema_id": "https://cosmimera.local/schemas/creature.schema.json",
+      "draft": "https://json-schema.org/draft/2020-12/schema",
+      "size_bytes": 7598,
+      "sha256": "6daf1bcf793f17cc32b40f6c13f3fdec1b5c6a5760b2e63bb1ea2ef54b94c87f"
+    },
+    "dedicated-server-config.schema.json": {
+      "drive_file_id": "1fHqVgeBm9Oo1cTsyeV_kcC95F-ysPqSR",
+      "schema_id": "https://cosmimera.local/schemas/dedicated-server-config.schema.json",
+      "draft": "https://json-schema.org/draft/2020-12/schema",
+      "size_bytes": 5066,
+      "sha256": "c7dceb43b7d65edbfd379757af1a9ddbeda9bf89fa225c5a4ffb5d4d1c03b4d4"
+    },
+    "move.schema.json": {
+      "drive_file_id": "1cvrpHNPcYVkNhyv4PDjocVmfOWpUBr3J",
+      "schema_id": "https://cosmimera.local/schemas/move.schema.json",
+      "draft": "https://json-schema.org/draft/2020-12/schema",
+      "size_bytes": 7380,
+      "sha256": "d02af52c1fbdea89817b4fc8c339f97e68d14092ea49d131dba14ccc7613b7d4"
+    },
+    "trait.schema.json": {
+      "drive_file_id": "14pHba5hswCRnhHaP9-oTe0R1_bta-QRz",
+      "schema_id": "https://cosmimera.local/schemas/trait.schema.json",
+      "draft": "https://json-schema.org/draft/2020-12/schema",
+      "size_bytes": 2098,
+      "sha256": "4fbd8fb2cb953fe692e0f47d02a2b2804e77b9456a2f8e6696480d49186cd417"
+    }
+  },
+  "summary_by_schema": {
+    "achievement.schema.json": {
+      "drive_file_id": "1cs_0zrI9gS4VPstdF7qcLOeTdEreRKY7",
+      "applicable_files_validated": 1,
+      "records_validated": 36,
+      "schema_errors": 0,
+      "fixed_count": 0,
+      "status": "PASS",
+      "notes": "sm16_achievements_and_diagnostics_patch/achievements.json（36 筆成就）完全合規；同目錄 achievements.{zh-TW,en,ja}.json 為本地化字串表，非成就定義檔。"
+    },
+    "audio-manifest.schema.json": {
+      "drive_file_id": "1xr7vR6mSHVXIxEXMAO64ffFyfRvuQoDG",
+      "applicable_files_validated": 1,
+      "out_of_domain_files_inspected": 6,
+      "records_validated": 75,
+      "out_of_domain_wav_records": 83,
+      "schema_errors": 0,
+      "out_of_domain_structural_mismatches": 66,
+      "fixed_count": 0,
+      "status": "PASS_WITH_DOMAIN_NOTE",
+      "notes": "sm24_audio_routing_and_budget_patch/audio-manifest.json（1 份清單、75 筆路由/音軌/預算設定：6 buses + 7 routing_states + 10 element_sfx_profiles + 25 bgm_tracks + 20 boss_mythic_encounters + 7 shared_sfx_pools）0 錯誤完全合規。audio/{combat,creatures,dungeon,elements,ui,weather}/audio_manifest.json（共 6 檔、83 筆 WAV 資產）為 Track 03 資產包交付清單（pack inventory），與 audio-manifest.schema.json（SM-24 執行期路由與記憶體預算）屬不同資料領域，不應改寫；建議後續為資產包清單另立 audio-pack-inventory.schema.json 以免命名混淆。"
+    },
+    "craft-item.schema.json": {
+      "drive_file_id": "1chToAVeanFxtwa69vqdqwG4TAvGktsYd",
+      "applicable_files_validated": 2,
+      "records_validated": 835,
+      "schema_errors": 0,
+      "fixed_count": 0,
+      "status": "PASS",
+      "notes": "sm02_catalog_promotion_patch/pa26--craft-items.json（792 筆裝備）與 pa26--craft-materials.json（43 筆素材），合計 835 筆全數 0 錯誤。另已清查 wave4_consolidated_import_and_l10n_v3/merged_finals/ 全部 14 份檔案，確認無 craft-item 資料檔。"
+    },
+    "craft-recipe.schema.json": {
+      "drive_file_id": "162SMtVoClAgNR2WnOGgPasQt7Y0CoeRM",
+      "applicable_files_validated": 1,
+      "records_validated": 792,
+      "schema_errors": 0,
+      "fixed_count": 0,
+      "status": "PASS",
+      "notes": "sm02_catalog_promotion_patch/pa26--craft-recipes.json（792 筆配方）0 錯誤，且 792 筆配方之 costs/gains itemId 與 pa26 items+materials 100% 參照一致（0 缺漏）。另已清查 merged_finals/ 全部 14 份檔案，確認無 craft-recipe 資料檔。"
+    },
+    "dedicated-server-config.schema.json": {
+      "drive_file_id": "1fHqVgeBm9Oo1cTsyeV_kcC95F-ysPqSR",
+      "applicable_files_validated": 0,
+      "reference_sample_validated": 1,
+      "records_validated": 0,
+      "reference_sample_records": 1,
+      "schema_errors": 0,
+      "fixed_count": 0,
+      "status": "PASS_NO_EXISTING_JSON_CONTRACT_PARITY_VERIFIED",
+      "notes": "sm12_dedicated_server_ops_patch/ 內無既有伺服器設定 JSON 檔（該補丁交付 4 支 C# 合約/執行期/測試檔）。已比對 DedicatedServerConfigContracts.cs 的 IsSupportedKey 與 Schema 全部 15 項屬性達成 100% 1-to-1 一致（0 缺漏、0 多餘），並附產 1 份標準預設範本 dedicated-server-config.reference.json 驗證 0 錯誤供後續部署參考。"
+    }
+  },
+  "dedicated_server_csharp_contract_parity": {
+    "source_file": "sm12_dedicated_server_ops_patch/DedicatedServerConfigContracts.cs",
+    "drive_file_id": "1kkiq16wXmi84r-veMXl4oSl1Jh8MRHKH",
+    "schema_properties_count": 15,
+    "csharp_supported_keys_count": 15,
+    "missing_in_csharp": [],
+    "extra_in_csharp": [],
+    "parity_status": "EXACT_1_TO_1_MATCH",
+    "reference_sample_file": "dedicated-server-config.reference.json",
+    "reference_sample_errors": 0
+  },
+  "merged_finals_screening": {
+    "folder_id": "1L6pJhouDiYj6kp12l5QhjTGed4tyl2HW",
+    "total_files_screened": 14,
+    "craft_item_or_recipe_files_found": 0,
+    "files_screened": [
+      "credits.final.json",
+      "p3_26_seasonal_foods.final.json",
+      "p3_26_seasonal_ingredients.final.json",
+      "p3_26_seasonal_weather_exclusion.final.json",
+      "p3_31_niches.final.json",
+      "p4_09_codex_l10n_tiered.final.json",
+      "p5_03_wave1_creatures.final.json",
+      "p5_10_trial_boss_v2--l10n.final.json",
+      "p5_10_trial_boss_v2--skills_l10n.final.json",
+      "p5_11_12_mythic_3star--l10n.final.json",
+      "p5_12_blackhole_and_amateurs--l10n.final.json",
+      "p5_13_catalog_131_trilingual_l10n.final.json",
+      "p7_02i_beginner_quest_copy.final.json",
+      "store_copy.final.json"
+    ]
+  },
+  "file_validation_results": [
+    {
+      "schema": "achievement.schema.json",
+      "source_folder": "sm16_achievements_and_diagnostics_patch",
+      "source_folder_id": "1FFbPcq9Lmwy9Cy5HRHYhNK0ksdqLkYET",
+      "filename": "achievements.json",
+      "drive_file_id": "1oPFEA-8CKPP6-8qtCicNkfzE1SqeEfIZ",
+      "size_bytes": 19971,
+      "sha256": "ca222fd92341156f7213662687c6a79e55a1ca947f6fb9e7ca56e53f923f1917",
+      "domain_applicable": true,
+      "record_count": 36,
+      "error_count": 0,
+      "fixed_count": 0,
+      "status": "PASS",
+      "errors": []
+    },
+    {
+      "schema": "audio-manifest.schema.json",
+      "source_folder": "sm24_audio_routing_and_budget_patch",
+      "source_folder_id": "18KT6u7TAcCYcMSAccY3PI741BoirBjzO",
+      "filename": "audio-manifest.json",
+      "drive_file_id": "1Ghj-q__orPd2NZBDNdLNJjiGZLlvf2zC",
+      "size_bytes": 82709,
+      "sha256": "16ffa347cbc01cdcd91c6f88469979eb76c134198a4632803d4f888e4eea115a",
+      "domain_applicable": true,
+      "record_count": 75,
+      "error_count": 0,
+      "fixed_count": 0,
+      "status": "PASS",
+      "errors": []
+    },
+    {
+      "schema": "audio-manifest.schema.json",
+      "source_folder": "audio/combat",
+      "source_folder_id": "1L2ZGrk3hJasjHjrOxmZsQRkCxaiPw2Yf",
+      "filename": "audio_manifest.json",
+      "drive_file_id": "1k20piaLPLxa5wI_yX09moV1u-rAb5Nua",
+      "size_bytes": 7847,
+      "sha256": "d8ee37a9be4540e9e9da2259ba88bc8c92c7a22ccec9a555e10c2e1cae146a17",
+      "domain_applicable": false,
+      "record_count": 14,
+      "error_count": 11,
+      "fixed_count": 0,
+      "status": "DOMAIN_MISMATCH_NA",
+      "errors": [
+        {
+          "path": "/",
+          "schema_path": "additionalProperties",
+          "validator": "additionalProperties",
+          "message": "Additional properties are not allowed ('assets', 'audio_spec', 'description', 'generated_date', 'missing', 'pack_id', 'task_id', 'total_count', 'track' were unexpected)"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'spec' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'base_commit' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'memory_budget_policy' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'buses' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'routing_states' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'element_sfx_profiles' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'bgm_tracks' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'boss_mythic_encounters' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'shared_sfx_pools' is a required property"
+        },
+        {
+          "path": "/schema_version",
+          "schema_path": "properties/schema_version/pattern",
+          "validator": "pattern",
+          "message": "'cosmimera-audio-manifest/1' does not match '^[0-9]+\\\\.[0-9]+\\\\.[0-9]+$'"
+        }
+      ],
+      "non_applicable_reason": "Track 03 WAV 資產包交付清單（pack inventory: assets/audio_spec/pack_id），非 SM-24 執行期音訊路由與記憶體預算清單（audio-manifest.schema.json）。"
+    },
+    {
+      "schema": "audio-manifest.schema.json",
+      "source_folder": "audio/creatures",
+      "source_folder_id": "1f-f8RczhP_sytVV3VfNNFucMKnI9xK5K",
+      "filename": "audio_manifest.json",
+      "drive_file_id": "1C_e5-QpKnUyqAXXY0GKQY7UTygvi1eDc",
+      "size_bytes": 6202,
+      "sha256": "3d5e035ce4445397289c84efc89de6f0a3dd3755e309c3e00b85f7df27004f74",
+      "domain_applicable": false,
+      "record_count": 11,
+      "error_count": 11,
+      "fixed_count": 0,
+      "status": "DOMAIN_MISMATCH_NA",
+      "errors": [
+        {
+          "path": "/",
+          "schema_path": "additionalProperties",
+          "validator": "additionalProperties",
+          "message": "Additional properties are not allowed ('assets', 'audio_spec', 'description', 'generated_date', 'missing', 'pack_id', 'task_id', 'total_count', 'track' were unexpected)"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'spec' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'base_commit' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'memory_budget_policy' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'buses' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'routing_states' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'element_sfx_profiles' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'bgm_tracks' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'boss_mythic_encounters' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'shared_sfx_pools' is a required property"
+        },
+        {
+          "path": "/schema_version",
+          "schema_path": "properties/schema_version/pattern",
+          "validator": "pattern",
+          "message": "'cosmimera-audio-manifest/1' does not match '^[0-9]+\\\\.[0-9]+\\\\.[0-9]+$'"
+        }
+      ],
+      "non_applicable_reason": "Track 03 WAV 資產包交付清單（pack inventory: assets/audio_spec/pack_id），非 SM-24 執行期音訊路由與記憶體預算清單（audio-manifest.schema.json）。"
+    },
+    {
+      "schema": "audio-manifest.schema.json",
+      "source_folder": "audio/dungeon",
+      "source_folder_id": "17JTbk_zpRdPKXwqPM69sjBLbNSJgDdAd",
+      "filename": "audio_manifest.json",
+      "drive_file_id": "1hmF4J5Vg-4AL5-h5iE3iFU8G5t6Itrqr",
+      "size_bytes": 3789,
+      "sha256": "8d62caa1d37971f9054dcfc08af02ccadf33683d4db73e86a8593c56020050e0",
+      "domain_applicable": false,
+      "record_count": 6,
+      "error_count": 11,
+      "fixed_count": 0,
+      "status": "DOMAIN_MISMATCH_NA",
+      "errors": [
+        {
+          "path": "/",
+          "schema_path": "additionalProperties",
+          "validator": "additionalProperties",
+          "message": "Additional properties are not allowed ('assets', 'audio_spec', 'description', 'generated_date', 'missing', 'pack_id', 'task_id', 'total_count', 'track' were unexpected)"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'spec' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'base_commit' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'memory_budget_policy' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'buses' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'routing_states' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'element_sfx_profiles' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'bgm_tracks' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'boss_mythic_encounters' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'shared_sfx_pools' is a required property"
+        },
+        {
+          "path": "/schema_version",
+          "schema_path": "properties/schema_version/pattern",
+          "validator": "pattern",
+          "message": "'cosmimera-audio-manifest/1' does not match '^[0-9]+\\\\.[0-9]+\\\\.[0-9]+$'"
+        }
+      ],
+      "non_applicable_reason": "Track 03 WAV 資產包交付清單（pack inventory: assets/audio_spec/pack_id），非 SM-24 執行期音訊路由與記憶體預算清單（audio-manifest.schema.json）。"
+    },
+    {
+      "schema": "audio-manifest.schema.json",
+      "source_folder": "audio/elements",
+      "source_folder_id": "1zgpKkef71s9fD5Xvbf6klR8TlZ0U9BNe",
+      "filename": "audio_manifest.json",
+      "drive_file_id": "1WUCu7FRFqoYfV7nHkcGao0sZnZwYyF68",
+      "size_bytes": 19390,
+      "sha256": "fbd989d7478cd6caabfc55b4b01bd727edc814f7bfaf0489d0a1a058a2d3ce1d",
+      "domain_applicable": false,
+      "record_count": 36,
+      "error_count": 11,
+      "fixed_count": 0,
+      "status": "DOMAIN_MISMATCH_NA",
+      "errors": [
+        {
+          "path": "/",
+          "schema_path": "additionalProperties",
+          "validator": "additionalProperties",
+          "message": "Additional properties are not allowed ('assets', 'audio_spec', 'description', 'generated_date', 'missing', 'pack_id', 'task_id', 'total_count', 'track' were unexpected)"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'spec' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'base_commit' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'memory_budget_policy' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'buses' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'routing_states' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'element_sfx_profiles' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'bgm_tracks' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'boss_mythic_encounters' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'shared_sfx_pools' is a required property"
+        },
+        {
+          "path": "/schema_version",
+          "schema_path": "properties/schema_version/pattern",
+          "validator": "pattern",
+          "message": "'cosmimera-audio-manifest/1' does not match '^[0-9]+\\\\.[0-9]+\\\\.[0-9]+$'"
+        }
+      ],
+      "non_applicable_reason": "Track 03 WAV 資產包交付清單（pack inventory: assets/audio_spec/pack_id），非 SM-24 執行期音訊路由與記憶體預算清單（audio-manifest.schema.json）。"
+    },
+    {
+      "schema": "audio-manifest.schema.json",
+      "source_folder": "audio/ui",
+      "source_folder_id": "1__jplrAuWGe06gaHf9XI63PvOHEKh5jN",
+      "filename": "audio_manifest.json",
+      "drive_file_id": "10XuNT_eOtLxrfQH5vz5OvQnNVjWHcCPI",
+      "size_bytes": 6045,
+      "sha256": "ccc3e4de43ce8a421a35129bb875d45b70e872c50475faf7c4e7b4d458285f05",
+      "domain_applicable": false,
+      "record_count": 11,
+      "error_count": 11,
+      "fixed_count": 0,
+      "status": "DOMAIN_MISMATCH_NA",
+      "errors": [
+        {
+          "path": "/",
+          "schema_path": "additionalProperties",
+          "validator": "additionalProperties",
+          "message": "Additional properties are not allowed ('assets', 'audio_spec', 'description', 'generated_date', 'missing', 'pack_id', 'task_id', 'total_count', 'track' were unexpected)"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'spec' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'base_commit' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'memory_budget_policy' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'buses' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'routing_states' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'element_sfx_profiles' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'bgm_tracks' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'boss_mythic_encounters' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'shared_sfx_pools' is a required property"
+        },
+        {
+          "path": "/schema_version",
+          "schema_path": "properties/schema_version/pattern",
+          "validator": "pattern",
+          "message": "'cosmimera-audio-manifest/1' does not match '^[0-9]+\\\\.[0-9]+\\\\.[0-9]+$'"
+        }
+      ],
+      "non_applicable_reason": "Track 03 WAV 資產包交付清單（pack inventory: assets/audio_spec/pack_id），非 SM-24 執行期音訊路由與記憶體預算清單（audio-manifest.schema.json）。"
+    },
+    {
+      "schema": "audio-manifest.schema.json",
+      "source_folder": "audio/weather",
+      "source_folder_id": "1O5jeBKn1dSNb72fyTk8_Lv5UvtD5N1vA",
+      "filename": "audio_manifest.json",
+      "drive_file_id": "1PS8FTRRI39Ptqwbyl2DDnAA67EI5uyLZ",
+      "size_bytes": 3225,
+      "sha256": "062e6202aed539dfce1f1ebc8544b8c6c22b93c49d5d7fe7aeffcac1819f7eac",
+      "domain_applicable": false,
+      "record_count": 5,
+      "error_count": 11,
+      "fixed_count": 0,
+      "status": "DOMAIN_MISMATCH_NA",
+      "errors": [
+        {
+          "path": "/",
+          "schema_path": "additionalProperties",
+          "validator": "additionalProperties",
+          "message": "Additional properties are not allowed ('assets', 'audio_spec', 'description', 'generated_date', 'missing', 'pack_id', 'task_id', 'total_count', 'track' were unexpected)"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'spec' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'base_commit' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'memory_budget_policy' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'buses' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'routing_states' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'element_sfx_profiles' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'bgm_tracks' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'boss_mythic_encounters' is a required property"
+        },
+        {
+          "path": "/",
+          "schema_path": "required",
+          "validator": "required",
+          "message": "'shared_sfx_pools' is a required property"
+        },
+        {
+          "path": "/schema_version",
+          "schema_path": "properties/schema_version/pattern",
+          "validator": "pattern",
+          "message": "'cosmimera-audio-manifest/1' does not match '^[0-9]+\\\\.[0-9]+\\\\.[0-9]+$'"
+        }
+      ],
+      "non_applicable_reason": "Track 03 WAV 資產包交付清單（pack inventory: assets/audio_spec/pack_id），非 SM-24 執行期音訊路由與記憶體預算清單（audio-manifest.schema.json）。"
+    },
+    {
+      "schema": "craft-item.schema.json",
+      "source_folder": "sm02_catalog_promotion_patch",
+      "source_folder_id": "1AZfnM4hABqUsPQaka21TdNU6HYIAyDzG",
+      "filename": "pa26--craft-items.json",
+      "drive_file_id": "1CzyleUOwQ2yWALdccoK79vYycssIVKgY",
+      "size_bytes": 494028,
+      "sha256": "f2cecc9348900dcd9f34677e760e485e2f79c3ac5fa1792841ba6f7b05b5d245",
+      "domain_applicable": true,
+      "record_count": 792,
+      "error_count": 0,
+      "fixed_count": 0,
+      "status": "PASS",
+      "errors": []
+    },
+    {
+      "schema": "craft-item.schema.json",
+      "source_folder": "sm02_catalog_promotion_patch",
+      "source_folder_id": "1AZfnM4hABqUsPQaka21TdNU6HYIAyDzG",
+      "filename": "pa26--craft-materials.json",
+      "drive_file_id": "1Ofl8qKDypEzatDy2q2HgZFWo-7qNU2Xj",
+      "size_bytes": 6972,
+      "sha256": "ed5775ad2afe4f6a37be18510c83bd8e8cf305b008f58ccf62aaadeec4f46695",
+      "domain_applicable": true,
+      "record_count": 43,
+      "error_count": 0,
+      "fixed_count": 0,
+      "status": "PASS",
+      "errors": []
+    },
+    {
+      "schema": "craft-recipe.schema.json",
+      "source_folder": "sm02_catalog_promotion_patch",
+      "source_folder_id": "1AZfnM4hABqUsPQaka21TdNU6HYIAyDzG",
+      "filename": "pa26--craft-recipes.json",
+      "drive_file_id": "1qYsQgmkFIjdNCQ2stpuGxxp9J6yUZ37J",
+      "size_bytes": 282657,
+      "sha256": "389ca237ef29f54616d0a455f301f93da74d6d6a84df77e35dc9e11368701e7c",
+      "domain_applicable": true,
+      "record_count": 792,
+      "error_count": 0,
+      "fixed_count": 0,
+      "status": "PASS",
+      "errors": []
+    }
+  ]
+}

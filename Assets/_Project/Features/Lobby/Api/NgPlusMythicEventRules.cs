@@ -26,6 +26,8 @@ namespace Cosmimera.Lobby
         public string TriggerMode { get; }
         public string SpeciesLineId { get; }
 
+        /// <summary>Creates an immutable Art of War mythic story configuration.</summary>
+        /// <remarks>Pre: triggerLocationKey, triggerMode, and speciesLineId non-empty. Post: all properties populated. Side effects: none.</remarks>
         public ArtOfWarStoryConfig(
             bool northPoleIsThunder,
             StoryPlanetId spawnPlanet,
@@ -224,7 +226,8 @@ namespace Cosmimera.Lobby
         ArtOfWarFinalVerdict = 8,
     }
 
-    /// <summary>Pure lookup for NG+ unsealed lore & aftermath string keys.</summary>
+    /// <summary>Pure lookup for NG+ unsealed lore &amp; aftermath string keys.</summary>
+    /// <remarks>Pre: valid NgPlusAftermathLoreId and NG+ unlock state. Post: deterministic localization key or null. Side effects: none.</remarks>
     public static class NgPlusAftermathLoreCatalog
     {
         /// <summary>Returns the localization key for an NG+ lore/aftermath entry iff NG+ is unlocked.</summary>
@@ -258,6 +261,7 @@ namespace Cosmimera.Lobby
     }
 
     /// <summary>Pure rules for NG+ executive redemption follower unlocks and Planet Homestead slot 2/3 milestones (v2.4).</summary>
+    /// <remarks>Pre: valid redemption IDs and non-negative progression counters. Post: deterministic unlock predicates and IDs. Side effects: none.</remarks>
     public static class NgPlusDeepProgressionRules
     {
         /// <summary>Returns the character ID unlocked for 2vs2 AI Follower recruitment upon completing an NG+ redemption quest.</summary>
@@ -296,6 +300,7 @@ namespace Cosmimera.Lobby
     }
 
     /// <summary>Locked canonical Q-M8 specification (v3.0 Final Lock: Option A x Option A).</summary>
+    /// <remarks>Pre: none. Post: compile-time constant canonical Art of War specification values. Side effects: none.</remarks>
     public static class ArtOfWarFinalSpec
     {
         public const bool NorthPoleIsThunder = true;

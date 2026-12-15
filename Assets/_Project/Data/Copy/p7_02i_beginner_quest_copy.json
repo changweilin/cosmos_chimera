@@ -1,0 +1,582 @@
+{
+  "schema_version": "1.1.0",
+  "task_id": "P7-02i-COPY",
+  "priority": "P1",
+  "spec_ref": "_game_specs/design/beginner-quest.md",
+  "base_commit": "1f9a3a11",
+  "generated_at": "2026-12-14",
+  "supported_locales": [
+    "zh-TW",
+    "en",
+    "ja"
+  ],
+  "protagonist_ring": [
+    {
+      "game_id": "ye_chengxi",
+      "codex_id": "chr_yeh_chengxi",
+      "starter_vessel": "craft_glass_bead",
+      "friend_next": "luo_en",
+      "rival_next": "yumori_sumiha"
+    },
+    {
+      "game_id": "luo_en",
+      "codex_id": "chr_roen",
+      "starter_vessel": "craft_magic_cube",
+      "friend_next": "yumori_sumiha",
+      "rival_next": "ye_chengxi"
+    },
+    {
+      "game_id": "yumori_sumiha",
+      "codex_id": "chr_amemori_sumiha",
+      "starter_vessel": "craft_talisman_card",
+      "friend_next": "ye_chengxi",
+      "rival_next": "luo_en"
+    }
+  ],
+  "starter_counter_triangle": [
+    {
+      "player": "sun_fox",
+      "rival": "moon_boa",
+      "friend": "star_elephant"
+    },
+    {
+      "player": "moon_boa",
+      "rival": "star_elephant",
+      "friend": "sun_fox"
+    },
+    {
+      "player": "star_elephant",
+      "rival": "sun_fox",
+      "friend": "moon_boa"
+    }
+  ],
+  "stage_coverage": [
+    {
+      "stage": 0,
+      "name": "select_protagonist",
+      "key_prefix": "story.bq.stage0."
+    },
+    {
+      "stage": 1,
+      "name": "cradle_planet_arrival",
+      "key_prefix": "story.bq.stage1."
+    },
+    {
+      "stage": 2,
+      "name": "worldview_tour_and_boundary",
+      "key_prefix": "story.bq.tour. / story.bq.boundary."
+    },
+    {
+      "stage": 3,
+      "name": "starter_selection_plaza",
+      "key_prefix": "story.bq.stage3."
+    },
+    {
+      "stage": 4,
+      "name": "friend_1v1_sparring_and_tutorial",
+      "key_prefix": "story.bq.stage4."
+    },
+    {
+      "stage": 5,
+      "name": "friend_4step_field_tutorial",
+      "key_prefix": "story.bq.stage5."
+    },
+    {
+      "stage": 6,
+      "name": "boss_rival_2v2_tutorial",
+      "key_prefix": "story.bq.stage6. / story.bq.boss_intro."
+    },
+    {
+      "stage": 7,
+      "name": "mother_planet_landing_and_codex",
+      "key_prefix": "story.bq.stage7."
+    },
+    {
+      "stage": 8,
+      "name": "mother_planet_open_world_nodes",
+      "key_prefix": "story.bq.stage8. / story.bq.node."
+    }
+  ],
+  "strings": {
+    "story.char.ye_chengxi.name": {
+      "zh-TW": "葉澄汐",
+      "en": "Yeh Chengxi",
+      "ja": "葉澄汐（ヨウ・チョンシー）"
+    },
+    "story.char.luo_en.name": {
+      "zh-TW": "洛恩",
+      "en": "Roen",
+      "ja": "ロエン"
+    },
+    "story.char.yumori_sumiha.name": {
+      "zh-TW": "雨森澄羽",
+      "en": "Amemori Sumiha",
+      "ja": "雨森澄羽（あめもり すみは）"
+    },
+    "story.char.ye_chengxi.catchphrase": {
+      "zh-TW": "風向對了，就別猶豫！",
+      "en": "When the wind turns right, never hesitate!",
+      "ja": "風向きが合ったら、迷わず進もう！"
+    },
+    "story.char.luo_en.catchphrase": {
+      "zh-TW": "先看清軌跡，再決定怎麼破局。",
+      "en": "Read the trajectory first, then break the deadlock.",
+      "ja": "まず軌道を見極めてから、打開策を決めよう。"
+    },
+    "story.char.yumori_sumiha.catchphrase": {
+      "zh-TW": "萬物皆有其節拍，聽見了就能並肩前行。",
+      "en": "All things keep a rhythm; hear it, and we can walk side by side.",
+      "ja": "万象にはそれぞれの拍子がある。聴き取れれば、共に歩める。"
+    },
+    "story.bq.stage0.title": {
+      "zh-TW": "啟程抉擇：星海旅人",
+      "en": "Opening Choice: Star-Sea Traveler",
+      "ja": "旅立ちの選択：星海の旅人"
+    },
+    "story.bq.stage0.hint.select_protagonist": {
+      "zh-TW": "選擇你的起始角色。其餘兩位將依環狀順位分別成為你的摯友與宿敵。",
+      "en": "Choose your starting protagonist. The other two become your Friend and Rival in ring order.",
+      "ja": "操作キャラクターを選択してください。残りの2名は環状順で親友と宿敵になります。"
+    },
+    "story.bq.stage0.vessel.ye_chengxi": {
+      "zh-TW": "慣用器皿：琉璃珠（副手繼承被動特性）",
+      "en": "Signature Vessel: Glass Bead (inherits follower passive traits)",
+      "ja": "愛用器皿：琉璃珠（副手のパッシブ特性を継承）"
+    },
+    "story.bq.stage0.vessel.luo_en": {
+      "zh-TW": "慣用器皿：魔術方塊（解鎖超載與屬性增幅）",
+      "en": "Signature Vessel: Magic Cube (unlocks Overload and elemental boosts)",
+      "ja": "愛用器皿：魔術方塊（過負荷と属性強化を解放）"
+    },
+    "story.bq.stage0.vessel.yumori_sumiha": {
+      "zh-TW": "慣用器皿：符籙卡片（副手借用主動招式）",
+      "en": "Signature Vessel: Talisman Card (borrows follower active moves)",
+      "ja": "愛用器皿：符籙カード（副手のアクティブ技を継承）"
+    },
+    "story.bq.stage1.title": {
+      "zh-TW": "搖籃星聚落：晴空起點",
+      "en": "Cradle Settlement: Clear-Sky Start",
+      "ja": "ゆりかご星集落：晴天の出発点"
+    },
+    "story.bq.stage1.hint.arrival": {
+      "zh-TW": "你已降生於母星的天然衛星「搖籃星」。前往聚落廣場與好友會合。",
+      "en": "You have arrived on Cradle Planet, the Mother Planet's moon. Meet your Friend in the village square.",
+      "ja": "母惑星の衛星「ゆりかご星」に到着しました。集落の広場で親友と合流しましょう。"
+    },
+    "story.bq.stage2.title": {
+      "zh-TW": "好友引領：聚落與星海世界觀",
+      "en": "Friend's Tour: Village & Star-Sea",
+      "ja": "親友の案内：集落紹介と星海の世界観"
+    },
+    "story.bq.stage2.hint.follow_friend": {
+      "zh-TW": "跟隨好友參觀搖籃星聚落並聆聽星帆同盟與靜默天幕的往事（選定御三家前暫無法離開聚落）。",
+      "en": "Follow your Friend around the Cradle village and learn about the Star-Sail Alliance and Silent Canopy (village bounds apply until you choose a starter).",
+      "ja": "親友の案内に従ってゆりかご星集落を巡り、星帆同盟と静寂の天幕の物語を聞きましょう（御三家選択まで集落外には出られません）。"
+    },
+    "story.bq.tour.ye_chengxi.1": {
+      "zh-TW": "風向對了，就別猶豫！我們在搖籃星古觀測站找到的「星帆同盟」舊星圖，可是揭開靜默天幕真相的鑰匙！",
+      "en": "When the wind turns right, never hesitate! The old Star-Sail Alliance star chart we found at the Cradle Observatory is the key to uncovering the truth behind\nthe Silent Canopy!",
+      "ja": "風向きが合ったら、迷わず進もう！ゆりかご星の古観測所で見つけた「星帆同盟」の古星図は、静寂の天幕の真相を解き明かす鍵なんだ！"
+    },
+    "story.bq.tour.ye_chengxi.2": {
+      "zh-TW": "母星上的人都相信天幕外全是狂獸與星塵，但只要降落 #1 潮見宿場 小鎮、透過星隙踏進微星，就能把活生生的星海帶回去！",
+      "en": "Everyone on the Mother Planet believes only feral beasts and dead dust lie beyond the Canopy—but once we land at #1 Shiomi Harbor Post Town and step through\nStar Rifts, we'll bring back proof of a living star-sea!",
+      "ja": "母惑星の人々は天幕の外を狂獣と星屑だけの死の海だと信じているけれど、#1 潮見宿場 町へ降り立ち、星隙から小惑星へ踏み出せば、生きた星海の姿を証明できるはず！"
+    },
+    "story.bq.tour.ye_chengxi.3": {
+      "zh-TW": "出發前先在聚落廣場挑一隻日、月、星御三家夥伴吧！選好我們立刻來場 1vs1 實戰教學！",
+      "en": "Before we leave, pick your starter partner—Sun, Moon, or Star—right here in the square! Once you decide, we'll jump straight into a 1vs1 sparring lesson!",
+      "ja": "出発前に集落の広場で日・月・星の御三家から相棒を選ぼう！決まったらすぐに1vs1の実戦レクチャーを始めるよ！"
+    },
+    "story.bq.tour.luo_en.1": {
+      "zh-TW": "先看清軌跡，再決定怎麼破局。搖籃星是母星的衛星，也是「靜默天幕」少數漏掉的低重力盲區。",
+      "en": "Read the trajectory first, then break the deadlock. Cradle Planet is the Mother Planet's moon—and one of the few low-gravity blind spots missed by the Silent\nCanopy.",
+      "ja": "まず軌道を見極めてから、打開策を決めよう。ゆりかご星は母惑星の衛星であり、「静寂の天幕」の網を逃れた数少ない低重力盲点だ。"
+    },
+    "story.bq.tour.luo_en.2": {
+      "zh-TW": "我們在古觀測站翻出的百年前「星帆同盟」舊星圖顯示，天幕外並非死寂星塵，而是無數活生生的微星與宙獸。",
+      "en": "The century-old Star-Sail Alliance charts we uncovered at the old observatory prove that beyond the Canopy lie countless living micro-planets and Cosmimera, not\nlifeless dust.",
+      "ja": "古観測所で掘り出した百年前の「星帆同盟」の古星図によれば、天幕の外は死の星屑ではなく、無数の生きた小惑星と宙獣が息づく世界だという。"
+    },
+    "story.bq.tour.luo_en.3": {
+      "zh-TW": "出發前先留在聚落廣場吧。前方封存著日、月、星三隻御三家，挑好夥伴後我們立刻實戰 1vs1 校準節奏。",
+      "en": "Stay inside the village square for now. The Sun, Moon, and Star starters await ahead—choose your partner and we'll calibrate our battle rhythm in a 1vs1 spar.",
+      "ja": "出発までは集落の広場に留まろう。前方に日・月・星の御三家が控えている。相棒を選んだら、さっそく1vs1で実戦のリズムを合わせよう。"
+    },
+    "story.bq.tour.yumori_sumiha.1": {
+      "zh-TW": "萬物皆有其節拍，聽見了就能並肩前行。你看黃昏時懸在半空的母星，大人們總說那是宇宙最後的孤島。",
+      "en": "All things keep a rhythm; hear it, and we can walk side by side. Look at the Mother Planet hanging in the dusk sky—the elders always call it the universe's\nlast lonely island.",
+      "ja": "万象にはそれぞれの拍子がある。聴き取れれば、共に歩める。夕暮れの空に浮かぶ母惑星を見て——大人たちは、あれを宇宙最後の孤島だと語るの。"
+    },
+    "story.bq.tour.yumori_sumiha.2": {
+      "zh-TW": "但從山脊吹來的微風帶著異星花粉與海鹽味——古觀測站的星帆同盟手札，正等著我們降落 #1 潮見宿場 小鎮去驗證。",
+      "en": "Yet the ridge breeze carries off-world pollen and sea salt—the Star-Sail Alliance journals from the observatory are waiting for us to verify them down at #1\nShiomi Harbor Post Town.",
+      "ja": "けれど尾根を渡る風には、異星の花粉と潮の香りが混じっている。古観測所の星帆同盟手記を確かめるためにも、#1 潮見宿場 町へ降り立とう。"
+    },
+    "story.bq.tour.yumori_sumiha.3": {
+      "zh-TW": "先別急著跨出聚落喔。廣場上日之狐、月之蟒與星之雷象正等著回應你的節拍，選好後我們就來一場 1vs1 切磋！",
+      "en": "Don't step outside the village just yet. The Sun Fox, Moon Boa, and Star Elephant are waiting in the square to answer your rhythm—choose one and let's share a\n1vs1 spar!",
+      "ja": "まだ集落の外へは出ないでね。広場で日の狐、月の蟒、星の雷象があなたの拍子に応えようと待っているわ。選べたら1vs1で手合わせしましょう！"
+    },
+    "story.bq.boundary.ye_chengxi": {
+      "zh-TW": "喂喂，別這麼急著衝出聚落！外頭可是有野生宙獸出沒，先回廣場把你的第一隻御三家領回家再出發吧！",
+      "en": "Hey, hold on—don't rush past the village border yet! Wild Cosmimera roam out there. Head back to the square and pick your starter partner first!",
+      "ja": "おっと、まだ集落の外へ飛び出しちゃダメ！外には野生の宙獣がいるんだから、まずは広場で最初の御三家を選んでから出発しよう！"
+    },
+    "story.bq.boundary.luo_en": {
+      "zh-TW": "停步。沒有宙獸同行就踏出聚落防線太冒險了，先折返廣場選定你的初始夥伴。",
+      "en": "Hold it. Stepping past the village perimeter without a Cosmimera partner is reckless. Return to the square and select your starter first.",
+      "ja": "止まれ。宙獣を連れずに集落の境界を越えるのは無謀だ。広場へ戻って最初の相棒を選んでからにしよう。"
+    },
+    "story.bq.boundary.yumori_sumiha": {
+      "zh-TW": "稍微等一下喔，聚落外圍的草叢對獨行旅人來說還太危險了。我們先回廣場和御三家打聲招呼吧。",
+      "en": "Wait just a moment—the tall grass beyond the village is too dangerous without a partner. Let's return to the square and greet the three starters first.",
+      "ja": "少し待ってね、集落の外の草むらは一人ではまだ危険よ。まずは広場へ戻って御三家と顔合わせをしましょう。"
+    },
+    "story.bq.boundary.hint": {
+      "zh-TW": "尚未選定御三家：已由好友帶回聚落範圍內。",
+      "en": "Starter not yet chosen: your Friend guided you back inside the village bounds.",
+      "ja": "御三家未選択：親友に案内されて集落内へ戻りました。"
+    },
+    "story.bq.stage3.title": {
+      "zh-TW": "御三家抉擇：日、月、星的羈絆",
+      "en": "Starter Choice: Sun, Moon & Star",
+      "ja": "御三家の選択：日・月・星の絆"
+    },
+    "story.bq.stage3.hint.choose_starter": {
+      "zh-TW": "走近廣場上的日之狐（光）、月之蟒（影）或星之雷象（雷）預覽特性並互動擇一（LV10）。",
+      "en": "Approach the Sun Fox (Light), Moon Boa (Shadow), or Star Elephant (Thunder) in the square to inspect and choose your LV10 starter.",
+      "ja": "広場にいる日の狐（光）、月の蟒（影）、星の雷象（雷）に近づき、特徴を確認してLV10の相棒を1体選びましょう。"
+    },
+    "story.bq.stage3.starter.sun_fox": {
+      "zh-TW": "日之狐（光屬性｜LV10）：敏捷靈巧的光芒追逐者，擅長日輪突襲與遠近切換；剋制星、弱於影。",
+      "en": "Sun Fox (Light | LV10): Nimble radiance chaser excelling at solar dashes and ranged-melee swaps; strong vs. Star, weak to Shadow.",
+      "ja": "日の狐（光属性｜LV10）：俊敏な光の追跡者。日輪突撃と中近距離の切り替えが得意。星に強く、影に弱い。"
+    },
+    "story.bq.stage3.starter.moon_boa": {
+      "zh-TW": "月之蟒（影屬性｜LV10）：幽靜靈活的影潮纏繞者，擅長暗影突刺與節奏壓制；剋制日、弱於雷。",
+      "en": "Moon Boa (Shadow | LV10): Fluid shadow-tide striker excelling at eclipse thrusts and tempo pressure; strong vs. Sun, weak to Thunder.",
+      "ja": "月の蟒（影属性｜LV10）：静謐でしなやかな影潮の使い手。暗影突刺と緩急ある制圧が得意。日に強く、雷に弱い。"
+    },
+    "story.bq.stage3.starter.star_elephant": {
+      "zh-TW": "星之雷象（雷屬性｜LV10）：厚重沉穩的雷鳴守護者，擅長高壓踏擊與護陣反擊；剋制月、弱於光。",
+      "en": "Star Elephant (Thunder | LV10): Steadfast thunder guardian excelling at high-voltage stomps and counter-guards; strong vs. Moon, weak to Light.",
+      "ja": "星の雷象（雷属性｜LV10）：重厚で頼もしい雷鳴の守護者。高圧踏みつけと堅守反撃が得意。月に強く、光に弱い。"
+    },
+    "story.bq.stage3.friend_pick.ye_chengxi": {
+      "zh-TW": "選得真好！那我就帶走這隻跟你形成互補的夥伴，收進我的幼年琉璃珠裡——聚落邊界解除，準備迎戰囉！",
+      "en": "Awesome pick! Then I'll take the partner that complements yours into my juvenile Glass Bead—the village border is open, so get ready to spar!",
+      "ja": "いい選択だね！じゃあ私は君の相棒と補い合えるこの子を幼年琉璃珠に迎えるよ——集落の制限も解除されたし、さっそく勝負だ！"
+    },
+    "story.bq.stage3.friend_pick.luo_en": {
+      "zh-TW": "很有意思的選擇。依照屬性循環，我會收下被你剋制的那一隻放進幼年魔術方塊——這樣第一場實戰測試最能驗出你的操作手感。",
+      "en": "An intriguing choice. Following the elemental triangle, I'll take the partner at a disadvantage against yours into my juvenile Magic Cube—ideal for testing\nyour combat handling.",
+      "ja": "興味深い選択だ。属性相性に従い、君に不利な相棒を俺の幼年魔術方塊へ収めよう。初戦の操作確認にはちょうどいい。"
+    },
+    "story.bq.stage3.friend_pick.yumori_sumiha": {
+      "zh-TW": "你們的氣息好契合呢！那我便以幼年符籙卡片收下這孩子作為同行夥伴。聚落外的山道也開放了，先來一場點到為止的切磋吧。",
+      "en": "Your rhythms resonate wonderfully! I'll invite this partner into my juvenile Talisman Card. The trail beyond the village is now open—let's begin with a\nfriendly spar.",
+      "ja": "息がぴったり合っているわね！それなら私はこの子を幼年符籙カードに迎えるわ。集落の外への道も開いたし、まずは手合わせから始めましょう。"
+    },
+    "story.bq.stage3.hint.boundary_lifted": {
+      "zh-TW": "已選定御三家！聚落邊界限制已解除，準備與好友進行 1vs1 對戰教學。",
+      "en": "Starter chosen! Village boundary restriction lifted—prepare for your 1vs1 battle tutorial with your Friend.",
+      "ja": "御三家を選択しました！集落の行動制限が解除され、親友との1vs1実戦チュートリアルが始まります。"
+    },
+    "story.bq.stage4.title": {
+      "zh-TW": "好友 1vs1 初戰：即時動作對戰教學",
+      "en": "Friend 1v1: Action Battle Tutorial",
+      "ja": "親友と1vs1初戦：戦闘チュートリアル"
+    },
+    "story.bq.stage4.intro.ye_chengxi": {
+      "zh-TW": "上場吧！記住——左上角的 HP 條就是你主控宙獸的體力，趁我出招前搖抓準時機翻滾或舉盾格擋！",
+      "en": "Let's roll! Remember—your top-left HP bar tracks your active Cosmimera. Watch my windup and time your dodge roll or shield block!",
+      "ja": "いくよ！左上のHPバーが主力宙獣の体力だから、私の予備動作をよく見て回避ロールやガードを合わせてね！"
+    },
+    "story.bq.stage4.intro.luo_en": {
+      "zh-TW": "先鎖定目標再調整距離。熟練移動、出招、鎖定與格擋閃避的節奏——這場切磋不論勝負都會繼續前進，放手測試吧。",
+      "en": "Lock on first, then control your spacing. Practice movement, skills, target lock, and block/dodge—win or lose, our journey continues, so test everything\nfreely.",
+      "ja": "まずロックオンして間合いを測れ。移動・技・ロックオン・ガードと回避の感覚を掴むんだ。勝敗に関わらず先へ進めるから、思い切り試せ。"
+    },
+    "story.bq.stage4.intro.yumori_sumiha": {
+      "zh-TW": "不用緊張，這是一場溫和的對戰練習。仔細聽對手的出招節拍，活用鎖定與閃避，把你與新夥伴的默契發揮出來吧！",
+      "en": "No need to be tense—this is a gentle sparring lesson. Listen for the attack windup, use target lock and dodges, and let your new partner's rhythm shine!",
+      "ja": "緊張しなくて大丈夫、これは優しい手合わせよ。相手の攻撃の拍子を聴き取って、ロックオンと回避で新しい相棒との息を合わせてみて！"
+    },
+    "story.bq.stage4.tut.move": {
+      "zh-TW": "【對戰教學 1/4】移動走位：直接操控主控宙獸拉開或貼近距離。",
+      "en": "[Battle Tutorial 1/4] Movement: Directly steer your lead Cosmimera to space or close in.",
+      "ja": "【戦闘ガイド 1/4】移動：主力宙獣を直接操作し、間合いを調整しましょう。"
+    },
+    "story.bq.stage4.tut.attack": {
+      "zh-TW": "【對戰教學 2/4】出招連段：使用左下 5 招式盤施放主動技能，留意冷卻扇形。",
+      "en": "[Battle Tutorial 2/4] Attacks & Skills: Cast active moves from the bottom-left 5-skill wheel and watch cooldown sweeps.",
+      "ja": "【戦闘ガイド 2/4】技の発動：左下の5技パレットからアクティブ技を放ち、クールダウンを確認しましょう。"
+    },
+    "story.bq.stage4.tut.lockon": {
+      "zh-TW": "【對戰教學 3/4】瞄準鎖定：鎖定目標可穩定追蹤視角並查看敵方血條與失衡槽。",
+      "en": "[Battle Tutorial 3/4] Target Lock: Lock onto foes to keep camera focus and read their HP and stagger gauge.",
+      "ja": "【戦闘ガイド 3/4】ロックオン：対象をロックして視点を安定させ、HPと体勢ゲージを確認しましょう。"
+    },
+    "story.bq.stage4.tut.guard_dodge": {
+      "zh-TW": "【對戰教學 4/4】格擋與閃避：翻滾可無敵躲招；命中前 150 ms 放開舉盾可觸發完美格擋！",
+      "en": "[Battle Tutorial 4/4] Block & Dodge: Roll through attacks, or release Guard within 150 ms of impact for a Perfect Block!",
+      "ja": "【戦闘ガイド 4/4】ガード＆回避：ロールで攻撃をかわし、着弾150ms前にガードを離すとジャストガードが発動！"
+    },
+    "story.bq.stage4.win.ye_chengxi": {
+      "zh-TW": "哇，太俐落了！剛才那幾下閃避跟反擊完全抓到風向！我先幫我們把隊伍全回復，接著教你冒險必備的道具技巧！",
+      "en": "Whoa, so clean! Those dodges and counters caught the wind perfectly! I'll heal both our squads right up, then show you essential field items!",
+      "ja": "わあ、見事だね！今の回避と反撃、完全に風を掴んでたよ！まずはお互いの隊列を全回復して、次は冒険に欠かせないアイテムの使い方だ！"
+    },
+    "story.bq.stage4.win.luo_en": {
+      "zh-TW": "比預期更快抓到破綻——不錯的實戰直覺。先做戰後全回復，接下來我會帶你演練治療道具、野外移動與收服流程。",
+      "en": "You read the openings faster than expected—sharp combat instincts. Let's do a full post-battle recovery, then move on to healing items, field controls, and\ncapturing.",
+      "ja": "予想以上に早く隙を見抜いたな——見事な実戦感覚だ。まず全員回復しよう。次は回復アイテム、フィールド操作、捕獲の手順を順に確認するぞ。"
+    },
+    "story.bq.stage4.win.yumori_sumiha": {
+      "zh-TW": "好漂亮的節拍！你跟新夥伴已經能心意相通了呢。先替大家把體力補滿，接下來讓我教你治療與野外探索的訣竅吧。",
+      "en": "What a graceful rhythm! You and your new partner already move as one. Let's restore everyone's HP first, then I'll guide you through healing and field\nexploration.",
+      "ja": "なんて美しい拍子なの！もう新しい相棒と心が通じ合っているわね。先に体力を全回復して、次は回復アイテムと野外探索のコツを伝えるわ。"
+    },
+    "story.bq.stage4.lose.ye_chengxi": {
+      "zh-TW": "哈哈，差一點點就反殺我了！別放在心上，初戰本來就是為了熟悉手感——我已經幫你的夥伴全回復了，咱們繼續往下一課走！",
+      "en": "Haha, you almost turned that around! Don't sweat it—the first spar is all about learning the feel. I've healed your partner to full, so let's keep moving!",
+      "ja": "はは、あと一歩で逆転されるところだったよ！気にしないで、初戦は感覚を掴むためのものだからね。相棒は全回復しておいたよ、次のステップへ進もう！"
+    },
+    "story.bq.stage4.lose.luo_en": {
+      "zh-TW": "這一局是我先抓到空檔，但你的應變已經成形了。隊伍已全數回復——實戰經驗本來就是從交手中累積的，進入下一階段吧。",
+      "en": "I caught the opening this time, yet your reactions are already taking shape. Your squad is fully restored—experience comes from every clash, so let's proceed.",
+      "ja": "今回は俺が先に隙を突いたが、対応力はすでに芽生えている。隊列は全回復した——経験は実戦から積むものだ、次の段階へ進もう。"
+    },
+    "story.bq.stage4.lose.yumori_sumiha": {
+      "zh-TW": "辛苦了，剛才的攻防已經非常勇敢喔。切磋的意義是聽見彼此的節拍，而不是分出高下——體力已為你全數補滿，我們繼續下一步吧。",
+      "en": "Well fought—you stood your ground bravely. Sparring is about hearing each other's rhythm, not just winning. Your partner is fully healed, so let's continue!",
+      "ja": "お疲れさま、今の攻防はとても勇敢だったわ。手合わせは勝ち負けより拍子を聴くためのもの——体力は全回復したから、そのまま次へ進みましょう。"
+    },
+    "story.bq.stage4.hint.post_heal": {
+      "zh-TW": "對戰結束：隊伍已全回復，繼續好友的野外教學任務鏈。",
+      "en": "Battle finished: squad fully healed. Continue your Friend's field tutorial chain.",
+      "ja": "バトル終了：パーティが全回復しました。親友の野外チュートリアルへ進みましょう。"
+    },
+    "story.bq.stage5.title": {
+      "zh-TW": "好友教學：治療、冒險與野外收服",
+      "en": "Tutorial: Healing & Wild Capture",
+      "ja": "親友の教え：回復・探索・野外捕獲"
+    },
+    "story.bq.stage5.step1.ye_chengxi": {
+      "zh-TW": "第一課是保命關鍵！這 10 個初級治療道具先收下——切到右下角「器皿與工具軌」實際用一次，讓夥伴隨時保持最佳狀態！",
+      "en": "Lesson one is survival! Take these 10 Basic Healing Items—switch to the bottom-right Vessel & Tool track and use one so your partner stays in top shape!",
+      "ja": "最初の授業は命綱だよ！初級回復アイテムを10個あげるから、右下の「器皿・ツール枠」から1回使って、相棒をいつでも万全に保てるようにしよう！"
+    },
+    "story.bq.stage5.step1.luo_en": {
+      "zh-TW": "第一步先確認續航能力。這 10 個初級治療道具交給你，透過右下快選槽使用一次，熟練戰後即時補給。",
+      "en": "First, lock in sustain. Take these 10 Basic Healing Items and use one from the bottom-right quick-select bar to practice rapid post-battle recovery.",
+      "ja": "まずは継戦能力の確認だ。初級回復アイテムを10個渡す。右下のクイック選択バーから一度使い、戦後の即時補給に慣れておけ。"
+    },
+    "story.bq.stage5.step1.yumori_sumiha": {
+      "zh-TW": "旅程中照顧好夥伴的體力是最溫柔也最重要的事。這 10 份初級治療道具請收下，試著從工具軌使用一次吧。",
+      "en": "Tending your partner's health is the gentlest and most vital habit on any journey. Please take these 10 Basic Healing Items and try using one from your tool\nbar.",
+      "ja": "旅の途中で相棒の体力を気遣うことが何より大切よ。初級回復アイテムを10個どうぞ、ツール枠から一度使ってみてね。"
+    },
+    "story.bq.stage5.step1.hint": {
+      "zh-TW": "【教學 ①/④ 治療道具】獲得初級治療道具 ×10。於右下快選槽使用治療道具回復宙獸。",
+      "en": "[Tutorial 1/4: Healing] Received Basic Healing Item x10. Use a healing item from the quick-select bar.",
+      "ja": "【ガイド ①/④ 回復アイテム】初級回復アイテム×10を入手。クイックバーから回復アイテムを使用しましょう。"
+    },
+    "story.bq.stage5.step2.ye_chengxi": {
+      "zh-TW": "太棒了！接著是第二課「冒險操作」：走出聚落活動一下筋骨，試試角色奔跑、翻滾閃越地形，再靠近目標互動或搶先開戰！",
+      "en": "Nice! Lesson two is Adventure Controls: step beyond the village, test sprinting and dodge-rolling across terrain, and approach objects or wild foes to interact\nor engage!",
+      "ja": "バッチリ！次は②「冒険操作」だよ。集落の外へ出てダッシュやロールを試し、対象へ近づいてインタラクトや先制開戦をやってみよう！"
+    },
+    "story.bq.stage5.step2.luo_en": {
+      "zh-TW": "補給就緒。接下來演練角色移動、翻滾、野外探索與近身互動開戰——球面小地圖會標示野生宙獸的警覺狀態。",
+      "en": "Sustain verified. Next, practice character movement, dodge rolls, field scouting, and close-range interaction or engagement—watch the spherical minimap for\nwild alert icons.",
+      "ja": "補給は問題ないな。次は移動、ロール、野外探索、近接インタラクトと開戦の練習だ。球面ミニマップで野生宙獣の警戒状態も確認しておけ。"
+    },
+    "story.bq.stage5.step2.yumori_sumiha": {
+      "zh-TW": "做得很好喔！第二課我們走出聚落感受搖籃星的微風——練習移動、翻滾與近身互動，靠近野生宙獸時也能由你決定開戰的時機。",
+      "en": "Well done! For lesson two, let's step outside and feel Cradle Planet's breeze—practice moving, rolling, and interacting up close so you choose when to engage\nwild Cosmimera.",
+      "ja": "上手にできたわね！②は集落の外へ出てゆりかご星の風を感じましょう。移動やロール、近接インタラクトを練習して、開戦のタイミングを自分で掴むのよ。"
+    },
+    "story.bq.stage5.step2.hint": {
+      "zh-TW": "【教學 ②/④ 冒險操作】離開聚落練習移動、翻滾、探索與近身互動／開戰。",
+      "en": "[Tutorial 2/4: Exploration] Leave the village and practice moving, rolling, exploring, and melee interaction/engagement.",
+      "ja": "【ガイド ②/④ 冒険操作】集落の外で移動・ロール・探索・近接インタラクト／開戦を練習しましょう。"
+    },
+    "story.bq.stage5.step3.ye_chengxi": {
+      "zh-TW": "第三課重頭戲來啦！我把符籙卡片、琉璃珠、魔術方塊三種初級器皿各 5 個都塞給你——擊倒野外一般宙獸後趁倒地瞄準投擲收服，拿到第 2 隻夥伴就試著輪替上場！",
+      "en": "Lesson three is the big one! I'm handing you 5 each of Talisman Cards, Glass Beads, and Magic Cubes—knock down a wild Cosmimera, aim with the capture ring, and\ntry rotating once you have a second partner!",
+      "ja": "③はいよいよ本番だよ！符籙カード・琉璃珠・魔術方塊の初級器皿を各5個ずつ渡すね。一般の野生宙獣を倒したらダウン中に狙って捕獲して、\n2体目が仲間になったら交代も試してみよう！"
+    },
+    "story.bq.stage5.step3.luo_en": {
+      "zh-TW": "這三種初級收服器皿（符籙卡片、琉璃珠、魔術方塊）各 5 個交給你。擊倒一般野生宙獸（BOSS 不計入本步驟）後投擲收服；取得第 2 隻夥伴後務必演練隊伍輪替。",
+      "en": "Take 5 each of the three basic Capture Vessels (Talisman Cards, Glass Beads, Magic Cubes). Defeat a regular wild Cosmimera—bosses don't count here—throw a\nvessel to capture it, then practice squad rotation.",
+      "ja": "3種の初級捕獲器皿（符籙カード・琉璃珠・魔術方塊）を各5個ずつ渡す。一般の野生宙獣（ボスは対象外）を倒してダウン中に捕獲し、2体目を得たら交代操作を練習しろ。"
+    },
+    "story.bq.stage5.step3.yumori_sumiha": {
+      "zh-TW": "接下來是締結新羈絆的時刻喔。符籙卡片、琉璃珠與魔術方塊各 5 個請收下——擊倒野外一般宙獸後對準色環投擲器皿，迎接第 2 位夥伴並練習輪替上陣吧！",
+      "en": "Now it's time to forge a new bond. Please take 5 each of Talisman Cards, Glass Beads, and Magic Cubes—defeat a regular wild Cosmimera, throw into the capture\nring, and practice rotating with your second partner!",
+      "ja": "次は新たな絆を結ぶ時間よ。符籙カード・琉璃珠・魔術方塊を各5個どうぞ。一般の野生宙獣を倒したら捕獲リングに合わせて投げ、2体目の相棒と交代を練習しましょう！"
+    },
+    "story.bq.stage5.step3.hint": {
+      "zh-TW": "【教學 ③/④ 野外捕獲】獲得 3 種初級捕獲器皿各 5 個。擊倒一般野生宙獸並投擲器皿收服（BOSS 不算），取得第 2 隻後練習輪替。",
+      "en": "[Tutorial 3/4: Wild Capture] Received 5 each of 3 basic Capture Vessels. Defeat and capture a regular wild Cosmimera (bosses excluded), then practice partner\nrotation.",
+      "ja": "【ガイド ③/④ 野外捕獲】3種の初級捕獲器皿を各5個入手。一般の野生宙獣を倒して捕獲し（ボス除く）、2体目で交代を練習しましょう。"
+    },
+    "story.bq.stage5.step3.rotation_hint": {
+      "zh-TW": "已收服第 2 隻宙獸！透過左下隊伍輪盤或快選槽切換上場夥伴，副手會依器皿類型提供招式、被動或超載增幅。",
+      "en": "Second Cosmimera captured! Swap active partners via the squad wheel or quick-select bar—followers grant moves, passives, or Overload boosts by vessel type.",
+      "ja": "2体目の宙獣を捕獲！隊列ホイールやクイックバーで主力交代を試しましょう。器皿の種類で技・パッシブ・過負荷強化が変わります。"
+    },
+    "story.bq.stage5.step4.ye_chengxi": {
+      "zh-TW": "裝備、治療、收服全到位了！前面山脊傳來好強的元素震盪——聽說搖籃星的幼年 BOSS 就在巢穴裡，我們一起過去看看！",
+      "en": "Gear, healing, and capturing—all set! Strong elemental tremors are coming from the ridge ahead. The Cradle Planet's juvenile BOSS must be in its lair—let's go\ncheck it out!",
+      "ja": "回復も捕獲もバッチリだね！前方の尾根から強い属性の揺らぎを感じる——ゆりかご星の幼年ボスが巣穴にいるはず、一緒に行こう！"
+    },
+    "story.bq.stage5.step4.luo_en": {
+      "zh-TW": "基礎科目全部達標。小地圖金色箭頭指向搖籃星幼年 BOSS 巢穴——整頓好隊伍後跟我前往山脊，別掉以輕心。",
+      "en": "All fundamentals passed. The gold minimap arrow points to the Cradle Planet's juvenile BOSS lair—check your squad and head for the ridge with me. Stay sharp.",
+      "ja": "基本項目はすべて合格だ。ミニマップの金の矢印が幼年ボスの巣穴を示している。隊列を整えて尾根へ向かおう、油断するなよ。"
+    },
+    "story.bq.stage5.step4.yumori_sumiha": {
+      "zh-TW": "你的隊伍越來越有朝氣了呢。山脊盡頭的巢穴正傳來不安的共鳴，那隻幼年 BOSS 似乎受驚了——我們一起去平息牠吧。",
+      "en": "Your squad looks livelier by the minute. An uneasy resonance is echoing from the ridge lair ahead—the juvenile BOSS sounds agitated. Let's go calm it together.",
+      "ja": "パーティがどんどん頼もしくなってきたわね。尾根の先の巣穴から不穏な共鳴が響いているの。幼年ボスが怯えているみたい——一緒に鎮めに行きましょう。"
+    },
+    "story.bq.stage5.step4.hint": {
+      "zh-TW": "【教學 ④/④ 抵達 BOSS 巢穴】循著小地圖金色主線箭頭前往搖籃星幼年 BOSS 巢穴。",
+      "en": "[Tutorial 4/4: Reach BOSS Lair] Follow the gold main-quest arrow on the minimap to the Cradle Planet juvenile BOSS lair.",
+      "ja": "【ガイド ④/④ ボス巣穴へ】ミニマップの金のメイン矢印を辿り、ゆりかご星の幼年ボスの巣穴へ向かいましょう。"
+    },
+    "story.bq.wipe_recovery.hint": {
+      "zh-TW": "隊伍全滅：已返回降落營地並全數回復，已收服的宙獸與任務進度完整保留。",
+      "en": "Squad wiped: returned to the landing camp with full recovery. Captured Cosmimera and quest progress are preserved.",
+      "ja": "パーティ全滅：着陸キャンプへ帰還し全回復しました。捕獲済みの宙獣と任務進行度は維持されます。"
+    },
+    "story.bq.stage6.title": {
+      "zh-TW": "搖籃星決戰：首次 2vs2 協戰",
+      "en": "Cradle Climax: First 2v2 Showdown",
+      "ja": "ゆりかご星決戦：初の2vs2共闘"
+    },
+    "story.bq.boss_intro.rival.ye_chengxi": {
+      "zh-TW": "風向不對的時候硬闖只會翻船！在啟動古星門前，先過我跟這隻幼年 BOSS 這關再說！",
+      "en": "Charging into a headwind only capsizes the ship! Before you activate the Ancient Star Gate, get past me and this juvenile BOSS first!",
+      "ja": "向かい風に無理やり突っ込めば転覆するだけだ！古星門を起動する前に、私とこの幼年ボスを超えてみせろ！"
+    },
+    "story.bq.boss_intro.rival.luo_en": {
+      "zh-TW": "先看清軌跡吧——連搖籃星的異變幼年 BOSS 都跨不過去，降落母星只會把大家捲進失控的星潮。",
+      "en": "Read the trajectory first—if you can't even get past Cradle Planet's agitated juvenile BOSS, landing on the Mother Planet will only drag everyone into an\nuncontrolled star-tide.",
+      "ja": "まず軌道を見極めろ——ゆりかご星の異変幼年ボスすら越えられないなら、母惑星へ降りても暴走する星潮に飲まれるだけだ。"
+    },
+    "story.bq.boss_intro.rival.yumori_sumiha": {
+      "zh-TW": "若連眼前的紊亂節拍都平息不了，我不能放任你們貿然啟動古星門。就讓我與這隻幼年 BOSS 一起試探你們！",
+      "en": "If you cannot calm even the disordered rhythm right before you, I cannot let you fire up the Ancient Star Gate recklessly. Let me and this juvenile BOSS test\nyour resolve!",
+      "ja": "目の前の乱れた拍子すら鎮められないなら、古星門を軽率に起動させるわけにはいかないわ。私とこの幼年ボスで、あなたの覚悟を確かめさせてもらう！"
+    },
+    "story.bq.boss_intro.friend.ye_chengxi": {
+      "zh-TW": "別退縮，我來支援你！這是我們第一次 2vs2 並肩作戰——看準我的集火訊號，一起平息幼年 BOSS、讓 {rival} 見識真正的默契！",
+      "en": "Don't back down—I've got your flank! This is our first 2vs2 fight together—watch my focus callouts, calm the juvenile BOSS, and show {rival} real teamwork!",
+      "ja": "ひるまないで、私が援護するよ！初めての2vs2共闘だ——私の合図に合わせて幼年ボスを鎮め、{rival}に本物の連携を見せてやろう！"
+    },
+    "story.bq.boss_intro.friend.luo_en": {
+      "zh-TW": "冷靜應對，我從側翼掩護你。這是首次 2vs2 雙打教學——宿敵的御三家剋制你的初始夥伴，善用剛收服的備援宙獸輪替破局！",
+      "en": "Stay calm—I'll cover your flank. This is our first 2vs2 tutorial—{rival}'s starter counters yours, so rotate in the backup Cosmimera you just captured to break\nthe matchup!",
+      "ja": "落ち着け、俺が側翼から援護する。初の2vs2実戦だ——{rival}の御三家は君の初期相棒に有利を取る。さっき捕獲した控えを交代させて打開しろ！"
+    },
+    "story.bq.boss_intro.friend.yumori_sumiha": {
+      "zh-TW": "別怕，我的節拍會一直守在你身側！這場首次 2vs2 協戰就交給我們兩人並肩扛下，溫柔而堅定地平息幼年 BOSS、讓 {rival} 放心吧！",
+      "en": "Don't be afraid—my rhythm stays right beside yours! Let's shoulder this first 2vs2 battle together, calm the juvenile BOSS, and put {rival}'s doubts to rest!",
+      "ja": "怖がらないで、私の拍子がずっと隣で支えるわ！初の2vs2共闘、二人で力を合わせて幼年ボスを鎮め、{rival}にも安心してもらいましょう！"
+    },
+    "story.bq.stage6.hint.2v2_tutorial": {
+      "zh-TW": "【首次 2vs2 教學】好友將以 AI 並肩作戰；對付宿敵的剋制屬性時可輪替剛收服的備援宙獸。擊倒幼年 BOSS 與宿敵宙獸即勝利！",
+      "en": "[First 2vs2 Tutorial] Your Friend fights alongside you as AI support. Rotate in your captured backup against your Rival's type advantage. Defeat both the\njuvenile BOSS and Rival's starter to win!",
+      "ja": "【初2vs2チュートリアル】親友がAI味方として共闘します。宿敵の有利属性には捕獲した控えを交代して対応し、幼年ボスと宿敵宙獣の両方を倒して勝利しましょう！"
+    },
+    "story.bq.stage6.hint.boss_berserk": {
+      "zh-TW": "警戒！幼年 BOSS 血量跨過狂暴刻度（66%／33%），攻勢全面升溫，留意格擋與閃避！",
+      "en": "Warning! The juvenile BOSS crossed an enrage threshold (66% / 33%)—brace for heavier attacks and time your blocks and dodges!",
+      "ja": "警戒！幼年ボスのHPが狂暴ライン（66%／33%）を突破！猛攻に備えてガードと回避を合わせましょう！"
+    },
+    "story.bq.stage6.hint.boss_guaranteed_capture": {
+      "zh-TW": "幼年 BOSS 已倒地！對幼年 BOSS 投擲任一幼年階器皿必定收服（宿敵宙獸屬訓練家對戰不可收服）。",
+      "en": "Juvenile BOSS downed! Any juvenile Capture Vessel guarantees capture on the juvenile BOSS (Rival's Cosmimera cannot be captured).",
+      "ja": "幼年ボスがダウン！幼年級の器皿ならどれを投げても確実に捕獲できます（宿敵の宙獣はトレーナー戦のため捕獲不可）。"
+    },
+    "story.bq.stage6.win.rival.ye_chengxi": {
+      "zh-TW": "……嘖，這陣風竟然真被你們乘起來了！行吧，古星門航標解開了——下次在母星前哨碰頭，我可不會再讓半步！",
+      "en": "...Tch, you actually caught that wind! Fine, the Ancient Star Gate beacon is open—next time we clash at a Mother Planet outpost, I won't yield an inch!",
+      "ja": "……ちっ、本当にこの風を乗りこなすとはね！いいだろう、古星門の航標は開いた——次に母惑星の前哨で会う時は、一歩も譲らないからな！"
+    },
+    "story.bq.stage6.win.rival.luo_en": {
+      "zh-TW": "……配合得比推演還俐落。通往母星 #1 潮見宿場 小鎮的航標已開放，但真正的試煉在母星才剛開始，別在半途折翼了。",
+      "en": "...Cleaner coordination than my projections. The beacon to #1 Shiomi Harbor Post Town on the Mother Planet is unlocked—just don't falter once the real trials\nbegin.",
+      "ja": "……計算以上の連携だな。母惑星 #1 潮見宿場 町への航標は開いた。だが本当の試練は母惑星から始まる——途中で翼を折るなよ。"
+    },
+    "story.bq.stage6.win.rival.yumori_sumiha": {
+      "zh-TW": "……真是無可挑剔的和聲。我承認你們已做好降落母星的準備——去 #1 潮見宿場 小鎮吧，下次再會時，我會以更強的姿態迎接你。",
+      "en": "...An unmistakable harmony. I acknowledge you're ready for the Mother Planet—head to #1 Shiomi Harbor Post Town. When we meet again, I'll greet you at full\nstrength.",
+      "ja": "……見事な和音ね。母惑星へ降り立つ覚悟は認めるわ。#1 潮見宿場 町へ向かいなさい——次に再会する時は、さらに強くなって迎え撃つわよ。"
+    },
+    "story.bq.stage6.win.friend.ye_chengxi": {
+      "zh-TW": "贏啦！而且你連幼年 BOSS 都穩穩收服了！母星就在腳下，我們降落 #1 潮見宿場 小鎮，把星海的傳說寫下去吧！",
+      "en": "We won! And you captured the juvenile BOSS too! The Mother Planet is right beneath us—let's land at #1 Shiomi Harbor Post Town and write our own Star-Sea\nlegend!",
+      "ja": "勝ったよ！それに幼年ボスまで見事に捕獲したね！母惑星はすぐ下だ——#1 潮見宿場 町へ降り立って、星海の伝説を紡ごう！"
+    },
+    "story.bq.stage6.win.friend.luo_en": {
+      "zh-TW": "任務完成，2vs2 協同相當穩定。既然已在搖籃星擊敗宿敵，降落 #1 潮見宿場 小鎮後便可直接入鎮整補，無須再打入城守關戰。",
+      "en": "Mission accomplished—solid 2vs2 coordination. Since we already bested our Rival on Cradle Planet, we can enter #1 Shiomi Harbor Post Town directly with no\ngatekeeper fight.",
+      "ja": "任務完了、安定した2vs2連携だった。ゆりかご星で宿敵を下した以上、#1 潮見宿場 町では入町関門戦なしでそのまま拠点へ入れるぞ。"
+    },
+    "story.bq.stage6.win.friend.yumori_sumiha": {
+      "zh-TW": "太好了，幼年 BOSS 的氣息也平靜下來了呢。星門的光橋正指向母星 #1 潮見宿場 小鎮——帶著這份羈絆，一起啟程吧！",
+      "en": "Wonderful—the juvenile BOSS's aura has settled at last. The Star Gate's light bridge points straight to #1 Shiomi Harbor Post Town on the Mother Planet—let's\ndepart together!",
+      "ja": "よかった、幼年ボスの気配も穏やかになったわ。星門の光橋は母惑星の #1 潮見宿場 町を指している——この絆を胸に、さあ旅立ちましょう！"
+    },
+    "story.bq.stage7.title": {
+      "zh-TW": "降落母星球：#1 潮見宿場 小鎮",
+      "en": "Mother Planet: #1 Shiomi Post Town",
+      "ja": "母惑星へ降下：#1 潮見宿場 町"
+    },
+    "story.bq.stage7.toast.self_codex": {
+      "zh-TW": "新手任務完成！已解鎖自身角色圖鑑，並寫入旅程存檔。",
+      "en": "Beginner Quest Complete! Your own Character Codex entry is now unlocked and saved.",
+      "ja": "初心者クエスト達成！自身のキャラクター図鑑が解放され、セーブに記録されました。"
+    },
+    "story.bq.stage7.hint.mother_planet_open": {
+      "zh-TW": "歡迎抵達母星球 #1 潮見宿場 小鎮！此處免入城守關戰，可自由使用聚落服務、調查星隙結晶或推進主線。",
+      "en": "Welcome to #1 Shiomi Harbor Post Town on the Mother Planet! No gatekeeper battle is required—explore town services, inspect Star Rifts, or follow the main\nstory.",
+      "ja": "母惑星 #1 潮見宿場 町へようこそ！入町関門戦は不要です。集落サービスや星隙結晶の調査、メインストーリーを自由に楽しめます。"
+    },
+    "story.bq.stage8.title": {
+      "zh-TW": "自由探索母星球：星隙、主線與返鄉之約",
+      "en": "Mother Planet: Rifts & Homecoming",
+      "ja": "母惑星探索：星隙・本編・帰郷"
+    },
+    "story.bq.stage8.hint.roadmap": {
+      "zh-TW": "建議路線：前往 #2 寒峽長屋 部落推進食物主線 → #3 安地斯高地古都 挑戰五關主 → #4 候風帆台 小鎮習得「候鳥歸途」，即可跨天體傳送回搖籃星與好友正式對戰並解鎖 2vs2\n追隨者系統！",
+      "en": "Suggested route: advance the Food questline at #2 Frostfjord Longhouse Tribe -> challenge the Five Masters at #3 Andean Highland Capital City -> learn\n'Migratory Return' at #4 Tradewind Sail-Terrace Town to warp back to Cradle Planet, duel your Friend, and unlock 2vs2 followers!",
+      "ja": "おすすめルート：#2 寒峡長屋 集落で料理メイン任務 → #3 アンデス高地古都 で五関主に挑戦 → #4 候風帆台 町で「渡り鳥の帰途」を習得し、\nゆりかご星へ帰還して親友と正式対戦すれば2vs2追従システムが解放されます！"
+    },
+    "story.bq.node.friend_even.greeting": {
+      "zh-TW": "嘿，遠道而來辛苦了！先在我這裡把隊伍狀態補滿吧——等準備好，隨時找我切磋一場，贏了就幫你登錄這座聚落的傳送點！",
+      "en": "Hey, long trip! Let me heal your whole squad for free first—whenever you're ready, challenge me to a spar and I'll register this settlement's waypoint for you!",
+      "ja": "やあ、長旅お疲れさま！まずはここでパーティを無料全回復していって——準備ができたら、いつでも手合わせしよう。勝ったらこの集落の転送ポイントを登録してあげるよ！"
+    },
+    "story.bq.node.friend_even.victory": {
+      "zh-TW": "太棒了，你的隊伍構築越來越有樣子！傳送點和聚落服務都幫你開通囉，繼續往下一片星域前進吧！",
+      "en": "Awesome—your squad build is really coming together! Waypoint and settlement services are all unlocked—onward to the next frontier!",
+      "ja": "すごい、パーティ構築がどんどん洗練されてきたね！転送ポイントも集落サービスも開通したよ、次の星域へ進もう！"
+    },
+    "story.bq.node.rival_odd.preview": {
+      "zh-TW": "前方的聚落可不是觀光地。營火就在旁邊，整裝完再來前哨找我——想進城，先過我這一關。",
+      "en": "The settlement ahead isn't a tourist stop. There's a campfire right beside you—regroup, then meet me at the outpost. If you want inside, get past me first.",
+      "ja": "この先の集落は観光地じゃない。すぐ隣に焚き火がある——態勢を整えてから前哨へ来い。中に入りたければ、まず俺を超えていけ。"
+    },
+    "story.bq.node.rival_odd.victory": {
+      "zh-TW": "……確實變強了。進城吧，接下來的試煉主可比我難纏得多。",
+      "en": "...You really have grown stronger. Head inside—the Trial Masters ahead are far tougher than I am.",
+      "ja": "……確かに強くなったな。入れ、この先の試練主は俺よりずっと手強いぞ。"
+    }
+  }
+}

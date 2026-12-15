@@ -1,0 +1,17 @@
+{
+  "room_name": "COSMIMERA Dedicated",
+  "port": 7777,
+  "discovery_port": 7778,
+  "mode": "coop",
+  "planet_type": "verdant_planet",
+  "max_players": 4,
+  "tick_rate": 30,
+  "password_hash": "",
+  "seed": 20261215,
+  "seed_rotation": "fixed",
+  "seed_rotation_interval_minutes": 0,
+  "whitelist_enabled": false,
+  "max_packet_bytes": 4096,
+  "max_packets_per_second": 60,
+  "max_bytes_per_second": 65536
+}

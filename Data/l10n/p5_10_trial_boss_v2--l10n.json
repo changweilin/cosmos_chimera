@@ -1,0 +1,614 @@
+{
+  "schema_version": "2.0",
+  "task_id": "P5-10-TRIAL-BOSS-V2",
+  "baseline_commit": "1f9a3a11",
+  "entry_count_per_locale": 40,
+  "locales": {
+    "zh-TW": {
+      "trial_metal_relay_cub": {
+        "name": "繼電幼機",
+        "codex_basic": "棲息於機房進階地形的試煉宙獸（幼年階），以液冷磁浮伺服器魔像為核心形體。",
+        "codex_complete": "完成機房地形試煉後解鎖完整考據：幼年階尚未覺醒地形免疫，進化至少年階起將天生持有「機房防護」（immune_laboratory）場外適應力。"
+      },
+      "trial_metal_busbar_hound": {
+        "name": "匯流鋼犬",
+        "codex_basic": "棲息於機房進階地形的試煉宙獸（少年階），以液冷磁浮伺服器魔像為核心形體。",
+        "codex_complete": "完成機房地形試煉後解鎖完整考據：自少年階起天生持有「機房防護」（immune_laboratory）場外適應力，能無懼機房極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_metal_turbine_warden": {
+        "name": "渦輪機房守衛",
+        "codex_basic": "棲息於機房進階地形的試煉宙獸（成年階），以液冷磁浮伺服器魔像為核心形體。",
+        "codex_complete": "完成機房地形試煉後解鎖完整考據：自少年階起天生持有「機房防護」（immune_laboratory）場外適應力，能無懼機房極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_metal_core_sovereign": {
+        "name": "超載核心機皇",
+        "codex_basic": "棲息於機房進階地形的試煉宙獸（超載階），以液冷磁浮伺服器魔像為核心形體。",
+        "codex_complete": "完成機房地形試煉後解鎖完整考據：自少年階起天生持有「機房防護」（immune_laboratory）場外適應力，能無懼機房極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_wood_epiphyte_sprout": {
+        "name": "附生氣根芽",
+        "codex_basic": "棲息於雨林進階地形的試煉宙獸（幼年階），以絞殺榕氣根樹冠獸為核心形體。",
+        "codex_complete": "完成雨林地形試煉後解鎖完整考據：幼年階尚未覺醒地形免疫，進化至少年階起將天生持有「雨林防護」（immune_rainforest）場外適應力。"
+      },
+      "trial_wood_liana_stalker": {
+        "name": "藤網林行者",
+        "codex_basic": "棲息於雨林進階地形的試煉宙獸（少年階），以絞殺榕氣根樹冠獸為核心形體。",
+        "codex_complete": "完成雨林地形試煉後解鎖完整考據：自少年階起天生持有「雨林防護」（immune_rainforest）場外適應力，能無懼雨林極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_wood_banyan_titan": {
+        "name": "千根榕冠巨靈",
+        "codex_basic": "棲息於雨林進階地形的試煉宙獸（成年階），以絞殺榕氣根樹冠獸為核心形體。",
+        "codex_complete": "完成雨林地形試煉後解鎖完整考據：自少年階起天生持有「雨林防護」（immune_rainforest）場外適應力，能無懼雨林極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_wood_rainforest_monarch": {
+        "name": "超載雨林樹皇",
+        "codex_basic": "棲息於雨林進階地形的試煉宙獸（超載階），以絞殺榕氣根樹冠獸為核心形體。",
+        "codex_complete": "完成雨林地形試煉後解鎖完整考據：自少年階起天生持有「雨林防護」（immune_rainforest）場外適應力，能無懼雨林極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_water_vent_larva": {
+        "name": "熱泉幼魷",
+        "codex_basic": "棲息於深海進階地形的試煉宙獸（幼年階），以深淵熱泉吸血烏賊為核心形體。",
+        "codex_complete": "完成深海地形試煉後解鎖完整考據：幼年階尚未覺醒地形免疫，進化至少年階起將天生持有「深海防護」（immune_deep_sea）場外適應力。"
+      },
+      "trial_water_bathyal_squid": {
+        "name": "深層磷光魷",
+        "codex_basic": "棲息於深海進階地形的試煉宙獸（少年階），以深淵熱泉吸血烏賊為核心形體。",
+        "codex_complete": "完成深海地形試煉後解鎖完整考據：自少年階起天生持有「深海防護」（immune_deep_sea）場外適應力，能無懼深海極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_water_trench_kraken": {
+        "name": "海溝高壓巨魷",
+        "codex_basic": "棲息於深海進階地形的試煉宙獸（成年階），以深淵熱泉吸血烏賊為核心形體。",
+        "codex_complete": "完成深海地形試煉後解鎖完整考據：自少年階起天生持有「深海防護」（immune_deep_sea）場外適應力，能無懼深海極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_water_hadal_leviathan": {
+        "name": "超載超深淵魷皇",
+        "codex_basic": "棲息於深海進階地形的試煉宙獸（超載階），以深淵熱泉吸血烏賊為核心形體。",
+        "codex_complete": "完成深海地形試煉後解鎖完整考據：自少年階起天生持有「深海防護」（immune_deep_sea）場外適應力，能無懼深海極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_fire_cinder_newt": {
+        "name": "熔渣幼蜥",
+        "codex_basic": "棲息於火山進階地形的試煉宙獸（幼年階），以玄武岩熔爐蠑螈龍為核心形體。",
+        "codex_complete": "完成火山地形試煉後解鎖完整考據：幼年階尚未覺醒地形免疫，進化至少年階起將天生持有「火山防護」（immune_volcano）場外適應力。"
+      },
+      "trial_fire_basalt_drake": {
+        "name": "玄武熔岩蜥",
+        "codex_basic": "棲息於火山進階地形的試煉宙獸（少年階），以玄武岩熔爐蠑螈龍為核心形體。",
+        "codex_complete": "完成火山地形試煉後解鎖完整考據：自少年階起天生持有「火山防護」（immune_volcano）場外適應力，能無懼火山極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_fire_caldera_wyrm": {
+        "name": "火山口熔爐巨龍",
+        "codex_basic": "棲息於火山進階地形的試煉宙獸（成年階），以玄武岩熔爐蠑螈龍為核心形體。",
+        "codex_complete": "完成火山地形試煉後解鎖完整考據：自少年階起天生持有「火山防護」（immune_volcano）場外適應力，能無懼火山極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_fire_magma_emperor": {
+        "name": "超載地幔熔龍皇",
+        "codex_basic": "棲息於火山進階地形的試煉宙獸（超載階），以玄武岩熔爐蠑螈龍為核心形體。",
+        "codex_complete": "完成火山地形試煉後解鎖完整考據：自少年階起天生持有「火山防護」（immune_volcano）場外適應力，能無懼火山極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_earth_shale_mite": {
+        "name": "頁岩幼甲蟲",
+        "codex_basic": "棲息於洞窟進階地形的試煉宙獸（幼年階），以地底紫晶簇鑽岩盲蝦為核心形體。",
+        "codex_complete": "完成洞窟地形試煉後解鎖完整考據：幼年階尚未覺醒地形免疫，進化至少年階起將天生持有「洞窟防護」（immune_cave）場外適應力。"
+      },
+      "trial_earth_vein_borer": {
+        "name": "礦脈鑽岩蟹",
+        "codex_basic": "棲息於洞窟進階地形的試煉宙獸（少年階），以地底紫晶簇鑽岩盲蝦為核心形體。",
+        "codex_complete": "完成洞窟地形試煉後解鎖完整考據：自少年階起天生持有「洞窟防護」（immune_cave）場外適應力，能無懼洞窟極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_earth_geode_colossus": {
+        "name": "晶洞岩壁巨螯",
+        "codex_basic": "棲息於洞窟進階地形的試煉宙獸（成年階），以地底紫晶簇鑽岩盲蝦為核心形體。",
+        "codex_complete": "完成洞窟地形試煉後解鎖完整考據：自少年階起天生持有「洞窟防護」（immune_cave）場外適應力，能無懼洞窟極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_earth_strata_sovereign": {
+        "name": "超載地層晶皇",
+        "codex_basic": "棲息於洞窟進階地形的試煉宙獸（超載階），以地底紫晶簇鑽岩盲蝦為核心形體。",
+        "codex_complete": "完成洞窟地形試煉後解鎖完整考據：自少年階起天生持有「洞窟防護」（immune_cave）場外適應力，能無懼洞窟極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_ice_floe_pup": {
+        "name": "浮冰幼海象",
+        "codex_basic": "棲息於冰原進階地形的試煉宙獸（幼年階），以冰棚極光角海象巨獸為核心形體。",
+        "codex_complete": "完成冰原地形試煉後解鎖完整考據：幼年階尚未覺醒地形免疫，進化至少年階起將天生持有「冰原防護」（immune_ice_cap）場外適應力。"
+      },
+      "trial_ice_tusk_breaker": {
+        "name": "破冰長牙獸",
+        "codex_basic": "棲息於冰原進階地形的試煉宙獸（少年階），以冰棚極光角海象巨獸為核心形體。",
+        "codex_complete": "完成冰原地形試煉後解鎖完整考據：自少年階起天生持有「冰原防護」（immune_ice_cap）場外適應力，能無懼冰原極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_ice_shelf_behemoth": {
+        "name": "冰棚極凍巨象",
+        "codex_basic": "棲息於冰原進階地形的試煉宙獸（成年階），以冰棚極光角海象巨獸為核心形體。",
+        "codex_complete": "完成冰原地形試煉後解鎖完整考據：自少年階起天生持有「冰原防護」（immune_ice_cap）場外適應力，能無懼冰原極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_ice_cryo_sovereign": {
+        "name": "超載永凍冰棚皇",
+        "codex_basic": "棲息於冰原進階地形的試煉宙獸（超載階），以冰棚極光角海象巨獸為核心形體。",
+        "codex_complete": "完成冰原地形試煉後解鎖完整考據：自少年階起天生持有「冰原防護」（immune_ice_cap）場外適應力，能無懼冰原極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_thunder_spark_chime": {
+        "name": "電弧小風鈴",
+        "codex_basic": "棲息於高塔進階地形的試煉宙獸（幼年階），以特斯拉避雷針鐘樓靈為核心形體。",
+        "codex_complete": "完成高塔地形試煉後解鎖完整考據：幼年階尚未覺醒地形免疫，進化至少年階起將天生持有「高塔防護」（immune_tower）場外適應力。"
+      },
+      "trial_thunder_coil_bell": {
+        "name": "線圈雷鐘靈",
+        "codex_basic": "棲息於高塔進階地形的試煉宙獸（少年階），以特斯拉避雷針鐘樓靈為核心形體。",
+        "codex_complete": "完成高塔地形試煉後解鎖完整考據：自少年階起天生持有「高塔防護」（immune_tower）場外適應力，能無懼高塔極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_thunder_spire_conductor": {
+        "name": "避雷尖塔主宰",
+        "codex_basic": "棲息於高塔進階地形的試煉宙獸（成年階），以特斯拉避雷針鐘樓靈為核心形體。",
+        "codex_complete": "完成高塔地形試煉後解鎖完整考據：自少年階起天生持有「高塔防護」（immune_tower）場外適應力，能無懼高塔極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_thunder_tesla_archon": {
+        "name": "超載千兆雷塔皇",
+        "codex_basic": "棲息於高塔進階地形的試煉宙獸（超載階），以特斯拉避雷針鐘樓靈為核心形體。",
+        "codex_complete": "完成高塔地形試煉後解鎖完整考據：自少年階起天生持有「高塔防護」（immune_tower）場外適應力，能無懼高塔極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_wind_vane_chick": {
+        "name": "風標幼信天翁",
+        "codex_basic": "棲息於太空進階地形的試煉宙獸（幼年階），以太陽帆軌道信天翁為核心形體。",
+        "codex_complete": "完成太空地形試煉後解鎖完整考據：幼年階尚未覺醒地形免疫，進化至少年階起將天生持有「太空防護」（immune_space）場外適應力。"
+      },
+      "trial_wind_jet_glider": {
+        "name": "噴流翼信天翁",
+        "codex_basic": "棲息於太空進階地形的試煉宙獸（少年階），以太陽帆軌道信天翁為核心形體。",
+        "codex_complete": "完成太空地形試煉後解鎖完整考據：自少年階起天生持有「太空防護」（immune_space）場外適應力，能無懼太空極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_wind_orbital_albatross": {
+        "name": "星軌太陽帆巨鷗",
+        "codex_basic": "棲息於太空進階地形的試煉宙獸（成年階），以太陽帆軌道信天翁為核心形體。",
+        "codex_complete": "完成太空地形試煉後解鎖完整考據：自少年階起天生持有「太空防護」（immune_space）場外適應力，能無懼太空極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_wind_exosphere_seraph": {
+        "name": "超載外氣層帆皇",
+        "codex_basic": "棲息於太空進階地形的試煉宙獸（超載階），以太陽帆軌道信天翁為核心形體。",
+        "codex_complete": "完成太空地形試煉後解鎖完整考據：自少年階起天生持有「太空防護」（immune_space）場外適應力，能無懼太空極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_shadow_key_wisp": {
+        "name": "迷鎖幼影靈",
+        "codex_basic": "棲息於迷宮進階地形的試煉宙獸（幼年階），以無盡迴廊影鏡牛頭靈為核心形體。",
+        "codex_complete": "完成迷宮地形試煉後解鎖完整考據：幼年階尚未覺醒地形免疫，進化至少年階起將天生持有「迷宮防護」（immune_labyrinth）場外適應力。"
+      },
+      "trial_shadow_corridor_hound": {
+        "name": "迴廊折影獸",
+        "codex_basic": "棲息於迷宮進階地形的試煉宙獸（少年階），以無盡迴廊影鏡牛頭靈為核心形體。",
+        "codex_complete": "完成迷宮地形試煉後解鎖完整考據：自少年階起天生持有「迷宮防護」（immune_labyrinth）場外適應力，能無懼迷宮極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_shadow_labyrinth_warden": {
+        "name": "迷宮鏡影守主",
+        "codex_basic": "棲息於迷宮進階地形的試煉宙獸（成年階），以無盡迴廊影鏡牛頭靈為核心形體。",
+        "codex_complete": "完成迷宮地形試煉後解鎖完整考據：自少年階起天生持有「迷宮防護」（immune_labyrinth）場外適應力，能無懼迷宮極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_shadow_umbral_minotaur": {
+        "name": "超載永夜迷宮皇",
+        "codex_basic": "棲息於迷宮進階地形的試煉宙獸（超載階），以無盡迴廊影鏡牛頭靈為核心形體。",
+        "codex_complete": "完成迷宮地形試煉後解鎖完整考據：自少年階起天生持有「迷宮防護」（immune_labyrinth）場外適應力，能無懼迷宮極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_light_prism_acolyte": {
+        "name": "稜鏡幼侍偶",
+        "codex_basic": "棲息於神殿進階地形的試煉宙獸（幼年階），以日晷金輪聖殿司祭偶為核心形體。",
+        "codex_complete": "完成神殿地形試煉後解鎖完整考據：幼年階尚未覺醒地形免疫，進化至少年階起將天生持有「神殿防護」（immune_temple）場外適應力。"
+      },
+      "trial_light_sundial_keeper": {
+        "name": "日晷守殿偶",
+        "codex_basic": "棲息於神殿進階地形的試煉宙獸（少年階），以日晷金輪聖殿司祭偶為核心形體。",
+        "codex_complete": "完成神殿地形試煉後解鎖完整考據：自少年階起天生持有「神殿防護」（immune_temple）場外適應力，能無懼神殿極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_light_sanctum_arbiter": {
+        "name": "永晝神殿裁決者",
+        "codex_basic": "棲息於神殿進階地形的試煉宙獸（成年階），以日晷金輪聖殿司祭偶為核心形體。",
+        "codex_complete": "完成神殿地形試煉後解鎖完整考據：自少年階起天生持有「神殿防護」（immune_temple）場外適應力，能無懼神殿極端環境危害，並於超載階解放專屬終結技。"
+      },
+      "trial_light_solstice_archon": {
+        "name": "超載至日神殿皇",
+        "codex_basic": "棲息於神殿進階地形的試煉宙獸（超載階），以日晷金輪聖殿司祭偶為核心形體。",
+        "codex_complete": "完成神殿地形試煉後解鎖完整考據：自少年階起天生持有「神殿防護」（immune_temple）場外適應力，能無懼神殿極端環境危害，並於超載階解放專屬終結技。"
+      }
+    },
+    "en": {
+      "trial_metal_relay_cub": {
+        "name": "Relaycub",
+        "codex_basic": "A juvenile-stage trial guardian native to the laboratory advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the laboratory trial: still developing terrain adaptation as a juvenile, and awakens Laboratory Immunity\n(immune_laboratory) upon evolving to the adolescent stage."
+      },
+      "trial_metal_busbar_hound": {
+        "name": "Busbaround",
+        "codex_basic": "A adolescent-stage trial guardian native to the laboratory advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the laboratory trial: bears Laboratory Immunity (immune_laboratory) from the adolescent stage onward to traverse extreme\nlaboratory hazards unscathed."
+      },
+      "trial_metal_turbine_warden": {
+        "name": "Turbwarden",
+        "codex_basic": "A adult-stage trial guardian native to the laboratory advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the laboratory trial: bears Laboratory Immunity (immune_laboratory) from the adolescent stage onward to traverse extreme\nlaboratory hazards unscathed."
+      },
+      "trial_metal_core_sovereign": {
+        "name": "Coreveign",
+        "codex_basic": "A overload-stage trial guardian native to the laboratory advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the laboratory trial: bears Laboratory Immunity (immune_laboratory) from the adolescent stage onward to traverse extreme\nlaboratory hazards unscathed."
+      },
+      "trial_wood_epiphyte_sprout": {
+        "name": "Episprout",
+        "codex_basic": "A juvenile-stage trial guardian native to the rainforest advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the rainforest trial: still developing terrain adaptation as a juvenile, and awakens Rainforest Immunity\n(immune_rainforest) upon evolving to the adolescent stage."
+      },
+      "trial_wood_liana_stalker": {
+        "name": "Lianalker",
+        "codex_basic": "A adolescent-stage trial guardian native to the rainforest advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the rainforest trial: bears Rainforest Immunity (immune_rainforest) from the adolescent stage onward to traverse extreme\nrainforest hazards unscathed."
+      },
+      "trial_wood_banyan_titan": {
+        "name": "Banytitan",
+        "codex_basic": "A adult-stage trial guardian native to the rainforest advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the rainforest trial: bears Rainforest Immunity (immune_rainforest) from the adolescent stage onward to traverse extreme\nrainforest hazards unscathed."
+      },
+      "trial_wood_rainforest_monarch": {
+        "name": "Sylvanarch",
+        "codex_basic": "A overload-stage trial guardian native to the rainforest advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the rainforest trial: bears Rainforest Immunity (immune_rainforest) from the adolescent stage onward to traverse extreme\nrainforest hazards unscathed."
+      },
+      "trial_water_vent_larva": {
+        "name": "Ventlarva",
+        "codex_basic": "A juvenile-stage trial guardian native to the deep-sea advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the deep-sea trial: still developing terrain adaptation as a juvenile, and awakens Deep-Sea Immunity (immune_deep_sea) upon\nevolving to the adolescent stage."
+      },
+      "trial_water_bathyal_squid": {
+        "name": "Bathysquid",
+        "codex_basic": "A adolescent-stage trial guardian native to the deep-sea advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the deep-sea trial: bears Deep-Sea Immunity (immune_deep_sea) from the adolescent stage onward to traverse extreme deep-sea\nhazards unscathed."
+      },
+      "trial_water_trench_kraken": {
+        "name": "Trenchken",
+        "codex_basic": "A adult-stage trial guardian native to the deep-sea advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the deep-sea trial: bears Deep-Sea Immunity (immune_deep_sea) from the adolescent stage onward to traverse extreme deep-sea\nhazards unscathed."
+      },
+      "trial_water_hadal_leviathan": {
+        "name": "Hadalken",
+        "codex_basic": "A overload-stage trial guardian native to the deep-sea advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the deep-sea trial: bears Deep-Sea Immunity (immune_deep_sea) from the adolescent stage onward to traverse extreme deep-sea\nhazards unscathed."
+      },
+      "trial_fire_cinder_newt": {
+        "name": "Cindernewt",
+        "codex_basic": "A juvenile-stage trial guardian native to the volcanic advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the volcanic trial: still developing terrain adaptation as a juvenile, and awakens Volcanic Immunity (immune_volcano) upon\nevolving to the adolescent stage."
+      },
+      "trial_fire_basalt_drake": {
+        "name": "Basaldrake",
+        "codex_basic": "A adolescent-stage trial guardian native to the volcanic advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the volcanic trial: bears Volcanic Immunity (immune_volcano) from the adolescent stage onward to traverse extreme volcanic\nhazards unscathed."
+      },
+      "trial_fire_caldera_wyrm": {
+        "name": "Caldewyrm",
+        "codex_basic": "A adult-stage trial guardian native to the volcanic advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the volcanic trial: bears Volcanic Immunity (immune_volcano) from the adolescent stage onward to traverse extreme volcanic\nhazards unscathed."
+      },
+      "trial_fire_magma_emperor": {
+        "name": "Magmaperor",
+        "codex_basic": "A overload-stage trial guardian native to the volcanic advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the volcanic trial: bears Volcanic Immunity (immune_volcano) from the adolescent stage onward to traverse extreme volcanic\nhazards unscathed."
+      },
+      "trial_earth_shale_mite": {
+        "name": "Shalemite",
+        "codex_basic": "A juvenile-stage trial guardian native to the cavern advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the cavern trial: still developing terrain adaptation as a juvenile, and awakens Cavern Immunity (immune_cave) upon\nevolving to the adolescent stage."
+      },
+      "trial_earth_vein_borer": {
+        "name": "Veinborer",
+        "codex_basic": "A adolescent-stage trial guardian native to the cavern advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the cavern trial: bears Cavern Immunity (immune_cave) from the adolescent stage onward to traverse extreme cavern hazards\nunscathed."
+      },
+      "trial_earth_geode_colossus": {
+        "name": "Geodoloss",
+        "codex_basic": "A adult-stage trial guardian native to the cavern advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the cavern trial: bears Cavern Immunity (immune_cave) from the adolescent stage onward to traverse extreme cavern hazards\nunscathed."
+      },
+      "trial_earth_strata_sovereign": {
+        "name": "Strataveign",
+        "codex_basic": "A overload-stage trial guardian native to the cavern advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the cavern trial: bears Cavern Immunity (immune_cave) from the adolescent stage onward to traverse extreme cavern hazards\nunscathed."
+      },
+      "trial_ice_floe_pup": {
+        "name": "Floepup",
+        "codex_basic": "A juvenile-stage trial guardian native to the ice-cap advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the ice-cap trial: still developing terrain adaptation as a juvenile, and awakens Ice-Cap Immunity (immune_ice_cap) upon\nevolving to the adolescent stage."
+      },
+      "trial_ice_tusk_breaker": {
+        "name": "Tuskbreak",
+        "codex_basic": "A adolescent-stage trial guardian native to the ice-cap advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the ice-cap trial: bears Ice-Cap Immunity (immune_ice_cap) from the adolescent stage onward to traverse extreme ice-cap\nhazards unscathed."
+      },
+      "trial_ice_shelf_behemoth": {
+        "name": "Shelfhemoth",
+        "codex_basic": "A adult-stage trial guardian native to the ice-cap advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the ice-cap trial: bears Ice-Cap Immunity (immune_ice_cap) from the adolescent stage onward to traverse extreme ice-cap\nhazards unscathed."
+      },
+      "trial_ice_cryo_sovereign": {
+        "name": "Cryoveign",
+        "codex_basic": "A overload-stage trial guardian native to the ice-cap advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the ice-cap trial: bears Ice-Cap Immunity (immune_ice_cap) from the adolescent stage onward to traverse extreme ice-cap\nhazards unscathed."
+      },
+      "trial_thunder_spark_chime": {
+        "name": "Sparkchime",
+        "codex_basic": "A juvenile-stage trial guardian native to the sky-tower advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the sky-tower trial: still developing terrain adaptation as a juvenile, and awakens Tower Immunity (immune_tower) upon\nevolving to the adolescent stage."
+      },
+      "trial_thunder_coil_bell": {
+        "name": "Coilbell",
+        "codex_basic": "A adolescent-stage trial guardian native to the sky-tower advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the sky-tower trial: bears Tower Immunity (immune_tower) from the adolescent stage onward to traverse extreme sky-tower\nhazards unscathed."
+      },
+      "trial_thunder_spire_conductor": {
+        "name": "Spireduct",
+        "codex_basic": "A adult-stage trial guardian native to the sky-tower advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the sky-tower trial: bears Tower Immunity (immune_tower) from the adolescent stage onward to traverse extreme sky-tower\nhazards unscathed."
+      },
+      "trial_thunder_tesla_archon": {
+        "name": "Teslarchon",
+        "codex_basic": "A overload-stage trial guardian native to the sky-tower advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the sky-tower trial: bears Tower Immunity (immune_tower) from the adolescent stage onward to traverse extreme sky-tower\nhazards unscathed."
+      },
+      "trial_wind_vane_chick": {
+        "name": "Vanechick",
+        "codex_basic": "A juvenile-stage trial guardian native to the orbital space advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the orbital space trial: still developing terrain adaptation as a juvenile, and awakens Space Immunity (immune_space) upon\nevolving to the adolescent stage."
+      },
+      "trial_wind_jet_glider": {
+        "name": "Jetglider",
+        "codex_basic": "A adolescent-stage trial guardian native to the orbital space advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the orbital space trial: bears Space Immunity (immune_space) from the adolescent stage onward to traverse extreme orbital\nspace hazards unscathed."
+      },
+      "trial_wind_orbital_albatross": {
+        "name": "Orbitalba",
+        "codex_basic": "A adult-stage trial guardian native to the orbital space advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the orbital space trial: bears Space Immunity (immune_space) from the adolescent stage onward to traverse extreme orbital\nspace hazards unscathed."
+      },
+      "trial_wind_exosphere_seraph": {
+        "name": "Exoseraph",
+        "codex_basic": "A overload-stage trial guardian native to the orbital space advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the orbital space trial: bears Space Immunity (immune_space) from the adolescent stage onward to traverse extreme orbital\nspace hazards unscathed."
+      },
+      "trial_shadow_key_wisp": {
+        "name": "Keywisp",
+        "codex_basic": "A juvenile-stage trial guardian native to the labyrinth advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the labyrinth trial: still developing terrain adaptation as a juvenile, and awakens Labyrinth Immunity (immune_labyrinth)\nupon evolving to the adolescent stage."
+      },
+      "trial_shadow_corridor_hound": {
+        "name": "Corrihound",
+        "codex_basic": "A adolescent-stage trial guardian native to the labyrinth advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the labyrinth trial: bears Labyrinth Immunity (immune_labyrinth) from the adolescent stage onward to traverse extreme\nlabyrinth hazards unscathed."
+      },
+      "trial_shadow_labyrinth_warden": {
+        "name": "Labywarden",
+        "codex_basic": "A adult-stage trial guardian native to the labyrinth advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the labyrinth trial: bears Labyrinth Immunity (immune_labyrinth) from the adolescent stage onward to traverse extreme\nlabyrinth hazards unscathed."
+      },
+      "trial_shadow_umbral_minotaur": {
+        "name": "Umbrataur",
+        "codex_basic": "A overload-stage trial guardian native to the labyrinth advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the labyrinth trial: bears Labyrinth Immunity (immune_labyrinth) from the adolescent stage onward to traverse extreme\nlabyrinth hazards unscathed."
+      },
+      "trial_light_prism_acolyte": {
+        "name": "Prismolyte",
+        "codex_basic": "A juvenile-stage trial guardian native to the temple advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the temple trial: still developing terrain adaptation as a juvenile, and awakens Temple Immunity (immune_temple) upon\nevolving to the adolescent stage."
+      },
+      "trial_light_sundial_keeper": {
+        "name": "Dialkeeper",
+        "codex_basic": "A adolescent-stage trial guardian native to the temple advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the temple trial: bears Temple Immunity (immune_temple) from the adolescent stage onward to traverse extreme temple hazards\nunscathed."
+      },
+      "trial_light_sanctum_arbiter": {
+        "name": "Sanctbiter",
+        "codex_basic": "A adult-stage trial guardian native to the temple advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the temple trial: bears Temple Immunity (immune_temple) from the adolescent stage onward to traverse extreme temple hazards\nunscathed."
+      },
+      "trial_light_solstice_archon": {
+        "name": "Solstarchon",
+        "codex_basic": "A overload-stage trial guardian native to the temple advanced terrain.",
+        "codex_complete": "Full dossier unlocked after clearing the temple trial: bears Temple Immunity (immune_temple) from the adolescent stage onward to traverse extreme temple hazards\nunscathed."
+      }
+    },
+    "ja": {
+      "trial_metal_relay_cub": {
+        "name": "リレーカブ",
+        "codex_basic": "電算機室の高度な地形に棲息する試練宙獣（幼体）。",
+        "codex_complete": "電算機室試練の踏破で完全解禁：幼体では地形耐性が未覚醒だが、少年体へ進化すると「電算機室耐性」（immune_laboratory）を獲得する。"
+      },
+      "trial_metal_busbar_hound": {
+        "name": "バスバーハウンド",
+        "codex_basic": "電算機室の高度な地形に棲息する試練宙獣（少年体）。",
+        "codex_complete": "電算機室試練の踏破で完全解禁：少年体以降は「電算機室耐性」（immune_laboratory）を備え、過酷な電算機室の環境災害を無効化する。"
+      },
+      "trial_metal_turbine_warden": {
+        "name": "タービンウォーデン",
+        "codex_basic": "電算機室の高度な地形に棲息する試練宙獣（成体）。",
+        "codex_complete": "電算機室試練の踏破で完全解禁：少年体以降は「電算機室耐性」（immune_laboratory）を備え、過酷な電算機室の環境災害を無効化する。"
+      },
+      "trial_metal_core_sovereign": {
+        "name": "コアソブリン",
+        "codex_basic": "電算機室の高度な地形に棲息する試練宙獣（過負荷体）。",
+        "codex_complete": "電算機室試練の踏破で完全解禁：少年体以降は「電算機室耐性」（immune_laboratory）を備え、過酷な電算機室の環境災害を無効化する。"
+      },
+      "trial_wood_epiphyte_sprout": {
+        "name": "エピスプラウト",
+        "codex_basic": "熱帯雨林の高度な地形に棲息する試練宙獣（幼体）。",
+        "codex_complete": "熱帯雨林試練の踏破で完全解禁：幼体では地形耐性が未覚醒だが、少年体へ進化すると「熱帯雨林耐性」（immune_rainforest）を獲得する。"
+      },
+      "trial_wood_liana_stalker": {
+        "name": "リアナストーカー",
+        "codex_basic": "熱帯雨林の高度な地形に棲息する試練宙獣（少年体）。",
+        "codex_complete": "熱帯雨林試練の踏破で完全解禁：少年体以降は「熱帯雨林耐性」（immune_rainforest）を備え、過酷な熱帯雨林の環境災害を無効化する。"
+      },
+      "trial_wood_banyan_titan": {
+        "name": "バンヤンタイタン",
+        "codex_basic": "熱帯雨林の高度な地形に棲息する試練宙獣（成体）。",
+        "codex_complete": "熱帯雨林試練の踏破で完全解禁：少年体以降は「熱帯雨林耐性」（immune_rainforest）を備え、過酷な熱帯雨林の環境災害を無効化する。"
+      },
+      "trial_wood_rainforest_monarch": {
+        "name": "シルヴァナーチ",
+        "codex_basic": "熱帯雨林の高度な地形に棲息する試練宙獣（過負荷体）。",
+        "codex_complete": "熱帯雨林試練の踏破で完全解禁：少年体以降は「熱帯雨林耐性」（immune_rainforest）を備え、過酷な熱帯雨林の環境災害を無効化する。"
+      },
+      "trial_water_vent_larva": {
+        "name": "ベントラーヴァ",
+        "codex_basic": "深海の高度な地形に棲息する試練宙獣（幼体）。",
+        "codex_complete": "深海試練の踏破で完全解禁：幼体では地形耐性が未覚醒だが、少年体へ進化すると「深海耐性」（immune_deep_sea）を獲得する。"
+      },
+      "trial_water_bathyal_squid": {
+        "name": "バシスクイッド",
+        "codex_basic": "深海の高度な地形に棲息する試練宙獣（少年体）。",
+        "codex_complete": "深海試練の踏破で完全解禁：少年体以降は「深海耐性」（immune_deep_sea）を備え、過酷な深海の環境災害を無効化する。"
+      },
+      "trial_water_trench_kraken": {
+        "name": "トレンチクラーケン",
+        "codex_basic": "深海の高度な地形に棲息する試練宙獣（成体）。",
+        "codex_complete": "深海試練の踏破で完全解禁：少年体以降は「深海耐性」（immune_deep_sea）を備え、過酷な深海の環境災害を無効化する。"
+      },
+      "trial_water_hadal_leviathan": {
+        "name": "ハダルリヴァイアサン",
+        "codex_basic": "深海の高度な地形に棲息する試練宙獣（過負荷体）。",
+        "codex_complete": "深海試練の踏破で完全解禁：少年体以降は「深海耐性」（immune_deep_sea）を備え、過酷な深海の環境災害を無効化する。"
+      },
+      "trial_fire_cinder_newt": {
+        "name": "シンダーニュート",
+        "codex_basic": "火山の高度な地形に棲息する試練宙獣（幼体）。",
+        "codex_complete": "火山試練の踏破で完全解禁：幼体では地形耐性が未覚醒だが、少年体へ進化すると「火山耐性」（immune_volcano）を獲得する。"
+      },
+      "trial_fire_basalt_drake": {
+        "name": "バサルトドレイク",
+        "codex_basic": "火山の高度な地形に棲息する試練宙獣（少年体）。",
+        "codex_complete": "火山試練の踏破で完全解禁：少年体以降は「火山耐性」（immune_volcano）を備え、過酷な火山の環境災害を無効化する。"
+      },
+      "trial_fire_caldera_wyrm": {
+        "name": "カルデラワーム",
+        "codex_basic": "火山の高度な地形に棲息する試練宙獣（成体）。",
+        "codex_complete": "火山試練の踏破で完全解禁：少年体以降は「火山耐性」（immune_volcano）を備え、過酷な火山の環境災害を無効化する。"
+      },
+      "trial_fire_magma_emperor": {
+        "name": "マグマエンペラー",
+        "codex_basic": "火山の高度な地形に棲息する試練宙獣（過負荷体）。",
+        "codex_complete": "火山試練の踏破で完全解禁：少年体以降は「火山耐性」（immune_volcano）を備え、過酷な火山の環境災害を無効化する。"
+      },
+      "trial_earth_shale_mite": {
+        "name": "シェールマイト",
+        "codex_basic": "洞窟の高度な地形に棲息する試練宙獣（幼体）。",
+        "codex_complete": "洞窟試練の踏破で完全解禁：幼体では地形耐性が未覚醒だが、少年体へ進化すると「洞窟耐性」（immune_cave）を獲得する。"
+      },
+      "trial_earth_vein_borer": {
+        "name": "ヴェインボーラー",
+        "codex_basic": "洞窟の高度な地形に棲息する試練宙獣（少年体）。",
+        "codex_complete": "洞窟試練の踏破で完全解禁：少年体以降は「洞窟耐性」（immune_cave）を備え、過酷な洞窟の環境災害を無効化する。"
+      },
+      "trial_earth_geode_colossus": {
+        "name": "ジオードコロッサス",
+        "codex_basic": "洞窟の高度な地形に棲息する試練宙獣（成体）。",
+        "codex_complete": "洞窟試練の踏破で完全解禁：少年体以降は「洞窟耐性」（immune_cave）を備え、過酷な洞窟の環境災害を無効化する。"
+      },
+      "trial_earth_strata_sovereign": {
+        "name": "ストラータソブリン",
+        "codex_basic": "洞窟の高度な地形に棲息する試練宙獣（過負荷体）。",
+        "codex_complete": "洞窟試練の踏破で完全解禁：少年体以降は「洞窟耐性」（immune_cave）を備え、過酷な洞窟の環境災害を無効化する。"
+      },
+      "trial_ice_floe_pup": {
+        "name": "フローパップ",
+        "codex_basic": "氷原の高度な地形に棲息する試練宙獣（幼体）。",
+        "codex_complete": "氷原試練の踏破で完全解禁：幼体では地形耐性が未覚醒だが、少年体へ進化すると「氷原耐性」（immune_ice_cap）を獲得する。"
+      },
+      "trial_ice_tusk_breaker": {
+        "name": "タスクブレイカー",
+        "codex_basic": "氷原の高度な地形に棲息する試練宙獣（少年体）。",
+        "codex_complete": "氷原試練の踏破で完全解禁：少年体以降は「氷原耐性」（immune_ice_cap）を備え、過酷な氷原の環境災害を無効化する。"
+      },
+      "trial_ice_shelf_behemoth": {
+        "name": "シェルフベヒーモス",
+        "codex_basic": "氷原の高度な地形に棲息する試練宙獣（成体）。",
+        "codex_complete": "氷原試練の踏破で完全解禁：少年体以降は「氷原耐性」（immune_ice_cap）を備え、過酷な氷原の環境災害を無効化する。"
+      },
+      "trial_ice_cryo_sovereign": {
+        "name": "クライオソブリン",
+        "codex_basic": "氷原の高度な地形に棲息する試練宙獣（過負荷体）。",
+        "codex_complete": "氷原試練の踏破で完全解禁：少年体以降は「氷原耐性」（immune_ice_cap）を備え、過酷な氷原の環境災害を無効化する。"
+      },
+      "trial_thunder_spark_chime": {
+        "name": "スパークチャイム",
+        "codex_basic": "高塔の高度な地形に棲息する試練宙獣（幼体）。",
+        "codex_complete": "高塔試練の踏破で完全解禁：幼体では地形耐性が未覚醒だが、少年体へ進化すると「高塔耐性」（immune_tower）を獲得する。"
+      },
+      "trial_thunder_coil_bell": {
+        "name": "コイルベル",
+        "codex_basic": "高塔の高度な地形に棲息する試練宙獣（少年体）。",
+        "codex_complete": "高塔試練の踏破で完全解禁：少年体以降は「高塔耐性」（immune_tower）を備え、過酷な高塔の環境災害を無効化する。"
+      },
+      "trial_thunder_spire_conductor": {
+        "name": "スパイアコンダクター",
+        "codex_basic": "高塔の高度な地形に棲息する試練宙獣（成体）。",
+        "codex_complete": "高塔試練の踏破で完全解禁：少年体以降は「高塔耐性」（immune_tower）を備え、過酷な高塔の環境災害を無効化する。"
+      },
+      "trial_thunder_tesla_archon": {
+        "name": "テスラアーコン",
+        "codex_basic": "高塔の高度な地形に棲息する試練宙獣（過負荷体）。",
+        "codex_complete": "高塔試練の踏破で完全解禁：少年体以降は「高塔耐性」（immune_tower）を備え、過酷な高塔の環境災害を無効化する。"
+      },
+      "trial_wind_vane_chick": {
+        "name": "ヴェインチック",
+        "codex_basic": "宇宙空間の高度な地形に棲息する試練宙獣（幼体）。",
+        "codex_complete": "宇宙空間試練の踏破で完全解禁：幼体では地形耐性が未覚醒だが、少年体へ進化すると「宇宙耐性」（immune_space）を獲得する。"
+      },
+      "trial_wind_jet_glider": {
+        "name": "ジェットグライダー",
+        "codex_basic": "宇宙空間の高度な地形に棲息する試練宙獣（少年体）。",
+        "codex_complete": "宇宙空間試練の踏破で完全解禁：少年体以降は「宇宙耐性」（immune_space）を備え、過酷な宇宙空間の環境災害を無効化する。"
+      },
+      "trial_wind_orbital_albatross": {
+        "name": "オービタルバトロス",
+        "codex_basic": "宇宙空間の高度な地形に棲息する試練宙獣（成体）。",
+        "codex_complete": "宇宙空間試練の踏破で完全解禁：少年体以降は「宇宙耐性」（immune_space）を備え、過酷な宇宙空間の環境災害を無効化する。"
+      },
+      "trial_wind_exosphere_seraph": {
+        "name": "エクソセラフ",
+        "codex_basic": "宇宙空間の高度な地形に棲息する試練宙獣（過負荷体）。",
+        "codex_complete": "宇宙空間試練の踏破で完全解禁：少年体以降は「宇宙耐性」（immune_space）を備え、過酷な宇宙空間の環境災害を無効化する。"
+      },
+      "trial_shadow_key_wisp": {
+        "name": "キーウィスプ",
+        "codex_basic": "迷宮の高度な地形に棲息する試練宙獣（幼体）。",
+        "codex_complete": "迷宮試練の踏破で完全解禁：幼体では地形耐性が未覚醒だが、少年体へ進化すると「迷宮耐性」（immune_labyrinth）を獲得する。"
+      },
+      "trial_shadow_corridor_hound": {
+        "name": "コリドーハウンド",
+        "codex_basic": "迷宮の高度な地形に棲息する試練宙獣（少年体）。",
+        "codex_complete": "迷宮試練の踏破で完全解禁：少年体以降は「迷宮耐性」（immune_labyrinth）を備え、過酷な迷宮の環境災害を無効化する。"
+      },
+      "trial_shadow_labyrinth_warden": {
+        "name": "ラビリンスウォーデン",
+        "codex_basic": "迷宮の高度な地形に棲息する試練宙獣（成体）。",
+        "codex_complete": "迷宮試練の踏破で完全解禁：少年体以降は「迷宮耐性」（immune_labyrinth）を備え、過酷な迷宮の環境災害を無効化する。"
+      },
+      "trial_shadow_umbral_minotaur": {
+        "name": "アンブラタウロス",
+        "codex_basic": "迷宮の高度な地形に棲息する試練宙獣（過負荷体）。",
+        "codex_complete": "迷宮試練の踏破で完全解禁：少年体以降は「迷宮耐性」（immune_labyrinth）を備え、過酷な迷宮の環境災害を無効化する。"
+      },
+      "trial_light_prism_acolyte": {
+        "name": "プリズムアコライト",
+        "codex_basic": "神殿の高度な地形に棲息する試練宙獣（幼体）。",
+        "codex_complete": "神殿試練の踏破で完全解禁：幼体では地形耐性が未覚醒だが、少年体へ進化すると「神殿耐性」（immune_temple）を獲得する。"
+      },
+      "trial_light_sundial_keeper": {
+        "name": "ダイヤルキーパー",
+        "codex_basic": "神殿の高度な地形に棲息する試練宙獣（少年体）。",
+        "codex_complete": "神殿試練の踏破で完全解禁：少年体以降は「神殿耐性」（immune_temple）を備え、過酷な神殿の環境災害を無効化する。"
+      },
+      "trial_light_sanctum_arbiter": {
+        "name": "サンクタムアービター",
+        "codex_basic": "神殿の高度な地形に棲息する試練宙獣（成体）。",
+        "codex_complete": "神殿試練の踏破で完全解禁：少年体以降は「神殿耐性」（immune_temple）を備え、過酷な神殿の環境災害を無効化する。"
+      },
+      "trial_light_solstice_archon": {
+        "name": "ソルスティスアーコン",
+        "codex_basic": "神殿の高度な地形に棲息する試練宙獣（過負荷体）。",
+        "codex_complete": "神殿試練の踏破で完全解禁：少年体以降は「神殿耐性」（immune_temple）を備え、過酷な神殿の環境災害を無効化する。"
+      }
+    }
+  }
+}

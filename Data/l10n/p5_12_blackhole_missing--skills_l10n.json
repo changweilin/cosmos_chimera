@@ -1,0 +1,102 @@
+{
+  "schema_version": "2.0",
+  "task_id": "WAVE3A-ISSUE-04",
+  "baseline_commit": "1f9a3a11",
+  "counts_per_locale": {
+    "moves": 2,
+    "traits": 4,
+    "total": 6
+  },
+  "locales": {
+    "zh-TW": {
+      "moves": {
+        "earth_tunnel_collapse": {
+          "name": "重軛塌陷衝擊",
+          "description": "以重型挽馬之力震塌前方地層，造成地屬物理傷害並累積破甲值。"
+        },
+        "wind_razor_broadcast": {
+          "name": "齊鳴風刃廣播",
+          "description": "透過共鳴擴音角釋放直線風刃波，造成風屬能量傷害並累積亂流值。"
+        }
+      },
+      "traits": {
+        "trait_earth_gravity_clamp": {
+          "name": "重力鎖印",
+          "description": "常駐強化自身地屬抗性，穩固陣線不易動搖。"
+        },
+        "trait_shadow_horizon_tether": {
+          "name": "視界繫鏈",
+          "description": "常駐提升暗屬精熟，強化奇點領域壓制力。"
+        },
+        "trait_water_ink_redaction": {
+          "name": "墨潮塗銷",
+          "description": "常駐提升水屬精熟，以深淵墨潮強化控場與侵蝕。"
+        },
+        "trait_wind_cipher_cloak": {
+          "name": "密語風幕",
+          "description": "常駐提升風屬抗性，於隱匿與高速巡查時減輕衝擊。"
+        }
+      }
+    },
+    "en": {
+      "moves": {
+        "earth_tunnel_collapse": {
+          "name": "Tunnel Collapse",
+          "description": "Shatters the ground ahead with heavy draft force, dealing Earth physical damage and building Sunder."
+        },
+        "wind_razor_broadcast": {
+          "name": "Razor Broadcast",
+          "description": "Projects a resonant line of cutting wind, dealing Wind energy damage and applying Turbulent buildup."
+        }
+      },
+      "traits": {
+        "trait_earth_gravity_clamp": {
+          "name": "Gravity Clamp",
+          "description": "Permanently increases Earth resistance to anchor the creature against heavy blows."
+        },
+        "trait_shadow_horizon_tether": {
+          "name": "Horizon Tether",
+          "description": "Permanently raises Shadow mastery, amplifying singularity control."
+        },
+        "trait_water_ink_redaction": {
+          "name": "Ink Redaction",
+          "description": "Permanently raises Water mastery, empowering abyssal ink manipulation."
+        },
+        "trait_wind_cipher_cloak": {
+          "name": "Cipher Cloak",
+          "description": "Permanently increases Wind resistance during stealth and high-speed sweeps."
+        }
+      }
+    },
+    "ja": {
+      "moves": {
+        "earth_tunnel_collapse": {
+          "name": "重軛崩落撃",
+          "description": "重挽馬の脚力で前方の地盤を崩落させ、地属性物理ダメージと破甲蓄積を与える。"
+        },
+        "wind_razor_broadcast": {
+          "name": "斉鳴風刃放送",
+          "description": "共鳴角から直線状の風刃波を放ち、風属性エネルギーダメージと乱流蓄積を与える。"
+        }
+      },
+      "traits": {
+        "trait_earth_gravity_clamp": {
+          "name": "重力クランプ",
+          "description": "常時、自身の地属性耐性を高め、戦線を揺るぎなく保つ。"
+        },
+        "trait_shadow_horizon_tether": {
+          "name": "事象地平の繋留",
+          "description": "常時、闇属性熟練度を高め、特異点制圧力を強化する。"
+        },
+        "trait_water_ink_redaction": {
+          "name": "墨潮塗消",
+          "description": "常時、水属性熟練度を高め、深淵の墨潮による制圧力を強化する。"
+        },
+        "trait_wind_cipher_cloak": {
+          "name": "暗号風幕",
+          "description": "常時、風属性耐性を高め、隠密行動時の衝撃を和らげる。"
+        }
+      }
+    }
+  }
+}

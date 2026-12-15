@@ -14,6 +14,9 @@ namespace Cosmimera.WorldGen
     /// <remarks>
     /// Determinism: own stream <c>Pcg32(seed, 'U')</c>, independent of all other planners. Only places on seafloor with
     /// water depth &gt; 2 m, avoiding DeepSeaCity settlements and dungeon entrance landmarks.
+    /// Pre: valid PlanetConfig, seed, planetTypeId, and water-depth/blocking callbacks passed to Plan.
+    /// Post: deterministic UnderwaterLayout with seafloor features at depth &gt; 2 m.
+    /// Side effects: none.
     /// </remarks>
     public static class UnderwaterPlanner
     {

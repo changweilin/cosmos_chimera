@@ -1,0 +1,4627 @@
+{
+  "schema_version": "2.0",
+  "task_id": "P5-12-BLACKHOLE-DATA",
+  "baseline_commit": "1f9a3a11",
+  "counts_per_locale": {
+    "creatures": 76,
+    "moves": 22,
+    "relations": 38,
+    "blackhole_grunts": 40,
+    "blackhole_leaders": 5,
+    "amateur_battlers": 60,
+    "total": 241
+  },
+  "locales": {
+    "zh-TW": {
+      "creatures": {
+        "shadow_horizon_cub": {
+          "name": "視界幼鬣",
+          "description": "黑洞黨先鋒隊培育的幼年暗淵斑鬣狗，斜背覆有玄黑紫紋，頸部配戴微光吸積盤項圈，擅長嗅探異議者行蹤。"
+        },
+        "shadow_horizon_hyena": {
+          "name": "暗淵巡鬣",
+          "description": "體格漸趨強健的巡邏斑鬣狗，頸部吸積盤金環穩定旋轉，能成群圍獵目標並以碎骨顎口清除殘留痕跡。"
+        },
+        "shadow_horizon_crocuta": {
+          "name": "碎骨視界鬣",
+          "description": "黑洞黨暗域巡邏清道夫的成年主力，玄黑紫羅蘭斑紋間流轉吸積金芒，虛空顎口足以咬碎重甲與通訊機匣。"
+        },
+        "shadow_horizon_matriarch": {
+          "name": "超載蝕界鬣后",
+          "description": "突破臨界的暗淵鬣群首領，雙重吸積金環懸浮於肩背並牽引局部重力場，率領巡邏犬群吞噬一切異議火種。"
+        },
+        "shadow_micro_screen": {
+          "name": "微屏幼監",
+          "description": "幼年型態的黑洞黨監控構裝體，具備精巧復古黑曜映像管機身、雙兔耳天線與發光紫金事件視界獨眼。"
+        },
+        "shadow_wiretap_monitor": {
+          "name": "竊聽監屏",
+          "description": "進化為少年型態的竊聽終端，配備加寬黃銅鉚釘監視框體、雙側揚聲柵欄與高壓陰極射線線圈，專門截收地下通訊。"
+        },
+        "shadow_panoptic_screen": {
+          "name": "全視監控屏",
+          "description": "成年型態的倒角黑曜與古銅監控主屏，搭載曲面實體暗玻璃凝視之眼與拋物面雷達冠，將整片街區納入無死角監控。"
+        },
+        "shadow_horizon_panopticon": {
+          "name": "視界全監塔",
+          "description": "過載型態的巨型全景監視陣列，主屏結合四座側翼副監控屏、高壓雷達冠與絕緣電纜三爪臂，令目標無所遁形。"
+        },
+        "metal_gimbal_orb": {
+          "name": "衡環砲球",
+          "description": "黑洞黨軌道砲台系的幼年機兵，以黑曜鍛鋼雙軸平衡環包覆懸浮瞄準核心，能發射短促暗紅雷射標定目標。"
+        },
+        "metal_armillary_sentry": {
+          "name": "渾天哨戒儀",
+          "description": "配備三軸正交黑金星環的少年型軌道哨兵，能即時解算彈道並從高空傾斜聚束金屬火力壓制地面。"
+        },
+        "metal_orbital_armillary": {
+          "name": "軌道渾天砲台",
+          "description": "黑洞黨標準制空與精準火力投射機兵，拉絲吸積金渾天環高速旋轉鎖定座標，自遠距發動毀滅性聚束齊射。"
+        },
+        "metal_celestial_dreadnought": {
+          "name": "超載天球無畏艦",
+          "description": "過載解放的軌道殲滅要塞，外層展開多層正交星環砲陣與暗紅聚束光柵，單機即足以封鎖整片空域。"
+        },
+        "thunder_jammer_mite": {
+          "name": "干擾電蟎",
+          "description": "黑洞黨科研員投放於基地與荒野的幼年電蛛，深炭黑甲殼閃爍電光紫紋，能釋放微弱雜訊干擾近距無線電。"
+        },
+        "thunder_arc_weaver": {
+          "name": "電弧織網蛛",
+          "description": "進化為少年型態的干擾魔蛛，能以黑金螯肢編織帶電脈衝絲網，切斷民間通訊並麻痺闖入者。"
+        },
+        "thunder_emp_tarantula": {
+          "name": "脈衝電磁狼蛛",
+          "description": "成年型態的高壓訊號干擾節點，腹部高壓電容蓄滿螢光黃電弧，一舉癱瘓周遭電子設備並維持黑洞黨單向廣播網。"
+        },
+        "thunder_grid_arachnid": {
+          "name": "超載電網魔蛛",
+          "description": "超載啟動的巨型電磁蛛皇，八足化作高壓避雷塔支架，編織覆蓋整座區域的絕緣電磁牢籠。"
+        },
+        "fire_siren_horn": {
+          "name": "熾鳴擴音筒",
+          "description": "黑洞黨恆戰宣傳系統的幼年構裝體，焦黑鍛鐵底座內燃燒熾橘爐心，透過亮金喇叭口不斷放送刺耳警報與熱風。"
+        },
+        "fire_beacon_pylon": {
+          "name": "焰訊廣播柱",
+          "description": "加高桁架結構的少年型宣傳塔，四向高溫喇叭同步噴吐灼熱氣浪與單向洗腦口號，令戰場陷入焦躁狂熱。"
+        },
+        "fire_siren_beacon": {
+          "name": "熾焰廣播塔",
+          "description": "黑洞黨標準恆戰狂熱廣播擴音塔，焦黑鍛鐵桁架支撐赤紅燃室與巨型亮金喇叭，日夜轟鳴灼燒意志與空氣。"
+        },
+        "fire_inferno_broadcast": {
+          "name": "超載煉獄廣播塔",
+          "description": "爐心突破熔融臨界的超載巨塔，四向音波與煉獄熱浪交織成焚世共振場，將戰場化作無法冷卻的狂熱火海。"
+        },
+        "wood_acid_bud": {
+          "name": "蝕酸幼籠",
+          "description": "黑洞黨生化封鎖植獸的幼年形態，暗墨綠蠟質葉冠包覆微小的深紫腐蝕酸液囊，會散發甜膩毒霧吸引獵物。"
+        },
+        "wood_blight_pitcher": {
+          "name": "腐沼豬籠草",
+          "description": "捕蟲囊膨脹成深紫網紋毒壺的少年植獸，寬唇折蓋不停滴落螢光毒紫酸液，於地面形成難以跨越的腐蝕泥沼。"
+        },
+        "wood_abyss_nepenthes": {
+          "name": "深淵蝕籠巨植",
+          "description": "成年型態的巨型食肉豬籠植獸，囊中沸騰著劇毒蝕骨酸液，常被黑洞黨部署於要道以封鎖區域並誘捕敵軍。"
+        },
+        "wood_eclipse_carnivore": {
+          "name": "超載蝕日食肉王",
+          "description": "超載變異的極巨化蝕腐植魔，數座沸騰紫酸巨囊環繞王冠葉瓣，能瞬間將整片陣地化為吞噬一切的腐毒沼澤。"
+        },
+        "ice_chill_wisp": {
+          "name": "寒寂幼靈",
+          "description": "漂浮於極夜冰霜中的幼年幽影靈體，碎裂黑冰殼內隱約閃爍冰晶青微光，會無聲吸取周圍微弱熱能。"
+        },
+        "ice_entropy_shade": {
+          "name": "熵寂冰影",
+          "description": "少年型態的熱寂靜默體，周身環繞懸浮黑冰棺片與幽紫寒霧，所過之處連聲音與電流都會迅速凝固衰減。"
+        },
+        "ice_zero_wraith": {
+          "name": "絕對零度棺靈",
+          "description": "成年型態的冰棺幽影使徒，中空熵寂核心不斷抽乾周遭熱力，以絕對零度領域凍結所有異議聲浪與能量流動。"
+        },
+        "ice_heatdeath_specter": {
+          "name": "超載熱寂幽皇",
+          "description": "超載降臨的終末熱寂靈尊，崩裂的黑冰巨棺展開冰晶青與幽紫寒域，令萬物步入永恆無聲的絕對靜止。"
+        },
+        "wind_dusk_corvid": {
+          "name": "暮刃幼鴉",
+          "description": "黑洞黨夜間偵察用的幼年黑羽渡鴉，狹長羽翼邊緣已長出冷銀鍛鋼鋸齒，暗紅夜視雙瞳能穿透黑夜薄霧。"
+        },
+        "wind_razor_raven": {
+          "name": "鋼刃掠鴉",
+          "description": "少年型態的高空攔截渡鴉，飛行幾乎不發聲響，俯衝時以鉸接鍛鋼飛羽瞬間斬斷敵方天線與無人機。"
+        },
+        "wind_blackwing_corvus": {
+          "name": "墨翼鋼刃渡鴉",
+          "description": "成年型態的墨黑虹彩鋼刃渡鴉，雙翼展開如成排冷銀鐮刃，是黑洞黨切斷空中支援與通訊鏈的致命暗影。"
+        },
+        "wind_voidgale_nevermore": {
+          "name": "超載虛風絕鴉",
+          "description": "超載覺醒的蒼穹斬刃鴉王，疾風捲動無數浮空鋼羽鐮刀，於夜空劃出宣告絕望的紅外殘影。"
+        },
+        "earth_sewer_pip": {
+          "name": "暗渠幼鼠",
+          "description": "潛伏於城市下水道的幼年炭灰巨鼠，門牙已覆有微亮熔銅色琺瑯，擅長鑽入狹窄管線竊聽地下動向。"
+        },
+        "earth_cable_rat": {
+          "name": "噬纜渠鼠",
+          "description": "少年型態的地下破壞鼠，能憑藉外露的熔銅鑿齒輕鬆咬斷民用通訊電纜，並以長節環紋尾探測地脈震動。"
+        },
+        "earth_tunnel_rat": {
+          "name": "掘道噬訊巨鼠",
+          "description": "黑洞黨地下暗渠破壞部隊的成年主力，炭灰拱背覆蓋厚實粗毛，能迅速挖掘秘密坑道並令敵軍地基崩塌。"
+        },
+        "earth_subterranean_vermin": {
+          "name": "超載地脈蝕鼠王",
+          "description": "超載暴走的巨型暗渠掘道霸主，熾熱熔銅鑿齒與裝甲環紋尾可撕裂鋼筋地層，將整座街區的地下管網化為廢墟。"
+        },
+        "water_gloom_fry": {
+          "name": "幽海幼鮟",
+          "description": "潛伏於深海裂谷暗流中的幼年鮟鱇宙獸，額前微弱電青誘燈能模擬訊號光點，誘騙小型目標靠近。"
+        },
+        "water_trench_lure": {
+          "name": "海溝誘燈鮟",
+          "description": "體色化作深海黑藍的少年伏擊獸，頭頂誘敵電燈光芒更為詭譎，專為黑洞黨引誘目標踏入水下監控網。"
+        },
+        "water_abyss_angler": {
+          "name": "深淵黑顎巨鮟",
+          "description": "成年型態的兇殘伏擊型水棲宙獸，血紅雙瞳隱於漆黑海溝，待獵物逼近偽造光點便張開黑洞巨顎一口吞噬。"
+        },
+        "water_hadal_devourer": {
+          "name": "超載超淵吞噬鮟",
+          "description": "突破深淵水壓極限的超載海魔，周身懸浮多枚電青偽光誘餌，巨顎張合間捲起吞噬艦艇的深海渦流。"
+        },
+        "shadow_rumor_squab": {
+          "name": "流言幼鴿",
+          "description": "黑洞黨宣傳部門飼養的幼年黑曜信鴿，頸部套著發光霓虹紫環，雙爪攜帶迷你吸積金密信筒穿梭巷弄。"
+        },
+        "shadow_leaflet_dove": {
+          "name": "傳單密鴿",
+          "description": "少年型態的跨區宣傳信鴿，飛行時會灑落偽造民意傳單與微弱幻光羽粉，擾亂地方情報判斷。"
+        },
+        "shadow_slogan_pigeon": {
+          "name": "口號廣播信鴿",
+          "description": "成年型態的黑曜廣播信鴿，深炭灰虹彩雙翼振動間投射炫目紫金光幕，於高空重複播放極權口號迷惑敵方視聽。"
+        },
+        "shadow_propaganda_flock": {
+          "name": "超載洗腦鴿群",
+          "description": "超載分裂並同步共振的廣播信鴿編隊，無數幻光羽幕遮蔽天日，以鋪天蓋地的口號洪流瓦解敵軍士氣。"
+        },
+        "shadow_tilted_plumb": {
+          "name": "傾衡幼錘",
+          "description": "黑洞黨黑箱審判法器的幼年構裝體，以黑曜鍛鋼小錘懸掛於暗紫霧面秤桿一端，自誕生起便刻意偏斜。"
+        },
+        "shadow_false_balance": {
+          "name": "偏衡暗秤",
+          "description": "少年型態的失衡天秤構裝體，中央黑核日蝕樞軸悄然抽吸弱者能量，藉此執行不公配給與裁決。"
+        },
+        "shadow_false_scale": {
+          "name": "蝕日失衡天秤",
+          "description": "成年型態的極權審判法器，懸浮於半空的黑金鍛鋼雙秤盤刻意傾斜，藉虛假公正之名收割目標抗性與生機。"
+        },
+        "shadow_rigged_tribunal": {
+          "name": "超載黑箱審判庭",
+          "description": "超載展開的巨型蝕日審判聖壇，多重黑金失衡天秤環繞黑曜蝕日核運轉，以不可逆的偽造判決吞噬戰場秩序。"
+        },
+        "shadow_pawn_piece": {
+          "name": "黑曜小兵棋",
+          "codex_basic": "黑洞黨所屬宙獸（幼年階），黑洞黨主席赫利俄斯·諾克斯專屬象徵宙獸，全域秩序與奇點意志之具現。",
+          "codex_complete": "黑曜小兵棋：黑曜奇點黑王棋 × 懸浮五指黑手套執棋操縱。"
+        },
+        "shadow_rook_sovereign": {
+          "name": "暗手執棋王",
+          "codex_basic": "黑洞黨所屬宙獸（少年階），黑洞黨主席赫利俄斯·諾克斯專屬象徵宙獸，全域秩序與奇點意志之具現。",
+          "codex_complete": "暗手執棋王：黑曜奇點黑王棋 × 懸浮五指黑手套執棋操縱。"
+        },
+        "shadow_obsidian_king": {
+          "name": "幕後黑手王棋",
+          "codex_basic": "黑洞黨所屬宙獸（成年階），黑洞黨主席赫利俄斯·諾克斯專屬象徵宙獸，全域秩序與奇點意志之具現。",
+          "codex_complete": "幕後黑手王棋：黑曜奇點黑王棋 × 懸浮五指黑手套執棋操縱。"
+        },
+        "shadow_nihilus_checkmate": {
+          "name": "超載黑手終局皇",
+          "codex_basic": "黑洞黨所屬宙獸（超載階），黑洞黨主席赫利俄斯·諾克斯專屬象徵宙獸，全域秩序與奇點意志之具現。",
+          "codex_complete": "超載黑手終局皇：黑曜奇點黑王棋 × 懸浮五指黑手套執棋操縱。"
+        },
+        "fire_ember_piglet": {
+          "name": "熾燼小豬",
+          "codex_basic": "黑洞黨所屬宙獸（幼年階），恆戰動員統領薩拉·莫雷蒂象徵宙獸，前線突擊與號角動員主力。",
+          "codex_complete": "熾燼小豬：黑金戰甲巨豬 × 單肩護鎧與擴音號角雙獠牙。"
+        },
+        "fire_mobilizer_boar": {
+          "name": "動員鋼鬃豬",
+          "codex_basic": "黑洞黨所屬宙獸（少年階），恆戰動員統領薩拉·莫雷蒂象徵宙獸，前線突擊與號角動員主力。",
+          "codex_complete": "動員鋼鬃豬：黑金戰甲巨豬 × 單肩護鎧與擴音號角雙獠牙。"
+        },
+        "fire_vanguard_boar": {
+          "name": "先鋒戰甲巨豬",
+          "codex_basic": "黑洞黨所屬宙獸（成年階），恆戰動員統領薩拉·莫雷蒂象徵宙獸，前線突擊與號角動員主力。",
+          "codex_complete": "先鋒戰甲巨豬：黑金戰甲巨豬 × 單肩護鎧與擴音號角雙獠牙。"
+        },
+        "fire_warfront_napoleon": {
+          "name": "超載恆戰巨豬皇",
+          "codex_basic": "黑洞黨所屬宙獸（超載階），恆戰動員統領薩拉·莫雷蒂象徵宙獸，前線突擊與號角動員主力。",
+          "codex_complete": "超載恆戰巨豬皇：黑金戰甲巨豬 × 單肩護鎧與擴音號角雙獠牙。"
+        },
+        "earth_rubber_die": {
+          "name": "橡膠小印仔",
+          "codex_basic": "黑洞黨所屬宙獸（幼年階），重力矯正統領巴爾巴·恩古象徵宙獸，配給統制與覆寫鎮壓執行者。",
+          "codex_complete": "橡膠小印仔：玄鐵標準官印 × 古銅齒輪鼓與信念鎮壓方印。"
+        },
+        "earth_date_roller": {
+          "name": "腦波烙印章",
+          "codex_basic": "黑洞黨所屬宙獸（少年階），重力矯正統領巴爾巴·恩古象徵宙獸，配給統制與覆寫鎮壓執行者。",
+          "codex_complete": "腦波烙印章：玄鐵標準官印 × 古銅齒輪鼓與信念鎮壓方印。"
+        },
+        "earth_standard_stamp": {
+          "name": "信念鑄印官印",
+          "codex_basic": "黑洞黨所屬宙獸（成年階），重力矯正統領巴爾巴·恩古象徵宙獸，配給統制與覆寫鎮壓執行者。",
+          "codex_complete": "信念鑄印官印：玄鐵標準官印 × 古銅齒輪鼓與信念鎮壓方印。"
+        },
+        "earth_uniform_decree": {
+          "name": "超載意識鐵印皇",
+          "codex_basic": "黑洞黨所屬宙獸（超載階），重力矯正統領巴爾巴·恩古象徵宙獸，配給統制與覆寫鎮壓執行者。",
+          "codex_complete": "超載意識鐵印皇：玄鐵標準官印 × 古銅齒輪鼓與信念鎮壓方印。"
+        },
+        "water_abyssal_tentacle": {
+          "name": "深淵幼觸章",
+          "codex_basic": "黑洞黨所屬宙獸（幼年階），星史校訂統領伊芙琳·科瓦奇象徵宙獸，以忘卻墨潮與雷紋塗銷改寫星史。",
+          "codex_complete": "深淵幼觸章：深海古神章魚 × 雷金脈絡風暴蝠翼與後置星曆星盤（v3 取代舊橡皮擦草案）。"
+        },
+        "water_tidal_kraken": {
+          "name": "潮雷古觸章",
+          "codex_basic": "黑洞黨所屬宙獸（少年階），星史校訂統領伊芙琳·科瓦奇象徵宙獸，以忘卻墨潮與雷紋塗銷改寫星史。",
+          "codex_complete": "潮雷古觸章：深海古神章魚 × 雷金脈絡風暴蝠翼與後置星曆星盤（v3 取代舊橡皮擦草案）。"
+        },
+        "water_abyssal_kraken": {
+          "name": "舊淵古神章",
+          "codex_basic": "黑洞黨所屬宙獸（成年階），星史校訂統領伊芙琳·科瓦奇象徵宙獸，以忘卻墨潮與雷紋塗銷改寫星史。",
+          "codex_complete": "舊淵古神章：深海古神章魚 × 雷金脈絡風暴蝠翼與後置星曆星盤（v3 取代舊橡皮擦草案）。"
+        },
+        "water_overload_kraken_lord": {
+          "name": "超載深淵古觸皇",
+          "codex_basic": "黑洞黨所屬宙獸（超載階），星史校訂統領伊芙琳·科瓦奇象徵宙獸，以忘卻墨潮與雷紋塗銷改寫星史。",
+          "codex_complete": "超載深淵古觸皇：深海古神章魚 × 雷金脈絡風暴蝠翼與後置星曆星盤（v3 取代舊橡皮擦草案）。"
+        },
+        "wind_stealth_gecko": {
+          "name": "潛影小壁虎",
+          "codex_basic": "黑洞黨所屬宙獸（幼年階），暗域監察統領白夜·蒼象徵宙獸，全域監聽與無聲隱匿追蹤專家。",
+          "codex_complete": "潛影小壁虎：黑曜監察變色龍 × 左眼洋紅全息砲塔瞳與光纖符籙捲尾。"
+        },
+        "wind_wiretap_chameleon": {
+          "name": "監聽變色龍",
+          "codex_basic": "黑洞黨所屬宙獸（少年階），暗域監察統領白夜·蒼象徵宙獸，全域監聽與無聲隱匿追蹤專家。",
+          "codex_complete": "監聽變色龍：黑曜監察變色龍 × 左眼洋紅全息砲塔瞳與光纖符籙捲尾。"
+        },
+        "wind_cipher_chameleon": {
+          "name": "暗域密語變色龍",
+          "codex_basic": "黑洞黨所屬宙獸（成年階），暗域監察統領白夜·蒼象徵宙獸，全域監聽與無聲隱匿追蹤專家。",
+          "codex_complete": "暗域密語變色龍：黑曜監察變色龍 × 左眼洋紅全息砲塔瞳與光纖符籙捲尾。"
+        },
+        "wind_panoptic_veil": {
+          "name": "超載全息風幕龍",
+          "codex_basic": "黑洞黨所屬宙獸（超載階），暗域監察統領白夜·蒼象徵宙獸，全域監聽與無聲隱匿追蹤專家。",
+          "codex_complete": "超載全息風幕龍：黑曜監察變色龍 × 左眼洋紅全息砲塔瞳與光纖符籙捲尾。"
+        },
+        "wind_bell_lamb": {
+          "name": "鈴聲小羔羊",
+          "codex_basic": "黑洞黨所屬宙獸（幼年階），黑洞黨一般成員 Grade A 宙獸，以齊鳴風聲擴散群體指令。",
+          "codex_complete": "鈴聲小羔羊：繪本寓言蒙眼合唱綿羊 × 古銅擴音羊角與共鳴牧鈴光輪。"
+        },
+        "wind_chorus_shepherd": {
+          "name": "合聲巡牧羊",
+          "codex_basic": "黑洞黨所屬宙獸（少年階），黑洞黨一般成員 Grade A 宙獸，以齊鳴風聲擴散群體指令。",
+          "codex_complete": "合聲巡牧羊：繪本寓言蒙眼合唱綿羊 × 古銅擴音羊角與共鳴牧鈴光輪。"
+        },
+        "wind_chorus_sheep": {
+          "name": "共鳴合唱綿羊",
+          "codex_basic": "黑洞黨所屬宙獸（成年階），黑洞黨一般成員 Grade A 宙獸，以齊鳴風聲擴散群體指令。",
+          "codex_complete": "共鳴合唱綿羊：繪本寓言蒙眼合唱綿羊 × 古銅擴音羊角與共鳴牧鈴光輪。"
+        },
+        "wind_overload_chorus_sovereign": {
+          "name": "超載齊鳴合唱羊",
+          "codex_basic": "黑洞黨所屬宙獸（超載階），黑洞黨一般成員 Grade A 宙獸，以齊鳴風聲擴散群體指令。",
+          "codex_complete": "超載齊鳴合唱羊：繪本寓言蒙眼合唱綿羊 × 古銅擴音羊角與共鳴牧鈴光輪。"
+        },
+        "earth_yoke_foal": {
+          "name": "負軛小馬駒",
+          "codex_basic": "黑洞黨所屬宙獸（幼年階），黑洞黨一般成員 Grade A 宙獸，重裝運輸與堅韌推進主力。",
+          "codex_complete": "負軛小馬駒：繪本寓言蒙眼重型挽馬 × 雕木青銅四葉風車肩軛與緋紅挽帶。"
+        },
+        "earth_harness_steed": {
+          "name": "重蹄挽具馬",
+          "codex_basic": "黑洞黨所屬宙獸（少年階），黑洞黨一般成員 Grade A 宙獸，重裝運輸與堅韌推進主力。",
+          "codex_complete": "重蹄挽具馬：繪本寓言蒙眼重型挽馬 × 雕木青銅四葉風車肩軛與緋紅挽帶。"
+        },
+        "earth_windmill_steed": {
+          "name": "風車苦力挽馬",
+          "codex_basic": "黑洞黨所屬宙獸（成年階），黑洞黨一般成員 Grade A 宙獸，重裝運輸與堅韌推進主力。",
+          "codex_complete": "風車苦力挽馬：繪本寓言蒙眼重型挽馬 × 雕木青銅四葉風車肩軛與緋紅挽帶。"
+        },
+        "earth_overload_yoke_colossus": {
+          "name": "超載風車巨軛馬",
+          "codex_basic": "黑洞黨所屬宙獸（超載階），黑洞黨一般成員 Grade A 宙獸，重裝運輸與堅韌推進主力。",
+          "codex_complete": "超載風車巨軛馬：繪本寓言蒙眼重型挽馬 × 雕木青銅四葉風車肩軛與緋紅挽帶。"
+        }
+      },
+      "moves": {
+        "shadow_accretion_choke": {
+          "name": "吸積鎖喉撲",
+          "description": "高速突進並以近距離直線貫穿施放影屬性攻擊（威力 90），同時累積 35 點「蝕影」異常值。"
+        },
+        "shadow_panoptic_gaze_lock": {
+          "name": "全視凝視鎖定",
+          "description": "以中距離目標範圍爆發施放影屬性攻擊（威力 64），同時使目標移動速度降低 20%（持續 3 秒）。"
+        },
+        "metal_armillary_salvo": {
+          "name": "渾天軌道齊射",
+          "description": "以遠距離直線貫穿施放金屬性攻擊（威力 72）。"
+        },
+        "thunder_emp_web": {
+          "name": "電磁脈衝電網",
+          "description": "以中距離扇形範圍施放雷屬性攻擊（威力 74），同時累積 35 點「感電」異常值。"
+        },
+        "fire_siren_heatwave": {
+          "name": "熾鳴熱浪廣播",
+          "description": "以近距離周身爆發施放火屬性攻擊（威力 99），同時累積 35 點「灼傷」異常值。"
+        },
+        "wood_pitcher_mire": {
+          "name": "蝕籠腐酸沼",
+          "description": "以中距離持續領域施放木屬性攻擊（威力 5，持續 4 秒），同時累積 32 點「劇毒」異常值。"
+        },
+        "ice_entropy_shatter": {
+          "name": "熵寂冰裂",
+          "description": "以中距離弧形橫掃施放冰屬性攻擊（威力 49），同時累積 40 點「凍傷」異常值。"
+        },
+        "wind_blackwing_scythe": {
+          "name": "墨翼鐮刃斬",
+          "description": "以近距離橫掃施放風屬性攻擊（威力 94）。"
+        },
+        "earth_conduit_collapse": {
+          "name": "暗渠崩塌衝擊",
+          "description": "以近距離正面打擊施放土屬性攻擊（威力 119），同時累積 42 點「沉重」異常值。"
+        },
+        "water_hadal_lure_snap": {
+          "name": "超淵誘光噬",
+          "description": "以中距離目標範圍爆發施放水屬性攻擊（威力 55），同時累積 42 點「濕潤」異常值。"
+        },
+        "shadow_slogan_dazzle": {
+          "name": "洗腦眩光彈幕",
+          "description": "以遠距離直線貫穿施放影屬性攻擊（威力 46），同時累積 42 點「目眩」異常值。"
+        },
+        "shadow_rigged_verdict": {
+          "name": "黑箱偏衡裁決",
+          "description": "以近距離正面打擊施放影屬性攻擊（威力 136），同時使目標影屬性抗性降低 12（持續 3.5 秒）、回復自身 5% 最大生命值。"
+        },
+        "shadow_tidal_pendulum": {
+          "name": "引力潮汐鐘擺",
+          "description": "以中距離持續領域施放影屬性攻擊（威力 7，持續 4 秒），同時使目標移動速度降低 30%（持續 2.5 秒）；降階時轉為威力 48 且移動速度降低 18%（持續 2 秒）。"
+        },
+        "metal_flux_guillotine": {
+          "name": "磁通斷頭陣",
+          "description": "以近距離周身爆發施放金屬性攻擊（威力 76），同時累積 40 點「破甲」異常值。"
+        },
+        "ice_zero_order_decree": {
+          "name": "絕對秩序霜諭",
+          "description": "黑洞黨統領專屬招式「絕對秩序霜諭」（★1・冰屬）。"
+        },
+        "shadow_nihilus_tesseract": {
+          "name": "尼希勒斯奇點魔方",
+          "description": "黑洞黨統領專屬招式「尼希勒斯奇點魔方」（★3・暗屬）。"
+        },
+        "fire_mobilization_siren_edict": {
+          "name": "恆戰號角動員令",
+          "description": "黑洞黨統領專屬招式「恆戰號角動員令」（★2・火屬）。"
+        },
+        "earth_ration_seal_tribunal": {
+          "name": "信念鑄印重力裁決",
+          "description": "黑洞黨統領專屬招式「信念鑄印重力裁決」（★1・地屬）。"
+        },
+        "water_archive_developer_mist": {
+          "name": "深淵墨潮忘卻漩渦",
+          "description": "黑洞黨統領專屬招式「深淵墨潮忘卻漩渦」（★1・水屬）。"
+        },
+        "thunder_chronicle_redaction_bar": {
+          "name": "雷淵觸腕史冊塗銷",
+          "description": "黑洞黨統領專屬招式「雷淵觸腕史冊塗銷」（★2・雷屬）。"
+        },
+        "wood_talisman_wiretap_mesh": {
+          "name": "符籙光纖監聽網",
+          "description": "黑洞黨統領專屬招式「符籙光纖監聽網」（★1・木屬）。"
+        },
+        "wind_panoptic_night_veil": {
+          "name": "暗域全息風幕斬",
+          "description": "黑洞黨統領專屬招式「暗域全息風幕斬」（★2・風屬）。"
+        }
+      },
+      "relations": {
+        "earth_cable_rat--evolution_family--earth_sewer_pip": {
+          "note": "同進化線：暗渠幼鼠（幼年期）進化為噬纜渠鼠（少年期）。"
+        },
+        "earth_cable_rat--evolution_family--earth_tunnel_rat": {
+          "note": "同進化線：噬纜渠鼠（少年期）進化為掘道噬訊巨鼠（成年期）。"
+        },
+        "earth_date_roller--evolution_family--earth_rubber_die": "腦波烙印章與橡膠小印仔屬於同一黑洞黨宙獸進化系譜。",
+        "earth_date_roller--evolution_family--earth_standard_stamp": "腦波烙印章與信念鑄印官印屬於同一黑洞黨宙獸進化系譜。",
+        "earth_harness_steed--evolution_family--earth_windmill_steed": "重蹄挽具馬與風車苦力挽馬屬於同一黑洞黨宙獸進化系譜。",
+        "earth_harness_steed--evolution_family--earth_yoke_foal": "重蹄挽具馬與負軛小馬駒屬於同一黑洞黨宙獸進化系譜。",
+        "fire_beacon_pylon--evolution_family--fire_siren_beacon": {
+          "note": "同進化線：焰訊廣播柱（少年期）進化為熾焰廣播塔（成年期）。"
+        },
+        "fire_beacon_pylon--evolution_family--fire_siren_horn": {
+          "note": "同進化線：熾鳴擴音筒（幼年期）進化為焰訊廣播柱（少年期）。"
+        },
+        "fire_ember_piglet--evolution_family--fire_mobilizer_boar": "熾燼小豬與動員鋼鬃豬屬於同一黑洞黨宙獸進化系譜。",
+        "fire_mobilizer_boar--evolution_family--fire_vanguard_boar": "動員鋼鬃豬與先鋒戰甲巨豬屬於同一黑洞黨宙獸進化系譜。",
+        "ice_chill_wisp--evolution_family--ice_entropy_shade": {
+          "note": "同進化線：寒寂幼靈（幼年期）進化為熵寂冰影（少年期）。"
+        },
+        "ice_entropy_shade--evolution_family--ice_zero_wraith": {
+          "note": "同進化線：熵寂冰影（少年期）進化為絕對零度棺靈（成年期）。"
+        },
+        "metal_armillary_sentry--evolution_family--metal_gimbal_orb": {
+          "note": "同進化線：衡環砲球（幼年期）進化為渾天哨戒儀（少年期）。"
+        },
+        "metal_armillary_sentry--evolution_family--metal_orbital_armillary": {
+          "note": "同進化線：渾天哨戒儀（少年期）進化為軌道渾天砲台（成年期）。"
+        },
+        "shadow_false_balance--evolution_family--shadow_false_scale": {
+          "note": "同進化線：偏衡暗秤（少年期）進化為蝕日失衡天秤（成年期）。"
+        },
+        "shadow_false_balance--evolution_family--shadow_tilted_plumb": {
+          "note": "同進化線：傾衡幼錘（幼年期）進化為偏衡暗秤（少年期）。"
+        },
+        "shadow_horizon_crocuta--evolution_family--shadow_horizon_hyena": {
+          "note": "同進化線：暗淵巡鬣（少年期）進化為碎骨視界鬣（成年期）。"
+        },
+        "shadow_horizon_cub--evolution_family--shadow_horizon_hyena": {
+          "note": "同進化線：視界幼鬣（幼年期）進化為暗淵巡鬣（少年期）。"
+        },
+        "shadow_leaflet_dove--evolution_family--shadow_rumor_squab": {
+          "note": "同進化線：流言幼鴿（幼年期）進化為傳單密鴿（少年期）。"
+        },
+        "shadow_leaflet_dove--evolution_family--shadow_slogan_pigeon": {
+          "note": "同進化線：傳單密鴿（少年期）進化為口號廣播信鴿（成年期）。"
+        },
+        "shadow_micro_screen--evolution_family--shadow_wiretap_monitor": {
+          "note": "同進化線：微屏幼監（幼年期）進化為竊聽監屏（少年期）。"
+        },
+        "shadow_obsidian_king--evolution_family--shadow_rook_sovereign": "幕後黑手王棋與暗手執棋王屬於同一黑洞黨宙獸進化系譜。",
+        "shadow_panoptic_screen--evolution_family--shadow_wiretap_monitor": {
+          "note": "同進化線：竊聽監屏（少年期）進化為全視監控屏（成年期）。"
+        },
+        "shadow_pawn_piece--evolution_family--shadow_rook_sovereign": "黑曜小兵棋與暗手執棋王屬於同一黑洞黨宙獸進化系譜。",
+        "thunder_arc_weaver--evolution_family--thunder_emp_tarantula": {
+          "note": "同進化線：電弧織網蛛（少年期）進化為脈衝電磁狼蛛（成年期）。"
+        },
+        "thunder_arc_weaver--evolution_family--thunder_jammer_mite": {
+          "note": "同進化線：干擾電蟎（幼年期）進化為電弧織網蛛（少年期）。"
+        },
+        "water_abyss_angler--evolution_family--water_trench_lure": {
+          "note": "同進化線：海溝誘燈鮟（少年期）進化為深淵黑顎巨鮟（成年期）。"
+        },
+        "water_abyssal_kraken--evolution_family--water_tidal_kraken": "舊淵古神章與潮雷古觸章屬於同一黑洞黨宙獸進化系譜。",
+        "water_abyssal_tentacle--evolution_family--water_tidal_kraken": "深淵幼觸章與潮雷古觸章屬於同一黑洞黨宙獸進化系譜。",
+        "water_gloom_fry--evolution_family--water_trench_lure": {
+          "note": "同進化線：幽海幼鮟（幼年期）進化為海溝誘燈鮟（少年期）。"
+        },
+        "wind_bell_lamb--evolution_family--wind_chorus_shepherd": "鈴聲小羔羊與合聲巡牧羊屬於同一黑洞黨宙獸進化系譜。",
+        "wind_blackwing_corvus--evolution_family--wind_razor_raven": {
+          "note": "同進化線：鋼刃掠鴉（少年期）進化為墨翼鋼刃渡鴉（成年期）。"
+        },
+        "wind_chorus_sheep--evolution_family--wind_chorus_shepherd": "共鳴合唱綿羊與合聲巡牧羊屬於同一黑洞黨宙獸進化系譜。",
+        "wind_cipher_chameleon--evolution_family--wind_wiretap_chameleon": "暗域密語變色龍與監聽變色龍屬於同一黑洞黨宙獸進化系譜。",
+        "wind_dusk_corvid--evolution_family--wind_razor_raven": {
+          "note": "同進化線：暮刃幼鴉（幼年期）進化為鋼刃掠鴉（少年期）。"
+        },
+        "wind_stealth_gecko--evolution_family--wind_wiretap_chameleon": "潛影小壁虎與監聽變色龍屬於同一黑洞黨宙獸進化系譜。",
+        "wood_abyss_nepenthes--evolution_family--wood_blight_pitcher": {
+          "note": "同進化線：腐沼豬籠草（少年期）進化為深淵蝕籠巨植（成年期）。"
+        },
+        "wood_acid_bud--evolution_family--wood_blight_pitcher": {
+          "note": "同進化線：蝕酸幼籠（幼年期）進化為腐沼豬籠草（少年期）。"
+        }
+      },
+      "blackhole_grunts": {
+        "blk_vanguard_metal": {
+          "name": "黑洞黨動員兵（金）",
+          "role": "黑洞黨動員兵（金屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_wood": {
+          "name": "黑洞黨動員兵（木）",
+          "role": "黑洞黨動員兵（木屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_water": {
+          "name": "黑洞黨動員兵（水）",
+          "role": "黑洞黨動員兵（水屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_fire": {
+          "name": "黑洞黨動員兵（火）",
+          "role": "黑洞黨動員兵（火屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_earth": {
+          "name": "黑洞黨動員兵（地）",
+          "role": "黑洞黨動員兵（地屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_ice": {
+          "name": "黑洞黨動員兵（冰）",
+          "role": "黑洞黨動員兵（冰屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_wind": {
+          "name": "黑洞黨動員兵（風）",
+          "role": "黑洞黨動員兵（風屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_thunder": {
+          "name": "黑洞黨動員兵（雷）",
+          "role": "黑洞黨動員兵（雷屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_light": {
+          "name": "黑洞黨動員兵（光）",
+          "role": "黑洞黨動員兵（光屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_shadow": {
+          "name": "黑洞黨動員兵（暗）",
+          "role": "黑洞黨動員兵（暗屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_scout_metal": {
+          "name": "黑洞黨監察員（金）",
+          "role": "黑洞黨監察員（金屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_wood": {
+          "name": "黑洞黨監察員（木）",
+          "role": "黑洞黨監察員（木屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_water": {
+          "name": "黑洞黨監察員（水）",
+          "role": "黑洞黨監察員（水屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_fire": {
+          "name": "黑洞黨監察員（火）",
+          "role": "黑洞黨監察員（火屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_earth": {
+          "name": "黑洞黨監察員（地）",
+          "role": "黑洞黨監察員（地屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_ice": {
+          "name": "黑洞黨監察員（冰）",
+          "role": "黑洞黨監察員（冰屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_wind": {
+          "name": "黑洞黨監察員（風）",
+          "role": "黑洞黨監察員（風屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_thunder": {
+          "name": "黑洞黨監察員（雷）",
+          "role": "黑洞黨監察員（雷屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_light": {
+          "name": "黑洞黨監察員（光）",
+          "role": "黑洞黨監察員（光屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_shadow": {
+          "name": "黑洞黨監察員（暗）",
+          "role": "黑洞黨監察員（暗屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_tech_metal": {
+          "name": "黑洞黨校訂員（金）",
+          "role": "黑洞黨校訂員（金屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_wood": {
+          "name": "黑洞黨校訂員（木）",
+          "role": "黑洞黨校訂員（木屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_water": {
+          "name": "黑洞黨校訂員（水）",
+          "role": "黑洞黨校訂員（水屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_fire": {
+          "name": "黑洞黨校訂員（火）",
+          "role": "黑洞黨校訂員（火屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_earth": {
+          "name": "黑洞黨校訂員（地）",
+          "role": "黑洞黨校訂員（地屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_ice": {
+          "name": "黑洞黨校訂員（冰）",
+          "role": "黑洞黨校訂員（冰屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_wind": {
+          "name": "黑洞黨校訂員（風）",
+          "role": "黑洞黨校訂員（風屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_thunder": {
+          "name": "黑洞黨校訂員（雷）",
+          "role": "黑洞黨校訂員（雷屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_light": {
+          "name": "黑洞黨校訂員（光）",
+          "role": "黑洞黨校訂員（光屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_shadow": {
+          "name": "黑洞黨校訂員（暗）",
+          "role": "黑洞黨校訂員（暗屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_enforcer_metal": {
+          "name": "黑洞黨矯正官（金）",
+          "role": "黑洞黨矯正官（金屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_wood": {
+          "name": "黑洞黨矯正官（木）",
+          "role": "黑洞黨矯正官（木屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_water": {
+          "name": "黑洞黨矯正官（水）",
+          "role": "黑洞黨矯正官（水屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_fire": {
+          "name": "黑洞黨矯正官（火）",
+          "role": "黑洞黨矯正官（火屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_earth": {
+          "name": "黑洞黨矯正官（地）",
+          "role": "黑洞黨矯正官（地屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_ice": {
+          "name": "黑洞黨矯正官（冰）",
+          "role": "黑洞黨矯正官（冰屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_wind": {
+          "name": "黑洞黨矯正官（風）",
+          "role": "黑洞黨矯正官（風屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_thunder": {
+          "name": "黑洞黨矯正官（雷）",
+          "role": "黑洞黨矯正官（雷屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_light": {
+          "name": "黑洞黨矯正官（光）",
+          "role": "黑洞黨矯正官（光屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_shadow": {
+          "name": "黑洞黨矯正官（暗）",
+          "role": "黑洞黨矯正官（暗屬）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        }
+      },
+      "blackhole_leaders": {
+        "chr_blackhole_chairman_nihilus": {
+          "name": "赫利俄斯·諾克斯",
+          "role": "黑洞黨主席（全域秩序與奇點意志的唯一象徵）",
+          "symbolic_line_id": "line_shadow_obsidian_king",
+          "dialogues": {
+            "chairman_disguised_probe1": {
+              "pre": {
+                "zh-TW": "旅人，真正的自由不是任由風把船吹散，而是免於失去的安穩。加入黑洞黨，成為替大家擋風的守門人吧——先讓我看看你的器量。",
+                "en": "Traveler, true freedom is not drifting helplessly in the gale, but safety from loss. Join the Black Hole Party as a guardian of order—show me your resolve.",
+                "ja": "旅人よ、真の自由とは風に流されることではなく、喪失から守られる安寧だ。ブラックホール党へ加わり、風を防ぐ門番となれ――まずは器量を見せてもらおう。"
+              },
+              "mid": {
+                "zh-TW": "多麼清澈的進攻……正因如此，才更不該浪費在混亂的星潮裡。",
+                "en": "Such clarity in your strike... all the more reason not to waste it on chaotic tides.",
+                "ja": "なんと澄んだ一撃だ……だからこそ、無秩序な星潮に浪費してはならない。"
+              },
+              "post": {
+                "zh-TW": "令人驚豔的節奏。記住我今天說的話——等你見過失序的代價，我們還會再見面。",
+                "en": "Remarkable cadence. Remember my words—when you witness the cost of chaos, we shall meet again.",
+                "ja": "見事な拍子だ。今日の言葉を覚えておけ――無秩序の代償を知ったとき、また会おう。"
+              }
+            },
+            "chairman_true_finale": {
+              "pre": {
+                "zh-TW": "（摘下灰袍，黑手套托起王棋）我就是赫利俄斯·諾克斯。棋盤必須停在和局，一切變數皆是誤差——就由我與你的舊友親自將這場遠航將死。",
+                "en": "(Lowering the grey hood, obsidian gloves raising the King) I am Helios Nox. The board must freeze in stalemate; every variable is an error—your old friend and\nI will checkmate this voyage.",
+                "ja": "（灰衣を脱ぎ、黒手袋が王駒を掲げる）私こそがヘリオス・ノックス。盤面は引き分けで静止せねばならぬ。すべての変数は誤差――旧友と共に、この遠航に詰みを告げよう。"
+              },
+              "mid": {
+                "zh-TW": "情感、好奇、星光……全都是引發斷潮的雜訊！",
+                "en": "Emotion, curiosity, starlight... all of it is noise inviting another Tide-Break!",
+                "ja": "感情も好奇心も星光も……すべて断潮を招く雑音に過ぎない！"
+              },
+              "post": {
+                "zh-TW": "不可能……棋盤裂開了？那就連同搖籃星與這顆棋子一併歸零重鑄！",
+                "en": "Impossible... the board cracked? Then Cradle Moon and every pawn upon it will be compressed to zero!",
+                "ja": "あり得ぬ……盤面が砕けたか？ならばゆりかご星もその駒も、まとめて零へ再鋳造してくれる！"
+              }
+            }
+          }
+        },
+        "chr_blackhole_leader_vanguard": {
+          "name": "薩拉·莫雷蒂",
+          "role": "恆戰動員統領（常態戰時動員與前線征討）",
+          "symbolic_line_id": "line_fire_vanguard_boar",
+          "dialogues": {
+            "leader_sara_moretti": {
+              "pre": {
+                "zh-TW": "警報拉響了！敢動赤焰號角堡的人，就是全母星的公敵！",
+                "en": "Sound the horns! Anyone touching Crimson Horn Bastion is an enemy of Mother Planet!",
+                "ja": "警報を鳴らせ！赤焔号角砦に手を出す者は母惑星の公敵だ！"
+              },
+              "mid": {
+                "zh-TW": "黑金戰甲全速突擊！把異議者碾碎在號角塔下！",
+                "en": "Blackgold Warplate full charge! Crush the dissidents beneath the horn tower!",
+                "ja": "黒金戦甲、全速突撃！異議者を号角塔の下へ踏み潰せ！"
+              },
+              "post": {
+                "zh-TW": "可惡！號角塔斷電了……不准把外星海的影像播出去！",
+                "en": "Damn it! The horn tower lost power—stop broadcasting those outer-sea feeds!",
+                "ja": "くそっ！号角塔が落ちた……外星海の映像を流すな！"
+              }
+            }
+          }
+        },
+        "chr_blackhole_leader_scout": {
+          "name": "白夜·蒼",
+          "role": "暗域監察統領（全域監聽、密報與思想巡查）",
+          "symbolic_line_id": "line_wind_cipher_chameleon",
+          "dialogues": {
+            "leader_baiye_cang": {
+              "pre": {
+                "zh-TW": "你的每一句私語都在我的暗頻裡回響。交出星帆殘片，別逼我把整條暗渠靜音。",
+                "en": "Every whisper you spoke echoed on my dark band. Hand over the Star-Sail shard before I mute this whole alley.",
+                "ja": "君の囁きはすべて暗頻に響いている。星帆の断片を渡せ、この暗渠ごと黙らせる前に。"
+              },
+              "mid": {
+                "zh-TW": "訊號干擾鎖定——連你的隊友都聽不見指令！",
+                "en": "Jamming locked—not even your partner can hear your call!",
+                "ja": "ジャミング固定――相棒にも指示は届かない！"
+              },
+              "post": {
+                "zh-TW": "（摘下破損目鏡）……看來有些聲音，本來就不該被關掉。",
+                "en": "(Removing cracked visor) ...Perhaps some voices were never meant to be silenced.",
+                "ja": "（壊れたゴーグルを外す）……どうやら、消してはならない声もあるらしい。"
+              }
+            }
+          }
+        },
+        "chr_blackhole_leader_tech": {
+          "name": "伊芙琳·科瓦奇",
+          "role": "星史校訂統領（檔案改寫、語言簡化與認知濾網研發）",
+          "symbolic_line_id": "line_water_abyssal_kraken",
+          "dialogues": {
+            "leader_evelyn_kovacs": {
+              "pre": {
+                "zh-TW": "沒有詞彙，就沒有妄想。讓我替你洗去腦中那些多餘的古星名吧。",
+                "en": "Without words, there are no delusions. Let me rinse those obsolete star names from your mind.",
+                "ja": "語彙がなければ妄想も生まれない。余計な古星名ごと洗い流してあげましょう。"
+              },
+              "mid": {
+                "zh-TW": "水銀墨潮覆寫——這段記憶不予收錄！",
+                "en": "Mercury Ink-Tide overwrite—this memory is stricken from the canon!",
+                "ja": "水銀墨潮上書き――この記憶は正史より抹消します！"
+              },
+              "post": {
+                "zh-TW": "備份迴路外洩了……那些早該沉沒的舊名字，竟然還在發光？",
+                "en": "The backup circuit leaked... why are those buried star names still glowing?",
+                "ja": "バックアップ回路が漏れた……沈めたはずの古い星名が、まだ光っているの？"
+              }
+            }
+          }
+        },
+        "chr_blackhole_leader_enforcer": {
+          "name": "巴爾巴·恩古",
+          "role": "重力矯正統領（配給統制、異議矯正與拘束執行）",
+          "symbolic_line_id": "line_earth_standard_stamp",
+          "dialogues": {
+            "leader_barba_ngu": {
+              "pre": {
+                "zh-TW": "想飛上天的人都只是心太輕！吃我這記玄鐵方印，腳踏實地活在標準重力裡吧！",
+                "en": "Dreamers who chase the sky simply have hearts too light! Take this Iron Seal and stay grounded!",
+                "ja": "空へ飛びたがる者は心が軽すぎる！この玄鉄方印で標準重力へ押し戻してやる！"
+              },
+              "mid": {
+                "zh-TW": "加壓三倍！看你還怎麼邁出下一步！",
+                "en": "Triple gravity! Let's see you take another step!",
+                "ja": "重力三倍！次の一歩が踏み出せるものか！"
+              },
+              "post": {
+                "zh-TW": "哼……承得住千鈞之重還抬得起頭，倒不像我想的那麼輕浮。",
+                "en": "Hmph... standing tall under a thousand tons. Not as flighty as I judged.",
+                "ja": "ふん……千鈞の重みに耐えて顔を上げるとは、思ったほど軽薄ではないな。"
+              }
+            }
+          }
+        }
+      },
+      "amateur_battlers": {
+        "amt_metal": {
+          "name": "素人戰鬥家（金專精）",
+          "role": "金屬性素人戰鬥家"
+        },
+        "amt_wood": {
+          "name": "素人戰鬥家（木專精）",
+          "role": "木屬性素人戰鬥家"
+        },
+        "amt_water": {
+          "name": "素人戰鬥家（水專精）",
+          "role": "水屬性素人戰鬥家"
+        },
+        "amt_fire": {
+          "name": "素人戰鬥家（火專精）",
+          "role": "火屬性素人戰鬥家"
+        },
+        "amt_earth": {
+          "name": "素人戰鬥家（地專精）",
+          "role": "地屬性素人戰鬥家"
+        },
+        "amt_ice": {
+          "name": "素人戰鬥家（冰專精）",
+          "role": "冰屬性素人戰鬥家"
+        },
+        "amt_wind": {
+          "name": "素人戰鬥家（風專精）",
+          "role": "風屬性素人戰鬥家"
+        },
+        "amt_thunder": {
+          "name": "素人戰鬥家（雷專精）",
+          "role": "雷屬性素人戰鬥家"
+        },
+        "amt_light": {
+          "name": "素人戰鬥家（光專精）",
+          "role": "光屬性素人戰鬥家"
+        },
+        "amt_shadow": {
+          "name": "素人戰鬥家（暗專精）",
+          "role": "暗屬性素人戰鬥家"
+        },
+        "amt_metal_wood": {
+          "name": "素人戰鬥家（金・木）",
+          "role": "金・木雙屬素人戰鬥家"
+        },
+        "amt_metal_water": {
+          "name": "素人戰鬥家（金・水）",
+          "role": "金・水雙屬素人戰鬥家"
+        },
+        "amt_metal_fire": {
+          "name": "素人戰鬥家（金・火）",
+          "role": "金・火雙屬素人戰鬥家"
+        },
+        "amt_metal_earth": {
+          "name": "素人戰鬥家（金・地）",
+          "role": "金・地雙屬素人戰鬥家"
+        },
+        "amt_metal_ice": {
+          "name": "素人戰鬥家（金・冰）",
+          "role": "金・冰雙屬素人戰鬥家"
+        },
+        "amt_metal_wind": {
+          "name": "素人戰鬥家（金・風）",
+          "role": "金・風雙屬素人戰鬥家"
+        },
+        "amt_metal_thunder": {
+          "name": "素人戰鬥家（金・雷）",
+          "role": "金・雷雙屬素人戰鬥家"
+        },
+        "amt_metal_light": {
+          "name": "素人戰鬥家（金・光）",
+          "role": "金・光雙屬素人戰鬥家"
+        },
+        "amt_metal_shadow": {
+          "name": "素人戰鬥家（金・暗）",
+          "role": "金・暗雙屬素人戰鬥家"
+        },
+        "amt_wood_water": {
+          "name": "素人戰鬥家（木・水）",
+          "role": "木・水雙屬素人戰鬥家"
+        },
+        "amt_wood_fire": {
+          "name": "素人戰鬥家（木・火）",
+          "role": "木・火雙屬素人戰鬥家"
+        },
+        "amt_wood_earth": {
+          "name": "素人戰鬥家（木・地）",
+          "role": "木・地雙屬素人戰鬥家"
+        },
+        "amt_wood_ice": {
+          "name": "素人戰鬥家（木・冰）",
+          "role": "木・冰雙屬素人戰鬥家"
+        },
+        "amt_wood_wind": {
+          "name": "素人戰鬥家（木・風）",
+          "role": "木・風雙屬素人戰鬥家"
+        },
+        "amt_wood_thunder": {
+          "name": "素人戰鬥家（木・雷）",
+          "role": "木・雷雙屬素人戰鬥家"
+        },
+        "amt_wood_light": {
+          "name": "素人戰鬥家（木・光）",
+          "role": "木・光雙屬素人戰鬥家"
+        },
+        "amt_wood_shadow": {
+          "name": "素人戰鬥家（木・暗）",
+          "role": "木・暗雙屬素人戰鬥家"
+        },
+        "amt_water_fire": {
+          "name": "素人戰鬥家（水・火）",
+          "role": "水・火雙屬素人戰鬥家"
+        },
+        "amt_water_earth": {
+          "name": "素人戰鬥家（水・地）",
+          "role": "水・地雙屬素人戰鬥家"
+        },
+        "amt_water_ice": {
+          "name": "素人戰鬥家（水・冰）",
+          "role": "水・冰雙屬素人戰鬥家"
+        },
+        "amt_water_wind": {
+          "name": "素人戰鬥家（水・風）",
+          "role": "水・風雙屬素人戰鬥家"
+        },
+        "amt_water_thunder": {
+          "name": "素人戰鬥家（水・雷）",
+          "role": "水・雷雙屬素人戰鬥家"
+        },
+        "amt_water_light": {
+          "name": "素人戰鬥家（水・光）",
+          "role": "水・光雙屬素人戰鬥家"
+        },
+        "amt_water_shadow": {
+          "name": "素人戰鬥家（水・暗）",
+          "role": "水・暗雙屬素人戰鬥家"
+        },
+        "amt_fire_earth": {
+          "name": "素人戰鬥家（火・地）",
+          "role": "火・地雙屬素人戰鬥家"
+        },
+        "amt_fire_ice": {
+          "name": "素人戰鬥家（火・冰）",
+          "role": "火・冰雙屬素人戰鬥家"
+        },
+        "amt_fire_wind": {
+          "name": "素人戰鬥家（火・風）",
+          "role": "火・風雙屬素人戰鬥家"
+        },
+        "amt_fire_thunder": {
+          "name": "素人戰鬥家（火・雷）",
+          "role": "火・雷雙屬素人戰鬥家"
+        },
+        "amt_fire_light": {
+          "name": "素人戰鬥家（火・光）",
+          "role": "火・光雙屬素人戰鬥家"
+        },
+        "amt_fire_shadow": {
+          "name": "素人戰鬥家（火・暗）",
+          "role": "火・暗雙屬素人戰鬥家"
+        },
+        "amt_earth_ice": {
+          "name": "素人戰鬥家（地・冰）",
+          "role": "地・冰雙屬素人戰鬥家"
+        },
+        "amt_earth_wind": {
+          "name": "素人戰鬥家（地・風）",
+          "role": "地・風雙屬素人戰鬥家"
+        },
+        "amt_earth_thunder": {
+          "name": "素人戰鬥家（地・雷）",
+          "role": "地・雷雙屬素人戰鬥家"
+        },
+        "amt_earth_light": {
+          "name": "素人戰鬥家（地・光）",
+          "role": "地・光雙屬素人戰鬥家"
+        },
+        "amt_earth_shadow": {
+          "name": "素人戰鬥家（地・暗）",
+          "role": "地・暗雙屬素人戰鬥家"
+        },
+        "amt_ice_wind": {
+          "name": "素人戰鬥家（冰・風）",
+          "role": "冰・風雙屬素人戰鬥家"
+        },
+        "amt_ice_thunder": {
+          "name": "素人戰鬥家（冰・雷）",
+          "role": "冰・雷雙屬素人戰鬥家"
+        },
+        "amt_ice_light": {
+          "name": "素人戰鬥家（冰・光）",
+          "role": "冰・光雙屬素人戰鬥家"
+        },
+        "amt_ice_shadow": {
+          "name": "素人戰鬥家（冰・暗）",
+          "role": "冰・暗雙屬素人戰鬥家"
+        },
+        "amt_wind_thunder": {
+          "name": "素人戰鬥家（風・雷）",
+          "role": "風・雷雙屬素人戰鬥家"
+        },
+        "amt_wind_light": {
+          "name": "素人戰鬥家（風・光）",
+          "role": "風・光雙屬素人戰鬥家"
+        },
+        "amt_wind_shadow": {
+          "name": "素人戰鬥家（風・暗）",
+          "role": "風・暗雙屬素人戰鬥家"
+        },
+        "amt_thunder_light": {
+          "name": "素人戰鬥家（雷・光）",
+          "role": "雷・光雙屬素人戰鬥家"
+        },
+        "amt_thunder_shadow": {
+          "name": "素人戰鬥家（雷・暗）",
+          "role": "雷・暗雙屬素人戰鬥家"
+        },
+        "amt_light_shadow": {
+          "name": "素人戰鬥家（光・暗）",
+          "role": "光・暗雙屬素人戰鬥家"
+        },
+        "amt_freestyle_duelist": {
+          "name": "自由風格決鬥者",
+          "role": "不分屬性素人戰鬥家"
+        },
+        "amt_wandering_challenger": {
+          "name": "流浪挑戰者",
+          "role": "不分屬性素人戰鬥家"
+        },
+        "amt_arena_prospect": {
+          "name": "競技場新秀",
+          "role": "不分屬性素人戰鬥家"
+        },
+        "amt_wild_tactician": {
+          "name": "荒野戰術家",
+          "role": "不分屬性素人戰鬥家"
+        },
+        "amt_street_champion": {
+          "name": "街頭常勝客",
+          "role": "不分屬性素人戰鬥家"
+        }
+      }
+    },
+    "en": {
+      "creatures": {
+        "shadow_horizon_cub": {
+          "name": "Horizon Cub",
+          "description": "A juvenile abyssal spotted hyena raised by the Black Hole Party vanguard, wearing a faintly glowing accretion collar to track dissidents."
+        },
+        "shadow_horizon_hyena": {
+          "name": "Horizon Hyena",
+          "description": "An adolescent patrol hyena whose golden accretion collar spins steadily, hunting targets in packs and erasing trails with bone-crushing jaws."
+        },
+        "shadow_horizon_crocuta": {
+          "name": "Horizon Crocuta",
+          "description": "An adult Black Hole Party dark-sector scavenger streaked in obsidian and violet, wielding void jaws capable of crushing heavy armor."
+        },
+        "shadow_horizon_matriarch": {
+          "name": "Horizon Matriarch",
+          "description": "An overloaded pack alpha ringed by twin accretion halos that warp local gravity, leading patrol packs to swallow every spark of dissent."
+        },
+        "shadow_micro_screen": {
+          "name": "Microscreen",
+          "description": "A juvenile surveillance construct with a compact retro obsidian CRT chassis, twin rabbit-ear antennas, and a glowing violet-gold horizon eye."
+        },
+        "shadow_wiretap_monitor": {
+          "name": "Wiretap Monitor",
+          "description": "An adolescent eavesdropping terminal featuring a widened brass-riveted frame, dual speaker grilles, and high-voltage cathode coils."
+        },
+        "shadow_panoptic_screen": {
+          "name": "Panoptic Screen",
+          "description": "An adult beveled obsidian-and-bronze main monitor with a curved dark-glass staring eye and parabolic radar crown watching over entire districts."
+        },
+        "shadow_horizon_panopticon": {
+          "name": "Horizon Panopticon",
+          "description": "An overloaded panoramic surveillance array combining a central screen, four flanking sub-monitors, a high-voltage radar crown, and triple cable-claw arms."
+        },
+        "metal_gimbal_orb": {
+          "name": "Gimbal Orb",
+          "description": "A juvenile orbital turret unit with forged obsidian-steel gimbal rings cradling a hovering targeting core that marks foes with crimson lasers."
+        },
+        "metal_armillary_sentry": {
+          "name": "Armillary Sentry",
+          "description": "An adolescent orbital sentry equipped with tri-axial black-gold star rings that compute trajectories and rain focused metal fire from above."
+        },
+        "metal_orbital_armillary": {
+          "name": "Orbital Armillary",
+          "description": "A standard Black Hole Party precision artillery construct whose brushed accretion-gold armillary rings spin to lock coordinates for long-range salvos."
+        },
+        "metal_celestial_dreadnought": {
+          "name": "Celestial Dreadnought",
+          "description": "An overloaded orbital annihilation fortress unfolding layered orthogonal ring batteries and crimson targeting grids to lock down entire skies."
+        },
+        "thunder_jammer_mite": {
+          "name": "Jammer Mite",
+          "description": "A juvenile electric arachnid deployed by Black Hole Party researchers to emit static bursts that disrupt short-range radio links."
+        },
+        "thunder_arc_weaver": {
+          "name": "Arc Weaver",
+          "description": "An adolescent jamming spider that spins charged pulse webs with black-gold chelicerae to sever civilian comms and paralyze intruders."
+        },
+        "thunder_emp_tarantula": {
+          "name": "EMP Tarantula",
+          "description": "An adult high-voltage jamming node whose abdomen crackles with neon-yellow arcs, disabling nearby electronics to enforce one-way party broadcasts."
+        },
+        "thunder_grid_arachnid": {
+          "name": "Grid Arachnid",
+          "description": "An overloaded electromagnetic arachnid titan whose eight legs act as high-voltage pylons weaving a region-wide EMP cage."
+        },
+        "fire_siren_horn": {
+          "name": "Siren Horn",
+          "description": "A juvenile propaganda construct built on a charred forged-iron base with a glowing ember furnace, blaring shrill alarms and hot gusts through brass horns."
+        },
+        "fire_beacon_pylon": {
+          "name": "Beacon Pylon",
+          "description": "An adolescent truss-framed broadcast tower whose four directional superheated horns blast scorching waves and relentless wartime slogans."
+        },
+        "fire_siren_beacon": {
+          "name": "Siren Beacon",
+          "description": "A full-scale Black Hole Party wartime propaganda tower with a crimson firebox and massive brass horns that scorch both air and resolve day and night."
+        },
+        "fire_inferno_broadcast": {
+          "name": "Inferno Broadcast",
+          "description": "An overloaded colossal tower pushed past furnace meltdown, fusing four-way sonic blasts with hellfire heatwaves into an unyielding sea of flame."
+        },
+        "wood_acid_bud": {
+          "name": "Acid Bud",
+          "description": "A juvenile bio-containment pitcher plant with dark waxy leaves cradling a tiny violet acid sac that wafts sweet, toxic mist."
+        },
+        "wood_blight_pitcher": {
+          "name": "Blight Pitcher",
+          "description": "An adolescent carnivorous pitcher whose bloated violet-veined trap drips fluorescent acid from its wide lid, turning the ground into a corrosive mire."
+        },
+        "wood_abyss_nepenthes": {
+          "name": "Abyss Nepenthes",
+          "description": "An adult giant carnivorous nepenthes brimming with boiling corrosive acid, deployed by the Black Hole Party to seal chokepoints and trap foes."
+        },
+        "wood_eclipse_carnivore": {
+          "name": "Eclipse Carnivore",
+          "description": "An overloaded apex carnivorous flora ringed by boiling violet acid pitchers that instantly dissolve entire battlefields into venomous swamps."
+        },
+        "ice_chill_wisp": {
+          "name": "Chill Wisp",
+          "description": "A juvenile spectral wisp drifting through polar dark, quietly draining ambient heat through fragments of a cracked black-ice shell."
+        },
+        "ice_entropy_shade": {
+          "name": "Entropy Shade",
+          "description": "An adolescent heat-death shade orbited by black-ice coffin shards and violet frost, freezing soundwaves and energy currents wherever it drifts."
+        },
+        "ice_zero_wraith": {
+          "name": "Zero Wraith",
+          "description": "An adult ice-coffin wraith whose hollow entropy core drains all surrounding warmth, locking dissent and energy flow inside an absolute-zero domain."
+        },
+        "ice_heatdeath_specter": {
+          "name": "Heatdeath Specter",
+          "description": "An overloaded specter of cosmic heat death whose shattered black-ice sarcophagus projects a freezing cyan-violet field of eternal stillness."
+        },
+        "wind_dusk_corvid": {
+          "name": "Dusk Corvid",
+          "description": "A juvenile night-recon raven of the Black Hole Party with cold-steel serrated wingtips and crimson infrared eyes piercing the dark."
+        },
+        "wind_razor_raven": {
+          "name": "Razor Raven",
+          "description": "An adolescent high-altitude interceptor raven that dives in near silence, slicing through enemy antennas and drones with articulated steel pinions."
+        },
+        "wind_blackwing_corvus": {
+          "name": "Blackwing Corvus",
+          "description": "An adult iridescent ink-black corvid whose wings fan out into rows of cold-silver scythe blades, severing aerial support and comms links."
+        },
+        "wind_voidgale_nevermore": {
+          "name": "Voidgale Nevermore",
+          "description": "An overloaded sky-reaping raven sovereign whipping floating steel sickle-feathers through void gales, leaving crimson infrared trails across the night."
+        },
+        "earth_sewer_pip": {
+          "name": "Sewer Pip",
+          "description": "A juvenile charcoal-gray sewer rat with molten-copper incisors, slipping into narrow conduits to eavesdrop on underground traffic."
+        },
+        "earth_cable_rat": {
+          "name": "Cable Rat",
+          "description": "An adolescent subterranean saboteur that chews cleanly through civilian telecom cables with copper chisel-teeth while sensing tremors through its ringed tail."
+        },
+        "earth_tunnel_rat": {
+          "name": "Tunnel Rat",
+          "description": "An adult Black Hole Party subterranean sapper with a hunched charcoal coat, rapidly boring secret tunnels and collapsing enemy foundations."
+        },
+        "earth_subterranean_vermin": {
+          "name": "Subterranean Vermin",
+          "description": "An overloaded subterranean juggernaut whose incandescent copper incisors and armored ringed tail shred reinforced strata and ruin entire underground grids."
+        },
+        "water_gloom_fry": {
+          "name": "Gloom Fry",
+          "description": "A juvenile deep-trench angler lurking in dark currents, flickering a faint electric-cyan lure to mimic signal beacons and draw prey closer."
+        },
+        "water_trench_lure": {
+          "name": "Trench Lure",
+          "description": "An adolescent midnight-blue ambusher whose uncanny electric lure guides unwary targets straight into Black Hole Party underwater surveillance nets."
+        },
+        "water_abyss_angler": {
+          "name": "Abyss Angler",
+          "description": "An adult ferocious aquatic ambusher with blood-red eyes hidden in pitch-black trenches, snapping shut its void maw the instant prey nears its false light."
+        },
+        "water_hadal_devourer": {
+          "name": "Hadal Devourer",
+          "description": "An overloaded hadal leviathan ringed by multiple electric-cyan decoy lights, generating abyssal maelstroms powerful enough to swallow vessels whole."
+        },
+        "shadow_rumor_squab": {
+          "name": "Rumor Squab",
+          "description": "A juvenile obsidian carrier pigeon raised by the Black Hole Party propaganda bureau, wearing a neon-violet neck ring and carrying miniature gold message tubes."
+        },
+        "shadow_leaflet_dove": {
+          "name": "Leaflet Dove",
+          "description": "An adolescent cross-district propaganda dove that scatters forged public-opinion leaflets and shimmering illusion down to cloud local intelligence."
+        },
+        "shadow_slogan_pigeon": {
+          "name": "Slogan Pigeon",
+          "description": "An adult obsidian broadcast pigeon whose iridescent charcoal wings project dazzling violet-gold mirages while repeating totalitarian slogans overhead."
+        },
+        "shadow_propaganda_flock": {
+          "name": "Propaganda Flock",
+          "description": "An overloaded synchronized swarm of broadcast pigeons blotting out the sky with illusion feather-veils and overwhelming enemy morale with relentless slogans."
+        },
+        "shadow_tilted_plumb": {
+          "name": "Tilted Plumb",
+          "description": "A juvenile rigged-tribunal artifact consisting of a forged black-gold plumb suspended from a matte-violet beam that tilts deliberately from birth."
+        },
+        "shadow_false_balance": {
+          "name": "False Balance",
+          "description": "An adolescent lopsided scale construct whose dark-eclipse pivot quietly siphons energy from the weak to enforce unjust rations and rulings."
+        },
+        "shadow_false_scale": {
+          "name": "False Scale",
+          "description": "An adult totalitarian judgment artifact with hovering black-gold pans tilted by design, harvesting targets' resistances and vitality under a facade of justice."
+        },
+        "shadow_rigged_tribunal": {
+          "name": "Rigged Tribunal",
+          "description": "An overloaded colossal eclipse tribunal where layered black-gold scales orbit an obsidian sun-core, devouring battlefield order with rigged verdicts."
+        },
+        "shadow_pawn_piece": {
+          "name": "Obsidian Pawn",
+          "codex_basic": "A juvenile-stage Black Hole Party creature from the line_shadow_obsidian_king evolution line.",
+          "codex_complete": "Obsidian Pawn represents the juvenile form of line_shadow_obsidian_king."
+        },
+        "shadow_rook_sovereign": {
+          "name": "Rook Sovereign",
+          "codex_basic": "A adolescent-stage Black Hole Party creature from the line_shadow_obsidian_king evolution line.",
+          "codex_complete": "Rook Sovereign represents the adolescent form of line_shadow_obsidian_king."
+        },
+        "shadow_obsidian_king": {
+          "name": "Obsidian King",
+          "codex_basic": "A adult-stage Black Hole Party creature from the line_shadow_obsidian_king evolution line.",
+          "codex_complete": "Obsidian King represents the adult form of line_shadow_obsidian_king."
+        },
+        "shadow_nihilus_checkmate": {
+          "name": "Overload Nihilus Checkmate",
+          "codex_basic": "A overload-stage Black Hole Party creature from the line_shadow_obsidian_king evolution line.",
+          "codex_complete": "Overload Nihilus Checkmate represents the overload form of line_shadow_obsidian_king."
+        },
+        "fire_ember_piglet": {
+          "name": "Ember Piglet",
+          "codex_basic": "A juvenile-stage Black Hole Party creature from the line_fire_vanguard_boar evolution line.",
+          "codex_complete": "Ember Piglet represents the juvenile form of line_fire_vanguard_boar."
+        },
+        "fire_mobilizer_boar": {
+          "name": "Mobilizer Boar",
+          "codex_basic": "A adolescent-stage Black Hole Party creature from the line_fire_vanguard_boar evolution line.",
+          "codex_complete": "Mobilizer Boar represents the adolescent form of line_fire_vanguard_boar."
+        },
+        "fire_vanguard_boar": {
+          "name": "Vanguard Boar",
+          "codex_basic": "A adult-stage Black Hole Party creature from the line_fire_vanguard_boar evolution line.",
+          "codex_complete": "Vanguard Boar represents the adult form of line_fire_vanguard_boar."
+        },
+        "fire_warfront_napoleon": {
+          "name": "Overload Warfront Sovereign",
+          "codex_basic": "A overload-stage Black Hole Party creature from the line_fire_vanguard_boar evolution line.",
+          "codex_complete": "Overload Warfront Sovereign represents the overload form of line_fire_vanguard_boar."
+        },
+        "earth_rubber_die": {
+          "name": "Rubber Die",
+          "codex_basic": "A juvenile-stage Black Hole Party creature from the line_earth_standard_stamp evolution line.",
+          "codex_complete": "Rubber Die represents the juvenile form of line_earth_standard_stamp."
+        },
+        "earth_date_roller": {
+          "name": "Date Roller",
+          "codex_basic": "A adolescent-stage Black Hole Party creature from the line_earth_standard_stamp evolution line.",
+          "codex_complete": "Date Roller represents the adolescent form of line_earth_standard_stamp."
+        },
+        "earth_standard_stamp": {
+          "name": "Standard Stamp",
+          "codex_basic": "A adult-stage Black Hole Party creature from the line_earth_standard_stamp evolution line.",
+          "codex_complete": "Standard Stamp represents the adult form of line_earth_standard_stamp."
+        },
+        "earth_uniform_decree": {
+          "name": "Overload Uniform Decree",
+          "codex_basic": "A overload-stage Black Hole Party creature from the line_earth_standard_stamp evolution line.",
+          "codex_complete": "Overload Uniform Decree represents the overload form of line_earth_standard_stamp."
+        },
+        "water_abyssal_tentacle": {
+          "name": "Abyssal Tentacle",
+          "codex_basic": "A juvenile-stage Black Hole Party creature from the line_water_abyssal_kraken evolution line.",
+          "codex_complete": "Abyssal Tentacle represents the juvenile form of line_water_abyssal_kraken."
+        },
+        "water_tidal_kraken": {
+          "name": "Tidal Kraken",
+          "codex_basic": "A adolescent-stage Black Hole Party creature from the line_water_abyssal_kraken evolution line.",
+          "codex_complete": "Tidal Kraken represents the adolescent form of line_water_abyssal_kraken."
+        },
+        "water_abyssal_kraken": {
+          "name": "Abyssal Kraken",
+          "codex_basic": "A adult-stage Black Hole Party creature from the line_water_abyssal_kraken evolution line.",
+          "codex_complete": "Abyssal Kraken represents the adult form of line_water_abyssal_kraken."
+        },
+        "water_overload_kraken_lord": {
+          "name": "Overload Abyssal Kraken Lord",
+          "codex_basic": "A overload-stage Black Hole Party creature from the line_water_abyssal_kraken evolution line.",
+          "codex_complete": "Overload Abyssal Kraken Lord represents the overload form of line_water_abyssal_kraken."
+        },
+        "wind_stealth_gecko": {
+          "name": "Stealth Gecko",
+          "codex_basic": "A juvenile-stage Black Hole Party creature from the line_wind_cipher_chameleon evolution line.",
+          "codex_complete": "Stealth Gecko represents the juvenile form of line_wind_cipher_chameleon."
+        },
+        "wind_wiretap_chameleon": {
+          "name": "Wiretap Chameleon",
+          "codex_basic": "A adolescent-stage Black Hole Party creature from the line_wind_cipher_chameleon evolution line.",
+          "codex_complete": "Wiretap Chameleon represents the adolescent form of line_wind_cipher_chameleon."
+        },
+        "wind_cipher_chameleon": {
+          "name": "Cipher Chameleon",
+          "codex_basic": "A adult-stage Black Hole Party creature from the line_wind_cipher_chameleon evolution line.",
+          "codex_complete": "Cipher Chameleon represents the adult form of line_wind_cipher_chameleon."
+        },
+        "wind_panoptic_veil": {
+          "name": "Overload Panoptic Veil",
+          "codex_basic": "A overload-stage Black Hole Party creature from the line_wind_cipher_chameleon evolution line.",
+          "codex_complete": "Overload Panoptic Veil represents the overload form of line_wind_cipher_chameleon."
+        },
+        "wind_bell_lamb": {
+          "name": "Bell Lamb",
+          "codex_basic": "A juvenile-stage Black Hole Party creature from the line_wind_chorus_sheep evolution line.",
+          "codex_complete": "Bell Lamb represents the juvenile form of line_wind_chorus_sheep."
+        },
+        "wind_chorus_shepherd": {
+          "name": "Chorus Shepherd",
+          "codex_basic": "A adolescent-stage Black Hole Party creature from the line_wind_chorus_sheep evolution line.",
+          "codex_complete": "Chorus Shepherd represents the adolescent form of line_wind_chorus_sheep."
+        },
+        "wind_chorus_sheep": {
+          "name": "Resonant Choir Sheep",
+          "codex_basic": "A adult-stage Black Hole Party creature from the line_wind_chorus_sheep evolution line.",
+          "codex_complete": "Resonant Choir Sheep represents the adult form of line_wind_chorus_sheep."
+        },
+        "wind_overload_chorus_sovereign": {
+          "name": "Overload Chorus Sovereign",
+          "codex_basic": "A overload-stage Black Hole Party creature from the line_wind_chorus_sheep evolution line.",
+          "codex_complete": "Overload Chorus Sovereign represents the overload form of line_wind_chorus_sheep."
+        },
+        "earth_yoke_foal": {
+          "name": "Yoke Foal",
+          "codex_basic": "A juvenile-stage Black Hole Party creature from the line_earth_yoke_steed evolution line.",
+          "codex_complete": "Yoke Foal represents the juvenile form of line_earth_yoke_steed."
+        },
+        "earth_harness_steed": {
+          "name": "Harness Steed",
+          "codex_basic": "A adolescent-stage Black Hole Party creature from the line_earth_yoke_steed evolution line.",
+          "codex_complete": "Harness Steed represents the adolescent form of line_earth_yoke_steed."
+        },
+        "earth_windmill_steed": {
+          "name": "Windmill Draft Steed",
+          "codex_basic": "A adult-stage Black Hole Party creature from the line_earth_yoke_steed evolution line.",
+          "codex_complete": "Windmill Draft Steed represents the adult form of line_earth_yoke_steed."
+        },
+        "earth_overload_yoke_colossus": {
+          "name": "Overload Yoke Colossus",
+          "codex_basic": "A overload-stage Black Hole Party creature from the line_earth_yoke_steed evolution line.",
+          "codex_complete": "Overload Yoke Colossus represents the overload form of line_earth_yoke_steed."
+        }
+      },
+      "moves": {
+        "shadow_accretion_choke": {
+          "name": "Accretion Choke",
+          "description": "Dashes forward to unleash a close-range Shadow attack in a straight line (Power 90); inflicts 35 Eclipse buildup."
+        },
+        "shadow_panoptic_gaze_lock": {
+          "name": "Panoptic Gaze Lock",
+          "description": "Unleashes a mid-range Shadow attack in a target-centered burst (Power 64); modifies the target's Move Speed by -20% for 3s."
+        },
+        "metal_armillary_salvo": {
+          "name": "Armillary Salvo",
+          "description": "Unleashes a long-range Metal attack in a straight line (Power 72)."
+        },
+        "thunder_emp_web": {
+          "name": "EMP Web",
+          "description": "Unleashes a mid-range Thunder attack in a forward cone (Power 74); inflicts 35 Shock buildup."
+        },
+        "fire_siren_heatwave": {
+          "name": "Siren Heatwave",
+          "description": "Unleashes a close-range Fire attack in a radial burst (Power 99); inflicts 35 Burn buildup."
+        },
+        "wood_pitcher_mire": {
+          "name": "Pitcher Mire",
+          "description": "Unleashes a mid-range Wood attack in a persistent field (Power 5, lasting 4s); inflicts 32 Toxin buildup."
+        },
+        "ice_entropy_shatter": {
+          "name": "Entropy Shatter",
+          "description": "Unleashes a mid-range Ice attack in a wide arc (Power 49); inflicts 40 Frostbite buildup."
+        },
+        "wind_blackwing_scythe": {
+          "name": "Blackwing Scythe",
+          "description": "Unleashes a close-range Wind attack in a sweeping slash (Power 94)."
+        },
+        "earth_conduit_collapse": {
+          "name": "Conduit Collapse",
+          "description": "Unleashes a close-range Earth attack in a frontal strike (Power 119); inflicts 42 Weighted buildup."
+        },
+        "water_hadal_lure_snap": {
+          "name": "Hadal Lure Snap",
+          "description": "Unleashes a mid-range Water attack in a target-centered burst (Power 55); inflicts 42 Soaked buildup."
+        },
+        "shadow_slogan_dazzle": {
+          "name": "Slogan Dazzle",
+          "description": "Unleashes a long-range Shadow attack in a straight line (Power 46); inflicts 42 Dazzle buildup."
+        },
+        "shadow_rigged_verdict": {
+          "name": "Rigged Verdict",
+          "description": "Unleashes a close-range Shadow attack in a frontal strike (Power 136); modifies the target's Shadow Resistance by -12 for 3.5s, and restores 5% max HP to the\nuser."
+        },
+        "shadow_tidal_pendulum": {
+          "name": "Tidal Pendulum",
+          "description": "Unleashes a mid-range Shadow attack in a persistent field (Power 7, lasting 4s); modifies the target's Move Speed by -30% for 2.5s (downgraded: Power 48, -18%\nMove Speed for 2s)."
+        },
+        "metal_flux_guillotine": {
+          "name": "Flux Guillotine",
+          "description": "Unleashes a close-range Metal attack in a radial burst (Power 76); inflicts 40 Sunder buildup."
+        },
+        "ice_zero_order_decree": {
+          "name": "Zero Order Decree",
+          "description": "Signature Black Hole executive move 'Zero Order Decree' (1-star Ice)."
+        },
+        "shadow_nihilus_tesseract": {
+          "name": "Nihilus Tesseract",
+          "description": "Signature Black Hole executive move 'Nihilus Singularity Tesseract' (3-star Shadow)."
+        },
+        "fire_mobilization_siren_edict": {
+          "name": "Mobilization Siren Edict",
+          "description": "Signature Black Hole executive move 'Mobilization Siren Edict' (2-star Fire)."
+        },
+        "earth_ration_seal_tribunal": {
+          "name": "Ration Seal Tribunal",
+          "description": "Signature Black Hole executive move 'Ration Seal Tribunal' (1-star Earth)."
+        },
+        "water_archive_developer_mist": {
+          "name": "Abyssal Ink Vortex",
+          "description": "Signature Black Hole executive move 'Abyssal Ink Oblivion Vortex' (1-star Water)."
+        },
+        "thunder_chronicle_redaction_bar": {
+          "name": "Chronicle Redaction Bar",
+          "description": "Signature Black Hole executive move 'Chronicle Redaction Bar' (2-star Thunder)."
+        },
+        "wood_talisman_wiretap_mesh": {
+          "name": "Talisman Wiretap Mesh",
+          "description": "Signature Black Hole executive move 'Talisman Wiretap Mesh' (1-star Wood)."
+        },
+        "wind_panoptic_night_veil": {
+          "name": "Panoptic Night Veil",
+          "description": "Signature Black Hole executive move 'Panoptic Night Veil' (2-star Wind)."
+        }
+      },
+      "relations": {
+        "earth_cable_rat--evolution_family--earth_sewer_pip": {
+          "note": "Evolution family: Sewer Pip (Juvenile) evolves into Cable Rat (Adolescent)."
+        },
+        "earth_cable_rat--evolution_family--earth_tunnel_rat": {
+          "note": "Evolution family: Cable Rat (Adolescent) evolves into Tunnel Rat (Adult)."
+        },
+        "earth_date_roller--evolution_family--earth_rubber_die": "Date Roller and Rubber Die belong to the same Black Hole evolution family.",
+        "earth_date_roller--evolution_family--earth_standard_stamp": "Date Roller and Standard Stamp belong to the same Black Hole evolution family.",
+        "earth_harness_steed--evolution_family--earth_windmill_steed": "Harness Steed and Windmill Draft Steed belong to the same Black Hole evolution family.",
+        "earth_harness_steed--evolution_family--earth_yoke_foal": "Harness Steed and Yoke Foal belong to the same Black Hole evolution family.",
+        "fire_beacon_pylon--evolution_family--fire_siren_beacon": {
+          "note": "Evolution family: Beacon Pylon (Adolescent) evolves into Siren Beacon (Adult)."
+        },
+        "fire_beacon_pylon--evolution_family--fire_siren_horn": {
+          "note": "Evolution family: Siren Horn (Juvenile) evolves into Beacon Pylon (Adolescent)."
+        },
+        "fire_ember_piglet--evolution_family--fire_mobilizer_boar": "Ember Piglet and Mobilizer Boar belong to the same Black Hole evolution family.",
+        "fire_mobilizer_boar--evolution_family--fire_vanguard_boar": "Mobilizer Boar and Vanguard Boar belong to the same Black Hole evolution family.",
+        "ice_chill_wisp--evolution_family--ice_entropy_shade": {
+          "note": "Evolution family: Chill Wisp (Juvenile) evolves into Entropy Shade (Adolescent)."
+        },
+        "ice_entropy_shade--evolution_family--ice_zero_wraith": {
+          "note": "Evolution family: Entropy Shade (Adolescent) evolves into Zero Wraith (Adult)."
+        },
+        "metal_armillary_sentry--evolution_family--metal_gimbal_orb": {
+          "note": "Evolution family: Gimbal Orb (Juvenile) evolves into Armillary Sentry (Adolescent)."
+        },
+        "metal_armillary_sentry--evolution_family--metal_orbital_armillary": {
+          "note": "Evolution family: Armillary Sentry (Adolescent) evolves into Orbital Armillary (Adult)."
+        },
+        "shadow_false_balance--evolution_family--shadow_false_scale": {
+          "note": "Evolution family: False Balance (Adolescent) evolves into False Scale (Adult)."
+        },
+        "shadow_false_balance--evolution_family--shadow_tilted_plumb": {
+          "note": "Evolution family: Tilted Plumb (Juvenile) evolves into False Balance (Adolescent)."
+        },
+        "shadow_horizon_crocuta--evolution_family--shadow_horizon_hyena": {
+          "note": "Evolution family: Horizon Hyena (Adolescent) evolves into Horizon Crocuta (Adult)."
+        },
+        "shadow_horizon_cub--evolution_family--shadow_horizon_hyena": {
+          "note": "Evolution family: Horizon Cub (Juvenile) evolves into Horizon Hyena (Adolescent)."
+        },
+        "shadow_leaflet_dove--evolution_family--shadow_rumor_squab": {
+          "note": "Evolution family: Rumor Squab (Juvenile) evolves into Leaflet Dove (Adolescent)."
+        },
+        "shadow_leaflet_dove--evolution_family--shadow_slogan_pigeon": {
+          "note": "Evolution family: Leaflet Dove (Adolescent) evolves into Slogan Pigeon (Adult)."
+        },
+        "shadow_micro_screen--evolution_family--shadow_wiretap_monitor": {
+          "note": "Evolution family: Microscreen (Juvenile) evolves into Wiretap Monitor (Adolescent)."
+        },
+        "shadow_obsidian_king--evolution_family--shadow_rook_sovereign": "Obsidian King and Rook Sovereign belong to the same Black Hole evolution family.",
+        "shadow_panoptic_screen--evolution_family--shadow_wiretap_monitor": {
+          "note": "Evolution family: Wiretap Monitor (Adolescent) evolves into Panoptic Screen (Adult)."
+        },
+        "shadow_pawn_piece--evolution_family--shadow_rook_sovereign": "Obsidian Pawn and Rook Sovereign belong to the same Black Hole evolution family.",
+        "thunder_arc_weaver--evolution_family--thunder_emp_tarantula": {
+          "note": "Evolution family: Arc Weaver (Adolescent) evolves into EMP Tarantula (Adult)."
+        },
+        "thunder_arc_weaver--evolution_family--thunder_jammer_mite": {
+          "note": "Evolution family: Jammer Mite (Juvenile) evolves into Arc Weaver (Adolescent)."
+        },
+        "water_abyss_angler--evolution_family--water_trench_lure": {
+          "note": "Evolution family: Trench Lure (Adolescent) evolves into Abyss Angler (Adult)."
+        },
+        "water_abyssal_kraken--evolution_family--water_tidal_kraken": "Abyssal Kraken and Tidal Kraken belong to the same Black Hole evolution family.",
+        "water_abyssal_tentacle--evolution_family--water_tidal_kraken": "Abyssal Tentacle and Tidal Kraken belong to the same Black Hole evolution family.",
+        "water_gloom_fry--evolution_family--water_trench_lure": {
+          "note": "Evolution family: Gloom Fry (Juvenile) evolves into Trench Lure (Adolescent)."
+        },
+        "wind_bell_lamb--evolution_family--wind_chorus_shepherd": "Bell Lamb and Chorus Shepherd belong to the same Black Hole evolution family.",
+        "wind_blackwing_corvus--evolution_family--wind_razor_raven": {
+          "note": "Evolution family: Razor Raven (Adolescent) evolves into Blackwing Corvus (Adult)."
+        },
+        "wind_chorus_sheep--evolution_family--wind_chorus_shepherd": "Resonant Choir Sheep and Chorus Shepherd belong to the same Black Hole evolution family.",
+        "wind_cipher_chameleon--evolution_family--wind_wiretap_chameleon": "Cipher Chameleon and Wiretap Chameleon belong to the same Black Hole evolution family.",
+        "wind_dusk_corvid--evolution_family--wind_razor_raven": {
+          "note": "Evolution family: Dusk Corvid (Juvenile) evolves into Razor Raven (Adolescent)."
+        },
+        "wind_stealth_gecko--evolution_family--wind_wiretap_chameleon": "Stealth Gecko and Wiretap Chameleon belong to the same Black Hole evolution family.",
+        "wood_abyss_nepenthes--evolution_family--wood_blight_pitcher": {
+          "note": "Evolution family: Blight Pitcher (Adolescent) evolves into Abyss Nepenthes (Adult)."
+        },
+        "wood_acid_bud--evolution_family--wood_blight_pitcher": {
+          "note": "Evolution family: Acid Bud (Juvenile) evolves into Blight Pitcher (Adolescent)."
+        }
+      },
+      "blackhole_grunts": {
+        "blk_vanguard_metal": {
+          "name": "Black Hole Vanguard Trooper (Metal)",
+          "role": "Black Hole Vanguard Trooper (Metal)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_wood": {
+          "name": "Black Hole Vanguard Trooper (Wood)",
+          "role": "Black Hole Vanguard Trooper (Wood)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_water": {
+          "name": "Black Hole Vanguard Trooper (Water)",
+          "role": "Black Hole Vanguard Trooper (Water)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_fire": {
+          "name": "Black Hole Vanguard Trooper (Fire)",
+          "role": "Black Hole Vanguard Trooper (Fire)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_earth": {
+          "name": "Black Hole Vanguard Trooper (Earth)",
+          "role": "Black Hole Vanguard Trooper (Earth)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_ice": {
+          "name": "Black Hole Vanguard Trooper (Ice)",
+          "role": "Black Hole Vanguard Trooper (Ice)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_wind": {
+          "name": "Black Hole Vanguard Trooper (Wind)",
+          "role": "Black Hole Vanguard Trooper (Wind)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_thunder": {
+          "name": "BH Vanguard Trooper (Thunder)",
+          "role": "Black Hole Vanguard Trooper (Thunder)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_light": {
+          "name": "Black Hole Vanguard Trooper (Light)",
+          "role": "Black Hole Vanguard Trooper (Light)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_shadow": {
+          "name": "Black Hole Vanguard Trooper (Shadow)",
+          "role": "Black Hole Vanguard Trooper (Shadow)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_scout_metal": {
+          "name": "Black Hole Scout Inspector (Metal)",
+          "role": "Black Hole Scout Inspector (Metal)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_wood": {
+          "name": "Black Hole Scout Inspector (Wood)",
+          "role": "Black Hole Scout Inspector (Wood)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_water": {
+          "name": "Black Hole Scout Inspector (Water)",
+          "role": "Black Hole Scout Inspector (Water)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_fire": {
+          "name": "Black Hole Scout Inspector (Fire)",
+          "role": "Black Hole Scout Inspector (Fire)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_earth": {
+          "name": "Black Hole Scout Inspector (Earth)",
+          "role": "Black Hole Scout Inspector (Earth)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_ice": {
+          "name": "Black Hole Scout Inspector (Ice)",
+          "role": "Black Hole Scout Inspector (Ice)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_wind": {
+          "name": "Black Hole Scout Inspector (Wind)",
+          "role": "Black Hole Scout Inspector (Wind)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_thunder": {
+          "name": "Black Hole Scout Inspector (Thunder)",
+          "role": "Black Hole Scout Inspector (Thunder)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_light": {
+          "name": "Black Hole Scout Inspector (Light)",
+          "role": "Black Hole Scout Inspector (Light)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_shadow": {
+          "name": "Black Hole Scout Inspector (Shadow)",
+          "role": "Black Hole Scout Inspector (Shadow)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_tech_metal": {
+          "name": "BH Archive Tech (Metal)",
+          "role": "Black Hole Archive Technician (Metal)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_wood": {
+          "name": "Black Hole Archive Technician (Wood)",
+          "role": "Black Hole Archive Technician (Wood)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_water": {
+          "name": "BH Archive Tech (Water)",
+          "role": "Black Hole Archive Technician (Water)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_fire": {
+          "name": "Black Hole Archive Technician (Fire)",
+          "role": "Black Hole Archive Technician (Fire)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_earth": {
+          "name": "BH Archive Tech (Earth)",
+          "role": "Black Hole Archive Technician (Earth)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_ice": {
+          "name": "Black Hole Archive Technician (Ice)",
+          "role": "Black Hole Archive Technician (Ice)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_wind": {
+          "name": "Black Hole Archive Technician (Wind)",
+          "role": "Black Hole Archive Technician (Wind)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_thunder": {
+          "name": "BH Archive Tech (Thunder)",
+          "role": "Black Hole Archive Technician (Thunder)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_light": {
+          "name": "BH Archive Tech (Light)",
+          "role": "Black Hole Archive Technician (Light)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_shadow": {
+          "name": "BH Archive Tech (Shadow)",
+          "role": "Black Hole Archive Technician (Shadow)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_enforcer_metal": {
+          "name": "Black Hole Gravity Enforcer (Metal)",
+          "role": "Black Hole Gravity Enforcer (Metal)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_wood": {
+          "name": "Black Hole Gravity Enforcer (Wood)",
+          "role": "Black Hole Gravity Enforcer (Wood)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_water": {
+          "name": "Black Hole Gravity Enforcer (Water)",
+          "role": "Black Hole Gravity Enforcer (Water)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_fire": {
+          "name": "Black Hole Gravity Enforcer (Fire)",
+          "role": "Black Hole Gravity Enforcer (Fire)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_earth": {
+          "name": "Black Hole Gravity Enforcer (Earth)",
+          "role": "Black Hole Gravity Enforcer (Earth)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_ice": {
+          "name": "Black Hole Gravity Enforcer (Ice)",
+          "role": "Black Hole Gravity Enforcer (Ice)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_wind": {
+          "name": "Black Hole Gravity Enforcer (Wind)",
+          "role": "Black Hole Gravity Enforcer (Wind)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_thunder": {
+          "name": "BH Gravity Enforcer (Thunder)",
+          "role": "Black Hole Gravity Enforcer (Thunder)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_light": {
+          "name": "Black Hole Gravity Enforcer (Light)",
+          "role": "Black Hole Gravity Enforcer (Light)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_shadow": {
+          "name": "Black Hole Gravity Enforcer (Shadow)",
+          "role": "Black Hole Gravity Enforcer (Shadow)",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        }
+      },
+      "blackhole_leaders": {
+        "chr_blackhole_chairman_nihilus": {
+          "name": "Helios Knox",
+          "role": "Black Hole Chairman",
+          "symbolic_line_id": "line_shadow_obsidian_king",
+          "dialogues": {
+            "chairman_disguised_probe1": {
+              "pre": {
+                "zh-TW": "旅人，真正的自由不是任由風把船吹散，而是免於失去的安穩。加入黑洞黨，成為替大家擋風的守門人吧——先讓我看看你的器量。",
+                "en": "Traveler, true freedom is not drifting helplessly in the gale, but safety from loss. Join the Black Hole Party as a guardian of order—show me your resolve.",
+                "ja": "旅人よ、真の自由とは風に流されることではなく、喪失から守られる安寧だ。ブラックホール党へ加わり、風を防ぐ門番となれ――まずは器量を見せてもらおう。"
+              },
+              "mid": {
+                "zh-TW": "多麼清澈的進攻……正因如此，才更不該浪費在混亂的星潮裡。",
+                "en": "Such clarity in your strike... all the more reason not to waste it on chaotic tides.",
+                "ja": "なんと澄んだ一撃だ……だからこそ、無秩序な星潮に浪費してはならない。"
+              },
+              "post": {
+                "zh-TW": "令人驚豔的節奏。記住我今天說的話——等你見過失序的代價，我們還會再見面。",
+                "en": "Remarkable cadence. Remember my words—when you witness the cost of chaos, we shall meet again.",
+                "ja": "見事な拍子だ。今日の言葉を覚えておけ――無秩序の代償を知ったとき、また会おう。"
+              }
+            },
+            "chairman_true_finale": {
+              "pre": {
+                "zh-TW": "（摘下灰袍，黑手套托起王棋）我就是赫利俄斯·諾克斯。棋盤必須停在和局，一切變數皆是誤差——就由我與你的舊友親自將這場遠航將死。",
+                "en": "(Lowering the grey hood, obsidian gloves raising the King) I am Helios Nox. The board must freeze in stalemate; every variable is an error—your old friend and\nI will checkmate this voyage.",
+                "ja": "（灰衣を脱ぎ、黒手袋が王駒を掲げる）私こそがヘリオス・ノックス。盤面は引き分けで静止せねばならぬ。すべての変数は誤差――旧友と共に、この遠航に詰みを告げよう。"
+              },
+              "mid": {
+                "zh-TW": "情感、好奇、星光……全都是引發斷潮的雜訊！",
+                "en": "Emotion, curiosity, starlight... all of it is noise inviting another Tide-Break!",
+                "ja": "感情も好奇心も星光も……すべて断潮を招く雑音に過ぎない！"
+              },
+              "post": {
+                "zh-TW": "不可能……棋盤裂開了？那就連同搖籃星與這顆棋子一併歸零重鑄！",
+                "en": "Impossible... the board cracked? Then Cradle Moon and every pawn upon it will be compressed to zero!",
+                "ja": "あり得ぬ……盤面が砕けたか？ならばゆりかご星もその駒も、まとめて零へ再鋳造してくれる！"
+              }
+            }
+          }
+        },
+        "chr_blackhole_leader_vanguard": {
+          "name": "Zara Moretti",
+          "role": "Vanguard Mobilization Commander",
+          "symbolic_line_id": "line_fire_vanguard_boar",
+          "dialogues": {
+            "leader_sara_moretti": {
+              "pre": {
+                "zh-TW": "警報拉響了！敢動赤焰號角堡的人，就是全母星的公敵！",
+                "en": "Sound the horns! Anyone touching Crimson Horn Bastion is an enemy of Mother Planet!",
+                "ja": "警報を鳴らせ！赤焔号角砦に手を出す者は母惑星の公敵だ！"
+              },
+              "mid": {
+                "zh-TW": "黑金戰甲全速突擊！把異議者碾碎在號角塔下！",
+                "en": "Blackgold Warplate full charge! Crush the dissidents beneath the horn tower!",
+                "ja": "黒金戦甲、全速突撃！異議者を号角塔の下へ踏み潰せ！"
+              },
+              "post": {
+                "zh-TW": "可惡！號角塔斷電了……不准把外星海的影像播出去！",
+                "en": "Damn it! The horn tower lost power—stop broadcasting those outer-sea feeds!",
+                "ja": "くそっ！号角塔が落ちた……外星海の映像を流すな！"
+              }
+            }
+          }
+        },
+        "chr_blackhole_leader_scout": {
+          "name": "Byakuya Ao",
+          "role": "Dark-Band Surveillance Commander",
+          "symbolic_line_id": "line_wind_cipher_chameleon",
+          "dialogues": {
+            "leader_baiye_cang": {
+              "pre": {
+                "zh-TW": "你的每一句私語都在我的暗頻裡回響。交出星帆殘片，別逼我把整條暗渠靜音。",
+                "en": "Every whisper you spoke echoed on my dark band. Hand over the Star-Sail shard before I mute this whole alley.",
+                "ja": "君の囁きはすべて暗頻に響いている。星帆の断片を渡せ、この暗渠ごと黙らせる前に。"
+              },
+              "mid": {
+                "zh-TW": "訊號干擾鎖定——連你的隊友都聽不見指令！",
+                "en": "Jamming locked—not even your partner can hear your call!",
+                "ja": "ジャミング固定――相棒にも指示は届かない！"
+              },
+              "post": {
+                "zh-TW": "（摘下破損目鏡）……看來有些聲音，本來就不該被關掉。",
+                "en": "(Removing cracked visor) ...Perhaps some voices were never meant to be silenced.",
+                "ja": "（壊れたゴーグルを外す）……どうやら、消してはならない声もあるらしい。"
+              }
+            }
+          }
+        },
+        "chr_blackhole_leader_tech": {
+          "name": "Evelyn Kovacs",
+          "role": "Star-Canon Archive Commander",
+          "symbolic_line_id": "line_water_abyssal_kraken",
+          "dialogues": {
+            "leader_evelyn_kovacs": {
+              "pre": {
+                "zh-TW": "沒有詞彙，就沒有妄想。讓我替你洗去腦中那些多餘的古星名吧。",
+                "en": "Without words, there are no delusions. Let me rinse those obsolete star names from your mind.",
+                "ja": "語彙がなければ妄想も生まれない。余計な古星名ごと洗い流してあげましょう。"
+              },
+              "mid": {
+                "zh-TW": "水銀墨潮覆寫——這段記憶不予收錄！",
+                "en": "Mercury Ink-Tide overwrite—this memory is stricken from the canon!",
+                "ja": "水銀墨潮上書き――この記憶は正史より抹消します！"
+              },
+              "post": {
+                "zh-TW": "備份迴路外洩了……那些早該沉沒的舊名字，竟然還在發光？",
+                "en": "The backup circuit leaked... why are those buried star names still glowing?",
+                "ja": "バックアップ回路が漏れた……沈めたはずの古い星名が、まだ光っているの？"
+              }
+            }
+          }
+        },
+        "chr_blackhole_leader_enforcer": {
+          "name": "Barba Ngu",
+          "role": "Gravity Calibration Commander",
+          "symbolic_line_id": "line_earth_standard_stamp",
+          "dialogues": {
+            "leader_barba_ngu": {
+              "pre": {
+                "zh-TW": "想飛上天的人都只是心太輕！吃我這記玄鐵方印，腳踏實地活在標準重力裡吧！",
+                "en": "Dreamers who chase the sky simply have hearts too light! Take this Iron Seal and stay grounded!",
+                "ja": "空へ飛びたがる者は心が軽すぎる！この玄鉄方印で標準重力へ押し戻してやる！"
+              },
+              "mid": {
+                "zh-TW": "加壓三倍！看你還怎麼邁出下一步！",
+                "en": "Triple gravity! Let's see you take another step!",
+                "ja": "重力三倍！次の一歩が踏み出せるものか！"
+              },
+              "post": {
+                "zh-TW": "哼……承得住千鈞之重還抬得起頭，倒不像我想的那麼輕浮。",
+                "en": "Hmph... standing tall under a thousand tons. Not as flighty as I judged.",
+                "ja": "ふん……千鈞の重みに耐えて顔を上げるとは、思ったほど軽薄ではないな。"
+              }
+            }
+          }
+        }
+      },
+      "amateur_battlers": {
+        "amt_metal": {
+          "name": "Amateur Battler (Metal)",
+          "role": "Metal-type Amateur Battler"
+        },
+        "amt_wood": {
+          "name": "Amateur Battler (Wood)",
+          "role": "Wood-type Amateur Battler"
+        },
+        "amt_water": {
+          "name": "Amateur Battler (Water)",
+          "role": "Water-type Amateur Battler"
+        },
+        "amt_fire": {
+          "name": "Amateur Battler (Fire)",
+          "role": "Fire-type Amateur Battler"
+        },
+        "amt_earth": {
+          "name": "Amateur Battler (Earth)",
+          "role": "Earth-type Amateur Battler"
+        },
+        "amt_ice": {
+          "name": "Amateur Battler (Ice)",
+          "role": "Ice-type Amateur Battler"
+        },
+        "amt_wind": {
+          "name": "Amateur Battler (Wind)",
+          "role": "Wind-type Amateur Battler"
+        },
+        "amt_thunder": {
+          "name": "Amateur Battler (Thunder)",
+          "role": "Thunder-type Amateur Battler"
+        },
+        "amt_light": {
+          "name": "Amateur Battler (Light)",
+          "role": "Light-type Amateur Battler"
+        },
+        "amt_shadow": {
+          "name": "Amateur Battler (Shadow)",
+          "role": "Shadow-type Amateur Battler"
+        },
+        "amt_metal_wood": {
+          "name": "Amateur Battler (Metal/Wood)",
+          "role": "Metal/Wood Dual-Type Amateur Battler"
+        },
+        "amt_metal_water": {
+          "name": "Amateur Battler (Metal/Water)",
+          "role": "Metal/Water Dual-Type Amateur Battler"
+        },
+        "amt_metal_fire": {
+          "name": "Amateur Battler (Metal/Fire)",
+          "role": "Metal/Fire Dual-Type Amateur Battler"
+        },
+        "amt_metal_earth": {
+          "name": "Amateur Battler (Metal/Earth)",
+          "role": "Metal/Earth Dual-Type Amateur Battler"
+        },
+        "amt_metal_ice": {
+          "name": "Amateur Battler (Metal/Ice)",
+          "role": "Metal/Ice Dual-Type Amateur Battler"
+        },
+        "amt_metal_wind": {
+          "name": "Amateur Battler (Metal/Wind)",
+          "role": "Metal/Wind Dual-Type Amateur Battler"
+        },
+        "amt_metal_thunder": {
+          "name": "Amateur Battler (Metal/Thunder)",
+          "role": "Metal/Thunder Dual-Type Amateur Battler"
+        },
+        "amt_metal_light": {
+          "name": "Amateur Battler (Metal/Light)",
+          "role": "Metal/Light Dual-Type Amateur Battler"
+        },
+        "amt_metal_shadow": {
+          "name": "Amateur Battler (Metal/Shadow)",
+          "role": "Metal/Shadow Dual-Type Amateur Battler"
+        },
+        "amt_wood_water": {
+          "name": "Amateur Battler (Wood/Water)",
+          "role": "Wood/Water Dual-Type Amateur Battler"
+        },
+        "amt_wood_fire": {
+          "name": "Amateur Battler (Wood/Fire)",
+          "role": "Wood/Fire Dual-Type Amateur Battler"
+        },
+        "amt_wood_earth": {
+          "name": "Amateur Battler (Wood/Earth)",
+          "role": "Wood/Earth Dual-Type Amateur Battler"
+        },
+        "amt_wood_ice": {
+          "name": "Amateur Battler (Wood/Ice)",
+          "role": "Wood/Ice Dual-Type Amateur Battler"
+        },
+        "amt_wood_wind": {
+          "name": "Amateur Battler (Wood/Wind)",
+          "role": "Wood/Wind Dual-Type Amateur Battler"
+        },
+        "amt_wood_thunder": {
+          "name": "Amateur Battler (Wood/Thunder)",
+          "role": "Wood/Thunder Dual-Type Amateur Battler"
+        },
+        "amt_wood_light": {
+          "name": "Amateur Battler (Wood/Light)",
+          "role": "Wood/Light Dual-Type Amateur Battler"
+        },
+        "amt_wood_shadow": {
+          "name": "Amateur Battler (Wood/Shadow)",
+          "role": "Wood/Shadow Dual-Type Amateur Battler"
+        },
+        "amt_water_fire": {
+          "name": "Amateur Battler (Water/Fire)",
+          "role": "Water/Fire Dual-Type Amateur Battler"
+        },
+        "amt_water_earth": {
+          "name": "Amateur Battler (Water/Earth)",
+          "role": "Water/Earth Dual-Type Amateur Battler"
+        },
+        "amt_water_ice": {
+          "name": "Amateur Battler (Water/Ice)",
+          "role": "Water/Ice Dual-Type Amateur Battler"
+        },
+        "amt_water_wind": {
+          "name": "Amateur Battler (Water/Wind)",
+          "role": "Water/Wind Dual-Type Amateur Battler"
+        },
+        "amt_water_thunder": {
+          "name": "Amateur Battler (Water/Thunder)",
+          "role": "Water/Thunder Dual-Type Amateur Battler"
+        },
+        "amt_water_light": {
+          "name": "Amateur Battler (Water/Light)",
+          "role": "Water/Light Dual-Type Amateur Battler"
+        },
+        "amt_water_shadow": {
+          "name": "Amateur Battler (Water/Shadow)",
+          "role": "Water/Shadow Dual-Type Amateur Battler"
+        },
+        "amt_fire_earth": {
+          "name": "Amateur Battler (Fire/Earth)",
+          "role": "Fire/Earth Dual-Type Amateur Battler"
+        },
+        "amt_fire_ice": {
+          "name": "Amateur Battler (Fire/Ice)",
+          "role": "Fire/Ice Dual-Type Amateur Battler"
+        },
+        "amt_fire_wind": {
+          "name": "Amateur Battler (Fire/Wind)",
+          "role": "Fire/Wind Dual-Type Amateur Battler"
+        },
+        "amt_fire_thunder": {
+          "name": "Amateur Battler (Fire/Thunder)",
+          "role": "Fire/Thunder Dual-Type Amateur Battler"
+        },
+        "amt_fire_light": {
+          "name": "Amateur Battler (Fire/Light)",
+          "role": "Fire/Light Dual-Type Amateur Battler"
+        },
+        "amt_fire_shadow": {
+          "name": "Amateur Battler (Fire/Shadow)",
+          "role": "Fire/Shadow Dual-Type Amateur Battler"
+        },
+        "amt_earth_ice": {
+          "name": "Amateur Battler (Earth/Ice)",
+          "role": "Earth/Ice Dual-Type Amateur Battler"
+        },
+        "amt_earth_wind": {
+          "name": "Amateur Battler (Earth/Wind)",
+          "role": "Earth/Wind Dual-Type Amateur Battler"
+        },
+        "amt_earth_thunder": {
+          "name": "Amateur Battler (Earth/Thunder)",
+          "role": "Earth/Thunder Dual-Type Amateur Battler"
+        },
+        "amt_earth_light": {
+          "name": "Amateur Battler (Earth/Light)",
+          "role": "Earth/Light Dual-Type Amateur Battler"
+        },
+        "amt_earth_shadow": {
+          "name": "Amateur Battler (Earth/Shadow)",
+          "role": "Earth/Shadow Dual-Type Amateur Battler"
+        },
+        "amt_ice_wind": {
+          "name": "Amateur Battler (Ice/Wind)",
+          "role": "Ice/Wind Dual-Type Amateur Battler"
+        },
+        "amt_ice_thunder": {
+          "name": "Amateur Battler (Ice/Thunder)",
+          "role": "Ice/Thunder Dual-Type Amateur Battler"
+        },
+        "amt_ice_light": {
+          "name": "Amateur Battler (Ice/Light)",
+          "role": "Ice/Light Dual-Type Amateur Battler"
+        },
+        "amt_ice_shadow": {
+          "name": "Amateur Battler (Ice/Shadow)",
+          "role": "Ice/Shadow Dual-Type Amateur Battler"
+        },
+        "amt_wind_thunder": {
+          "name": "Amateur Battler (Wind/Thunder)",
+          "role": "Wind/Thunder Dual-Type Amateur Battler"
+        },
+        "amt_wind_light": {
+          "name": "Amateur Battler (Wind/Light)",
+          "role": "Wind/Light Dual-Type Amateur Battler"
+        },
+        "amt_wind_shadow": {
+          "name": "Amateur Battler (Wind/Shadow)",
+          "role": "Wind/Shadow Dual-Type Amateur Battler"
+        },
+        "amt_thunder_light": {
+          "name": "Amateur Battler (Thunder/Light)",
+          "role": "Thunder/Light Dual-Type Amateur Battler"
+        },
+        "amt_thunder_shadow": {
+          "name": "Amateur Battler (Thunder/Shadow)",
+          "role": "Thunder/Shadow Dual-Type Amateur Battler"
+        },
+        "amt_light_shadow": {
+          "name": "Amateur Battler (Light/Shadow)",
+          "role": "Light/Shadow Dual-Type Amateur Battler"
+        },
+        "amt_freestyle_duelist": {
+          "name": "Freestyle Duelist",
+          "role": "Freestyle Amateur Battler"
+        },
+        "amt_wandering_challenger": {
+          "name": "Wandering Challenger",
+          "role": "Freestyle Amateur Battler"
+        },
+        "amt_arena_prospect": {
+          "name": "Arena Prospect",
+          "role": "Freestyle Amateur Battler"
+        },
+        "amt_wild_tactician": {
+          "name": "Wilderness Tactician",
+          "role": "Freestyle Amateur Battler"
+        },
+        "amt_street_champion": {
+          "name": "Street Champion",
+          "role": "Freestyle Amateur Battler"
+        }
+      }
+    },
+    "ja": {
+      "creatures": {
+        "shadow_horizon_cub": {
+          "name": "ホライズンカブ",
+          "description": "ブラックホール党の先鋒隊が育成する幼年期の暗淵ブチハイエナ。微光を帯びた降着円盤の首輪で反体制派の痕跡を嗅ぎ分ける。"
+        },
+        "shadow_horizon_hyena": {
+          "name": "ホライズンハイエナ",
+          "description": "体格を増した巡回用のブチハイエナ。首元の降着金環が安定回転し、群れで標的を包囲して強靭な顎で痕跡を消し去る。"
+        },
+        "shadow_horizon_crocuta": {
+          "name": "ホライズンクロクタ",
+          "description": "ブラックホール党の暗域掃討を担う成年主力。玄黒と深紫の斑紋に降着金が走り、虚空の顎で重装甲ごと噛み砕く。"
+        },
+        "shadow_horizon_matriarch": {
+          "name": "ホライズンマトリアーク",
+          "description": "臨界を突破した暗淵ハイエナ群の女帝。二重の降着金環が局所重力を歪め、巡回部隊を率いて反抗の火種を呑み込む。"
+        },
+        "shadow_micro_screen": {
+          "name": "マイクロスクリーン",
+          "description": "レトロな黒曜ブラウン管筐体とウサギ耳アンテナを備えた幼年期の監視構装体。紫金に光る事象の地平線アイで周囲を覗う。"
+        },
+        "shadow_wiretap_monitor": {
+          "name": "ワイヤータップモニター",
+          "description": "真鍮リベット留めの監視筐体と両側スピーカーグリルを備えた少年期の盗聴端末。高圧陰極線コイルで地下通信を傍受する。"
+        },
+        "shadow_panoptic_screen": {
+          "name": "パノプティックスクリーン",
+          "description": "面取りされた黒曜と古銅の主画面に、曲面暗硝子の凝視アイとパラボラ冠を戴く成年監視機。街区全域を死角なく見張る。"
+        },
+        "shadow_horizon_panopticon": {
+          "name": "ホライズンパノプティコン",
+          "description": "主画面と四基の副モニター、高圧レーダー冠、絶縁ケーブルの三爪腕を連結した過負荷監視塔。標的を完全に逃さない。"
+        },
+        "metal_gimbal_orb": {
+          "name": "ジンバルオーブ",
+          "description": "黒曜鍛鋼のジンバル環に浮遊照準コアを収めた幼年軌道機兵。暗赤色のレーザーで標的を素早く捕捉する。"
+        },
+        "metal_armillary_sentry": {
+          "name": "アーミラリセントリー",
+          "description": "三軸直交の黒金星環を備えた少年期の軌道哨戒機。弾道を即座に演算し、上空から集束金属砲火を浴びせる。"
+        },
+        "metal_orbital_armillary": {
+          "name": "オービタルアーミラリ",
+          "description": "ブラックホール党の精密火力投射機兵。ヘアライン加工の降着金環を高速回転させ、遠距離から集束斉射を叩き込む。"
+        },
+        "metal_celestial_dreadnought": {
+          "name": "セレスティアルドレッドノート",
+          "description": "過負荷解放された軌道殲滅要塞。多重の直交星環砲陣と暗赤照準グリッドを展開し、単機で空域全域を封鎖する。"
+        },
+        "thunder_jammer_mite": {
+          "name": "ジャマーマイト",
+          "description": "ブラックホール党の研究員が配備する幼年電撃蜘蛛。深炭黒の甲殻に電光紫の紋様が走り、近距離無線をノイズで妨害する。"
+        },
+        "thunder_arc_weaver": {
+          "name": "アークウィーバー",
+          "description": "黒金の鋏角で帯電パルス網を紡ぐ少年期の妨害魔蜘蛛。民間通信を遮断しつつ侵入者を電撃で痺れさせる。"
+        },
+        "thunder_emp_tarantula": {
+          "name": "EMPタランチュラ",
+          "description": "蛍光黄の電弧を腹部に蓄えた成年期の高圧妨害ノード。周辺の電子機器を麻痺させ、党の一方向放送網を維持する。"
+        },
+        "thunder_grid_arachnid": {
+          "name": "グリッドアラクニド",
+          "description": "過負荷起動した巨大電磁蜘蛛。八本の脚が高圧鉄塔のように機能し、一帯を覆い尽くす電磁牢獄を張り巡らせる。"
+        },
+        "fire_siren_horn": {
+          "name": "サイレンホーン",
+          "description": "焦げ鍛鉄の台座に熾火の炉心を宿す幼年宣伝構装体。金色の拡声器から耳障りな警報と熱風を絶えず吹き出す。"
+        },
+        "fire_beacon_pylon": {
+          "name": "ビーコンパイロン",
+          "description": "鉄骨トラスを伸ばした少年期の宣伝塔。四方向の高温ラッパから灼熱の熱波と戦時スローガンを同時に撒き散らす。"
+        },
+        "fire_siren_beacon": {
+          "name": "サイレンビーコン",
+          "description": "ブラックホール党の標準戦時宣伝塔。焦黒鍛鉄の骨組みに赤熱炉室と巨大拡声器を備え、昼夜問わず熱狂の放送を轟かせる。"
+        },
+        "fire_inferno_broadcast": {
+          "name": "インフェルノブロードキャスト",
+          "description": "炉心が融解臨界を超えた過負荷巨塔。四方向の轟音と煉獄の熱波が共鳴し、戦場を冷めることのない狂熱の火海へ変える。"
+        },
+        "wood_acid_bud": {
+          "name": "アシッドバッド",
+          "description": "ブラックホール党の生化封鎖植獣の幼年期。暗緑の蝋質葉に小さな深紫の腐食酸袋を包み、甘い毒霧で獲物を誘う。"
+        },
+        "wood_blight_pitcher": {
+          "name": "ブライトピッチャー",
+          "description": "深紫の網目模様を帯びた捕虫袋が大きく膨らんだ少年期。広い蓋から蛍光紫の酸液を滴らせ、地面を腐食沼へ変える。"
+        },
+        "wood_abyss_nepenthes": {
+          "name": "アビスネペンテス",
+          "description": "沸騰する劇毒酸を湛えた成年期の巨大ウツボカズラ植獣。要所の封鎖と敵軍の誘殺のためにブラックホール党が配備する。"
+        },
+        "wood_eclipse_carnivore": {
+          "name": "エクリプスカーニヴォア",
+          "description": "過負荷変異した極大の腐食植魔。王冠状の葉を囲む複数の巨大酸袋が、戦場一帯を一瞬で毒沼へ沈める。"
+        },
+        "ice_chill_wisp": {
+          "name": "チルウィスプ",
+          "description": "極夜の冷気を漂う幼年期の幽影霊。ひび割れた黒氷の殻から氷青の微光を放ち、周囲の熱を無音で奪い取る。"
+        },
+        "ice_entropy_shade": {
+          "name": "エントロピーシェード",
+          "description": "黒氷の棺片と幽紫の冷霧を纏う少年期の熱死霊。通過した場所の音もエネルギーも瞬く間に凍りつき減衰する。"
+        },
+        "ice_zero_wraith": {
+          "name": "ゼロレイス",
+          "description": "中空のエントロピー核で周囲の熱を奪い尽くす成年期の氷棺霊。絶対零度の領域で異議の声も気流も凍てつかせる。"
+        },
+        "ice_heatdeath_specter": {
+          "name": "ヒートデススペクター",
+          "description": "過負荷顕現した終末の熱死霊王。砕け散る黒氷巨棺が氷青と幽紫の極寒域を広げ、万物を永遠の静寂へ導く。"
+        },
+        "wind_dusk_corvid": {
+          "name": "ダスクコーヴィッド",
+          "description": "ブラックホール党の夜間偵察用幼年ワタリガラス。翼縁に冷銀鍛鋼の鋸刃を備え、暗赤の赤外瞳で闇夜を見通す。"
+        },
+        "wind_razor_raven": {
+          "name": "レイザーレイヴン",
+          "description": "無音に近い滑空から急降下する少年期の迎撃ワタリガラス。関節付きの鍛鋼風切り羽で敵アンテナや無人機を切り裂く。"
+        },
+        "wind_blackwing_corvus": {
+          "name": "ブラックウィングコルヴス",
+          "description": "墨黒の虹彩羽と冷銀の鎌刃翼を持つ成年渡り鴉。ブラックホール党の空域遮断と通信網破壊を担う致命の影。"
+        },
+        "wind_voidgale_nevermore": {
+          "name": "ヴォイドゲイルネヴァーモア",
+          "description": "過負荷覚醒した蒼穹の斬刃鴉王。虚空の烈風に無数の鋼羽鎌を舞わせ、夜空に絶望を告げる暗赤の残像を刻む。"
+        },
+        "earth_sewer_pip": {
+          "name": "スワーピップ",
+          "description": "地下暗渠に潜む幼年期の炭灰巨鼠。溶銅色の前歯で狭い配管へ潜り込み、地下の動向を密かに探る。"
+        },
+        "earth_cable_rat": {
+          "name": "ケーブルラット",
+          "description": "露出した溶銅の鑿歯で民間通信ケーブルを容易に噛み切る少年期の工作鼠。節紋の長い尾で地脈の振動を読み取る。"
+        },
+        "earth_tunnel_rat": {
+          "name": "トンネルラット",
+          "description": "ブラックホール党の地下工作部隊の成年主力。炭灰の剛毛に覆われた強靭な体躯で秘密坑道を掘り進め、敵の地盤を崩落させる。"
+        },
+        "earth_subterranean_vermin": {
+          "name": "サブタレイニアンヴァーミン",
+          "description": "過負荷暴走した地下暗渠の巨鼠王。灼熱の溶銅鑿歯と装甲環紋尾で鉄筋地層を引き裂き、街区全体の地下管網を壊滅させる。"
+        },
+        "water_gloom_fry": {
+          "name": "グルームフライ",
+          "description": "深海裂谷の暗流に潜む幼年アンコウ宙獣。額の電青誘蛾灯で偽の信号光を点滅させ、獲物を誘い寄せる。"
+        },
+        "water_trench_lure": {
+          "name": "トレンチルアー",
+          "description": "深海黒藍の体色を持つ少年期の待ち伏せ宙獣。怪しく光る電灯で標的をブラックホール党の水中監視網へ誘い込む。"
+        },
+        "water_abyss_angler": {
+          "name": "アビスアングラー",
+          "description": "漆黒の海溝に血紅の瞳を潜ませる成年期の凶暴な水棲宙獣。偽光に近づいた獲物をブラックホールの大顎で一気に呑み込む。"
+        },
+        "water_hadal_devourer": {
+          "name": "ヘイダルデヴァウラー",
+          "description": "超深海の水圧限界を超えた過負荷海魔。複数の電青偽光ルアーを周囲に浮かべ、大顎の開閉で艦艇すら呑み込む深海渦を巻き起こす。"
+        },
+        "shadow_rumor_squab": {
+          "name": "ルーマースクワブ",
+          "description": "ブラックホール党宣伝部が飼育する幼年黒曜伝書鳩。ネオン紫の首環と小さな降着金密書筒を携え、路地裏を飛び回る。"
+        },
+        "shadow_leaflet_dove": {
+          "name": "リーフレットダヴ",
+          "description": "区域を跨いで飛び交う少年期の宣伝鳩。偽造された世論ビラと幻光の羽粉を撒き散らし、地域の情報判断を撹乱する。"
+        },
+        "shadow_slogan_pigeon": {
+          "name": "スローガンピジョン",
+          "description": "深炭灰の虹彩翼から眩惑の紫金光幕を投影する成年期の放送伝書鳩。上空から全体主義スローガンを反復放送して敵を惑わす。"
+        },
+        "shadow_propaganda_flock": {
+          "name": "プロパガンダフロック",
+          "description": "過負荷共振する放送鳩の統制編隊。無数の幻光羽幕で空を覆い尽くし、怒涛のプロパガンダ洪流で敵軍の士気を砕く。"
+        },
+        "shadow_tilted_plumb": {
+          "name": "ティルテッドプラム",
+          "description": "ブラックホール党の暗箱審判法器の幼年構装体。暗紫の秤竿に吊るされた黒金錘が、誕生時から意図的に傾いている。"
+        },
+        "shadow_false_balance": {
+          "name": "フォルスバランス",
+          "description": "中央の黒核日蝕ピボットから弱者のエネルギーを密かに吸い上げる少年期の不均衡天秤。不公正な配給と裁定を執行する。"
+        },
+        "shadow_false_scale": {
+          "name": "フォルススケール",
+          "description": "宙に浮かぶ黒金鍛鋼の双皿が意図的に傾く成年審判法器。偽りの公正の名のもとに標的の耐性と生気を搾取する。"
+        },
+        "shadow_rigged_tribunal": {
+          "name": "リグドトリビューナル",
+          "description": "過負荷展開された巨大な日蝕審判壇。黒曜蝕日核の周囲を多重の黒金天秤が巡り、仕組まれた判決で戦場の秩序を呑み込む。"
+        },
+        "shadow_pawn_piece": {
+          "name": "黒曜ポーン",
+          "codex_basic": "ブラックホール党所属の宙獣（幼体）。",
+          "codex_complete": "黒曜ポーン（line_shadow_obsidian_king系統・幼体）。"
+        },
+        "shadow_rook_sovereign": {
+          "name": "暗手ルーク王",
+          "codex_basic": "ブラックホール党所属の宙獣（少年体）。",
+          "codex_complete": "暗手ルーク王（line_shadow_obsidian_king系統・少年体）。"
+        },
+        "shadow_obsidian_king": {
+          "name": "黒幕キングチェス",
+          "codex_basic": "ブラックホール党所属の宙獣（成体）。",
+          "codex_complete": "黒幕キングチェス（line_shadow_obsidian_king系統・成体）。"
+        },
+        "shadow_nihilus_checkmate": {
+          "name": "過負荷終局黒王",
+          "codex_basic": "ブラックホール党所属の宙獣（過負荷体）。",
+          "codex_complete": "過負荷終局黒王（line_shadow_obsidian_king系統・過負荷体）。"
+        },
+        "fire_ember_piglet": {
+          "name": "熾火子豚",
+          "codex_basic": "ブラックホール党所属の宙獣（幼体）。",
+          "codex_complete": "熾火子豚（line_fire_vanguard_boar系統・幼体）。"
+        },
+        "fire_mobilizer_boar": {
+          "name": "動員剛毛イノシシ",
+          "codex_basic": "ブラックホール党所属の宙獣（少年体）。",
+          "codex_complete": "動員剛毛イノシシ（line_fire_vanguard_boar系統・少年体）。"
+        },
+        "fire_vanguard_boar": {
+          "name": "先鋒戦甲巨猪",
+          "codex_basic": "ブラックホール党所属の宙獣（成体）。",
+          "codex_complete": "先鋒戦甲巨猪（line_fire_vanguard_boar系統・成体）。"
+        },
+        "fire_warfront_napoleon": {
+          "name": "過負荷恒戦巨猪皇",
+          "codex_basic": "ブラックホール党所属の宙獣（過負荷体）。",
+          "codex_complete": "過負荷恒戦巨猪皇（line_fire_vanguard_boar系統・過負荷体）。"
+        },
+        "earth_rubber_die": {
+          "name": "ラバー小印",
+          "codex_basic": "ブラックホール党所属の宙獣（幼体）。",
+          "codex_complete": "ラバー小印（line_earth_standard_stamp系統・幼体）。"
+        },
+        "earth_date_roller": {
+          "name": "日付ローラー印",
+          "codex_basic": "ブラックホール党所属の宙獣（少年体）。",
+          "codex_complete": "日付ローラー印（line_earth_standard_stamp系統・少年体）。"
+        },
+        "earth_standard_stamp": {
+          "name": "信念標準官印",
+          "codex_basic": "ブラックホール党所属の宙獣（成体）。",
+          "codex_complete": "信念標準官印（line_earth_standard_stamp系統・成体）。"
+        },
+        "earth_uniform_decree": {
+          "name": "過負荷統一鉄印皇",
+          "codex_basic": "ブラックホール党所属の宙獣（過負荷体）。",
+          "codex_complete": "過負荷統一鉄印皇（line_earth_standard_stamp系統・過負荷体）。"
+        },
+        "water_abyssal_tentacle": {
+          "name": "深淵幼触ダコ",
+          "codex_basic": "ブラックホール党所属の宙獣（幼体）。",
+          "codex_complete": "深淵幼触ダコ（line_water_abyssal_kraken系統・幼体）。"
+        },
+        "water_tidal_kraken": {
+          "name": "潮雷古触ダコ",
+          "codex_basic": "ブラックホール党所属の宙獣（少年体）。",
+          "codex_complete": "潮雷古触ダコ（line_water_abyssal_kraken系統・少年体）。"
+        },
+        "water_abyssal_kraken": {
+          "name": "旧淵古神クラーケン",
+          "codex_basic": "ブラックホール党所属の宙獣（成体）。",
+          "codex_complete": "旧淵古神クラーケン（line_water_abyssal_kraken系統・成体）。"
+        },
+        "water_overload_kraken_lord": {
+          "name": "過負荷深淵古触皇",
+          "codex_basic": "ブラックホール党所属の宙獣（過負荷体）。",
+          "codex_complete": "過負荷深淵古触皇（line_water_abyssal_kraken系統・過負荷体）。"
+        },
+        "wind_stealth_gecko": {
+          "name": "潜影ヤモリ",
+          "codex_basic": "ブラックホール党所属の宙獣（幼体）。",
+          "codex_complete": "潜影ヤモリ（line_wind_cipher_chameleon系統・幼体）。"
+        },
+        "wind_wiretap_chameleon": {
+          "name": "盗聴カメレオン",
+          "codex_basic": "ブラックホール党所属の宙獣（少年体）。",
+          "codex_complete": "盗聴カメレオン（line_wind_cipher_chameleon系統・少年体）。"
+        },
+        "wind_cipher_chameleon": {
+          "name": "暗号カメレオン",
+          "codex_basic": "ブラックホール党所属の宙獣（成体）。",
+          "codex_complete": "暗号カメレオン（line_wind_cipher_chameleon系統・成体）。"
+        },
+        "wind_panoptic_veil": {
+          "name": "過負荷全息風幕竜",
+          "codex_basic": "ブラックホール党所属の宙獣（過負荷体）。",
+          "codex_complete": "過負荷全息風幕竜（line_wind_cipher_chameleon系統・過負荷体）。"
+        },
+        "wind_bell_lamb": {
+          "name": "ベル子羊",
+          "codex_basic": "ブラックホール党所属の宙獣（幼体）。",
+          "codex_complete": "ベル子羊（line_wind_chorus_sheep系統・幼体）。"
+        },
+        "wind_chorus_shepherd": {
+          "name": "合唱巡牧羊",
+          "codex_basic": "ブラックホール党所属の宙獣（少年体）。",
+          "codex_complete": "合唱巡牧羊（line_wind_chorus_sheep系統・少年体）。"
+        },
+        "wind_chorus_sheep": {
+          "name": "共鳴コーラス羊",
+          "codex_basic": "ブラックホール党所属の宙獣（成体）。",
+          "codex_complete": "共鳴コーラス羊（line_wind_chorus_sheep系統・成体）。"
+        },
+        "wind_overload_chorus_sovereign": {
+          "name": "過負荷斉鳴合唱羊",
+          "codex_basic": "ブラックホール党所属の宙獣（過負荷体）。",
+          "codex_complete": "過負荷斉鳴合唱羊（line_wind_chorus_sheep系統・過負荷体）。"
+        },
+        "earth_yoke_foal": {
+          "name": "軛子馬",
+          "codex_basic": "ブラックホール党所属の宙獣（幼体）。",
+          "codex_complete": "軛子馬（line_earth_yoke_steed系統・幼体）。"
+        },
+        "earth_harness_steed": {
+          "name": "重蹄挽具馬",
+          "codex_basic": "ブラックホール党所属の宙獣（少年体）。",
+          "codex_complete": "重蹄挽具馬（line_earth_yoke_steed系統・少年体）。"
+        },
+        "earth_windmill_steed": {
+          "name": "風車挽馬",
+          "codex_basic": "ブラックホール党所属の宙獣（成体）。",
+          "codex_complete": "風車挽馬（line_earth_yoke_steed系統・成体）。"
+        },
+        "earth_overload_yoke_colossus": {
+          "name": "過負荷風車巨軛馬",
+          "codex_basic": "ブラックホール党所属の宙獣（過負荷体）。",
+          "codex_complete": "過負荷風車巨軛馬（line_earth_yoke_steed系統・過負荷体）。"
+        }
+      },
+      "moves": {
+        "shadow_accretion_choke": {
+          "name": "降着チョーク",
+          "description": "突進しつつ近距離の直線へ影属性攻撃を放つ（威力90）。同時に「蝕影」蓄積値35を付与する。"
+        },
+        "shadow_panoptic_gaze_lock": {
+          "name": "パノプティック凝視ロック",
+          "description": "中距離の目標中心爆発へ影属性攻撃を放つ（威力64）。同時に対象の移動速度を20%低下する（3秒間）。"
+        },
+        "metal_armillary_salvo": {
+          "name": "渾天軌道斉射",
+          "description": "遠距離の直線へ金属性攻撃を放つ（威力72）。"
+        },
+        "thunder_emp_web": {
+          "name": "EMP電網",
+          "description": "中距離の扇状範囲へ雷属性攻撃を放つ（威力74）。同時に「感電」蓄積値35を付与する。"
+        },
+        "fire_siren_heatwave": {
+          "name": "サイレン熱波",
+          "description": "近距離の周囲爆発へ火属性攻撃を放つ（威力99）。同時に「火傷」蓄積値35を付与する。"
+        },
+        "wood_pitcher_mire": {
+          "name": "腐酸ピッチャー沼",
+          "description": "中距離の持続領域へ木属性攻撃を放つ（威力5、4秒間持続）。同時に「猛毒」蓄積値32を付与する。"
+        },
+        "ice_entropy_shatter": {
+          "name": "エントロピー氷砕",
+          "description": "中距離の弧状へ氷属性攻撃を放つ（威力49）。同時に「凍傷」蓄積値40を付与する。"
+        },
+        "wind_blackwing_scythe": {
+          "name": "黒翼の大鎌斬",
+          "description": "近距離の薙ぎ払いへ風属性攻撃を放つ（威力94）。"
+        },
+        "earth_conduit_collapse": {
+          "name": "暗渠崩落撃",
+          "description": "近距離の正面攻撃へ土属性攻撃を放つ（威力119）。同時に「重圧」蓄積値42を付与する。"
+        },
+        "water_hadal_lure_snap": {
+          "name": "超深海ルアーバイト",
+          "description": "中距離の目標中心爆発へ水属性攻撃を放つ（威力55）。同時に「浸水」蓄積値42を付与する。"
+        },
+        "shadow_slogan_dazzle": {
+          "name": "スローガン眩惑波",
+          "description": "遠距離の直線へ影属性攻撃を放つ（威力46）。同時に「眩惑」蓄積値42を付与する。"
+        },
+        "shadow_rigged_verdict": {
+          "name": "暗箱偏衡裁定",
+          "description": "近距離の正面攻撃へ影属性攻撃を放つ（威力136）。同時に対象の影属性耐性を12低下し（3.5秒間）、自身の最大HPを5%回復する。"
+        },
+        "shadow_tidal_pendulum": {
+          "name": "重力潮汐ペンデュラム",
+          "description": "中距離の持続領域へ影属性攻撃を放つ（威力7、4秒間持続）。同時に対象の移動速度を30%低下する（2.5秒間、降格時は威力48・移動速度18%低下2秒間）。"
+        },
+        "metal_flux_guillotine": {
+          "name": "フラックスギロチン",
+          "description": "近距離の周囲爆発へ金属性攻撃を放つ（威力76）。同時に「破甲」蓄積値40を付与する。"
+        },
+        "ice_zero_order_decree": {
+          "name": "絶対秩序の霜諭",
+          "description": "ブラックホール党幹部専用技「絶対秩序の霜諭」（★1・氷属性）。"
+        },
+        "shadow_nihilus_tesseract": {
+          "name": "ニヒルス特異立方体",
+          "description": "ブラックホール党幹部専用技「ニヒルス特異点テッセラクト」（★3・闇属性）。"
+        },
+        "fire_mobilization_siren_edict": {
+          "name": "恒戦角笛動員令",
+          "description": "ブラックホール党幹部専用技「恒戦角笛動員令」（★2・炎属性）。"
+        },
+        "earth_ration_seal_tribunal": {
+          "name": "信念鋳印重力裁決",
+          "description": "ブラックホール党幹部専用技「信念鋳印重力裁決」（★1・地属性）。"
+        },
+        "water_archive_developer_mist": {
+          "name": "深淵墨潮忘却渦",
+          "description": "ブラックホール党幹部専用技「深淵墨潮忘却渦」（★1・水属性）。"
+        },
+        "thunder_chronicle_redaction_bar": {
+          "name": "雷淵触腕史冊塗消",
+          "description": "ブラックホール党幹部専用技「雷淵触腕史冊塗消」（★2・雷属性）。"
+        },
+        "wood_talisman_wiretap_mesh": {
+          "name": "符籙光ファイバー盗聴網",
+          "description": "ブラックホール党幹部専用技「符籙光ファイバー盗聴網」（★1・木属性）。"
+        },
+        "wind_panoptic_night_veil": {
+          "name": "暗域全息風幕斬",
+          "description": "ブラックホール党幹部専用技「暗域全息風幕斬」（★2・風属性）。"
+        }
+      },
+      "relations": {
+        "earth_cable_rat--evolution_family--earth_sewer_pip": {
+          "note": "同進化系統：スワーピップ（幼年期）からケーブルラット（少年期）へと進化する。"
+        },
+        "earth_cable_rat--evolution_family--earth_tunnel_rat": {
+          "note": "同進化系統：ケーブルラット（少年期）からトンネルラット（成年期）へと進化する。"
+        },
+        "earth_date_roller--evolution_family--earth_rubber_die": "日付ローラー印とラバー小印は同一のブラックホール党宙獣進化系統に属する。",
+        "earth_date_roller--evolution_family--earth_standard_stamp": "日付ローラー印と信念標準官印は同一のブラックホール党宙獣進化系統に属する。",
+        "earth_harness_steed--evolution_family--earth_windmill_steed": "重蹄挽具馬と風車挽馬は同一のブラックホール党宙獣進化系統に属する。",
+        "earth_harness_steed--evolution_family--earth_yoke_foal": "重蹄挽具馬と軛子馬は同一のブラックホール党宙獣進化系統に属する。",
+        "fire_beacon_pylon--evolution_family--fire_siren_beacon": {
+          "note": "同進化系統：ビーコンパイロン（少年期）からサイレンビーコン（成年期）へと進化する。"
+        },
+        "fire_beacon_pylon--evolution_family--fire_siren_horn": {
+          "note": "同進化系統：サイレンホーン（幼年期）からビーコンパイロン（少年期）へと進化する。"
+        },
+        "fire_ember_piglet--evolution_family--fire_mobilizer_boar": "熾火子豚と動員剛毛イノシシは同一のブラックホール党宙獣進化系統に属する。",
+        "fire_mobilizer_boar--evolution_family--fire_vanguard_boar": "動員剛毛イノシシと先鋒戦甲巨猪は同一のブラックホール党宙獣進化系統に属する。",
+        "ice_chill_wisp--evolution_family--ice_entropy_shade": {
+          "note": "同進化系統：チルウィスプ（幼年期）からエントロピーシェード（少年期）へと進化する。"
+        },
+        "ice_entropy_shade--evolution_family--ice_zero_wraith": {
+          "note": "同進化系統：エントロピーシェード（少年期）からゼロレイス（成年期）へと進化する。"
+        },
+        "metal_armillary_sentry--evolution_family--metal_gimbal_orb": {
+          "note": "同進化系統：ジンバルオーブ（幼年期）からアーミラリセントリー（少年期）へと進化する。"
+        },
+        "metal_armillary_sentry--evolution_family--metal_orbital_armillary": {
+          "note": "同進化系統：アーミラリセントリー（少年期）からオービタルアーミラリ（成年期）へと進化する。"
+        },
+        "shadow_false_balance--evolution_family--shadow_false_scale": {
+          "note": "同進化系統：フォルスバランス（少年期）からフォルススケール（成年期）へと進化する。"
+        },
+        "shadow_false_balance--evolution_family--shadow_tilted_plumb": {
+          "note": "同進化系統：ティルテッドプラム（幼年期）からフォルスバランス（少年期）へと進化する。"
+        },
+        "shadow_horizon_crocuta--evolution_family--shadow_horizon_hyena": {
+          "note": "同進化系統：ホライズンハイエナ（少年期）からホライズンクロクタ（成年期）へと進化する。"
+        },
+        "shadow_horizon_cub--evolution_family--shadow_horizon_hyena": {
+          "note": "同進化系統：ホライズンカブ（幼年期）からホライズンハイエナ（少年期）へと進化する。"
+        },
+        "shadow_leaflet_dove--evolution_family--shadow_rumor_squab": {
+          "note": "同進化系統：ルーマースクワブ（幼年期）からリーフレットダヴ（少年期）へと進化する。"
+        },
+        "shadow_leaflet_dove--evolution_family--shadow_slogan_pigeon": {
+          "note": "同進化系統：リーフレットダヴ（少年期）からスローガンピジョン（成年期）へと進化する。"
+        },
+        "shadow_micro_screen--evolution_family--shadow_wiretap_monitor": {
+          "note": "同進化系統：マイクロスクリーン（幼年期）からワイヤータップモニター（少年期）へと進化する。"
+        },
+        "shadow_obsidian_king--evolution_family--shadow_rook_sovereign": "黒幕キングチェスと暗手ルーク王は同一のブラックホール党宙獣進化系統に属する。",
+        "shadow_panoptic_screen--evolution_family--shadow_wiretap_monitor": {
+          "note": "同進化系統：ワイヤータップモニター（少年期）からパノプティックスクリーン（成年期）へと進化する。"
+        },
+        "shadow_pawn_piece--evolution_family--shadow_rook_sovereign": "黒曜ポーンと暗手ルーク王は同一のブラックホール党宙獣進化系統に属する。",
+        "thunder_arc_weaver--evolution_family--thunder_emp_tarantula": {
+          "note": "同進化系統：アークウィーバー（少年期）からEMPタランチュラ（成年期）へと進化する。"
+        },
+        "thunder_arc_weaver--evolution_family--thunder_jammer_mite": {
+          "note": "同進化系統：ジャマーマイト（幼年期）からアークウィーバー（少年期）へと進化する。"
+        },
+        "water_abyss_angler--evolution_family--water_trench_lure": {
+          "note": "同進化系統：トレンチルアー（少年期）からアビスアングラー（成年期）へと進化する。"
+        },
+        "water_abyssal_kraken--evolution_family--water_tidal_kraken": "旧淵古神クラーケンと潮雷古触ダコは同一のブラックホール党宙獣進化系統に属する。",
+        "water_abyssal_tentacle--evolution_family--water_tidal_kraken": "深淵幼触ダコと潮雷古触ダコは同一のブラックホール党宙獣進化系統に属する。",
+        "water_gloom_fry--evolution_family--water_trench_lure": {
+          "note": "同進化系統：グルームフライ（幼年期）からトレンチルアー（少年期）へと進化する。"
+        },
+        "wind_bell_lamb--evolution_family--wind_chorus_shepherd": "ベル子羊と合唱巡牧羊は同一のブラックホール党宙獣進化系統に属する。",
+        "wind_blackwing_corvus--evolution_family--wind_razor_raven": {
+          "note": "同進化系統：レイザーレイヴン（少年期）からブラックウィングコルヴス（成年期）へと進化する。"
+        },
+        "wind_chorus_sheep--evolution_family--wind_chorus_shepherd": "共鳴コーラス羊と合唱巡牧羊は同一のブラックホール党宙獣進化系統に属する。",
+        "wind_cipher_chameleon--evolution_family--wind_wiretap_chameleon": "暗号カメレオンと盗聴カメレオンは同一のブラックホール党宙獣進化系統に属する。",
+        "wind_dusk_corvid--evolution_family--wind_razor_raven": {
+          "note": "同進化系統：ダスクコーヴィッド（幼年期）からレイザーレイヴン（少年期）へと進化する。"
+        },
+        "wind_stealth_gecko--evolution_family--wind_wiretap_chameleon": "潜影ヤモリと盗聴カメレオンは同一のブラックホール党宙獣進化系統に属する。",
+        "wood_abyss_nepenthes--evolution_family--wood_blight_pitcher": {
+          "note": "同進化系統：ブライトピッチャー（少年期）からアビスネペンテス（成年期）へと進化する。"
+        },
+        "wood_acid_bud--evolution_family--wood_blight_pitcher": {
+          "note": "同進化系統：アシッドバッド（幼年期）からブライトピッチャー（少年期）へと進化する。"
+        }
+      },
+      "blackhole_grunts": {
+        "blk_vanguard_metal": {
+          "name": "ブラックホール党動員兵（鋼）",
+          "role": "ブラックホール党動員兵（鋼）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_wood": {
+          "name": "ブラックホール党動員兵（木）",
+          "role": "ブラックホール党動員兵（木）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_water": {
+          "name": "ブラックホール党動員兵（水）",
+          "role": "ブラックホール党動員兵（水）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_fire": {
+          "name": "ブラックホール党動員兵（炎）",
+          "role": "ブラックホール党動員兵（炎）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_earth": {
+          "name": "ブラックホール党動員兵（地）",
+          "role": "ブラックホール党動員兵（地）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_ice": {
+          "name": "ブラックホール党動員兵（氷）",
+          "role": "ブラックホール党動員兵（氷）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_wind": {
+          "name": "ブラックホール党動員兵（風）",
+          "role": "ブラックホール党動員兵（風）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_thunder": {
+          "name": "ブラックホール党動員兵（雷）",
+          "role": "ブラックホール党動員兵（雷）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_light": {
+          "name": "ブラックホール党動員兵（光）",
+          "role": "ブラックホール党動員兵（光）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_vanguard_shadow": {
+          "name": "ブラックホール党動員兵（闇）",
+          "role": "ブラックホール党動員兵（闇）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "邊防動員局緊急戒備！擅闖天幕邊緣者視同引進狂獸叛徒！",
+              "en": "Frontier Mobilization alert! Trespassing near the canopy is treason!",
+              "ja": "辺防動員局の緊急警戒だ！天幕縁への侵入は狂獣を招く反逆行為だ！"
+            },
+            "post": {
+              "zh-TW": "可惡……明明上面說外星海早就全滅了，為什麼你的宙獸這麼強？",
+              "en": "Curse it... command said the outer sea was dead—how are your Cosmimera this strong?",
+              "ja": "くそっ……上は外星海は滅んだと言っていたのに、なぜそんなに強いんだ？"
+            }
+          }
+        },
+        "blk_scout_metal": {
+          "name": "ブラックホール党監察員（鋼）",
+          "role": "ブラックホール党監察員（鋼）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_wood": {
+          "name": "ブラックホール党監察員（木）",
+          "role": "ブラックホール党監察員（木）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_water": {
+          "name": "ブラックホール党監察員（水）",
+          "role": "ブラックホール党監察員（水）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_fire": {
+          "name": "ブラックホール党監察員（炎）",
+          "role": "ブラックホール党監察員（炎）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_earth": {
+          "name": "ブラックホール党監察員（地）",
+          "role": "ブラックホール党監察員（地）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_ice": {
+          "name": "ブラックホール党監察員（氷）",
+          "role": "ブラックホール党監察員（氷）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_wind": {
+          "name": "ブラックホール党監察員（風）",
+          "role": "ブラックホール党監察員（風）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_thunder": {
+          "name": "ブラックホール党監察員（雷）",
+          "role": "ブラックホール党監察員（雷）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_light": {
+          "name": "ブラックホール党監察員（光）",
+          "role": "ブラックホール党監察員（光）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_scout_shadow": {
+          "name": "ブラックホール党監察員（闇）",
+          "role": "ブラックホール党監察員（闇）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "暗頻巡查局例行盤查！交出未登記的舊星圖與異星樣本！",
+              "en": "Dark-Band Inspection! Hand over all unregistered starmaps and off-world samples!",
+              "ja": "暗頻巡査局の定期検問だ！未登録の古星図と異星サンプルを差し出せ！"
+            },
+            "post": {
+              "zh-TW": "訊號雜訊過載……立刻回報白夜統領！",
+              "en": "Signal noise overload... reporting to Commander Baiye immediately!",
+              "ja": "信号ノイズ過負荷……直ちに白夜統領へ報告しろ！"
+            }
+          }
+        },
+        "blk_tech_metal": {
+          "name": "ブラックホール党校訂員（鋼）",
+          "role": "ブラックホール党校訂員（鋼）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_wood": {
+          "name": "ブラックホール党校訂員（木）",
+          "role": "ブラックホール党校訂員（木）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_water": {
+          "name": "ブラックホール党校訂員（水）",
+          "role": "ブラックホール党校訂員（水）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_fire": {
+          "name": "ブラックホール党校訂員（炎）",
+          "role": "ブラックホール党校訂員（炎）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_earth": {
+          "name": "ブラックホール党校訂員（地）",
+          "role": "ブラックホール党校訂員（地）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_ice": {
+          "name": "ブラックホール党校訂員（氷）",
+          "role": "ブラックホール党校訂員（氷）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_wind": {
+          "name": "ブラックホール党校訂員（風）",
+          "role": "ブラックホール党校訂員（風）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_thunder": {
+          "name": "ブラックホール党校訂員（雷）",
+          "role": "ブラックホール党校訂員（雷）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_light": {
+          "name": "ブラックホール党校訂員（光）",
+          "role": "ブラックホール党校訂員（光）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_tech_shadow": {
+          "name": "ブラックホール党校訂員（闇）",
+          "role": "ブラックホール党校訂員（闇）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "星典修纂局封存行動！『星帆同盟』屬於違禁詞彙，立刻交出文獻！",
+              "en": "Star-Canon Archive lockdown! 'Star-Sail Alliance' is a banned term—surrender the text!",
+              "ja": "星典修纂局の封存作戦だ！「星帆同盟」は禁句、文献を没収する！"
+            },
+            "post": {
+              "zh-TW": "檔案袋破了……那些舊星名正在四散！",
+              "en": "The archive satchel tore... the old star names are scattering!",
+              "ja": "書簡袋が破れた……古い星名が散らばっていく！"
+            }
+          }
+        },
+        "blk_enforcer_metal": {
+          "name": "ブラックホール党矯正官（鋼）",
+          "role": "ブラックホール党矯正官（鋼）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_wood": {
+          "name": "ブラックホール党矯正官（木）",
+          "role": "ブラックホール党矯正官（木）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_water": {
+          "name": "ブラックホール党矯正官（水）",
+          "role": "ブラックホール党矯正官（水）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_fire": {
+          "name": "ブラックホール党矯正官（炎）",
+          "role": "ブラックホール党矯正官（炎）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_earth": {
+          "name": "ブラックホール党矯正官（地）",
+          "role": "ブラックホール党矯正官（地）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_ice": {
+          "name": "ブラックホール党矯正官（氷）",
+          "role": "ブラックホール党矯正官（氷）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_wind": {
+          "name": "ブラックホール党矯正官（風）",
+          "role": "ブラックホール党矯正官（風）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_thunder": {
+          "name": "ブラックホール党矯正官（雷）",
+          "role": "ブラックホール党矯正官（雷）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_light": {
+          "name": "ブラックホール党矯正官（光）",
+          "role": "ブラックホール党矯正官（光）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        },
+        "blk_enforcer_shadow": {
+          "name": "ブラックホール党矯正官（闇）",
+          "role": "ブラックホール党矯正官（闇）",
+          "bureau_dialogue": {
+            "pre": {
+              "zh-TW": "重衡校正局執行配額！心浮氣躁的旅人，乖乖接受標準重力！",
+              "en": "Gravity Calibration enforcing quota! Restless travelers submit to standard weight!",
+              "ja": "重衡校正局の配給執行だ！浮ついた旅人は標準重力に従え！"
+            },
+            "post": {
+              "zh-TW": "竟然頂著加重重力反打回來……這傢伙不是普通市民！",
+              "en": "Pushed right back under heavy gravity... this is no ordinary citizen!",
+              "ja": "加重重力下で押し返されただと……ただの市民じゃない！"
+            }
+          }
+        }
+      },
+      "blackhole_leaders": {
+        "chr_blackhole_chairman_nihilus": {
+          "name": "ヘリオス・ノックス",
+          "role": "ブラックホール党議長",
+          "symbolic_line_id": "line_shadow_obsidian_king",
+          "dialogues": {
+            "chairman_disguised_probe1": {
+              "pre": {
+                "zh-TW": "旅人，真正的自由不是任由風把船吹散，而是免於失去的安穩。加入黑洞黨，成為替大家擋風的守門人吧——先讓我看看你的器量。",
+                "en": "Traveler, true freedom is not drifting helplessly in the gale, but safety from loss. Join the Black Hole Party as a guardian of order—show me your resolve.",
+                "ja": "旅人よ、真の自由とは風に流されることではなく、喪失から守られる安寧だ。ブラックホール党へ加わり、風を防ぐ門番となれ――まずは器量を見せてもらおう。"
+              },
+              "mid": {
+                "zh-TW": "多麼清澈的進攻……正因如此，才更不該浪費在混亂的星潮裡。",
+                "en": "Such clarity in your strike... all the more reason not to waste it on chaotic tides.",
+                "ja": "なんと澄んだ一撃だ……だからこそ、無秩序な星潮に浪費してはならない。"
+              },
+              "post": {
+                "zh-TW": "令人驚豔的節奏。記住我今天說的話——等你見過失序的代價，我們還會再見面。",
+                "en": "Remarkable cadence. Remember my words—when you witness the cost of chaos, we shall meet again.",
+                "ja": "見事な拍子だ。今日の言葉を覚えておけ――無秩序の代償を知ったとき、また会おう。"
+              }
+            },
+            "chairman_true_finale": {
+              "pre": {
+                "zh-TW": "（摘下灰袍，黑手套托起王棋）我就是赫利俄斯·諾克斯。棋盤必須停在和局，一切變數皆是誤差——就由我與你的舊友親自將這場遠航將死。",
+                "en": "(Lowering the grey hood, obsidian gloves raising the King) I am Helios Nox. The board must freeze in stalemate; every variable is an error—your old friend and\nI will checkmate this voyage.",
+                "ja": "（灰衣を脱ぎ、黒手袋が王駒を掲げる）私こそがヘリオス・ノックス。盤面は引き分けで静止せねばならぬ。すべての変数は誤差――旧友と共に、この遠航に詰みを告げよう。"
+              },
+              "mid": {
+                "zh-TW": "情感、好奇、星光……全都是引發斷潮的雜訊！",
+                "en": "Emotion, curiosity, starlight... all of it is noise inviting another Tide-Break!",
+                "ja": "感情も好奇心も星光も……すべて断潮を招く雑音に過ぎない！"
+              },
+              "post": {
+                "zh-TW": "不可能……棋盤裂開了？那就連同搖籃星與這顆棋子一併歸零重鑄！",
+                "en": "Impossible... the board cracked? Then Cradle Moon and every pawn upon it will be compressed to zero!",
+                "ja": "あり得ぬ……盤面が砕けたか？ならばゆりかご星もその駒も、まとめて零へ再鋳造してくれる！"
+              }
+            }
+          }
+        },
+        "chr_blackhole_leader_vanguard": {
+          "name": "サラ・モレッティ",
+          "role": "恒戦動員統領",
+          "symbolic_line_id": "line_fire_vanguard_boar",
+          "dialogues": {
+            "leader_sara_moretti": {
+              "pre": {
+                "zh-TW": "警報拉響了！敢動赤焰號角堡的人，就是全母星的公敵！",
+                "en": "Sound the horns! Anyone touching Crimson Horn Bastion is an enemy of Mother Planet!",
+                "ja": "警報を鳴らせ！赤焔号角砦に手を出す者は母惑星の公敵だ！"
+              },
+              "mid": {
+                "zh-TW": "黑金戰甲全速突擊！把異議者碾碎在號角塔下！",
+                "en": "Blackgold Warplate full charge! Crush the dissidents beneath the horn tower!",
+                "ja": "黒金戦甲、全速突撃！異議者を号角塔の下へ踏み潰せ！"
+              },
+              "post": {
+                "zh-TW": "可惡！號角塔斷電了……不准把外星海的影像播出去！",
+                "en": "Damn it! The horn tower lost power—stop broadcasting those outer-sea feeds!",
+                "ja": "くそっ！号角塔が落ちた……外星海の映像を流すな！"
+              }
+            }
+          }
+        },
+        "chr_blackhole_leader_scout": {
+          "name": "白夜・蒼",
+          "role": "暗域監察統領",
+          "symbolic_line_id": "line_wind_cipher_chameleon",
+          "dialogues": {
+            "leader_baiye_cang": {
+              "pre": {
+                "zh-TW": "你的每一句私語都在我的暗頻裡回響。交出星帆殘片，別逼我把整條暗渠靜音。",
+                "en": "Every whisper you spoke echoed on my dark band. Hand over the Star-Sail shard before I mute this whole alley.",
+                "ja": "君の囁きはすべて暗頻に響いている。星帆の断片を渡せ、この暗渠ごと黙らせる前に。"
+              },
+              "mid": {
+                "zh-TW": "訊號干擾鎖定——連你的隊友都聽不見指令！",
+                "en": "Jamming locked—not even your partner can hear your call!",
+                "ja": "ジャミング固定――相棒にも指示は届かない！"
+              },
+              "post": {
+                "zh-TW": "（摘下破損目鏡）……看來有些聲音，本來就不該被關掉。",
+                "en": "(Removing cracked visor) ...Perhaps some voices were never meant to be silenced.",
+                "ja": "（壊れたゴーグルを外す）……どうやら、消してはならない声もあるらしい。"
+              }
+            }
+          }
+        },
+        "chr_blackhole_leader_tech": {
+          "name": "エヴリン・コヴァーチ",
+          "role": "星史校訂統領",
+          "symbolic_line_id": "line_water_abyssal_kraken",
+          "dialogues": {
+            "leader_evelyn_kovacs": {
+              "pre": {
+                "zh-TW": "沒有詞彙，就沒有妄想。讓我替你洗去腦中那些多餘的古星名吧。",
+                "en": "Without words, there are no delusions. Let me rinse those obsolete star names from your mind.",
+                "ja": "語彙がなければ妄想も生まれない。余計な古星名ごと洗い流してあげましょう。"
+              },
+              "mid": {
+                "zh-TW": "水銀墨潮覆寫——這段記憶不予收錄！",
+                "en": "Mercury Ink-Tide overwrite—this memory is stricken from the canon!",
+                "ja": "水銀墨潮上書き――この記憶は正史より抹消します！"
+              },
+              "post": {
+                "zh-TW": "備份迴路外洩了……那些早該沉沒的舊名字，竟然還在發光？",
+                "en": "The backup circuit leaked... why are those buried star names still glowing?",
+                "ja": "バックアップ回路が漏れた……沈めたはずの古い星名が、まだ光っているの？"
+              }
+            }
+          }
+        },
+        "chr_blackhole_leader_enforcer": {
+          "name": "バルバ・ング",
+          "role": "重力矯正統領",
+          "symbolic_line_id": "line_earth_standard_stamp",
+          "dialogues": {
+            "leader_barba_ngu": {
+              "pre": {
+                "zh-TW": "想飛上天的人都只是心太輕！吃我這記玄鐵方印，腳踏實地活在標準重力裡吧！",
+                "en": "Dreamers who chase the sky simply have hearts too light! Take this Iron Seal and stay grounded!",
+                "ja": "空へ飛びたがる者は心が軽すぎる！この玄鉄方印で標準重力へ押し戻してやる！"
+              },
+              "mid": {
+                "zh-TW": "加壓三倍！看你還怎麼邁出下一步！",
+                "en": "Triple gravity! Let's see you take another step!",
+                "ja": "重力三倍！次の一歩が踏み出せるものか！"
+              },
+              "post": {
+                "zh-TW": "哼……承得住千鈞之重還抬得起頭，倒不像我想的那麼輕浮。",
+                "en": "Hmph... standing tall under a thousand tons. Not as flighty as I judged.",
+                "ja": "ふん……千鈞の重みに耐えて顔を上げるとは、思ったほど軽薄ではないな。"
+              }
+            }
+          }
+        }
+      },
+      "amateur_battlers": {
+        "amt_metal": {
+          "name": "アマチュアバトラー（鋼専任）",
+          "role": "鋼属性アマチュアバトラー"
+        },
+        "amt_wood": {
+          "name": "アマチュアバトラー（木専任）",
+          "role": "木属性アマチュアバトラー"
+        },
+        "amt_water": {
+          "name": "アマチュアバトラー（水専任）",
+          "role": "水属性アマチュアバトラー"
+        },
+        "amt_fire": {
+          "name": "アマチュアバトラー（炎専任）",
+          "role": "炎属性アマチュアバトラー"
+        },
+        "amt_earth": {
+          "name": "アマチュアバトラー（地専任）",
+          "role": "地属性アマチュアバトラー"
+        },
+        "amt_ice": {
+          "name": "アマチュアバトラー（氷専任）",
+          "role": "氷属性アマチュアバトラー"
+        },
+        "amt_wind": {
+          "name": "アマチュアバトラー（風専任）",
+          "role": "風属性アマチュアバトラー"
+        },
+        "amt_thunder": {
+          "name": "アマチュアバトラー（雷専任）",
+          "role": "雷属性アマチュアバトラー"
+        },
+        "amt_light": {
+          "name": "アマチュアバトラー（光専任）",
+          "role": "光属性アマチュアバトラー"
+        },
+        "amt_shadow": {
+          "name": "アマチュアバトラー（闇専任）",
+          "role": "闇属性アマチュアバトラー"
+        },
+        "amt_metal_wood": {
+          "name": "アマチュアバトラー（鋼・木）",
+          "role": "鋼・木複合アマチュアバトラー"
+        },
+        "amt_metal_water": {
+          "name": "アマチュアバトラー（鋼・水）",
+          "role": "鋼・水複合アマチュアバトラー"
+        },
+        "amt_metal_fire": {
+          "name": "アマチュアバトラー（鋼・炎）",
+          "role": "鋼・炎複合アマチュアバトラー"
+        },
+        "amt_metal_earth": {
+          "name": "アマチュアバトラー（鋼・地）",
+          "role": "鋼・地複合アマチュアバトラー"
+        },
+        "amt_metal_ice": {
+          "name": "アマチュアバトラー（鋼・氷）",
+          "role": "鋼・氷複合アマチュアバトラー"
+        },
+        "amt_metal_wind": {
+          "name": "アマチュアバトラー（鋼・風）",
+          "role": "鋼・風複合アマチュアバトラー"
+        },
+        "amt_metal_thunder": {
+          "name": "アマチュアバトラー（鋼・雷）",
+          "role": "鋼・雷複合アマチュアバトラー"
+        },
+        "amt_metal_light": {
+          "name": "アマチュアバトラー（鋼・光）",
+          "role": "鋼・光複合アマチュアバトラー"
+        },
+        "amt_metal_shadow": {
+          "name": "アマチュアバトラー（鋼・闇）",
+          "role": "鋼・闇複合アマチュアバトラー"
+        },
+        "amt_wood_water": {
+          "name": "アマチュアバトラー（木・水）",
+          "role": "木・水複合アマチュアバトラー"
+        },
+        "amt_wood_fire": {
+          "name": "アマチュアバトラー（木・炎）",
+          "role": "木・炎複合アマチュアバトラー"
+        },
+        "amt_wood_earth": {
+          "name": "アマチュアバトラー（木・地）",
+          "role": "木・地複合アマチュアバトラー"
+        },
+        "amt_wood_ice": {
+          "name": "アマチュアバトラー（木・氷）",
+          "role": "木・氷複合アマチュアバトラー"
+        },
+        "amt_wood_wind": {
+          "name": "アマチュアバトラー（木・風）",
+          "role": "木・風複合アマチュアバトラー"
+        },
+        "amt_wood_thunder": {
+          "name": "アマチュアバトラー（木・雷）",
+          "role": "木・雷複合アマチュアバトラー"
+        },
+        "amt_wood_light": {
+          "name": "アマチュアバトラー（木・光）",
+          "role": "木・光複合アマチュアバトラー"
+        },
+        "amt_wood_shadow": {
+          "name": "アマチュアバトラー（木・闇）",
+          "role": "木・闇複合アマチュアバトラー"
+        },
+        "amt_water_fire": {
+          "name": "アマチュアバトラー（水・炎）",
+          "role": "水・炎複合アマチュアバトラー"
+        },
+        "amt_water_earth": {
+          "name": "アマチュアバトラー（水・地）",
+          "role": "水・地複合アマチュアバトラー"
+        },
+        "amt_water_ice": {
+          "name": "アマチュアバトラー（水・氷）",
+          "role": "水・氷複合アマチュアバトラー"
+        },
+        "amt_water_wind": {
+          "name": "アマチュアバトラー（水・風）",
+          "role": "水・風複合アマチュアバトラー"
+        },
+        "amt_water_thunder": {
+          "name": "アマチュアバトラー（水・雷）",
+          "role": "水・雷複合アマチュアバトラー"
+        },
+        "amt_water_light": {
+          "name": "アマチュアバトラー（水・光）",
+          "role": "水・光複合アマチュアバトラー"
+        },
+        "amt_water_shadow": {
+          "name": "アマチュアバトラー（水・闇）",
+          "role": "水・闇複合アマチュアバトラー"
+        },
+        "amt_fire_earth": {
+          "name": "アマチュアバトラー（炎・地）",
+          "role": "炎・地複合アマチュアバトラー"
+        },
+        "amt_fire_ice": {
+          "name": "アマチュアバトラー（炎・氷）",
+          "role": "炎・氷複合アマチュアバトラー"
+        },
+        "amt_fire_wind": {
+          "name": "アマチュアバトラー（炎・風）",
+          "role": "炎・風複合アマチュアバトラー"
+        },
+        "amt_fire_thunder": {
+          "name": "アマチュアバトラー（炎・雷）",
+          "role": "炎・雷複合アマチュアバトラー"
+        },
+        "amt_fire_light": {
+          "name": "アマチュアバトラー（炎・光）",
+          "role": "炎・光複合アマチュアバトラー"
+        },
+        "amt_fire_shadow": {
+          "name": "アマチュアバトラー（炎・闇）",
+          "role": "炎・闇複合アマチュアバトラー"
+        },
+        "amt_earth_ice": {
+          "name": "アマチュアバトラー（地・氷）",
+          "role": "地・氷複合アマチュアバトラー"
+        },
+        "amt_earth_wind": {
+          "name": "アマチュアバトラー（地・風）",
+          "role": "地・風複合アマチュアバトラー"
+        },
+        "amt_earth_thunder": {
+          "name": "アマチュアバトラー（地・雷）",
+          "role": "地・雷複合アマチュアバトラー"
+        },
+        "amt_earth_light": {
+          "name": "アマチュアバトラー（地・光）",
+          "role": "地・光複合アマチュアバトラー"
+        },
+        "amt_earth_shadow": {
+          "name": "アマチュアバトラー（地・闇）",
+          "role": "地・闇複合アマチュアバトラー"
+        },
+        "amt_ice_wind": {
+          "name": "アマチュアバトラー（氷・風）",
+          "role": "氷・風複合アマチュアバトラー"
+        },
+        "amt_ice_thunder": {
+          "name": "アマチュアバトラー（氷・雷）",
+          "role": "氷・雷複合アマチュアバトラー"
+        },
+        "amt_ice_light": {
+          "name": "アマチュアバトラー（氷・光）",
+          "role": "氷・光複合アマチュアバトラー"
+        },
+        "amt_ice_shadow": {
+          "name": "アマチュアバトラー（氷・闇）",
+          "role": "氷・闇複合アマチュアバトラー"
+        },
+        "amt_wind_thunder": {
+          "name": "アマチュアバトラー（風・雷）",
+          "role": "風・雷複合アマチュアバトラー"
+        },
+        "amt_wind_light": {
+          "name": "アマチュアバトラー（風・光）",
+          "role": "風・光複合アマチュアバトラー"
+        },
+        "amt_wind_shadow": {
+          "name": "アマチュアバトラー（風・闇）",
+          "role": "風・闇複合アマチュアバトラー"
+        },
+        "amt_thunder_light": {
+          "name": "アマチュアバトラー（雷・光）",
+          "role": "雷・光複合アマチュアバトラー"
+        },
+        "amt_thunder_shadow": {
+          "name": "アマチュアバトラー（雷・闇）",
+          "role": "雷・闇複合アマチュアバトラー"
+        },
+        "amt_light_shadow": {
+          "name": "アマチュアバトラー（光・闇）",
+          "role": "光・闇複合アマチュアバトラー"
+        },
+        "amt_freestyle_duelist": {
+          "name": "フリースタイル決闘者",
+          "role": "フリースタイル・アマチュアバトラー"
+        },
+        "amt_wandering_challenger": {
+          "name": "流浪の挑戦者",
+          "role": "フリースタイル・アマチュアバトラー"
+        },
+        "amt_arena_prospect": {
+          "name": "アリーナ新鋭",
+          "role": "フリースタイル・アマチュアバトラー"
+        },
+        "amt_wild_tactician": {
+          "name": "荒野の戦術家",
+          "role": "フリースタイル・アマチュアバトラー"
+        },
+        "amt_street_champion": {
+          "name": "ストリート覇者",
+          "role": "フリースタイル・アマチュアバトラー"
+        }
+      }
+    }
+  }
+}

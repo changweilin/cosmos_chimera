@@ -14,6 +14,9 @@ namespace Cosmimera.WorldGen
     /// <remarks>
     /// Determinism: own stream <c>Pcg32(seed, 'V')</c>, independent of all other planners. Feature kind, strip width/length,
     /// and cycle phase offset are drawn from integer ranges before site rejection. Never reads terrain height (ADR-0007).
+    /// Pre: valid PlanetConfig, seed, planetTypeId, and spatial callbacks passed to Plan.
+    /// Post: deterministic GeothermalLayout respecting landing/feature separation.
+    /// Side effects: none.
     /// </remarks>
     public static class GeothermalPlanner
     {

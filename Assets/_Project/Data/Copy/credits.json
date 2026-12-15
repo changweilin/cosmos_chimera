@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.0.0",
-  "task_id": "SM-15",
-  "spec_ref": "P7-04",
-  "base_commit": "9df5573b",
+  "schema_version": "1.1.0",
+  "task_id": "P7-04-STORE-COPY",
+  "spec_ref": "_game_specs/design/ui.md",
+  "base_commit": "1f9a3a11",
   "generated_at": "2026-12-14",
   "supported_locales": [
     "zh-TW",
@@ -15,9 +15,9 @@
     "ja": "クレジット・サードパーティライセンス"
   },
   "page_subtitle": {
-    "zh-TW": "宙獸奇譚：星海鍛爐（Cosmos Chimera）使用之引擎、開源套件與字型授權聲明",
-    "en": "Engine, open-source software, and typography attributions for Cosmos Chimera",
-    "ja": "コスモス・キメラ（Cosmos Chimera）で使用しているエンジン・オープンソース・フォントの権利表記"
+    "zh-TW": "宙獸紀 · COSMIMERA 引擎、開源套件與字型授權聲明",
+    "en": "Engine, open-source & font attributions for COSMIMERA",
+    "ja": "COSMIMERA のエンジン・オープンソース・フォント権利表記"
   },
   "sections": [
     {

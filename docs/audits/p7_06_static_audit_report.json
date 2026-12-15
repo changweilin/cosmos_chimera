@@ -1,0 +1,942 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "P7-06-STATIC-AUDIT",
+  "priority": "P2",
+  "audit_date": "2026-12-14",
+  "game_baseline_commit": "1f9a3a11",
+  "standalone_modules_commit": "9df5573b",
+  "sm06_baseline_commit": "83c06935",
+  "auditor_tool": "standalone_modules/tools/audit_csharp_contracts.py",
+  "target_drive_folder_id": "1yh2HT8zhHEKKKdKtFuCpAwwCdk80eC3f",
+  "sources": {
+    "pending_queue_folder_id": "1BIwB6iRUZV7FvU7EnJ1TAZV103YfiQfM",
+    "pending_queue_name": "cosmos_chimera_forge/wave1_p4_11_p6_net_patch/",
+    "global_codebase_folder_id": "1axRcjDYs2ZOIo9jNDkfktiBdLRhskDqM",
+    "global_codebase_name": "standalone_modules/Assets/",
+    "sm06_baseline_folder_id": "1fnR4L1Hl9_6QRIZDIQhT9f5fnYvrQS67"
+  },
+  "executive_summary": {
+    "pending_queue": {
+      "files_scanned": 10,
+      "cs_prod_files": 6,
+      "cs_test_files": 4,
+      "public_types_audited": 27,
+      "public_methods_audited": 59,
+      "official_auditor": {
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "total": 0
+      },
+      "supplementary_checks": {
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "total": 0
+      },
+      "fence_markers_found": 0,
+      "verdict": "PASS_CLEAN"
+    },
+    "global_standalone_modules": {
+      "total_11_module_files_at_9df5573b": 392,
+      "cs_prod_files_total": 192,
+      "cs_test_files_total": 177,
+      "asmdef_files_total": 23,
+      "directly_scanned_files": 137,
+      "sm06_verified_unchanged_clean_files": 255,
+      "sm06_finding_files_reverified": 63,
+      "sm06_finding_files_missing": 0,
+      "public_types_directly_audited": 254,
+      "public_methods_directly_audited": 958,
+      "official_auditor": {
+        "high": 0,
+        "med": 19,
+        "low": 15,
+        "total": 34
+      },
+      "supplementary_checks": {
+        "high": 1,
+        "med": 1,
+        "low": 3,
+        "total": 5
+      },
+      "combined_with_supplementary": {
+        "high": 1,
+        "med": 20,
+        "low": 18,
+        "total": 39
+      },
+      "fence_markers_found": 1,
+      "verdict": "PASS_OFFICIAL_ZERO_HIGH_WITH_SUPPLEMENTARY_WARNINGS"
+    }
+  },
+  "sm06_delta_comparison": {
+    "sm06_83c06935_totals": {
+      "total_files_scanned": 340,
+      "high": 5,
+      "med": 65,
+      "low": 12,
+      "total": 82
+    },
+    "global_9df5573b_official_totals": {
+      "total_11_module_files": 392,
+      "directly_scanned_files": 137,
+      "high": 0,
+      "med": 19,
+      "low": 15,
+      "total": 34
+    },
+    "by_rule": [
+      {
+        "rule": "CONTRACT_DOC_SHORTHAND",
+        "severity": "low",
+        "sm06_83c06935": 3,
+        "global_9df5573b": 0,
+        "delta": -3
+      },
+      {
+        "rule": "CROSS_ASSEMBLY_IVT_TEST",
+        "severity": "low",
+        "sm06_83c06935": 1,
+        "global_9df5573b": 1,
+        "delta": 0
+      },
+      {
+        "rule": "FENCE_FORMAT_INCOMPLETE",
+        "severity": "med",
+        "sm06_83c06935": 1,
+        "global_9df5573b": 1,
+        "delta": 0
+      },
+      {
+        "rule": "MISSING_CONTRACT_DOC",
+        "severity": "med",
+        "sm06_83c06935": 64,
+        "global_9df5573b": 18,
+        "delta": -46
+      },
+      {
+        "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+        "severity": "low",
+        "sm06_83c06935": 0,
+        "global_9df5573b": 13,
+        "delta": 13
+      },
+      {
+        "rule": "PURE_MODULE_ASMDEF_ENGINE_REFS_ENABLED",
+        "severity": "low",
+        "sm06_83c06935": 3,
+        "global_9df5573b": 1,
+        "delta": -2
+      },
+      {
+        "rule": "PURE_MODULE_USING_UNITYENGINE",
+        "severity": "high",
+        "sm06_83c06935": 5,
+        "global_9df5573b": 0,
+        "delta": -5
+      },
+      {
+        "rule": "UTF8_BOM_DETECTED",
+        "severity": "low",
+        "sm06_83c06935": 5,
+        "global_9df5573b": 0,
+        "delta": -5
+      }
+    ]
+  },
+  "module_inventory_9df5573b": {
+    "Core": {
+      "total_files_9df5573b": 7,
+      "cs_prod_files": 3,
+      "cs_test_files": 2,
+      "asmdef_files": 2,
+      "new_files_since_sm06": 0,
+      "directly_scanned_in_9df5573b": 1,
+      "high": 0,
+      "med": 0,
+      "low": 0
+    },
+    "Codex": {
+      "total_files_9df5573b": 8,
+      "cs_prod_files": 3,
+      "cs_test_files": 2,
+      "asmdef_files": 3,
+      "new_files_since_sm06": 2,
+      "directly_scanned_in_9df5573b": 3,
+      "high": 0,
+      "med": 0,
+      "low": 0
+    },
+    "Crafting": {
+      "total_files_9df5573b": 20,
+      "cs_prod_files": 11,
+      "cs_test_files": 7,
+      "asmdef_files": 2,
+      "new_files_since_sm06": 0,
+      "directly_scanned_in_9df5573b": 13,
+      "high": 0,
+      "med": 0,
+      "low": 1
+    },
+    "Food": {
+      "total_files_9df5573b": 18,
+      "cs_prod_files": 10,
+      "cs_test_files": 6,
+      "asmdef_files": 2,
+      "new_files_since_sm06": 0,
+      "directly_scanned_in_9df5573b": 1,
+      "high": 0,
+      "med": 0,
+      "low": 0
+    },
+    "Lobby": {
+      "total_files_9df5573b": 32,
+      "cs_prod_files": 20,
+      "cs_test_files": 10,
+      "asmdef_files": 2,
+      "new_files_since_sm06": 12,
+      "directly_scanned_in_9df5573b": 12,
+      "high": 0,
+      "med": 7,
+      "low": 0
+    },
+    "Net": {
+      "total_files_9df5573b": 16,
+      "cs_prod_files": 9,
+      "cs_test_files": 5,
+      "asmdef_files": 2,
+      "new_files_since_sm06": 10,
+      "directly_scanned_in_9df5573b": 12,
+      "high": 0,
+      "med": 0,
+      "low": 0
+    },
+    "WorldGen": {
+      "total_files_9df5573b": 105,
+      "cs_prod_files": 63,
+      "cs_test_files": 40,
+      "asmdef_files": 2,
+      "new_files_since_sm06": 11,
+      "directly_scanned_in_9df5573b": 40,
+      "high": 0,
+      "med": 4,
+      "low": 3
+    },
+    "Combat": {
+      "total_files_9df5573b": 109,
+      "cs_prod_files": 38,
+      "cs_test_files": 69,
+      "asmdef_files": 2,
+      "new_files_since_sm06": 10,
+      "directly_scanned_in_9df5573b": 38,
+      "high": 0,
+      "med": 2,
+      "low": 11
+    },
+    "Creatures": {
+      "total_files_9df5573b": 30,
+      "cs_prod_files": 18,
+      "cs_test_files": 10,
+      "asmdef_files": 2,
+      "new_files_since_sm06": 0,
+      "directly_scanned_in_9df5573b": 0,
+      "high": 0,
+      "med": 0,
+      "low": 0
+    },
+    "Capture": {
+      "total_files_9df5573b": 9,
+      "cs_prod_files": 4,
+      "cs_test_files": 3,
+      "asmdef_files": 2,
+      "new_files_since_sm06": 0,
+      "directly_scanned_in_9df5573b": 4,
+      "high": 0,
+      "med": 0,
+      "low": 0
+    },
+    "Save": {
+      "total_files_9df5573b": 38,
+      "cs_prod_files": 13,
+      "cs_test_files": 23,
+      "asmdef_files": 2,
+      "new_files_since_sm06": 7,
+      "directly_scanned_in_9df5573b": 13,
+      "high": 0,
+      "med": 6,
+      "low": 0
+    }
+  },
+  "fence_inventory": {
+    "pending_queue_count": 0,
+    "global_count": 1,
+    "markers": [
+      {
+        "file": "Assets/_Project/Features/Combat/Tests/EditMode/EncounterObjectTests.cs",
+        "line": 386,
+        "module": "Combat",
+        "is_test": true,
+        "strict_colon_format": false,
+        "text": "// FENCE check for FillObjectEnemy: reach counts from the hit sphere's surface. The footprint keeps the main 5 m"
+      }
+    ],
+    "protection_check": "PASS — Wave 1 pending queue did not alter, delete, or introduce malformed // FENCE: markers. Existing legacy marker at Assets/_Project/Features/Combat/Tests/EditMode/EncounterObjectTests.cs:386 still lacks strict colon (`// FENCE:` vs `// FENCE check ...`)."
+  },
+  "pending_queue_details": {
+    "official_report_summary": {
+      "total_files_scanned": 10,
+      "cs_prod_files": 6,
+      "cs_test_files": 4,
+      "asmdef_files": 0,
+      "public_types_audited": 27,
+      "public_methods_audited": 59,
+      "fence_markers_found": 0,
+      "severity_counts": {
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "total": 0
+      },
+      "rule_counts": []
+    },
+    "official_findings": {
+      "high": [],
+      "med": [],
+      "low": []
+    },
+    "supplementary_dbc_coverage": {
+      "prod_files_checked": 6,
+      "prod_files_with_contract_calls": 0,
+      "total_contract_require_ensure": 0,
+      "public_methods_scanned": 36,
+      "public_methods_with_summary": 36,
+      "public_methods_with_pre_post": 36
+    },
+    "supplementary_public_api_findings": [],
+    "supplementary_tier3_tier4_unityengine_violations": []
+  },
+  "global_details": {
+    "official_report_summary": {
+      "total_files_scanned": 137,
+      "cs_prod_files": 92,
+      "cs_test_files": 38,
+      "asmdef_files": 7,
+      "public_types_audited": 254,
+      "public_methods_audited": 958,
+      "fence_markers_found": 1,
+      "severity_counts": {
+        "high": 0,
+        "med": 19,
+        "low": 15,
+        "total": 34
+      },
+      "rule_counts": [
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "count": 18
+        },
+        {
+          "severity": "med",
+          "rule": "FENCE_FORMAT_INCOMPLETE",
+          "count": 1
+        },
+        {
+          "severity": "low",
+          "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+          "count": 13
+        },
+        {
+          "severity": "low",
+          "rule": "CROSS_ASSEMBLY_IVT_TEST",
+          "count": 1
+        },
+        {
+          "severity": "low",
+          "rule": "PURE_MODULE_ASMDEF_ENGINE_REFS_ENABLED",
+          "count": 1
+        }
+      ]
+    },
+    "official_findings": {
+      "high": [],
+      "med": [
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "Combat",
+          "file": "Assets/_Project/Features/Combat/Runtime/Model/UnderwaterOxygen.cs",
+          "line": 17,
+          "symbol": "PlayerOxygen",
+          "kind": "class",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": true,
+          "message": "Public class `PlayerOxygen` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public sealed class PlayerOxygen"
+        },
+        {
+          "severity": "med",
+          "rule": "FENCE_FORMAT_INCOMPLETE",
+          "module": "Combat",
+          "file": "Assets/_Project/Features/Combat/Tests/EditMode/EncounterObjectTests.cs",
+          "line": 386,
+          "symbol": null,
+          "message": "FENCE comment does not follow standard `// FENCE:` prefix format (found `// FENCE ...` without colon).",
+          "snippet": "// FENCE check for FillObjectEnemy: reach counts from the hit sphere's surface. The footprint keeps the main 5 m"
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "Lobby",
+          "file": "Assets/_Project/Features/Lobby/Api/Companion2v2UnlockRules.cs",
+          "line": 54,
+          "symbol": "FollowerPartnerSelection.FollowerPartnerSelection",
+          "kind": "constructor",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": false,
+          "message": "Public constructor `FollowerPartnerSelection.FollowerPartnerSelection` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public FollowerPartnerSelection(string characterId, FollowerLoadoutMode loadoutMode)"
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "Lobby",
+          "file": "Assets/_Project/Features/Lobby/Api/Companion2v2UnlockRules.cs",
+          "line": 67,
+          "symbol": "Companion2v2UnlockRules",
+          "kind": "class",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": true,
+          "message": "Public class `Companion2v2UnlockRules` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public static class Companion2v2UnlockRules"
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "Lobby",
+          "file": "Assets/_Project/Features/Lobby/Api/NgPlusMythicEventRules.cs",
+          "line": 29,
+          "symbol": "ArtOfWarStoryConfig.ArtOfWarStoryConfig",
+          "kind": "constructor",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": false,
+          "message": "Public constructor `ArtOfWarStoryConfig.ArtOfWarStoryConfig` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public ArtOfWarStoryConfig("
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "Lobby",
+          "file": "Assets/_Project/Features/Lobby/Api/NgPlusMythicEventRules.cs",
+          "line": 228,
+          "symbol": "NgPlusAftermathLoreCatalog",
+          "kind": "class",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": true,
+          "message": "Public class `NgPlusAftermathLoreCatalog` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public static class NgPlusAftermathLoreCatalog"
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "Lobby",
+          "file": "Assets/_Project/Features/Lobby/Api/NgPlusMythicEventRules.cs",
+          "line": 261,
+          "symbol": "NgPlusDeepProgressionRules",
+          "kind": "class",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": true,
+          "message": "Public class `NgPlusDeepProgressionRules` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public static class NgPlusDeepProgressionRules"
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "Lobby",
+          "file": "Assets/_Project/Features/Lobby/Api/NgPlusMythicEventRules.cs",
+          "line": 299,
+          "symbol": "ArtOfWarFinalSpec",
+          "kind": "class",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": true,
+          "message": "Public class `ArtOfWarFinalSpec` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public static class ArtOfWarFinalSpec"
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "Lobby",
+          "file": "Assets/_Project/Features/Lobby/Api/StoryTypes_SM07_Extension.cs",
+          "line": 148,
+          "symbol": "BlackHoleEncounterPlan.BlackHoleEncounterPlan",
+          "kind": "constructor",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": false,
+          "message": "Public constructor `BlackHoleEncounterPlan.BlackHoleEncounterPlan` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public BlackHoleEncounterPlan("
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "Save",
+          "file": "Assets/_Project/Features/Save/Api/LobbySaveRetiredIdSanitizer.cs",
+          "line": 36,
+          "symbol": "RetiredIdSanitizeReport.RetiredIdSanitizeReport",
+          "kind": "constructor",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": true,
+          "message": "Public constructor `RetiredIdSanitizeReport.RetiredIdSanitizeReport` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public RetiredIdSanitizeReport("
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "Save",
+          "file": "Assets/_Project/Features/Save/Api/LobbySaveRetiredIdSanitizer.cs",
+          "line": 78,
+          "symbol": "LobbySaveRetiredIdSanitizer.ParseRetiredIds",
+          "kind": "method",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": true,
+          "message": "Public method `LobbySaveRetiredIdSanitizer.ParseRetiredIds` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public static HashSet<string> ParseRetiredIds(string content)"
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "Save",
+          "file": "Assets/_Project/Features/Save/Api/LobbySaveRetiredIdSanitizer.cs",
+          "line": 110,
+          "symbol": "LobbySaveRetiredIdSanitizer.SanitizeStarterLineInJson",
+          "kind": "method",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": true,
+          "message": "Public method `LobbySaveRetiredIdSanitizer.SanitizeStarterLineInJson` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public static string SanitizeStarterLineInJson("
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "Save",
+          "file": "Assets/_Project/Features/Save/Api/LobbySaveRetiredIdSanitizer.cs",
+          "line": 146,
+          "symbol": "LobbySaveRetiredIdSanitizer.SanitizeCodex",
+          "kind": "method",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": true,
+          "message": "Public method `LobbySaveRetiredIdSanitizer.SanitizeCodex` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public static int SanitizeCodex(LobbySave save, ISet<string> retiredIds, ISet<string> touchedIds = null)"
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "Save",
+          "file": "Assets/_Project/Features/Save/Api/LobbySaveRetiredIdSanitizer.cs",
+          "line": 183,
+          "symbol": "LobbySaveRetiredIdSanitizer.SanitizeOwnedSpecies",
+          "kind": "method",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": true,
+          "message": "Public method `LobbySaveRetiredIdSanitizer.SanitizeOwnedSpecies` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public static int SanitizeOwnedSpecies("
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "Save",
+          "file": "Assets/_Project/Features/Save/Api/LobbySaveRetiredIdSanitizer.cs",
+          "line": 217,
+          "symbol": "LobbySaveRetiredIdSanitizer.LoadAndSanitize",
+          "kind": "method",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": true,
+          "message": "Public method `LobbySaveRetiredIdSanitizer.LoadAndSanitize` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public static LobbySave LoadAndSanitize("
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "WorldGen",
+          "file": "Assets/_Project/Features/WorldGen/Api/NpcDialogueSelector.cs",
+          "line": 24,
+          "symbol": "NpcDialogueContext.NpcDialogueContext",
+          "kind": "constructor",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": false,
+          "message": "Public constructor `NpcDialogueContext.NpcDialogueContext` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public NpcDialogueContext("
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "WorldGen",
+          "file": "Assets/_Project/Features/WorldGen/Api/NpcDialogueSelector.cs",
+          "line": 57,
+          "symbol": "NpcDialogueEntry.NpcDialogueEntry",
+          "kind": "constructor",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": false,
+          "message": "Public constructor `NpcDialogueEntry.NpcDialogueEntry` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public NpcDialogueEntry("
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "WorldGen",
+          "file": "Assets/_Project/Features/WorldGen/Runtime/Model/GeothermalPlanner.cs",
+          "line": 18,
+          "symbol": "GeothermalPlanner",
+          "kind": "class",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": true,
+          "message": "Public class `GeothermalPlanner` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public static class GeothermalPlanner"
+        },
+        {
+          "severity": "med",
+          "rule": "MISSING_CONTRACT_DOC",
+          "module": "WorldGen",
+          "file": "Assets/_Project/Features/WorldGen/Runtime/Model/UnderwaterPlanner.cs",
+          "line": 18,
+          "symbol": "UnderwaterPlanner",
+          "kind": "class",
+          "missing_clauses": [
+            "Pre",
+            "Post",
+            "Side effects"
+          ],
+          "has_summary": true,
+          "message": "Public class `UnderwaterPlanner` is missing contract clause(s): Pre, Post, Side effects.",
+          "snippet": "public static class UnderwaterPlanner"
+        }
+      ],
+      "low": [
+        {
+          "severity": "low",
+          "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+          "module": "Combat",
+          "file": "Assets/_Project/Features/Combat/Runtime/Model/Encounter.CharacterFollower.cs",
+          "line": 19,
+          "symbol": "Encounter",
+          "kind": "class",
+          "message": "Partial class continuation `Encounter` has no local contract doc (primary partial already documents Pre/Post/Side effects).",
+          "snippet": "public sealed partial class Encounter"
+        },
+        {
+          "severity": "low",
+          "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+          "module": "Combat",
+          "file": "Assets/_Project/Features/Combat/Runtime/Model/Encounter.Chemistry.cs",
+          "line": 11,
+          "symbol": "Encounter",
+          "kind": "class",
+          "message": "Partial class continuation `Encounter` has no local contract doc (primary partial already documents Pre/Post/Side effects).",
+          "snippet": "public sealed partial class Encounter"
+        },
+        {
+          "severity": "low",
+          "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+          "module": "Combat",
+          "file": "Assets/_Project/Features/Combat/Runtime/Model/Encounter.ComputerAi.cs",
+          "line": 9,
+          "symbol": "Encounter",
+          "kind": "class",
+          "message": "Partial class continuation `Encounter` has no local contract doc (primary partial already documents Pre/Post/Side effects).",
+          "snippet": "public sealed partial class Encounter"
+        },
+        {
+          "severity": "low",
+          "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+          "module": "Combat",
+          "file": "Assets/_Project/Features/Combat/Runtime/Model/Encounter.Fire.cs",
+          "line": 146,
+          "symbol": "Encounter",
+          "kind": "class",
+          "message": "Partial class continuation `Encounter` has no local contract doc (primary partial already documents Pre/Post/Side effects).",
+          "snippet": "public sealed partial class Encounter"
+        },
+        {
+          "severity": "low",
+          "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+          "module": "Combat",
+          "file": "Assets/_Project/Features/Combat/Runtime/Model/Encounter.Geothermal.cs",
+          "line": 39,
+          "symbol": "Encounter",
+          "kind": "class",
+          "message": "Partial class continuation `Encounter` has no local contract doc (primary partial already documents Pre/Post/Side effects).",
+          "snippet": "public sealed partial class Encounter"
+        },
+        {
+          "severity": "low",
+          "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+          "module": "Combat",
+          "file": "Assets/_Project/Features/Combat/Runtime/Model/Encounter.Lightning.cs",
+          "line": 35,
+          "symbol": "Encounter",
+          "kind": "class",
+          "message": "Partial class continuation `Encounter` has no local contract doc (primary partial already documents Pre/Post/Side effects).",
+          "snippet": "public sealed partial class Encounter"
+        },
+        {
+          "severity": "low",
+          "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+          "module": "Combat",
+          "file": "Assets/_Project/Features/Combat/Runtime/Model/Encounter.Master.cs",
+          "line": 12,
+          "symbol": "Encounter",
+          "kind": "class",
+          "message": "Partial class continuation `Encounter` has no local contract doc (primary partial already documents Pre/Post/Side effects).",
+          "snippet": "public sealed partial class Encounter"
+        },
+        {
+          "severity": "low",
+          "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+          "module": "Combat",
+          "file": "Assets/_Project/Features/Combat/Runtime/Model/Encounter.PlayerHpPool.cs",
+          "line": 7,
+          "symbol": "Encounter",
+          "kind": "class",
+          "message": "Partial class continuation `Encounter` has no local contract doc (primary partial already documents Pre/Post/Side effects).",
+          "snippet": "public sealed partial class Encounter : IPlayerHpPool"
+        },
+        {
+          "severity": "low",
+          "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+          "module": "Combat",
+          "file": "Assets/_Project/Features/Combat/Runtime/Model/Encounter.Quake.cs",
+          "line": 106,
+          "symbol": "Encounter",
+          "kind": "class",
+          "message": "Partial class continuation `Encounter` has no local contract doc (primary partial already documents Pre/Post/Side effects).",
+          "snippet": "public sealed partial class Encounter"
+        },
+        {
+          "severity": "low",
+          "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+          "module": "Combat",
+          "file": "Assets/_Project/Features/Combat/Runtime/Model/Encounter.Underwater.cs",
+          "line": 10,
+          "symbol": "Encounter",
+          "kind": "class",
+          "message": "Partial class continuation `Encounter` has no local contract doc (primary partial already documents Pre/Post/Side effects).",
+          "snippet": "public sealed partial class Encounter"
+        },
+        {
+          "severity": "low",
+          "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+          "module": "Combat",
+          "file": "Assets/_Project/Features/Combat/Runtime/Model/Encounter.WeatherInteractions.cs",
+          "line": 11,
+          "symbol": "Encounter",
+          "kind": "class",
+          "message": "Partial class continuation `Encounter` has no local contract doc (primary partial already documents Pre/Post/Side effects).",
+          "snippet": "public sealed partial class Encounter"
+        },
+        {
+          "severity": "low",
+          "rule": "PURE_MODULE_ASMDEF_ENGINE_REFS_ENABLED",
+          "module": "Crafting",
+          "file": "Assets/_Project/Features/Crafting/Cosmimera.Crafting.asmdef",
+          "line": 1,
+          "symbol": "Cosmimera.Crafting",
+          "message": "Pure .NET module production assembly `Cosmimera.Crafting` has `noEngineReferences: false` (setting `noEngineReferences: true` enforces pure .NET isolation at compile time).",
+          "snippet": "\"noEngineReferences\": false"
+        },
+        {
+          "severity": "low",
+          "rule": "CROSS_ASSEMBLY_IVT_TEST",
+          "module": "WorldGen",
+          "file": "Assets/_Project/Features/WorldGen/AssemblyInfo.cs",
+          "line": 8,
+          "symbol": "Cosmimera.Bootstrap.Tests.EditMode",
+          "message": "InternalsVisibleTo grants internal visibility to external test assembly `Cosmimera.Bootstrap.Tests.EditMode` (documented exception; review periodically).",
+          "snippet": "[assembly: InternalsVisibleTo(\"Cosmimera.Bootstrap.Tests.EditMode\")]"
+        },
+        {
+          "severity": "low",
+          "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+          "module": "WorldGen",
+          "file": "Assets/_Project/Features/WorldGen/Runtime/Model/SettlementPlanner.Crops.cs",
+          "line": 9,
+          "symbol": "SettlementPlanner",
+          "kind": "class",
+          "message": "Partial class continuation `SettlementPlanner` has no local contract doc (primary partial already documents Pre/Post/Side effects).",
+          "snippet": "public static partial class SettlementPlanner"
+        },
+        {
+          "severity": "low",
+          "rule": "PARTIAL_TYPE_CONTINUATION_NO_DOC",
+          "module": "WorldGen",
+          "file": "Assets/_Project/Features/WorldGen/Runtime/Model/SettlementPlanner.Walls.cs",
+          "line": 9,
+          "symbol": "SettlementPlanner",
+          "kind": "class",
+          "message": "Partial class continuation `SettlementPlanner` has no local contract doc (primary partial already documents Pre/Post/Side effects).",
+          "snippet": "public static partial class SettlementPlanner"
+        }
+      ]
+    },
+    "supplementary_findings": [
+      {
+        "severity": "high",
+        "rule": "TIER4_PROD_USING_UNITYENGINE",
+        "module": "Lobby",
+        "file": "Assets/_Project/Features/Lobby/Api/UserSettings.cs",
+        "line": 7,
+        "detail": "Tier 4 production module (Lobby) imports `using UnityEngine;` and calls `JsonUtility.ToJson`/`JsonUtility.FromJson` (L214, L228). Per standalone_modules/README.md, Tier 4 allows `Unity.Mathematics` only and must have zero `UnityEngine` dependency."
+      },
+      {
+        "severity": "med",
+        "rule": "TIER4_TEST_USING_UNITYENGINE",
+        "module": "Lobby",
+        "file": "Assets/_Project/Features/Lobby/Tests/EditMode/ConstellationAndDeckTests.cs",
+        "line": 4,
+        "detail": "Tier 4 EditMode test imports `using UnityEngine;` to access `Application.dataPath` (L18)."
+      },
+      {
+        "severity": "low",
+        "rule": "TIER4_TEST_USING_UNITYENGINE",
+        "module": "WorldGen",
+        "file": "Assets/_Project/Features/WorldGen/Tests/EditMode/PopulacePlannerTests.cs",
+        "line": 7,
+        "detail": "Tier 4 EditMode test contains `using UnityEngine;` import (unnecessary for pure math/planner unit tests)."
+      },
+      {
+        "severity": "low",
+        "rule": "TIER4_ASMDEF_ENGINE_REFS_ENABLED",
+        "module": "Net",
+        "file": "Assets/_Project/Features/Net/Cosmimera.Net.asmdef",
+        "line": 1,
+        "detail": "Tier 4 production assembly `Cosmimera.Net` has `noEngineReferences: false`."
+      },
+      {
+        "severity": "low",
+        "rule": "TIER4_ASMDEF_ENGINE_REFS_ENABLED",
+        "module": "WorldGen",
+        "file": "Assets/_Project/Features/WorldGen/Cosmimera.WorldGen.asmdef",
+        "line": 1,
+        "detail": "Tier 4 production assembly `Cosmimera.WorldGen` has `noEngineReferences: false`."
+      }
+    ],
+    "supplementary_dbc_coverage": {
+      "prod_files_checked": 92,
+      "prod_files_with_contract_calls": 0,
+      "total_contract_require_ensure": 0,
+      "public_methods_scanned": 816,
+      "public_methods_with_summary": 798,
+      "public_methods_with_pre_post": 799
+    },
+    "supplementary_public_api_findings": []
+  },
+  "risk_summary": [
+    {
+      "id": "RISK-01",
+      "severity": "High",
+      "scope": "Global (Lobby / Tier 4)",
+      "title": "Tier 4 模組 Lobby 生產檔 UserSettings.cs 殘留 UnityEngine.JsonUtility 依賴",
+      "detail": "Assets/_Project/Features/Lobby/Api/UserSettings.cs:7 引用 `using UnityEngine;` 並於 L214/L228 呼叫 `JsonUtility`。因官方 `audit_csharp_contracts.py` 僅將 Tier 3（Core/Codex/Crafting/Food）納入 `PURE_DOTNET_MODULES`，此違規未被官方腳本攔截，若未來於獨立純 .NET Dedicated Server 或編譯期啟用 `noEngineReferences: true` 將導致編譯失敗。",
+      "remediation": "將 UserSettings 的 JSON 序列化抽出至 Tier 5 Save 層或改用純 .NET JSON 解析器，並擴充 `audit_csharp_contracts.py` 加入 Tier 4 零 `UnityEngine` 檢查。"
+    },
+    {
+      "id": "RISK-02",
+      "severity": "Med",
+      "scope": "Global (Lobby / Save / WorldGen / Combat)",
+      "title": "9df5573b 新增檔案引入 18 筆 MISSING_CONTRACT_DOC（DbC 契約缺口）",
+      "detail": "雖然 SM-06（83c06935）原有的 64 筆 MISSING_CONTRACT_DOC 已全數修正或降級，但 9df5573b 新合入的 Lobby（7 筆）、Save/LobbySaveRetiredIdSanitizer.cs（6 筆）、WorldGen（4 筆）與 Combat/UnderwaterOxygen.cs（1 筆）缺少完整 Pre/Post/Side effects 契約註解。",
+      "remediation": "為上述 8 個檔案共 18 個公開類別／方法／建構子補齊三段式 DbC XML 註解（Pre / Post / Side effects）。"
+    },
+    {
+      "id": "RISK-03",
+      "severity": "Med",
+      "scope": "Global (Combat Tests)",
+      "title": "唯一 // FENCE: 標記仍未符合嚴格冒號格式",
+      "detail": "Assets/_Project/Features/Combat/Tests/EditMode/EncounterObjectTests.cs:386 為 `// FENCE check for FillObjectEnemy: ...`，缺少標準 `// FENCE:` 冒號前綴，觸發 FENCE_FORMAT_INCOMPLETE（Med）。",
+      "remediation": "在遊戲端主線將註解調整為 `// FENCE: check for FillObjectEnemy — ...`（維持測試語意不變）。"
+    },
+    {
+      "id": "RISK-04",
+      "severity": "Low",
+      "scope": "Global (Crafting / Net / WorldGen .asmdef)",
+      "title": "Tier 3 Crafting 與 Tier 4 Net/WorldGen 之 .asmdef 尚未鎖定 noEngineReferences: true",
+      "detail": "Cosmimera.Crafting.asmdef（Tier 3）、Cosmimera.Net.asmdef（Tier 4）與 Cosmimera.WorldGen.asmdef（Tier 4）目前皆為 `noEngineReferences: false`，無法在 Unity 編譯期強制防堵誤用 UnityEngine。",
+      "remediation": "將上述 3 個生產 .asmdef 改為 `\"noEngineReferences\": true`（Cosmimera.Codex 與 Cosmimera.Food 已於 9df5573b 完成修正）。"
+    },
+    {
+      "id": "RISK-05",
+      "severity": "Low",
+      "scope": "Cross-Version (9df5573b vs 1f9a3a11)",
+      "title": "standalone_modules 鏡像（9df5573b）與遊戲端基準（1f9a3a11）版本差",
+      "detail": "目前 standalone_modules/ 鏡像停留於 9df5573b，而 _game_specs/ 基準為 1f9a3a11。Wave 1 待審佇列（P4-11 與 P6-NET）已於 10 檔全面通過 0 High / 0 Med / 0 Low 靜態審查，但合併回遊戲端前仍需於 1f9a3a11 工作樹執行 Unity EditMode TestRunner 與組件參考驗證。",
+      "remediation": "由遊戲端整合者於 1f9a3a11 套用 Wave 1 `.patch` 後執行 EditMode NUnit 測試（25 個案例）並同步刷新 standalone_modules 鏡像。"
+    }
+  ]
+}

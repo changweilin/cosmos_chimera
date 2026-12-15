@@ -21,6 +21,8 @@ namespace Cosmimera.WorldGen
         public string StoryPhase { get; }
         public int AffinityTier { get; }
 
+        /// <summary>Creates an immutable NPC dialogue query context.</summary>
+        /// <remarks>Pre: string parameters may be null or empty. Post: all string properties normalized to non-null. Side effects: none.</remarks>
         public NpcDialogueContext(
             string npcGroup,
             string raceId = "",
@@ -54,6 +56,8 @@ namespace Cosmimera.WorldGen
         public int MinAffinity { get; }
         public string TextKey { get; }
 
+        /// <summary>Creates an immutable conditional NPC dialogue entry.</summary>
+        /// <remarks>Pre: id and textKey non-empty. Post: immutable entry initialized with non-null filter strings. Side effects: none.</remarks>
         public NpcDialogueEntry(
             string id,
             string npcGroup,
