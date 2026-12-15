@@ -44,7 +44,7 @@ namespace Cosmimera.Bootstrap.Tests
             return a;
         }
 
-        private static bool IsMineralCapture(string kind) => kind is "desert" or "canyon" or "karst" or "granite_domes";
+        private static bool IsMineralCapture(string kind) => kind is "desert" or "canyon" or "karst" or "granite_domes" or "slate_cliffs";
 
         [UnityTest]
         [Timeout(1800000)]

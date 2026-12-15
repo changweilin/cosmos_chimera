@@ -426,6 +426,34 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint += fringe * (half3(0.40, 0.55, 0.09) * _SurfaceWeather.z +
             half3(0.35, 0.11, 0.44) * _SurfaceWeather.w);
     }
+    else if (kind > 9.5)
+    {
+        // Beds rise along the cuesta's local u axis. Keep broad planes after the thin cleavage edges fade.
+        float wall = smoothstep(0.04, 0.27, g.slope);
+        float bed = (g.height - along * 0.24) * 0.43 + n.x * 0.74 + broad.g * 0.045;
+        float width = fwidth(bed);
+        float edge = frac(bed) - 0.5;
+        float split = near * (1.0 - smoothstep(0.05, 0.21, width))
+            * smoothstep(0.36, 0.59, n.y + fleck * 0.39 + broad.r * 0.13);
+        float cleft = split * (1.0 - smoothstep(0.012, 0.067 + width, abs(edge)));
+        float rim = split * (1.0 - smoothstep(0.008, 0.032 + width, abs(edge - 0.069)));
+        rim *= 0.42 + wall * 0.45 + CosmiDab(fine.g) * 0.13;
+        float oxide = smoothstep(0.53, 0.67, patch + broad.b * 0.09 - wall * 0.09);
+        half3 shale = lerp(half3(0.065, 0.085, 0.16), half3(0.25, 0.39, 0.44),
+            smoothstep(0.27, 0.60, patch - wall * 0.12));
+        half3 rust = lerp(half3(0.55, 0.28, 0.16), _Low.rgb, settle * 0.48);
+        paint = lerp(c, lerp(shale, rust, oxide), 0.67 + wall * 0.17);
+        paint *= 1.0 + CosmiDab(broad.g) * 0.12 + CosmiDab(fine.r) * near * 0.09;
+        damp = saturate(cleft + (1.0 - sunlit) * settle * 0.64);
+        float wetSlate = saturate(_IceWeather.y + _SurfaceWeather.x);
+        paint *= 1.0 + fleck * 0.26 - cleft * 0.48 - damp * wetSlate * 0.30;
+        paint += half3(0.22, 0.26, 0.28) * rim * (0.64 + grazing * wetSlate);
+        paint += half3(0.12, 0.41, 0.58) * _DuneWeather.w * (rim + fringe * 0.52) * (0.3 + grazing);
+        float scour = saturate(_DuneWeather.x * 0.32 + _DuneWeather.y) * (1.0 - wetSlate);
+        paint = lerp(paint, _Shore.rgb, scour * settle * (cleft * 0.42 + oxide * 0.20));
+        shelter = 0.60 + damp * 0.91;
+        turf = 1.0 - snow;
+    }
     else if (kind > 8.5)
     {
         // Broken exfoliation sheets wrap the dome. Filter the paired shadow and lip together at distance.
