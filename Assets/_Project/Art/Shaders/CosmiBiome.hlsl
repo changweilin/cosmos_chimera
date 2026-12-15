@@ -50,6 +50,7 @@ float4 _CosmiGeoSnow[COSMI_GEO_MAX];
 float _CosmiGeoCount;
 float _CosmiGeoMinSnow;
 float _CosmiGeoSurface;
+#define COSMI_GRANITE 9
 #define COSMI_SLATE 10
 
 // Rock colour at a point. Same gnomonic square and 65 % blend start as Planet.TemplateView.TryGetStamp, so the colour
@@ -459,7 +460,7 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
             ash * (0.72 + fleck * 0.18));
         turf = 1.0 - snow;
     }
-    else if (kind > 8.5)
+    else if (kind == COSMI_GRANITE)
     {
         // Broken exfoliation sheets wrap the dome. Filter the paired shadow and lip together at distance.
         float wall = smoothstep(0.035, 0.30, g.slope);
@@ -476,12 +477,19 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         half3 stone = lerp(half3(0.13, 0.18, 0.26), half3(0.72, 0.43, 0.34), feldspar);
         paint = lerp(c, stone, 0.61 + wall * 0.16);
         paint *= 1.0 + fleck * 0.28 - seam * (0.43 + wetRock * 0.32) - pocket * wetRock * 0.22;
+        // Quartz catches grazing light along broken sheet edges, especially after rain.
+        float quartz = smoothstep(0.55, 0.69, n.x + broad.r * 0.10) * (1.0 - wall * 0.48);
+        float glint = quartz * grazing * grazing * (0.32 + wetRock);
         paint += half3(0.25, 0.21, 0.18) * (lip + fringe * 0.42);
+        paint += half3(0.29, 0.36, 0.42) * (quartz * lip + glint * fringe);
         paint += half3(0.08, 0.36, 0.48) * _DuneWeather.w * (lip + fringe * 0.55) * (0.32 + grazing);
         float scour = saturate(_DuneWeather.x * 0.35 + _DuneWeather.y) * (1.0 - wetRock);
         paint = lerp(paint, _Shore.rgb, scour * settle * (pocket * 0.34 + seam * 0.32));
         shelter = 0.52 + pocket * 0.92 + seam * 0.48;
         damp = saturate(pocket + seam);
+        float ash = smoothstep(0.0, 0.78, _AshCover * settle * shelter);
+        paint = lerp(paint, lerp(half3(0.35, 0.32, 0.33), half3(0.13, 0.11, 0.12), wetRock),
+            ash * (0.72 + fleck * 0.18));
         turf = 1.0 - snow;
     }
     else if (kind > 7.5)
@@ -763,7 +771,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
             }
         }
 
-        if ((_WaterGlow <= 0.5 || surface.x == COSMI_SLATE) && _CosmiGeoSurface >= 0 && (_CosmiGeoSurface > 0 || surface.x > 0))
+        if ((_WaterGlow <= 0.5 || surface.x == COSMI_GRANITE || surface.x == COSMI_SLATE) && _CosmiGeoSurface >= 0 && (_CosmiGeoSurface > 0 || surface.x > 0))
         {
             marsh = CosmiMarsh(surface.xy);
             float grazing = 1.0 - saturate(dot(g.normal, GetWorldSpaceNormalizeViewDir(positionWS)));

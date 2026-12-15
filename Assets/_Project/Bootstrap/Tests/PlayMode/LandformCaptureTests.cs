@@ -54,8 +54,9 @@ namespace Cosmimera.Bootstrap.Tests
             bool iceWeather = capture == "ice-weather";
             bool cradle = capture == "cradle";
             bool mineral = IsMineralCapture(capture);
-            bool slate = capture == "slate-all";
-            if (capture != "1" && !iceWeather && !cradle && !mineral && !slate)
+            bool allPlanets = capture is "slate-all" or "granite-all";
+            bool granite = capture == "granite-all";
+            if (capture != "1" && !iceWeather && !cradle && !mineral && !allPlanets)
             {
                 Assert.Ignore("visual proof only: set COSMIMERA_CAPTURE=1 and run without -nographics");
             }
@@ -85,11 +86,11 @@ namespace Cosmimera.Bootstrap.Tests
             var stage = cradle ? CreatureStage.Juvenile : Stage;
             var config = new PlanetConfig(cradle ? DemoGame.RadiusFor(PlanetSize.Asteroid) : RadiusM, float3.zero);
             var targets = Wanted;
-            if (slate)
+            if (allPlanets)
             {
                 // Ice field, fjord and four glacial affinities fill all six slots on ice crystals.
                 targets = types.Keys.Where(id => id != "ice_crystal_planet").OrderBy(id => id)
-                    .Select(id => (id, new[] { "slate_cliffs" })).ToArray();
+                    .Select(id => (id, new[] { granite ? "granite_domes" : "slate_cliffs" })).ToArray();
                 Assert.That(targets.Length, Is.EqualTo(9));
             }
             if (mineral) targets = new[] { ("mineral_planet", new[] { capture }) };
@@ -107,7 +108,7 @@ namespace Cosmimera.Bootstrap.Tests
 
             // Rebuild vegetation, snow line and weather with the same terrain and camera in each season.
             foreach ((string typeId, string[] kinds) in targets)
-            foreach (Season? season in slate && Seasons.ForPlanet(0, typeId).HasValue
+            foreach (Season? season in allPlanets && Seasons.ForPlanet(0, typeId).HasValue
                 ? System.Enum.GetValues(typeof(Season)).Cast<Season?>() : new Season?[] { null })
             {
                 if (iceWeather && typeId != "ice_crystal_planet") continue;
@@ -171,7 +172,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
                 }
 
-                if (mineral || slate) Assert.That(shots.Count, Is.EqualTo(1), typeId);
+                if (mineral || allPlanets) Assert.That(shots.Count, Is.EqualTo(1), typeId);
                 if (iceWeather)
                 {
                     shots.RemoveAll(s => s.landform != "glacier");
@@ -186,7 +187,7 @@ namespace Cosmimera.Bootstrap.Tests
                     new RunSetup
                     {
                         PlanetType = type, Seed = seed, Radius = config.Radius, BossStage = stage, Party = party,
-                        WeatherControlCooldownMs = iceWeather || slate ? 1 : WeatherField.OverrideHoldMs,
+                        WeatherControlCooldownMs = iceWeather || allPlanets ? 1 : WeatherField.OverrideHoldMs,
                         Season = season,
                         PartyIds = Enumerable.Range(1, party.Count).ToList(),
                         PartyExp = Enumerable.Repeat(progression.XpThreshold(progression.StarterLevel), party.Count).ToList(),
@@ -260,11 +261,11 @@ namespace Cosmimera.Bootstrap.Tests
                         continue;
                     }
 
-                    if (slate)
+                    if (allPlanets)
                     {
-                        Assert.That(Shader.GetGlobalVectorArray("_CosmiGeoSnow").Any(v => v.y == 10f), Is.True);
+                        Assert.That(Shader.GetGlobalVectorArray("_CosmiGeoSnow").Any(v => v.y == (granite ? 9f : 10f)), Is.True);
                         Assert.That(session.PlanetSeason, Is.EqualTo(season));
-                        string path = System.IO.Path.Combine(logs, $"slate-{typeId}-{season?.ToString() ?? "fixed"}");
+                        string path = System.IO.Path.Combine(logs, $"{(granite ? "granite" : "slate")}-{typeId}-{season?.ToString() ?? "fixed"}");
                         yield return CaptureSurface(session, dir, toward, landform, path, typeId);
                         continue;
                     }
@@ -291,10 +292,10 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         private static IEnumerator CaptureSurface(RunSession session, float3 dir, float3 toward, string kind, string path,
-            string slatePlanet = null)
+            string capturePlanet = null)
         {
             bool mineral = IsMineralCapture(kind);
-            if (slatePlanet == null) Assert.That(session.PlanetSeason.HasValue, Is.EqualTo(mineral));
+            if (capturePlanet == null) Assert.That(session.PlanetSeason.HasValue, Is.EqualTo(mineral));
             float paint = Shader.GetGlobalFloat("_CosmiGeoSurface");
             if (!mineral) Assert.That(paint, Is.Positive);
             // The atmosphere reads the camera's local up in LateUpdate.
@@ -338,9 +339,9 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     Shader.SetGlobalFloat("_CosmiGeoSurface", paint);
                 }
-                if (slatePlanet != null)
+                if (capturePlanet != null)
                 {
-                    WeatherKind exotic = slatePlanet switch
+                    WeatherKind exotic = capturePlanet switch
                     {
                         "lava_planet" => WeatherKind.VolcanicAsh,
                         "mineral_planet" => WeatherKind.CrystalDust,
@@ -354,9 +355,9 @@ namespace Cosmimera.Bootstrap.Tests
                 yield return CaptureClimates(session, toward, kind, path);
             }
             if (mineral) session.PreviewClimateForTests(null);
-            if (slatePlanet == "lava_planet" ||
-                (slatePlanet == "mineral_planet" && session.PlanetSeason == Season.Spring))
-                yield return CaptureDeposits(session, toward, path, slatePlanet);
+            if (capturePlanet == "lava_planet" ||
+                (capturePlanet == "mineral_planet" && session.PlanetSeason == Season.Spring))
+                yield return CaptureDeposits(session, toward, path, capturePlanet);
         }
 
         private static IEnumerator CaptureDeposits(RunSession session, float3 toward, string path, string planet)
@@ -384,7 +385,7 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(result, Is.EqualTo(WeatherControlResult.Applied));
                 session.AdvanceNowMsForTests(90000);
                 yield return new WaitForSeconds(5f);
-                Debug.Log($"SLATE {planet} {kind} cover={peak:F3} remaining={Cover():F3}");
+                Debug.Log($"SURFACE {planet} {kind} cover={peak:F3} remaining={Cover():F3}");
                 Assert.That(Cover(), Is.LessThan(peak));
                 session.CaptureGroundForTests($"{path}-{kind}-after.png", toward, 8f, 6f);
             }
