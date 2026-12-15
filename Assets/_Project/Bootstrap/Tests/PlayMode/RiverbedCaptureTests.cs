@@ -154,11 +154,12 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         // A point on a channel's centre line in a stamp's full-weight core, and the channel's heading there.
-        private static bool FindRiver(TemplateView view, out float3 dir, out float3 along)
+        internal static bool FindRiver(TemplateView view, out float3 dir, out float3 along, int stampIndex = -1)
         {
             dir = along = default;
             for (int i = 0; i < view.Count; i++)
             {
+                if (stampIndex >= 0 && i != stampIndex) continue;
                 TemplateStamp s = view.Stamp(i);
                 for (int gy = -40; gy <= 40; gy++)
                 {

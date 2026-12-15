@@ -86,7 +86,7 @@ Shader "Cosmimera/ToonTerrain"
                 CosmiGround g = CosmiGroundAt(i.positionWS, n);
                 float grass;
                 float3 nNoise, fineStroke;
-                half3 albedo = CosmiBiomeColor(i.positionWS, g, grass, nNoise, fineStroke);
+                half3 albedo = CosmiBiomeColor(i.positionWS, g, i.river, grass, nNoise, fineStroke);
                 albedo = CosmiMeadowTint(albedo, i.positionWS, g, grass);
                 albedo = CosmiRiverbed(albedo, i.positionWS, g, i.river, nNoise, fineStroke);
 

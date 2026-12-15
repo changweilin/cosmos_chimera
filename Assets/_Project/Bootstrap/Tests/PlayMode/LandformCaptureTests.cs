@@ -59,6 +59,7 @@ namespace Cosmimera.Bootstrap.Tests
                 "grassland-all" => ("grassland", 1f, "grassland"),
                 "forest-all" => ("forest", 2f, "forest"),
                 "swamp-all" => ("swamp", 3f, "swamp"),
+                "river_valley-all" => ("river_valley", 14f, "river_valley"),
                 "slate-all" => ("slate_cliffs", 10f, "slate"),
                 "granite-all" => ("granite_domes", 9f, "granite"),
                 "karst-all" => ("karst", 8f, "karst"),
@@ -141,7 +142,7 @@ namespace Cosmimera.Bootstrap.Tests
                     string[] drawn = TemplatePlanner.Kinds(s, type.TerrainTags, count, out var placements);
                     int found = drawn.Intersect(kinds).Count();
                     // Leave enough solar elevation for both full daylight and night at the camera.
-                    if (IsCold(targetKind) && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
+                    if ((IsCold(targetKind) || targetKind == "river_valley") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
                         continue;
                     if (found > most)
                     {
@@ -174,6 +175,12 @@ namespace Cosmimera.Bootstrap.Tests
                             continue;
                         }
 
+                        if (allPlanets && kind == "river_valley")
+                        {
+                            Assert.That(RiverbedCaptureTests.FindRiver(view, out var channel, out var along, i), Is.True, typeId);
+                            shots.Add((kind, channel, along));
+                            continue;
+                        }
                         TemplateStamp stamp = view.Stamp(i);
                         // Walk out from the centre until the ground is land; stay inside the stamp's full-weight core.
                         float highest = float.NegativeInfinity;
@@ -274,7 +281,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
 
                     // The first hop can precede the local collider. Re-anchor on the loaded surface.
-                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp") session.PlaceCharacterForTests(dir);
+                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley") session.PlaceCharacterForTests(dir);
 
                     for (int f = 0; f < 60; f++)
                     {

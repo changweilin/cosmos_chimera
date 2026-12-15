@@ -57,6 +57,7 @@ float _CosmiGeoSurface;
 #define COSMI_ICE_FIELD 11
 #define COSMI_GLACIER 12
 #define COSMI_MORAINE 13
+#define COSMI_RIVER_VALLEY 14
 
 // Rock colour at a point. Same gnomonic square and 65 % blend start as Planet.TemplateView.TryGetStamp, so the colour
 // changes where the scatter's rock species do; `jitter` (0..1 noise) breaks the edge into patches the way the
@@ -105,6 +106,7 @@ half3 CosmiTurfTint(float kind, float sunlit, float heads)
 {
     if (kind == 1) return lerp(half3(0.58, 0.81, 1.08), half3(1.43, 1.12, 0.69), heads);
     if (kind == 2) return lerp(half3(0.33, 0.56, 0.94), half3(1.08, 1.01, 0.65), sunlit);
+    if (kind == COSMI_RIVER_VALLEY) return lerp(half3(0.42, 0.76, 0.96), half3(1.32, 1.09, 0.66), sunlit);
     if (kind == 3) return lerp(half3(0.49, 0.63, 0.59), half3(1.15, 0.88, 0.61), sunlit);
     return 1.0;
 }
@@ -374,9 +376,9 @@ half3 CosmiRiverbed(half3 c, float3 positionWS, CosmiGround g, float river)
 // Keep the stamp's silhouettes at distance. Only the broken edges need sub-metre strokes.
 // kind follows PlanetLook.SurfacePaint. The meadow and forest inherit the seasonal turf palette.
 half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fine, float3 broad,
-    float near, float snow, float grazing, float along)
+    float near, float snow, float grazing, float along, float river)
 {
-    if (kind < 0.5 || kind >= COSMI_ICE_FIELD) return c;
+    if (kind < 0.5 || (kind >= COSMI_ICE_FIELD && kind <= COSMI_MORAINE)) return c;
     float settle = 1.0 - smoothstep(0.08, 0.38, g.slope);
     float fleck = (n.z - 0.5 + fine.g * 0.45) * near;
     float patch = n.x * 0.58 + n.y * 0.42 + broad.r * 0.09;
@@ -426,6 +428,21 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint += _Shore.rgb * fringe * (1.0 - damp) * 0.26;
         paint += fringe * (half3(0.40, 0.55, 0.09) * _SurfaceWeather.z +
             half3(0.35, 0.11, 0.44) * _SurfaceWeather.w);
+    }
+    else if (kind == COSMI_RIVER_VALLEY)
+    {
+        // Follow the channel rather than sea level: the valley floor rises upstream.
+        float wash = river + (patch - 0.5) * 0.32 + fleck * 0.055;
+        float bank = smoothstep(0.025, 0.17, wash);
+        float lip = near * (1.0 - smoothstep(0.005, 0.041, abs(wash - 0.083)));
+        float silt = smoothstep(0.36, 0.58, n.y + broad.g * 0.17 + fleck * 0.15);
+        damp = smoothstep(0.09, 0.28, wash) * settle;
+        half3 gravel = lerp(_Rock.rgb * half3(0.51, 0.58, 0.67), _Shore.rgb * half3(1.08, 0.86, 0.64), silt);
+        paint *= CosmiTurfTint(kind, sunlit, 0);
+        paint = lerp(paint, gravel, bank);
+        paint += _Shore.rgb * (lip * saturate(0.46 + fine.r) * 0.61 + fringe * bank * 0.42);
+        paint += _ShallowWater.rgb * damp * grazing * grazing * 0.32;
+        shelter = lerp(1.27, 0.48, damp);
     }
     else if (kind == COSMI_SLATE)
     {
@@ -616,7 +633,7 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         }
         paint += _Snow.rgb * _IceWeather.w * fringe * 0.44;
     }
-    if (kind < 3.5)
+    if (kind < 3.5 || kind == COSMI_RIVER_VALLEY)
     {
         float ash = smoothstep(0.0, 0.82, _AshCover * shelter * settle);
         paint = lerp(paint, half3(0.24, 0.21, 0.22) * (1.0 + fleck * 0.45), ash);
@@ -683,7 +700,7 @@ half3 CosmiPolarPaint(half3 c, float3 surface, CosmiGround g, float3 n, float3 f
     return lerp(paint, powder, smoothstep(0.0, 0.60, _IceWeather.x * cover));
 }
 
-half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out float3 n, out float3 fine)
+half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float grass, out float3 n, out float3 fine)
 {
     n = CosmiGroundNoise(positionWS);
     // Fine marks (~0.5 m dabs) carry the close-up; broad ones (~2 m) stay readable at mid distance.
@@ -856,15 +873,15 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
             }
         }
 
-        if ((_WaterGlow <= 0.5 || (surface.x > 0 && surface.x < 3.5) || surface.x == COSMI_CANYON || surface.x == COSMI_KARST || surface.x == COSMI_GRANITE || surface.x == COSMI_SLATE)
+        if ((_WaterGlow <= 0.5 || (surface.x > 0 && surface.x < 3.5) || surface.x == COSMI_RIVER_VALLEY || surface.x == COSMI_CANYON || surface.x == COSMI_KARST || surface.x == COSMI_GRANITE || surface.x == COSMI_SLATE)
             && _CosmiGeoSurface >= 0 && (_CosmiGeoSurface > 0 || surface.x > 0))
         {
             marsh = CosmiMarsh(surface.xy) * (1.0 - _WaterGlow);
             float grazing = 1.0 - saturate(dot(g.normal, GetWorldSpaceNormalizeViewDir(positionWS)));
             half3 base = c, stamp = c;
             if (surface.y < 1 && _WaterGlow <= 0.5) base = CosmiSurfacePaint(c, _CosmiGeoSurface, g, n, fine, broad, near, snow, grazing,
-                dot(g.up, float3(0.8, 0, 0.6)) * _Radius);
-            if (surface.y > 0) stamp = CosmiSurfacePaint(c, surface.x, g, n, fine, broad, near, snow, grazing, surface.z);
+                dot(g.up, float3(0.8, 0, 0.6)) * _Radius, river);
+            if (surface.y > 0) stamp = CosmiSurfacePaint(c, surface.x, g, n, fine, broad, near, snow, grazing, surface.z, river);
             float coast = smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height + marsh * 0.27);
             c = lerp(c, lerp(base, stamp, surface.y), coast);
         }
@@ -882,7 +899,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
         }
     }
 
-    if (_CosmiGeoSurface >= 0 && (surface.x == 4 || surface.x == 5 || surface.x >= COSMI_ICE_FIELD))
+    if (_CosmiGeoSurface >= 0 && (surface.x == 4 || surface.x == 5 || (surface.x >= COSMI_ICE_FIELD && surface.x <= COSMI_MORAINE)))
     {
         float detail = 1.0 - smoothstep(40.0, 90.0, distance(positionWS, _WorldSpaceCameraPos));
         float grazing = 1.0 - saturate(dot(g.normal, GetWorldSpaceNormalizeViewDir(positionWS)));
@@ -911,7 +928,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
 half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass)
 {
     float3 n, fine;
-    return CosmiBiomeColor(positionWS, g, grass, n, fine);
+    return CosmiBiomeColor(positionWS, g, 0, grass, n, fine);
 }
 
 // Vertex-shader variant of CosmiBiomeColor for ToonGrass (g.normal == g.up, g.slope == 0, height >= MinAltitudeM; no fwidth).
