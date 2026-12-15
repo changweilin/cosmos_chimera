@@ -54,8 +54,14 @@ namespace Cosmimera.Bootstrap.Tests
             bool iceWeather = capture == "ice-weather";
             bool cradle = capture == "cradle";
             bool mineral = IsMineralCapture(capture);
-            bool allPlanets = capture is "slate-all" or "granite-all";
-            bool granite = capture == "granite-all";
+            var (targetKind, paintId, prefix) = capture switch
+            {
+                "slate-all" => ("slate_cliffs", 10f, "slate"),
+                "granite-all" => ("granite_domes", 9f, "granite"),
+                "karst-all" => ("karst", 8f, "karst"),
+                _ => (null, 0f, null),
+            };
+            bool allPlanets = targetKind != null;
             if (capture != "1" && !iceWeather && !cradle && !mineral && !allPlanets)
             {
                 Assert.Ignore("visual proof only: set COSMIMERA_CAPTURE=1 and run without -nographics");
@@ -90,7 +96,7 @@ namespace Cosmimera.Bootstrap.Tests
             {
                 // Ice field, fjord and four glacial affinities fill all six slots on ice crystals.
                 targets = types.Keys.Where(id => id != "ice_crystal_planet").OrderBy(id => id)
-                    .Select(id => (id, new[] { granite ? "granite_domes" : "slate_cliffs" })).ToArray();
+                    .Select(id => (id, new[] { targetKind })).ToArray();
                 Assert.That(targets.Length, Is.EqualTo(9));
             }
             if (mineral) targets = new[] { ("mineral_planet", new[] { capture }) };
@@ -263,9 +269,9 @@ namespace Cosmimera.Bootstrap.Tests
 
                     if (allPlanets)
                     {
-                        Assert.That(Shader.GetGlobalVectorArray("_CosmiGeoSnow").Any(v => v.y == (granite ? 9f : 10f)), Is.True);
+                        Assert.That(Shader.GetGlobalVectorArray("_CosmiGeoSnow").Any(v => v.y == paintId), Is.True);
                         Assert.That(session.PlanetSeason, Is.EqualTo(season));
-                        string path = System.IO.Path.Combine(logs, $"{(granite ? "granite" : "slate")}-{typeId}-{season?.ToString() ?? "fixed"}");
+                        string path = System.IO.Path.Combine(logs, $"{prefix}-{typeId}-{season?.ToString() ?? "fixed"}");
                         yield return CaptureSurface(session, dir, toward, landform, path, typeId);
                         continue;
                     }
