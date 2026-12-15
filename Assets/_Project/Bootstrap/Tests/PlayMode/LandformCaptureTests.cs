@@ -59,6 +59,7 @@ namespace Cosmimera.Bootstrap.Tests
                 "slate-all" => ("slate_cliffs", 10f, "slate"),
                 "granite-all" => ("granite_domes", 9f, "granite"),
                 "karst-all" => ("karst", 8f, "karst"),
+                "canyon-all" => ("canyon", 7f, "canyon"),
                 _ => (null, 0f, null),
             };
             bool allPlanets = targetKind != null;

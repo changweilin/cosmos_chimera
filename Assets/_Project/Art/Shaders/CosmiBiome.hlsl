@@ -50,6 +50,7 @@ float4 _CosmiGeoSnow[COSMI_GEO_MAX];
 float _CosmiGeoCount;
 float _CosmiGeoMinSnow;
 float _CosmiGeoSurface;
+#define COSMI_CANYON 7
 #define COSMI_KARST 8
 #define COSMI_GRANITE 9
 #define COSMI_SLATE 10
@@ -533,7 +534,7 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
             ash * (0.72 + fleck * 0.18));
         turf = 1.0 - snow;
     }
-    else if (kind > 6.5)
+    else if (kind == COSMI_CANYON)
     {
         // Follow radial elevation across chunk seams. Keep broad beds when the thin calcite rims become subpixel.
         float wall = smoothstep(0.035, 0.24, g.slope);
@@ -549,13 +550,28 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint = lerp(shelf, strata, wall);
         // Retain the vertical joints and rain stains of the underlying cliff.
         paint = lerp(paint, c, 0.28 + wall * 0.21) * (0.89 + 0.22 * n.y + 0.09 * CosmiDab(broad.r));
-        paint += _Shore.rgb * seam * wall * 0.45;
+        // Fractures split the caprock into uneven blocks. Let water darken the joint below each lip.
+        float joint = along * 0.31 + n.x * 1.64 + n.y * 0.27 + broad.r * 0.05;
+        float span = fwidth(joint);
+        float split = (1.0 - smoothstep(0.014, 0.085 + span, abs(frac(joint) - 0.5)))
+            * (1.0 - smoothstep(0.06, 0.29, span)) * smoothstep(0.31, 0.57, patch + fleck * 0.28);
+        float wet = saturate(_IceWeather.y + _SurfaceWeather.x);
+        float lip = wall * (1.0 - split) * (1.0 - smoothstep(0.05, 0.26, width))
+            * smoothstep(0.32, 0.55, n.y + fleck * 0.36);
+        float shadow = lip * (1.0 - smoothstep(0.032, 0.15 + width, abs(cut - 0.09)));
+        float rim = lip * (1.0 - smoothstep(0.01, 0.055 + width, abs(cut - 0.23)));
+        paint *= 1.0 - (shadow * 0.43 + split * wall * 0.34) * (1.0 + wet * 0.42);
+        paint += half3(0.41, 0.23, 0.11) * rim + _Shore.rgb * seam * wall * 0.45;
+        paint += half3(0.21, 0.33, 0.39) * wet * grazing * (rim + seam * wall);
         float dust = _DuneWeather.w * (0.32 + 0.68 * grazing);
         paint += half3(0.14, 0.49, 0.68) * dust * (seam * wall + fringe * fringe * 0.47);
-        shelter = lerp(1.38, 0.52, sunlit);
-        damp = 1.0 - sunlit;
-        float scour = saturate(_DuneWeather.x * 0.38 + _DuneWeather.y) * (1.0 - saturate(_IceWeather.y + _SurfaceWeather.x));
+        shelter = lerp(1.38, 0.52, sunlit) + split * 0.36;
+        damp = saturate(1.0 - sunlit + split * wall);
+        float scour = saturate(_DuneWeather.x * 0.38 + _DuneWeather.y) * (1.0 - wet);
         paint = lerp(paint, _Shore.rgb, scour * settle * (fringe * 0.46 + sunlit * 0.17));
+        float ash = smoothstep(0.0, 0.76, _AshCover * settle * shelter);
+        paint = lerp(paint, lerp(half3(0.33, 0.29, 0.31), half3(0.12, 0.09, 0.12), wet),
+            ash * (0.74 + fleck * 0.16));
         turf = 1.0 - snow;
     }
     else if (kind > 5.5)
@@ -786,7 +802,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
             }
         }
 
-        if ((_WaterGlow <= 0.5 || surface.x == COSMI_KARST || surface.x == COSMI_GRANITE || surface.x == COSMI_SLATE)
+        if ((_WaterGlow <= 0.5 || surface.x == COSMI_CANYON || surface.x == COSMI_KARST || surface.x == COSMI_GRANITE || surface.x == COSMI_SLATE)
             && _CosmiGeoSurface >= 0 && (_CosmiGeoSurface > 0 || surface.x > 0))
         {
             marsh = CosmiMarsh(surface.xy);
