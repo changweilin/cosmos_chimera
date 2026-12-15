@@ -4,8 +4,11 @@ using System.Text;
 using Cosmimera.GameData;
 using Cosmimera.Lobby;
 using Cosmimera.Net;
+using Cosmimera.Net.Api;
+using Cosmimera.Net.Runtime.Model;
 using Cosmimera.Save;
 using Cosmimera.WorldGen;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Demo
@@ -14,26 +17,53 @@ namespace Cosmimera.Bootstrap.Demo
     {
         private const string RoomDataHash = "demo-v1";
         private const float RoomBeaconIntervalS = 1.0f;
+        private const float RoomPoseSyncIntervalS = 0.1f;
 
         private NetRoomHost _netHost;
         private LanDiscoveryHost _netBeacon;
         private LanDiscoveryScanner _netScanner;
         private NetRoomClient _netClient;
+        private AuthoritativeWorldPlanHost _netWorldPlanHost;
+        private ReconnectSnapshotHostStore _netReconnectHost;
+        private ReconnectSnapshotClientReplicator _netReconnectClient;
+        private CoopBattleAuthority _netCoopBattle;
+        private ArenaMatch4P _netArenaMatch;
         private RoomGameMode _roomCreateMode = RoomGameMode.CoOp;
         private string _roomDirectAddress = "127.0.0.1:27777";
         private string _roomStatusMsg = string.Empty;
         private float _roomBeaconTimer;
+        private float _roomPoseTimer;
+        private bool _netLaunchHandled;
+        private bool _netArenaReadyLocal;
+        private long _netTickCounter;
 
         private void TickMultiplayerRoom()
         {
+            _netTickCounter++;
+
             if (_netHost != null)
             {
                 _netHost.Poll();
+                if (_netArenaMatch != null)
+                {
+                    _netArenaMatch.Tick(_nowMs);
+                }
+
                 _roomBeaconTimer += Time.unscaledDeltaTime;
                 if (_netBeacon != null && _roomBeaconTimer >= RoomBeaconIntervalS)
                 {
                     _roomBeaconTimer = 0f;
                     _netBeacon.Broadcast(_netHost.BuildRoomInfo());
+                }
+
+                _roomPoseTimer += Time.unscaledDeltaTime;
+                if (_roomPoseTimer >= RoomPoseSyncIntervalS)
+                {
+                    _roomPoseTimer = 0f;
+                    if (TryCaptureLocalPoseSnapshot(peerId: 1, out NetPeerPoseSnapshot hostPose))
+                    {
+                        _netHost.BroadcastPeerPose(hostPose);
+                    }
                 }
             }
 
@@ -49,6 +79,42 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     _roomStatusMsg = _copy.Ui("ui.net.rejected").Replace("{reason}", _netClient.Handshake.RejectReason.ToString());
                 }
+
+                if (_netClient.HandshakeCompleted && _netClient.Handshake.Accepted)
+                {
+                    // P6-07: Apply incoming full/delta reconnect packages into local replicator.
+                    if (_netReconnectClient == null)
+                    {
+                        _netReconnectClient = new ReconnectSnapshotClientReplicator(_netClient.Handshake.PlanetSeed);
+                        _netClient.ReconnectPackageReceived += pkg => _netReconnectClient?.ApplySyncPackage(pkg);
+                        _netClient.ReconnectDeltaReceived += delta => _netReconnectClient?.ApplyDelta(delta);
+                        _netClient.SendReconnectSyncRequest(-1L, string.Empty);
+                    }
+
+                    // P6-04: Replicate local pose to host at 10 Hz.
+                    _roomPoseTimer += Time.unscaledDeltaTime;
+                    if (_roomPoseTimer >= RoomPoseSyncIntervalS)
+                    {
+                        _roomPoseTimer = 0f;
+                        if (TryCaptureLocalPoseSnapshot(_netClient.Handshake.AssignedPeerId, out NetPeerPoseSnapshot clientPose))
+                        {
+                            _netClient.SendPeerPose(clientPose);
+                        }
+                    }
+
+                    // P6-06: Transition client into launched planet when host signals launch.
+                    if (_netClient.LaunchReceived && !_netLaunchHandled)
+                    {
+                        _netLaunchHandled = true;
+                        string targetPlanet = string.IsNullOrEmpty(_netClient.LaunchPlanetTypeId)
+                            ? _netClient.Handshake.PlanetTypeId
+                            : _netClient.LaunchPlanetTypeId;
+                        ulong targetSeed = _netClient.LaunchPlanetSeed > 0UL
+                            ? _netClient.LaunchPlanetSeed
+                            : _netClient.Handshake.PlanetSeed;
+                        TryLaunchMultiplayerPlanet(targetPlanet, targetSeed);
+                    }
+                }
             }
         }
 
@@ -62,6 +128,160 @@ namespace Cosmimera.Bootstrap.Demo
             _netScanner = null;
             _netClient?.Dispose();
             _netClient = null;
+            _netWorldPlanHost = null;
+            _netReconnectHost = null;
+            _netReconnectClient = null;
+            _netCoopBattle = null;
+            _netArenaMatch = null;
+            _netLaunchHandled = false;
+            _netArenaReadyLocal = false;
+        }
+
+        /// <summary>Records a destroyed scene object on the authoritative host and broadcasts a P6-07 delta.</summary>
+        internal void NotifyMultiplayerDestroyedObject(string objectId)
+        {
+            if (_netHost == null || _netReconnectHost == null || string.IsNullOrWhiteSpace(objectId)) return;
+            if (_netReconnectHost.TryRecordDestroyedObject(objectId, _netTickCounter, out ReconnectSnapshotDelta delta))
+            {
+                _netHost.BroadcastReconnectDelta(delta);
+            }
+        }
+
+        /// <summary>Records a harvested crop on the authoritative host and broadcasts a P6-07 delta (P3-21-O4).</summary>
+        internal void NotifyMultiplayerHarvestedCrop(string cropId)
+        {
+            if (_netHost == null || _netReconnectHost == null || string.IsNullOrWhiteSpace(cropId)) return;
+            if (_netReconnectHost.TryRecordHarvestedCrop(cropId, _netTickCounter, out ReconnectSnapshotDelta delta))
+            {
+                _netHost.BroadcastReconnectDelta(delta);
+            }
+        }
+
+        /// <summary>Records a harvested ore vein on the authoritative host and broadcasts a P6-07 delta (P3-21-O4).</summary>
+        internal void NotifyMultiplayerHarvestedOre(string oreVeinId)
+        {
+            if (_netHost == null || _netReconnectHost == null || string.IsNullOrWhiteSpace(oreVeinId)) return;
+            if (_netReconnectHost.TryRecordHarvestedOreVein(oreVeinId, _netTickCounter, out ReconnectSnapshotDelta delta))
+            {
+                _netHost.BroadcastReconnectDelta(delta);
+            }
+        }
+
+        /// <summary>Computes authoritative integer permille roll cooldown multiplier (P6-07, D0-U1-O2).</summary>
+        internal int ComputeAuthoritativeRollCooldownPermille()
+        {
+            int modPercent = math.clamp(_foodBuffs.GetRollCooldownModPercent(_nowMs) + _geothermalRollCdPercent, -90, 900);
+            return AuthoritativeCooldownPermille.ClampMultiplierPermille(AuthoritativeCooldownPermille.BasePermille + modPercent * 10);
+        }
+
+        private bool TryCaptureLocalPoseSnapshot(int peerId, out NetPeerPoseSnapshot pose)
+        {
+            pose = default;
+            if (peerId <= 0 || _rig == null || _rig.Character == null)
+            {
+                return false;
+            }
+
+            Vector3 p = _rig.Character.transform.position;
+            int yawMillideg = (int)math.round(_rig.Character.transform.eulerAngles.y * 1000f);
+            int maxHp = _vitals != null && _vitals.MaxHp > 0 ? _vitals.MaxHp : 100;
+            int hp = _vitals != null ? math.clamp(_vitals.Hp, 0, maxHp) : maxHp;
+            int activeSlot = 0;
+            int rollCdPermille = math.clamp(ComputeAuthoritativeRollCooldownPermille(), 0, 1000);
+            pose = new NetPeerPoseSnapshot(
+                peerId,
+                (int)math.round(p.x * 1000f),
+                (int)math.round(p.y * 1000f),
+                (int)math.round(p.z * 1000f),
+                yawMillideg,
+                activeSlot,
+                hp,
+                maxHp,
+                rollCdPermille,
+                _netTickCounter);
+            return true;
+        }
+
+        private void AttachHostAuthoritativeSubsystems(string planetTypeId, ulong planetSeed, RoomGameMode mode)
+        {
+            if (_netHost == null) return;
+
+            // P6-03: Authoritative discrete run plan & settlement layout host.
+            var regions = new List<AuthoritativeRegionEntry>
+            {
+                new AuthoritativeRegionEntry(0, "landing", string.Empty, 0, 0),
+            };
+            var spawns = new List<AuthoritativeSpawnEntry>();
+            var authPlan = new AuthoritativeDiscreteRunPlan(
+                planetSeed == 0UL ? 1UL : planetSeed,
+                RunPlanner.GeneratorVersion,
+                planetTypeId,
+                "coop_main",
+                0,
+                0,
+                new[] { 0 },
+                regions,
+                spawns);
+            var authSettlement = new AuthoritativeSettlementLayout(
+                SettlementPlanner.GeneratorVersion,
+                0,
+                40000,
+                allowPvpInSafeZone: true,
+                Array.Empty<AuthoritativeSettlementPiece>());
+            _netWorldPlanHost = new AuthoritativeWorldPlanHost(authPlan, authSettlement);
+            _netHost.AttachWorldPlanHost(_netWorldPlanHost);
+
+            // P6-07: Authoritative JIP/reconnect snapshot store.
+            _netReconnectHost = new ReconnectSnapshotHostStore(planetSeed);
+            _netHost.AttachReconnectStore(_netReconnectHost);
+
+            // P6-05: 4-player Arena PvP match state machine (allowed even inside settlement safe zones per multiplayer.md).
+            if (mode == RoomGameMode.ArenaPvp)
+            {
+                var participants = new[]
+                {
+                    new Arena4PParticipantSpec(1, 0, 100, 10),
+                    new Arena4PParticipantSpec(2, 1, 100, 10),
+                    new Arena4PParticipantSpec(3, 0, 100, 10),
+                    new Arena4PParticipantSpec(4, 1, 100, 10),
+                };
+                _netArenaMatch = new ArenaMatch4P(new Arena4PConfig(ArenaMode.Teams2v2, planetSeed), participants);
+                _netHost.AttachArenaMatch(_netArenaMatch);
+            }
+            else
+            {
+                _netArenaMatch = null;
+                _netHost.AttachArenaMatch(null);
+            }
+        }
+
+        private void TryLaunchMultiplayerPlanet(string planetTypeId, ulong planetSeed)
+        {
+            if (_setup == null || _setup.Services == null || string.IsNullOrWhiteSpace(planetTypeId))
+            {
+                return;
+            }
+
+            PlanetTypeDef planetType = _setup.Services.FindPlanetType(planetTypeId);
+            if (planetType == null)
+            {
+                return;
+            }
+
+            if (!StarRiftRules.TryBuildCustomSeedRift(
+                    planetSeed == 0UL ? 1UL : planetSeed,
+                    planetType,
+                    PlanetSize.Asteroid,
+                    CreatureStage.Adult,
+                    out StarRiftEntry rift))
+            {
+                return;
+            }
+            _outcome.PendingStarRiftLaunch = rift;
+            _outcome.PendingStarRiftPlanetType = planetType;
+            _outcome.NewRiftRefreshEpoch = _riftRefreshEpoch;
+            CloseServiceOverlay();
+            End(true, false);
         }
 
         private void DrawPortalMultiplayerTab(LobbySave save)
@@ -80,7 +300,7 @@ namespace Cosmimera.Bootstrap.Demo
                 NetRoomInfo info = _netHost.BuildRoomInfo();
                 var roster = new StringBuilder();
                 roster.Append(_copy.Ui("ui.net.hosting_body")
-                    .Replace("{port}", info.Port.ToString())
+                    .Replace("{port}", info.HostAddress + ":" + info.Port)
                     .Replace("{mode}", info.Mode == RoomGameMode.ArenaPvp ? _copy.Ui("ui.net.mode_pvp") : _copy.Ui("ui.net.mode_coop"))
                     .Replace("{planet}", _copy.Planet(info.PlanetTypeId))
                     .Replace("{seed}", info.PlanetSeed.ToString())
@@ -92,6 +312,11 @@ namespace Cosmimera.Bootstrap.Demo
                     roster.Append("\n• ").Append(p.PlayerName).Append(p.IsHost ? " [Host]" : string.Empty);
                 }
 
+                if (_netArenaMatch != null)
+                {
+                    roster.Append("\nArena: ").Append(_netArenaMatch.Phase).Append(" (R").Append(_netArenaMatch.CurrentRound).Append(')');
+                }
+
                 _serviceOverlay.AddChoiceDialog(
                     _copy.Ui("ui.net.hosting_title").Replace("{room}", info.RoomName),
                     roster.ToString(),
@@ -100,7 +325,7 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         _netHost.BroadcastLaunch();
                         _roomStatusMsg = _copy.Ui("ui.net.launched");
-                        OpenStarPortalOverlay();
+                        TryLaunchMultiplayerPlanet(info.PlanetTypeId, info.PlanetSeed);
                     }, true, true),
                     (_copy.Ui("ui.net.close_room"), () =>
                     {
@@ -123,6 +348,32 @@ namespace Cosmimera.Bootstrap.Demo
                             .Replace("{count}", _netClient.Peers.Count.ToString())
                         : _copy.Ui("ui.net.rejected").Replace("{reason}", _netClient.Handshake.RejectReason.ToString());
 
+                if (_netClient.HandshakeCompleted && _netClient.Handshake.Accepted && _netReconnectClient != null && _netReconnectClient.HasSynchronized)
+                {
+                    state += "\nSync #" + _netReconnectClient.CurrentSequence + " (" + _netReconnectClient.CurrentStateHash + ")";
+                }
+
+                if (_netClient.HandshakeCompleted && _netClient.Handshake.Accepted && _netClient.Handshake.Mode == RoomGameMode.ArenaPvp)
+                {
+                    _serviceOverlay.AddChoiceDialog(
+                        _copy.Ui("ui.net.client_title"),
+                        state,
+                        null,
+                        (_netArenaReadyLocal ? "Arena Ready ✓" : "Arena Ready", () =>
+                        {
+                            _netArenaReadyLocal = !_netArenaReadyLocal;
+                            _netClient.SendArenaReady(_netArenaReadyLocal);
+                            OpenStarPortalOverlay();
+                        }, true, true),
+                        (_copy.Ui("ui.net.disconnect"), () =>
+                        {
+                            DisposeMultiplayerRoom();
+                            _roomStatusMsg = string.Empty;
+                            OpenStarPortalOverlay();
+                        }, true, false));
+                    return;
+                }
+
                 _serviceOverlay.AddChoiceDialog(
                     _copy.Ui("ui.net.client_title"),
                     state,
@@ -134,8 +385,7 @@ namespace Cosmimera.Bootstrap.Demo
                     }, true, false),
                     (_copy.Ui("ui.net.disconnect"), () =>
                     {
-                        _netClient.Dispose();
-                        _netClient = null;
+                        DisposeMultiplayerRoom();
                         _roomStatusMsg = string.Empty;
                         OpenStarPortalOverlay();
                     }, true, false));
@@ -183,6 +433,7 @@ namespace Cosmimera.Bootstrap.Demo
                             NetRoomInfo.MaxSupportedPlayers,
                             RunPlanner.GeneratorVersion,
                             RoomDataHash);
+                        AttachHostAuthoritativeSubsystems(hostPlanet, hostSeed, _roomCreateMode);
                         _netBeacon = new LanDiscoveryHost(NetRoomInfo.DefaultDiscoveryPort);
                         _netBeacon.Broadcast(_netHost.BuildRoomInfo());
                         _roomStatusMsg = string.Empty;
@@ -279,6 +530,8 @@ namespace Cosmimera.Bootstrap.Demo
             if (NetRoomClient.TryConnect(host, port, req, out NetRoomClient client, out string err))
             {
                 _netClient = client;
+                _netLaunchHandled = false;
+                _netReconnectClient = null;
                 _netClient.Poll();
                 _roomStatusMsg = string.Empty;
             }

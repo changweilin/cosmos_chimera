@@ -1,0 +1,23 @@
+# COSMIMERA Dedicated Server Configuration (P6-08)
+# Fail-closed parser: unknown keys and plaintext password keys are rejected.
+
+room_name = COSMIMERA Dedicated
+port = 27777
+discovery_port = 27778
+mode = coop
+planet_type = verdant_planet
+max_players = 4
+tick_rate = 30
+seed = 20261215
+seed_rotation = fixed
+seed_rotation_interval_minutes = 0
+whitelist_enabled = false
+
+# Optional join password hash (leave empty for public server).
+# Format: sha256$<salt_hex_16+>$<sha256_hex_64>
+password_hash =
+
+# Packet fuzz / rate / bandwidth limits per peer
+max_packet_bytes = 65536
+max_packets_per_second = 120
+max_bytes_per_second = 262144

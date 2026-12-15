@@ -31,6 +31,9 @@ namespace Cosmimera.Net
         DataHashMismatch = 3,
         RoomFull = 4,
         InvalidRequest = 5,
+        InvalidPassword = 6,
+        Banned = 7,
+        NotWhitelisted = 8,
     }
 
     /// <summary>Immutable room summary announced over LAN UDP and shown in the lobby room browser (P6-02, P6-06).</summary>
@@ -130,8 +133,8 @@ namespace Cosmimera.Net
     public readonly struct HandshakeRequest
     {
         /// <summary>Creates a handshake request.</summary>
-        /// <remarks>Pre: playerName and dataHash non-null. Post: fields initialized. Side effects: none.</remarks>
-        public HandshakeRequest(string playerName, int protocolVersion, int generatorVersion, string dataHash)
+        /// <remarks>Pre: playerName and dataHash non-null. Post: fields initialized; null password normalized to empty. Side effects: none.</remarks>
+        public HandshakeRequest(string playerName, int protocolVersion, int generatorVersion, string dataHash, string password = "")
         {
             Contract.Requires(playerName != null, "playerName must not be null");
             Contract.Requires(dataHash != null, "dataHash must not be null");
@@ -139,6 +142,7 @@ namespace Cosmimera.Net
             ProtocolVersion = protocolVersion;
             GeneratorVersion = generatorVersion;
             DataHash = dataHash;
+            Password = password ?? string.Empty;
         }
 
         /// <summary>Joining player's display name.</summary>
@@ -152,6 +156,9 @@ namespace Cosmimera.Net
 
         /// <summary>Client game-data digest.</summary>
         public string DataHash { get; }
+
+        /// <summary>Optional room join password (verified against host password_hash when configured).</summary>
+        public string Password { get; }
     }
 
     /// <summary>Host reply to a <see cref="HandshakeRequest"/>.</summary>

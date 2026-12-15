@@ -2773,6 +2773,11 @@ namespace Cosmimera.Save
                         h.AddPendingCraftItem(cd.id, cd.qty);
                     }
 
+                    if (!string.IsNullOrWhiteSpace(hd.access_control_json))
+                    {
+                        h.SetAccessControlJson(hd.access_control_json);
+                    }
+
                     if (h.HomesteadId > maxHomesteadId) maxHomesteadId = h.HomesteadId;
                     save._homesteads.Add(h);
                 }
@@ -3133,6 +3138,7 @@ namespace Cosmimera.Save
             public HomesteadPlacedDto[] placed_items;
             public MaterialDto[] pending_materials;
             public HomesteadCraftDto[] pending_craft_items;
+            public string access_control_json;
         }
 
         [Serializable] private sealed class HomesteadAssignmentDto
@@ -3234,6 +3240,7 @@ namespace Cosmimera.Save
                     placed_items = placed,
                     pending_materials = pendingMats,
                     pending_craft_items = pendingCrafts,
+                    access_control_json = h.AccessControlJson,
                 };
             }
             return result;

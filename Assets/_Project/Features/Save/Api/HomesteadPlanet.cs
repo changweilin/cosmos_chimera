@@ -514,6 +514,17 @@ namespace Cosmimera.Save
             _pendingCraftItems.Clear();
         }
 
+        /// <summary>Optional serialized multiplayer ACL policy and demolish audit log JSON (P4-13).</summary>
+        /// <remarks>Pre: none. Post: non-null string (empty for legacy/single-player default). Side effects: none.</remarks>
+        public string AccessControlJson { get; private set; } = string.Empty;
+
+        /// <summary>Updates the persisted multiplayer ACL JSON payload for this Homestead planet (P4-13).</summary>
+        /// <remarks>Pre: none (null normalized to empty string). Post: AccessControlJson equals normalized value. Side effects: mutates AccessControlJson.</remarks>
+        public void SetAccessControlJson(string json)
+        {
+            AccessControlJson = string.IsNullOrWhiteSpace(json) ? string.Empty : json;
+        }
+
         /// <summary>Creates an independent deep copy of this Homestead planet.</summary>
         /// <remarks>Pre: none. Post: independent copy with equal data. Side effects: allocates.</remarks>
         public HomesteadPlanet Clone()
@@ -525,6 +536,7 @@ namespace Cosmimera.Save
             copy._placedItems.AddRange(_placedItems);
             copy._pendingMaterials.AddRange(_pendingMaterials);
             copy._pendingCraftItems.AddRange(_pendingCraftItems);
+            copy.AccessControlJson = AccessControlJson;
             return copy;
         }
     }

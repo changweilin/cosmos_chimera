@@ -587,12 +587,60 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        private const string LocalHomesteadOwnerId = "local_owner";
+
+        private string ResolveLocalHomesteadActorId()
+        {
+            if (_netClient != null && _netClient.HandshakeCompleted && _netClient.Handshake.Accepted)
+            {
+                return "peer_" + _netClient.Handshake.AssignedPeerId;
+            }
+
+            return LocalHomesteadOwnerId;
+        }
+
+        /// <summary>Evaluates multiplayer Homestead ACL and anti-grief rules for an operation (P4-13).</summary>
+        /// <remarks>Pre: homestead != null; actorPlayerId non-whitespace. Post: returns deterministic decision. Side effects: updates AccessControlJson audit log on Demolish.</remarks>
+        internal static HomesteadAccessDecision EvaluateHomesteadOperation(
+            HomesteadPlanet homestead,
+            string actorPlayerId,
+            HomesteadOperation op,
+            HomesteadDemolishContext? demolishContext = null)
+        {
+            HomesteadAccessPolicy policy = HomesteadAccessSaveAdapter.DeserializePolicyOrLegacyDefault(
+                homestead.AccessControlJson,
+                homestead.HomesteadId,
+                LocalHomesteadOwnerId,
+                out HomesteadDemolishAuditLog auditLog);
+
+            HomesteadAccessDecision decision = HomesteadAccessControlRules.EvaluateOperation(
+                policy,
+                actorPlayerId,
+                op,
+                demolishContext,
+                auditLog);
+
+            if (op == HomesteadOperation.Demolish && demolishContext.HasValue)
+            {
+                homestead.SetAccessControlJson(HomesteadAccessSaveAdapter.SerializePolicyToJson(policy, auditLog));
+            }
+
+            return decision;
+        }
+
         private void TryPlaceCurrentHomesteadItem()
         {
             LobbySave save = _setup.Services?.Save;
             HomesteadPlanet h = save?.FindHomestead(_setup.HomesteadId);
             if (save == null || h == null)
             {
+                return;
+            }
+
+            HomesteadAccessDecision access = EvaluateHomesteadOperation(h, ResolveLocalHomesteadActorId(), HomesteadOperation.Place);
+            if (!access.Allowed)
+            {
+                Toast("ACL denied: " + access.DenyReason);
                 return;
             }
 
@@ -645,6 +693,7 @@ namespace Cosmimera.Bootstrap.Demo
             float3 playerDir = _rig.Config.ToDirection(PlayerPosition());
             float radius = _rig.Config.Radius;
             int bestId = -1;
+            HomesteadPlacedItem bestItem = default;
             float bestDist = 8.0f;
             for (int i = 0; i < h.PlacedItems.Count; i++)
             {
@@ -654,6 +703,7 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     bestDist = dist;
                     bestId = item.PlacementId;
+                    bestItem = item;
                 }
             }
 
@@ -663,7 +713,23 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            var demolishCtx = new HomesteadDemolishContext(
+                bestItem.PlacementId,
+                bestItem.CatalogId,
+                LocalHomesteadOwnerId,
+                bestItem.Kind == HomesteadItemKind.Building && bestItem.IsCompleted,
+                _netTickCounter);
             LobbySave candidate = save.Clone();
+            HomesteadPlanet candidateHomestead = candidate.FindHomestead(h.HomesteadId);
+            HomesteadAccessDecision access = EvaluateHomesteadOperation(
+                candidateHomestead, ResolveLocalHomesteadActorId(), HomesteadOperation.Demolish, demolishCtx);
+            if (!access.Allowed)
+            {
+                _setup.Services.CommitSave(candidate, out _);
+                Toast("ACL denied: " + access.DenyReason);
+                return;
+            }
+
             if (candidate.RemoveHomesteadItem(h.HomesteadId, bestId) &&
                 _setup.Services.CommitSave(candidate, out string err))
             {

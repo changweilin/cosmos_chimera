@@ -2,24 +2,30 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
 using Cosmimera.Core.Contracts;
+using Cosmimera.Net.Api;
+using Cosmimera.Net.Runtime.Model;
 
 namespace Cosmimera.Net
 {
     /// <summary>
-    /// Authoritative TCP room host supporting both Listen Server (host plays as peer 1) and Headless Dedicated Server
-    /// (P6-02, ADR-0002). Validates handshake version/generator/data_hash before admitting peers.
+    /// Authoritative TCP room host supporting Listen Server (host plays as peer 1) and Headless Dedicated Server
+    /// (P6-02..P6-08, ADR-0002). Validates handshake version/generator/data_hash/access control, enforces packet/bandwidth
+    /// limits, and routes authoritative world-plan overrides, co-op combat, 4P arena PvP, and JIP reconnect snapshots.
     /// </summary>
     /// <remarks>
     /// Pre: constructed with valid room parameters; <see cref="Poll"/> called periodically.
-    /// Post: enforces max 4 players and exact handshake match; <see cref="Dispose"/> closes all sockets.
+    /// Post: enforces max 4 players, exact handshake match, and fail-closed frame bounds; <see cref="Dispose"/> closes all sockets.
     /// Side effects: binds a TCP listen socket and manages client connections.
     /// </remarks>
     public sealed class NetRoomHost : IDisposable
     {
-        private const int MaxFrameBytes = 4096;
+        /// <summary>Default maximum allowed wire frame length in bytes (aligned with AuthoritativeWorldSyncCodec).</summary>
+        /// <remarks>Pre: none. Post: constant == 65536. Side effects: none.</remarks>
+        public const int DefaultMaxFrameBytes = 65536;
 
         private sealed class ClientSlot
         {
@@ -27,21 +33,39 @@ namespace Cosmimera.Net
             public NetworkStream Stream;
             public bool Handshaked;
             public NetPeerInfo Peer;
+            public long RateWindowStartMs;
+            public int WindowPackets;
+            public int WindowBytes;
         }
 
         private readonly TcpListener _listener;
         private readonly List<ClientSlot> _clients = new List<ClientSlot>();
         private readonly List<NetPeerInfo> _peers = new List<NetPeerInfo>();
+        private readonly Dictionary<int, NetPeerPoseSnapshot> _remotePoses = new Dictionary<int, NetPeerPoseSnapshot>();
         private readonly NetSessionRole _role;
         private readonly string _roomName;
         private readonly RoomGameMode _mode;
         private readonly string _planetTypeId;
-        private readonly ulong _planetSeed;
+        private ulong _planetSeed;
         private readonly int _maxPlayers;
         private readonly int _generatorVersion;
         private readonly string _dataHash;
         private int _nextPeerId;
         private bool _disposed;
+
+        // P6-08 security & access control limits.
+        private int _maxFrameBytes = DefaultMaxFrameBytes;
+        private int _maxPacketsPerSecond = 240;
+        private int _maxBytesPerSecond = 512 * 1024;
+        private string _passwordHash = string.Empty;
+        private Func<string, bool> _isBannedCheck;
+        private Func<string, bool> _isWhitelistedCheck;
+
+        // Attached pure C# authoritative engines (P6-03, P6-04, P6-05, P6-07).
+        private AuthoritativeWorldPlanHost _worldPlanHost;
+        private CoopBattleAuthority _coopBattle;
+        private ArenaMatch4P _arenaMatch;
+        private ReconnectSnapshotHostStore _reconnectStore;
 
         /// <summary>Creates and starts listening on <paramref name="port"/> (pass 0 for an ephemeral OS port).</summary>
         /// <remarks>
@@ -93,6 +117,10 @@ namespace Cosmimera.Net
         /// <remarks>Pre: none. Post: in 1..65535. Side effects: none.</remarks>
         public int BoundPort { get; }
 
+        /// <summary>Current authoritative planet seed.</summary>
+        /// <remarks>Pre: none. Post: current seed. Side effects: none.</remarks>
+        public ulong PlanetSeed => _planetSeed;
+
         /// <summary>Whether the host has broadcast the start-run signal.</summary>
         /// <remarks>Pre: none. Post: true after <see cref="BroadcastLaunch"/>. Side effects: none.</remarks>
         public bool Launched { get; private set; }
@@ -101,22 +129,147 @@ namespace Cosmimera.Net
         /// <remarks>Pre: none. Post: count &lt;= maxPlayers. Side effects: none.</remarks>
         public IReadOnlyList<NetPeerInfo> Peers => _peers;
 
+        /// <summary>Latest replicated poses received from connected peers keyed by peer id (P6-04).</summary>
+        /// <remarks>Pre: none. Post: non-null dictionary. Side effects: none.</remarks>
+        public IReadOnlyDictionary<int, NetPeerPoseSnapshot> RemotePoses => _remotePoses;
+
+        /// <summary>Total count of peers dropped due to malformed/oversized frames or rate/bandwidth violations (P6-08).</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int SecurityDroppedCount { get; private set; }
+
+        /// <summary>Returns the first active non-loopback LAN IPv4 address for display, or <c>127.0.0.1</c> if unavailable.</summary>
+        /// <remarks>Pre: none. Post: non-empty IPv4 string. Side effects: queries OS network interfaces.</remarks>
+        public static string GetLocalLanIPv4Address()
+        {
+            try
+            {
+                NetworkInterface[] nics = NetworkInterface.GetAllNetworkInterfaces();
+                for (int i = 0; i < nics.Length; i++)
+                {
+                    NetworkInterface nic = nics[i];
+                    if (nic.OperationalStatus != OperationalStatus.Up ||
+                        nic.NetworkInterfaceType == NetworkInterfaceType.Loopback)
+                    {
+                        continue;
+                    }
+
+                    UnicastIPAddressInformationCollection addrs = nic.GetIPProperties().UnicastAddresses;
+                    for (int a = 0; a < addrs.Count; a++)
+                    {
+                        IPAddress ip = addrs[a].Address;
+                        if (ip.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(ip))
+                        {
+                            return ip.ToString();
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Fall back to loopback when network enumeration is unavailable.
+            }
+
+            return "127.0.0.1";
+        }
+
+        /// <summary>Configures fail-closed frame size, packet rate, and bandwidth limits per peer (P6-08).</summary>
+        /// <remarks>
+        /// Pre: maxFrameBytes in 64..65536; maxPacketsPerSecond &gt;= 1; maxBytesPerSecond &gt;= maxFrameBytes.
+        /// Post: subsequent Poll calls enforce configured limits and drop offending peers.
+        /// Side effects: updates host security limit fields.
+        /// </remarks>
+        public void ConfigureSecurityLimits(int maxFrameBytes, int maxPacketsPerSecond, int maxBytesPerSecond)
+        {
+            Contract.Requires(maxFrameBytes >= DedicatedServerConfig.MinMaxPacketBytes &&
+                maxFrameBytes <= DedicatedServerConfig.MaxAllowedPacketBytes, "maxFrameBytes out of range");
+            Contract.Requires(maxPacketsPerSecond >= 1, "maxPacketsPerSecond must be >= 1");
+            Contract.Requires(maxBytesPerSecond >= maxFrameBytes, "maxBytesPerSecond must be >= maxFrameBytes");
+
+            _maxFrameBytes = maxFrameBytes;
+            _maxPacketsPerSecond = maxPacketsPerSecond;
+            _maxBytesPerSecond = maxBytesPerSecond;
+        }
+
+        /// <summary>Configures optional password hash, ban predicate, and whitelist predicate checked during handshake (P6-08).</summary>
+        /// <remarks>
+        /// Pre: none (null/empty disables each check).
+        /// Post: ValidateHandshake enforces password, ban, and whitelist checks.
+        /// Side effects: stores access-control configuration.
+        /// </remarks>
+        public void ConfigureAccessControl(
+            string passwordHash,
+            Func<string, bool> isBannedCheck = null,
+            Func<string, bool> isWhitelistedCheck = null)
+        {
+            _passwordHash = passwordHash ?? string.Empty;
+            _isBannedCheck = isBannedCheck;
+            _isWhitelistedCheck = isWhitelistedCheck;
+        }
+
+        /// <summary>Attaches an authoritative world-plan reconciler for P6-03 post-handshake hash verification.</summary>
+        /// <remarks>Pre: none (null detaches). Post: host responds to WORLD_HASH frames with WORLD_SYNC. Side effects: stores reference.</remarks>
+        public void AttachWorldPlanHost(AuthoritativeWorldPlanHost worldPlanHost) => _worldPlanHost = worldPlanHost;
+
+        /// <summary>Attaches a host-authoritative co-op battle engine for P6-04 combat replication.</summary>
+        /// <remarks>Pre: none (null detaches). Post: host routes COOP_CMD frames into battle. Side effects: stores reference.</remarks>
+        public void AttachCoopBattle(CoopBattleAuthority battle) => _coopBattle = battle;
+
+        /// <summary>Attaches a host-authoritative 4-player arena match for P6-05 PvP replication.</summary>
+        /// <remarks>Pre: none (null detaches). Post: host routes ARENA_* frames into match. Side effects: stores reference.</remarks>
+        public void AttachArenaMatch(ArenaMatch4P match) => _arenaMatch = match;
+
+        /// <summary>Attaches a host-authoritative JIP/reconnect snapshot store for P6-07.</summary>
+        /// <remarks>Pre: none (null detaches). Post: host answers JIP_REQ with full/delta packages. Side effects: stores reference.</remarks>
+        public void AttachReconnectStore(ReconnectSnapshotHostStore store) => _reconnectStore = store;
+
+        /// <summary>Disconnects an admitted client peer by <paramref name="peerId"/> (P6-08 admin kick/ban).</summary>
+        /// <remarks>
+        /// Pre: peerId &gt; 0.
+        /// Post: returns true iff a matching connected client was found and disconnected.
+        /// Side effects: closes client socket and broadcasts updated roster.
+        /// </remarks>
+        public bool KickPeer(int peerId)
+        {
+            Contract.Requires(peerId > 0, "peerId must be > 0");
+            for (int i = _clients.Count - 1; i >= 0; i--)
+            {
+                if (_clients[i].Handshaked && _clients[i].Peer.PeerId == peerId)
+                {
+                    RemoveClientAt(i);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Updates the host's authoritative planet seed (e.g. via P6-08 admin seed command).</summary>
+        /// <remarks>Pre: nextSeed &gt; 0. Post: PlanetSeed == nextSeed. Side effects: mutates PlanetSeed.</remarks>
+        public void UpdatePlanetSeed(ulong nextSeed)
+        {
+            Contract.Requires(nextSeed > 0UL, "nextSeed must be > 0");
+            _planetSeed = nextSeed;
+        }
+
         /// <summary>Builds a current <see cref="NetRoomInfo"/> snapshot for LAN broadcasting or UI.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: allocates NetRoomInfo.</remarks>
-        public NetRoomInfo BuildRoomInfo(string hostAddress = "127.0.0.1") =>
-            new NetRoomInfo(_roomName, hostAddress, BoundPort, _mode, _planetTypeId, _planetSeed,
+        public NetRoomInfo BuildRoomInfo(string hostAddress = null) =>
+            new NetRoomInfo(_roomName, string.IsNullOrWhiteSpace(hostAddress) ? GetLocalLanIPv4Address() : hostAddress,
+                BoundPort, _mode, _planetTypeId, _planetSeed,
                 _peers.Count, _maxPlayers, NetRoomInfo.CurrentProtocolVersion, _generatorVersion, _dataHash);
 
-        /// <summary>Accepts pending TCP connections and processes client handshakes without blocking.</summary>
-        /// <remarks>Pre: !disposed. Post: valid handshakes admitted, mismatches rejected and closed. Side effects: network I/O.</remarks>
+        /// <summary>Accepts pending TCP connections, enforces frame/rate guards, and processes client frames without blocking.</summary>
+        /// <remarks>Pre: !disposed. Post: valid handshakes admitted, mismatches/abusers rejected and closed, gameplay frames routed. Side effects: network I/O.</remarks>
         public void Poll()
         {
             Contract.Requires(!_disposed, "NetRoomHost already disposed");
+            long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
             while (_listener.Pending())
             {
                 TcpClient tcp = _listener.AcceptTcpClient();
                 tcp.NoDelay = true;
-                _clients.Add(new ClientSlot { Tcp = tcp, Stream = tcp.GetStream() });
+                _clients.Add(new ClientSlot { Tcp = tcp, Stream = tcp.GetStream(), RateWindowStartMs = nowMs });
             }
 
             for (int i = _clients.Count - 1; i >= 0; i--)
@@ -128,30 +281,61 @@ namespace Cosmimera.Net
                     continue;
                 }
 
-                if (!slot.Handshaked && NetFraming.TryReadFrame(slot.Stream, MaxFrameBytes, out string frame))
+                bool dropped = false;
+                while (!dropped)
                 {
-                    if (!NetFraming.TryDecodeHandshakeRequest(frame, out HandshakeRequest req))
+                    NetFraming.ReadFrameStatus status = NetFraming.TryReadFrameChecked(slot.Stream, _maxFrameBytes, out string frame, out int rawBytes);
+                    if (status == NetFraming.ReadFrameStatus.NoData)
                     {
-                        SendResponseAndClose(i, new HandshakeResponse(HandshakeRejectReason.InvalidRequest, 0, _mode, _planetTypeId, _planetSeed));
+                        break;
+                    }
+
+                    if (status == NetFraming.ReadFrameStatus.MalformedOrOversized)
+                    {
+                        SecurityDroppedCount++;
+                        RemoveClientAt(i);
+                        dropped = true;
+                        break;
+                    }
+
+                    if (!CheckRateBudget(slot, rawBytes, nowMs))
+                    {
+                        SecurityDroppedCount++;
+                        RemoveClientAt(i);
+                        dropped = true;
+                        break;
+                    }
+
+                    if (!slot.Handshaked)
+                    {
+                        if (!NetFraming.TryDecodeHandshakeRequest(frame, out HandshakeRequest req))
+                        {
+                            SendResponseAndClose(i, new HandshakeResponse(HandshakeRejectReason.InvalidRequest, 0, _mode, _planetTypeId, _planetSeed));
+                            dropped = true;
+                            break;
+                        }
+
+                        HandshakeRejectReason reject = ValidateHandshake(req);
+                        if (reject != HandshakeRejectReason.None)
+                        {
+                            SendResponseAndClose(i, new HandshakeResponse(reject, 0, _mode, _planetTypeId, _planetSeed));
+                            dropped = true;
+                            break;
+                        }
+
+                        int peerId = _nextPeerId++;
+                        string name = string.IsNullOrWhiteSpace(req.PlayerName) ? "Player " + peerId : req.PlayerName.Trim();
+                        slot.Peer = new NetPeerInfo(peerId, name, false);
+                        slot.Handshaked = true;
+                        _peers.Add(slot.Peer);
+
+                        var resp = new HandshakeResponse(HandshakeRejectReason.None, peerId, _mode, _planetTypeId, _planetSeed);
+                        NetFraming.TryWriteFrame(slot.Stream, NetFraming.EncodeHandshakeResponse(resp));
+                        BroadcastRoster();
                         continue;
                     }
 
-                    HandshakeRejectReason reject = ValidateHandshake(req);
-                    if (reject != HandshakeRejectReason.None)
-                    {
-                        SendResponseAndClose(i, new HandshakeResponse(reject, 0, _mode, _planetTypeId, _planetSeed));
-                        continue;
-                    }
-
-                    int peerId = _nextPeerId++;
-                    string name = string.IsNullOrWhiteSpace(req.PlayerName) ? "Player " + peerId : req.PlayerName.Trim();
-                    slot.Peer = new NetPeerInfo(peerId, name, false);
-                    slot.Handshaked = true;
-                    _peers.Add(slot.Peer);
-
-                    var resp = new HandshakeResponse(HandshakeRejectReason.None, peerId, _mode, _planetTypeId, _planetSeed);
-                    NetFraming.TryWriteFrame(slot.Stream, NetFraming.EncodeHandshakeResponse(resp));
-                    BroadcastRoster();
+                    HandleAuthenticatedFrame(slot, frame, nowMs);
                 }
             }
         }
@@ -163,13 +347,172 @@ namespace Cosmimera.Net
             Contract.Requires(!_disposed, "NetRoomHost already disposed");
             Launched = true;
             string frame = "LAUNCH\t" + _planetTypeId + "\t" + _planetSeed.ToString(CultureInfo.InvariantCulture);
-            for (int i = 0; i < _clients.Count; i++)
+            BroadcastRawFrame(frame, excludePeerId: -1);
+        }
+
+        /// <summary>Broadcasts a peer pose snapshot (e.g. listen-server host's own pose) to all clients (P6-04).</summary>
+        /// <remarks>Pre: !disposed. Post: pose sent to all handshaked clients. Side effects: network I/O.</remarks>
+        public void BroadcastPeerPose(in NetPeerPoseSnapshot pose)
+        {
+            Contract.Requires(!_disposed, "NetRoomHost already disposed");
+            BroadcastRawFrame(NetFraming.EncodePose(pose), excludePeerId: pose.PeerId);
+        }
+
+        /// <summary>Broadcasts the current attached <see cref="CoopBattleAuthority"/> snapshot to all clients (P6-04).</summary>
+        /// <remarks>Pre: !disposed; battle attached. Post: COOP_SNAP sent to all handshaked clients. Side effects: network I/O.</remarks>
+        public void BroadcastCoopBattleState()
+        {
+            Contract.Requires(!_disposed, "NetRoomHost already disposed");
+            if (_coopBattle == null) return;
+            BroadcastRawFrame(NetFraming.EncodeCoopSnapshot(_coopBattle), excludePeerId: -1);
+        }
+
+        /// <summary>Broadcasts the current attached <see cref="ArenaMatch4P"/> state snapshot to all clients (P6-05).</summary>
+        /// <remarks>Pre: !disposed; arena match attached. Post: ARENA_STATE sent to all handshaked clients. Side effects: network I/O.</remarks>
+        public void BroadcastArenaState()
+        {
+            Contract.Requires(!_disposed, "NetRoomHost already disposed");
+            if (_arenaMatch == null) return;
+            BroadcastRawFrame(NetFraming.EncodeArenaState(_arenaMatch), excludePeerId: -1);
+        }
+
+        /// <summary>Broadcasts an incremental JIP/reconnect world delta to all connected clients (P6-07).</summary>
+        /// <remarks>Pre: !disposed; delta != null. Post: JIP_DELTA sent to all handshaked clients. Side effects: network I/O.</remarks>
+        public void BroadcastReconnectDelta(ReconnectSnapshotDelta delta)
+        {
+            Contract.Requires(!_disposed, "NetRoomHost already disposed");
+            Contract.Requires(delta != null, "delta must not be null");
+            BroadcastRawFrame(NetRoomReconnectCodec.EncodeDeltaFrame(delta), excludePeerId: -1);
+        }
+
+        private void HandleAuthenticatedFrame(ClientSlot slot, string frame, long nowMs)
+        {
+            int senderPeerId = slot.Peer.PeerId;
+
+            // P6-03: Client post-generation hash report -> selective authoritative override.
+            if (frame.StartsWith("WORLD_HASH\t", StringComparison.Ordinal))
             {
-                if (_clients[i].Handshaked)
+                if (_worldPlanHost != null && NetFraming.TryDecodeWorldHash(frame, senderPeerId, out ClientWorldHashReport report))
                 {
-                    NetFraming.TryWriteFrame(_clients[i].Stream, frame);
+                    AuthoritativeWorldSyncPacket packet = _worldPlanHost.EvaluateClientHashes(report);
+                    byte[] raw = AuthoritativeWorldSyncCodec.Encode(packet);
+                    NetFraming.TryWriteFrame(slot.Stream, "WORLD_SYNC\t" + Convert.ToBase64String(raw));
+                }
+
+                return;
+            }
+
+            // P6-04: Peer pose update -> stamp sender peerId (anti-spoof) and relay.
+            if (frame.StartsWith("POSE\t", StringComparison.Ordinal))
+            {
+                if (NetFraming.TryDecodePose(frame, out NetPeerPoseSnapshot pose) && pose.PeerId == senderPeerId)
+                {
+                    _remotePoses[senderPeerId] = pose;
+                    BroadcastRawFrame(frame, excludePeerId: senderPeerId);
+                }
+
+                return;
+            }
+
+            // P6-04: Co-op combat command -> enforce sender peerId and submit to host authority.
+            if (frame.StartsWith("COOP_CMD\t", StringComparison.Ordinal))
+            {
+                if (_coopBattle != null && NetFraming.TryDecodeCoopCommand(frame, out CoopCombatCommand cmd) &&
+                    cmd.ActorPeerId == senderPeerId)
+                {
+                    _coopBattle.SubmitCommand(cmd);
+                    if (cmd.ClientTick >= _coopBattle.CurrentServerTick)
+                    {
+                        _coopBattle.StepServerTick(cmd.ClientTick);
+                    }
+
+                    BroadcastCoopBattleState();
+                }
+
+                return;
+            }
+
+            // P6-05: 4-player Arena PvP commands.
+            if (frame.StartsWith("ARENA_READY\t", StringComparison.Ordinal))
+            {
+                if (_arenaMatch != null)
+                {
+                    bool ready = frame.EndsWith("\t1", StringComparison.Ordinal);
+                    try
+                    {
+                        _arenaMatch.SetReady(senderPeerId, ready, nowMs);
+                        BroadcastArenaState();
+                    }
+                    catch
+                    {
+                        // Ignore invalid phase/participant transitions fail-closed.
+                    }
+                }
+
+                return;
+            }
+
+            if (string.Equals(frame, "ARENA_START", StringComparison.Ordinal))
+            {
+                if (_arenaMatch != null && _arenaMatch.Phase == ArenaMatch4PPhase.Ready)
+                {
+                    try
+                    {
+                        _arenaMatch.BeginCountdown(nowMs);
+                        BroadcastArenaState();
+                    }
+                    catch
+                    {
+                        // Ignore if not ready.
+                    }
+                }
+
+                return;
+            }
+
+            if (frame.StartsWith("ARENA_ATK\t", StringComparison.Ordinal))
+            {
+                if (_arenaMatch != null && NetFraming.TryDecodeArenaAttack(frame, out int targetPeerId, out int baseDamage))
+                {
+                    try
+                    {
+                        if (_arenaMatch.ApplyAttack(senderPeerId, targetPeerId, baseDamage, nowMs))
+                        {
+                            BroadcastArenaState();
+                        }
+                    }
+                    catch
+                    {
+                        // Ignore out-of-phase or invalid target fail-closed.
+                    }
+                }
+
+                return;
+            }
+
+            // P6-07: Join-in-Progress / Reconnect snapshot request.
+            if (frame.StartsWith("JIP_REQ\t", StringComparison.Ordinal))
+            {
+                if (_reconnectStore != null && NetFraming.TryDecodeJipRequest(frame, out long lastSeq, out string lastHash))
+                {
+                    ReconnectSyncPackage pkg = _reconnectStore.BuildCatchUpPackage(lastSeq);
+                    NetFraming.TryWriteFrame(slot.Stream, NetRoomReconnectCodec.EncodePackage(pkg));
                 }
             }
+        }
+
+        private bool CheckRateBudget(ClientSlot slot, int rawBytes, long nowMs)
+        {
+            if (nowMs - slot.RateWindowStartMs >= 1000L)
+            {
+                slot.RateWindowStartMs = nowMs;
+                slot.WindowPackets = 0;
+                slot.WindowBytes = 0;
+            }
+
+            slot.WindowPackets++;
+            slot.WindowBytes += rawBytes;
+            return slot.WindowPackets <= _maxPacketsPerSecond && slot.WindowBytes <= _maxBytesPerSecond;
         }
 
         private HandshakeRejectReason ValidateHandshake(in HandshakeRequest req)
@@ -187,6 +530,23 @@ namespace Cosmimera.Net
             if (!string.Equals(req.DataHash, _dataHash, StringComparison.Ordinal))
             {
                 return HandshakeRejectReason.DataHashMismatch;
+            }
+
+            if (!string.IsNullOrEmpty(_passwordHash) &&
+                !DedicatedServerConfigParser.VerifySaltedSha256Password(_passwordHash, req.Password ?? string.Empty))
+            {
+                return HandshakeRejectReason.InvalidPassword;
+            }
+
+            string accountKey = (req.PlayerName ?? string.Empty).Trim();
+            if (_isBannedCheck != null && _isBannedCheck(accountKey))
+            {
+                return HandshakeRejectReason.Banned;
+            }
+
+            if (_isWhitelistedCheck != null && !_isWhitelistedCheck(accountKey))
+            {
+                return HandshakeRejectReason.NotWhitelisted;
             }
 
             if (_peers.Count >= _maxPlayers)
@@ -207,10 +567,14 @@ namespace Cosmimera.Net
                     .Append(p.PlayerName.Replace('\t', ' ').Replace(':', ' '));
             }
 
-            string frame = sb.ToString();
+            BroadcastRawFrame(sb.ToString(), excludePeerId: -1);
+        }
+
+        private void BroadcastRawFrame(string frame, int excludePeerId)
+        {
             for (int i = 0; i < _clients.Count; i++)
             {
-                if (_clients[i].Handshaked)
+                if (_clients[i].Handshaked && _clients[i].Peer.PeerId != excludePeerId)
                 {
                     NetFraming.TryWriteFrame(_clients[i].Stream, frame);
                 }
@@ -229,6 +593,7 @@ namespace Cosmimera.Net
             ClientSlot slot = _clients[index];
             if (slot.Handshaked)
             {
+                _remotePoses.Remove(slot.Peer.PeerId);
                 for (int p = _peers.Count - 1; p >= 0; p--)
                 {
                     if (_peers[p].PeerId == slot.Peer.PeerId)
@@ -263,19 +628,20 @@ namespace Cosmimera.Net
         }
     }
 
-    /// <summary>TCP room client connecting directly to a LAN listen server or dedicated server (P6-02, P6-06).</summary>
+    /// <summary>TCP room client connecting directly to a LAN listen server or dedicated server (P6-02..P6-08).</summary>
     /// <remarks>
-    /// Pre: constructed via <see cref="Connect"/>; <see cref="Poll"/> called periodically.
-    /// Post: exposes handshake result, room roster, and launch signal; <see cref="Dispose"/> closes socket.
+    /// Pre: constructed via <see cref="TryConnect"/>; <see cref="Poll"/> called periodically.
+    /// Post: exposes handshake result, room roster, launch signal, world sync, co-op/arena states, and JIP snapshots; <see cref="Dispose"/> closes socket.
     /// Side effects: opens a TCP connection.
     /// </remarks>
     public sealed class NetRoomClient : IDisposable
     {
-        private const int MaxFrameBytes = 4096;
+        private const int MaxFrameBytes = NetRoomHost.DefaultMaxFrameBytes;
 
         private readonly TcpClient _tcp;
         private readonly NetworkStream _stream;
         private readonly List<NetPeerInfo> _peers = new List<NetPeerInfo>();
+        private readonly Dictionary<int, NetPeerPoseSnapshot> _remotePoses = new Dictionary<int, NetPeerPoseSnapshot>();
         private bool _disposed;
 
         private NetRoomClient(TcpClient tcp)
@@ -293,8 +659,47 @@ namespace Cosmimera.Net
         /// <summary>True once the host broadcasts launch.</summary>
         public bool LaunchReceived { get; private set; }
 
+        /// <summary>Planet type id received in the LAUNCH frame (falls back to Handshake.PlanetTypeId).</summary>
+        public string LaunchPlanetTypeId { get; private set; } = string.Empty;
+
+        /// <summary>Planet seed received in the LAUNCH frame (falls back to Handshake.PlanetSeed).</summary>
+        public ulong LaunchPlanetSeed { get; private set; }
+
         /// <summary>Current peer roster received from the host.</summary>
         public IReadOnlyList<NetPeerInfo> Peers => _peers;
+
+        /// <summary>Latest replicated poses of other peers keyed by peer id (P6-04).</summary>
+        public IReadOnlyDictionary<int, NetPeerPoseSnapshot> RemotePoses => _remotePoses;
+
+        /// <summary>Latest authoritative world-sync packet received from the host (P6-03).</summary>
+        public AuthoritativeWorldSyncPacket LastWorldSyncPacket { get; private set; }
+
+        /// <summary>Latest co-op battle snapshot received from the host (P6-04).</summary>
+        public NetCoopBattleSnapshot LastCoopSnapshot { get; private set; }
+
+        /// <summary>Latest 4-player arena state snapshot received from the host (P6-05).</summary>
+        public NetArenaStateSnapshot LastArenaState { get; private set; }
+
+        /// <summary>Latest JIP/reconnect full or delta catch-up package received from the host (P6-07).</summary>
+        public ReconnectSyncPackage LastReconnectPackage { get; private set; }
+
+        /// <summary>Latest incremental JIP/reconnect delta broadcast received from the host (P6-07).</summary>
+        public ReconnectSnapshotDelta LastReconnectDelta { get; private set; }
+
+        /// <summary>Raised when an authoritative world-sync packet arrives (P6-03).</summary>
+        public event Action<AuthoritativeWorldSyncPacket> WorldSyncReceived;
+
+        /// <summary>Raised when a co-op battle snapshot arrives (P6-04).</summary>
+        public event Action<NetCoopBattleSnapshot> CoopSnapshotReceived;
+
+        /// <summary>Raised when an arena state snapshot arrives (P6-05).</summary>
+        public event Action<NetArenaStateSnapshot> ArenaStateReceived;
+
+        /// <summary>Raised when a JIP/reconnect package arrives (P6-07).</summary>
+        public event Action<ReconnectSyncPackage> ReconnectPackageReceived;
+
+        /// <summary>Raised when an incremental JIP/reconnect delta arrives (P6-07).</summary>
+        public event Action<ReconnectSnapshotDelta> ReconnectDeltaReceived;
 
         /// <summary>Whether the underlying TCP socket is still open and accepted.</summary>
         public bool IsConnected => !_disposed && _tcp.Connected && (!HandshakeCompleted || Handshake.Accepted);
@@ -345,8 +750,79 @@ namespace Cosmimera.Net
             }
         }
 
-        /// <summary>Drains incoming frames from the host (handshake response, roster updates, launch signal).</summary>
-        /// <remarks>Pre: !disposed. Post: updates <see cref="HandshakeCompleted"/>, <see cref="Peers"/>, <see cref="LaunchReceived"/>. Side effects: reads TCP stream.</remarks>
+        /// <summary>Sends this client's post-generation world hashes to the host for P6-03 reconciliation.</summary>
+        /// <remarks>Pre: !disposed; epoch &gt; 0; generatorVersion &gt; 0. Post: returns true iff written. Side effects: TCP write.</remarks>
+        public bool SendWorldHashReport(ulong epoch, int generatorVersion, ulong planDiscreteHash, ulong settlementLayoutHash)
+        {
+            Contract.Requires(!_disposed, "NetRoomClient already disposed");
+            Contract.Requires(epoch > 0UL, "epoch must be > 0");
+            Contract.Requires(generatorVersion > 0, "generatorVersion must be > 0");
+            string frame = string.Join("\t",
+                "WORLD_HASH",
+                epoch.ToString(CultureInfo.InvariantCulture),
+                generatorVersion.ToString(CultureInfo.InvariantCulture),
+                planDiscreteHash.ToString(CultureInfo.InvariantCulture),
+                settlementLayoutHash.ToString(CultureInfo.InvariantCulture));
+            return NetFraming.TryWriteFrame(_stream, frame);
+        }
+
+        /// <summary>Sends this client's quantized pose snapshot to the host for co-op relay (P6-04).</summary>
+        /// <remarks>Pre: !disposed. Post: returns true iff written. Side effects: TCP write.</remarks>
+        public bool SendPeerPose(in NetPeerPoseSnapshot pose)
+        {
+            Contract.Requires(!_disposed, "NetRoomClient already disposed");
+            return NetFraming.TryWriteFrame(_stream, NetFraming.EncodePose(pose));
+        }
+
+        /// <summary>Sends an authoritative co-op combat command to the host (P6-04).</summary>
+        /// <remarks>Pre: !disposed. Post: returns true iff written. Side effects: TCP write.</remarks>
+        public bool SendCoopCommand(in CoopCombatCommand command)
+        {
+            Contract.Requires(!_disposed, "NetRoomClient already disposed");
+            return NetFraming.TryWriteFrame(_stream, NetFraming.EncodeCoopCommand(command));
+        }
+
+        /// <summary>Sends arena ready toggle to the host (P6-05).</summary>
+        /// <remarks>Pre: !disposed. Post: returns true iff written. Side effects: TCP write.</remarks>
+        public bool SendArenaReady(bool ready)
+        {
+            Contract.Requires(!_disposed, "NetRoomClient already disposed");
+            return NetFraming.TryWriteFrame(_stream, ready ? "ARENA_READY\t1" : "ARENA_READY\t0");
+        }
+
+        /// <summary>Requests arena countdown start when all 4 participants are ready (P6-05).</summary>
+        /// <remarks>Pre: !disposed. Post: returns true iff written. Side effects: TCP write.</remarks>
+        public bool SendArenaStart()
+        {
+            Contract.Requires(!_disposed, "NetRoomClient already disposed");
+            return NetFraming.TryWriteFrame(_stream, "ARENA_START");
+        }
+
+        /// <summary>Sends an arena attack command against <paramref name="targetPeerId"/> (P6-05).</summary>
+        /// <remarks>Pre: !disposed; targetPeerId &gt; 0; baseDamage &gt; 0. Post: returns true iff written. Side effects: TCP write.</remarks>
+        public bool SendArenaAttack(int targetPeerId, int baseDamage)
+        {
+            Contract.Requires(!_disposed, "NetRoomClient already disposed");
+            Contract.Requires(targetPeerId > 0, "targetPeerId must be > 0");
+            Contract.Requires(baseDamage > 0, "baseDamage must be > 0");
+            return NetFraming.TryWriteFrame(_stream,
+                "ARENA_ATK\t" + targetPeerId.ToString(CultureInfo.InvariantCulture) + "\t" +
+                baseDamage.ToString(CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>Requests a Join-in-Progress or Reconnect world-state snapshot/delta catch-up from the host (P6-07).</summary>
+        /// <remarks>Pre: !disposed; lastKnownSequence &gt;= -1. Post: returns true iff written. Side effects: TCP write.</remarks>
+        public bool SendReconnectSyncRequest(long lastKnownSequence, string lastKnownStateHash = "")
+        {
+            Contract.Requires(!_disposed, "NetRoomClient already disposed");
+            Contract.Requires(lastKnownSequence >= -1L, "lastKnownSequence must be >= -1");
+            string safeHash = (lastKnownStateHash ?? string.Empty).Replace('\t', ' ');
+            return NetFraming.TryWriteFrame(_stream,
+                "JIP_REQ\t" + lastKnownSequence.ToString(CultureInfo.InvariantCulture) + "\t" + safeHash);
+        }
+
+        /// <summary>Drains incoming frames from the host (handshake, roster, launch, world sync, co-op, arena, JIP).</summary>
+        /// <remarks>Pre: !disposed. Post: updates replicated state properties and invokes events. Side effects: reads TCP stream.</remarks>
         public void Poll()
         {
             Contract.Requires(!_disposed, "NetRoomClient already disposed");
@@ -356,6 +832,8 @@ namespace Cosmimera.Net
                 {
                     Handshake = resp;
                     HandshakeCompleted = true;
+                    LaunchPlanetTypeId = resp.PlanetTypeId;
+                    LaunchPlanetSeed = resp.PlanetSeed;
                     continue;
                 }
 
@@ -374,7 +852,70 @@ namespace Cosmimera.Net
                 }
                 else if (frame.StartsWith("LAUNCH\t", StringComparison.Ordinal))
                 {
+                    string[] p = frame.Split('\t');
+                    if (p.Length >= 3 && ulong.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out ulong seed))
+                    {
+                        LaunchPlanetTypeId = p[1];
+                        LaunchPlanetSeed = seed;
+                    }
+
                     LaunchReceived = true;
+                }
+                else if (frame.StartsWith("WORLD_SYNC\t", StringComparison.Ordinal))
+                {
+                    string b64 = frame.Substring("WORLD_SYNC\t".Length);
+                    try
+                    {
+                        byte[] raw = Convert.FromBase64String(b64);
+                        if (AuthoritativeWorldSyncCodec.TryDecode(raw, out AuthoritativeWorldSyncPacket pkt))
+                        {
+                            LastWorldSyncPacket = pkt;
+                            WorldSyncReceived?.Invoke(pkt);
+                        }
+                    }
+                    catch
+                    {
+                        // Fail-closed: ignore corrupt world sync frame.
+                    }
+                }
+                else if (frame.StartsWith("POSE\t", StringComparison.Ordinal))
+                {
+                    if (NetFraming.TryDecodePose(frame, out NetPeerPoseSnapshot pose))
+                    {
+                        _remotePoses[pose.PeerId] = pose;
+                    }
+                }
+                else if (frame.StartsWith("COOP_SNAP\t", StringComparison.Ordinal))
+                {
+                    if (NetFraming.TryDecodeCoopSnapshot(frame, out NetCoopBattleSnapshot snap))
+                    {
+                        LastCoopSnapshot = snap;
+                        CoopSnapshotReceived?.Invoke(snap);
+                    }
+                }
+                else if (frame.StartsWith("ARENA_STATE\t", StringComparison.Ordinal))
+                {
+                    if (NetFraming.TryDecodeArenaState(frame, out NetArenaStateSnapshot arenaSnap))
+                    {
+                        LastArenaState = arenaSnap;
+                        ArenaStateReceived?.Invoke(arenaSnap);
+                    }
+                }
+                else if (frame.StartsWith("JIP_PKG\t", StringComparison.Ordinal))
+                {
+                    if (NetRoomReconnectCodec.TryDecodePackage(frame, out ReconnectSyncPackage pkg))
+                    {
+                        LastReconnectPackage = pkg;
+                        ReconnectPackageReceived?.Invoke(pkg);
+                    }
+                }
+                else if (frame.StartsWith("JIP_DELTA\t", StringComparison.Ordinal))
+                {
+                    if (NetRoomReconnectCodec.TryDecodeDeltaFrame(frame, out ReconnectSnapshotDelta delta))
+                    {
+                        LastReconnectDelta = delta;
+                        ReconnectDeltaReceived?.Invoke(delta);
+                    }
                 }
             }
         }
@@ -391,6 +932,13 @@ namespace Cosmimera.Net
 
     internal static class NetFraming
     {
+        public enum ReadFrameStatus
+        {
+            NoData = 0,
+            Ok = 1,
+            MalformedOrOversized = 2,
+        }
+
         public static bool TryWriteFrame(NetworkStream stream, string payload)
         {
             try
@@ -415,38 +963,45 @@ namespace Cosmimera.Net
 
         public static bool TryReadFrame(NetworkStream stream, int maxBytes, out string payload)
         {
+            return TryReadFrameChecked(stream, maxBytes, out payload, out _) == ReadFrameStatus.Ok;
+        }
+
+        public static ReadFrameStatus TryReadFrameChecked(NetworkStream stream, int maxBytes, out string payload, out int rawBytes)
+        {
             payload = null;
+            rawBytes = 0;
             try
             {
                 if (!stream.DataAvailable)
                 {
-                    return false;
+                    return ReadFrameStatus.NoData;
                 }
 
                 byte[] header = new byte[4];
                 if (!ReadExact(stream, header, 4))
                 {
-                    return false;
+                    return ReadFrameStatus.MalformedOrOversized;
                 }
 
                 int len = header[0] | (header[1] << 8) | (header[2] << 16) | (header[3] << 24);
                 if (len <= 0 || len > maxBytes)
                 {
-                    return false;
+                    return ReadFrameStatus.MalformedOrOversized;
                 }
 
                 byte[] body = new byte[len];
                 if (!ReadExact(stream, body, len))
                 {
-                    return false;
+                    return ReadFrameStatus.MalformedOrOversized;
                 }
 
+                rawBytes = 4 + len;
                 payload = Encoding.UTF8.GetString(body);
-                return true;
+                return ReadFrameStatus.Ok;
             }
             catch
             {
-                return false;
+                return ReadFrameStatus.MalformedOrOversized;
             }
         }
 
@@ -469,21 +1024,23 @@ namespace Cosmimera.Net
                 req.ProtocolVersion.ToString(CultureInfo.InvariantCulture),
                 req.GeneratorVersion.ToString(CultureInfo.InvariantCulture),
                 (req.DataHash ?? string.Empty).Replace('\t', ' '),
-                (req.PlayerName ?? string.Empty).Replace('\t', ' '));
+                (req.PlayerName ?? string.Empty).Replace('\t', ' '),
+                (req.Password ?? string.Empty).Replace('\t', ' '));
 
         public static bool TryDecodeHandshakeRequest(string frame, out HandshakeRequest req)
         {
             req = default;
             if (string.IsNullOrEmpty(frame)) return false;
             string[] p = frame.Split('\t');
-            if (p.Length != 5 || p[0] != "HS_REQ") return false;
+            if ((p.Length != 5 && p.Length != 6) || p[0] != "HS_REQ") return false;
             if (!int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int proto) ||
                 !int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int gen))
             {
                 return false;
             }
 
-            req = new HandshakeRequest(p[4], proto, gen, p[3]);
+            string password = p.Length == 6 ? p[5] : string.Empty;
+            req = new HandshakeRequest(p[4], proto, gen, p[3], password);
             return true;
         }
 
@@ -511,6 +1068,237 @@ namespace Cosmimera.Net
             }
 
             resp = new HandshakeResponse((HandshakeRejectReason)reject, peerId, (RoomGameMode)modeInt, p[4], seed);
+            return true;
+        }
+
+        public static bool TryDecodeWorldHash(string frame, int senderPeerId, out ClientWorldHashReport report)
+        {
+            report = default;
+            string[] p = frame.Split('\t');
+            if (p.Length != 5 || p[0] != "WORLD_HASH") return false;
+            if (!ulong.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out ulong epoch) || epoch == 0UL ||
+                !int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int genVer) || genVer <= 0 ||
+                !ulong.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out ulong planHash) ||
+                !ulong.TryParse(p[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out ulong settlementHash))
+            {
+                return false;
+            }
+
+            report = new ClientWorldHashReport(senderPeerId, epoch, genVer, planHash, settlementHash);
+            return true;
+        }
+
+        public static string EncodePose(in NetPeerPoseSnapshot pose) =>
+            string.Join("\t",
+                "POSE",
+                pose.PeerId.ToString(CultureInfo.InvariantCulture),
+                pose.PosXMm.ToString(CultureInfo.InvariantCulture),
+                pose.PosYMm.ToString(CultureInfo.InvariantCulture),
+                pose.PosZMm.ToString(CultureInfo.InvariantCulture),
+                pose.YawMillideg.ToString(CultureInfo.InvariantCulture),
+                pose.ActiveCreatureIndex.ToString(CultureInfo.InvariantCulture),
+                pose.Hp.ToString(CultureInfo.InvariantCulture),
+                pose.MaxHp.ToString(CultureInfo.InvariantCulture),
+                pose.RollCooldownPermille.ToString(CultureInfo.InvariantCulture),
+                pose.Tick.ToString(CultureInfo.InvariantCulture));
+
+        public static bool TryDecodePose(string frame, out NetPeerPoseSnapshot pose)
+        {
+            pose = default;
+            string[] p = frame.Split('\t');
+            if (p.Length != 11 || p[0] != "POSE") return false;
+            if (!int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int peerId) || peerId <= 0 ||
+                !int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int x) ||
+                !int.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int y) ||
+                !int.TryParse(p[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out int z) ||
+                !int.TryParse(p[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out int yaw) ||
+                !int.TryParse(p[6], NumberStyles.Integer, CultureInfo.InvariantCulture, out int slot) || slot < 0 || slot > 5 ||
+                !int.TryParse(p[7], NumberStyles.Integer, CultureInfo.InvariantCulture, out int hp) ||
+                !int.TryParse(p[8], NumberStyles.Integer, CultureInfo.InvariantCulture, out int maxHp) || maxHp <= 0 || hp < 0 || hp > maxHp ||
+                !int.TryParse(p[9], NumberStyles.Integer, CultureInfo.InvariantCulture, out int cd) || cd < 0 || cd > 1000 ||
+                !long.TryParse(p[10], NumberStyles.Integer, CultureInfo.InvariantCulture, out long tick))
+            {
+                return false;
+            }
+
+            pose = new NetPeerPoseSnapshot(peerId, x, y, z, yaw, slot, hp, maxHp, cd, tick);
+            return true;
+        }
+
+        public static string EncodeCoopCommand(in CoopCombatCommand cmd) =>
+            string.Join("\t",
+                "COOP_CMD",
+                cmd.CommandId.ToString(CultureInfo.InvariantCulture),
+                cmd.ActorPeerId.ToString(CultureInfo.InvariantCulture),
+                cmd.TargetId.ToString(CultureInfo.InvariantCulture),
+                ((int)cmd.Kind).ToString(CultureInfo.InvariantCulture),
+                cmd.ClientTick.ToString(CultureInfo.InvariantCulture),
+                cmd.SequenceNumber.ToString(CultureInfo.InvariantCulture),
+                cmd.BasePower.ToString(CultureInfo.InvariantCulture));
+
+        public static bool TryDecodeCoopCommand(string frame, out CoopCombatCommand cmd)
+        {
+            cmd = default;
+            string[] p = frame.Split('\t');
+            if (p.Length != 8 || p[0] != "COOP_CMD") return false;
+            if (!int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int cmdId) || cmdId < 0 ||
+                !int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int actor) ||
+                !int.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int target) ||
+                !int.TryParse(p[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out int kind) ||
+                !int.TryParse(p[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out int tick) ||
+                !int.TryParse(p[6], NumberStyles.Integer, CultureInfo.InvariantCulture, out int seq) ||
+                !int.TryParse(p[7], NumberStyles.Integer, CultureInfo.InvariantCulture, out int power))
+            {
+                return false;
+            }
+
+            cmd = new CoopCombatCommand(cmdId, actor, target, (CoopCommandKind)kind, tick, seq, power);
+            return true;
+        }
+
+        public static string EncodeCoopSnapshot(CoopBattleAuthority battle)
+        {
+            var sb = new StringBuilder(128);
+            sb.Append("COOP_SNAP\t")
+                .Append(battle.CurrentServerTick.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                .Append(battle.BossHp.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                .Append(battle.BossMaxHp.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                .Append(battle.IsActive ? '1' : '0').Append('\t')
+                .Append(battle.IsVictory ? '1' : '0').Append('\t')
+                .Append(battle.IsPartyWiped ? '1' : '0').Append('\t');
+            for (int i = 0; i < battle.Participants.Count; i++)
+            {
+                if (i > 0) sb.Append(';');
+                CoopParticipantState ps = battle.Participants[i];
+                sb.Append(ps.PeerId.ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(ps.CurrentHp.ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(ps.MaxHp.ToString(CultureInfo.InvariantCulture));
+            }
+
+            return sb.ToString();
+        }
+
+        public static bool TryDecodeCoopSnapshot(string frame, out NetCoopBattleSnapshot snap)
+        {
+            snap = null;
+            string[] p = frame.Split('\t');
+            if (p.Length != 8 || p[0] != "COOP_SNAP") return false;
+            if (!int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int tick) || tick < 0 ||
+                !int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int bossHp) ||
+                !int.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int bossMaxHp) ||
+                bossMaxHp <= 0 || bossHp < 0 || bossHp > bossMaxHp)
+            {
+                return false;
+            }
+
+            var list = new List<(int, int, int)>();
+            if (!string.IsNullOrEmpty(p[7]))
+            {
+                string[] items = p[7].Split(';');
+                for (int i = 0; i < items.Length; i++)
+                {
+                    string[] f = items[i].Split(':');
+                    if (f.Length != 3 ||
+                        !int.TryParse(f[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int peerId) ||
+                        !int.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int hp) ||
+                        !int.TryParse(f[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int maxHp))
+                    {
+                        return false;
+                    }
+
+                    list.Add((peerId, hp, maxHp));
+                }
+            }
+
+            snap = new NetCoopBattleSnapshot(tick, bossHp, bossMaxHp, p[4] == "1", p[5] == "1", p[6] == "1", list);
+            return true;
+        }
+
+        public static bool TryDecodeArenaAttack(string frame, out int targetPeerId, out int baseDamage)
+        {
+            targetPeerId = 0;
+            baseDamage = 0;
+            string[] p = frame.Split('\t');
+            return p.Length == 3 && p[0] == "ARENA_ATK" &&
+                int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out targetPeerId) && targetPeerId > 0 &&
+                int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out baseDamage) && baseDamage > 0;
+        }
+
+        public static string EncodeArenaState(ArenaMatch4P match)
+        {
+            int winner = match.HasSettlement ? match.Settlement.WinningTeamIndex : -1;
+            var sb = new StringBuilder(128);
+            sb.Append("ARENA_STATE\t")
+                .Append(((int)match.Phase).ToString(CultureInfo.InvariantCulture)).Append('\t')
+                .Append(match.CurrentRound.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                .Append(match.LastRoundWinningTeam.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                .Append(winner.ToString(CultureInfo.InvariantCulture)).Append('\t');
+            for (int i = 0; i < match.Participants.Count; i++)
+            {
+                if (i > 0) sb.Append(';');
+                Arena4PParticipantState ps = match.Participants[i];
+                sb.Append(ps.ParticipantId.ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(ps.TeamIndex.ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(((int)ps.Status).ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(ps.CurrentHp.ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(ps.MaxHp.ToString(CultureInfo.InvariantCulture));
+            }
+
+            return sb.ToString();
+        }
+
+        public static bool TryDecodeArenaState(string frame, out NetArenaStateSnapshot snap)
+        {
+            snap = null;
+            string[] p = frame.Split('\t');
+            if (p.Length != 6 || p[0] != "ARENA_STATE") return false;
+            if (!int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int phaseInt) ||
+                !Enum.IsDefined(typeof(ArenaMatch4PPhase), phaseInt) ||
+                !int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int round) || round < 1 ||
+                !int.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int lastWin) ||
+                !int.TryParse(p[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out int winTeam))
+            {
+                return false;
+            }
+
+            var list = new List<(int, int, Arena4PParticipantStatus, int, int)>();
+            if (!string.IsNullOrEmpty(p[5]))
+            {
+                string[] items = p[5].Split(';');
+                for (int i = 0; i < items.Length; i++)
+                {
+                    string[] f = items[i].Split(':');
+                    if (f.Length != 5 ||
+                        !int.TryParse(f[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int pid) ||
+                        !int.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int team) ||
+                        !int.TryParse(f[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int stInt) ||
+                        !Enum.IsDefined(typeof(Arena4PParticipantStatus), stInt) ||
+                        !int.TryParse(f[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int hp) ||
+                        !int.TryParse(f[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out int maxHp))
+                    {
+                        return false;
+                    }
+
+                    list.Add((pid, team, (Arena4PParticipantStatus)stInt, hp, maxHp));
+                }
+            }
+
+            snap = new NetArenaStateSnapshot((ArenaMatch4PPhase)phaseInt, round, lastWin, winTeam, list);
+            return true;
+        }
+
+        public static bool TryDecodeJipRequest(string frame, out long lastSeq, out string lastHash)
+        {
+            lastSeq = -1;
+            lastHash = string.Empty;
+            string[] p = frame.Split('\t');
+            if (p.Length != 3 || p[0] != "JIP_REQ") return false;
+            if (!long.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out lastSeq) || lastSeq < -1L)
+            {
+                return false;
+            }
+
+            lastHash = p[2] ?? string.Empty;
             return true;
         }
     }
