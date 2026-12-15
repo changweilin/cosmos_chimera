@@ -17,6 +17,7 @@ CBUFFER_START(UnityPerMaterial)
     float4 _IceWeather;
     float4 _SurfaceWeather;
     float4 _DuneWeather;
+    float _AshCover;
     float _SnowLine;
     float _PolarLat;
     float _Bands;
@@ -49,6 +50,7 @@ float4 _CosmiGeoSnow[COSMI_GEO_MAX];
 float _CosmiGeoCount;
 float _CosmiGeoMinSnow;
 float _CosmiGeoSurface;
+#define COSMI_SLATE 10
 
 // Rock colour at a point. Same gnomonic square and 65 % blend start as Planet.TemplateView.TryGetStamp, so the colour
 // changes where the scatter's rock species do; `jitter` (0..1 noise) breaks the edge into patches the way the
@@ -426,7 +428,7 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint += fringe * (half3(0.40, 0.55, 0.09) * _SurfaceWeather.z +
             half3(0.35, 0.11, 0.44) * _SurfaceWeather.w);
     }
-    else if (kind > 9.5)
+    else if (kind == COSMI_SLATE)
     {
         // Beds rise along the cuesta's local u axis. Keep broad planes after the thin cleavage edges fade.
         float wall = smoothstep(0.04, 0.27, g.slope);
@@ -452,6 +454,9 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         float scour = saturate(_DuneWeather.x * 0.32 + _DuneWeather.y) * (1.0 - wetSlate);
         paint = lerp(paint, _Shore.rgb, scour * settle * (cleft * 0.42 + oxide * 0.20));
         shelter = 0.60 + damp * 0.91;
+        float ash = smoothstep(0.0, 0.78, _AshCover * settle * shelter);
+        paint = lerp(paint, lerp(half3(0.35, 0.32, 0.33), half3(0.13, 0.11, 0.12), wetSlate),
+            ash * (0.72 + fleck * 0.18));
         turf = 1.0 - snow;
     }
     else if (kind > 8.5)
@@ -758,12 +763,12 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
             }
         }
 
-        if (_WaterGlow <= 0.5 && _CosmiGeoSurface >= 0 && (_CosmiGeoSurface > 0 || surface.x > 0))
+        if ((_WaterGlow <= 0.5 || surface.x == COSMI_SLATE) && _CosmiGeoSurface >= 0 && (_CosmiGeoSurface > 0 || surface.x > 0))
         {
             marsh = CosmiMarsh(surface.xy);
             float grazing = 1.0 - saturate(dot(g.normal, GetWorldSpaceNormalizeViewDir(positionWS)));
             half3 base = c, stamp = c;
-            if (surface.y < 1) base = CosmiSurfacePaint(c, _CosmiGeoSurface, g, n, fine, broad, near, snow, grazing,
+            if (surface.y < 1 && _WaterGlow <= 0.5) base = CosmiSurfacePaint(c, _CosmiGeoSurface, g, n, fine, broad, near, snow, grazing,
                 dot(g.up, float3(0.8, 0, 0.6)) * _Radius);
             if (surface.y > 0) stamp = CosmiSurfacePaint(c, surface.x, g, n, fine, broad, near, snow, grazing, surface.z);
             float coast = smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height + marsh * 0.27);

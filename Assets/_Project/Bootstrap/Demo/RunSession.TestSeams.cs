@@ -596,10 +596,13 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         internal WeatherControlResult SummonForCapture(WeatherKind kind) => ApplyLocalWeather(kind, true);
+        internal WeatherControlResult DispelForCapture() => _weatherControl.TryDispelExotics(
+            _weather.RegionAt(_rig.Config.ToDirection(PlayerPosition())), _nowMs, true);
 
         internal WeatherState CaptureWeatherForTests => _playerWeatherState;
         internal Vector4 IceWeatherForTests => _terrainMaterial.GetVector(IceWeatherId);
         internal Vector4 DuneWeatherForTests => _terrainMaterial.GetVector(DuneWeatherId);
+        internal float AshCoverForTests => _terrainMaterial.GetFloat(AshCoverId);
 
         private (WeatherState state, WeatherProfile profile)? _previewClimate;
 

@@ -54,7 +54,8 @@ namespace Cosmimera.Bootstrap.Tests
             bool iceWeather = capture == "ice-weather";
             bool cradle = capture == "cradle";
             bool mineral = IsMineralCapture(capture);
-            if (capture != "1" && !iceWeather && !cradle && !mineral)
+            bool slate = capture == "slate-all";
+            if (capture != "1" && !iceWeather && !cradle && !mineral && !slate)
             {
                 Assert.Ignore("visual proof only: set COSMIMERA_CAPTURE=1 and run without -nographics");
             }
@@ -84,6 +85,13 @@ namespace Cosmimera.Bootstrap.Tests
             var stage = cradle ? CreatureStage.Juvenile : Stage;
             var config = new PlanetConfig(cradle ? DemoGame.RadiusFor(PlanetSize.Asteroid) : RadiusM, float3.zero);
             var targets = Wanted;
+            if (slate)
+            {
+                // Ice field, fjord and four glacial affinities fill all six slots on ice crystals.
+                targets = types.Keys.Where(id => id != "ice_crystal_planet").OrderBy(id => id)
+                    .Select(id => (id, new[] { "slate_cliffs" })).ToArray();
+                Assert.That(targets.Length, Is.EqualTo(9));
+            }
             if (mineral) targets = new[] { ("mineral_planet", new[] { capture }) };
             if (cradle)
             {
@@ -97,7 +105,10 @@ namespace Cosmimera.Bootstrap.Tests
             }
             string logs = System.IO.Path.Combine(Application.dataPath, "..", "Logs");
 
+            // Rebuild vegetation, snow line and weather with the same terrain and camera in each season.
             foreach ((string typeId, string[] kinds) in targets)
+            foreach (Season? season in slate && Seasons.ForPlanet(0, typeId).HasValue
+                ? System.Enum.GetValues(typeof(Season)).Cast<Season?>() : new Season?[] { null })
             {
                 if (iceWeather && typeId != "ice_crystal_planet") continue;
                 Assert.That(types.ContainsKey(typeId), Is.True, typeId);
@@ -160,7 +171,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
                 }
 
-                if (mineral) Assert.That(shots.Count, Is.EqualTo(1));
+                if (mineral || slate) Assert.That(shots.Count, Is.EqualTo(1), typeId);
                 if (iceWeather)
                 {
                     shots.RemoveAll(s => s.landform != "glacier");
@@ -175,7 +186,8 @@ namespace Cosmimera.Bootstrap.Tests
                     new RunSetup
                     {
                         PlanetType = type, Seed = seed, Radius = config.Radius, BossStage = stage, Party = party,
-                        WeatherControlCooldownMs = iceWeather ? 1 : WeatherField.OverrideHoldMs,
+                        WeatherControlCooldownMs = iceWeather || slate ? 1 : WeatherField.OverrideHoldMs,
+                        Season = season,
                         PartyIds = Enumerable.Range(1, party.Count).ToList(),
                         PartyExp = Enumerable.Repeat(progression.XpThreshold(progression.StarterLevel), party.Count).ToList(),
                         Progression = progression, Materials = MaterialDrops.FromJson(balanceJson),
@@ -248,6 +260,15 @@ namespace Cosmimera.Bootstrap.Tests
                         continue;
                     }
 
+                    if (slate)
+                    {
+                        Assert.That(Shader.GetGlobalVectorArray("_CosmiGeoSnow").Any(v => v.y == 10f), Is.True);
+                        Assert.That(session.PlanetSeason, Is.EqualTo(season));
+                        string path = System.IO.Path.Combine(logs, $"slate-{typeId}-{season?.ToString() ?? "fixed"}");
+                        yield return CaptureSurface(session, dir, toward, landform, path, typeId);
+                        continue;
+                    }
+
                     if (cradle || mineral)
                     {
                         yield return CaptureSurface(session, dir, toward, landform, System.IO.Path.Combine(logs, $"{capture}-{landform}"));
@@ -269,10 +290,11 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
-        private static IEnumerator CaptureSurface(RunSession session, float3 dir, float3 toward, string kind, string path)
+        private static IEnumerator CaptureSurface(RunSession session, float3 dir, float3 toward, string kind, string path,
+            string slatePlanet = null)
         {
             bool mineral = IsMineralCapture(kind);
-            Assert.That(session.PlanetSeason.HasValue, Is.EqualTo(mineral));
+            if (slatePlanet == null) Assert.That(session.PlanetSeason.HasValue, Is.EqualTo(mineral));
             float paint = Shader.GetGlobalFloat("_CosmiGeoSurface");
             if (!mineral) Assert.That(paint, Is.Positive);
             // The atmosphere reads the camera's local up in LateUpdate.
@@ -316,38 +338,109 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     Shader.SetGlobalFloat("_CosmiGeoSurface", paint);
                 }
-                if (mineral) yield return CaptureMineralMatrix(session, toward, path, kind != "desert");
+                if (slatePlanet != null)
+                {
+                    WeatherKind exotic = slatePlanet switch
+                    {
+                        "lava_planet" => WeatherKind.VolcanicAsh,
+                        "mineral_planet" => WeatherKind.CrystalDust,
+                        _ => WeatherKind.Clear,
+                    };
+                    yield return CaptureMatrix(session, toward, path, exotic, true);
+                    continue;
+                }
+                if (mineral) yield return CaptureMatrix(session, toward, path,
+                    kind == "desert" ? WeatherKind.Tornado : WeatherKind.CrystalDust);
                 yield return CaptureClimates(session, toward, kind, path);
             }
             if (mineral) session.PreviewClimateForTests(null);
+            if (slatePlanet == "lava_planet" ||
+                (slatePlanet == "mineral_planet" && session.PlanetSeason == Season.Spring))
+                yield return CaptureDeposits(session, toward, path, slatePlanet);
         }
 
-        private static IEnumerator CaptureMineralMatrix(RunSession session, float3 toward, string path, bool crystalDust)
+        private static IEnumerator CaptureDeposits(RunSession session, float3 toward, string path, string planet)
         {
+            // Exercise the live one-second integrator with no preview cover or palette overrides.
+            var events = planet == "lava_planet" ? new[] { WeatherKind.VolcanicAsh }
+                : new[] { WeatherKind.Rain, WeatherKind.Sandstorm, WeatherKind.Blizzard };
+            foreach (var kind in events)
+            {
+                float Cover() => kind switch
+                {
+                    WeatherKind.VolcanicAsh => session.AshCoverForTests,
+                    WeatherKind.Rain => session.IceWeatherForTests.y,
+                    WeatherKind.Sandstorm => session.IceWeatherForTests.z,
+                    _ => session.IceWeatherForTests.x,
+                };
+                Assert.That(session.SummonForCapture(kind), Is.EqualTo(WeatherControlResult.Applied));
+                session.AdvanceNowMsForTests(150000);
+                yield return new WaitForSeconds(5f);
+                float peak = Cover();
+                Assert.That(peak, Is.Positive, kind.ToString());
+                session.CaptureGroundForTests($"{path}-{kind}.png", toward, 8f, 6f);
+                var result = kind == WeatherKind.VolcanicAsh ? session.DispelForCapture()
+                    : session.SummonForCapture(WeatherKind.Clear);
+                Assert.That(result, Is.EqualTo(WeatherControlResult.Applied));
+                session.AdvanceNowMsForTests(90000);
+                yield return new WaitForSeconds(5f);
+                Debug.Log($"SLATE {planet} {kind} cover={peak:F3} remaining={Cover():F3}");
+                Assert.That(Cover(), Is.LessThan(peak));
+                session.CaptureGroundForTests($"{path}-{kind}-after.png", toward, 8f, 6f);
+            }
+        }
+
+        private static IEnumerator CaptureMatrix(RunSession session, float3 toward, string path, WeatherKind exotic,
+            bool nativeSeason = false)
+        {
+            int count = exotic == WeatherKind.Clear ? 256 : 512;
+            int rows = count / 16 + (nativeSeason ? (exotic == WeatherKind.Clear ? 8 : 9) : 0);
             var tile = new RenderTexture(112, 63, 24);
-            var sheet = new Texture2D(tile.width * 16, tile.height * 32, TextureFormat.RGB24, false);
+            var sheet = new Texture2D(tile.width * 16, tile.height * rows, TextureFormat.RGB24, false);
             var vector = new int[WeatherField.AttrCount];
+            int[] levels = { 0, 500, 749, 750, 751, 800, 825, 849, 850, 851, 875, 900, 925, 950, 975, 1000 };
             try
             {
-                foreach (Season season in System.Enum.GetValues(typeof(Season)))
+                var seasons = nativeSeason ? new[] { session.PlanetSeason ?? Season.Summer }
+                    : (Season[])System.Enum.GetValues(typeof(Season));
+                foreach (Season season in seasons)
                 {
-                    for (int mask = 0; mask < 512; mask++)
+                    for (int mask = 0; mask < rows * 16; mask++)
                     {
-                        for (int bit = 0; bit < 8; bit++) vector[bit] = (mask >> bit & 1) * 1000;
-                        vector[(int)(crystalDust ? WeatherKind.CrystalDust : WeatherKind.Tornado)] = (mask >> 8) * 1000;
+                        if (mask < count)
+                        {
+                            for (int bit = 0; bit < 8; bit++) vector[bit] = (mask >> bit & 1) * 1000;
+                            if (exotic != WeatherKind.Clear) vector[(int)exotic] = (mask >> 8) * 1000;
+                        }
+                        else
+                        {
+                            // Bracket the effective and dominant thresholds on both sides in each transition row.
+                            System.Array.Clear(vector, 0, vector.Length);
+                            int attr = (mask - count) / 16;
+                            if (attr == (int)WeatherAttr.Rain || attr == (int)WeatherAttr.Snow)
+                                vector[(int)WeatherAttr.Clouds] = 1000;
+                            vector[attr == 8 ? (int)exotic : attr] = levels[mask % 16];
+                        }
                         var state = WeatherDynamics.Resolve(vector);
                         session.PreviewClimateForTests(state, new[] { state.RainPermille / 3, state.SnowPermille / 3,
-                            state.SandPermille / 3, 0 });
+                            state.SandPermille / 3, state.AshPermille / 3 });
                         Assert.That(session.CaptureWeatherForTests, Is.EqualTo(state));
                         Vector4 dune = session.DuneWeatherForTests;
                         Assert.That(dune.x, Is.EqualTo(state.WindPermille * 0.001f).Within(0.001f));
                         Assert.That(dune.y, Is.EqualTo(state.SandPermille * 0.001f).Within(0.001f));
-                        Assert.That(crystalDust ? dune.w : dune.z, Is.EqualTo((float)(mask >> 8)).Within(0.001f));
+                        float strength = state.ExoticStrengthPermille * 0.001f;
+                        Assert.That(dune.w, Is.EqualTo(state.Exotic == WeatherKind.CrystalDust ? strength : 0f).Within(0.001f));
+                        Assert.That(dune.z, Is.EqualTo(state.Exotic == WeatherKind.Tornado ? strength : 0f).Within(0.001f));
+                        Assert.That(session.IceWeatherForTests.x, Is.EqualTo(state.SnowPermille / 3000f).Within(0.004f));
+                        Assert.That(session.IceWeatherForTests.y, Is.EqualTo(state.RainPermille / 3000f).Within(0.004f));
+                        Assert.That(session.IceWeatherForTests.z, Is.EqualTo(state.SandPermille / 3000f).Within(0.004f));
+                        Assert.That(session.AshCoverForTests, Is.EqualTo(state.AshPermille / 3000f).Within(0.004f));
                         session.CaptureSurfaceForTests(null, toward, season, tile, sheet, mask);
                         if (mask % 16 == 15) yield return null;
                     }
                     sheet.Apply();
-                    System.IO.File.WriteAllBytes($"{path}-{season}-matrix.png", sheet.EncodeToPNG());
+                    string prefix = nativeSeason ? path : $"{path}-{season}";
+                    System.IO.File.WriteAllBytes($"{prefix}-matrix.png", sheet.EncodeToPNG());
                 }
             }
             finally
