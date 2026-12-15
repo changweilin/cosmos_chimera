@@ -18,7 +18,13 @@
 
 七種四季星球依春夏秋冬重建，冰晶、熔岩、鋼鐵星各一列。每種地貌採同一星球內固定的種子和鏡位。中央膠囊是測試角色，部分遠景的白色弧線在關閉材質時也可見。
 
+另以搖籃星固定種子 20261117 回歸測試。上排冰斗、下排凍原，由左至右為關閉上色、開啟上色、遠景、黃昏、冬季色票搭配鑽石塵。最後一欄是材質預覽，搖籃星本身維持固定氣候。
+
+![搖籃星冰斗與凍原](cradle.jpg)
+
 ## 天氣與覆蓋
+
+十星共 155 個場景，逐格驗證 73,728 組開關與 21,904 格強度取樣。四種有鑽石塵的地貌各 20,864 格，冰磧丘陵 12,176 格。
 
 每列 16 格，從左上起逐列編號。前 256 格的編號由低位到高位依序代表雲、霧、風、雨、雪、沙、雷、熱。冰磧丘陵以外追加鑽石塵，熔岩星再追加火山灰。因此熔岩星冰河有 1,024 格，包含兩種異象同時輸入。遊戲只顯示最強的異象，雲量也會限制降水，多格可能得到相同結果。
 
@@ -29,3 +35,5 @@
 ## 重現
 
 Unity 6000.3.28f1，半徑 640 m。將 `COSMIMERA_CAPTURE` 分別設為 `ice_field-all`、`glacier-all`、`cirque-all`、`tundra-all`、`moraine-all`，以圖形模式跑 PlayMode 的 [LandformCaptureTests](../../../Assets/_Project/Bootstrap/Tests/PlayMode/LandformCaptureTests.cs)。原始 PNG 位於 `Logs/<地貌>-<星球 ID>-<季節或 fixed>-*.png`，本頁收錄 JPEG 對照與矩陣。
+
+單獨補拍可指定 `COSMIMERA_CAPTURE_PLANET=gale_planet` 等星球 ID，跑十星前請清除此變數。搖籃星使用 `COSMIMERA_CAPTURE=cradle`。

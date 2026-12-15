@@ -105,6 +105,9 @@ namespace Cosmimera.Bootstrap.Tests
                 targets = types.Keys.Where(id => cold || id != "ice_crystal_planet").OrderBy(id => id)
                     .Select(id => (id, new[] { targetKind })).ToArray();
                 Assert.That(targets.Length, Is.EqualTo(cold ? 10 : 9));
+                string planet = System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE_PLANET");
+                if (!string.IsNullOrEmpty(planet))
+                    targets = new[] { targets.Single(t => t.Item1 == planet) };
             }
             if (mineral) targets = new[] { ("mineral_planet", new[] { capture }) };
             if (cradle)
@@ -266,6 +269,9 @@ namespace Cosmimera.Bootstrap.Tests
                     {
                         yield return null;
                     }
+
+                    // The first hop can precede the local collider. Re-anchor on the loaded surface.
+                    if (IsCold(targetKind)) session.PlaceCharacterForTests(dir);
 
                     for (int f = 0; f < 60; f++)
                     {
