@@ -26,19 +26,25 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly CreatureModelTable _table;
         private readonly ICreatureViewFactory _fallback;
         private readonly Shader _toonShader;
+        private readonly OnDemandAssetLoader _streamingLoader;
 
-        /// <summary>Creates a GLB creature view factory with a fallback factory for species lacking 3D GLBs.</summary>
+        /// <summary>Creates a GLB creature view factory with a fallback factory and optional on-demand streaming loader.</summary>
         /// <remarks>
         /// Pre: fallback != null.
-        /// Post: ready to create GLB or fallback creature views.
+        /// Post: ready to create GLB (resident or streamed on demand) or fallback creature views.
         /// Side effects: none.
         /// </remarks>
-        public GlbCreatureViewFactory(CreatureModelTable table, ICreatureViewFactory fallback, Shader toonShader)
+        public GlbCreatureViewFactory(
+            CreatureModelTable table,
+            ICreatureViewFactory fallback,
+            Shader toonShader,
+            OnDemandAssetLoader streamingLoader = null)
         {
             Contract.Requires(fallback != null, "fallback factory required");
             _table = table;
             _fallback = fallback;
             _toonShader = toonShader;
+            _streamingLoader = streamingLoader;
         }
 
         /// <summary>
@@ -68,9 +74,19 @@ namespace Cosmimera.Bootstrap.Demo
             // Validate scale preconditions before touching the scene so a Pre violation leaks no objects.
             float scale = ComputeScale(request);
 
-            if (_table == null ||
-                !_table.TryFind(request.Def.LineId, request.Def.Stage, out CreatureModelEntry entry) ||
-                entry.modelPrefab == null)
+            CreatureModelEntry entry = default;
+            bool acquiredFromStream = false;
+            bool found = _table != null &&
+                         _table.TryFind(request.Def.LineId, request.Def.Stage, out entry) &&
+                         entry.modelPrefab != null;
+            if (!found && _streamingLoader != null)
+            {
+                acquiredFromStream = _streamingLoader.TryAcquireCreature(
+                    request.Def.LineId, request.Def.Stage, out entry, pinned: request.Ally);
+                found = acquiredFromStream && entry.modelPrefab != null;
+            }
+
+            if (!found)
             {
                 return _fallback.Create(request);
             }
@@ -108,7 +124,10 @@ namespace Cosmimera.Bootstrap.Demo
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             animator.applyRootMotion = false;
 
-            return new GlbCreatureView(root, animator, entry, ownedMaterials);
+            return new GlbCreatureView(
+                root, animator, entry, ownedMaterials,
+                acquiredFromStream ? _streamingLoader : null,
+                acquiredFromStream ? request.Def.LineId : null);
         }
 
         private static float NominalRadiusM(CreatureSizeClass sizeClass) => sizeClass switch
@@ -402,6 +421,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             private GameObject _root;
             private readonly List<Material> _materials;
+            private readonly OnDemandAssetLoader _streamingLoader;
+            private readonly string _streamLineId;
             private readonly AnimationClip[] _clips = new AnimationClip[SlotCount];
             private readonly AnimationClipPlayable[] _playables = new AnimationClipPlayable[SlotCount];
             private readonly float[] _weights = new float[SlotCount];
@@ -414,10 +435,18 @@ namespace Cosmimera.Bootstrap.Demo
             private float _downElapsed;
             private bool _fainted;
 
-            public GlbCreatureView(GameObject root, Animator animator, in CreatureModelEntry entry, List<Material> materials)
+            public GlbCreatureView(
+                GameObject root,
+                Animator animator,
+                in CreatureModelEntry entry,
+                List<Material> materials,
+                OnDemandAssetLoader streamingLoader = null,
+                string streamLineId = null)
             {
                 _root = root;
                 _materials = materials;
+                _streamingLoader = streamingLoader;
+                _streamLineId = streamLineId;
 
                 _clips[SlotIdle] = entry.idleClip;
                 _clips[SlotWalk] = entry.walkClip;
@@ -670,6 +699,10 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 _materials.Clear();
+                if (_streamingLoader != null && !string.IsNullOrEmpty(_streamLineId))
+                {
+                    _streamingLoader.ReleaseCreature(_streamLineId);
+                }
             }
 
             private void TriggerOneShot(int slot)

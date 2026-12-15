@@ -66,7 +66,8 @@ namespace Cosmimera.WorldGen
         /// </remarks>
         public static RoomDungeon Generate(ulong seed, string terrainId, PlanetSize size, IReadOnlyList<string> eliteAffixIds)
         {
-            Contract.Requires(AdvancedTerrains.TryGet(terrainId, out AdvancedTerrainSpec spec), "unknown advanced terrain");
+            bool found = AdvancedTerrains.TryGet(terrainId, out AdvancedTerrainSpec spec);
+            Contract.Requires(found, "unknown advanced terrain");
             Contract.Requires(AdvancedTerrains.AppearsOn(spec, size), "terrain does not appear on this planet size");
             Contract.Requires(eliteAffixIds != null && eliteAffixIds.Count > 0, "need at least one elite affix");
             var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -252,7 +253,8 @@ namespace Cosmimera.WorldGen
         public static RoomDungeon GenerateSurfaceMaze(ulong seed, string terrainId, PlanetSize size,
             IReadOnlyList<string> eliteAffixIds, float wonderFootprintM)
         {
-            Contract.Requires(AdvancedTerrains.TryGet(terrainId, out AdvancedTerrainSpec spec), "unknown advanced terrain");
+            bool found = AdvancedTerrains.TryGet(terrainId, out AdvancedTerrainSpec spec);
+            Contract.Requires(found, "unknown advanced terrain");
             Contract.Requires(spec.Form == AdvancedDungeonForm.SurfaceMaze, "terrain is not a surface maze");
             Contract.Requires(AdvancedTerrains.AppearsOn(spec, size), "terrain does not appear on this planet size");
             Contract.Requires(eliteAffixIds != null && eliteAffixIds.Count > 0, "need at least one elite affix");

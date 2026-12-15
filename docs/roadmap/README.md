@@ -42,13 +42,13 @@ D0 已可完整跑一場；以下僅列尚未完成的實作、待必審項目�
    - 聚落與生物：城牆圍繞與繞城門、工廠、路人 NPC（碰撞、15 種族、職業道具）與路燈／門口／機械擺設、野外載具與役畜、野生生態（棲位遊蕩／2 vs 2）、P3-17/19 實景。
    - 戰鬥、地城與操作：P2-22 三合一融合（Z-A 量表／Plus Move、PLA 潛行／活捉／BOSS 禁捉、訓練家戰鬥圈、BotW 浮冰／氣流／導體）、P2-23 GLB 宙獸與 VFX FBX 動態銜接、P2-13/15/16 打擊感／失衡／前搖／BOSS 狂暴拉鏡、地形試煉與 10 種進階地城（質感／暗黑氛圍／名牌／掉落）、料理自由投料、採集／製作／穿戴、圖鑑分階解鎖、阿爾宙斯手把／三語排版。
 2. **審查佇列（🟨，必審類別）**：
-   - 規則／數學／契約：P0-04、P1-05、P1-09、P1-12/13/18/19、P2-14/15/16/17/18/19/20/21/24（`LobbySave` v28）、P3-02/03/07/11/12/13/17/20/22/23/24/28/29/30/31/32/33/34/35/36/37/38/39/40、P4-01/02/05/09/10/13/14、P6-01～08、D0-U3/U4（`LobbySave` v29）/S1、P7-02(a/b/d/f/g/i)、P7-03（`SphericalAudioAttenuation`／`AudioImportPolicy`）、P7-11（`ScatterPlanner` v8／`CaptureStageCurve`）、`LobbySave` v16 `discovered_recipes`、`Data/_incoming/p3-31-ecology-draft-01` 棲位草稿。
+   - 規則／數學／契約：P0-04、P1-05、P1-09、P1-12/13/18/19、P2-14/15/16/17/18/19/20/21/24（`LobbySave` v28）、P3-02/03/07/11/12/13/17/20/22/23/24/28/29/30/31/32/33/34/35/36/37/38/39/40、P4-01/02/05/09/10/13/14、P6-01～08、D0-U3/U4（`LobbySave` v29）/S1、P7-02(a/b/d/f/g/i)、P7-03（`SphericalAudioAttenuation`／`AudioImportPolicy`）、P7-08（`AssetBundlePartitioner`／分包載入）、P7-09（`ProvisionalGateEvaluator`／退場核准）、P7-11（`ScatterPlanner` v8／`CaptureStageCurve`）、`LobbySave` v16 `discovered_recipes`、`Data/_incoming/p3-31-ecology-draft-01` 棲位草稿。
    - 人工定稿：P0-01、P2-08、P2-11、P4-07、P5-02/08、料理新批 30 型態／30 主動技／10 被動技三語命名與文案。
-3. **效能與 Steam Deck 實機量測**：P1-12 草海（800p ≥ 30 fps）、P1-13/14/15/17/20（FXAA）、P3-18/20/25/29/30/38 與地城牆板在 Steam Deck 的幀率。
+3. **效能與 Steam Deck 實機量測**：P1-12 草海（800p ≥ 30 fps）、P1-13/14/15/17/20（FXAA）、P3-18/20/25/29/30/38 與地城牆板、P7-08 全目錄 LZ4 分包按需載入與著色器預熱在 Steam Deck 的幀率與記憶體。
 4. **未完／待續功能**：
    - **P7-02 新手任務**：P7-02a～i 尚待最後串接與實機測試；主線神獸細節已定案（`Q_M8_PROPOSAL.md` v3.0），劇情總綱／角色聖經／校正後三層 ASCII 地圖已匯入 `docs/story/`。
    - **世界細節與生態補完**：P1-16 匯入美術（隨 forge 交付）、P3-16 隧道（規格已定）、P3-18 聚落居民互動／道路營地 NPC、P3-21 作物田細節、P3-26 季節天氣禁出與物種／限定採集物、P3-41 劇情地理與據點擴充（聚落專名、搖籃星古星門／鍛爐廣場、黑洞黨 4 據點與奇點穹宮獨立場景、靜默天幕視覺）、P4-11 生活技任務解鎖、P5-10 依新規格重出 draft-02 試煉 BOSS 進化線。
-   - **其他階段與打磨**：P4-12 主線／神獸驗收、P5-11～13 神獸與黑洞黨／全目錄 130 線轉正、P6-02 實體兩台 PC LAN 實測與 P6-08 Linux Headless 實機打包驗收、P7-07 無障礙與 Deck Verified、P7-08～09 資產按需載入／臨時資產退場、P7-12～13 CI PlayMode 與 Soak Test／Steamworks 與診斷包。
+   - **其他階段與打磨**：P4-12 主線／神獸驗收、P5-11～13 神獸與黑洞黨／全目錄 130 線轉正、P6-02 實體兩台 PC LAN 實測與 P6-08 Linux Headless 實機打包驗收、P7-07 無障礙與 Deck Verified、P7-12～13 CI PlayMode 與 Soak Test／Steamworks 與診斷包。
    - **雲端 SM-01～SM-24 執行期接線**：純 C# 規則與資料已匯入；`LobbySaveRetiredIdSanitizer`（`SaveSlotStore`）、`AudioRoutingRules`（`BgmPlayer`/`RunSession`）、`HomesteadAccessSaveDto`（`LobbySave`/`RunSession.Homestead`）與 Net P6 權威／重連／伺服器運維已接線；其餘模組（`AchievementEvaluator`、`DiagnosticBundleBuilder`、`NpcDialogueSelector`、`SeasonEcologyRules`、`TunnelConnectivityPlanner`、`FieldUtilityUnlockAndCodexRules`、`BlackHoleMainStoryArcRules`、`NgPlusMythicEventRules`）及 `achievements.json`/`audio-manifest.json` 打包與 SM-02/13 目錄 `.asset` 匯入尚待接線。
 
 此節只寫「下一步」，不寫歷史；完成後改寫或刪除該條（歷史在 commit）。

@@ -36,7 +36,8 @@ namespace Cosmimera.WorldGen
         public static bool TryPlan(ulong seed, string terrainId, PlanetSize size, IReadOnlyList<CreatureDef> pool, int level,
             out TerrainTrialPlan plan)
         {
-            Contract.Requires(AdvancedTerrains.TryGet(terrainId, out AdvancedTerrainSpec spec), "unknown advanced terrain");
+            bool found = AdvancedTerrains.TryGet(terrainId, out AdvancedTerrainSpec spec);
+            Contract.Requires(found, "unknown advanced terrain");
             Contract.Requires(AdvancedTerrains.AppearsOn(spec, size), "terrain does not appear on this planet size");
             Contract.Requires(pool != null, "pool must not be null");
             Contract.Requires(level >= 1 && level <= 100, "level must be 1..100");

@@ -111,6 +111,10 @@ ehthumbs.db
 /Assets/_Project/Art/Objects/**/*.fbx
 /Assets/_Project/Art/Objects/**/*.fbx.meta
 
+# Generated chunked AssetBundles for P7-08 streaming (rebuild via COSMIMERA/Build Streaming AssetBundles)
+/Assets/StreamingAssets/AssetBundles/
+/Assets/StreamingAssets/AssetBundles.meta
+
 # Stray test-runner output (CLI runs write to Logs/, which is already ignored)
 /test-results.xml
 /TestResults/

@@ -102,7 +102,56 @@ namespace Cosmimera.Lobby.Tests
             Assert.IsFalse(ShaderWarmupPolicy.ShouldStripKeyword("_MAIN_LIGHT_SHADOWS"));
             Assert.IsFalse(ShaderWarmupPolicy.ShouldStripKeyword(""));
             Assert.IsFalse(ShaderWarmupPolicy.ShouldStripKeyword(null));
-            Assert.GreaterOrEqual(ShaderWarmupPolicy.CoreShaderNames.Length, 6);
+            Assert.AreEqual(7, ShaderWarmupPolicy.CoreShaderNames.Length);
+        }
+
+        [Test]
+        public void AssetBundlePartitioner_CanonicalizesCreatureLinesAndFormatsBundleNames()
+        {
+            Assert.AreEqual("cr_aqua_slime", AssetBundlePartitioner.CanonicalCreatureLineId("ch_1st_batch_aqua_slime"));
+            Assert.AreEqual("line_fire_blazelion", AssetBundlePartitioner.CanonicalCreatureLineId("ch_line_fire_blazelion"));
+            Assert.AreEqual("starter_sun_line", AssetBundlePartitioner.CanonicalCreatureLineId("starter_sun_line"));
+            Assert.Throws<ContractException>(() => AssetBundlePartitioner.CanonicalCreatureLineId(""));
+
+            Assert.AreEqual("creatures/cr_aqua_slime.bundle", AssetBundlePartitioner.BundleNameForCreatureLine("cr_aqua_slime"));
+            Assert.AreEqual("vfx/light_wheatfield_foxfire.bundle", AssetBundlePartitioner.BundleNameForMoveVfx("light_wheatfield_foxfire"));
+            Assert.AreEqual("creatures/starter_sun_line.bundle", AssetBundlePartitioner.BundleNameFor(StreamAssetDomain.CreatureModel, "starter_sun_line"));
+            Assert.Throws<ContractException>(() => AssetBundlePartitioner.BundleNameForMoveVfx(null));
+
+            Assert.IsTrue(AssetBundlePartitioner.TryParseStageFromGlbFileName("ch_line_fire_model_form1.glb", out int s0) && s0 == 0);
+            Assert.IsTrue(AssetBundlePartitioner.TryParseStageFromGlbFileName("ch_line_fire_model_form4.GLB", out int s3) && s3 == 3);
+            Assert.IsFalse(AssetBundlePartitioner.TryParseStageFromGlbFileName("ch_line_fire_model_form5.glb", out _));
+            Assert.IsFalse(AssetBundlePartitioner.TryParseStageFromGlbFileName("preview.gif", out _));
+            Assert.IsTrue(AssetBundlePartitioner.IsFieldUtilityMoveId("fu_move_cook_fire"));
+            Assert.IsFalse(AssetBundlePartitioner.IsFieldUtilityMoveId("fire_ember_slash"));
+        }
+
+        [Test]
+        public void ProvisionalGateEvaluator_PassesWhenCleanAndReportsAllViolationCategories()
+        {
+            ProvisionalGateReport clean = ProvisionalGateEvaluator.Evaluate(
+                new[] { ("chr_roen", false), ("chr_amemori_sumiha", false) },
+                new[] { "cr_aqua_slime", "starter_sun_line" },
+                new HashSet<string> { "cr_aqua_slime", "starter_sun_line" },
+                new[] { "light_wheatfield_foxfire", "fu_move_cook_fire" },
+                new HashSet<string> { "light_wheatfield_foxfire" });
+
+            Assert.IsTrue(clean.Passed);
+            Assert.IsEmpty(clean.ProvisionalCharacters);
+            Assert.IsEmpty(clean.MissingCreatureLines);
+            Assert.IsEmpty(clean.MissingCombatMoves);
+
+            ProvisionalGateReport dirty = ProvisionalGateEvaluator.Evaluate(
+                new[] { ("chr_roen", true) },
+                new[] { "cr_missing_line" },
+                new HashSet<string>(),
+                new[] { "fire_missing_move", "fu_move_cook_fire" },
+                new HashSet<string>());
+
+            Assert.IsFalse(dirty.Passed);
+            CollectionAssert.AreEqual(new[] { "chr_roen" }, dirty.ProvisionalCharacters);
+            CollectionAssert.AreEqual(new[] { "cr_missing_line" }, dirty.MissingCreatureLines);
+            CollectionAssert.AreEqual(new[] { "fire_missing_move" }, dirty.MissingCombatMoves);
         }
     }
 }

@@ -366,10 +366,9 @@ namespace Cosmimera.Lobby
             "Cosmimera/ToonScenery",
             "Cosmimera/ToonOutlined",
             "Cosmimera/ToonWater",
-            "Cosmimera/ToonRoad",
-            "Cosmimera/VolumetricShafts",
-            "Cosmimera/LightShaft",
-            "Cosmimera/HomesteadHologram",
+            "Cosmimera/ToonGrass",
+            "Cosmimera/ToonSky",
+            "Cosmimera/Stars",
         };
 
         /// <summary>URP/Unity keywords unused by Cosmimera's procedural spherical world that are safe to strip in builds.</summary>

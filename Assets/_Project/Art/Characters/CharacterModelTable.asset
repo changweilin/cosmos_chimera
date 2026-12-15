@@ -17,17 +17,17 @@ MonoBehaviour:
     displayName: "\u96E8\u68EE\u6F84\u7FBD"
     prefab: {fileID: 7754256190880284789, guid: 6861f5bdb505d674b801b6e326d46c14, type: 3}
     animatorController: {fileID: 9100000, guid: 2fec8aa0f37d11a47900e93f88af0690, type: 2}
-    isProvisional: 1
+    isProvisional: 0
     sourceTaskId: mdl-20261109-f048-1847-chr_1286_1855
   - id: chr_roen
     displayName: "\u6D1B\u6069"
     prefab: {fileID: 9110274260272614759, guid: ccca3fd5666997a458d34ed6d937b647, type: 3}
     animatorController: {fileID: 9100000, guid: a5aa131b891419841a116187b7241761, type: 2}
-    isProvisional: 1
+    isProvisional: 0
     sourceTaskId: mdl-20261109-f048-1847-chr_3d04
   - id: chr_yeh_chengxi
     displayName: "\u8449\u6F84\u6C50"
     prefab: {fileID: 5678523715975098527, guid: 7adcaae87aa08b545822efdacc3714e3, type: 3}
     animatorController: {fileID: 9100000, guid: bd4f1fa3b3fd7564ebcb4acafff81a13, type: 2}
-    isProvisional: 1
+    isProvisional: 0
     sourceTaskId: mdl-20261109-f048-1847-chr_1286

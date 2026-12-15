@@ -228,7 +228,8 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 PropBody p = props[i];
                 Contract.Requires(p.RadiusM > 0f && p.HeightM > 0f, "prop radius and height must be > 0");
-                Contract.Requires(_env.TryGetSubstance(p.SubstanceId, out Substance sub),
+                bool hasSub = _env.TryGetSubstance(p.SubstanceId, out Substance sub);
+                Contract.Requires(hasSub,
                     "prop substance " + p.SubstanceId + " missing from env-materials");
                 group.Composition[i] = Composition.Of(sub);
                 MaxHitRadiusM = math.max(MaxHitRadiusM, p.RadiusM);
@@ -413,7 +414,8 @@ namespace Cosmimera.Bootstrap.Demo
             for (int k = 0; k < _kindComposition.Length; k++)
             {
                 ScatterKind kind = scatter.Kinds[k];
-                Contract.Requires(env.TryGetSubstance(kind.SubstanceId, out Substance sub),
+                bool hasSub = env.TryGetSubstance(kind.SubstanceId, out Substance sub);
+                Contract.Requires(hasSub,
                     "scatter substance " + kind.SubstanceId + " missing from env-materials");
                 _kindComposition[k] = Composition.Of(sub);
                 // REQ: planet-world.md#礦物 — every ore-vein-shaped kind (ores, coal, oil shale, geodes) is a mineral.

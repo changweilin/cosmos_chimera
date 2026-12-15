@@ -101,7 +101,12 @@ namespace Cosmimera.Bootstrap.Demo
         /// Post: ready to emit feedback and draw floating texts.
         /// Side effects: adds an AudioSource component to <paramref name="host"/> and allocates AudioClips and optional VFX pool.
         /// </remarks>
-        public CombatFeedback(GameObject host, MoveVfxTable moveVfx = null, SfxTable sfxTable = null, AudioMixerPipeline audioPipeline = null)
+        public CombatFeedback(
+            GameObject host,
+            MoveVfxTable moveVfx = null,
+            SfxTable sfxTable = null,
+            AudioMixerPipeline audioPipeline = null,
+            OnDemandAssetLoader streamingLoader = null)
         {
             Contract.Requires(host != null, "host GameObject required");
             _parent = host.transform;
@@ -129,7 +134,9 @@ namespace Cosmimera.Bootstrap.Demo
             _vfxShader = Shader.Find("Universal Render Pipeline/Unlit")
                 ?? Shader.Find("Sprites/Default")
                 ?? Shader.Find("Standard");
-            _moveVfx = moveVfx != null ? new MoveVfxPlayer(_parent, moveVfx) : null;
+            _moveVfx = (moveVfx != null || streamingLoader != null)
+                ? new MoveVfxPlayer(_parent, moveVfx, streamingLoader)
+                : null;
         }
 
         /// <summary>Records a MISS popup, dodge afterimage and miss SFX.</summary>

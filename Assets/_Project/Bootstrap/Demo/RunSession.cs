@@ -277,6 +277,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public MoveVfxTable MoveVfx;
 
+        /// <summary>Optional on-demand AssetBundle streaming loader for full-catalog creature GLBs and move VFX (P7-08).</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public OnDemandAssetLoader StreamingLoader;
+
         /// <summary>Optional SFX and ambient audio table (P7-03); null falls back to procedural placeholder clips.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public SfxTable SfxTable;
@@ -952,7 +956,7 @@ namespace Cosmimera.Bootstrap.Demo
             _quickSummonAction = _runInput.FindAction("QuickSummon", throwIfNotFound: false);
             _quickUseAction = _runInput.FindAction("QuickUse", throwIfNotFound: false);
             _cycleItemPrevAction = _runInput.FindAction("CycleItemPrev", throwIfNotFound: false);
-            _feedback = new CombatFeedback(gameObject, setup.MoveVfx, setup.SfxTable, AudioMixerPipeline.Instance);
+            _feedback = new CombatFeedback(gameObject, setup.MoveVfx, setup.SfxTable, AudioMixerPipeline.Instance, setup.StreamingLoader);
             _menuInput = actions.FindActionMap("DemoMenu", true).Clone();
             _menuUp = _menuInput.FindAction("Up", true);
             _menuDown = _menuInput.FindAction("Down", true);
@@ -1175,11 +1179,12 @@ namespace Cosmimera.Bootstrap.Demo
             }
             _quest = new QuestTracker(_plan);
             _questPaid = new bool[_plan.Quest.Count];
-            _viewFactory ??= setup.CreatureModels != null
+            _viewFactory ??= (setup.CreatureModels != null || setup.StreamingLoader != null)
                 ? (ICreatureViewFactory)new GlbCreatureViewFactory(
                     setup.CreatureModels,
                     new ProceduralCreatureViewFactory(toonShader),
-                    toonShader)
+                    toonShader,
+                    setup.StreamingLoader)
                 : new ProceduralCreatureViewFactory(toonShader);
             _gearMaterial ??= CreatureGearAttachments.CreateGearMaterial(scenery?.Props ?? Shader.Find("Cosmimera/ToonScenery"), toonShader);
             _handMaterial ??= CreatureGearAttachments.CreateHandMaterial(toonShader);

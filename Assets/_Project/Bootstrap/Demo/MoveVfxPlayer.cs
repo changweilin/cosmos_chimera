@@ -31,6 +31,7 @@ namespace Cosmimera.Bootstrap.Demo
             public PlayableGraph Graph;
             public AnimationClipPlayable Playable;
             public bool HasGraph;
+            public bool AcquiredFromStream;
             public float Age;
             public float Duration;
             public bool Active;
@@ -38,15 +39,17 @@ namespace Cosmimera.Bootstrap.Demo
 
         private readonly Transform _root;
         private readonly MoveVfxTable _table;
+        private readonly OnDemandAssetLoader _streamingLoader;
         private readonly List<Slot> _pool = new List<Slot>(MaxInstances);
         private bool _disposed;
 
-        /// <summary>Creates a pooled move VFX player under <paramref name="parent"/>.</summary>
-        /// <remarks>Pre: parent != null. Post: ready to play VFX entries from <paramref name="table"/>. Side effects: creates MoveVfxRoot.</remarks>
-        public MoveVfxPlayer(Transform parent, MoveVfxTable table)
+        /// <summary>Creates a pooled move VFX player under <paramref name="parent"/> with optional on-demand streaming loader.</summary>
+        /// <remarks>Pre: parent != null. Post: ready to play VFX entries from <paramref name="table"/> or <paramref name="streamingLoader"/>. Side effects: creates MoveVfxRoot.</remarks>
+        public MoveVfxPlayer(Transform parent, MoveVfxTable table, OnDemandAssetLoader streamingLoader = null)
         {
             Contract.Requires(parent != null, "parent transform required");
             _table = table;
+            _streamingLoader = streamingLoader;
             var rootGo = new GameObject("MoveVfxRoot");
             rootGo.transform.SetParent(parent, false);
             _root = rootGo.transform;
@@ -87,12 +90,26 @@ namespace Cosmimera.Bootstrap.Demo
             CreatureSizeClass? casterSize,
             bool isPlusMove = false)
         {
-            if (_disposed || _table == null || !_table.TryFind(moveId, out MoveVfxEntry entry) || entry.prefab == null)
+            if (_disposed || string.IsNullOrEmpty(moveId))
             {
                 return false;
             }
 
-            Slot slot = AcquireSlot(moveId, entry);
+            MoveVfxEntry entry = default;
+            bool acquiredFromStream = false;
+            bool found = _table != null && _table.TryFind(moveId, out entry) && entry.prefab != null;
+            if (!found && _streamingLoader != null)
+            {
+                acquiredFromStream = _streamingLoader.TryAcquireMoveVfx(moveId, out entry);
+                found = acquiredFromStream && entry.prefab != null;
+            }
+
+            if (!found)
+            {
+                return false;
+            }
+
+            Slot slot = AcquireSlot(moveId, entry, acquiredFromStream);
             Vector3 up = math.lengthsq(localUp) > 1e-6f ? (Vector3)math.normalize(localUp) : Vector3.up;
             Vector3 fwd = (Vector3)forward;
             fwd -= up * Vector3.Dot(fwd, up);
@@ -186,13 +203,18 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private Slot AcquireSlot(string moveId, in MoveVfxEntry entry)
+        private Slot AcquireSlot(string moveId, in MoveVfxEntry entry, bool acquiredFromStream)
         {
             // 1. Prefer an inactive slot already instantiated for the same moveId.
             for (int i = 0; i < _pool.Count; i++)
             {
                 if (!_pool[i].Active && string.Equals(_pool[i].MoveId, moveId, StringComparison.Ordinal))
                 {
+                    if (acquiredFromStream)
+                    {
+                        // Existing slot already holds the stream ref; drop the duplicate acquisition.
+                        _streamingLoader?.ReleaseMoveVfx(moveId);
+                    }
                     return _pool[i];
                 }
             }
@@ -200,7 +222,7 @@ namespace Cosmimera.Bootstrap.Demo
             // 2. Grow pool up to MaxInstances.
             if (_pool.Count < MaxInstances)
             {
-                Slot created = CreateSlot(moveId, entry);
+                Slot created = CreateSlot(moveId, entry, acquiredFromStream);
                 _pool.Add(created);
                 return created;
             }
@@ -231,16 +253,20 @@ namespace Cosmimera.Bootstrap.Demo
             Slot existing = _pool[recycleIdx];
             if (string.Equals(existing.MoveId, moveId, StringComparison.Ordinal) && existing.Go != null)
             {
+                if (acquiredFromStream)
+                {
+                    _streamingLoader?.ReleaseMoveVfx(moveId);
+                }
                 return existing;
             }
 
             DestroySlot(existing);
-            Slot replacement = CreateSlot(moveId, entry);
+            Slot replacement = CreateSlot(moveId, entry, acquiredFromStream);
             _pool[recycleIdx] = replacement;
             return replacement;
         }
 
-        private Slot CreateSlot(string moveId, in MoveVfxEntry entry)
+        private Slot CreateSlot(string moveId, in MoveVfxEntry entry, bool acquiredFromStream)
         {
             GameObject go = Object.Instantiate(entry.prefab, _root, false);
             go.name = "MoveVfx_" + moveId;
@@ -250,6 +276,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 MoveId = moveId,
                 Go = go,
+                AcquiredFromStream = acquiredFromStream,
             };
 
             if (entry.clip != null)
@@ -274,7 +301,7 @@ namespace Cosmimera.Bootstrap.Demo
             return slot;
         }
 
-        private static void DestroySlot(Slot slot)
+        private void DestroySlot(Slot slot)
         {
             if (slot == null)
             {
@@ -291,6 +318,12 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 Object.Destroy(slot.Go);
                 slot.Go = null;
+            }
+
+            if (slot.AcquiredFromStream && !string.IsNullOrEmpty(slot.MoveId))
+            {
+                slot.AcquiredFromStream = false;
+                _streamingLoader?.ReleaseMoveVfx(slot.MoveId);
             }
         }
 

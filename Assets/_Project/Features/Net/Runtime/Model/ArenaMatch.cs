@@ -1127,8 +1127,8 @@ namespace Cosmimera.Net.Runtime.Model
 
         private ArenaParticipant RequireParticipant(int participantId)
         {
-            Contract.Requires(_participantById.TryGetValue(participantId, out ArenaParticipant p),
-                "unknown participantId");
+            bool found = _participantById.TryGetValue(participantId, out ArenaParticipant p);
+            Contract.Requires(found, "unknown participantId");
             return p;
         }
 

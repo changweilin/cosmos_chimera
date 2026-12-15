@@ -68,6 +68,8 @@ namespace Cosmimera.Bootstrap.Demo
         [SerializeField] private ConceptPortraitTable _portraits;
         [SerializeField] private CreatureModelTable _creatureModels;
         [SerializeField] private MoveVfxTable _moveVfx;
+        [SerializeField] private AssetStreamingCatalog _streamingCatalog;
+        [SerializeField] private ShaderVariantCollection _coreShaderVariants;
         [SerializeField] private AssetOverrideTable _assetOverrides;
         [SerializeField] private VolumeProfile _volumeProfile;
 
@@ -95,6 +97,11 @@ namespace Cosmimera.Bootstrap.Demo
         private Camera _lobbyCamera;
         private BgmPlayer _bgm;
         private AudioMixerPipeline _audioPipeline;
+        private AssetStreamingRuntime _streamingRuntime;
+        private OnDemandAssetLoader _assetLoader;
+        private readonly HashSet<string> _pinCreatureLines = new HashSet<string>(System.StringComparer.Ordinal);
+        private readonly HashSet<string> _pinMoveIds = new HashSet<string>(System.StringComparer.Ordinal);
+        private readonly HashSet<string> _pinCharacterIds = new HashSet<string>(System.StringComparer.Ordinal);
         private string _partyMsg = string.Empty;
         private InputActionMap _menuInput;
         private InputHints _menuHints;
@@ -191,6 +198,15 @@ namespace Cosmimera.Bootstrap.Demo
             _audioPipeline.Initialize(_sfxTable, _bgm, _audioMixer);
 
             _bgm.Play(BgmResolver.Town);
+            bool isSteamDeck = SteamDeckCompliance.IsSteamDeckEnvironment(
+                System.Environment.GetEnvironmentVariable("SteamDeck"),
+                SystemInfo.operatingSystem,
+                UnityEngine.Screen.width,
+                UnityEngine.Screen.height);
+            _streamingRuntime = new AssetStreamingRuntime(
+                SteamDeckCompliance.DefaultPresetFor(isSteamDeck),
+                _coreShaderVariants);
+            _assetLoader = new OnDemandAssetLoader(_streamingCatalog, _streamingRuntime);
             ApplyLoadedUserSettings();
 
             StartInitialFlow();
@@ -310,6 +326,9 @@ namespace Cosmimera.Bootstrap.Demo
             _thumbnails = null;
             _menuHints?.Dispose();
             _menuInput?.Dispose();
+            _assetLoader?.Dispose();
+            _assetLoader = null;
+            _streamingRuntime = null;
             if (_cradlePlanetCache != null)
             {
                 Destroy(_cradlePlanetCache);
@@ -319,6 +338,11 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void Update()
         {
+            if (_streamingRuntime != null && !_streamingRuntime.WarmupComplete)
+            {
+                _streamingRuntime.StepShaderWarmup(4f);
+            }
+
             if (Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame)
             {
                 OpenDevTestSavesOverlay();
@@ -819,6 +843,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             setup.CreatureModels ??= _creatureModels;
             setup.MoveVfx ??= _moveVfx;
+            setup.StreamingLoader ??= _assetLoader;
             setup.SfxTable ??= _sfxTable;
             setup.AssetOverrides ??= _assetOverrides;
             if (_run != null)
@@ -870,6 +895,33 @@ namespace Cosmimera.Bootstrap.Demo
             _menuHints.Inherit(_run.Hints);
             Destroy(_run.gameObject);
             _run = null;
+            if (_assetLoader != null)
+            {
+                _pinCreatureLines.Clear();
+                _pinMoveIds.Clear();
+                _pinCharacterIds.Clear();
+                if (_save != null)
+                {
+                    for (int i = 0; i < _runPartyIds.Count; i++)
+                    {
+                        OwnedCreature o = _save.Get(_runPartyIds[i]);
+                        if (_database != null && _database.TryGet(o.SpeciesId, out CreatureDef def))
+                        {
+                            if (!string.IsNullOrEmpty(def.LineId)) _pinCreatureLines.Add(def.LineId);
+                            if (def.SignatureMove != null && !string.IsNullOrEmpty(def.SignatureMove.Id))
+                                _pinMoveIds.Add(def.SignatureMove.Id);
+                        }
+                    }
+
+                    if (_characterModels != null && _selectedCharacterIndex >= 0 &&
+                        _selectedCharacterIndex < _characterModels.Entries.Count)
+                    {
+                        _pinCharacterIds.Add(_characterModels.Entries[_selectedCharacterIndex].id);
+                    }
+                }
+
+                _assetLoader.TransitionPlanetScope(_pinCreatureLines, _pinMoveIds, _pinCharacterIds, triggerUnityUnload: true);
+            }
             _lobbyCamera.gameObject.SetActive(true);
             if (_bgm != null)
             {
@@ -1274,6 +1326,9 @@ namespace Cosmimera.Bootstrap.Demo
             game._portraits = ConceptPortraitTableBuilder.Build();
             game._creatureModels = CreatureModelTableBuilder.Build();
             game._moveVfx = MoveVfxTableBuilder.Build();
+            game._streamingCatalog = AssetStreamingCatalogBuilder.Build();
+            game._coreShaderVariants = UnityEditor.AssetDatabase.LoadAssetAtPath<ShaderVariantCollection>(
+                "Assets/_Project/Bootstrap/Demo/CosmimeraCoreShaders.shadervariants");
             game._assetOverrides = AssetOverrideTableBuilder.Build();
             game._volumeProfile = UnityEditor.AssetDatabase.LoadAssetAtPath<VolumeProfile>(
                 "Assets/_Project/Settings/Rendering/BootstrapVolumeProfile.asset")

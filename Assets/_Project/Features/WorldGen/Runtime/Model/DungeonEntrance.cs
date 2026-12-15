@@ -26,7 +26,8 @@ namespace Cosmimera.WorldGen
         /// </remarks>
         public static LandmarkKind KindFor(string terrainId)
         {
-            Contract.Requires(AdvancedTerrains.TryGet(terrainId, out AdvancedTerrainSpec spec), "unknown advanced terrain");
+            bool found = AdvancedTerrains.TryGet(terrainId, out AdvancedTerrainSpec spec);
+            Contract.Requires(found, "unknown advanced terrain");
             switch (spec.Id)
             {
                 case "laboratory": return LandmarkKind.ComputeCenter;

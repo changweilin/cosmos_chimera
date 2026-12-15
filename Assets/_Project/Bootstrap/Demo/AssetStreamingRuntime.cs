@@ -25,6 +25,10 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Stopwatch _warmupWatch = new Stopwatch();
         private readonly ShaderVariantCollection _variantCollection;
         private int _warmedCoreIndex;
+        private int _warmedShaderCount;
+        private int _warmupSteps;
+        private double _warmupElapsedMs;
+        private double _maxWarmupStepMs;
         private bool _warmupComplete;
 
         /// <summary>Creates a streaming runtime bound to <paramref name="preset"/> and an optional variant collection.</summary>
@@ -40,6 +44,18 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>True once all configured core shaders / variant collections have completed warmup.</summary>
         public bool WarmupComplete => _warmupComplete;
+
+        /// <summary>Number of core shaders successfully resolved during warmup.</summary>
+        public int WarmedShaderCount => _warmedShaderCount;
+
+        /// <summary>Total number of <see cref="StepShaderWarmup"/> calls executed until completion.</summary>
+        public int WarmupSteps => _warmupSteps;
+
+        /// <summary>Cumulative wall-clock milliseconds spent in <see cref="StepShaderWarmup"/>.</summary>
+        public double WarmupElapsedMs => _warmupElapsedMs;
+
+        /// <summary>Longest single-frame <see cref="StepShaderWarmup"/> call in milliseconds.</summary>
+        public double MaxWarmupStepMs => _maxWarmupStepMs;
 
         /// <summary>Warmup completion fraction in [0, 1].</summary>
         public float WarmupProgress01
@@ -73,27 +89,46 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(maxMilliseconds > 0f, "maxMilliseconds must be positive");
             if (_warmupComplete) return true;
 
+            _warmupSteps++;
             _warmupWatch.Restart();
             if (_variantCollection != null && !_variantCollection.isWarmedUp)
             {
-                _variantCollection.WarmUpProgressively(4);
-                if (!_variantCollection.isWarmedUp) return false;
+                // Warm 1 variant per frame: complex URP toon shaders can stall a frame if batched 4-at-a-time.
+                _variantCollection.WarmUpProgressively(1);
+                if (!_variantCollection.isWarmedUp)
+                {
+                    RecordWarmupStepTime();
+                    return false;
+                }
             }
 
             string[] names = ShaderWarmupPolicy.CoreShaderNames;
             while (_warmedCoreIndex < names.Length)
             {
                 // Resolving core shaders ensures Unity loads their shader blobs before first draw.
-                Shader.Find(names[_warmedCoreIndex]);
+                if (Shader.Find(names[_warmedCoreIndex]) != null)
+                {
+                    _warmedShaderCount++;
+                }
                 _warmedCoreIndex++;
                 if (_warmupWatch.Elapsed.TotalMilliseconds >= maxMilliseconds)
                 {
+                    RecordWarmupStepTime();
                     return false;
                 }
             }
 
+            RecordWarmupStepTime();
             _warmupComplete = true;
             return true;
+        }
+
+        private void RecordWarmupStepTime()
+        {
+            _warmupWatch.Stop();
+            double ms = _warmupWatch.Elapsed.TotalMilliseconds;
+            _warmupElapsedMs += ms;
+            if (ms > _maxWarmupStepMs) _maxWarmupStepMs = ms;
         }
 
         /// <summary>

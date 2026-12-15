@@ -83,12 +83,13 @@ namespace Cosmimera.Bootstrap.Demo
                 AnimatorController controller = BuildController(assetDir, charId, modelPath);
                 GameObject prefab = BuildPrefab(assetDir, charId, modelAsset, controller, flipForward);
 
+                bool usesFinalAcg = string.Equals(modelPath, acgPath, StringComparison.OrdinalIgnoreCase);
                 entries.Add(new CharacterModelEntry(
                     charId,
                     displayName,
                     prefab,
                     controller,
-                    isProvisional: true,
+                    isProvisional: !usesFinalAcg,
                     sourceTaskId));
             }
 
@@ -106,7 +107,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             AssetDatabase.SaveAssets();
-            Debug.Log($"[CharacterModelTableBuilder] Updated {TableAssetPath} with {entries.Count} provisional characters.");
+            int provisionalCount = entries.FindAll(e => e.isProvisional).Count;
+            Debug.Log($"[CharacterModelTableBuilder] Updated {TableAssetPath} with {entries.Count} characters ({provisionalCount} provisional).");
         }
 
         private static void ReadMetadata(string assetDir, string charId,
