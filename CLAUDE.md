@@ -50,6 +50,7 @@ Batchmode 需要專案**沒有**在 Editor 中開啟（同一專案只能有一�
 | AI 批次設計宙獸概念 | `docs/design/creature-concept-pipeline.md` |
 | 角色設計概念、角色動作 | `docs/design/characters.md` |
 | 美術外包 prompt、驗收 `Art/_incoming/<task_id>` | `docs/design/art-asset-pipeline.md` |
+| 劇情總綱、88 角色聖經、校正後三層 ASCII 地圖與高密度時間軸 | `docs/story/STORY_CHAPTER_PLAN.md`、`docs/story/world_maps/WORLD_MAP_ATLAS.md` |
 | Google Drive `cosmos_chimera_forge` 角色／宙獸／招式模型對接與雙方更新 | `docs/forge-handoff.md` |
 | 畫風、渲染、沉浸感 | `docs/design/vision.md` |
 | 主畫面 HUD、手冊選單、任務提示、教學與對話 UI | `docs/design/ui.md` |

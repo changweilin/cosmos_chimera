@@ -19,11 +19,13 @@
 - **交付層級**：`L1` 基礎產出（圖、JSON、腳本）；`L2` 3D 網格／FBX／GLB 與動畫，缺漏項目列入 `manifest.missing`，不得以假檔充數。
 
 ## 任務類型
+> **現行 3D 建模管線收斂政策（`POLICY-3D-PIPELINE-20261215`）**：(1) **宙獸／招式建模只走 prompt-to-3D 路線**；(2) **角色建模只走 AI Blender 視覺繪製 3D 路線**；(3) **停用並移除宙獸概念圖（`creature-concept`）與 image-to-3D 路線**。
+
 | 任務 ID | 內容 | 依賴 |
 |---|---|---|
-| `character-concept` | 角色概念、立繪、T-pose 三視圖、表情集、道具 | — |
-| `creature-concept` | 宙獸四型態（幼/少/成/超載）立繪、三視圖、進化排列、體型對照 | — |
-| `model-rig` | 單一管線：image-to-3D → Blender 清理 → 綁骨 → 骨架動作（建模參考圖、骨架/動作規格、Blender 腳本；L2：GLB/FBX 模型與動畫）。輸入/輸出走雲端硬碟，可批次 | 雲端硬碟上的立繪包 |
+| `character-concept` | 角色設定規格、AI Blender 視覺繪製 3D 參考與道具清單 | — |
+| ~~`creature-concept`~~ | 已依 `POLICY-3D-PIPELINE-20261215` 移除（宙獸改由 prompt-to-3D 直接建模） | — |
+| `model-rig` | 單一管線：宙獸／招式 prompt-to-3D 或角色 AI Blender 視覺繪製 3D → Blender 清理 → 綁骨 → 骨架動作（L2：GLB/FBX 模型與動畫）。輸入/輸出走雲端硬碟，可批次 | 規格與 prompt |
 | ~~`animation-set`~~ | 已併入 `model-rig@2`，forge 不再產生；驗收工具仍接受舊包 | — |
 | `move-vfx` | 主動技特效分鏡、flipbook 序列圖、Unity 參數表；主動技是獨立圖鑑條目（`move_id`），宙獸只作示範施放者 | 可選示範宙獸 |
 | `passive-vfx` | 被動技效果提示動畫分鏡、圖層拆解、flipbook 序列圖與 Unity 參數表；僅於被動效果發揮影響力時短暫提示，不影響戰鬥系統、不連續重疊（`combat-feel.md#被動技效果視覺提示`） | 可選示範宙獸 |

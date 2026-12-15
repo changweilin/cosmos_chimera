@@ -1,6 +1,6 @@
 # Drive `cosmos_chimera_forge` 雙向對接窗口
 
-- **最後同步日期**：2026-12-14（遊戲端基準 `1f9a3a11`；已派發 20 項非 Unity 任務至 `game_inbox.json` 並同步 `_game_specs/` 規格差異）
+- **最後同步日期**：2026-12-15（整合 Forge `forge_rev: 44` 劇本總綱／88 角色聖經／3 層 ASCII 地圖／高密度時間軸至 `docs/story/`；落實 `POLICY-3D-PIPELINE-20261215`；完成實機地圖比對、新增 `P3-41` 執行計劃、原地更新 Drive 9 份 ASCII 地圖並於 `game_inbox.json` 派發 `STORY-03-GEO-FIX-SYNC`）
 - **Drive 交接窗口**：`GAME_SYNC_HANDOFF.md`（File ID：`1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX`，[開啟檔案](https://drive.google.com/file/d/1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX/view)）
 - **本專案職責邊界**：本專案維護 Unity 規則層、骨架／Animator／Socket 契約、`Data/` 與實機匯入；Drive 端維護角色／宙獸／招式模型、立繪、動作預覽與 QA。
 
@@ -79,4 +79,5 @@
 | 2026-12-07 | Game → Drive | 角色 158 動作／36 參數＋宙獸無武器／滑翔／七神獸＋招式化學＋VFX FBX 7.4 檔尾規格 | ✅ 已補推至 Drive（`GAME_SYNC_HANDOFF.md`＋`_game_specs/`） | `GAME_SYNC_HANDOFF.md` 已原地更新並上架 `_game_specs/` SSOT 規格包；待 Drive 端依此同步 `characters/_prompts/skeleton_actions.md`、`creatures/_prompts/skeleton_actions.md`、`AGENT_QUICKSTART.md` 與 `01b_vfx` FBX 7.4 檔尾 |
 | 2026-12-10 | Game → Drive | 60 素人戰鬥家（30M/30F）＋40 黑洞黨隊員（4部門×10屬性，男女各半）＋5 領導主席 `prompt.md`＋12 反派宙獸線／14 招式 | ✅ 已同步 Drive（`_game_specs/design/trainer-battles.md`＋`GAME_SYNC_HANDOFF.md`） | 60 素人＋40 黑洞黨隊員維持遊戲端 `NpcMeshes` 程序化生成不需建模；待 Drive 端產出 5 位黑洞黨領導／主席與 `p5-13` 反派宙獸／招式 VFX |
 | 2026-12-13 | Drive ↔ Game | 清理 Drive 17 份重複 `forge_outbox.json`（僅保留 `1qrF_E8B-zGzeEtpK-LM0bfNf0aNcEm-W`）；補收 `PA-25 rev 18`（接回 `SpecForTrainer` 性別／原型）、`PA-26 rev 5`（35 `GearKind`）、`P5-13-BLACK-HOLE-EXPANSION`（定案採用 19 線含舊淵古神章／綿羊／挽馬＋22 招 VFX）、`P5-14-CATALOG-130-AND-LOCOMOTION`（15 線含鐵砧裝甲犀牛與狐獴替換）；回覆 `AUD-05` 保留 `line_shadow_needlebat` | ✅ 已匯入、EditMode 624/624 全綠並回寫 `game_inbox.json` | 遊戲端待將 `Data/_incoming/p5-13-black-hole-19lines/`、`Data/_incoming/pa26/` 與 `line_metal_anvil_rhino` 轉入正式 `Data/_catalog/`；Forge 端依 `AUD-05` 補跑 `line_shadow_needlebat` v4＋7-Socket 並更新 `aligned_game_commit` |
-| 2026-12-14 | Game → Drive | 派發 20 項非 Unity 任務（資料／文案／平衡模擬／概念圖／純 C# 規則與審查）至 `game_inbox.json`，並單向同步 `2e171b52..1f9a3a11` 規格差異至 `_game_specs/` | 🔄 已派發待雲端 Neon 交付 | 本機端等待雲端交付前不動；待 `forge_outbox.json` 回報新 `forge_rev` 後驗收匯入 |
+| 2026-12-14 | Game → Drive | 派發 20 項非 Unity 任務（資料／文案／平衡模擬／概念圖／純 C# 規則與審查）至 `game_inbox.json`，並單向同步 `2e171b52..1f9a3a11` 規格差異至 `_game_specs/` | ✅ `forge_rev 40–43` 已於 `eae1f069` 匯入 | 見 `eae1f069` 與下方 2026-12-15 批次 |
+| 2026-12-15 | Drive ↔ Game | 接收並整合 `forge_rev: 44`（`STORY-01..04` 共 35 檔匯入 `docs/story/`）；落實 `POLICY-3D-PIPELINE-20261215`（移除 `P5-04` 宙獸概念圖與 image-to-3D 路線）；實機地圖地理比對：將可擴充項目寫入 `docs/roadmap/phase-3.md#P3-41`，空間矛盾（緯度帶／城牆有無與 7–10 m 尺度／ADR-0001+0011 單值高度場與獨立場景／搖籃星聚落邊界／BOSS-1 圈層）原地更新 Drive 9 份 ASCII 地圖並於 `game_inbox.json` 回覆 `decision_responses` 與派發 `STORY-03-GEO-FIX-SYNC` | ✅ 已整合並同步回 Drive | 待雲端 Neon 依新版 ASCII 地圖校正受影響章節總綱與 `ch00_s01` 後，批次展開 Ch.00-S02 起之後續 L2 劇本 |

@@ -19,7 +19,7 @@
 | 3. 批次初稿 | 每批 20–50 隻 JSON（符合 schema） | — |
 | 4. 一致性 | 去重、命名衝突、屬性分布、關係邊建議（`tools/validate-data`） | — |
 | 5. 數值初配 | 能力值、抗性、專精 | 平衡試玩 |
-| 6. 視覺 prompt | 四型態（三段進化＋超載）的概念圖 prompt，由 `../cosmos_chimera_forge` 產生 | 美術定稿 |
+| 6. 視覺與建模 prompt | 四型態（三段進化＋超載）的 **prompt-to-3D** 建模規格（`POLICY-3D-PIPELINE-20261215`：停用概念圖與 image-to-3D 路線），由 `../cosmos_chimera_forge` 產生 | 美術定稿 |
 | 7. 定稿 | 移入 `Data/creatures/` | ✅ 必須人工 |
 
 ## 文化原型準則
