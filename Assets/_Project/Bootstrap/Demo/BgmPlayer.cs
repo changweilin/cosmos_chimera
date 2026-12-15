@@ -1,5 +1,6 @@
 using Cosmimera.Core.Audio;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace Cosmimera.Bootstrap.Demo
 {
@@ -96,6 +97,21 @@ namespace Cosmimera.Bootstrap.Demo
             _fadeDuration = Mathf.Max(0.1f, fadeDuration);
             _fadeTimer = 0f;
             _isFading = true;
+        }
+
+        /// <summary>Routes both crossfade AudioSources to an optional Unity <see cref="AudioMixerGroup"/> (P7-03).</summary>
+        /// <remarks>Pre: initialized. Post: both internal AudioSources route to <paramref name="group"/>. Side effects: mutates outputAudioMixerGroup.</remarks>
+        public void SetOutputMixerGroup(AudioMixerGroup group)
+        {
+            if (_sourceA != null)
+            {
+                _sourceA.outputAudioMixerGroup = group;
+            }
+
+            if (_sourceB != null)
+            {
+                _sourceB.outputAudioMixerGroup = group;
+            }
         }
 
         /// <summary>Updates the user BGM bus volume multiplier in [0, 1] (P7-10).</summary>

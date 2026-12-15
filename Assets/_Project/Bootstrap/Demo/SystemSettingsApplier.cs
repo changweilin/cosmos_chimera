@@ -40,15 +40,21 @@ namespace Cosmimera.Bootstrap.Demo
             UitkRuntimeHost.ApplyTextScale(settings.Accessibility.UiTextScalePercent);
         }
 
-        /// <summary>Applies independent BGM, SFX, and Ambient audio bus volumes (P7-10).</summary>
+        /// <summary>Applies independent BGM, SFX, and Ambient audio bus volumes (P7-10 / P7-03).</summary>
         /// <remarks>Pre: settings non-null. Post: non-null audio targets updated. Side effects: mutates audio bus scales.</remarks>
         internal static void ApplyAudioBuses(
             UserSettings settings,
             BgmPlayer bgm = null,
             CombatFeedback feedback = null,
-            DungeonAudioDirector dungeonAudio = null)
+            DungeonAudioDirector dungeonAudio = null,
+            AudioMixerPipeline pipeline = null)
         {
             Contract.Requires(settings != null, "settings must not be null");
+            AudioMixerPipeline targetPipeline = pipeline != null ? pipeline : AudioMixerPipeline.Instance;
+            if (targetPipeline != null)
+            {
+                targetPipeline.ApplyUserSettings(settings);
+            }
             if (bgm != null)
             {
                 bgm.SetVolumeScale(settings.BgmVolume);

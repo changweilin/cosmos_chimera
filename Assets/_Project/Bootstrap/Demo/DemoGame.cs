@@ -62,6 +62,8 @@ namespace Cosmimera.Bootstrap.Demo
         [SerializeField] private Shader _waterShader;
         [SerializeField] private Shader _sceneryShader;
         [SerializeField] private BgmTable _bgmTable;
+        [SerializeField] private SfxTable _sfxTable;
+        [SerializeField] private UnityEngine.Audio.AudioMixer _audioMixer;
         [SerializeField] private CharacterModelTable _characterModels;
         [SerializeField] private ConceptPortraitTable _portraits;
         [SerializeField] private CreatureModelTable _creatureModels;
@@ -92,6 +94,7 @@ namespace Cosmimera.Bootstrap.Demo
         private Pcg32 _menuRng;
         private Camera _lobbyCamera;
         private BgmPlayer _bgm;
+        private AudioMixerPipeline _audioPipeline;
         private string _partyMsg = string.Empty;
         private InputActionMap _menuInput;
         private InputHints _menuHints;
@@ -181,6 +184,12 @@ namespace Cosmimera.Bootstrap.Demo
             bgmGo.transform.SetParent(transform, false);
             _bgm = bgmGo.AddComponent<BgmPlayer>();
             _bgm.Initialize(_bgmTable);
+
+            var audioGo = new GameObject("AudioMixerPipeline");
+            audioGo.transform.SetParent(transform, false);
+            _audioPipeline = audioGo.AddComponent<AudioMixerPipeline>();
+            _audioPipeline.Initialize(_sfxTable, _bgm, _audioMixer);
+
             _bgm.Play(BgmResolver.Town);
             ApplyLoadedUserSettings();
 
@@ -810,6 +819,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             setup.CreatureModels ??= _creatureModels;
             setup.MoveVfx ??= _moveVfx;
+            setup.SfxTable ??= _sfxTable;
             setup.AssetOverrides ??= _assetOverrides;
             if (_run != null)
             {
@@ -1258,6 +1268,7 @@ namespace Cosmimera.Bootstrap.Demo
             game._waterShader = UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>("Assets/_Project/Art/Shaders/ToonWater.shader");
             game._sceneryShader = UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>("Assets/_Project/Art/Shaders/ToonScenery.shader");
             game._bgmTable = UnityEditor.AssetDatabase.LoadAssetAtPath<BgmTable>("Assets/_Project/Audio/BgmTable.asset");
+            game._sfxTable = SfxTableBuilder.Build();
             game._characterModels = UnityEditor.AssetDatabase.LoadAssetAtPath<CharacterModelTable>(
                 CharacterModelTableBuilder.TableAssetPath);
             game._portraits = ConceptPortraitTableBuilder.Build();

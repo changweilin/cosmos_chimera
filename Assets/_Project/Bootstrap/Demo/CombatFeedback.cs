@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using Cosmimera.Combat;
+using Cosmimera.Core.Audio;
 using Cosmimera.Core.Contracts;
 using Cosmimera.GameData;
 using Cosmimera.Planet;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace Cosmimera.Bootstrap.Demo
 {
@@ -64,6 +66,8 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly AudioClip _steamClip;
         private readonly Shader _vfxShader;
         private readonly MoveVfxPlayer _moveVfx;
+        private readonly SfxTable _sfxTable;
+        private readonly AudioMixerPipeline _audioPipeline;
 
         private readonly List<FloatingText> _texts = new List<FloatingText>(MaxFloatingTexts);
         private readonly List<PulseVfx> _pulses = new List<PulseVfx>(MaxPulsePool);
@@ -97,14 +101,21 @@ namespace Cosmimera.Bootstrap.Demo
         /// Post: ready to emit feedback and draw floating texts.
         /// Side effects: adds an AudioSource component to <paramref name="host"/> and allocates AudioClips and optional VFX pool.
         /// </remarks>
-        public CombatFeedback(GameObject host, MoveVfxTable moveVfx = null)
+        public CombatFeedback(GameObject host, MoveVfxTable moveVfx = null, SfxTable sfxTable = null, AudioMixerPipeline audioPipeline = null)
         {
             Contract.Requires(host != null, "host GameObject required");
             _parent = host.transform;
+            _sfxTable = sfxTable;
+            _audioPipeline = audioPipeline;
             _audio = host.AddComponent<AudioSource>();
             _audio.playOnAwake = false;
             _audio.spatialBlend = 0f;
             _audio.volume = 0.45f;
+            AudioMixerGroup sfxGroup = _audioPipeline != null ? _audioPipeline.GetMixerGroup(AudioBus.Sfx) : null;
+            if (sfxGroup != null)
+            {
+                _audio.outputAudioMixerGroup = sfxGroup;
+            }
 
             _missClip = BuildNoiseWhooshClip("SfxMiss", 0.16f, 950f, 380f);
             _hitClip = BuildToneClip("SfxHit", 0.12f, 160f, 65f, 0.55f);
@@ -134,7 +145,7 @@ namespace Cosmimera.Bootstrap.Demo
             SpawnPulse(PrimitiveType.Capsule, worldPos + localUp * (radiusM * 0.5f), forward, localUp,
                 new Vector3(radiusM * 1.1f, radiusM * 0.8f, radiusM * 1.1f),
                 new Color(0.5f, 0.95f, 1f, 0.55f), 0.32f, expand: true);
-            Play(_missClip, 0.55f);
+            PlaySfx("sfx_hit_miss", worldPos, 0.55f, _missClip);
         }
 
         /// <summary>Records a damage popup, hit flash and impact SFX scaled by <paramref name="tier"/> (combat-feel.md#命中回饋分級).</summary>
@@ -144,7 +155,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// Side effects: plays SFX and spawns pooled VFX.
         /// </remarks>
         public void ShowHit(float3 worldPos, float3 forward, float3 localUp, float radiusM, int amount, Color elementColor,
-            HitTier tier, bool weakness, bool critical = false)
+            HitTier tier, bool weakness, bool critical = false, Element? element = null)
         {
             if (_disposed)
             {
@@ -189,7 +200,17 @@ namespace Cosmimera.Bootstrap.Demo
                     tier >= HitTier.Heavy ? 0.1f : 0.08f, expand: false);
             }
 
-            Play(_hitClip, big ? 0.85f : tier == HitTier.Medium ? 0.65f : 0.5f);
+            string hitSfxId = tier == HitTier.Knockout ? "sfx_hit_ko"
+                : critical ? "sfx_hit_crit"
+                : tier == HitTier.Heavy ? "sfx_hit_heavy"
+                : tier == HitTier.Medium ? "sfx_hit_medium"
+                : "sfx_hit_light";
+            float hitVol = big ? 0.85f : tier == HitTier.Medium ? 0.65f : 0.5f;
+            PlaySfx(hitSfxId, worldPos, hitVol, _hitClip);
+            if (element.HasValue)
+            {
+                PlayElementSfx(element.Value, "impact", worldPos, hitVol * 0.9f, null);
+            }
         }
 
         /// <summary>Boss crossed an HP phase line: shockwave ring and roar-like SFX (presentation only, combat-feel.md#BOSS-戰加強).</summary>
@@ -206,7 +227,7 @@ namespace Cosmimera.Bootstrap.Demo
                 0.6f, expand: true);
             SpawnPulse(PrimitiveType.Sphere, worldPos + localUp * (radiusM * 0.6f), forward, localUp,
                 Vector3.one * radiusM * 3.2f, new Color(1f, 1f, 1f, 0.5f), 0.3f, expand: true);
-            Play(_overloadClip, 0.8f);
+            PlaySfx("sfx_boss_roar_phase66", worldPos, 0.85f, _overloadClip, SphericalAudioConfig.WideHazard);
         }
 
         /// <summary>Records a heal/support popup and chime SFX.</summary>
@@ -267,7 +288,7 @@ namespace Cosmimera.Bootstrap.Demo
                     new Color(elementColor.r, elementColor.g, elementColor.b, 0.42f), 0.24f, expand: false);
             }
 
-            Play(_castClip, 0.28f);
+            PlayElementSfx(move.Element, "windup", casterPos, 0.55f, _castClip);
         }
 
         /// <summary>Records an overload activation banner, aura burst and power-up SFX.</summary>
@@ -301,7 +322,7 @@ namespace Cosmimera.Bootstrap.Demo
             SpawnPulse(PrimitiveType.Sphere, worldPos + localUp * (radiusM * 0.5f), forward, localUp,
                 Vector3.one * math.max(0.8f, radiusM * (perfect ? 2.2f : 1.6f)),
                 new Color(col.r, col.g, col.b, perfect ? 0.65f : 0.45f), perfect ? 0.28f : 0.18f, expand: perfect);
-            Play(perfect ? _healClip : _castClip, perfect ? 0.65f : 0.4f);
+            PlaySfx(perfect ? "sfx_guard_perfect" : "sfx_guard_block", worldPos, perfect ? 0.65f : 0.45f, perfect ? _healClip : _castClip);
         }
 
         /// <summary>Records a guard-break shockwave and label when the stance gauge fills (combat.md#格擋).</summary>
@@ -316,7 +337,7 @@ namespace Cosmimera.Bootstrap.Demo
             AddText(worldPos + localUp * (radiusM + 0.8f), localUp, "BREAK!", new Color(1f, 0.3f, 0.25f, 1f), 1.0f, true);
             SpawnPulse(PrimitiveType.Cylinder, worldPos + localUp * 0.15f, forward, localUp,
                 new Vector3(radiusM * 3.2f, 0.1f, radiusM * 3.2f), new Color(1f, 0.3f, 0.25f, 0.6f), 0.35f, expand: true);
-            Play(_hitClip, 0.8f);
+            PlaySfx("sfx_guard_break", worldPos, 0.8f, _hitClip);
         }
 
         /// <summary>Records a perfect-dodge afterimage and label (combat.md#完美閃避).</summary>
@@ -331,7 +352,7 @@ namespace Cosmimera.Bootstrap.Demo
             AddText(worldPos + localUp * (radiusM + 0.7f), localUp, "DODGE!", new Color(0.45f, 1f, 0.88f, 1f), 0.95f, true);
             SpawnPulse(PrimitiveType.Capsule, worldPos + localUp * (radiusM * 0.5f), forward, localUp,
                 new Vector3(radiusM * 1.4f, radiusM * 0.9f, radiusM * 1.4f), new Color(0.45f, 1f, 0.88f, 0.65f), 0.34f, expand: true);
-            Play(_missClip, 0.7f);
+            PlaySfx("sfx_dodge_roll", worldPos, 0.7f, _missClip);
         }
 
         /// <summary>Records a stagger burst and label when a unit's stagger gauge fills (combat.md#失衡與擊退).</summary>
@@ -360,7 +381,7 @@ namespace Cosmimera.Bootstrap.Demo
             AddText(worldPos + localUp * (radiusM + 1.0f), localUp, "偷襲會心!", new Color(1f, 0.78f, 0.2f, 1f), 1.15f, true);
             SpawnPulse(PrimitiveType.Cylinder, worldPos + localUp * 0.15f, forward, localUp,
                 new Vector3(radiusM * 3.4f, 0.1f, radiusM * 3.4f), new Color(1f, 0.62f, 0.18f, 0.65f), 0.36f, expand: true);
-            Play(_hitClip, 0.9f);
+            PlaySfx("sfx_backstab_ambush", worldPos, 0.9f, _hitClip);
         }
 
         /// <summary>Records a Z-A Plus Move empowerment flare and power chime SFX.</summary>
@@ -375,7 +396,7 @@ namespace Cosmimera.Bootstrap.Demo
             AddText(casterPos + localUp * (radiusM + 0.9f), localUp, "PLUS+", new Color(0.84f, 0.62f, 1f, 1f), 0.9f, true);
             SpawnPulse(PrimitiveType.Sphere, casterPos + localUp * (radiusM * 0.6f), forward, localUp,
                 Vector3.one * math.max(1.2f, radiusM * 2.4f), new Color(0.76f, 0.48f, 1f, 0.55f), 0.35f, expand: true);
-            Play(_overloadClip, 0.55f);
+            PlaySfx("sfx_plus_move_cast", casterPos, 0.65f, _overloadClip);
         }
 
         /// <summary>Records a PLA 3-stage alert state cue (? or !) above a wild creature or trainer.</summary>
@@ -390,7 +411,7 @@ namespace Cosmimera.Bootstrap.Demo
             bool alerted = state == AlertState.Alerted;
             Color col = alerted ? new Color(1f, 0.32f, 0.28f, 1f) : new Color(1f, 0.82f, 0.28f, 1f);
             AddText(worldPos + localUp * (radiusM + 0.9f), localUp, alerted ? "!" : "?", col, alerted ? 0.95f : 0.7f, alerted);
-            Play(_castClip, alerted ? 0.45f : 0.25f);
+            PlaySfx(alerted ? "sfx_alert_detected" : "sfx_alert_suspicious", worldPos, alerted ? 0.5f : 0.3f, _castClip);
         }
 
         /// <summary>Records an elemental conduction spark and chain damage popup.</summary>
@@ -407,7 +428,7 @@ namespace Cosmimera.Bootstrap.Demo
             AddText(worldPos + localUp * (radiusM + 0.65f), localUp, text, col, 0.85f, damage > 0);
             SpawnPulse(PrimitiveType.Sphere, worldPos + localUp * (radiusM * 0.5f), forward, localUp,
                 Vector3.one * math.max(0.9f, radiusM * 1.9f), new Color(col.r, col.g, col.b, 0.55f), 0.24f, expand: true);
-            Play(_electricClip, 0.55f);
+            PlaySfx("sfx_react_conduct", worldPos, 0.6f, _electricClip);
         }
 
         /// <summary>Records an elemental status ailment trigger popup, pulse ring, and SFX.</summary>
@@ -426,7 +447,8 @@ namespace Cosmimera.Bootstrap.Demo
             SpawnPulse(PrimitiveType.Cylinder, worldPos + localUp * 0.12f, fwd, localUp,
                 new Vector3(math.max(1.2f, radiusM * 2.4f), 0.05f, math.max(1.2f, radiusM * 2.4f)),
                 new Color(col.r, col.g, col.b, 0.55f), 0.32f, expand: true);
-            Play(isFrozen ? _shatterClip : ailment == Ailment.Shock ? _electricClip : _overloadClip, 0.45f);
+            string statusId = AilmentSfxId(ailment, isFrozen);
+            PlaySfx(statusId, worldPos, 0.55f, isFrozen ? _shatterClip : ailment == Ailment.Shock ? _electricClip : _overloadClip);
         }
 
         /// <summary>Records a cross-element ailment reaction burst label, dual pulse rings, and synthesized SFX.</summary>
@@ -453,7 +475,7 @@ namespace Cosmimera.Bootstrap.Demo
                 : reaction == AilmentReactionKind.HighVoltageConduction ? _electricClip
                 : reaction == AilmentReactionKind.MeltBurst || reaction == AilmentReactionKind.SteamExtinguish ? _steamClip
                 : _overloadClip;
-            Play(clip, 0.6f);
+            PlaySfx(ReactionSfxId(reaction), worldPos, 0.65f, clip);
         }
 
         /// <summary>Advances floating text and pulse VFX timers, and updates active ground field rings.</summary>
@@ -862,6 +884,81 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _audio.PlayOneShot(clip, volumeScale * _sfxVolumeScale);
             }
+        }
+
+        private void PlaySfx(string clipId, float3 worldPos, float volumeScale, AudioClip fallbackClip, SphericalAudioConfig? spatialConfig = null)
+        {
+            if (_audioPipeline != null)
+            {
+                if (_audioPipeline.PlaySpatialSfx(clipId, worldPos, volumeScale, spatialConfig, 0.04f, fallbackClip))
+                {
+                    return;
+                }
+            }
+
+            AudioClip resolved = (_sfxTable != null && !string.IsNullOrEmpty(clipId)) ? _sfxTable.Find(clipId) : null;
+            Play(resolved != null ? resolved : fallbackClip, volumeScale);
+        }
+
+        private void PlayElementSfx(Element element, string phase, float3 worldPos, float volumeScale, AudioClip fallbackClip)
+        {
+            AudioElement audioElem = ToAudioElement(element);
+            string clipId = SfxTable.ElementClipId(audioElem, phase);
+            PlaySfx(clipId, worldPos, volumeScale, fallbackClip);
+        }
+
+        private static AudioElement ToAudioElement(Element element)
+        {
+            return element switch
+            {
+                Element.Metal => AudioElement.Metal,
+                Element.Wood => AudioElement.Wood,
+                Element.Water => AudioElement.Water,
+                Element.Fire => AudioElement.Fire,
+                Element.Earth => AudioElement.Earth,
+                Element.Ice => AudioElement.Ice,
+                Element.Wind => AudioElement.Wind,
+                Element.Thunder => AudioElement.Thunder,
+                Element.Light => AudioElement.Light,
+                Element.Shadow => AudioElement.Shadow,
+                _ => AudioElement.Wood,
+            };
+        }
+
+        private static string AilmentSfxId(Ailment ailment, bool isFrozen)
+        {
+            if (isFrozen) return "sfx_status_freeze";
+            return ailment switch
+            {
+                Ailment.Burn => "sfx_status_burn",
+                Ailment.Frostbite => "sfx_status_freeze",
+                Ailment.Shock => "sfx_status_shock",
+                Ailment.Soaked => "sfx_status_soak",
+                Ailment.Toxin => "sfx_status_poison",
+                Ailment.Sunder => "sfx_status_bleed",
+                Ailment.Weighted => "sfx_status_petrify",
+                Ailment.Turbulent => "sfx_status_gale_bind",
+                Ailment.Dazzle => "sfx_status_blind",
+                Ailment.Eclipse => "sfx_status_curse",
+                _ => "sfx_status_burn",
+            };
+        }
+
+        private static string ReactionSfxId(AilmentReactionKind reaction)
+        {
+            return reaction switch
+            {
+                AilmentReactionKind.SteamExtinguish => "sfx_react_steam",
+                AilmentReactionKind.MeltBurst => "sfx_react_steam",
+                AilmentReactionKind.HighVoltageConduction => "sfx_react_conduct",
+                AilmentReactionKind.FlashFreeze => "sfx_react_freeze",
+                AilmentReactionKind.Shatter => "sfx_react_shatter",
+                AilmentReactionKind.HeavySlam => "sfx_react_shatter",
+                AilmentReactionKind.AirflowSpread => "sfx_react_updraft",
+                AilmentReactionKind.LightShadowClash => "sfx_react_shadow_pulse",
+                AilmentReactionKind.ToxicIgnition => "sfx_react_shadow_pulse",
+                _ => "sfx_react_steam",
+            };
         }
 
         private static void DestroyClip(AudioClip clip)

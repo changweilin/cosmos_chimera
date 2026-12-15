@@ -1,7 +1,9 @@
+using Cosmimera.Core.Audio;
 using Cosmimera.Core.Contracts;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Audio;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -105,23 +107,25 @@ namespace Cosmimera.Bootstrap.Demo
         /// Post: AudioSources and AudioReverbFilter created; loops start muted until atmosphere weight rises.
         /// Side effects: creates child GameObjects and AudioSources/Clips.
         /// </remarks>
-        public void Configure(Transform player, DungeonAtmosphere atmosphere)
+        public void Configure(Transform player, DungeonAtmosphere atmosphere, SfxTable sfxTable = null, AudioMixerPipeline audioPipeline = null)
         {
             Contract.Requires(player != null && atmosphere != null, "player and atmosphere required");
             Contract.Requires(_player == null, "configure once");
             _player = player;
             _atmosphere = atmosphere;
 
-            _droneClip = LoadOrFallback("amb_dungeon_drone.wav", 52f, 2.0f, true, out _ownsDrone);
-            _windClip = LoadOrFallback("amb_dungeon_cavern_wind.wav", 110f, 2.0f, true, out _ownsWind);
-            _distantEchoClip = LoadOrFallback("sfx_dungeon_distant_echo.wav", 240f, 0.45f, false, out _ownsDistant);
-            _footstepEchoClip = LoadOrFallback("sfx_dungeon_footstep_echo.wav", 160f, 0.18f, false, out _ownsFootstep);
-            _eliteStingClip = LoadOrFallback("sfx_dungeon_elite_sting.wav", 196f, 0.65f, false, out _ownsElite);
-            _bossStingClip = LoadOrFallback("sfx_dungeon_boss_sting.wav", 98f, 0.9f, false, out _ownsBoss);
+            _droneClip = LoadOrFallback(sfxTable, "amb_dungeon_drone.wav", 52f, 2.0f, true, out _ownsDrone);
+            _windClip = LoadOrFallback(sfxTable, "amb_dungeon_cavern_wind.wav", 110f, 2.0f, true, out _ownsWind);
+            _distantEchoClip = LoadOrFallback(sfxTable, "sfx_dungeon_distant_echo.wav", 240f, 0.45f, false, out _ownsDistant);
+            _footstepEchoClip = LoadOrFallback(sfxTable, "sfx_dungeon_footstep_echo.wav", 160f, 0.18f, false, out _ownsFootstep);
+            _eliteStingClip = LoadOrFallback(sfxTable, "sfx_dungeon_elite_sting.wav", 196f, 0.65f, false, out _ownsElite);
+            _bossStingClip = LoadOrFallback(sfxTable, "sfx_dungeon_boss_sting.wav", 98f, 0.9f, false, out _ownsBoss);
 
-            _droneSource = CreateSource("DungeonDrone", _droneClip, loop: true);
-            _windSource = CreateSource("DungeonCavernWind", _windClip, loop: true);
-            _sfxSource = CreateSource("DungeonSfx", null, loop: false);
+            AudioMixerGroup ambientGroup = audioPipeline != null ? audioPipeline.GetMixerGroup(AudioBus.Ambient) : null;
+            AudioMixerGroup sfxGroup = audioPipeline != null ? audioPipeline.GetMixerGroup(AudioBus.Sfx) : null;
+            _droneSource = CreateSource("DungeonDrone", _droneClip, loop: true, ambientGroup);
+            _windSource = CreateSource("DungeonCavernWind", _windClip, loop: true, ambientGroup);
+            _sfxSource = CreateSource("DungeonSfx", null, loop: false, sfxGroup);
             _reverb = _sfxSource.gameObject.AddComponent<AudioReverbFilter>();
             _reverb.reverbPreset = AudioReverbPreset.Cave;
             _reverb.enabled = false;
@@ -259,7 +263,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private AudioSource CreateSource(string childName, AudioClip clip, bool loop)
+        private AudioSource CreateSource(string childName, AudioClip clip, bool loop, AudioMixerGroup mixerGroup)
         {
             var go = new GameObject(childName);
             go.transform.SetParent(transform, false);
@@ -269,11 +273,25 @@ namespace Cosmimera.Bootstrap.Demo
             src.playOnAwake = false;
             src.spatialBlend = 0f;
             src.volume = 0f;
+            if (mixerGroup != null)
+            {
+                src.outputAudioMixerGroup = mixerGroup;
+            }
             return src;
         }
 
-        private static AudioClip LoadOrFallback(string fileName, float fallbackHz, float fallbackSeconds, bool loop, out bool owned)
+        private static AudioClip LoadOrFallback(SfxTable sfxTable, string fileName, float fallbackHz, float fallbackSeconds, bool loop, out bool owned)
         {
+            if (sfxTable != null)
+            {
+                string id = System.IO.Path.GetFileNameWithoutExtension(fileName);
+                AudioClip fromTable = sfxTable.Find(id);
+                if (fromTable != null)
+                {
+                    owned = false;
+                    return fromTable;
+                }
+            }
 #if UNITY_EDITOR
             AudioClip loaded = AssetDatabase.LoadAssetAtPath<AudioClip>(AudioDir + fileName);
             if (loaded != null)

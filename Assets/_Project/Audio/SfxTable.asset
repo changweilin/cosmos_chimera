@@ -1,0 +1,181 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ccafb75f0e603a145ada99fa02914efb, type: 3}
+  m_Name: SfxTable
+  m_EditorClassIdentifier: Cosmimera.Bootstrap::Cosmimera.Bootstrap.Demo.SfxTable
+  entries:
+  - id: amb_dungeon_cavern_wind
+    clip: {fileID: 8300000, guid: c54e7512a4f27eb4bb0fbef2f84062a3, type: 3}
+  - id: amb_dungeon_drone
+    clip: {fileID: 8300000, guid: 16e93fa829348524985e9f50d47751b3, type: 3}
+  - id: amb_weather_gale
+    clip: {fileID: 8300000, guid: e7f36d9b0f58d40409c520fd2cb63fa5, type: 3}
+  - id: amb_weather_ocean_waves
+    clip: {fileID: 8300000, guid: 910945e3fe5fffb47a66a116420bf9dd, type: 3}
+  - id: amb_weather_thunderstorm
+    clip: {fileID: 8300000, guid: 39083aa44ecb4ce42a792fcd2ad9d92b, type: 3}
+  - id: amb_weather_underwater
+    clip: {fileID: 8300000, guid: 22323e32f21e44d4f87149c1689a9a3b, type: 3}
+  - id: sfx_alert_detected
+    clip: {fileID: 8300000, guid: 8779aea5f2870bc45802804e42801796, type: 3}
+  - id: sfx_alert_suspicious
+    clip: {fileID: 8300000, guid: 706cd56e121f3f442a52dd8adcc3d97c, type: 3}
+  - id: sfx_backstab_ambush
+    clip: {fileID: 8300000, guid: 2758edb21f10aa84cb2891e45ebbcc83, type: 3}
+  - id: sfx_boss_roar_giant
+    clip: {fileID: 8300000, guid: c7f5e3489569cb4408549b7ae041086e, type: 3}
+  - id: sfx_boss_roar_phase33
+    clip: {fileID: 8300000, guid: df4a60d752d61bc4da921d31d6c9901e, type: 3}
+  - id: sfx_boss_roar_phase66
+    clip: {fileID: 8300000, guid: 3d8b4f039d8ab9042896c1237bd74343, type: 3}
+  - id: sfx_capture_escape
+    clip: {fileID: 8300000, guid: a00aa474d29f0d445ad27a9db847ce11, type: 3}
+  - id: sfx_capture_shake
+    clip: {fileID: 8300000, guid: 66ac20033ceb1894ca6310938ba46054, type: 3}
+  - id: sfx_capture_success
+    clip: {fileID: 8300000, guid: 46269bbc815d836419fa620a48b9a1c0, type: 3}
+  - id: sfx_capture_throw
+    clip: {fileID: 8300000, guid: cdf8dc7d57b13e749bc29289930da8b5, type: 3}
+  - id: sfx_dodge_roll
+    clip: {fileID: 8300000, guid: 41bb338d8d408bd408d3243e4181cf95, type: 3}
+  - id: sfx_dungeon_boss_sting
+    clip: {fileID: 8300000, guid: 00b1b2cab235fb34cbf57b94a76717c5, type: 3}
+  - id: sfx_dungeon_distant_echo
+    clip: {fileID: 8300000, guid: 8879421868c87a74db3b3588223d53a6, type: 3}
+  - id: sfx_dungeon_elite_sting
+    clip: {fileID: 8300000, guid: a1f034b843628d448956c02d691eae15, type: 3}
+  - id: sfx_dungeon_footstep_echo
+    clip: {fileID: 8300000, guid: 76b7d6f77c6843d498c49a148f0c36e6, type: 3}
+  - id: sfx_egg_crack
+    clip: {fileID: 8300000, guid: 87f5c7b50d2d8b94f81eee87c5827e5e, type: 3}
+  - id: sfx_egg_hatch
+    clip: {fileID: 8300000, guid: b11a607d6be591a4899c24771eb40879, type: 3}
+  - id: sfx_el_earth_impact
+    clip: {fileID: 8300000, guid: 3d25c620563d55545a9fa902d01f4282, type: 3}
+  - id: sfx_el_earth_windup
+    clip: {fileID: 8300000, guid: cf0edfbdd2397b94690aea087600580f, type: 3}
+  - id: sfx_el_fire_impact
+    clip: {fileID: 8300000, guid: 53e23f9c751635b43b5ff04b48c32459, type: 3}
+  - id: sfx_el_fire_windup
+    clip: {fileID: 8300000, guid: b659af405082b2a4ca20136a05782175, type: 3}
+  - id: sfx_el_ice_impact
+    clip: {fileID: 8300000, guid: bdc0436ea6731584e912a7bc62547e33, type: 3}
+  - id: sfx_el_ice_windup
+    clip: {fileID: 8300000, guid: 092cf02c2a5346e4d82e6e5f4a648e6e, type: 3}
+  - id: sfx_el_light_impact
+    clip: {fileID: 8300000, guid: 71f2606363c2f8148841312c7eafbe1e, type: 3}
+  - id: sfx_el_light_windup
+    clip: {fileID: 8300000, guid: 221ccdc47f5156f4e916417690635326, type: 3}
+  - id: sfx_el_metal_impact
+    clip: {fileID: 8300000, guid: 258c3ea34fe9fa64ea78a48284446bbe, type: 3}
+  - id: sfx_el_metal_windup
+    clip: {fileID: 8300000, guid: 2e0779fe4bee7fa488352a03fb80e8cb, type: 3}
+  - id: sfx_el_shadow_impact
+    clip: {fileID: 8300000, guid: 473d404667f40494198c8fda46535b27, type: 3}
+  - id: sfx_el_shadow_windup
+    clip: {fileID: 8300000, guid: 1c8061df3024d9f4da972507d46c02f0, type: 3}
+  - id: sfx_el_thunder_impact
+    clip: {fileID: 8300000, guid: 940f32e1b75de0940b9ae69e1d078199, type: 3}
+  - id: sfx_el_thunder_windup
+    clip: {fileID: 8300000, guid: fab523567378ac74995ac9c5c6c18687, type: 3}
+  - id: sfx_el_water_impact
+    clip: {fileID: 8300000, guid: 3d1b31099b8d7724e89dd7cfad0638f3, type: 3}
+  - id: sfx_el_water_windup
+    clip: {fileID: 8300000, guid: fb0079763cdafb04fbe2818ab41daef7, type: 3}
+  - id: sfx_el_wind_impact
+    clip: {fileID: 8300000, guid: 03472600339ec674a9819b5ba237d797, type: 3}
+  - id: sfx_el_wind_windup
+    clip: {fileID: 8300000, guid: 66481b7ecb3e0a24e8bbcee9905e311a, type: 3}
+  - id: sfx_el_wood_impact
+    clip: {fileID: 8300000, guid: 6fa4982fd602520439865b9556b93855, type: 3}
+  - id: sfx_el_wood_windup
+    clip: {fileID: 8300000, guid: ee21da5bcd8426d4998975b8aded62e7, type: 3}
+  - id: sfx_evolution_charge
+    clip: {fileID: 8300000, guid: 69c6d9bca835b1048ab7f52a18e71c0f, type: 3}
+  - id: sfx_evolution_complete
+    clip: {fileID: 8300000, guid: 6eeb2d65255557649b7de895e2a925ac, type: 3}
+  - id: sfx_guard_block
+    clip: {fileID: 8300000, guid: 69a23f00dd585a7408ad5cb68da979fe, type: 3}
+  - id: sfx_guard_break
+    clip: {fileID: 8300000, guid: 47e8142ac8506754aaf888cda4e6910f, type: 3}
+  - id: sfx_guard_perfect
+    clip: {fileID: 8300000, guid: 8c84dcba08a7c664f80900e1cc7c0f3f, type: 3}
+  - id: sfx_hit_crit
+    clip: {fileID: 8300000, guid: 4a70bd93efb24524496d23249fd18ab8, type: 3}
+  - id: sfx_hit_heavy
+    clip: {fileID: 8300000, guid: 2219db190059ce2428fe98a320c752ee, type: 3}
+  - id: sfx_hit_ko
+    clip: {fileID: 8300000, guid: 2ad0e5df7f35a4749b77e72fdc589b73, type: 3}
+  - id: sfx_hit_light
+    clip: {fileID: 8300000, guid: b415d8f72836f0f44b027957be46ad34, type: 3}
+  - id: sfx_hit_medium
+    clip: {fileID: 8300000, guid: 4f3630fae60e54e4f816e8ff6191c7a8, type: 3}
+  - id: sfx_hit_miss
+    clip: {fileID: 8300000, guid: 5dd12a8007d9d58448bfc02d107cb418, type: 3}
+  - id: sfx_life_cook_complete
+    clip: {fileID: 8300000, guid: fd026c55cc939e24e905433a728a91ab, type: 3}
+  - id: sfx_life_gather
+    clip: {fileID: 8300000, guid: 8fa6f1e9b66a8594d9be6ff360eb3b3e, type: 3}
+  - id: sfx_life_gem_drop
+    clip: {fileID: 8300000, guid: 01c68c08370b1ab46892b4f507dede10, type: 3}
+  - id: sfx_life_mine_hit
+    clip: {fileID: 8300000, guid: 9deaf6ef544bd5f429c57535df1871a8, type: 3}
+  - id: sfx_plus_move_cast
+    clip: {fileID: 8300000, guid: 28b43901a0af28b48b17c08a6245507f, type: 3}
+  - id: sfx_react_conduct
+    clip: {fileID: 8300000, guid: 93bcdfd85b9d906428bdffc58b98601b, type: 3}
+  - id: sfx_react_freeze
+    clip: {fileID: 8300000, guid: ddbe31caaae159f43bc23bf497de7e88, type: 3}
+  - id: sfx_react_shadow_pulse
+    clip: {fileID: 8300000, guid: cce610fafe5ce154abddba081783258c, type: 3}
+  - id: sfx_react_shatter
+    clip: {fileID: 8300000, guid: ddf8b59cc26b65c4f9e31d994c3dd4d3, type: 3}
+  - id: sfx_react_steam
+    clip: {fileID: 8300000, guid: 3c976da9a2acb9e43bf022a7c905ebf8, type: 3}
+  - id: sfx_react_updraft
+    clip: {fileID: 8300000, guid: a372e80d9ea36384db12cfff8ff1ef5d, type: 3}
+  - id: sfx_status_bleed
+    clip: {fileID: 8300000, guid: 3fc2b322cfcff054dbf4b38f2e94fa5e, type: 3}
+  - id: sfx_status_blind
+    clip: {fileID: 8300000, guid: 16cd572fceb37fd489fc616d0e52eb24, type: 3}
+  - id: sfx_status_burn
+    clip: {fileID: 8300000, guid: e8c8c4f8e4633794ba50dafe03eec7da, type: 3}
+  - id: sfx_status_curse
+    clip: {fileID: 8300000, guid: 05557f397e5de7f4881c8c92e80f0e5b, type: 3}
+  - id: sfx_status_freeze
+    clip: {fileID: 8300000, guid: 04d6edad75e6cd34f9aa26f556e80dc6, type: 3}
+  - id: sfx_status_gale_bind
+    clip: {fileID: 8300000, guid: 7e2f0b86d01cea3498b48b128fa5193f, type: 3}
+  - id: sfx_status_petrify
+    clip: {fileID: 8300000, guid: 5df31d70aa870064fb8aec7c5bcedeb5, type: 3}
+  - id: sfx_status_poison
+    clip: {fileID: 8300000, guid: c79e2671fe038ba4e8f4330c3fc21d00, type: 3}
+  - id: sfx_status_shock
+    clip: {fileID: 8300000, guid: 0cac7735d2a47094d9177ac29e816c93, type: 3}
+  - id: sfx_status_soak
+    clip: {fileID: 8300000, guid: 82023cbc851865d4bb844729c594dbd1, type: 3}
+  - id: sfx_ui_cancel
+    clip: {fileID: 8300000, guid: bf4139184dac0bb46a64aee5c0ff62b8, type: 3}
+  - id: sfx_ui_confirm
+    clip: {fileID: 8300000, guid: 983c675ea966812408aaf8a62bf09453, type: 3}
+  - id: sfx_ui_cursor
+    clip: {fileID: 8300000, guid: bde4988cf764a764ba0531a2a2d29bf4, type: 3}
+  - id: sfx_ui_error
+    clip: {fileID: 8300000, guid: 8f8de1eceb87e8049b152005f08f0512, type: 3}
+  - id: sfx_ui_level_up
+    clip: {fileID: 8300000, guid: b9f1272bce720134da1d455621e4a9f0, type: 3}
+  - id: sfx_ui_party_switch
+    clip: {fileID: 8300000, guid: 81c14c4a4e56e12459ae916f5c65ddca, type: 3}
+  - id: sfx_ui_quest_complete
+    clip: {fileID: 8300000, guid: ac2bd84e3acbcae45ac1d21b821e129d, type: 3}
+  - id: sfx_weather_thunder_clap
+    clip: {fileID: 8300000, guid: c04c012642f2bfd4ba3fe08b118b6e74, type: 3}

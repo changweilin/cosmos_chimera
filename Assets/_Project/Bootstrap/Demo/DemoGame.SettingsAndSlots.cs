@@ -72,7 +72,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             SystemSettingsApplier.ApplyAll(_settings, _perfMonitor, _actions);
-            SystemSettingsApplier.ApplyAudioBuses(_settings, _bgm);
+            SystemSettingsApplier.ApplyAudioBuses(_settings, _bgm, pipeline: _audioPipeline);
             if (_menuHints != null)
             {
                 _menuHints.GlyphStyle = _settings.GlyphStyle;

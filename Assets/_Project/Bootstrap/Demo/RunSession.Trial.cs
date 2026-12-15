@@ -245,7 +245,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _dungeonMood = gameObject.AddComponent<DungeonAtmosphere>();
                 _dungeonMood.Configure(_rig.Camera, _rig.Sun, _rig.Character.transform, DungeonMood.For(spec.Id));
                 _dungeonAudio = gameObject.AddComponent<DungeonAudioDirector>();
-                _dungeonAudio.Configure(_rig.Character.transform, _dungeonMood);
+                _dungeonAudio.Configure(_rig.Character.transform, _dungeonMood, _setup.SfxTable, AudioMixerPipeline.Instance);
                 if (_setup.Services?.Settings != null)
                 {
                     SystemSettingsApplier.ApplyAudioBuses(_setup.Services.Settings, dungeonAudio: _dungeonAudio);
@@ -846,7 +846,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _dungeonMood = gameObject.AddComponent<DungeonAtmosphere>();
                 _dungeonMood.Configure(_rig.Camera, _rig.Sun, _rig.Character.transform, DungeonMood.For(_trial.Spec.Id));
                 _dungeonAudio = gameObject.AddComponent<DungeonAudioDirector>();
-                _dungeonAudio.Configure(_rig.Character.transform, _dungeonMood);
+                _dungeonAudio.Configure(_rig.Character.transform, _dungeonMood, _setup.SfxTable, AudioMixerPipeline.Instance);
                 if (_setup.Services?.Settings != null)
                 {
                     SystemSettingsApplier.ApplyAudioBuses(_setup.Services.Settings, dungeonAudio: _dungeonAudio);

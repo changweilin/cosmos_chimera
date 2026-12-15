@@ -17,7 +17,7 @@
 | P7-02g | 好友教學任務鏈＋首次 2vs2 BOSS 戰：冒險操作、1vs1 野外戰、捕捉道具（交付器皿與收服、輪替）、治療道具教學、抵達巢穴；BOSS＋宿敵 vs 玩家＋好友（2vs2 教學）；全滅回營地 | 任務鏈與 2vs2 教學戰 PlayMode 測試；`RunPlan`／`Encounter` 契約變更 | 🟨 |
 | P7-02h | 完成結算與主世界（大廳）入口：解鎖自身角色圖鑑、開放大廳（自由選擇隨機世界或下一個主線劇情）、移除大廳首次選御三家；更新 `demo-runbook.md` | 完成後大廳可選隨機世界或下一個主線劇情 | ✅ |
 | P7-02i | 文案：好友／宿敵台詞、任務提示（世界觀後續待補） | `validate-data` 0 error | 🟨 |
-| P7-03 | 音效與音樂整合、屬性音效辨識、AudioMixer 管線（匯流排、對話／戰鬥 BGM Ducking、球面 3D 空間衰減、音檔 Vorbis/ADPCM 壓縮與 LoadType 記憶體最佳化） | 十屬性音效可區分；音量匯流排與記憶體占用達標 | ⬜ |
+| P7-03 | 音效與音樂整合、屬性音效辨識、AudioMixer 管線（`SfxTable` 83 音檔＋`BgmTable` 25 首、`AudioMixerPipeline` 六匯流排與對話／戰鬥／水下／暫停 Ducking 與低通、`SphericalAudioAttenuation` 球面 3D 空間衰減與切平面聲像、`AudioImportPolicy`／`AudioImportOptimizer` 全 108 音檔 ADPCM/Vorbis/Streaming 重匯入，估算常駐 5.13 MB / 64 MB） | 十屬性音效可區分；音量匯流排與記憶體占用達標 | 🟨 |
 | P7-04 | 商店頁文案、署名/授權頁 | 授權條款全數滿足 | ⬜ |
 | P7-05 | 發行建置管線與版本號 | CI 產出可安裝建置 | 🟦 |
 | P7-05a | D0 打包發布失敗回復（P7-05 子項） | checksum／目錄／ZIP 發布失敗後可重試；競態版本保留檔不被誤刪 | ✅ |

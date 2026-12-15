@@ -167,8 +167,9 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 if (ev.TargetId == Encounter.PlayerCharacterId)
                 {
+                    Element? playerHitElem = move != null ? move.Element : (Element?)null;
                     _feedback.ShowHit(targetPos, targetFwd, targetUp, targetRadius, ev.Amount, elemColor,
-                        ev.IsCritical ? HitTier.Medium : HitTier.Light, false, ev.IsCritical);
+                        ev.IsCritical ? HitTier.Medium : HitTier.Light, false, ev.IsCritical, playerHitElem);
                     _hitFeel?.PlayPlayerHit();
                     return;
                 }
@@ -184,7 +185,7 @@ namespace Cosmimera.Bootstrap.Demo
                     tier = tier == HitTier.Light ? HitTier.Medium : HitTier.Heavy;
                 }
                 _feedback.ShowHit(targetPos, targetFwd, targetUp, targetRadius, ev.Amount, elemColor, tier,
-                    HitFeel.IsWeakness(resist, ev.Amount), ev.IsCritical);
+                    HitFeel.IsWeakness(resist, ev.Amount), ev.IsCritical, hitElement);
                 AddFeelTarget(ev.SourceId, ev.Slot, ev.TargetId, tier, (src != null && src.IsBoss) || dst.IsBoss,
                     math.distance(targetPos, playerPos));
                 if (knockedOut && dst.Side == EncounterSide.Wild)
@@ -252,11 +253,19 @@ namespace Cosmimera.Bootstrap.Demo
             Element element = fire ? Element.Fire : ev.Kind == EncounterEventKind.Quaked ? Element.Earth : Element.Thunder;
             Color thunder = PlaceholderCreatureViewFactory.ColorOf(element);
             HitTier tier = fire ? HitTier.Light : HitTier.Heavy;
+            if (ev.Kind == EncounterEventKind.Struck)
+            {
+                AudioMixerPipeline.Instance?.PlaySpatialSfx(
+                    "sfx_weather_thunder_clap",
+                    playerPos,
+                    0.9f,
+                    Cosmimera.Core.Audio.SphericalAudioConfig.WideHazard);
+            }
             if (ev.TargetId == Encounter.PlayerCharacterId)
             {
                 float3 fwd = _rig.Character != null ? (float3)_rig.Character.transform.forward : new float3(0f, 0f, 1f);
                 _feedback.ShowHit(playerPos, fwd, _rig.Config.ToDirection(playerPos), _balance.Collision.CharacterMm * 0.001f,
-                    ev.Amount, thunder, tier, false);
+                    ev.Amount, thunder, tier, false, false, element);
                 _hitFeel?.PlayPlayerHit();
                 _characterAnimDriver?.TriggerHitReact();
                 return;
@@ -265,7 +274,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (ev.TargetId < 0 || ev.TargetId >= _encounter.Units.Count) return;
             EncounterUnit dst = _encounter.Units[ev.TargetId];
             _feedback.ShowHit(dst.Position, dst.Forward, _rig.Config.ToDirection(dst.Position), dst.BodyRadiusM, ev.Amount,
-                thunder, tier, false);
+                thunder, tier, false, false, element);
         }
 
         private static int[][] NewFeelTargets()

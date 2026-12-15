@@ -277,6 +277,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public MoveVfxTable MoveVfx;
 
+        /// <summary>Optional SFX and ambient audio table (P7-03); null falls back to procedural placeholder clips.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public SfxTable SfxTable;
+
         /// <summary>Optional imported WorldProps GLB override provider (P1-16); null uses procedural meshes.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public IAssetMeshProvider AssetOverrides;
@@ -948,7 +952,7 @@ namespace Cosmimera.Bootstrap.Demo
             _quickSummonAction = _runInput.FindAction("QuickSummon", throwIfNotFound: false);
             _quickUseAction = _runInput.FindAction("QuickUse", throwIfNotFound: false);
             _cycleItemPrevAction = _runInput.FindAction("CycleItemPrev", throwIfNotFound: false);
-            _feedback = new CombatFeedback(gameObject, setup.MoveVfx);
+            _feedback = new CombatFeedback(gameObject, setup.MoveVfx, setup.SfxTable, AudioMixerPipeline.Instance);
             _menuInput = actions.FindActionMap("DemoMenu", true).Clone();
             _menuUp = _menuInput.FindAction("Up", true);
             _menuDown = _menuInput.FindAction("Down", true);
@@ -3571,24 +3575,70 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            if (AudioMixerPipeline.Instance != null && _rig != null && _rig.Character != null && _setup != null && _setup.Radius > 0f)
+            {
+                AudioMixerPipeline.Instance.SetSpatialContext(_rig.Character.transform, _setup.Radius);
+            }
+
             int region = _region >= 0 ? _region : _plan.LandingRegion;
             if (region < 0 || region >= _plan.Regions.Count)
             {
                 return;
             }
 
+            bool isUnderwater = _encounter != null && _encounter.IsPlayerUnderwater;
+            bool inCombat = _team != null && _team.InCombat;
+
             if (region == _plan.BossRegion && _bossDownAtMs < 0)
             {
                 PlanetSize size = BossDraw.SizeFor(BossDraw.Stage(_plan.Seed, CreatureStage.Adult));
                 string bossTrack = BgmResolver.ResolveBossBgm(size);
-                BgmPlayer.Instance.ApplyRouting(new AudioRoutingContext(AudioGameState.Boss, bossTrack));
+                var bossCtx = new AudioRoutingContext(AudioGameState.Boss, bossTrack, isUnderwaterOverride: isUnderwater);
+                BgmPlayer.Instance.ApplyRouting(bossCtx);
+                AudioMixerPipeline.Instance?.ApplyRoutingState(bossCtx);
+                UpdateWeatherAmbient(region, isUnderwater);
                 return;
             }
 
             RunRegion r = _plan.Regions[region];
             IReadOnlyList<string> tags = (_setup != null && _setup.PlanetType != null) ? _setup.PlanetType.TerrainTags : null;
             string track = BgmResolver.ResolveRegionBgm(r.ThemeId, tags);
-            BgmPlayer.Instance.ApplyRouting(new AudioRoutingContext(AudioGameState.Exploration, track));
+            AudioGameState state = isUnderwater
+                ? AudioGameState.Underwater
+                : (inCombat ? AudioGameState.NormalCombat : AudioGameState.Exploration);
+            var ctx = new AudioRoutingContext(state, track, isUnderwaterOverride: isUnderwater);
+            BgmPlayer.Instance.ApplyRouting(ctx);
+            AudioMixerPipeline.Instance?.ApplyRoutingState(ctx);
+            UpdateWeatherAmbient(region, isUnderwater);
+        }
+
+        private void UpdateWeatherAmbient(int region, bool isUnderwater)
+        {
+            AudioMixerPipeline pipeline = AudioMixerPipeline.Instance;
+            if (pipeline == null)
+            {
+                return;
+            }
+
+            if (isUnderwater)
+            {
+                pipeline.SetWeatherAmbient("amb_weather_underwater", 0.32f, 0.8f);
+                return;
+            }
+
+            if (_weather != null)
+            {
+                WeatherKind wk = (WeatherKind)_weather.RegionAt(region);
+                string ambId = wk switch
+                {
+                    WeatherKind.Thunderstorm => "amb_weather_thunderstorm",
+                    WeatherKind.Gale => "amb_weather_gale",
+                    WeatherKind.Blizzard => "amb_weather_gale",
+                    WeatherKind.Rain => "amb_weather_ocean_waves",
+                    _ => null,
+                };
+                pipeline.SetWeatherAmbient(ambId, 0.24f, 1.2f);
+            }
         }
 
         // REQ: level-progression.md#經驗分配 — each battle keeps its own appearance record, reset when the next starts.
