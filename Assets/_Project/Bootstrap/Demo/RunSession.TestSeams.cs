@@ -634,6 +634,7 @@ namespace Cosmimera.Bootstrap.Demo
         internal Vector4 SurfaceWeatherForTests => _terrainMaterial.GetVector(SurfaceWeatherId);
         internal float SaltSprayForTests => _terrainMaterial.GetFloat(SaltSprayId);
         internal float AshCoverForTests => _terrainMaterial.GetFloat(AshCoverId);
+        internal float RadDustForTests => _terrainMaterial.GetFloat(RadDustId);
 
         private (WeatherState state, WeatherProfile profile)? _previewClimate;
 

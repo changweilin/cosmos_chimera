@@ -60,6 +60,8 @@ namespace Cosmimera.Bootstrap.Tests
                 "forest-all" => ("forest", 2f, "forest"),
                 "swamp-all" => ("swamp", 3f, "swamp"),
                 "volcano-all" => ("volcano", 17f, "volcano"),
+                "cave-all" => ("cave", 18f, "cave"),
+                "cave-rock" => ("cave", 18f, "cave-rock"),
                 "rift_valley-all" => ("rift_valley", 16f, "rift_valley"),
                 "fjord-all" => ("fjord", 15f, "fjord"),
                 "river_valley-all" => ("river_valley", 14f, "river_valley"),
@@ -135,6 +137,7 @@ namespace Cosmimera.Bootstrap.Tests
                 ? System.Enum.GetValues(typeof(Season)).Cast<Season?>() : new Season?[] { null })
             {
                 if (iceWeather && typeId != "ice_crystal_planet") continue;
+                if (capture == "cave-rock" && season.HasValue && season != Season.Summer) continue;
                 Assert.That(types.ContainsKey(typeId), Is.True, typeId);
                 PlanetTypeDef type = types[typeId];
                 int count = TemplatePlanner.CountFor(BossDraw.SizeFor(stage));
@@ -145,7 +148,7 @@ namespace Cosmimera.Bootstrap.Tests
                     string[] drawn = TemplatePlanner.Kinds(s, type.TerrainTags, count, out var placements);
                     int found = drawn.Intersect(kinds).Count();
                     // Leave enough solar elevation for both full daylight and night at the camera.
-                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
+                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
                         continue;
                     if (found > most)
                     {
@@ -178,7 +181,7 @@ namespace Cosmimera.Bootstrap.Tests
                             continue;
                         }
 
-                        if (allPlanets && kind == "river_valley")
+                        if (allPlanets && (kind == "river_valley" || capture == "cave-all"))
                         {
                             Assert.That(RiverbedCaptureTests.FindRiver(view, out var channel, out var along, i), Is.True, typeId);
                             shots.Add((kind, channel, along));
@@ -193,9 +196,9 @@ namespace Cosmimera.Bootstrap.Tests
                             shots.Add((kind, flank, math.normalize(stamp.Up - stamp.Right * 0.62f)));
                             continue;
                         }
-                        if (allPlanets && kind == "rift_valley")
+                        if (allPlanets && (kind == "rift_valley" || capture == "cave-rock"))
                         {
-                            // The valley rotates independently of the stamp. Find the nearest dry scarp above the lake.
+                            // The channel can be submerged. Find a dry scarp above the water or lava.
                             for (int k = 1; k <= 48 && shots.Count == 0; k++)
                             for (int j = 0; j < 16; j++)
                             {
@@ -330,7 +333,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
 
                     // The first hop can precede the local collider. Re-anchor on the loaded surface.
-                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano") session.PlaceCharacterForTests(dir);
+                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave") session.PlaceCharacterForTests(dir);
 
                     for (int f = 0; f < 60; f++)
                     {
@@ -430,6 +433,7 @@ namespace Cosmimera.Bootstrap.Tests
                         _ when IsCold(kind) && kind != "moraine" => WeatherKind.DiamondDust,
                         _ when kind is "rift_valley" or "volcano" => WeatherKind.VolcanicAsh,
                         _ when kind == "fjord" => WeatherKind.SaltSpray,
+                        "mineral_planet" when kind == "cave" => WeatherKind.RadDust,
                         _ when kind == "swamp" => WeatherKind.Miasma,
                         "verdant_planet" when kind == "forest" => WeatherKind.SporeHaze,
                         "lava_planet" => WeatherKind.VolcanicAsh,
@@ -530,6 +534,7 @@ namespace Cosmimera.Bootstrap.Tests
                         float strength = state.ExoticStrengthPermille * 0.001f;
                         Assert.That(session.SaltSprayForTests, Is.EqualTo(state.Exotic == WeatherKind.SaltSpray ? strength : 0f).Within(0.001f));
                         Vector4 surface = session.SurfaceWeatherForTests;
+                        Assert.That(session.RadDustForTests, Is.EqualTo(state.Exotic == WeatherKind.RadDust ? strength : 0f).Within(0.001f));
                         Assert.That(surface.z, Is.EqualTo(state.Exotic == WeatherKind.SporeHaze ? strength : 0f).Within(0.001f));
                         Assert.That(surface.w, Is.EqualTo(state.Exotic == WeatherKind.Miasma ? strength : 0f).Within(0.001f));
                         Assert.That(session.IceWeatherForTests.w, Is.EqualTo(state.Exotic == WeatherKind.DiamondDust ? strength : 0f).Within(0.001f));

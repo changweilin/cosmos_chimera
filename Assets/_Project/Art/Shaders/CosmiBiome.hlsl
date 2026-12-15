@@ -18,6 +18,7 @@ CBUFFER_START(UnityPerMaterial)
     float4 _SurfaceWeather;
     float4 _DuneWeather;
     float _SaltSpray;
+    float _RadDust;
     float _AshCover;
     float _SnowLine;
     float _PolarLat;
@@ -62,6 +63,7 @@ float _CosmiGeoSurface;
 #define COSMI_FJORD 15
 #define COSMI_RIFT 16
 #define COSMI_VOLCANO 17
+#define COSMI_CAVERN 18
 
 // Rock colour at a point. Same gnomonic square and 65 % blend start as Planet.TemplateView.TryGetStamp, so the colour
 // changes where the scatter's rock species do; `jitter` (0..1 noise) breaks the edge into patches the way the
@@ -452,6 +454,29 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint += _ShallowWater.rgb * damp * grazing * grazing * 0.32;
         shelter = lerp(1.27, 0.48, damp);
     }
+    else if (kind == COSMI_CAVERN)
+    {
+        // Mineral curtains follow seepage down the towers, then spread along the stream bank.
+        float wall = smoothstep(0.018, 0.14, g.slope);
+        float seep = abs(n.y + broad.g * 0.1 - 0.48);
+        float groove = 1.0 - smoothstep(0.012, 0.085, seep);
+        float wash = river + (patch - 0.5) * 0.28 + fleck * 0.07;
+        float bank = smoothstep(0.018, 0.19, wash);
+        float edge = lerp(abs(wash - 0.09), abs(seep - 0.065), wall);
+        float width = fwidth(edge);
+        float rim = near * (1.0 - smoothstep(0.023, 0.11, width))
+            * (1.0 - smoothstep(0.006, 0.03 + width, edge)) * saturate(0.56 + fine.r + fleck);
+        float rain = saturate(_IceWeather.y + _SurfaceWeather.x);
+        damp = saturate(bank + groove * (0.36 + wall * 0.64));
+        half3 limestone = lerp(half3(0.085, 0.11, 0.18), half3(0.63, 0.51, 0.34), sunlit);
+        half3 moss = lerp(_Low.rgb, _Mid.rgb, sunlit) * half3(0.69, 0.91, 0.67);
+        paint = lerp(moss, limestone, saturate(wall + bank + smoothstep(0.45, 0.66, n.x) * 0.74));
+        paint = lerp(paint, c, 0.29) * (1.0 - damp * (0.33 + rain * 0.25));
+        paint += half3(0.79, 0.63, 0.37) * rim + _ShallowWater.rgb * damp * grazing * grazing * (0.14 + rain * 0.38);
+        paint += half3(0.54, 0.83, 0.13) * _RadDust * (rim + fringe * damp + groove * 0.13) * (1.0 - rain * 0.5);
+        shelter = 0.78 + groove * 0.73 - bank * 0.41 - _DuneWeather.x * (1.0 - groove) * 0.29;
+        turf = 1.0 - snow * settle;
+    }
     else if (kind == COSMI_VOLCANO)
     {
         float flow = along * 0.19 + g.height * 0.12 + n.x * 1.42 + broad.g * 0.15;
@@ -717,7 +742,7 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         }
         paint += _Snow.rgb * _IceWeather.w * fringe * 0.44;
     }
-    if (kind < 3.5 || kind == COSMI_RIVER_VALLEY || kind == COSMI_FJORD || kind == COSMI_RIFT || kind == COSMI_VOLCANO)
+    if (kind < 3.5 || kind == COSMI_RIVER_VALLEY || kind == COSMI_FJORD || kind == COSMI_RIFT || kind == COSMI_VOLCANO || kind == COSMI_CAVERN)
     {
         float ash = smoothstep(0.0, 0.82, _AshCover * shelter * settle);
         paint = lerp(paint, half3(0.24, 0.21, 0.22) * (1.0 + fleck * 0.45), ash);
@@ -965,7 +990,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             }
         }
 
-        if ((_WaterGlow <= 0.5 || (surface.x > 0 && surface.x < 3.5) || surface.x == COSMI_VOLCANO || surface.x == COSMI_RIFT || surface.x == COSMI_FJORD || surface.x == COSMI_RIVER_VALLEY || surface.x == COSMI_CANYON || surface.x == COSMI_KARST || surface.x == COSMI_GRANITE || surface.x == COSMI_SLATE)
+        if ((_WaterGlow <= 0.5 || (surface.x > 0 && surface.x < 3.5) || surface.x == COSMI_CAVERN || surface.x == COSMI_VOLCANO || surface.x == COSMI_RIFT || surface.x == COSMI_FJORD || surface.x == COSMI_RIVER_VALLEY || surface.x == COSMI_CANYON || surface.x == COSMI_KARST || surface.x == COSMI_GRANITE || surface.x == COSMI_SLATE)
             && _CosmiGeoSurface >= 0 && (_CosmiGeoSurface > 0 || surface.x > 0))
         {
             marsh = CosmiMarsh(surface.xy) * (1.0 - _WaterGlow);
