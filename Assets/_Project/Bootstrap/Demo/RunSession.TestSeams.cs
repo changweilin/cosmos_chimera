@@ -602,6 +602,7 @@ namespace Cosmimera.Bootstrap.Demo
         internal WeatherState CaptureWeatherForTests => _playerWeatherState;
         internal Vector4 IceWeatherForTests => _terrainMaterial.GetVector(IceWeatherId);
         internal Vector4 DuneWeatherForTests => _terrainMaterial.GetVector(DuneWeatherId);
+        internal Vector4 SurfaceWeatherForTests => _terrainMaterial.GetVector(SurfaceWeatherId);
         internal float AshCoverForTests => _terrainMaterial.GetFloat(AshCoverId);
 
         private (WeatherState state, WeatherProfile profile)? _previewClimate;

@@ -196,7 +196,26 @@ Shader "Cosmimera/ToonWater"
                     foam = saturate(foam + (surf + contact) * _Foam);
                 }
                 foam *= 1.0 - i.marsh * 0.88;
-                col *= lerp(1.0, half3(0.62, 0.91, 0.73), i.marsh * (1.0 - fresnel));
+                float shallows = i.marsh * (1.0 - smoothstep(0.22, 1.65, depth));
+                col *= lerp(1.0, half3(0.38, 0.82, 0.62), i.marsh * (1.0 - fresnel));
+                // Floating mats break up in rough water. Keep the moving highlights between them.
+                float duckweed = shallows * (1.0 - sea) * smoothstep(0.52, 0.62, crest + (lace - 0.5) * 0.25);
+                if (duckweed > 0.001)
+                {
+                    // Cut round leaves through the clump. The offsets keep each disc inside its cell.
+                    float3 q = p * 6.5 + ripple * 1.25;
+                    q += 0.68 * sin(q.yzx * 0.52 + q.zxy * 0.31);
+                    float3 cell = floor(q);
+                    float shade = CosmiHash(cell);
+                    float3 jitter = float3(shade, CosmiHash(cell + 13), CosmiHash(cell + 31)) - 0.5;
+                    float d = length(frac(q) - 0.5 + jitter * 0.32);
+                    float close = 1.0 - smoothstep(14.0, 36.0, surfaceEye);
+                    float leaf = (1.0 - smoothstep(0.23, 0.34, d)) * smoothstep(0.14, 0.36, shade);
+                    duckweed *= lerp(0.08, leaf, close);
+                    half3 fronds = lerp(half3(0.075, 0.22, 0.046), half3(0.44, 0.58, 0.12),
+                        lerp(0.42, shade, close));
+                    col = lerp(col, fronds * light.color * (0.42 + ramp * 0.58), duckweed);
+                }
                 col = lerp(col, lerp(_Shadow.rgb, half3(1, 1, 1), ramp * 0.6 + 0.4) * light.color, foam * 0.9);
 
                 // P3-23 seen from below (planet-world.md 潛水視覺): light from above reaches the eye only through Snell's
@@ -230,6 +249,7 @@ Shader "Cosmimera/ToonWater"
                 // Shallows let the bottom show through, so a beach shelves into the sea instead of meeting a sheet.
                 float clear = lerp(0.45, 1.0, saturate(depth / 1.5));
                 float alpha = lerp(_WaterTint.a * clear, 1.0, saturate(fresnel + _WaterGlow + foam));
+                alpha = lerp(alpha, 1.0, shallows * 0.36 + duckweed * 0.58);
                 half3 surface = CosmiAtmosphere(col, i.positionWS, i.fog, light.direction);
 
                 // REQ: vision.md#美術投資 第 3 項 折射 — the bed seen through the swells sways with them. The opaque copy is

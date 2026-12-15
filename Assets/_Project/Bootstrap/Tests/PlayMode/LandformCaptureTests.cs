@@ -56,6 +56,9 @@ namespace Cosmimera.Bootstrap.Tests
             bool mineral = IsMineralCapture(capture);
             var (targetKind, paintId, prefix) = capture switch
             {
+                "grassland-all" => ("grassland", 1f, "grassland"),
+                "forest-all" => ("forest", 2f, "forest"),
+                "swamp-all" => ("swamp", 3f, "swamp"),
                 "slate-all" => ("slate_cliffs", 10f, "slate"),
                 "granite-all" => ("granite_domes", 9f, "granite"),
                 "karst-all" => ("karst", 8f, "karst"),
@@ -185,7 +188,7 @@ namespace Cosmimera.Bootstrap.Tests
                             {
                                 float h = view.Apply(dir, 0f);
                                 if (h > highest) (highest, dry) = (h, dir);
-                                if (!cradle || kind != "swamp") break;
+                                if (kind != "swamp" || !(cradle || allPlanets)) break;
                             }
                         }
                         if (math.isfinite(highest)) shots.Add((kind, dry, kind == "canyon" ? stamp.Up : stamp.Right));
@@ -271,7 +274,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
 
                     // The first hop can precede the local collider. Re-anchor on the loaded surface.
-                    if (IsCold(targetKind)) session.PlaceCharacterForTests(dir);
+                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp") session.PlaceCharacterForTests(dir);
 
                     for (int f = 0; f < 60; f++)
                     {
@@ -369,12 +372,19 @@ namespace Cosmimera.Bootstrap.Tests
                     WeatherKind exotic = capturePlanet switch
                     {
                         _ when IsCold(kind) && kind != "moraine" => WeatherKind.DiamondDust,
+                        _ when kind == "swamp" => WeatherKind.Miasma,
+                        "verdant_planet" when kind == "forest" => WeatherKind.SporeHaze,
                         "lava_planet" => WeatherKind.VolcanicAsh,
-                        "mineral_planet" when !IsCold(kind) => WeatherKind.CrystalDust,
+                        "mineral_planet" when mineral => WeatherKind.CrystalDust,
                         _ => WeatherKind.Clear,
                     };
-                    yield return CaptureMatrix(session, toward, path, exotic, true,
-                        withAsh: capturePlanet == "lava_planet" && exotic == WeatherKind.DiamondDust);
+                    WeatherKind second = capturePlanet switch
+                    {
+                        "lava_planet" when exotic != WeatherKind.VolcanicAsh => WeatherKind.VolcanicAsh,
+                        "verdant_planet" when kind == "swamp" => WeatherKind.SporeHaze,
+                        _ => WeatherKind.Clear,
+                    };
+                    yield return CaptureMatrix(session, toward, path, exotic, true, second);
                     continue;
                 }
                 if (mineral) yield return CaptureMatrix(session, toward, path,
@@ -421,12 +431,12 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         private static IEnumerator CaptureMatrix(RunSession session, float3 toward, string path, WeatherKind exotic,
-            bool nativeSeason = false, bool withAsh = false)
+            bool nativeSeason = false, WeatherKind second = WeatherKind.Clear)
         {
-            int attributes = withAsh ? 10 : exotic == WeatherKind.Clear ? 8 : 9;
+            int attributes = second != WeatherKind.Clear ? 10 : exotic == WeatherKind.Clear ? 8 : 9;
             int count = 1 << attributes;
             int rows = count / 16 + (nativeSeason ? attributes : 0);
-            int Attribute(int bit) => bit switch { 8 => (int)exotic, 9 => (int)WeatherKind.VolcanicAsh, _ => bit };
+            int Attribute(int bit) => bit switch { 8 => (int)exotic, 9 => (int)second, _ => bit };
             var tile = new RenderTexture(112, 63, 24);
             var sheet = new Texture2D(tile.width * 16, tile.height * rows, TextureFormat.RGB24, false);
             var vector = new int[WeatherField.AttrCount];
@@ -460,6 +470,9 @@ namespace Cosmimera.Bootstrap.Tests
                         Assert.That(dune.x, Is.EqualTo(state.WindPermille * 0.001f).Within(0.001f));
                         Assert.That(dune.y, Is.EqualTo(state.SandPermille * 0.001f).Within(0.001f));
                         float strength = state.ExoticStrengthPermille * 0.001f;
+                        Vector4 surface = session.SurfaceWeatherForTests;
+                        Assert.That(surface.z, Is.EqualTo(state.Exotic == WeatherKind.SporeHaze ? strength : 0f).Within(0.001f));
+                        Assert.That(surface.w, Is.EqualTo(state.Exotic == WeatherKind.Miasma ? strength : 0f).Within(0.001f));
                         Assert.That(session.IceWeatherForTests.w, Is.EqualTo(state.Exotic == WeatherKind.DiamondDust ? strength : 0f).Within(0.001f));
                         Assert.That(dune.w, Is.EqualTo(state.Exotic == WeatherKind.CrystalDust ? strength : 0f).Within(0.001f));
                         Assert.That(dune.z, Is.EqualTo(state.Exotic == WeatherKind.Tornado ? strength : 0f).Within(0.001f));

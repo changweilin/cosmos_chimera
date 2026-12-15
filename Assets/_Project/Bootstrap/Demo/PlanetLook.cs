@@ -297,7 +297,10 @@ namespace Cosmimera.Bootstrap.Demo
                 up[i] = new Vector4(s.Up.x, s.Up.y, s.Up.z, 0f);
                 colour[i] = GeologyRock(rock, perStamp[i]);
                 float snowLine = landforms != null ? LandformSnowLine(landforms[i]) : 0f;
-                snow[i] = new Vector4(snowLine, landforms == null ? 0f : (float)PaintFor(landforms[i]), 0f, 0f);
+                var paint = landforms == null ? SurfacePaint.None : PaintFor(landforms[i]);
+                snow[i] = new Vector4(snowLine, (float)paint, 0f, 0f);
+                // Grass vertices also need the stamp below the snow line wherever turf changes colour.
+                if (paint is SurfacePaint.Meadow or SurfacePaint.Forest or SurfacePaint.Marsh) minSnow = 0f;
                 if (snowLine > 0f)
                 {
                     minSnow = math.min(minSnow, snowLine);
