@@ -348,7 +348,7 @@ namespace Cosmimera.Bootstrap.Demo
                         applyEggProgressToCandidate: false);
                 }
 
-                hatched = ApplyHatchery(candidate, outcome.EggProgressPpm + homesteadEggProgressPpm, hatch);
+                hatched = ApplyHatchery(candidate, outcome.EggProgressPpm + homesteadEggProgressPpm, outcome.AcquiredEggs, hatch);
             }
             catch (InvalidOperationException e)
             {
@@ -414,22 +414,21 @@ namespace Cosmimera.Bootstrap.Demo
 
         // Hatch creatures start at exp 0 (LV1): the egg table lists juveniles only (validate-data egg_outcome_stage).
         private static List<(string eggId, string speciesId)> ApplyHatchery(LobbySave candidate, long progressPpm,
-            HatchSettlement hatch)
+            IReadOnlyList<IncubatingEgg> acquiredEggs, HatchSettlement hatch)
         {
             var hatched = new List<(string eggId, string speciesId)>();
-            if (candidate.Eggs.Count == 0)
-            {
-                return hatched;
-            }
-
             var hatchery = new EggHatchery(HatchConfig.Default);
             foreach (IncubatingEgg egg in candidate.Eggs)
             {
                 hatchery.TryPlace(egg);
             }
 
-            hatchery.AddProgressPpm(progressPpm);
-            if (hatch != null)
+            if (hatchery.Eggs.Count > 0)
+            {
+                hatchery.AddProgressPpm(progressPpm);
+            }
+
+            if (hatch != null && hatchery.Eggs.Count > 0)
             {
                 var rng = new Pcg32(hatch.Seed, 'H');
                 var affixRng = new Pcg32(hatch.Seed, 'A');
@@ -444,7 +443,7 @@ namespace Cosmimera.Bootstrap.Demo
                     // same seeded stream. A retired egg id cannot be drawn, so that egg keeps incubating.
                     if (!egg.HasSpecies)
                     {
-                        if (!hatch.Catalog.TryGet(egg.EggId, out EggDef def))
+                        if (hatch.Catalog == null || !hatch.Catalog.TryGet(egg.EggId, out EggDef def))
                         {
                             continue;
                         }
@@ -462,6 +461,19 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                     candidate.Add(result.SpeciesId, (VesselKind)result.Vessel, 0, null, Habit.Tolerant, null, null, affix);
                     hatched.Add((egg.EggId, result.SpeciesId));
+                }
+            }
+
+            // Place newly acquired run eggs into any slots freed by hatching or already open.
+            if (acquiredEggs != null)
+            {
+                for (int i = 0; i < acquiredEggs.Count; i++)
+                {
+                    IncubatingEgg newEgg = acquiredEggs[i];
+                    if (newEgg != null)
+                    {
+                        hatchery.TryPlace(newEgg);
+                    }
                 }
             }
 

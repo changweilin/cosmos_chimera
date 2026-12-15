@@ -79,6 +79,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public long EggProgressPpm;
 
+        /// <summary>Eggs acquired from boss victories or quests during this run, placed into open hatchery slots on settlement (P4-05).</summary>
+        /// <remarks>Pre: none. Post: non-null list. Side effects: none.</remarks>
+        public readonly List<IncubatingEgg> AcquiredEggs = new List<IncubatingEgg>();
+
         /// <summary>Final crafting stock including departure items; null for legacy outcomes.</summary>
         /// <remarks>Pre: non-null entries valid. Post: replaces departure stock at settlement. Side effects: none.</remarks>
         public IReadOnlyList<CraftStack> CraftStock;
@@ -284,6 +288,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Optional SFX and ambient audio table (P7-03); null falls back to procedural placeholder clips.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public SfxTable SfxTable;
+
+        /// <summary>Optional egg catalog for hatchery draws and boss egg drops (P4-05); null falls back to default table.</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public EggCatalog EggCatalog;
 
         /// <summary>Optional imported WorldProps GLB override provider (P1-16); null uses procedural meshes.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
@@ -2293,6 +2301,7 @@ namespace Cosmimera.Bootstrap.Demo
                     if (AllBossesKnockedOut(w.BossGroupId))
                     {
                         _outcome.EggProgressPpm += EggProgress.Boss(EggHatchConfig, _utilityModifiers.HasEggHatchBoost);
+                        TryAcquireBossEgg(w.BossGroupId);
                     }
                     TryDropEnemyEquipment(unitId);
                 }

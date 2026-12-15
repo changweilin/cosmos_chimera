@@ -5,6 +5,7 @@ using Cosmimera.Combat;
 using Cosmimera.Creatures;
 using Cosmimera.Food;
 using Cosmimera.GameData;
+using Cosmimera.Lobby;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
 using UnityEngine;
@@ -150,10 +151,15 @@ namespace Cosmimera.Bootstrap.Demo
             var subs = new List<OwnedCreature>();
             if (_setup.Partners != null)
                 foreach (int subId in _setup.Partners.SubsOf(_setup.PartyIds[slot])) subs.Add(OwnedAtDeparture(subId));
-            HashSet<FieldUtility> utilities = subs.Count == 0 ? new HashSet<FieldUtility>()
+            HashSet<FieldUtility> raw = subs.Count == 0 ? new HashSet<FieldUtility>()
                 : FieldUtilityRules.CollectTeamUtilities(Array.Empty<OwnedCreature>(), subs, new GameDatabaseSpeciesLookup(_setup.Database));
-            if (_setup.Party[slot].FieldUtility != FieldUtility.None) utilities.Add(_setup.Party[slot].FieldUtility);
-            return utilities;
+            if (_setup.Party[slot].FieldUtility != FieldUtility.None) raw.Add(_setup.Party[slot].FieldUtility);
+            if (_setup.Services?.Save == null)
+            {
+                return raw;
+            }
+
+            return FieldUtilityUnlockRules.FilterUnlocked(raw, BuildStorySnapshot());
         }
 
         // REQ: destructibles.md#傷害 擊倒＝收成 — a full bag still spends the harvest; it waits on the ground instead.

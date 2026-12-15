@@ -747,29 +747,100 @@ namespace Cosmimera.Bootstrap.Demo
             _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, true);
         }
 
-        private void HatchEggAt(int eggIndex)
+        internal bool HatchEggAtForTests(int eggIndex) => HatchEggAt(eggIndex);
+
+        internal EggCatalog ResolveEggCatalog()
+        {
+            if (_setup.EggCatalog != null)
+            {
+                return _setup.EggCatalog;
+            }
+
+            if (_wildPool != null && _wildPool.Count > 0)
+            {
+                var outcomes = new List<EggOutcome>();
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                for (int i = 0; i < _wildPool.Count; i++)
+                {
+                    CreatureDef c = _wildPool[i];
+                    if (c != null && c.Stage == CreatureStage.Juvenile && seen.Add(c.Id))
+                    {
+                        outcomes.Add(new EggOutcome(c.Id, 1));
+                    }
+                }
+
+                if (outcomes.Count > 0)
+                {
+                    var sb = new System.Text.StringBuilder("[{\"id\":\"egg_mixed\",\"outcomes\":[");
+                    for (int i = 0; i < outcomes.Count; i++)
+                    {
+                        if (i > 0) sb.Append(',');
+                        sb.Append("{\"species\":\"").Append(outcomes[i].SpeciesId).Append("\",\"weight\":1}");
+                    }
+                    sb.Append("]}]");
+                    return EggCatalog.FromJson(sb.ToString());
+                }
+            }
+
+            return null;
+        }
+
+        private void TryAcquireBossEgg(int bossGroupId)
+        {
+            EggCatalog catalog = ResolveEggCatalog();
+            if (catalog == null)
+            {
+                return;
+            }
+
+            string eggId = "egg_mixed";
+            if (!catalog.TryGet(eggId, out EggDef def))
+            {
+                return;
+            }
+
+            var rng = new Pcg32(_setup.Seed ^ unchecked((ulong)(bossGroupId + 17) * 0x9E3779B97F4A7C15UL), 'G');
+            int vessel = (int)VesselKind.GlassBead;
+            int affixTier = _setup.BossStage == CreatureStage.Adult ? 2 : 1;
+            _outcome.AcquiredEggs.Add(IncubatingEgg.Acquire(def, vessel, ref rng, affixTier));
+        }
+
+        private bool HatchEggAt(int eggIndex)
         {
             LobbySave candidate = _setup.Services.Save.Clone();
             if (eggIndex < 0 || eggIndex >= candidate.Eggs.Count || !candidate.Eggs[eggIndex].IsReady)
             {
-                return;
+                return false;
             }
 
-            IncubatingEgg egg = candidate.Eggs[eggIndex];
-            // REQ: creature-eggs.md (Q-M8) — the species was fixed when the egg was acquired.
-            string speciesId = egg.HasSpecies ? egg.SpeciesId : ResolveHatchedSpeciesId(egg.EggId, eggIndex);
-            if (string.IsNullOrEmpty(speciesId))
+            var hatchery = new EggHatchery(HatchConfig.Default);
+            for (int i = 0; i < candidate.Eggs.Count; i++)
             {
-                _npcFeedback = "找不到可孵化的幼年物種資料";
-                return;
+                hatchery.TryPlace(candidate.Eggs[i]);
             }
 
-            var remaining = new List<IncubatingEgg>(candidate.Eggs);
-            remaining.RemoveAt(eggIndex);
-            candidate.SetEggs(remaining);
-            int exp = _progression.XpThreshold(_progression.StarterLevel);
-            VesselKind eggVessel = Enum.IsDefined(typeof(VesselKind), egg.Vessel)
-                ? (VesselKind)egg.Vessel : VesselKind.GlassBead;
+            IncubatingEgg egg = hatchery.Eggs[eggIndex];
+            // REQ: creature-eggs.md (Q-M8) — the species was fixed when the egg was acquired;
+            // formats 6-20 legacy eggs draw once from the egg table via DrawLegacySpecies.
+            if (!egg.HasSpecies)
+            {
+                EggCatalog catalog = ResolveEggCatalog();
+                if (catalog == null || !catalog.TryGet(egg.EggId, out EggDef def))
+                {
+                    _npcFeedback = "此蛋屬於已退役或未知蛋種，暫保留於孵蛋所。";
+                    return false;
+                }
+
+                var rng = new Pcg32(_setup.Seed ^ unchecked((ulong)(eggIndex + 1) * 0xBF58476D1CE4E5B9UL), 'H');
+                egg.DrawLegacySpecies(def, ref rng);
+            }
+
+            HatchResult result = hatchery.Hatch(egg);
+            string speciesId = result.SpeciesId;
+            candidate.SetEggs(hatchery.Eggs);
+
+            VesselKind eggVessel = Enum.IsDefined(typeof(VesselKind), result.Vessel)
+                ? (VesselKind)result.Vessel : VesselKind.GlassBead;
             CreatureDef hatchedDef = null;
             _setup.Database?.TryGet(speciesId, out hatchedDef);
             if (hatchedDef == null && _wildPool != null)
@@ -787,39 +858,24 @@ namespace Cosmimera.Bootstrap.Demo
                     ^ unchecked((ulong)(_nowMs + 1) * 0x9E3779B97F4A7C15UL)
                     ^ ((ulong)(candidate.Owned.Count + 1) * 0xBF58476D1CE4E5B9UL)
                     ^ ((ulong)eggIndex * 0x94D049BB133111EBUL);
-                affix = CreatureAffixRules.RollForSpecies(hatchedDef, egg.AffixTier, affixSeed);
+                affix = CreatureAffixRules.RollForSpecies(hatchedDef, result.AffixTier, affixSeed);
             }
 
-            candidate.Add(speciesId, eggVessel, exp, null, Habit.Tolerant, null, null, affix);
+            // REQ: lobby-meta.md#收服與蛋 — hatched juveniles start at LV1 (exp = 0).
+            candidate.Add(speciesId, eggVessel, 0, null, Habit.Tolerant, null, null, affix);
             if (CommitNpcSave(candidate, out string err))
             {
                 string affixSuffix = affix != null
                     ? $"（{CraftJournal.FormatCreatureAffix(_copy, affix)}）"
                     : string.Empty;
                 _npcFeedback = $"恭喜！孵化出了 {_copy.Name(speciesId)}{affixSuffix}！";
+                return true;
             }
             else
             {
                 _npcFeedback = err;
+                return false;
             }
-        }
-
-        private string ResolveHatchedSpeciesId(string eggId, int index)
-        {
-            if (_wildPool != null && _wildPool.Count > 0)
-            {
-                var rng = new Pcg32(_setup.Seed ^ unchecked((ulong)(_nowMs + index * 97)), 'E');
-                for (int attempt = 0; attempt < _wildPool.Count; attempt++)
-                {
-                    CreatureDef candidate = _wildPool[(int)rng.NextUInt((uint)_wildPool.Count)];
-                    if (candidate.Stage == CreatureStage.Juvenile)
-                    {
-                        return candidate.Id;
-                    }
-                }
-                return _wildPool[0].Id;
-            }
-            return string.Empty;
         }
 
         private void BuildVesselConverterOverlay(string title, SettlementNpcPlacement placement)
@@ -953,10 +1009,63 @@ namespace Cosmimera.Bootstrap.Demo
                             ? $"已將導航目標設為：{title}"
                             : err ?? string.Empty;
                         BuildQuestGiverOverlay(placement);
+                    }, canTrack, false),
+                    ("完成並回報委託", () =>
+                    {
+                        _npcFeedback = CompleteSideQuestFromUi(questId, out string err)
+                            ? $"已完成「{title}」！已解鎖場外生活技：{_copy.Ui("utility." + spec.Utility)}"
+                            : err ?? string.Empty;
+                        BuildQuestGiverOverlay(placement);
                     }, canTrack, true));
             }
 
             _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, true);
+        }
+
+        internal bool CompleteSideQuestForTests(string questId, out string error) => CompleteSideQuestFromUi(questId, out error);
+
+        private bool CompleteSideQuestFromUi(string questId, out string error)
+        {
+            error = null;
+            if (!SideQuestCatalog.TryGet(questId, out SideQuestSpec spec))
+            {
+                error = "找不到對應的生活技支線任務。";
+                return false;
+            }
+
+            LobbySave save = _setup.Services?.Save;
+            if (save == null)
+            {
+                error = "存檔尚未載入。";
+                return false;
+            }
+
+            StoryProgressSnapshot snap = BuildStorySnapshot();
+            PlanetSize maxUnlocked = ResolveUnlockedPlanetSize(save);
+            if (!snap.HasCompletedSideQuest(spec.Id) &&
+                (!snap.TutorialDone || (int)maxUnlocked < (int)spec.RequiredMinSize))
+            {
+                error = "尚未達成此支線任務的前置解鎖條件。";
+                return false;
+            }
+
+            LobbySave candidate = save.Clone();
+            candidate.RecordSideQuestCompleted(spec.Id);
+            candidate.Codex.Record(Codex.CodexEvent.SkillAcquired, "fu_" + spec.Id);
+            if (string.Equals(candidate.TrackedQuestId, spec.Id, StringComparison.Ordinal))
+            {
+                candidate.SetTrackedQuest(string.Empty);
+            }
+
+            if (!CommitNpcSave(candidate, out error))
+            {
+                return false;
+            }
+
+            RebuildActiveUtilities();
+            InvalidateNavigationCache();
+            Toast($"生活技「{_copy.Ui("utility." + spec.Utility)}」場外效果已解鎖！");
+            return true;
         }
 
         private void BuildQuestGuideOverlay(string title, int settlementIndex)
@@ -969,15 +1078,78 @@ namespace Cosmimera.Bootstrap.Demo
             _serviceOverlay.AddDialogueBox(NpcRoleTitle(SettlementNpcRole.QuestGuide),
                 "我可以幫你追蹤主線進度、支線委託與漫遊神獸動向。要選擇哪個目標作為導航？");
 
+            // Settlement-specific main-story milestones (#2 Food, #4 Migratory Return, #5 Weapon, #6 Armor)
+            if (settlementIndex == 1 && snapshot.TutorialDone && !snapshot.FoodQuestDone)
+            {
+                _serviceOverlay.AddCard(
+                    "主線：食物系列主線（2 號部落）",
+                    "學習採集與火烤料理，完成後解鎖矮行星與基礎料理生活技。",
+                    "推進食物主線",
+                    () =>
+                    {
+                        CompleteFoodQuestStory();
+                        BuildQuestGuideOverlay(title, settlementIndex);
+                    });
+            }
+            if (settlementIndex == 3 && snapshot.FoodQuestDone && !snapshot.MigratoryReturnDone)
+            {
+                _serviceOverlay.AddCard(
+                    "主線：候鳥歸途與返鄉搖籃星（4 號小鎮）",
+                    "領悟跨星歸途航道，完成後解鎖返鄉搖籃星與歸途傳送生活技。",
+                    "推進候鳥歸途主線",
+                    () =>
+                    {
+                        CompleteMigratoryReturnStory();
+                        BuildQuestGuideOverlay(title, settlementIndex);
+                    });
+            }
+            if (settlementIndex == 4 && snapshot.MigratoryReturnDone && !snapshot.WeaponQuestDone)
+            {
+                _serviceOverlay.AddCard(
+                    "主線：武器製造主線（5 號城邦）",
+                    "完成重工鑄造坊的進階武器鍛造委託，解鎖雷煉鍛造生活技。",
+                    "推進武器製造主線",
+                    () =>
+                    {
+                        CompleteWeaponQuestStory();
+                        BuildQuestGuideOverlay(title, settlementIndex);
+                    });
+            }
+            if (settlementIndex == 5 && snapshot.MigratoryReturnDone && !snapshot.ArmorQuestDone)
+            {
+                _serviceOverlay.AddCard(
+                    "主線：防具製造主線（6 號小鎮）",
+                    "完成染織花園的防具織裁委託，解鎖影織與光裁生活技。",
+                    "推進防具製造主線",
+                    () =>
+                    {
+                        CompleteArmorQuestStory();
+                        BuildQuestGuideOverlay(title, settlementIndex);
+                    });
+            }
+
+            // Black Hole 9-battle main story arc at this settlement (#2, #3, #7, #8, #9)
+            BlackHoleEncounterPlan bhPlan = EvaluateBlackHoleBattleAtSettlement(settlementIndex);
+            if (bhPlan != null)
+            {
+                _serviceOverlay.AddCard(
+                    ResolveStoryText(bhPlan.LocationKey, bhPlan.LocationFallback),
+                    bhPlan.IsTwoVsTwoWithFriend
+                        ? "黑洞黨核心劇情戰（2 vs 2 並肩作戰，戰前自動回復全隊）。"
+                        : "黑洞黨核心劇情戰（戰前自動回復全隊）。",
+                    "觸發黑洞黨主線對決",
+                    () => OpenBlackHoleEncounterOverlay(bhPlan));
+            }
+
             if (settlementIndex == 7 || settlementIndex == 8)
             {
-                StoryEncounterPlan polarPlan = MythicStoryRules.EvaluatePolarMythicTrigger(
-                    settlementIndex, snapshot, StoryFriendDisplayName(), StoryRivalDisplayName());
+                StoryEncounterPlan polarPlan = NgPlusMythicEventRules.EvaluatePolarMythicFullEncounter(
+                    snapshot, settlementIndex, StoryFriendDisplayName(), StoryRivalDisplayName());
                 if (polarPlan.Kind != StoryEncounterKind.None)
                 {
                     _serviceOverlay.AddCard(
                         ResolveStoryText(polarPlan.PreviewKey, polarPlan.PreviewPlaceholder),
-                        "進入光／影關主前的極點神獸劇情（戰前自動回復全隊，台詞文案待補）。",
+                        "進入光／影關主前的極點神獸劇情（戰前自動回復全隊）。",
                         "檢視並觸發極點劇情",
                         () => OpenStoryEncounterOverlay(polarPlan));
                 }
@@ -993,7 +1165,8 @@ namespace Cosmimera.Bootstrap.Demo
                     () => OpenStoryEncounterOverlay(finalePlan));
             }
 
-            StoryEncounterPlan artOfWarPlan = MythicStoryRules.EvaluateArtOfWarTrigger(snapshot);
+            StoryEncounterPlan artOfWarPlan = NgPlusMythicEventRules.EvaluateArtOfWarFinale(
+                snapshot, StoryFriendDisplayName(), StoryRivalDisplayName());
             if (artOfWarPlan.Kind != StoryEncounterKind.None)
             {
                 _serviceOverlay.AddCard(
@@ -1014,7 +1187,21 @@ namespace Cosmimera.Bootstrap.Demo
                     string ailment = string.IsNullOrEmpty(r.StatusAilmentId) ? "健康" : r.StatusAilmentId;
                     sb.Append($"{MythicDisplayName(r.Beast)} · {planet} 區域 #{r.RegionIndex + 1} · HP {r.HpPermille / 10f:0.0}%（{ailment}）");
                 }
-                _serviceOverlay.AddCard("漫遊神獸追尋（金銀制）", sb.ToString());
+
+                List<RoamingMythicState> hereRoamers = GetRoamingMythicsInCurrentRegion();
+                if (hereRoamers.Count > 0)
+                {
+                    MythicBeastId nearbyBeast = hereRoamers[0].Beast;
+                    _serviceOverlay.AddCard(
+                        "漫遊神獸追尋（金銀制）",
+                        sb.ToString(),
+                        $"遭遇本區【{MythicDisplayName(nearbyBeast)}】",
+                        () => TryTriggerRoamingMythicEncounter(nearbyBeast));
+                }
+                else
+                {
+                    _serviceOverlay.AddCard("漫遊神獸追尋（金銀制）", sb.ToString());
+                }
             }
 
             _serviceOverlay.AddCard(

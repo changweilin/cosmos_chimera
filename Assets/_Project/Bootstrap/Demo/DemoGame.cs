@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Cosmimera.Bootstrap.Demo.UI;
+using Cosmimera.Capture;
 using Cosmimera.Combat;
 using Cosmimera.Core.Random;
 using Cosmimera.Crafting;
@@ -53,6 +54,7 @@ namespace Cosmimera.Bootstrap.Demo
         [SerializeField] private TextAsset _themes;
         [SerializeField] private TextAsset _quests;
         [SerializeField] private TextAsset _epithets;
+        [SerializeField] private TextAsset _eggs;
         [SerializeField] private string _language = "zh-TW";
         [SerializeField] private Shader _terrainShader;
         [SerializeField] private Shader _toonShader;
@@ -81,6 +83,8 @@ namespace Cosmimera.Bootstrap.Demo
         private MaterialDrops _materialDrops;
         private int _weatherControlCooldownMs;
         private EnvMaterials _env;
+        private EggCatalog _eggCatalog;
+        private readonly List<(string eggId, string speciesId)> _lastHatched = new List<(string, string)>();
         private LobbySave _save;
         private PlanetTypeDef _cradlePlanetCache;
         private string _savePath;
@@ -836,6 +840,7 @@ namespace Cosmimera.Bootstrap.Demo
                 RiftRefreshEpoch = _riftRefreshEpoch,
                 ClearedRiftIndices = new HashSet<int>(_clearedRiftIndices),
                 HomesteadId = o.HomesteadId,
+                EggCatalog = ResolveEggCatalog(),
             });
         }
 
@@ -1195,6 +1200,21 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            if (_lastHatched.Count > 0)
+            {
+                foreach ((string eggId, string speciesId) in _lastHatched)
+                {
+                    Texture2D hThumb = _database != null && _database.TryGet(speciesId, out CreatureDef hDef)
+                        ? LiveThumbnails.GetCreature(hDef) : null;
+                    _overlay.AddVisualActionCard(
+                        $"{_copy.Name(speciesId)} LV1",
+                        $"孵蛋所破蛋（{eggId}）",
+                        hThumb,
+                        "孵化完成",
+                        "badge-ok");
+                }
+            }
+
             if (_outcome.Materials.Count == 0)
             {
                 _overlay.AddCard(_copy.Ui("ui.results.materials_list"), _copy.Ui("ui.results.materials_none"));
@@ -1253,14 +1273,44 @@ namespace Cosmimera.Bootstrap.Demo
             }, primary: true);
         }
 
+        private EggCatalog ResolveEggCatalog()
+        {
+            if (_eggCatalog != null)
+            {
+                return _eggCatalog;
+            }
+
+            if (_eggs != null && !string.IsNullOrEmpty(_eggs.text))
+            {
+                _eggCatalog = EggCatalog.FromJson(_eggs.text);
+                return _eggCatalog;
+            }
+
+            const string DefaultEggsJson =
+                "[{\"id\":\"egg_sun\",\"outcomes\":[{\"species\":\"sun_mirror_chick\",\"weight\":1}]}," +
+                "{\"id\":\"egg_moon\",\"outcomes\":[{\"species\":\"moon_night_pup\",\"weight\":1}]}," +
+                "{\"id\":\"egg_star\",\"outcomes\":[{\"species\":\"star_blaze_foal\",\"weight\":1}]}," +
+                "{\"id\":\"egg_mixed\",\"outcomes\":[{\"species\":\"sun_mirror_chick\",\"weight\":1},{\"species\":\"moon_night_pup\",\"weight\":1},{\"species\":\"star_blaze_foal\",\"weight\":1}]}]";
+            _eggCatalog = EggCatalog.FromJson(DefaultEggsJson);
+            return _eggCatalog;
+        }
+
         private void TrySettle()
         {
+            var hatch = new HatchSettlement
+            {
+                Catalog = ResolveEggCatalog(),
+                Seed = _save.LastPlanet.PlanetSeed ^ (ulong)_save.Owned.Count,
+                ResolveSpecies = id => _database != null && _database.TryGet(id, out CreatureDef def) ? def : null,
+            };
             CommitStatus status = LobbyTransactions.Settle(_save, _runPartyIds, _outcome, _progression, _savePath,
                 out LobbySave next, out MaterialKey overflow, out System.Exception error,
-                hatch: null, db: _database, craftCatalog: CraftCatalog);
+                hatch: hatch, db: _database, craftCatalog: CraftCatalog);
             if (status == CommitStatus.Committed)
             {
                 _save = next;
+                _lastHatched.Clear();
+                _lastHatched.AddRange(hatch.Hatched);
                 _settleError = null;
                 return;
             }
@@ -1311,6 +1361,7 @@ namespace Cosmimera.Bootstrap.Demo
             game._themes = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(copy + "region-themes.json");
             game._quests = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(copy + "quest-templates.json");
             game._epithets = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(copy + "boss-epithets.json");
+            game._eggs = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(copy + "eggs.json");
             game._envMaterials = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(copy + "env-materials.json");
             game._terrainShader = UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>("Assets/_Project/Art/Shaders/ToonTerrain.shader");
             game._toonShader = UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>("Assets/_Project/Art/Shaders/ToonOutlined.shader");

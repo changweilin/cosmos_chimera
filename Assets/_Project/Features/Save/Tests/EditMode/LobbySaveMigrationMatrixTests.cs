@@ -91,7 +91,9 @@ namespace Cosmimera.Save.Tests
         [TestCase(25)]
         [TestCase(26)]
         [TestCase(27)]
-        public void Every_historical_format_version_1_to_27_migrates_and_round_trips_cleanly(int version)
+        [TestCase(28)]
+        [TestCase(29)]
+        public void Every_historical_format_version_1_to_29_migrates_and_round_trips_cleanly(int version)
         {
             string raw = BuildMinimalValidJson(version);
             LobbySave migrated = Parse(raw);
@@ -438,6 +440,47 @@ namespace Cosmimera.Save.Tests
             Assert.That(v7.LoadedFormatVersion, Is.EqualTo(7));
             Assert.That(v7.Get(1).VisualVessel, Is.EqualTo(VesselKind.GlassBead),
                 "formats 1..7 default VisualVessel to Vessel");
+        }
+
+        [Test]
+        public void CanonicalRetiredIds_matches_Data_retired_ids_file_without_drift()
+        {
+            HashSet<string> fileIds = LoadRepoRetiredIds();
+            var builtIn = new HashSet<string>(LobbySaveRetiredIdSanitizer.CanonicalRetiredIds, StringComparer.Ordinal);
+            Assert.That(builtIn, Is.EquivalentTo(fileIds));
+        }
+
+        [Test]
+        public void SaveSlotStore_default_load_sanitizes_all_retired_ids_and_completed_tracked_quest()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "cosmimera_p406_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            try
+            {
+                string slotPath = SaveSlotStore.SlotPath(tempDir, 0);
+                Directory.CreateDirectory(Path.GetDirectoryName(slotPath));
+                string legacyJson =
+                    "{\"version\":25,\"next_instance_id\":2,\"starter_line\":\"line_fire_runefox\",\"party\":[1]," +
+                    "\"owned\":[{\"instance_id\":1,\"species_id\":\"sun_solpip_fox\",\"vessel\":0,\"exp\":100}]," +
+                    "\"codex\":[{\"kind\":2,\"id\":\"water_aqua_cutter\",\"level\":2},{\"kind\":2,\"id\":\"sun_flare\",\"level\":2}]," +
+                    "\"tracked_quest_id\":\"side_swim\",\"completed_side_quests\":[\"side_swim\"]}";
+                File.WriteAllText(slotPath, legacyJson);
+
+                LobbySave loaded = SaveSlotStore.LoadWithRecovery(slotPath, P, Stage, out SaveLoadOutcome outcome, out _);
+                Assert.That(outcome, Is.EqualTo(SaveLoadOutcome.LoadedPrimary));
+                Assert.That(loaded.StarterLine, Is.EqualTo("line_fire_runepanda"));
+                Assert.That(loaded.Codex.Get(CodexKind.Skill, "water_aqua_cutter"), Is.EqualTo(CodexLevel.Unknown));
+                Assert.That(loaded.Codex.Get(CodexKind.Skill, "sun_flare"), Is.EqualTo(CodexLevel.Complete));
+                Assert.That(loaded.TrackedQuestId, Is.EqualTo(string.Empty));
+                Assert.That(loaded.HasCompletedSideQuest("side_swim"), Is.True);
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir))
+                {
+                    Directory.Delete(tempDir, true);
+                }
+            }
         }
     }
 }

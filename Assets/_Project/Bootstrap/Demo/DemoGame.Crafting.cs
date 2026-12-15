@@ -726,7 +726,8 @@ namespace Cosmimera.Bootstrap.Demo
             foreach (int id in _save.Party) mains.Add(_save.Get(id));
             if (TryBuildPartners(out PartnerLoadout _))
                 foreach (PartnerPair pair in _save.Partners) subs.Add(_save.Get(pair.SubInstanceId));
-            return FieldUtilityRules.CollectTeamUtilities(mains, subs, new GameDatabaseSpeciesLookup(_database));
+            HashSet<FieldUtility> raw = FieldUtilityRules.CollectTeamUtilities(mains, subs, new GameDatabaseSpeciesLookup(_database));
+            return FieldUtilityUnlockRules.FilterUnlocked(raw, BuildLobbyStorySnapshot());
         }
 
         private Element PrimaryPartyElement()

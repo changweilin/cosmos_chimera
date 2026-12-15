@@ -124,7 +124,7 @@ namespace Cosmimera.Save
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
 
         private static readonly HashSet<string> DefaultRetiredIds =
-            new HashSet<string>(LobbySaveRetiredIdSanitizer.DefaultStarterLineReplacements.Keys, StringComparer.Ordinal);
+            new HashSet<string>(LobbySaveRetiredIdSanitizer.CanonicalRetiredIds, StringComparer.Ordinal);
 
         /// <summary>Returns the canonical save file path for <paramref name="slotIndex"/> under <paramref name="rootDir"/>.</summary>
         /// <remarks>Pre: rootDir non-empty; slotIndex in [0, MaxSlots). Post: non-empty path. Side effects: none.</remarks>

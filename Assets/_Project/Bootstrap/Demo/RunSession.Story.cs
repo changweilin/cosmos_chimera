@@ -152,14 +152,201 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             StoryProgressSnapshot snap = BuildStorySnapshot();
-            StoryEncounterPlan plan = MythicStoryRules.EvaluatePolarMythicTrigger(
-                settlementIndex, snap, StoryFriendDisplayName(), StoryRivalDisplayName());
+            StoryEncounterPlan plan = NgPlusMythicEventRules.EvaluatePolarMythicFullEncounter(
+                snap, settlementIndex, StoryFriendDisplayName(), StoryRivalDisplayName());
             if (plan.Kind == StoryEncounterKind.None)
             {
                 return false;
             }
 
             OpenStoryEncounterOverlay(plan);
+            return true;
+        }
+
+        internal BlackHoleEncounterPlan EvaluateBlackHoleBattleAtSettlement(int settlementIndex)
+        {
+            if (settlementIndex < 0 || settlementIndex > 8)
+            {
+                return null;
+            }
+
+            return BlackHoleMainStoryArcRules.EvaluateCoreBattleAtSettlement(
+                BuildStorySnapshot(), settlementIndex, StoryFriendDisplayName(), StoryRivalDisplayName());
+        }
+
+        internal void OpenBlackHoleEncounterOverlay(BlackHoleEncounterPlan plan, Action onPrepareFirst = null)
+        {
+            if (plan == null)
+            {
+                return;
+            }
+
+            OpenServiceOverlay();
+            string title = ResolveStoryText(plan.LocationKey, plan.LocationFallback);
+            string subtitle = plan.IsTwoVsTwoWithFriend
+                ? "黑洞黨主線核心戰（與摯友 2 vs 2 並肩作戰，開戰前全隊自動回復）"
+                : "黑洞黨主線核心戰（開戰前全隊自動回復）";
+            _serviceOverlay.Show(title, subtitle);
+
+            for (int i = 0; i < plan.Dialogue.Count; i++)
+            {
+                StoryDialogueLine line = plan.Dialogue[i];
+                Texture2D speakerPortrait = ResolveStorySpeakerPortrait(line.Speaker);
+                _serviceOverlay.AddDialogueBox(line.Speaker, ResolveStoryText(line.TextKey, line.PlaceholderText), speakerPortrait);
+            }
+
+            string fightLabel = plan.Choices.Count > 0
+                ? ResolveStoryText(plan.Choices[0].TextKey, plan.Choices[0].PlaceholderLabel)
+                : "現在應戰";
+            string prepLabel = plan.Choices.Count > 1
+                ? ResolveStoryText(plan.Choices[1].TextKey, plan.Choices[1].PlaceholderLabel)
+                : "先去整裝";
+
+            _serviceOverlay.AddChoiceDialog(
+                "主線對決",
+                "開戰前會自動替全隊回復至滿血；亦可選擇先整裝整備。",
+                null,
+                (fightLabel, () =>
+                {
+                    CloseServiceOverlay();
+                    RestoreAllPartyVitals();
+                    CompleteBlackHoleBattle(plan);
+                }, true, true),
+                (prepLabel, () =>
+                {
+                    CloseServiceOverlay();
+                    onPrepareFirst?.Invoke();
+                    Toast("已保留整備時間，準備好隨時再上前觸發主線對決。");
+                }, true, false));
+            _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, false);
+        }
+
+        internal bool CompleteBlackHoleBattle(BlackHoleEncounterPlan plan)
+        {
+            LobbySave save = _setup.Services?.Save;
+            if (save == null || plan == null)
+            {
+                return false;
+            }
+
+            LobbySave candidate = save.Clone();
+            candidate.RecordStoryEvent(plan.EventId);
+            bool unlockedNgPlusNow = false;
+            if (plan.BattleId == BlackHoleCoreBattleId.SingularityPalace_Phase3_ChessboardFinale)
+            {
+                if (!candidate.NgPlusUnlocked)
+                {
+                    unlockedNgPlusNow = true;
+                }
+                candidate.CompleteRivalQuest();
+                candidate.RecordStoryEvent("rival_finale");
+            }
+
+            if (!_setup.Services.CommitSave(candidate, out _))
+            {
+                return false;
+            }
+
+            RebuildActiveUtilities();
+            InvalidateNavigationCache();
+
+            if (unlockedNgPlusNow)
+            {
+                TryShowNgPlusUnlockTransition();
+            }
+            else
+            {
+                Toast($"已突破主線戰役：{ResolveStoryText(plan.LocationKey, plan.LocationFallback)}！");
+            }
+
+            return true;
+        }
+
+        internal bool TryShowNgPlusUnlockTransition()
+        {
+            LobbySave save = _setup.Services?.Save;
+            if (save == null)
+            {
+                return false;
+            }
+
+            StoryProgressSnapshot snap = BuildStorySnapshot();
+            List<StoryDialogueLine> lines = NgPlusMythicEventRules.EvaluateNgPlusUnlockTransition(
+                snap, StoryFriendDisplayName(), StoryRivalDisplayName());
+            if (lines.Count == 0)
+            {
+                return false;
+            }
+
+            LobbySave candidate = save.Clone();
+            candidate.RecordStoryEvent(NgPlusMythicEventRules.EventNgPlusUnlockIntro);
+            _setup.Services.CommitSave(candidate, out _);
+
+            OpenServiceOverlay();
+            _serviceOverlay.Show("二周目解鎖 · 靜默天幕散去", "已開放超巨星航道、另一極點神獸與星球家園系統！");
+            for (int i = 0; i < lines.Count; i++)
+            {
+                StoryDialogueLine line = lines[i];
+                _serviceOverlay.AddDialogueBox(line.Speaker, ResolveStoryText(line.TextKey, line.PlaceholderText),
+                    ResolveStorySpeakerPortrait(line.Speaker));
+            }
+            _serviceOverlay.AddFooterButton("踏上新星海", CloseServiceOverlay, true);
+            return true;
+        }
+
+        internal bool CompleteFoodQuestStory()
+        {
+            LobbySave save = _setup.Services?.Save;
+            if (save == null) return false;
+            LobbySave candidate = save.Clone();
+            candidate.CompleteFoodQuest();
+            candidate.RecordStoryEvent("main_food_quest");
+            if (!_setup.Services.CommitSave(candidate, out _)) return false;
+            RebuildActiveUtilities();
+            InvalidateNavigationCache();
+            Toast("完成 #2 部落食物系列主線！已解鎖矮行星與料理採集生活技。");
+            return true;
+        }
+
+        internal bool CompleteMigratoryReturnStory()
+        {
+            LobbySave save = _setup.Services?.Save;
+            if (save == null) return false;
+            LobbySave candidate = save.Clone();
+            candidate.CompleteMigratoryReturn();
+            candidate.RecordStoryEvent("main_migratory_return");
+            if (!_setup.Services.CommitSave(candidate, out _)) return false;
+            RebuildActiveUtilities();
+            InvalidateNavigationCache();
+            Toast("完成 #4 小鎮候鳥歸途主線！已解鎖返鄉搖籃星與歸途傳送生活技。");
+            return true;
+        }
+
+        internal bool CompleteWeaponQuestStory()
+        {
+            LobbySave save = _setup.Services?.Save;
+            if (save == null) return false;
+            LobbySave candidate = save.Clone();
+            candidate.CompleteWeaponQuest();
+            candidate.RecordStoryEvent("main_weapon_quest");
+            if (!_setup.Services.CommitSave(candidate, out _)) return false;
+            RebuildActiveUtilities();
+            InvalidateNavigationCache();
+            Toast("完成 #5 城邦武器製造主線！已解鎖雷煉鍛造生活技。");
+            return true;
+        }
+
+        internal bool CompleteArmorQuestStory()
+        {
+            LobbySave save = _setup.Services?.Save;
+            if (save == null) return false;
+            LobbySave candidate = save.Clone();
+            candidate.CompleteArmorQuest();
+            candidate.RecordStoryEvent("main_armor_quest");
+            if (!_setup.Services.CommitSave(candidate, out _)) return false;
+            RebuildActiveUtilities();
+            InvalidateNavigationCache();
+            Toast("完成 #6 小鎮防具製造主線！已解鎖影織與光裁生活技。");
             return true;
         }
 
@@ -172,7 +359,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             OpenServiceOverlay();
             string title = ResolveStoryText(plan.PreviewKey, plan.PreviewPlaceholder);
-            _serviceOverlay.Show(title, "劇情台詞與世界觀細部文案待補（目前顯示佔位文案）");
+            _serviceOverlay.Show(title, "請選擇是否立即進入劇情對戰或先去整裝。");
 
             for (int i = 0; i < plan.Dialogue.Count; i++)
             {
@@ -215,7 +402,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 if (speaker.Contains(BeginnerQuestRules.CharacterDisplayName(cid), StringComparison.Ordinal))
                 {
-                    return Thumbnails().GetCharacter(cid);
+                    return Thumbnails()?.GetCharacter(cid);
                 }
             }
             return null;
@@ -298,10 +485,37 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            SyncHomesteadStorySlots(candidate);
             _setup.Services.CommitSave(candidate, out _);
             InvalidateNavigationCache();
             IReadOnlyList<MythicBeastId> pair = MythicStoryRules.RoamingPairForPolarMythic(polarBeast);
             Toast($"收服 {MythicDisplayName(polarBeast)}！同隊的 {MythicDisplayName(pair[0])} 與 {MythicDisplayName(pair[1])} 已於母星／搖籃星展開隨機移動！");
+        }
+
+        private void SyncHomesteadStorySlots(LobbySave candidate)
+        {
+            if (candidate == null || !candidate.NgPlusUnlocked)
+            {
+                return;
+            }
+
+            var snap = new StoryProgressSnapshot(
+                candidate.TutorialDone,
+                candidate.FoodQuestDone,
+                candidate.MigratoryReturnDone,
+                candidate.CradleFriendDuelDone,
+                candidate.WeaponQuestDone,
+                candidate.ArmorQuestDone,
+                candidate.RivalQuestDone,
+                candidate.NgPlusUnlocked,
+                candidate.CompletedTrialsSnapshot().Count,
+                null,
+                null,
+                candidate.CompletedStoryEventsSnapshot(),
+                candidate.CapturedMythicsSnapshot());
+            int slots = NgPlusMythicEventRules.EvaluateUnlockedHomesteadSlots(snap);
+            if (slots >= 2) candidate.SetHomesteadSlotUnlocked(2, true);
+            if (slots >= 3) candidate.SetHomesteadSlotUnlocked(3, true);
         }
 
         internal void CompleteCradleFriendDuel()
@@ -333,7 +547,10 @@ namespace Cosmimera.Bootstrap.Demo
             candidate.RecordStoryEvent("rival_finale");
             _setup.Services.CommitSave(candidate, out _);
             InvalidateNavigationCache();
-            Toast("宿敵終戰勝利！已解鎖二周目（另一極點神獸已開放觸發）。");
+            if (!TryShowNgPlusUnlockTransition())
+            {
+                Toast("宿敵終戰勝利！已解鎖二周目（另一極點神獸已開放觸發）。");
+            }
         }
 
         internal void CompleteArtOfWarCapture()
@@ -347,9 +564,156 @@ namespace Cosmimera.Bootstrap.Demo
             LobbySave candidate = save.Clone();
             candidate.RecordMythicCaptured(MythicBeastIds.ToId(MythicBeastId.ArtOfWar));
             candidate.RecordStoryEvent("mythic_art_of_war");
+            SyncHomesteadStorySlots(candidate);
             _setup.Services.CommitSave(candidate, out _);
             InvalidateNavigationCache();
             Toast("已捕捉第 7 隻神獸「孫子兵法」！");
+        }
+
+        internal List<RoamingMythicState> GetRoamingMythicsInCurrentRegion()
+        {
+            if ((!_setup.IsLobbyPlanet && !IsOverworldCradle) || _region < 0)
+            {
+                return new List<RoamingMythicState>();
+            }
+
+            StoryProgressSnapshot snap = BuildStorySnapshot();
+            if (snap.RoamingMythics.Count == 0)
+            {
+                return new List<RoamingMythicState>();
+            }
+
+            StoryPlanetId here = IsOverworldCradle ? StoryPlanetId.CradleMoon : StoryPlanetId.MotherPlanet;
+            return MythicStoryRules.FindRoamingInRegion(snap.RoamingMythics, here, _region);
+        }
+
+        internal bool TryTriggerRoamingMythicEncounter(MythicBeastId? targetBeast = null)
+        {
+            List<RoamingMythicState> nearby = GetRoamingMythicsInCurrentRegion();
+            if (nearby.Count == 0)
+            {
+                return false;
+            }
+
+            RoamingMythicState chosen = nearby[0];
+            if (targetBeast.HasValue)
+            {
+                bool matched = false;
+                for (int i = 0; i < nearby.Count; i++)
+                {
+                    if (nearby[i].Beast == targetBeast.Value)
+                    {
+                        chosen = nearby[i];
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) return false;
+            }
+
+            OpenServiceOverlay();
+            string ailment = string.IsNullOrEmpty(chosen.StatusAilmentId) ? "健康" : chosen.StatusAilmentId;
+            _serviceOverlay.Show(
+                $"漫遊神獸遭遇：{MythicDisplayName(chosen.Beast)}",
+                $"目前 HP：{chosen.HpPermille / 10f:0.0}% · 狀態：{ailment}（金銀制：逃逸後保留殘血與異常）");
+            _serviceOverlay.AddDialogueBox(
+                MythicDisplayName(chosen.Beast),
+                $"（{MythicDisplayName(chosen.Beast)} 察覺到旅人的氣息，在原地短暫駐足，隨時可能化作流光跨區遠去！）");
+            MythicBeastId beast = chosen.Beast;
+            int currentHp = chosen.HpPermille;
+            _serviceOverlay.AddChoiceDialog(
+                "漫遊神獸對峙",
+                "可趁隙壓低體力與施加異常，或把握機會投擲器皿收服。",
+                null,
+                ("全力收服", () =>
+                {
+                    CloseServiceOverlay();
+                    ResolveRoamingMythicEncounter(beast, 1, chosen.StatusAilmentId, captured: true);
+                }, true, true),
+                ("交手削血（神獸逃逸跨區）", () =>
+                {
+                    CloseServiceOverlay();
+                    int nextHp = Math.Max(1, currentHp - 350);
+                    ResolveRoamingMythicEncounter(beast, nextHp, "paralyze", captured: false);
+                }, true, false));
+            _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, false);
+            return true;
+        }
+
+        internal bool ResolveRoamingMythicEncounter(
+            MythicBeastId beast,
+            int remainingHpPermille,
+            string statusAilmentId,
+            bool captured)
+        {
+            LobbySave save = _setup.Services?.Save;
+            if (save == null)
+            {
+                return false;
+            }
+
+            StoryProgressSnapshot snap = BuildStorySnapshot();
+            RoamingMythicState? existing = null;
+            for (int i = 0; i < snap.RoamingMythics.Count; i++)
+            {
+                if (snap.RoamingMythics[i].Beast == beast)
+                {
+                    existing = snap.RoamingMythics[i];
+                    break;
+                }
+            }
+
+            if (!existing.HasValue)
+            {
+                return false;
+            }
+
+            LobbySave candidate = save.Clone();
+            string beastId = MythicBeastIds.ToId(beast);
+            if (captured)
+            {
+                candidate.RecordMythicCaptured(beastId);
+                candidate.RemoveRoamingMythic(beastId);
+                SyncHomesteadStorySlots(candidate);
+                if (!_setup.Services.CommitSave(candidate, out _))
+                {
+                    return false;
+                }
+
+                InvalidateNavigationCache();
+                if (MythicStoryRules.CanTriggerArtOfWar(BuildStorySnapshot()))
+                {
+                    Toast($"成功收服漫遊神獸【{MythicDisplayName(beast)}】！六神獸齊聚，第 7 隻神獸「孫子兵法」已現身！");
+                }
+                else
+                {
+                    Toast($"成功收服漫遊神獸【{MythicDisplayName(beast)}】！");
+                }
+                return true;
+            }
+
+            int clampedHp = Math.Max(1, Math.Min(1000, remainingHpPermille));
+            int motherCount = _setup.IsLobbyPlanet && _plan != null ? _plan.Regions.Count : DefaultMotherRegionCount;
+            int cradleCount = IsOverworldCradle && _plan != null ? _plan.Regions.Count : DefaultCradleRegionCount;
+            _roamingStepCounter++;
+            RoamingMythicState fled = MythicStoryRules.ApplyFleeOutcome(
+                existing.Value, clampedHp, statusAilmentId, _setup.Seed, _roamingStepCounter, motherCount, cradleCount);
+
+            candidate.UpsertRoamingMythic(new LobbySave.RoamingMythicSaveEntry(
+                beastId,
+                MythicBeastIds.PlanetToId(fled.Planet),
+                fled.RegionIndex,
+                fled.HpPermille,
+                fled.StatusAilmentId));
+            if (!_setup.Services.CommitSave(candidate, out _))
+            {
+                return false;
+            }
+
+            InvalidateNavigationCache();
+            string nextPlanet = fled.Planet == StoryPlanetId.CradleMoon ? "搖籃星" : "母星球";
+            Toast($"【{MythicDisplayName(beast)}】逃往 {nextPlanet} 區域 #{fled.RegionIndex + 1}（殘血 {fled.HpPermille / 10f:0.0}%）！");
+            return true;
         }
 
         internal void StepRoamingMythics()

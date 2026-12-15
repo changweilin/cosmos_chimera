@@ -74,6 +74,22 @@ namespace Cosmimera.Save
             };
 
         /// <summary>
+        /// Complete built-in retired-ID set mirrored from <c>Data/retired-ids.txt</c> so runtime loads
+        /// automatically purge retired move/trait/line entries even when the text file is outside the player build.
+        /// </summary>
+        /// <remarks>Pre: none. Post: non-empty read-only list of retired snake_case ids. Side effects: none.</remarks>
+        public static IReadOnlyList<string> CanonicalRetiredIds { get; } = new[]
+        {
+            "thunder_chain_needle",
+            "wood_vine_grapple",
+            "trait_light_blinding_arrival",
+            "water_aqua_cutter",
+            "wind_air_slash",
+            "light_aureole_halo",
+            "line_fire_runefox",
+        };
+
+        /// <summary>
         /// Parses <c>Data/retired-ids.txt</c> text (one ID per line; <c>#</c> starts a comment).
         /// </summary>
         /// <remarks>Pre: content may be null or empty. Post: returns ordinal HashSet of trimmed non-empty retired IDs. Side effects: none.</remarks>
@@ -241,6 +257,15 @@ namespace Cosmimera.Save
             LobbySave save = LobbySave.FromJson(preSanitizedJson, progression, stageOf);
             int remappedSpecies = SanitizeOwnedSpecies(save, retiredIds, speciesReplacements, touched);
             int removedCodex = SanitizeCodex(save, retiredIds, touched);
+
+            // Clear stale tracked_quest_id when it points to a retired ID or already-completed side quest.
+            if (!string.IsNullOrEmpty(save.TrackedQuestId) &&
+                ((retiredIds != null && retiredIds.Contains(save.TrackedQuestId)) ||
+                 save.HasCompletedSideQuest(save.TrackedQuestId)))
+            {
+                touched.Add(save.TrackedQuestId);
+                save.SetTrackedQuest(string.Empty);
+            }
 
             var sortedTouched = new List<string>(touched);
             sortedTouched.Sort(StringComparer.Ordinal);

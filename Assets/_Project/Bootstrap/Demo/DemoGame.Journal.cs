@@ -131,9 +131,19 @@ namespace Cosmimera.Bootstrap.Demo
                     foreach (int id in _save.Party) mains.Add(_save.Get(id));
                     if (TryBuildPartners(out PartnerLoadout _))
                         foreach (PartnerPair pair in _save.Partners) subs.Add(_save.Get(pair.SubInstanceId));
-                    var utilities = FieldUtilityRules.CollectTeamUtilities(mains, subs, new GameDatabaseSpeciesLookup(_database));
-                    foreach (FieldUtility utility in utilities)
-                        ui.Label(_copy.Ui("utility." + utility) + " · " + _copy.Ui("utility.desc." + utility));
+                    var rawUtilities = FieldUtilityRules.CollectTeamUtilities(mains, subs, new GameDatabaseSpeciesLookup(_database));
+                    StoryProgressSnapshot lobbySnap = BuildLobbyStorySnapshot();
+                    foreach (FieldUtility utility in rawUtilities)
+                    {
+                        if (FieldUtilityUnlockRules.IsUnlocked(utility, lobbySnap))
+                        {
+                            ui.Label(_copy.Ui("utility." + utility) + " · " + _copy.Ui("utility.desc." + utility));
+                        }
+                        else
+                        {
+                            ui.Label($"[未解鎖] {_copy.Ui("utility." + utility)} · {FieldUtilityUnlockRules.UnlockRequirementLabel(utility)}");
+                        }
+                    }
                     ui.Label("配方製作請前往主世界各聚落尋找「工匠師傅」NPC。");
                     ui.Label(_copy.Ui("ui.journal.run_skills"));
                     break;
@@ -160,10 +170,9 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private void DrawQuestsInMenu(AdventurePanel ui)
+        private StoryProgressSnapshot BuildLobbyStorySnapshot()
         {
-            _questJournal ??= new QuestJournalView();
-            var completedTrials = _save.CompletedTrialsSnapshot();
+            IReadOnlyList<string> completedTrials = _save.CompletedTrialsSnapshot();
             MythicBeastId? firstPolar = null;
             if (MythicBeastIds.TryParse(_save.FirstLoopPolarMythic, out MythicBeastId parsedPolar) &&
                 (parsedPolar == MythicBeastId.Thunder || parsedPolar == MythicBeastId.Shadow))
@@ -183,7 +192,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            var snapshot = new StoryProgressSnapshot(
+            return new StoryProgressSnapshot(
                 _save.TutorialDone,
                 _save.FoodQuestDone,
                 _save.MigratoryReturnDone,
@@ -201,10 +210,15 @@ namespace Cosmimera.Bootstrap.Demo
                 completedTrials,
                 _save.CompletedSideQuestsSnapshot(),
                 _save.TrackedQuestId);
+        }
 
-            PlanetSize byTrials = StarSelectRules.MaxUnlockedSize(_save.TutorialDone, completedTrials.Count);
+        private void DrawQuestsInMenu(AdventurePanel ui)
+        {
+            _questJournal ??= new QuestJournalView();
+            StoryProgressSnapshot snapshot = BuildLobbyStorySnapshot();
+            PlanetSize byTrials = StarSelectRules.MaxUnlockedSize(_save.TutorialDone, snapshot.CompletedTrialsCount);
             PlanetSize byStory = StarSelectRules.MaxUnlockedSize(
-                _save.TutorialDone, _save.FoodQuestDone, completedTrials.Count, _save.MigratoryReturnDone, _save.RivalQuestDone);
+                _save.TutorialDone, _save.FoodQuestDone, snapshot.CompletedTrialsCount, _save.MigratoryReturnDone, _save.RivalQuestDone);
             PlanetSize maxUnlocked = (int)byStory > (int)byTrials ? byStory : byTrials;
 
             string friendName = string.IsNullOrEmpty(_save.FriendId) ? "好友" : BeginnerQuestRules.CharacterDisplayName(_save.FriendId);

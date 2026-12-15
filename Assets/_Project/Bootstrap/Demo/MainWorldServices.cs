@@ -49,6 +49,26 @@ namespace Cosmimera.Bootstrap.Demo
     public sealed class MainWorldServices
     {
         private readonly DemoGame _game;
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        private LobbySave _testSave;
+        private readonly string _testSavePath;
+        private readonly GameDatabase _testDb;
+        private readonly Progression _testProgression;
+
+        internal static MainWorldServices CreateForTests(LobbySave initialSave, string savePath, GameDatabase db, Progression progression)
+        {
+            Contract.Requires(initialSave != null, "initialSave is required");
+            return new MainWorldServices(initialSave, savePath, db, progression);
+        }
+
+        private MainWorldServices(LobbySave initialSave, string savePath, GameDatabase db, Progression progression)
+        {
+            _testSave = initialSave;
+            _testSavePath = savePath;
+            _testDb = db;
+            _testProgression = progression;
+        }
+#endif
 
         internal MainWorldServices(DemoGame game)
         {
@@ -58,15 +78,42 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Current live save snapshot.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
-        public LobbySave Save => _game.LiveSave;
+        public LobbySave Save
+        {
+            get
+            {
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                if (_game == null) return _testSave;
+#endif
+                return _game.LiveSave;
+            }
+        }
 
         /// <summary>Game database asset.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
-        public GameDatabase Database => _game.LiveDatabase;
+        public GameDatabase Database
+        {
+            get
+            {
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                if (_game == null) return _testDb;
+#endif
+                return _game.LiveDatabase;
+            }
+        }
 
         /// <summary>Player and creature progression table.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
-        public Progression Progression => _game.LiveProgression;
+        public Progression Progression
+        {
+            get
+            {
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                if (_game == null) return _testProgression;
+#endif
+                return _game.LiveProgression;
+            }
+        }
 
         /// <summary>Combat balance rules.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
@@ -82,19 +129,52 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Current active language code (zh-TW / en / ja).</summary>
         /// <remarks>Pre: none. Post: non-empty string. Side effects: none.</remarks>
-        public string Language => _game.LiveLanguage;
+        public string Language
+        {
+            get
+            {
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                if (_game == null) return "zh-TW";
+#endif
+                return _game.LiveLanguage;
+            }
+        }
 
         /// <summary>2D portrait catalog for creature and character thumbnails.</summary>
         /// <remarks>Pre: none. Post: may be null in minimal test scenes. Side effects: none.</remarks>
-        public ConceptPortraitTable Portraits => _game.LivePortraits;
+        public ConceptPortraitTable Portraits
+        {
+            get
+            {
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                if (_game == null) return null;
+#endif
+                return _game.LivePortraits;
+            }
+        }
 
         /// <summary>Cached 3D-to-2D visual preview studio for items, dishes, materials, buildings, and unportraited entities.</summary>
-        /// <remarks>Pre: none. Post: non-null. Side effects: allocates studio on first access.</remarks>
-        internal PreviewThumbnailStudio Thumbnails => _game.LiveThumbnails;
+        /// <remarks>Pre: none. Post: non-null in runtime; may be null in minimal test scenes. Side effects: allocates studio on first access.</remarks>
+        internal PreviewThumbnailStudio Thumbnails
+        {
+            get
+            {
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                if (_game == null) return null;
+#endif
+                return _game.LiveThumbnails;
+            }
+        }
 
         /// <summary>Current number of unlocked sub-partner slots per party main.</summary>
         /// <remarks>Pre: save loaded. Post: 0..PartnerLoadout.MaxSubsPerMain. Side effects: none.</remarks>
-        public int UnlockedPartnerSlots() => _game.UnlockedPartnerSlotsForServices();
+        public int UnlockedPartnerSlots()
+        {
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            if (_game == null) return PartnerLoadout.MaxSubsPerMain;
+#endif
+            return _game.UnlockedPartnerSlotsForServices();
+        }
 
         /// <summary>Attempts to evolve <paramref name="creature"/> via <see cref="LobbyTransactions.Evolve"/>.</summary>
         /// <remarks>
@@ -107,13 +187,49 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Available selectable non-cradle planet types.</summary>
         /// <remarks>Pre: none. Post: non-null list. Side effects: allocates returned list.</remarks>
-        public List<PlanetTypeDef> SelectablePlanetTypes() => _game.BuildSelectablePlanetTypes();
+        public List<PlanetTypeDef> SelectablePlanetTypes()
+        {
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            if (_game == null)
+            {
+                var list = new List<PlanetTypeDef>();
+                if (_testDb != null)
+                {
+                    foreach (GameDef d in _testDb.All)
+                    {
+                        if (d is PlanetTypeDef pt && !string.Equals(pt.Id, "cradle_planet", StringComparison.Ordinal))
+                        {
+                            list.Add(pt);
+                        }
+                    }
+                }
+                return list;
+            }
+#endif
+            return _game.BuildSelectablePlanetTypes();
+        }
 
         /// <summary>Resolves a planet type definition by <paramref name="planetTypeId"/>.</summary>
         /// <remarks>Pre: planetTypeId non-empty. Post: matching PlanetTypeDef or null. Side effects: none.</remarks>
         public PlanetTypeDef FindPlanetType(string planetTypeId)
         {
             Contract.Requires(!string.IsNullOrEmpty(planetTypeId), "planetTypeId is required");
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            if (_game == null)
+            {
+                if (_testDb != null)
+                {
+                    foreach (GameDef d in _testDb.All)
+                    {
+                        if (d is PlanetTypeDef pt && string.Equals(pt.Id, planetTypeId, StringComparison.Ordinal))
+                        {
+                            return pt;
+                        }
+                    }
+                }
+                return null;
+            }
+#endif
             return _game.FindPlanetTypeById(planetTypeId);
         }
 
@@ -126,6 +242,22 @@ namespace Cosmimera.Bootstrap.Demo
         public bool CommitSave(LobbySave candidate, out string error)
         {
             Contract.Requires(candidate != null, "candidate is required");
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            if (_game == null)
+            {
+                if (!string.IsNullOrEmpty(_testSavePath))
+                {
+                    if (!LobbyTransactions.TryWrite(candidate, _testSavePath, out Exception writeErr))
+                    {
+                        error = writeErr?.Message ?? "write failed";
+                        return false;
+                    }
+                }
+                _testSave = candidate;
+                error = null;
+                return true;
+            }
+#endif
             return _game.CommitFromServices(candidate, out error);
         }
 
@@ -139,11 +271,29 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Current persistent user settings (P7-10).</summary>
         /// <remarks>Pre: none. Post: non-null after DemoGame.LoadData. Side effects: none.</remarks>
-        public UserSettings Settings => _game.LiveSettings;
+        public UserSettings Settings
+        {
+            get
+            {
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                if (_game == null) return UserSettings.CreateDefault();
+#endif
+                return _game.LiveSettings;
+            }
+        }
 
         /// <summary>Shared InputActionAsset for runtime binding overrides (P7-10).</summary>
         /// <remarks>Pre: none. Post: may be null in minimal scenes. Side effects: none.</remarks>
-        public UnityEngine.InputSystem.InputActionAsset InputActions => _game.LiveActions;
+        public UnityEngine.InputSystem.InputActionAsset InputActions
+        {
+            get
+            {
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                if (_game == null) return null;
+#endif
+                return _game.LiveActions;
+            }
+        }
 
         /// <summary>Persists <see cref="Settings"/> to disk and applies them across runtime subsystems (P7-10).</summary>
         /// <remarks>Pre: none. Post: settings written and applied. Side effects: file I/O and Unity runtime state.</remarks>

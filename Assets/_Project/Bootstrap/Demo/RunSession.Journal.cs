@@ -45,7 +45,62 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<Combatant> _foodTargets = new List<Combatant>(6);
         private readonly Dictionary<string, Queue<CookingQuality>> _foodQualities = new Dictionary<string, Queue<CookingQuality>>();
         private readonly HashSet<FieldUtility> _utilities = new HashSet<FieldUtility>();
+        private readonly HashSet<FieldUtility> _lockedUtilities = new HashSet<FieldUtility>();
         private readonly HashSet<FieldUtility> _enabledUtilities = new HashSet<FieldUtility>();
+
+        internal bool HasActiveUtilityForTests(FieldUtility utility) => _utilities.Contains(utility);
+        internal bool HasLockedUtilityForTests(FieldUtility utility) => _lockedUtilities.Contains(utility);
+
+        private bool IsFieldUtilityUnlockedForRun(FieldUtility utility)
+        {
+            if (utility == FieldUtility.None) return false;
+            // Standalone unit/PlayMode fixtures without a LobbySave keep direct utility testing;
+            // save-backed sessions enforce P4-11 quest unlock gating.
+            if (_setup.Services?.Save == null) return true;
+            return FieldUtilityUnlockRules.IsUnlocked(utility, BuildStorySnapshot());
+        }
+
+        internal void RebuildActiveUtilities()
+        {
+            var raw = new HashSet<FieldUtility>();
+            foreach (CreatureDef creature in _setup.Party)
+            {
+                if (creature.FieldUtility != FieldUtility.None) raw.Add(creature.FieldUtility);
+            }
+
+            if (_setup.Partners != null && _setup.Database != null)
+            {
+                var mains = new List<OwnedCreature>();
+                var subs = new List<OwnedCreature>();
+                foreach (int main in _setup.Partners.Mains)
+                {
+                    mains.Add(OwnedAtDeparture(main));
+                    foreach (int sub in _setup.Partners.SubsOf(main))
+                    {
+                        subs.Add(OwnedAtDeparture(sub));
+                    }
+                }
+                raw.UnionWith(FieldUtilityRules.CollectTeamUtilities(mains, subs,
+                    new GameDatabaseSpeciesLookup(_setup.Database)));
+            }
+
+            _utilities.Clear();
+            _lockedUtilities.Clear();
+            foreach (FieldUtility u in raw)
+            {
+                if (IsFieldUtilityUnlockedForRun(u))
+                {
+                    _utilities.Add(u);
+                }
+                else
+                {
+                    _lockedUtilities.Add(u);
+                }
+            }
+
+            SyncEnabledUtilitiesWithRoster();
+            ApplyUtilities();
+        }
         private readonly HashSet<Element> _partyElements = new HashSet<Element>();
         private readonly HashSet<int> _overloadUnlocked = new HashSet<int>();
         private TeamUtilityModifiers _utilityModifiers;
@@ -200,28 +255,20 @@ namespace Cosmimera.Bootstrap.Demo
             _foodRng = new Pcg32(_setup.Seed, 'F');
             foreach (CreatureDef creature in _setup.Party)
             {
-                if (creature.FieldUtility != FieldUtility.None) _utilities.Add(creature.FieldUtility);
                 foreach (ElementValue mastery in creature.Mastery) _partyElements.Add(mastery.Element);
             }
             if (_setup.Partners != null)
             {
-                var mains = new List<OwnedCreature>();
-                var subs = new List<OwnedCreature>();
                 foreach (int main in _setup.Partners.Mains)
                 {
-                    mains.Add(OwnedAtDeparture(main));
                     foreach (int sub in _setup.Partners.SubsOf(main))
                     {
                         OwnedCreature creature = OwnedAtDeparture(sub);
-                        subs.Add(creature);
                         _outcome.PartnerExp.Add(sub, creature.Exp);
                     }
                 }
-                _utilities.UnionWith(FieldUtilityRules.CollectTeamUtilities(mains, subs,
-                    new GameDatabaseSpeciesLookup(_setup.Database)));
             }
-            SyncEnabledUtilitiesWithRoster();
-            ApplyUtilities();
+            RebuildActiveUtilities();
             InitializeCarriedRoster();
             if (_setup.Database != null) _codex = new CodexPanel(_setup.Database, _copy, OwnsSpecies, _setup.Portraits, _outcome.Codex,
                 _foodCatalog, _outcome.DiscoveredRecipes.Contains, Thumbnails());
@@ -970,6 +1017,14 @@ namespace Cosmimera.Bootstrap.Demo
             if (_utilities.Count > 0)
             {
                 ui.DialogBox("野外技能與傳送", "選擇要切換、施放或傳送的夥伴野外能力。");
+            }
+            else if (_lockedUtilities.Count > 0)
+            {
+                ui.DialogBox("野外技能（尚未解鎖）", "以下生活技在完成對應主線／支線任務前僅作為戰鬥招式／被動生效。");
+            }
+            foreach (FieldUtility locked in _lockedUtilities)
+            {
+                ui.Label($"[未解鎖] {_copy.Ui("utility." + locked)} · {FieldUtilityUnlockRules.UnlockRequirementLabel(locked)}");
             }
             foreach (FieldUtility utility in _utilities)
             {
@@ -1720,31 +1775,22 @@ namespace Cosmimera.Bootstrap.Demo
 
             foreach (CreatureDef creature in _setup.Party)
             {
-                if (creature.FieldUtility != FieldUtility.None) _utilities.Add(creature.FieldUtility);
                 foreach (ElementValue mastery in creature.Mastery) _partyElements.Add(mastery.Element);
             }
             // Rebuild _outcome.PartnerExp strictly for active sub-partners so LobbyTransactions.Settle preconditions hold.
             _outcome.PartnerExp.Clear();
             foreach (int main in loadout.Mains)
             {
-                var subs = new List<OwnedCreature>();
                 foreach (int sub in loadout.SubsOf(main))
                 {
                     OwnedCreature sc = OwnedAtDeparture(sub);
-                    subs.Add(sc);
                     int subExp = _carriedExpBySaveId.TryGetValue(sub, out int prevSubExp) && prevSubExp > sc.Exp
                         ? prevSubExp
                         : sc.Exp;
                     _outcome.PartnerExp[sub] = subExp;
                 }
-                if (subs.Count > 0 && _setup.Database != null)
-                {
-                    _utilities.UnionWith(FieldUtilityRules.CollectTeamUtilities(new[] { OwnedAtDeparture(main) }, subs,
-                        new GameDatabaseSpeciesLookup(_setup.Database)));
-                }
             }
-            SyncEnabledUtilitiesWithRoster();
-            ApplyUtilities();
+            RebuildActiveUtilities();
             SummonOpening();
             if (_setup.IsHomesteadPlanet)
             {
