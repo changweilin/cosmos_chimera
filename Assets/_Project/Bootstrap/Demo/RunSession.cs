@@ -1281,7 +1281,8 @@ namespace Cosmimera.Bootstrap.Demo
                     // No turf on a riverbed (P1-18): its pebbles and stream (CosmiRiverbed) start at a mask of ~0.3.
                     System.Func<float3, bool> isTurf = templates == null
                         ? isOpenGround
-                        : d => isOpenGround(d) && templates.View.River(math.normalize(d)) < 0.2f;
+                        : d => isOpenGround(d) && _terrainAt(d).Id is not ("ice_field" or "glacier" or "cirque")
+                            && templates.View.River(math.normalize(d)) < 0.2f;
                     gameObject.AddComponent<GrassField>().Configure(config, setup.Seed, surface.GroundAltitude, isTurf,
                         PlayerPosition,
                         PlanetLook.GrassMaterial(scenery.Grass, setup.PlanetType.Id, config, relief, GrassField.RadiusM, season),

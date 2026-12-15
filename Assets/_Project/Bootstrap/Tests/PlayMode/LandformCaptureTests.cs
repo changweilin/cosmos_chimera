@@ -60,6 +60,11 @@ namespace Cosmimera.Bootstrap.Tests
                 "granite-all" => ("granite_domes", 9f, "granite"),
                 "karst-all" => ("karst", 8f, "karst"),
                 "canyon-all" => ("canyon", 7f, "canyon"),
+                "ice_field-all" => ("ice_field", 11f, "ice_field"),
+                "glacier-all" => ("glacier", 12f, "glacier"),
+                "moraine-all" => ("moraine", 13f, "moraine"),
+                "cirque-all" => ("cirque", 4f, "cirque"),
+                "tundra-all" => ("tundra", 5f, "tundra"),
                 _ => (null, 0f, null),
             };
             bool allPlanets = targetKind != null;
@@ -96,9 +101,10 @@ namespace Cosmimera.Bootstrap.Tests
             if (allPlanets)
             {
                 // Ice field, fjord and four glacial affinities fill all six slots on ice crystals.
-                targets = types.Keys.Where(id => id != "ice_crystal_planet").OrderBy(id => id)
+                bool cold = IsCold(targetKind);
+                targets = types.Keys.Where(id => cold || id != "ice_crystal_planet").OrderBy(id => id)
                     .Select(id => (id, new[] { targetKind })).ToArray();
-                Assert.That(targets.Length, Is.EqualTo(9));
+                Assert.That(targets.Length, Is.EqualTo(cold ? 10 : 9));
             }
             if (mineral) targets = new[] { ("mineral_planet", new[] { capture }) };
             if (cradle)
@@ -126,7 +132,11 @@ namespace Cosmimera.Bootstrap.Tests
                 int most = -1;
                 for (ulong s = 1; !cradle && s <= 80; s++)
                 {
-                    int found = TemplatePlanner.Kinds(s, type.TerrainTags, count, out _).Intersect(kinds).Count();
+                    string[] drawn = TemplatePlanner.Kinds(s, type.TerrainTags, count, out var placements);
+                    int found = drawn.Intersect(kinds).Count();
+                    // Leave enough solar elevation for both full daylight and night at the camera.
+                    if (IsCold(targetKind) && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
+                        continue;
                     if (found > most)
                     {
                         most = found;
@@ -302,21 +312,23 @@ namespace Cosmimera.Bootstrap.Tests
             string capturePlanet = null)
         {
             bool mineral = IsMineralCapture(kind);
+            bool preview = mineral || capturePlanet != null;
             if (capturePlanet == null) Assert.That(session.PlanetSeason.HasValue, Is.EqualTo(mineral));
             float paint = Shader.GetGlobalFloat("_CosmiGeoSurface");
-            if (!mineral) Assert.That(paint, Is.Positive);
+            if (!preview) Assert.That(paint, Is.Positive);
             // The atmosphere reads the camera's local up in LateUpdate.
             if (kind == "forest") toward = -toward;
             float3 vista = -toward;
             // The seed 7 palm straddles the original camera axis. Look across the slope for the close-up.
             if (kind == "granite_domes") toward = math.normalize(math.cross(dir, toward));
+            if (kind == "ice_field" && capturePlanet == "gale_planet") toward = math.normalize(math.cross(dir, toward));
             foreach (DayPhase phase in System.Enum.GetValues(typeof(DayPhase)))
             {
                 long noon = (long)(math.atan2(dir.z, dir.x) / (2 * math.PI) * SolarClock.DayLengthMs);
                 long target = noon + ((int)phase - 1) * SolarClock.DayLengthMs / 4;
                 long delta = (target - session.NowMsForTests) % SolarClock.DayLengthMs;
                 session.AdvanceNowMsForTests(delta < 0 ? delta + SolarClock.DayLengthMs : delta);
-                if (mineral) session.PreviewClimateForTests(WeatherDynamics.Resolve(new int[WeatherField.AttrCount]), new int[4]);
+                if (preview) session.PreviewClimateForTests(WeatherDynamics.Resolve(new int[WeatherField.AttrCount]), new int[4]);
                 session.AimGroundForTests(toward, 8f, 6f);
                 session.SyncSkyForTests();
                 yield return null;
@@ -350,22 +362,26 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     WeatherKind exotic = capturePlanet switch
                     {
+                        _ when IsCold(kind) && kind != "moraine" => WeatherKind.DiamondDust,
                         "lava_planet" => WeatherKind.VolcanicAsh,
-                        "mineral_planet" => WeatherKind.CrystalDust,
+                        "mineral_planet" when !IsCold(kind) => WeatherKind.CrystalDust,
                         _ => WeatherKind.Clear,
                     };
-                    yield return CaptureMatrix(session, toward, path, exotic, true);
+                    yield return CaptureMatrix(session, toward, path, exotic, true,
+                        withAsh: capturePlanet == "lava_planet" && exotic == WeatherKind.DiamondDust);
                     continue;
                 }
                 if (mineral) yield return CaptureMatrix(session, toward, path,
                     kind == "desert" ? WeatherKind.Tornado : WeatherKind.CrystalDust);
                 yield return CaptureClimates(session, toward, kind, path);
             }
-            if (mineral) session.PreviewClimateForTests(null);
+            if (preview) session.PreviewClimateForTests(null);
             if (capturePlanet == "lava_planet" ||
                 (capturePlanet == "mineral_planet" && session.PlanetSeason == Season.Spring))
                 yield return CaptureDeposits(session, toward, path, capturePlanet);
         }
+
+        private static bool IsCold(string kind) => kind is "ice_field" or "glacier" or "cirque" or "tundra" or "moraine";
 
         private static IEnumerator CaptureDeposits(RunSession session, float3 toward, string path, string planet)
         {
@@ -399,10 +415,12 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         private static IEnumerator CaptureMatrix(RunSession session, float3 toward, string path, WeatherKind exotic,
-            bool nativeSeason = false)
+            bool nativeSeason = false, bool withAsh = false)
         {
-            int count = exotic == WeatherKind.Clear ? 256 : 512;
-            int rows = count / 16 + (nativeSeason ? (exotic == WeatherKind.Clear ? 8 : 9) : 0);
+            int attributes = withAsh ? 10 : exotic == WeatherKind.Clear ? 8 : 9;
+            int count = 1 << attributes;
+            int rows = count / 16 + (nativeSeason ? attributes : 0);
+            int Attribute(int bit) => bit switch { 8 => (int)exotic, 9 => (int)WeatherKind.VolcanicAsh, _ => bit };
             var tile = new RenderTexture(112, 63, 24);
             var sheet = new Texture2D(tile.width * 16, tile.height * rows, TextureFormat.RGB24, false);
             var vector = new int[WeatherField.AttrCount];
@@ -417,8 +435,7 @@ namespace Cosmimera.Bootstrap.Tests
                     {
                         if (mask < count)
                         {
-                            for (int bit = 0; bit < 8; bit++) vector[bit] = (mask >> bit & 1) * 1000;
-                            if (exotic != WeatherKind.Clear) vector[(int)exotic] = (mask >> 8) * 1000;
+                            for (int bit = 0; bit < attributes; bit++) vector[Attribute(bit)] = (mask >> bit & 1) * 1000;
                         }
                         else
                         {
@@ -427,7 +444,7 @@ namespace Cosmimera.Bootstrap.Tests
                             int attr = (mask - count) / 16;
                             if (attr == (int)WeatherAttr.Rain || attr == (int)WeatherAttr.Snow)
                                 vector[(int)WeatherAttr.Clouds] = 1000;
-                            vector[attr == 8 ? (int)exotic : attr] = levels[mask % 16];
+                            vector[Attribute(attr)] = levels[mask % 16];
                         }
                         var state = WeatherDynamics.Resolve(vector);
                         session.PreviewClimateForTests(state, new[] { state.RainPermille / 3, state.SnowPermille / 3,
@@ -437,6 +454,7 @@ namespace Cosmimera.Bootstrap.Tests
                         Assert.That(dune.x, Is.EqualTo(state.WindPermille * 0.001f).Within(0.001f));
                         Assert.That(dune.y, Is.EqualTo(state.SandPermille * 0.001f).Within(0.001f));
                         float strength = state.ExoticStrengthPermille * 0.001f;
+                        Assert.That(session.IceWeatherForTests.w, Is.EqualTo(state.Exotic == WeatherKind.DiamondDust ? strength : 0f).Within(0.001f));
                         Assert.That(dune.w, Is.EqualTo(state.Exotic == WeatherKind.CrystalDust ? strength : 0f).Within(0.001f));
                         Assert.That(dune.z, Is.EqualTo(state.Exotic == WeatherKind.Tornado ? strength : 0f).Within(0.001f));
                         Assert.That(session.IceWeatherForTests.x, Is.EqualTo(state.SnowPermille / 3000f).Within(0.004f));

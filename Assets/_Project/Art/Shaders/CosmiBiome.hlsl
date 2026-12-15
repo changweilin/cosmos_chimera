@@ -54,6 +54,9 @@ float _CosmiGeoSurface;
 #define COSMI_KARST 8
 #define COSMI_GRANITE 9
 #define COSMI_SLATE 10
+#define COSMI_ICE_FIELD 11
+#define COSMI_GLACIER 12
+#define COSMI_MORAINE 13
 
 // Rock colour at a point. Same gnomonic square and 65 % blend start as Planet.TemplateView.TryGetStamp, so the colour
 // changes where the scatter's rock species do; `jitter` (0..1 noise) breaks the edge into patches the way the
@@ -392,7 +395,7 @@ half3 CosmiRiverbed(half3 c, float3 positionWS, CosmiGround g, float river)
 half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fine, float3 broad,
     float near, float snow, float grazing, float along)
 {
-    if (kind < 0.5) return c;
+    if (kind < 0.5 || kind >= COSMI_ICE_FIELD) return c;
     float settle = 1.0 - smoothstep(0.08, 0.38, g.slope);
     float fleck = (n.z - 0.5 + fine.g * 0.45) * near;
     float patch = n.x * 0.58 + n.y * 0.42 + broad.r * 0.09;
@@ -631,6 +634,57 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         smoothstep(0.0, 0.54, _IceWeather.x * drift));
 }
 
+// The frozen planet and high-latitude stamps share the same relief cues. Keep the
+// large masses independent of camera distance, filtering only the narrow brush edges.
+half3 CosmiPolarPaint(half3 c, float3 surface, CosmiGround g, float3 n, float3 fine, float3 broad, float detail, float grazing)
+{
+    float kind = surface.x;
+    float flatness = 1.0 - smoothstep(0.07, 0.43, g.slope);
+    float bank = n.x * 0.58 + n.y * 0.42 + broad.g * 0.075;
+    float grain = (n.z - 0.5 + fine.r * 0.35) * detail;
+    float wind = surface.z * 0.19 + n.x * 2.6 + n.y * 0.78 + broad.g * 0.04;
+    float filterWidth = fwidth(wind);
+    float ridgeOffset = frac(wind) - 0.5;
+    float broken = detail * (1.0 - smoothstep(0.035, 0.19, filterWidth)) * smoothstep(0.32, 0.62, n.z);
+    float lip = (1.0 - smoothstep(0.012, 0.07, abs(ridgeOffset - 0.072))) * broken;
+    float groove = (1.0 - smoothstep(0.012, 0.10, abs(ridgeOffset))) * broken;
+    half3 powder = _Snow.rgb * lerp(half3(0.37, 0.55, 0.82), half3(0.84, 0.87, 0.92),
+        smoothstep(0.36, 0.57, bank + grain * 0.08));
+    half3 blue = lerp(half3(0.028, 0.15, 0.36), half3(0.14, 0.49, 0.68), smoothstep(0.34, 0.64, n.y));
+    blue = lerp(blue, powder, grazing * grazing * 0.36);
+    half3 paint;
+    if (kind == COSMI_MORAINE || kind == 5)
+    {
+        // Wind-scoured till on ridge tops, warm heath on tundra, snow in the lee.
+        float till = smoothstep(0.41, 0.57, n.y + grain * 0.48 + broad.r * 0.14);
+        half3 rock = lerp(half3(0.09, 0.12, 0.18), half3(0.46, 0.35, 0.26), till);
+        half3 heath = lerp(half3(0.10, 0.19, 0.17), half3(0.52, 0.23, 0.10), till);
+        float drift = bank + grain * 0.13 + (flatness - 0.6) * 0.22;
+        float snow = smoothstep(0.43, 0.55, drift);
+        paint = lerp(kind == COSMI_MORAINE ? rock : heath, powder, snow);
+        paint *= 1.0 - 0.27 * (1.0 - smoothstep(0.0, 0.045, abs(drift - 0.43)));
+        paint = lerp(c, paint, kind == COSMI_MORAINE ? 0.78 : 0.51);
+    }
+    else
+    {
+        float cut = bank + g.slope * 0.48 + grain * 0.045;
+        float threshold = kind == COSMI_ICE_FIELD ? 0.62 : (kind == COSMI_GLACIER ? 0.46 : 0.55);
+        float exposed = smoothstep(threshold - 0.075, threshold + 0.035, cut);
+        float rim = 1.0 - smoothstep(0.004, 0.032, abs(cut - threshold + 0.064));
+        paint = lerp(powder, blue, exposed);
+        paint *= 1.0 - groove * (kind == COSMI_GLACIER ? 0.72 : 0.32);
+        paint = lerp(paint, _Snow.rgb, saturate(rim * 0.54 + lip * 0.62));
+        paint = lerp(c, paint, kind == 4 ? 0.64 : 0.86);
+    }
+    float wet = saturate(_IceWeather.y + _SurfaceWeather.x * 0.48);
+    paint *= 1.0 - wet * half3(0.36, 0.22, 0.14) * (1.0 - grazing * grazing);
+    paint += _Snow.rgb * _IceWeather.w * (lip + smoothstep(0.32, 0.53, grain)) * 0.48;
+    float cover = flatness * (1.45 - bank + grain * 0.15);
+    paint = lerp(paint, half3(0.58, 0.39, 0.22), smoothstep(0.0, 0.58, _IceWeather.z * cover));
+    paint = lerp(paint, half3(0.15, 0.14, 0.17), smoothstep(0.0, 0.78, _AshCover * cover));
+    return lerp(paint, powder, smoothstep(0.0, 0.60, _IceWeather.x * cover));
+}
+
 half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out float3 n, out float3 fine)
 {
     n = CosmiGroundNoise(positionWS);
@@ -639,9 +693,12 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
     float3 broad = CosmiStroke(positionWS + 37.0, g, _StrokeScale * 0.27);
     half3 c;
     float marsh = 0;
+    float3 surface = 0;
 
     if (_FrozenGround > 0.5 && _WaterGlow <= 0.5)
     {
+        float unusedSnowLine;
+        CosmiBedrock(g.up, n.x, unusedSnowLine, surface);
         half3 snowColor = _Snow.rgb * lerp(0.95, 1.0, n.z) * (1.0 + CosmiDab(broad.r) * half3(0.07, 0.05, 0.02) * _StrokeStrength);
         // Keep the large snow shelves readable after the finer fracture lines disappear.
         float edge = g.slope + (n.x - 0.40) * 0.85 + broad.g * 0.10 + (n.y - 0.5) * 0.34;
@@ -706,7 +763,6 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
 
         float snowLine = _SnowLine;
         half3 bedrock = _Rock.rgb;
-        float3 surface = 0;
         if (_CosmiGeoCount > 0 || earth > 0.001 || (scree * near > 0.01) || rock > 0.001)
         {
             bedrock = CosmiBedrock(g.up, n.x * 0.7 + n.y * 0.3, snowLine, surface);
@@ -826,6 +882,15 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass, out flo
             c = lerp(c, _Snow.rgb * 0.7, rim * 0.45);
             c = lerp(c, _ShallowWater.rgb, core * 0.68);
         }
+    }
+
+    if (_CosmiGeoSurface >= 0 && (surface.x == 4 || surface.x == 5 || surface.x >= COSMI_ICE_FIELD))
+    {
+        float detail = 1.0 - smoothstep(40.0, 90.0, distance(positionWS, _WorldSpaceCameraPos));
+        float grazing = 1.0 - saturate(dot(g.normal, GetWorldSpaceNormalizeViewDir(positionWS)));
+        float weight = surface.y * smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height);
+        c = lerp(c, CosmiPolarPaint(c, surface, g, n, fine, broad, detail, grazing), weight);
+        if (surface.x == 4 || surface.x == COSMI_GLACIER || surface.x == COSMI_ICE_FIELD) grass *= 1.0 - weight;
     }
 
     if (g.height < _SeaLevel + 0.1)
