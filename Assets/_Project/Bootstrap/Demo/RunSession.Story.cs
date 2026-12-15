@@ -186,6 +186,26 @@ namespace Cosmimera.Bootstrap.Demo
             string subtitle = plan.IsTwoVsTwoWithFriend
                 ? "黑洞黨主線核心戰（與摯友 2 vs 2 並肩作戰，開戰前全隊自動回復）"
                 : "黑洞黨主線核心戰（開戰前全隊自動回復）";
+            if (_setup.VillainPresentation != null)
+            {
+                var battleLeaders = new List<BlackHoleLeaderPresentationEntry>(2);
+                _setup.VillainPresentation.GetLeadersForBattle(plan.BattleId, battleLeaders);
+                if (battleLeaders.Count > 0)
+                {
+                    PrewarmBlackHoleLeaderAssets(battleLeaders);
+                    if (!plan.IsChairmanDisguisedAsInformant)
+                    {
+                        var names = new List<string>(battleLeaders.Count);
+                        for (int i = 0; i < battleLeaders.Count; i++)
+                        {
+                            names.Add(battleLeaders[i].displayName);
+                        }
+
+                        subtitle = $"{subtitle} · {string.Join(" & ", names)}";
+                    }
+                }
+            }
+
             _serviceOverlay.Show(title, subtitle);
 
             for (int i = 0; i < plan.Dialogue.Count; i++)
@@ -260,6 +280,36 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             return true;
+        }
+
+        private void PrewarmBlackHoleLeaderAssets(List<BlackHoleLeaderPresentationEntry> battleLeaders)
+        {
+            OnDemandAssetLoader loader = _setup.StreamingLoader;
+            if (loader == null || battleLeaders == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < battleLeaders.Count; i++)
+            {
+                BlackHoleLeaderPresentationEntry leader = battleLeaders[i];
+                if (!string.IsNullOrEmpty(leader.symbolicLineId) &&
+                    loader.TryAcquireCreature(leader.symbolicLineId, GameData.CreatureStage.Adult, out _))
+                {
+                    // Release immediately so the bundle stays warm in LRU cache without pinning memory permanently.
+                    loader.ReleaseCreature(leader.symbolicLineId);
+                }
+
+                if (leader.pairedMoveIds == null) continue;
+                for (int m = 0; m < leader.pairedMoveIds.Length; m++)
+                {
+                    string moveId = leader.pairedMoveIds[m];
+                    if (!string.IsNullOrEmpty(moveId) && loader.TryAcquireMoveVfx(moveId, out _))
+                    {
+                        loader.ReleaseMoveVfx(moveId);
+                    }
+                }
+            }
         }
 
         internal bool TryShowNgPlusUnlockTransition()

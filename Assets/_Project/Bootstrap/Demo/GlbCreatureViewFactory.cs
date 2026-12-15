@@ -21,14 +21,29 @@ namespace Cosmimera.Bootstrap.Demo
     /// Post: produces collider-free views with owned materials and PlayableGraphs cleaned up on Dispose.
     /// Side effects: instantiates GameObjects, Materials, and PlayableGraphs per created view.
     /// </remarks>
+    /// <summary>Exposes resolved grip-mode animation metadata and cached 7+2 GLB socket transforms on a creature view.</summary>
+    /// <remarks>Pre: view not disposed. Post: O(1) socket queries with zero allocations. Side effects: none.</remarks>
+    internal interface ICreatureSocketView
+    {
+        /// <summary>Resolved grip mode from <see cref="CreatureAnimTable"/> (e.g. <c>two_handed</c>, <c>dual_wield</c>, <c>one_hand_shield</c>).</summary>
+        string GripMode { get; }
+
+        /// <summary>Resolved body plan from <see cref="CreatureAnimTable"/>.</summary>
+        string BodyPlan { get; }
+
+        /// <summary>Looks up a cached socket transform by name (e.g. <c>Socket_Mouth</c>, <c>Socket_EggCore</c>, <c>Socket_Weapon_R</c>).</summary>
+        bool TryGetSocket(string socketName, out Transform socket);
+    }
+
     internal sealed class GlbCreatureViewFactory : ICreatureViewFactory
     {
         private readonly CreatureModelTable _table;
         private readonly ICreatureViewFactory _fallback;
         private readonly Shader _toonShader;
         private readonly OnDemandAssetLoader _streamingLoader;
+        private readonly CreatureAnimTable _animTable;
 
-        /// <summary>Creates a GLB creature view factory with a fallback factory and optional on-demand streaming loader.</summary>
+        /// <summary>Creates a GLB creature view factory with a fallback factory, optional streaming loader, and optional anim table.</summary>
         /// <remarks>
         /// Pre: fallback != null.
         /// Post: ready to create GLB (resident or streamed on demand) or fallback creature views.
@@ -38,13 +53,15 @@ namespace Cosmimera.Bootstrap.Demo
             CreatureModelTable table,
             ICreatureViewFactory fallback,
             Shader toonShader,
-            OnDemandAssetLoader streamingLoader = null)
+            OnDemandAssetLoader streamingLoader = null,
+            CreatureAnimTable animTable = null)
         {
             Contract.Requires(fallback != null, "fallback factory required");
             _table = table;
             _fallback = fallback;
             _toonShader = toonShader;
             _streamingLoader = streamingLoader;
+            _animTable = animTable;
         }
 
         /// <summary>
@@ -124,10 +141,45 @@ namespace Cosmimera.Bootstrap.Demo
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             animator.applyRootMotion = false;
 
+            string gripMode = string.Empty;
+            string bodyPlan = string.Empty;
+            if (_animTable != null && _animTable.TryFindLine(request.Def.LineId, out CreatureAnimLineEntry animEntry))
+            {
+                gripMode = animEntry.defaultGripMode ?? string.Empty;
+                bodyPlan = animEntry.bodyPlan ?? string.Empty;
+            }
+
+            Dictionary<string, Transform> sockets = IndexSockets(model.transform);
+
             return new GlbCreatureView(
                 root, animator, entry, ownedMaterials,
                 acquiredFromStream ? _streamingLoader : null,
-                acquiredFromStream ? request.Def.LineId : null);
+                acquiredFromStream ? request.Def.LineId : null,
+                gripMode,
+                bodyPlan,
+                sockets);
+        }
+
+        private static Dictionary<string, Transform> IndexSockets(Transform modelRoot)
+        {
+            Dictionary<string, Transform> sockets = null;
+            Transform[] all = modelRoot.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < all.Length; i++)
+            {
+                string n = all[i].name;
+                if (!n.StartsWith("Socket_", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                sockets ??= new Dictionary<string, Transform>(9, StringComparer.Ordinal);
+                if (!sockets.ContainsKey(n))
+                {
+                    sockets[n] = all[i];
+                }
+            }
+
+            return sockets;
         }
 
         private static float NominalRadiusM(CreatureSizeClass sizeClass) => sizeClass switch
@@ -407,7 +459,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private sealed class GlbCreatureView : ICreatureView, IAnimatedCreatureView
+        private sealed class GlbCreatureView : ICreatureView, IAnimatedCreatureView, ICreatureSocketView
         {
             private const int SlotIdle = 0;
             private const int SlotWalk = 1;
@@ -423,6 +475,9 @@ namespace Cosmimera.Bootstrap.Demo
             private readonly List<Material> _materials;
             private readonly OnDemandAssetLoader _streamingLoader;
             private readonly string _streamLineId;
+            private readonly string _gripMode;
+            private readonly string _bodyPlan;
+            private readonly Dictionary<string, Transform> _sockets;
             private readonly AnimationClip[] _clips = new AnimationClip[SlotCount];
             private readonly AnimationClipPlayable[] _playables = new AnimationClipPlayable[SlotCount];
             private readonly float[] _weights = new float[SlotCount];
@@ -441,12 +496,18 @@ namespace Cosmimera.Bootstrap.Demo
                 in CreatureModelEntry entry,
                 List<Material> materials,
                 OnDemandAssetLoader streamingLoader = null,
-                string streamLineId = null)
+                string streamLineId = null,
+                string gripMode = "",
+                string bodyPlan = "",
+                Dictionary<string, Transform> sockets = null)
             {
                 _root = root;
                 _materials = materials;
                 _streamingLoader = streamingLoader;
                 _streamLineId = streamLineId;
+                _gripMode = gripMode ?? string.Empty;
+                _bodyPlan = bodyPlan ?? string.Empty;
+                _sockets = sockets;
 
                 _clips[SlotIdle] = entry.idleClip;
                 _clips[SlotWalk] = entry.walkClip;
@@ -498,6 +559,22 @@ namespace Cosmimera.Bootstrap.Demo
                     _graph.Evaluate(0f);
                     _hasGraph = true;
                 }
+            }
+
+            public string GripMode => _gripMode;
+
+            public string BodyPlan => _bodyPlan;
+
+            public bool TryGetSocket(string socketName, out Transform socket)
+            {
+                if (_root != null && _sockets != null && !string.IsNullOrEmpty(socketName) &&
+                    _sockets.TryGetValue(socketName, out socket) && socket != null)
+                {
+                    return true;
+                }
+
+                socket = null;
+                return false;
             }
 
             public Transform Root

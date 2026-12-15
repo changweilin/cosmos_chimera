@@ -1,0 +1,869 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d4c57215ff787a4d8bd29fc04b037e3, type: 3}
+  m_Name: VillainPresentationTable
+  m_EditorClassIdentifier: Cosmimera.Bootstrap::Cosmimera.Bootstrap.Demo.VillainPresentationTable
+  leaders:
+  - characterId: chr_blackhole_chairman_nihilus
+    displayName: "\u8D6B\u5229\u4FC4\u65AF\xB7\u8AFE\u514B\u65AF (Helios Knox)"
+    roleTitle: "\u9ED1\u6D1E\u9EE8\u4E3B\u5E2D\uFF08\u5168\u57DF\u79E9\u5E8F\u8207\u5947\u9EDE\u610F\u5FD7\u7684\u552F\u4E00\u8C61\u5FB5\uFF09"
+    department: 4
+    symbolicLineId: line_shadow_obsidian_king
+    primaryElement: shadow
+    secondaryElement: ice
+    pairedMoveIds:
+    - ice_zero_order_decree
+    - shadow_nihilus_tesseract
+    stageCreatureIds:
+    - shadow_pawn_piece
+    - shadow_rook_sovereign
+    - shadow_obsidian_king
+    - shadow_nihilus_checkmate
+    hasDedicatedCharacterModel: 0
+    hasSymbolicGlb: 1
+    hasAllPairedMoveVfx: 1
+  - characterId: chr_blackhole_leader_vanguard
+    displayName: "\u85A9\u62C9\xB7\u83AB\u96F7\u8482 (Zara Moretti)"
+    roleTitle: "\u6046\u6230\u52D5\u54E1\u7D71\u9818\uFF08\u5E38\u614B\u6230\u6642\u52D5\u54E1\u8207\u524D\u7DDA\u5F81\u8A0E\uFF09"
+    department: 1
+    symbolicLineId: line_fire_vanguard_boar
+    primaryElement: fire
+    secondaryElement: metal
+    pairedMoveIds:
+    - metal_flux_guillotine
+    - fire_mobilization_siren_edict
+    stageCreatureIds:
+    - fire_ember_piglet
+    - fire_mobilizer_boar
+    - fire_vanguard_boar
+    - fire_warfront_napoleon
+    hasDedicatedCharacterModel: 0
+    hasSymbolicGlb: 1
+    hasAllPairedMoveVfx: 1
+  - characterId: chr_blackhole_leader_enforcer
+    displayName: "\u5DF4\u723E\u5DF4\xB7\u6069\u53E4 (Barba Ngu)"
+    roleTitle: "\u91CD\u529B\u77EF\u6B63\u7D71\u9818\uFF08\u914D\u7D66\u7D71\u5236\u3001\u7570\u8B70\u77EF\u6B63\u8207\u62D8\u675F\u57F7\u884C\uFF09"
+    department: 4
+    symbolicLineId: line_earth_standard_stamp
+    primaryElement: earth
+    secondaryElement: shadow
+    pairedMoveIds:
+    - shadow_tidal_pendulum
+    - earth_ration_seal_tribunal
+    stageCreatureIds:
+    - earth_rubber_die
+    - earth_date_roller
+    - earth_standard_stamp
+    - earth_uniform_decree
+    hasDedicatedCharacterModel: 0
+    hasSymbolicGlb: 1
+    hasAllPairedMoveVfx: 1
+  - characterId: chr_blackhole_leader_tech
+    displayName: "\u4F0A\u8299\u7433\xB7\u79D1\u74E6\u5947 (Evelyn Kovacs)"
+    roleTitle: "\u661F\u53F2\u6821\u8A02\u7D71\u9818\uFF08\u6A94\u6848\u6539\u5BEB\u3001\u8A9E\u8A00\u7C21\u5316\u8207\u8A8D\u77E5\u6FFE\u7DB2\u7814\u767C\uFF09"
+    department: 3
+    symbolicLineId: line_water_abyssal_kraken
+    primaryElement: thunder
+    secondaryElement: thunder
+    pairedMoveIds:
+    - water_archive_developer_mist
+    - thunder_chronicle_redaction_bar
+    stageCreatureIds:
+    - thunder_eraser_crumb
+    - thunder_sleeve_eraser
+    - thunder_chronicle_eraser
+    - thunder_redaction_block
+    hasDedicatedCharacterModel: 0
+    hasSymbolicGlb: 1
+    hasAllPairedMoveVfx: 1
+  - characterId: chr_blackhole_leader_scout
+    displayName: "\u767D\u591C\xB7\u84BC (Byakuya Ao)"
+    roleTitle: "\u6697\u57DF\u76E3\u5BDF\u7D71\u9818\uFF08\u5168\u57DF\u76E3\u807D\u3001\u5BC6\u5831\u8207\u601D\u60F3\u5DE1\u67E5\uFF09"
+    department: 2
+    symbolicLineId: line_wind_cipher_chameleon
+    primaryElement: wind
+    secondaryElement: wood
+    pairedMoveIds:
+    - wood_talisman_wiretap_mesh
+    - wind_panoptic_night_veil
+    stageCreatureIds:
+    - wind_stealth_gecko
+    - wind_wiretap_chameleon
+    - wind_cipher_chameleon
+    - wind_panoptic_veil
+    hasDedicatedCharacterModel: 0
+    hasSymbolicGlb: 1
+    hasAllPairedMoveVfx: 1
+  villainLines:
+  - lineId: line_earth_standard_stamp
+    primaryElement: earth
+    gripMode: one_hand_shield
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_earth_tunnel_rat
+    primaryElement: earth
+    gripMode: two_handed
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_earth_yoke_steed
+    primaryElement: earth
+    gripMode: two_handed
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_fire_siren_beacon
+    primaryElement: fire
+    gripMode: two_handed
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_fire_vanguard_boar
+    primaryElement: fire
+    gripMode: dual_wield
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_ice_void_wraith
+    primaryElement: ice
+    gripMode: dual_wield
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_metal_orbital_armillary
+    primaryElement: metal
+    gripMode: one_hand_shield
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_shadow_event_horizon_hyena
+    primaryElement: shadow
+    gripMode: dual_wield
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_shadow_false_scale
+    primaryElement: shadow
+    gripMode: two_handed
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_shadow_obsidian_king
+    primaryElement: shadow
+    gripMode: two_handed
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_shadow_panoptic_screen
+    primaryElement: shadow
+    gripMode: dual_wield
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_shadow_slogan_pigeon
+    primaryElement: shadow
+    gripMode: dual_wield
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_thunder_arc_spider
+    primaryElement: thunder
+    gripMode: dual_wield
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_water_abyss_angler
+    primaryElement: water
+    gripMode: two_handed
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_water_abyssal_kraken
+    primaryElement: water
+    gripMode: dual_wield
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_wind_chorus_sheep
+    primaryElement: wind
+    gripMode: dual_wield
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_wind_cipher_chameleon
+    primaryElement: wind
+    gripMode: dual_wield
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_wind_razor_raven
+    primaryElement: wind
+    gripMode: dual_wield
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  - lineId: line_wood_blight_pitcher
+    primaryElement: wood
+    gripMode: two_handed
+    hasGlbInStreamingCatalog: 1
+    hasAnimAlignment: 1
+  villainMoves:
+  - moveId: earth_conduit_collapse
+    element: earth
+    hasVfxInStreamingCatalog: 1
+  - moveId: earth_ration_seal_tribunal
+    element: earth
+    hasVfxInStreamingCatalog: 1
+  - moveId: fire_mobilization_siren_edict
+    element: fire
+    hasVfxInStreamingCatalog: 1
+  - moveId: fire_siren_heatwave
+    element: fire
+    hasVfxInStreamingCatalog: 1
+  - moveId: ice_entropy_shatter
+    element: ice
+    hasVfxInStreamingCatalog: 1
+  - moveId: ice_zero_order_decree
+    element: ice
+    hasVfxInStreamingCatalog: 1
+  - moveId: metal_armillary_salvo
+    element: metal
+    hasVfxInStreamingCatalog: 1
+  - moveId: metal_flux_guillotine
+    element: metal
+    hasVfxInStreamingCatalog: 1
+  - moveId: shadow_accretion_choke
+    element: shadow
+    hasVfxInStreamingCatalog: 1
+  - moveId: shadow_nihilus_tesseract
+    element: shadow
+    hasVfxInStreamingCatalog: 1
+  - moveId: shadow_panoptic_gaze_lock
+    element: shadow
+    hasVfxInStreamingCatalog: 1
+  - moveId: shadow_rigged_verdict
+    element: shadow
+    hasVfxInStreamingCatalog: 1
+  - moveId: shadow_slogan_dazzle
+    element: shadow
+    hasVfxInStreamingCatalog: 1
+  - moveId: shadow_tidal_pendulum
+    element: shadow
+    hasVfxInStreamingCatalog: 1
+  - moveId: thunder_chronicle_redaction_bar
+    element: thunder
+    hasVfxInStreamingCatalog: 1
+  - moveId: thunder_emp_web
+    element: thunder
+    hasVfxInStreamingCatalog: 1
+  - moveId: water_archive_developer_mist
+    element: water
+    hasVfxInStreamingCatalog: 1
+  - moveId: water_hadal_lure_snap
+    element: water
+    hasVfxInStreamingCatalog: 1
+  - moveId: wind_blackwing_scythe
+    element: wind
+    hasVfxInStreamingCatalog: 1
+  - moveId: wind_panoptic_night_veil
+    element: wind
+    hasVfxInStreamingCatalog: 1
+  - moveId: wood_pitcher_mire
+    element: wood
+    hasVfxInStreamingCatalog: 1
+  - moveId: wood_talisman_wiretap_mesh
+    element: wood
+    hasVfxInStreamingCatalog: 1
+  trainerArchetypes:
+  - professionId: amt_metal
+    archetypeKind: 1
+    department: 0
+    primaryElement: 0
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: amt_wood
+    archetypeKind: 1
+    department: 0
+    primaryElement: 1
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: amt_water
+    archetypeKind: 1
+    department: 0
+    primaryElement: 2
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: amt_fire
+    archetypeKind: 1
+    department: 0
+    primaryElement: 3
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: amt_earth
+    archetypeKind: 1
+    department: 0
+    primaryElement: 4
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: amt_ice
+    archetypeKind: 1
+    department: 0
+    primaryElement: 5
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: amt_wind
+    archetypeKind: 1
+    department: 0
+    primaryElement: 6
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: amt_thunder
+    archetypeKind: 1
+    department: 0
+    primaryElement: 7
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: amt_light
+    archetypeKind: 1
+    department: 0
+    primaryElement: 8
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: amt_shadow
+    archetypeKind: 1
+    department: 0
+    primaryElement: 9
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: amt_metal_wood
+    archetypeKind: 1
+    department: 0
+    primaryElement: 0
+    secondaryElement: 1
+    assignedSex: 0
+  - professionId: amt_metal_water
+    archetypeKind: 1
+    department: 0
+    primaryElement: 0
+    secondaryElement: 2
+    assignedSex: 1
+  - professionId: amt_metal_fire
+    archetypeKind: 1
+    department: 0
+    primaryElement: 0
+    secondaryElement: 3
+    assignedSex: 0
+  - professionId: amt_metal_earth
+    archetypeKind: 1
+    department: 0
+    primaryElement: 0
+    secondaryElement: 4
+    assignedSex: 1
+  - professionId: amt_metal_ice
+    archetypeKind: 1
+    department: 0
+    primaryElement: 0
+    secondaryElement: 5
+    assignedSex: 0
+  - professionId: amt_metal_wind
+    archetypeKind: 1
+    department: 0
+    primaryElement: 0
+    secondaryElement: 6
+    assignedSex: 1
+  - professionId: amt_metal_thunder
+    archetypeKind: 1
+    department: 0
+    primaryElement: 0
+    secondaryElement: 7
+    assignedSex: 0
+  - professionId: amt_metal_light
+    archetypeKind: 1
+    department: 0
+    primaryElement: 0
+    secondaryElement: 8
+    assignedSex: 1
+  - professionId: amt_metal_shadow
+    archetypeKind: 1
+    department: 0
+    primaryElement: 0
+    secondaryElement: 9
+    assignedSex: 0
+  - professionId: amt_wood_water
+    archetypeKind: 1
+    department: 0
+    primaryElement: 1
+    secondaryElement: 2
+    assignedSex: 1
+  - professionId: amt_wood_fire
+    archetypeKind: 1
+    department: 0
+    primaryElement: 1
+    secondaryElement: 3
+    assignedSex: 0
+  - professionId: amt_wood_earth
+    archetypeKind: 1
+    department: 0
+    primaryElement: 1
+    secondaryElement: 4
+    assignedSex: 1
+  - professionId: amt_wood_ice
+    archetypeKind: 1
+    department: 0
+    primaryElement: 1
+    secondaryElement: 5
+    assignedSex: 0
+  - professionId: amt_wood_wind
+    archetypeKind: 1
+    department: 0
+    primaryElement: 1
+    secondaryElement: 6
+    assignedSex: 1
+  - professionId: amt_wood_thunder
+    archetypeKind: 1
+    department: 0
+    primaryElement: 1
+    secondaryElement: 7
+    assignedSex: 0
+  - professionId: amt_wood_light
+    archetypeKind: 1
+    department: 0
+    primaryElement: 1
+    secondaryElement: 8
+    assignedSex: 1
+  - professionId: amt_wood_shadow
+    archetypeKind: 1
+    department: 0
+    primaryElement: 1
+    secondaryElement: 9
+    assignedSex: 0
+  - professionId: amt_water_fire
+    archetypeKind: 1
+    department: 0
+    primaryElement: 2
+    secondaryElement: 3
+    assignedSex: 1
+  - professionId: amt_water_earth
+    archetypeKind: 1
+    department: 0
+    primaryElement: 2
+    secondaryElement: 4
+    assignedSex: 0
+  - professionId: amt_water_ice
+    archetypeKind: 1
+    department: 0
+    primaryElement: 2
+    secondaryElement: 5
+    assignedSex: 1
+  - professionId: amt_water_wind
+    archetypeKind: 1
+    department: 0
+    primaryElement: 2
+    secondaryElement: 6
+    assignedSex: 0
+  - professionId: amt_water_thunder
+    archetypeKind: 1
+    department: 0
+    primaryElement: 2
+    secondaryElement: 7
+    assignedSex: 1
+  - professionId: amt_water_light
+    archetypeKind: 1
+    department: 0
+    primaryElement: 2
+    secondaryElement: 8
+    assignedSex: 0
+  - professionId: amt_water_shadow
+    archetypeKind: 1
+    department: 0
+    primaryElement: 2
+    secondaryElement: 9
+    assignedSex: 1
+  - professionId: amt_fire_earth
+    archetypeKind: 1
+    department: 0
+    primaryElement: 3
+    secondaryElement: 4
+    assignedSex: 0
+  - professionId: amt_fire_ice
+    archetypeKind: 1
+    department: 0
+    primaryElement: 3
+    secondaryElement: 5
+    assignedSex: 1
+  - professionId: amt_fire_wind
+    archetypeKind: 1
+    department: 0
+    primaryElement: 3
+    secondaryElement: 6
+    assignedSex: 0
+  - professionId: amt_fire_thunder
+    archetypeKind: 1
+    department: 0
+    primaryElement: 3
+    secondaryElement: 7
+    assignedSex: 1
+  - professionId: amt_fire_light
+    archetypeKind: 1
+    department: 0
+    primaryElement: 3
+    secondaryElement: 8
+    assignedSex: 0
+  - professionId: amt_fire_shadow
+    archetypeKind: 1
+    department: 0
+    primaryElement: 3
+    secondaryElement: 9
+    assignedSex: 1
+  - professionId: amt_earth_ice
+    archetypeKind: 1
+    department: 0
+    primaryElement: 4
+    secondaryElement: 5
+    assignedSex: 0
+  - professionId: amt_earth_wind
+    archetypeKind: 1
+    department: 0
+    primaryElement: 4
+    secondaryElement: 6
+    assignedSex: 1
+  - professionId: amt_earth_thunder
+    archetypeKind: 1
+    department: 0
+    primaryElement: 4
+    secondaryElement: 7
+    assignedSex: 0
+  - professionId: amt_earth_light
+    archetypeKind: 1
+    department: 0
+    primaryElement: 4
+    secondaryElement: 8
+    assignedSex: 1
+  - professionId: amt_earth_shadow
+    archetypeKind: 1
+    department: 0
+    primaryElement: 4
+    secondaryElement: 9
+    assignedSex: 0
+  - professionId: amt_ice_wind
+    archetypeKind: 1
+    department: 0
+    primaryElement: 5
+    secondaryElement: 6
+    assignedSex: 1
+  - professionId: amt_ice_thunder
+    archetypeKind: 1
+    department: 0
+    primaryElement: 5
+    secondaryElement: 7
+    assignedSex: 0
+  - professionId: amt_ice_light
+    archetypeKind: 1
+    department: 0
+    primaryElement: 5
+    secondaryElement: 8
+    assignedSex: 1
+  - professionId: amt_ice_shadow
+    archetypeKind: 1
+    department: 0
+    primaryElement: 5
+    secondaryElement: 9
+    assignedSex: 0
+  - professionId: amt_wind_thunder
+    archetypeKind: 1
+    department: 0
+    primaryElement: 6
+    secondaryElement: 7
+    assignedSex: 1
+  - professionId: amt_wind_light
+    archetypeKind: 1
+    department: 0
+    primaryElement: 6
+    secondaryElement: 8
+    assignedSex: 0
+  - professionId: amt_wind_shadow
+    archetypeKind: 1
+    department: 0
+    primaryElement: 6
+    secondaryElement: 9
+    assignedSex: 1
+  - professionId: amt_thunder_light
+    archetypeKind: 1
+    department: 0
+    primaryElement: 7
+    secondaryElement: 8
+    assignedSex: 0
+  - professionId: amt_thunder_shadow
+    archetypeKind: 1
+    department: 0
+    primaryElement: 7
+    secondaryElement: 9
+    assignedSex: 1
+  - professionId: amt_light_shadow
+    archetypeKind: 1
+    department: 0
+    primaryElement: 8
+    secondaryElement: 9
+    assignedSex: 0
+  - professionId: amt_freestyle_duelist
+    archetypeKind: 1
+    department: 0
+    primaryElement: -1
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: amt_wandering_challenger
+    archetypeKind: 1
+    department: 0
+    primaryElement: -1
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: amt_arena_prospect
+    archetypeKind: 1
+    department: 0
+    primaryElement: -1
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: amt_wild_tactician
+    archetypeKind: 1
+    department: 0
+    primaryElement: -1
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: amt_street_champion
+    archetypeKind: 1
+    department: 0
+    primaryElement: -1
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_vanguard_metal
+    archetypeKind: 2
+    department: 1
+    primaryElement: 0
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_vanguard_wood
+    archetypeKind: 2
+    department: 1
+    primaryElement: 1
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_vanguard_water
+    archetypeKind: 2
+    department: 1
+    primaryElement: 2
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_vanguard_fire
+    archetypeKind: 2
+    department: 1
+    primaryElement: 3
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_vanguard_earth
+    archetypeKind: 2
+    department: 1
+    primaryElement: 4
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_vanguard_ice
+    archetypeKind: 2
+    department: 1
+    primaryElement: 5
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_vanguard_wind
+    archetypeKind: 2
+    department: 1
+    primaryElement: 6
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_vanguard_thunder
+    archetypeKind: 2
+    department: 1
+    primaryElement: 7
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_vanguard_light
+    archetypeKind: 2
+    department: 1
+    primaryElement: 8
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_vanguard_shadow
+    archetypeKind: 2
+    department: 1
+    primaryElement: 9
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_scout_metal
+    archetypeKind: 2
+    department: 2
+    primaryElement: 0
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_scout_wood
+    archetypeKind: 2
+    department: 2
+    primaryElement: 1
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_scout_water
+    archetypeKind: 2
+    department: 2
+    primaryElement: 2
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_scout_fire
+    archetypeKind: 2
+    department: 2
+    primaryElement: 3
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_scout_earth
+    archetypeKind: 2
+    department: 2
+    primaryElement: 4
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_scout_ice
+    archetypeKind: 2
+    department: 2
+    primaryElement: 5
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_scout_wind
+    archetypeKind: 2
+    department: 2
+    primaryElement: 6
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_scout_thunder
+    archetypeKind: 2
+    department: 2
+    primaryElement: 7
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_scout_light
+    archetypeKind: 2
+    department: 2
+    primaryElement: 8
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_scout_shadow
+    archetypeKind: 2
+    department: 2
+    primaryElement: 9
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_tech_metal
+    archetypeKind: 2
+    department: 3
+    primaryElement: 0
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_tech_wood
+    archetypeKind: 2
+    department: 3
+    primaryElement: 1
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_tech_water
+    archetypeKind: 2
+    department: 3
+    primaryElement: 2
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_tech_fire
+    archetypeKind: 2
+    department: 3
+    primaryElement: 3
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_tech_earth
+    archetypeKind: 2
+    department: 3
+    primaryElement: 4
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_tech_ice
+    archetypeKind: 2
+    department: 3
+    primaryElement: 5
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_tech_wind
+    archetypeKind: 2
+    department: 3
+    primaryElement: 6
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_tech_thunder
+    archetypeKind: 2
+    department: 3
+    primaryElement: 7
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_tech_light
+    archetypeKind: 2
+    department: 3
+    primaryElement: 8
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_tech_shadow
+    archetypeKind: 2
+    department: 3
+    primaryElement: 9
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_enforcer_metal
+    archetypeKind: 2
+    department: 4
+    primaryElement: 0
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_enforcer_wood
+    archetypeKind: 2
+    department: 4
+    primaryElement: 1
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_enforcer_water
+    archetypeKind: 2
+    department: 4
+    primaryElement: 2
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_enforcer_fire
+    archetypeKind: 2
+    department: 4
+    primaryElement: 3
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_enforcer_earth
+    archetypeKind: 2
+    department: 4
+    primaryElement: 4
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_enforcer_ice
+    archetypeKind: 2
+    department: 4
+    primaryElement: 5
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_enforcer_wind
+    archetypeKind: 2
+    department: 4
+    primaryElement: 6
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_enforcer_thunder
+    archetypeKind: 2
+    department: 4
+    primaryElement: 7
+    secondaryElement: -1
+    assignedSex: 0
+  - professionId: blk_enforcer_light
+    archetypeKind: 2
+    department: 4
+    primaryElement: 8
+    secondaryElement: -1
+    assignedSex: 1
+  - professionId: blk_enforcer_shadow
+    archetypeKind: 2
+    department: 4
+    primaryElement: 9
+    secondaryElement: -1
+    assignedSex: 0

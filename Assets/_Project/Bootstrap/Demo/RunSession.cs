@@ -277,6 +277,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public CreatureModelTable CreatureModels;
 
+        /// <summary>Optional 131-line creature animation &amp; grip-mode alignment table (P5-13).</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public CreatureAnimTable CreatureAnims;
+
         /// <summary>Optional imported move VFX FBX lookup table; null falls back to procedural cast pulses.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public MoveVfxTable MoveVfx;
@@ -284,6 +288,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Optional on-demand AssetBundle streaming loader for full-catalog creature GLBs and move VFX (P7-08).</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public OnDemandAssetLoader StreamingLoader;
+
+        /// <summary>Optional Black Hole Party &amp; amateur trainer presentation table (P5-12).</summary>
+        /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
+        public VillainPresentationTable VillainPresentation;
 
         /// <summary>Optional SFX and ambient audio table (P7-03); null falls back to procedural placeholder clips.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
@@ -1200,7 +1208,8 @@ namespace Cosmimera.Bootstrap.Demo
                     setup.CreatureModels,
                     new ProceduralCreatureViewFactory(toonShader),
                     toonShader,
-                    setup.StreamingLoader)
+                    setup.StreamingLoader,
+                    setup.CreatureAnims)
                 : new ProceduralCreatureViewFactory(toonShader);
             _gearMaterial ??= CreatureGearAttachments.CreateGearMaterial(scenery?.Props ?? Shader.Find("Cosmimera/ToonScenery"), toonShader);
             _handMaterial ??= CreatureGearAttachments.CreateHandMaterial(toonShader);

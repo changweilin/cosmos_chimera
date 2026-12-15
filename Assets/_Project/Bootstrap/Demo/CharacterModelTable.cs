@@ -47,6 +47,11 @@ namespace Cosmimera.Bootstrap.Demo
             "ye_chengxi" or "chr_yeh_chengxi" => "chr_yeh_chengxi",
             "luo_en" or "chr_roen" => "chr_roen",
             "yumori_sumiha" or "chr_amemori_sumiha" => "chr_amemori_sumiha",
+            "helios_knox" or "chairman_nihilus" or "chr_blackhole_chairman_nihilus" => "chr_blackhole_chairman_nihilus",
+            "sara_moretti" or "zara_moretti" or "chr_blackhole_leader_vanguard" => "chr_blackhole_leader_vanguard",
+            "barba_ngu" or "chr_blackhole_leader_enforcer" => "chr_blackhole_leader_enforcer",
+            "evelyn_kovacs" or "chr_blackhole_leader_tech" => "chr_blackhole_leader_tech",
+            "baiye_cang" or "byakuya_ao" or "chr_blackhole_leader_scout" => "chr_blackhole_leader_scout",
             _ => id,
         };
 

@@ -436,19 +436,19 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
-                string key = clip.name.Trim().ToLowerInvariant();
+                string key = CreatureAnimTable.ResolveClipSlotKey(clip.name);
                 switch (key)
                 {
-                    case "idle": idle = clip; break;
-                    case "walk": walk = clip; break;
-                    case "run": run = clip; break;
-                    case "crouch": crouch = clip; break;
-                    case "jump": jump = clip; break;
-                    case "attack": attack = clip; break;
-                    case "cast": cast = clip; break;
-                    case "guard": guard = clip; break;
-                    case "roll": roll = clip; break;
-                    case "down": down = clip; break;
+                    case "idle": idle ??= clip; break;
+                    case "walk": walk ??= clip; break;
+                    case "run": run ??= clip; break;
+                    case "crouch": crouch ??= clip; break;
+                    case "jump": jump ??= clip; break;
+                    case "attack": attack ??= clip; break;
+                    case "cast": cast ??= clip; break;
+                    case "guard": guard ??= clip; break;
+                    case "roll": roll ??= clip; break;
+                    case "down": down ??= clip; break;
                 }
             }
         }

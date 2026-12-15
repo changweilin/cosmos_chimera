@@ -524,6 +524,72 @@ namespace Cosmimera.Bootstrap.Demo
                 borrowEra, 0.2f, lookSeed, textile01, culture, NpcHeritage.Pure);
         }
 
+        /// <summary>
+        /// Deterministic procedural placeholder look for one of the 5 Black Hole Party leaders/chairman (P5-12)
+        /// using their department regalia and primary element accent until dedicated character models land.
+        /// </summary>
+        /// <remarks>
+        /// Pre: characterId non-empty.
+        /// Post: Race == Human, Role == Leader, Archetype.Kind == VillainGrunt, deterministic per canonical id.
+        /// Side effects: none.
+        /// </remarks>
+        public static NpcSpec SpecForBlackHoleLeader(string characterId)
+        {
+            Contract.Requires(!string.IsNullOrEmpty(characterId), "characterId must be non-empty");
+            string canonical = CharacterModelTable.CanonicalAssetId(characterId);
+            ulong lookSeed = StoryCharacterView.SeedFor(canonical);
+            var rng = new Pcg32(lookSeed, 0x42484Cul);
+
+            BlackHoleDept dept;
+            int primaryElement;
+            NpcSex sex;
+            float age01;
+            switch (canonical)
+            {
+                case "chr_blackhole_leader_scout":
+                    dept = BlackHoleDept.Scout;
+                    primaryElement = 6; // Wind
+                    sex = NpcSex.Male;
+                    age01 = 0.34f;
+                    break;
+                case "chr_blackhole_leader_vanguard":
+                    dept = BlackHoleDept.Vanguard;
+                    primaryElement = 3; // Fire
+                    sex = NpcSex.Female;
+                    age01 = 0.38f;
+                    break;
+                case "chr_blackhole_leader_enforcer":
+                    dept = BlackHoleDept.Enforcer;
+                    primaryElement = 4; // Earth
+                    sex = NpcSex.Male;
+                    age01 = 0.48f;
+                    break;
+                case "chr_blackhole_leader_tech":
+                    dept = BlackHoleDept.Tech;
+                    primaryElement = 2; // Water
+                    sex = NpcSex.Female;
+                    age01 = 0.36f;
+                    break;
+                default:
+                    // Chairman Helios Nox: Enforcer-tier high collar & full cape with Shadow element accent.
+                    dept = BlackHoleDept.Enforcer;
+                    primaryElement = 9; // Shadow
+                    sex = NpcSex.Male;
+                    age01 = 0.56f;
+                    break;
+            }
+
+            float statureZ = 0.55f + (rng.NextFloat() - 0.5f) * 0.4f;
+            float bulkZ = dept == BlackHoleDept.Enforcer ? 0.6f : 0.1f;
+            ulong culture = ((ulong)rng.NextUInt() << 32) | rng.NextUInt();
+            var archetype = new NpcArchetype(
+                NpcArchetypeKind.VillainGrunt, canonical, primaryElement, -1, dept, sex);
+            return new NpcSpec(
+                NpcRace.Human, NpcRole.Leader, sex, age01, 1f, statureZ, bulkZ,
+                ArchRegion.Twilight, ArchEra.Industrial, ArchRegion.Twilight, ArchEra.Steampunk,
+                0.2f, lookSeed, 0.5f, culture, NpcHeritage.Pure, archetype);
+        }
+
         /// <summary>Odds a resident carries one or more other blood lines (混血).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const float MixedBloodOdds = 0.15f;

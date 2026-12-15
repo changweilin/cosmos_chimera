@@ -114,7 +114,10 @@ namespace Cosmimera.Bootstrap.Demo
             else
             {
                 placeholder = true;
-                NpcSpec spec = NpcMeshes.SpecForStoryCharacter(SeedFor(characterId));
+                string canonical = CharacterModelTable.CanonicalAssetId(characterId);
+                NpcSpec spec = canonical.StartsWith("chr_blackhole_", System.StringComparison.Ordinal)
+                    ? NpcMeshes.SpecForBlackHoleLeader(canonical)
+                    : NpcMeshes.SpecForStoryCharacter(SeedFor(characterId));
                 Mesh mesh = NpcMeshes.Build(spec, root.transform, out stride);
                 var renderer = root.AddComponent<SkinnedMeshRenderer>();
                 renderer.sharedMesh = mesh;

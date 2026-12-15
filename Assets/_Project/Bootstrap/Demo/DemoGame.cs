@@ -69,8 +69,10 @@ namespace Cosmimera.Bootstrap.Demo
         [SerializeField] private CharacterModelTable _characterModels;
         [SerializeField] private ConceptPortraitTable _portraits;
         [SerializeField] private CreatureModelTable _creatureModels;
+        [SerializeField] private CreatureAnimTable _creatureAnims;
         [SerializeField] private MoveVfxTable _moveVfx;
         [SerializeField] private AssetStreamingCatalog _streamingCatalog;
+        [SerializeField] private VillainPresentationTable _villainPresentation;
         [SerializeField] private ShaderVariantCollection _coreShaderVariants;
         [SerializeField] private AssetOverrideTable _assetOverrides;
         [SerializeField] private VolumeProfile _volumeProfile;
@@ -847,8 +849,10 @@ namespace Cosmimera.Bootstrap.Demo
         private void StartRunSession(RunSetup setup)
         {
             setup.CreatureModels ??= _creatureModels;
+            setup.CreatureAnims ??= _creatureAnims;
             setup.MoveVfx ??= _moveVfx;
             setup.StreamingLoader ??= _assetLoader;
+            setup.VillainPresentation ??= _villainPresentation;
             setup.SfxTable ??= _sfxTable;
             setup.AssetOverrides ??= _assetOverrides;
             if (_run != null)
@@ -1376,8 +1380,10 @@ namespace Cosmimera.Bootstrap.Demo
                 CharacterModelTableBuilder.TableAssetPath);
             game._portraits = ConceptPortraitTableBuilder.Build();
             game._creatureModels = CreatureModelTableBuilder.Build();
+            game._creatureAnims = CreatureAnimTableBuilder.Build();
             game._moveVfx = MoveVfxTableBuilder.Build();
             game._streamingCatalog = AssetStreamingCatalogBuilder.Build();
+            game._villainPresentation = VillainPresentationTableBuilder.Build();
             game._coreShaderVariants = UnityEditor.AssetDatabase.LoadAssetAtPath<ShaderVariantCollection>(
                 "Assets/_Project/Bootstrap/Demo/CosmimeraCoreShaders.shadervariants");
             game._assetOverrides = AssetOverrideTableBuilder.Build();
