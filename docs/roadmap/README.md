@@ -48,7 +48,7 @@ D0 已可完整跑一場；以下僅列尚未完成的實作、待必審項目�
 4. **未完／待續功能**：
    - **P7-02 新手任務**：P7-02a～i 尚待最後串接與實機測試；主線神獸細節已定案（`Q_M8_PROPOSAL.md` v3.0），劇情總綱／角色聖經／校正後三層 ASCII 地圖已匯入 `docs/story/`。
    - **世界細節與生態補完**：P1-16 匯入美術（隨 forge 交付）、P3-21 作物田細節、P3-26 季節天氣禁出與物種／限定採集物（冬季積雪行動修正已接線）、P3-41 劇情地理與據點擴充（聚落專名、搖籃星古星門／鍛爐廣場、黑洞黨 4 據點與奇點穹宮獨立場景、靜默天幕視覺）、P5-10 依新規格重出 draft-02 試煉 BOSS 進化線。
-   - **其他階段與打磨**：P5-11～13 神獸與黑洞黨／全目錄 130 線資料轉正（P5-12/13 Unity 表現層表 `VillainPresentationTable` 與 131 線動作表 `CreatureAnimTable` 已接線）、P6-02 實體兩台 PC LAN 實測與 P6-08 Linux Headless 實機打包驗收、P7-07 無障礙與 Deck Verified、P7-12～13 CI PlayMode 與 Soak Test／Steamworks 與診斷包。
+   - **其他階段與打磨**：P5-11～13 神獸與黑洞黨／全目錄 130 線資料轉正（P5-12/13 Unity 表現層表 `VillainPresentationTable` 與 131 線動作表 `CreatureAnimTable` 已接線）、P6-02 實體兩台 PC LAN 實測與 P6-08 Linux Headless 實機打包驗收、P7-05/P7-12 CI Nightly／Release 建置與 2–4 小時 Soak Test 實跑驗收（管線與 3 輪煙霧 Soak 已就緒並通過）、P7-07 無障礙與 Deck Verified、P7-13 Steamworks 與診斷包。
    - **雲端 SM-01～SM-24 執行期接線**：純 C# 規則與資料已匯入；`LobbySaveRetiredIdSanitizer`（`SaveSlotStore`）、`AudioRoutingRules`（`BgmPlayer`/`RunSession`）、`HomesteadAccessSaveDto`（`LobbySave`/`RunSession.Homestead`）、`NpcDialogueSelector`（`RunSession.Populace`）、`TunnelConnectivityPlanner`（`RunSession.Tunnel`）、`FieldUtilityUnlockRules`（`RunSession`/`DemoGame`）、`BlackHoleMainStoryArcRules`／`NgPlusMythicEventRules`（`RunSession.Story`/`MainWorldNpcs`）與 Net P6 權威／重連／伺服器運維已接線；其餘模組（`AchievementEvaluator`、`DiagnosticBundleBuilder`、`SeasonEcologyRules`）及 `achievements.json`/`audio-manifest.json` 打包與 SM-02/13 目錄 `.asset` 匯入尚待接線。
 
 此節只寫「下一步」，不寫歷史；完成後改寫或刪除該條（歷史在 commit）。

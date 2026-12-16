@@ -15,10 +15,22 @@ on:
         description: 'Run Nightly Unity PlayMode tests'
         type: boolean
         default: true
+      run_windows_build:
+        description: 'Build Windows x64 release client (StandaloneWindows64)'
+        type: boolean
+        default: true
       run_dedicated_server_build:
         description: 'Build Linux Dedicated Server (StandaloneLinux64 Server subtarget)'
         type: boolean
         default: true
+      run_soak_test:
+        description: 'Run 2-4 hour cross-planet/dungeon/combat Soak Test (P7-12)'
+        type: boolean
+        default: false
+      soak_minutes:
+        description: 'Soak test duration in minutes (120-240 for full soak)'
+        type: string
+        default: '120'
       strict_provisional_gate:
         description: 'Fail fast-pr-gate if any provisional assets remain (--strict)'
         type: boolean
@@ -379,10 +391,10 @@ jobs:
             echo '結果：通過 — 資料驗證、快速 PR 閘門與 Unity EditMode 測試全部成功。' >> "$GITHUB_STEP_SUMMARY"
           fi
 
-  # P7-12 Nightly / Manual template: Unity PlayMode integration tests.
+  # P7-12 Nightly / Release / Manual: Unity PlayMode integration tests (excludes 2-4h [Category("Soak")] test).
   nightly-playmode-tests:
     needs: [unity-license]
-    if: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_playmode == true)) && needs.unity-license.outputs.available == 'true' }}
+    if: ${{ (github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.run_playmode == true)) && needs.unity-license.outputs.available == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -418,7 +430,7 @@ jobs:
           customImage: unityci/editor:ubuntu-${{ steps.version.outputs.unity }}-base-3
           testMode: playmode
           artifactsPath: artifacts/playmode
-          customParameters: -testFilter Cosmimera -releaseCodeOptimization
+          customParameters: -testFilter Cosmimera -testCategory "!Soak" -releaseCodeOptimization
       - name: Save Library cache (PlayMode)
         if: ${{ !cancelled() && steps.library-cache.outcome == 'success' && steps.library-cache.outputs.cache-hit != 'true' }}
         continue-on-error: true
@@ -437,10 +449,78 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  # P7-12 Nightly / Manual template: Linux Dedicated Server build.
+  # P7-05 / P7-12 Nightly / Release / Manual: Windows x64 client build + verified ZIP package.
+  windows-client-build:
+    needs: [unity-license]
+    if: ${{ (github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.run_windows_build == true)) && needs.unity-license.outputs.available == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read Unity version
+        id: version
+        shell: bash
+        run: |
+          version=$(awk '/^m_EditorVersion: / {gsub(/\r/, "", $2); print $2}' ProjectSettings/ProjectVersion.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+[abfp][0-9]+$ ]] || exit 1
+          echo "unity=$version" >> "$GITHUB_OUTPUT"
+      - name: Restore Library cache (Windows x64)
+        id: library-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: Library
+          key: Library-${{ runner.os }}-win64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ github.sha }}
+          restore-keys: |
+            Library-${{ runner.os }}-win64-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+      - name: Build Windows x64 Client
+        id: unity-win64-build
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: ${{ steps.version.outputs.unity }}
+          targetPlatform: StandaloneWindows64
+          buildName: Cosmimera
+          buildsPath: build/windows-x64
+          buildMethod: Cosmimera.EditorTools.ReleaseBuild.BuildWindowsClientForCi
+          customParameters: -scriptingBackend Mono2x
+      - name: Package Windows x64 Release ZIP + SHA256
+        run: |
+          python3 tools/release/package_release.py \
+            --build-dir build/windows-x64 \
+            --output-dir dist/windows-x64 \
+            --target win64-client \
+            --repo-root . \
+            --overwrite
+      - name: Save Library cache (Windows x64)
+        if: ${{ !cancelled() && steps.library-cache.outcome == 'success' && steps.library-cache.outputs.cache-hit != 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: ${{ steps.library-cache.outputs.cache-primary-key }}
+      - name: Upload Windows x64 Client artifact
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64-client-release
+          path: dist/windows-x64/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # P7-05 / P7-12 Nightly / Release / Manual: Linux Dedicated Server build + verified ZIP package.
   nightly-dedicated-server-build:
     needs: [unity-license]
-    if: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_dedicated_server_build == true)) && needs.unity-license.outputs.available == 'true' }}
+    if: ${{ (github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.run_dedicated_server_build == true)) && needs.unity-license.outputs.available == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -448,6 +528,9 @@ jobs:
         with:
           lfs: true
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Read Unity version
         id: version
         shell: bash
@@ -474,9 +557,18 @@ jobs:
           projectPath: .
           unityVersion: ${{ steps.version.outputs.unity }}
           targetPlatform: StandaloneLinux64
-          buildName: CosmosChimeraServer
+          buildName: CosmimeraServer
           buildsPath: build/dedicated-server
+          buildMethod: Cosmimera.EditorTools.ReleaseBuild.BuildDedicatedServerLinux
           customParameters: -standaloneBuildSubtarget Server -nographics
+      - name: Package Dedicated Server Release ZIP + SHA256
+        run: |
+          python3 tools/release/package_release.py \
+            --build-dir build/dedicated-server \
+            --output-dir dist/dedicated-server \
+            --target linux64-server \
+            --repo-root . \
+            --overwrite
       - name: Save Library cache (Dedicated Server)
         if: ${{ !cancelled() && steps.library-cache.outcome == 'success' && steps.library-cache.outputs.cache-hit != 'true' }}
         continue-on-error: true
@@ -489,9 +581,74 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nightly-dedicated-server-linux64
-          path: build/dedicated-server/
+          path: dist/dedicated-server/
           if-no-files-found: warn
           retention-days: 14
+
+  # P7-12 Manual 2-4 hour cross-planet / dungeon / combat Soak Test.
+  soak-test:
+    needs: [unity-license]
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_soak_test == true && needs.unity-license.outputs.available == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read Unity version
+        id: version
+        shell: bash
+        run: |
+          version=$(awk '/^m_EditorVersion: / {gsub(/\r/, "", $2); print $2}' ProjectSettings/ProjectVersion.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+[abfp][0-9]+$ ]] || exit 1
+          echo "unity=$version" >> "$GITHUB_OUTPUT"
+      - name: Restore Library cache (Soak)
+        id: library-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: Library
+          key: Library-${{ runner.os }}-playmode-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ github.sha }}
+          restore-keys: |
+            Library-${{ runner.os }}-playmode-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+      - name: Run Long-Running Soak Test
+        id: unity-soak
+        uses: game-ci/unity-test-runner@v4.3.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          COSMIMERA_SOAK_MINUTES: ${{ inputs.soak_minutes }}
+          COSMIMERA_SOAK_REPORT_DIR: artifacts/soak
+        with:
+          projectPath: .
+          unityVersion: ${{ steps.version.outputs.unity }}
+          customImage: unityci/editor:ubuntu-${{ steps.version.outputs.unity }}-base-3
+          testMode: playmode
+          artifactsPath: artifacts/soak
+          customParameters: -testFilter Cosmimera.Bootstrap.Tests.LongRunningSoakTests.P7_12_soak_long_running_2_to_4_hours_cross_planet_dungeon_combat -releaseCodeOptimization
+      - name: Summarize Soak Report
+        if: ${{ always() }}
+        run: |
+          if [[ -f artifacts/soak/soak-report.json ]]; then
+            python3 tools/release/run_soak_test.py \
+              --analyze-only artifacts/soak/soak-report.json \
+              --md-out artifacts/soak/soak-summary.md
+            cat artifacts/soak/soak-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload Soak Test artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: soak-test-report
+          path: |
+            artifacts/soak/
+            Logs/
+          if-no-files-found: warn
+          retention-days: 30
   # P7-05 Release Preflight Gate (SM-23): unified non-Unity pre-release audit on v*.*.* tags or workflow_dispatch.
   release-preflight:
     if: ${{ startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.run_release_preflight == true) }}

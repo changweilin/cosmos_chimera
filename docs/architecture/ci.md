@@ -11,6 +11,11 @@
 | `unity-license` | 不 checkout PR 程式碼，只輸出三個 secrets 是否齊全的布林值；fork PR／Dependabot 一律不放行。缺少時在 summary 說明 Unity 未執行。 |
 | `editmode-tests` | 僅 `needs_unity == 'true'` 且憑證齊全、來源受信任才執行，否則顯示 skipped。從 `ProjectSettings/ProjectVersion.txt` 讀版本（目前 `6000.3.28f1`）；GameCI 以 `-base-3` 映像執行 `-testFilter Cosmimera -releaseCodeOptimization` EditMode 測試（Editor 預設 Debug 程式碼最佳化；CI 實測 fixture 總時長 620 s → 579 s、WorldGen 479 s → 380 s）；測試／啟用／容器失敗皆保留失敗狀態。 |
 | `ci-required` | `always()` 匯總以上四者：`validate-data`、`ci-scope`、`unity-license` 皆須為 `success`；當 `needs_unity == 'false'` 時允許 `editmode-tests` 為 `skipped`（或 `success`），否則必須為 `success`。設為 required check，避免未測試或條件異常時放行合併。 |
+| `nightly-playmode-tests` | Nightly（每日 03:00 UTC+8）、`v*.*.*` tag 或手動 `workflow_dispatch`（`run_playmode=true`）執行 PlayMode 整合測試（排除 `[Category("Soak")]` 的 2–4 小時壓力測試，保留 3 輪快速 Soak 煙霧測試）。 |
+| `windows-client-build` | Nightly、`v*.*.*` tag 或手動 `workflow_dispatch`（`run_windows_build=true`）執行 `Cosmimera.EditorTools.ReleaseBuild.BuildWindowsClientForCi`，以 `tools/release/package_release.py` 打包版本化 ZIP 與 `.zip.sha256` 並上傳 `windows-x64-client-release`（Ubuntu 容器交叉編譯採 Mono2x；Windows IL2CPP 正式發行請於 Windows 本機／runner 執行 `ReleaseBuild.BuildWindowsClient`）。 |
+| `nightly-dedicated-server-build` | Nightly、`v*.*.*` tag 或手動 `workflow_dispatch`（`run_dedicated_server_build=true`）執行 `Cosmimera.EditorTools.ReleaseBuild.BuildDedicatedServerLinux`，打包 `COSMIMERA-<ver>-linux64-server.zip`（含 `server.cfg.example` 與 `run-linux-server.sh`）並上傳。 |
+| `soak-test` | 手動 `workflow_dispatch`（`run_soak_test=true`，`soak_minutes` 預設 120，可設 120–240）執行 `LongRunningSoakTests` 跨星／地城／戰鬥壓力測試，驗證 `NativeArray`、`PlayableGraph`、動態 `Mesh`/`Texture` 與記憶體斜率，透過 `tools/release/run_soak_test.py --analyze-only` 輸出趨勢摘要與 JSON/CSV artifact。 |
+| `release-preflight` | `v*.*.*` tag 或手動 `workflow_dispatch` 執行 `tools/release/preflight.py`（10 項純 Python 發行前稽核與版本號一致性檢查）。 |
 
 `tools/validate-data` 是 POSIX shell wrapper，轉交 `tools/validate_data.py`。預設 root 為 `Data`；只掃支援的資料種類目錄，不把 `_incoming` 的負例當成正式資料。支援 `--root`、`--schemas`、`--retired-ids`；退出碼 0＝無 error（允許 warning），1＝資料錯誤，2＝輸入／環境錯誤。
 

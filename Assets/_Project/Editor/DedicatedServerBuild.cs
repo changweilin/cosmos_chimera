@@ -15,7 +15,7 @@ namespace Cosmimera.EditorTools
     {
         private const string WindowsOutputDir = "Builds/DedicatedServer";
         private const string LinuxOutputDir = "Builds/DedicatedServerLinux";
-        private const string ScenePath = "Assets/_Project/Bootstrap/Demo/Demo.unity";
+        private const string ScenePath = "Assets/_Project/Bootstrap/Demo.unity";
 
         /// <summary>Builds a Windows x64 headless dedicated server player.</summary>
         /// <remarks>Pre: Demo.unity exists. Post: exits 1 on build failure in batchmode. Side effects: writes executable to Builds/DedicatedServer.</remarks>
@@ -33,7 +33,13 @@ namespace Cosmimera.EditorTools
             BuildHeadless(LinuxOutputDir, "CosmimeraServer.x86_64", BuildTarget.StandaloneLinux64);
         }
 
-        private static void BuildHeadless(string outputDir, string exeName, BuildTarget target)
+        /// <summary>Builds a headless dedicated server player to a caller-specified output directory.</summary>
+        /// <remarks>
+        /// Pre: <paramref name="outputDir"/> and <paramref name="exeName"/> are non-empty; Demo.unity exists; target module is installed.
+        /// Post: returns the Unity <see cref="BuildReport"/>; does not terminate the Editor process.
+        /// Side effects: invokes BuildPipeline.BuildPlayer and writes build artifacts to <paramref name="outputDir"/>.
+        /// </remarks>
+        public static BuildReport BuildHeadlessTo(string outputDir, string exeName, BuildTarget target)
         {
             Directory.CreateDirectory(outputDir);
             var options = new BuildPlayerOptions
@@ -45,7 +51,13 @@ namespace Cosmimera.EditorTools
                 options = BuildOptions.None,
             };
 
-            BuildReport report = BuildPipeline.BuildPlayer(options);
+            return BuildPipeline.BuildPlayer(options);
+        }
+
+        private static void BuildHeadless(string outputDir, string exeName, BuildTarget target)
+        {
+            BuildReport report = BuildHeadlessTo(outputDir, exeName, target);
+            string location = Path.Combine(outputDir, exeName);
             if (report.summary.result != BuildResult.Succeeded)
             {
                 Debug.LogError($"[DedicatedServerBuild] ({target}) Failed: {report.summary.result} ({report.summary.totalErrors} errors)");
@@ -57,7 +69,7 @@ namespace Cosmimera.EditorTools
                 return;
             }
 
-            Debug.Log($"[DedicatedServerBuild] ({target}) Succeeded: {options.locationPathName} ({report.summary.totalSize} bytes)");
+            Debug.Log($"[DedicatedServerBuild] ({target}) Succeeded: {location} ({report.summary.totalSize} bytes)");
         }
     }
 }
