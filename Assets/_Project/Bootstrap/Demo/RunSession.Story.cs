@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Cosmimera.Lobby;
 using Cosmimera.Save;
@@ -250,7 +250,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             LobbySave candidate = save.Clone();
-            candidate.RecordStoryEvent(plan.EventId);
+            StoryFlagLedger.RecordEvent(candidate, plan.EventId);
             bool unlockedNgPlusNow = false;
             if (plan.BattleId == BlackHoleCoreBattleId.SingularityPalace_Phase3_ChessboardFinale)
             {
@@ -259,7 +259,7 @@ namespace Cosmimera.Bootstrap.Demo
                     unlockedNgPlusNow = true;
                 }
                 candidate.CompleteRivalQuest();
-                candidate.RecordStoryEvent("rival_finale");
+                StoryFlagLedger.RecordEvent(candidate, "rival_finale");
             }
 
             if (!_setup.Services.CommitSave(candidate, out _))
@@ -329,7 +329,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             LobbySave candidate = save.Clone();
-            candidate.RecordStoryEvent(NgPlusMythicEventRules.EventNgPlusUnlockIntro);
+            StoryFlagLedger.RecordEvent(candidate, NgPlusMythicEventRules.EventNgPlusUnlockIntro);
             _setup.Services.CommitSave(candidate, out _);
 
             OpenServiceOverlay();
@@ -350,7 +350,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (save == null) return false;
             LobbySave candidate = save.Clone();
             candidate.CompleteFoodQuest();
-            candidate.RecordStoryEvent("main_food_quest");
+            StoryFlagLedger.RecordEvent(candidate, "main_food_quest");
             if (!_setup.Services.CommitSave(candidate, out _)) return false;
             RebuildActiveUtilities();
             InvalidateNavigationCache();
@@ -364,7 +364,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (save == null) return false;
             LobbySave candidate = save.Clone();
             candidate.CompleteMigratoryReturn();
-            candidate.RecordStoryEvent("main_migratory_return");
+            StoryFlagLedger.RecordEvent(candidate, "main_migratory_return");
             if (!_setup.Services.CommitSave(candidate, out _)) return false;
             RebuildActiveUtilities();
             InvalidateNavigationCache();
@@ -378,7 +378,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (save == null) return false;
             LobbySave candidate = save.Clone();
             candidate.CompleteWeaponQuest();
-            candidate.RecordStoryEvent("main_weapon_quest");
+            StoryFlagLedger.RecordEvent(candidate, "main_weapon_quest");
             if (!_setup.Services.CommitSave(candidate, out _)) return false;
             RebuildActiveUtilities();
             InvalidateNavigationCache();
@@ -392,7 +392,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (save == null) return false;
             LobbySave candidate = save.Clone();
             candidate.CompleteArmorQuest();
-            candidate.RecordStoryEvent("main_armor_quest");
+            StoryFlagLedger.RecordEvent(candidate, "main_armor_quest");
             if (!_setup.Services.CommitSave(candidate, out _)) return false;
             RebuildActiveUtilities();
             InvalidateNavigationCache();
@@ -512,7 +512,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             candidate.RecordMythicCaptured(polarId);
-            candidate.RecordStoryEvent(polarBeast == MythicBeastId.Thunder
+            StoryFlagLedger.RecordEvent(candidate, polarBeast == MythicBeastId.Thunder
                 ? "polar_mythic_thunder"
                 : "polar_mythic_shadow");
 
@@ -578,7 +578,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             LobbySave candidate = save.Clone();
             candidate.CompleteCradleFriendDuel();
-            candidate.RecordStoryEvent("cradle_friend_duel");
+            StoryFlagLedger.RecordEvent(candidate, "cradle_friend_duel");
             _setup.Services.CommitSave(candidate, out _);
             InvalidateNavigationCache();
             Toast("完成搖籃星好友正式對戰！");
@@ -594,7 +594,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             LobbySave candidate = save.Clone();
             candidate.CompleteRivalQuest();
-            candidate.RecordStoryEvent("rival_finale");
+            StoryFlagLedger.RecordEvent(candidate, "rival_finale");
             _setup.Services.CommitSave(candidate, out _);
             InvalidateNavigationCache();
             if (!TryShowNgPlusUnlockTransition())
@@ -613,7 +613,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             LobbySave candidate = save.Clone();
             candidate.RecordMythicCaptured(MythicBeastIds.ToId(MythicBeastId.ArtOfWar));
-            candidate.RecordStoryEvent("mythic_art_of_war");
+            StoryFlagLedger.RecordEvent(candidate, "mythic_art_of_war");
             SyncHomesteadStorySlots(candidate);
             _setup.Services.CommitSave(candidate, out _);
             InvalidateNavigationCache();
