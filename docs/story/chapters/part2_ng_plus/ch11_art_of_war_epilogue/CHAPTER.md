@@ -3,7 +3,7 @@
 - **所屬階段**：二週目終局（Part 2 NG+ Grand Epilogue）  
 - **資料夾路徑**：`story_chapters/part2_ng_plus/ch11_art_of_war_epilogue/`  
 - **故事真源**：[COSMOS\_CHIMERA\_WORLDVIEW\_AND\_STORY\_v2\_UNIFIED.md](https://docs.google.com/document/d/1odtX3JXBmw5fAUrwyABv-6bjvCYnB_OBiidtOz3i1lM/edit)（v3.0 Final Lock — 第六、九、十節，Q-M8 定案方案 A × 方案 A）  
-- **進度狀態**：📝 全章遭遇總綱完成，待逐節填寫劇本
+- **進度狀態**：✅ 全 4 節 L2 劇本已精修完稿（補齊【內心獨白】、5–6 輪核心對話與三主角差分，通過四維一致性稽核與跨檔 flag/var QA，2026-12-16）
 
 ## 一、章節定位與敘事基調
 
@@ -21,14 +21,14 @@
 - **第三幕（星帆新紀元尾聲）**：擊倒化蛋 100% 收服（固定 3★ 詞綴），降下最終判詞——「秩序非牢籠，自由非失序；唯順勢知變、以伴同行，方為星潮總律」；諾克斯承認自己把恐懼錯當秩序；摯友與宿敵邀約踏上下一片還沒走完的草坡。  
 - **終局後收尾（諾克斯贖罪線階段三）**：開放二週目「奇點棋座紀念切磋戰（2vs2 巔峰挑戰）」，勝出解鎖諾克斯角色圖鑑與純外觀紀念服飾。
 
-## 四、L2 小節路由表（待補充遭遇情節與劇本）
+## 四、L2 小節路由表
 
 | 小節編號 | 預計 L2 檔名 | 遭遇情節定位 | 類型／戰鬥規模 | 狀態 |
 | :---- | :---- | :---- | :---- | :---- |
-| Ch.11-S01 | `ch11_s01_act1_six_pillars_ritual.md` | 第一幕：六象歸位・星憲儀式與天空星盤競技場展開 | 史詩過場 | 📝 遭遇已拆 |
-| Ch.11-S02 | `ch11_s02_act2_art_of_war_trial.md` | 第二幕：總律試煉戰（自由 2vs2 迎戰超載態「孫子兵法」） | 2vs2 終極神獸戰 | 📝 遭遇已拆 |
-| Ch.11-S03 | `ch11_s03_act3_new_horizon_epilogue.md` | 第三幕：最終判詞、諾克斯釋懷與「還沒走完的草坡」尾聲 | 結局過場 | 📝 遭遇已拆 |
-| Ch.11-S04 | `ch11_s04_nox_memorial_exhibition.md` | 諾克斯③：奇點棋座紀念切磋戰（2vs2 巔峰挑戰，解鎖諾克斯圖鑑） | 2vs2 巔峰戰 | 📝 遭遇已拆 |
+| Ch.11-S01 | [`ch11_s01_act1_six_pillars_ritual.md`](https://docs.google.com/document/d/1n3z6lxqKkR_KJTfPbgP4_DRSeSJHj0Gls_uSs20dTSg/edit) | 第一幕：六象歸位・星憲儀式與天空星盤競技場展開 | 史詩過場 | ✅ 已精修完稿（2026-12-16 QA 通過） |
+| Ch.11-S02 | [`ch11_s02_act2_art_of_war_trial.md`](https://docs.google.com/document/d/1bfXadHprDTJH25xR2W2PVz7nwzs5LfEBW9_8-ty1qpI/edit) | 第二幕：總律試煉戰（自由 2vs2 迎戰超載態「孫子兵法」） | 2vs2 終極神獸戰 | ✅ 已精修完稿（2026-12-16 QA 通過） |
+| Ch.11-S03 | [`ch11_s03_act3_new_horizon_epilogue.md`](https://docs.google.com/document/d/1QZRNwnd5F9qJRmZMb8zPTq4OoHY_AJ3vhKAsJhlND-E/edit) | 第三幕：最終判詞、諾克斯釋懷與「還沒走完的草坡」尾聲 | 結局過場 | ✅ 已精修完稿（2026-12-16 QA 通過） |
+| Ch.11-S04 | [`ch11_s04_nox_memorial_exhibition.md`](https://docs.google.com/document/d/1f1kiaCM7RSKbk3So0TSrpb--AVuaA20J4KBvdMDiC00/edit) | 諾克斯③：奇點棋座紀念切磋戰（2vs2 巔峰挑戰，解鎖諾克斯圖鑑） | 2vs2 巔峰戰 | ✅ 已精修完稿（2026-12-16 QA 通過） |
 
 ### 各小節遭遇情節細拆（劇本撰寫藍圖）
 

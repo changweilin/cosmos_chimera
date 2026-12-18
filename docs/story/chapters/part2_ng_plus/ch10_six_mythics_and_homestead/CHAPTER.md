@@ -3,7 +3,7 @@
 - **所屬階段**：二週目核心線 B（Part 2 NG+ — 神獸追獵與家園擴張）  
 - **資料夾路徑**：`story_chapters/part2_ng_plus/ch10_six_mythics_and_homestead/`  
 - **故事真源**：[COSMOS\_CHIMERA\_WORLDVIEW\_AND\_STORY\_v2\_UNIFIED.md](https://docs.google.com/document/d/1odtX3JXBmw5fAUrwyABv-6bjvCYnB_OBiidtOz3i1lM/edit)（v3.0 Final Lock — 第六、九節）  
-- **進度狀態**：📝 全章遭遇總綱完成，待逐節填寫劇本
+- **進度狀態**：✅ 全 5 節 L2 劇本已精修完稿（補齊【內心獨白】、5–6 輪核心對話與三主角差分，通過四維一致性稽核與跨檔 flag/var QA，2026-12-16）
 
 ## 一、章節定位與敘事基調
 
@@ -23,15 +23,15 @@
 - 透過圖鑑雷達、兩極試煉主與白夜·蒼改建之星隙預警網，收服風、林、火、山全數四隻漫遊神獸。  
 - 解鎖**星球家園第 2 格**（`homestead_slot_2_unlocked`｜雙星潮汐共鳴）與**第 3 格**（`homestead_slot_3_unlocked`｜星帆共牧新紀元，摯友與宿敵造訪贈送「迷你青銅星帆航標」）。
 
-## 四、L2 小節路由表（待補充遭遇情節與劇本）
+## 四、L2 小節路由表
 
 | 小節編號 | 預計 L2 檔名 | 遭遇情節定位 | 類型／戰鬥規模 | 狀態 |
 | :---- | :---- | :---- | :---- | :---- |
-| Ch.10-S01 | `ch10_s01_second_pole_mythic.md` | 另一極點神獸（雷或陰）完整戰前／戰後對白與捕獲（含兩極分支） | 神獸戰／分支 | 📝 遭遇已拆 |
-| Ch.10-S02 | `ch10_s02_roaming_wind_fire.md` | 動態漫遊組追獵：風神獸與火神獸情報連動、遭遇與收服 | 漫遊神獸戰 | 📝 遭遇已拆 |
-| Ch.10-S03 | `ch10_s03_roaming_mountain_forest.md` | 恆靜漫遊組追獵：山神獸與林神獸情報連動、遭遇與收服 | 漫遊神獸戰 | 📝 遭遇已拆 |
-| Ch.10-S04 | `ch10_s04_homestead_slot2_tidal.md` | 星球家園第 2 格〈雙星潮汐共鳴〉跨星補給鏈與派駐劇情 | 生態／系統劇情 | 📝 遭遇已拆 |
-| Ch.10-S05 | `ch10_s05_homestead_slot3_new_era.md` | 星球家園第 3 格〈星帆共牧新紀元〉與摯友宿敵造訪贈航標 | 生態／情感劇情 | 📝 遭遇已拆 |
+| Ch.10-S01 | [`ch10_s01_second_pole_mythic.md`](https://docs.google.com/document/d/1ipDrs-qg_xAIof6NHVSVcI1x02xVz5btZe6NN0t0KQ8/edit) | 另一極點神獸（雷或陰）完整戰前／戰後對白與捕獲（含兩極分支） | 神獸戰／分支 | ✅ 已精修完稿（2026-12-16 QA 通過） |
+| Ch.10-S02 | [`ch10_s02_roaming_wind_fire.md`](https://docs.google.com/document/d/1w2_0IZ6jLmAxwYrTzPY0G8Tj2NyXbfypgiQf1N3RE_I/edit) | 動態漫遊組追獵：風神獸與火神獸情報連動、遭遇與收服 | 漫遊神獸戰 | ✅ 已精修完稿（2026-12-16 QA 通過） |
+| Ch.10-S03 | [`ch10_s03_roaming_mountain_forest.md`](https://docs.google.com/document/d/11i0sp1YddWy5HmUr1H57ZMTxLisvOQ_RzlO3nVI17AU/edit) | 恆靜漫遊組追獵：山神獸與林神獸情報連動、遭遇與收服 | 漫遊神獸戰 | ✅ 已精修完稿（2026-12-16 QA 通過） |
+| Ch.10-S04 | [`ch10_s04_homestead_slot2_tidal.md`](https://docs.google.com/document/d/1fsc7WHorSQzDkam4op_Xq294eBdj7sE0sf6J2uXZNjE/edit) | 星球家園第 2 格〈雙星潮汐共鳴〉跨星補給鏈與派駐劇情 | 生態／系統劇情 | ✅ 已精修完稿（2026-12-16 QA 通過） |
+| Ch.10-S05 | [`ch10_s05_homestead_slot3_new_era.md`](https://docs.google.com/document/d/1V7bgdN73R1hlQhvNArY7HEu-Q9pF8YvY2tDbAHpsvvs/edit) | 星球家園第 3 格〈星帆共牧新紀元〉與摯友宿敵造訪贈航標 | 生態／情感劇情 | ✅ 已精修完稿（2026-12-16 QA 通過） |
 
 ### 各小節遭遇情節細拆（劇本撰寫藍圖）
 

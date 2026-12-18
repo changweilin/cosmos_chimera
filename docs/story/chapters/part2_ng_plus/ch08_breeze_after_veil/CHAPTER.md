@@ -3,7 +3,7 @@
 - **所屬階段**：二週目序幕（Part 2 NG+ Opening）  
 - **資料夾路徑**：`story_chapters/part2_ng_plus/ch08_breeze_after_veil/`  
 - **故事真源**：[COSMOS\_CHIMERA\_WORLDVIEW\_AND\_STORY\_v2\_UNIFIED.md](https://docs.google.com/document/d/1odtX3JXBmw5fAUrwyABv-6bjvCYnB_OBiidtOz3i1lM/edit)（v3.0 Final Lock — 第六節）  
-- **進度狀態**：📝 全章遭遇總綱完成，待逐節填寫劇本
+- **進度狀態**：✅ 全 3 節 L2 劇本已精修完稿（補齊【內心獨白】、5–6 輪核心對話與三主角差分，通過四維一致性稽核與跨檔 flag/var QA，2026-12-16）
 
 ## 一、章節定位與敘事基調
 
@@ -20,13 +20,13 @@
 - 觸發情感閉環彩蛋短劇《三人再看搖籃星日出》（攜帶宿敵或摯友以「候鳥歸途」返鄉）。  
 - **星球家園第 1 格**「孤星共守契約」：收服隨機星球表面 BOSS 並回駐鎮守，全星野生宙獸轉為和平共處，開放沙盒建造與盒內宙獸派駐。
 
-## 四、L2 小節路由表（待補充遭遇情節與劇本）
+## 四、L2 小節路由表
 
 | 小節編號 | 預計 L2 檔名 | 遭遇情節定位 | 類型／戰鬥規模 | 狀態 |
 | :---- | :---- | :---- | :---- | :---- |
-| Ch.08-S01 | `ch08_s01_world_after_veil.md` | 天幕散盡後的新世界巡禮與宿敵重啟雙星航標 | 劇情／餘韻 | 📝 遭遇已拆 |
-| Ch.08-S02 | `ch08_s02_cradle_sunrise_trio.md` | 情感閉環彩蛋：《三人再看搖籃星日出》與純外觀換裝互動 | 情感短劇 | 📝 遭遇已拆 |
-| Ch.08-S03 | `ch08_s03_homestead_slot1_pact.md` | 星球家園第 1 格「孤星共守契約」：收服孤星表面 BOSS 共守家園 | 生態／系統劇情 | 📝 遭遇已拆 |
+| Ch.08-S01 | [`ch08_s01_world_after_veil.md`](https://docs.google.com/document/d/1tA9vEUbpblQ_dD56LazXW2HXVtJr6buLCLiTav1C0CE/edit) | 天幕散盡後的新世界巡禮與宿敵重啟雙星航標 | 劇情／餘韻 | ✅ 已精修完稿（2026-12-16 QA 通過） |
+| Ch.08-S02 | [`ch08_s02_cradle_sunrise_trio.md`](https://docs.google.com/document/d/1Iqq3qp2NgdONu21mWdoai6i1C-G1pNNZq3a_gAT9Z90/edit) | 情感閉環彩蛋：《三人再看搖籃星日出》與純外觀換裝互動 | 情感短劇 | ✅ 已精修完稿（2026-12-16 QA 通過） |
+| Ch.08-S03 | [`ch08_s03_homestead_slot1_pact.md`](https://docs.google.com/document/d/1uO25YGGKV_ptUi27gWjTjhAwacG7n0kWmU4qUwu5gN0/edit) | 星球家園第 1 格「孤星共守契約」：收服孤星表面 BOSS 共守家園 | 生態／系統劇情 | ✅ 已精修完稿（2026-12-16 QA 通過） |
 
 ### 各小節遭遇情節細拆（劇本撰寫藍圖）
 

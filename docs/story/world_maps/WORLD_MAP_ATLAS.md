@@ -1,7 +1,7 @@
-# L0｜星球級 ASCII 字元地圖總圖（WORLD_MAP_ATLAS.md）
+# L0｜星球級 ASCII 字元地圖總圖（WORLD\_MAP\_ATLAS.md）
 
 **所屬目錄**：`cosmos_chimera_forge/story_chapters/world_maps/`（本機同步：`docs/story/world_maps/`）  
-**上層章節總綱**：[STORY_CHAPTER_PLAN.md](../STORY_CHAPTER_PLAN.md)  
+**上層章節總綱**：[STORY\_CHAPTER\_PLAN.md](../STORY_CHAPTER_PLAN.md)  
 **地理真源**：`lobby-meta.md`（母星球 `R = 2560 m` 固定主世界、全 24 地貌、9 座聚落、10 座進階地形）、`LobbyPlanetPlanner.cs`（v7）、`settlement-structures.md`、`ADR-0001`（cube-sphere 單值高度場）、`ADR-0011`（獨立球面室內場景）與《宇宙奇美拉鍛造》v3.0 Final Lock。  
 **本機地理校驗修訂（2026-12-15）**：已依實機地圖規格校正：(1) 各聚落所屬緯度／氣候帶（`#3` 為非極區最高 `|y|` 中高緯樞紐、`#4/#6` 歸屬中緯溫帶西風帶 `|y| ∈ [0.30, 0.70]`、僅 `#5/#7` 屬赤道／中低緯 `|y| < 0.35`）；(2) 聚落城牆契約（僅 `#5` 石牆 3–10 m 與 `#1/#4/#6` 木柵 3–4.5 m 有牆，`#3/#7` 城市與 `#2/#8/#9` 部落皆無城牆）；(3) 單值高度場契約（無懸挑多層地塊或直挖地底長階，地下據點／黑市／奇點穹宮一律採入口傳送切換 ADR-0011 獨立室內場景）；(4) 搖籃星新手階段 1–3 聚落邊界鎖定（`[O]`/`[F]` 位於 `[S0]` 邊界內）；(5) `BOSS-1` 歸位至 `#1–#2` 圈層。  
 **漸進式揭露原則**：**L0 星球級（本檔） → L1 地區級（`regions/`，5 區） → L2 聚落級（`settlements/`，10 聚落）**。
@@ -96,11 +96,12 @@
 
 | 層級與區塊 | 本機路徑 | 涵蓋範圍與對應章節 |
 | :---- | :---- | :---- |
-| **L1 地區 00** | [region_00_cradle_planet.md](regions/region_00_cradle_planet.md) | 搖籃星全衛星展開圖（Ch.00、Ch.03-S03、Ch.08-S02） |
-| **L1 地區 01** | [region_01_north_polar_and_fjord.md](regions/region_01_north_polar_and_fjord.md) | 北極永晝帶與高緯峽灣：`#8`、`#2`、靜默轉播窖、`BOSS-4`（Ch.01、Ch.06、Ch.10） |
-| **L1 地區 02** | [region_02_temperate_highland_and_wind.md](regions/region_02_temperate_highland_and_wind.md) | 中高緯山麓與溫帶西風帶：`#1`、`#3`＋五試煉＋兩據點、`#4`、`#6`（Ch.01–Ch.04、Ch.11） |
-| **L1 地區 03** | [region_03_equatorial_rift_and_port.md](regions/region_03_equatorial_rift_and_port.md) | 赤道／中低緯張裂與自由港：`#5`、`#7`＋三試煉＋赤焰號角堡（Ch.04–Ch.05、Ch.09） |
-| **L1 地區 04** | [region_04_south_polar_and_dome.md](regions/region_04_south_polar_and_dome.md) | 南極永夜斷崖與奇點穹宮：`#9`、影迷宮、暗影秘道傳送門、穹宮三層獨立場景（Ch.06–Ch.07、Ch.09-E） |
-| **L2 聚落 0–3** | [settlements_00_to_03.md](settlements/settlements_00_to_03.md) | 搖籃星聚落、`#1 潮見宿場`、`#2 寒峽長屋`、`#3 安地斯高地古都` 平面圖 |
-| **L2 聚落 4–6** | [settlements_04_to_06.md](settlements/settlements_04_to_06.md) | `#4 候風帆台`、`#5 鐵爐高牆`、`#6 織花彩庭` 平面圖 |
-| **L2 聚落 7–9** | [settlements_07_to_09.md](settlements/settlements_07_to_09.md) | `#7 沉星雜港`、`#8 永晝日晷`、`#9 永夜巨石` 平面圖 |
+| **L1 地區 00** | [region\_00\_cradle\_planet.md](http://regions/region_00_cradle_planet.md) | 搖籃星全衛星展開圖（Ch.00、Ch.03-S03、Ch.08-S02） |
+| **L1 地區 01** | [region\_01\_north\_polar\_and\_fjord.md](http://regions/region_01_north_polar_and_fjord.md) | 北極永晝帶與高緯峽灣：`#8`、`#2`、靜默轉播窖、`BOSS-4`（Ch.01、Ch.06、Ch.10） |
+| **L1 地區 02** | [region\_02\_temperate\_highland\_and\_wind.md](http://regions/region_02_temperate_highland_and_wind.md) | 中高緯山麓與溫帶西風帶：`#1`、`#3`＋五試煉＋兩據點、`#4`、`#6`（Ch.01–Ch.04、Ch.11） |
+| **L1 地區 03** | [region\_03\_equatorial\_rift\_and\_port.md](http://regions/region_03_equatorial_rift_and_port.md) | 赤道／中低緯張裂與自由港：`#5`、`#7`＋三試煉＋赤焰號角堡（Ch.04–Ch.05、Ch.09） |
+| **L1 地區 04** | [region\_04\_south\_polar\_and\_dome.md](http://regions/region_04_south_polar_and_dome.md) | 南極永夜斷崖與奇點穹宮：`#9`、影迷宮、暗影秘道傳送門、穹宮三層獨立場景（Ch.06–Ch.07、Ch.09-E） |
+| **L2 聚落 0–3** | [settlements\_00\_to\_03.md](http://settlements/settlements_00_to_03.md) | 搖籃星聚落、`#1 潮見宿場`、`#2 寒峽長屋`、`#3 安地斯高地古都` 平面圖 |
+| **L2 聚落 4–6** | [settlements\_04\_to\_06.md](http://settlements/settlements_04_to_06.md) | `#4 候風帆台`、`#5 鐵爐高牆`、`#6 織花彩庭` 平面圖 |
+| **L2 聚落 7–9** | [settlements\_07\_to\_09.md](http://settlements/settlements_07_to_09.md) | `#7 沉星雜港`、`#8 永晝日晷`、`#9 永夜巨石` 平面圖 |
+

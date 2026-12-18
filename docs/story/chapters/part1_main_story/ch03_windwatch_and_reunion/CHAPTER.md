@@ -3,7 +3,7 @@
 - **所屬階段**：一週目（Part 1 Main Story）  
 - **資料夾路徑**：`story_chapters/part1_main_story/ch03_windwatch_and_reunion/`  
 - **故事真源**：[COSMOS\_CHIMERA\_WORLDVIEW\_AND\_STORY\_v2\_UNIFIED.md](https://docs.google.com/document/d/1odtX3JXBmw5fAUrwyABv-6bjvCYnB_OBiidtOz3i1lM/edit)（v3.0 Final Lock — 第一、三、五、九節）  
-- **進度狀態**：📝 全章遭遇總綱完成，待逐節填寫劇本
+- **進度狀態**：✅ 全 3 節 L2 劇本已精修完稿（補齊【內心獨白】、5–6 輪核心對話與三主角差分，通過四維一致性稽核與跨檔 flag/var QA，2026-12-16）
 
 ## 一、章節定位與敘事基調
 
@@ -11,21 +11,21 @@
 
 ## 二、核心舞台與聚落風土
 
-- **\#4 候風帆台 小鎮**（Town｜人類 70%・鳥人 18%・猴人 12%）：大洋洲／東南亞大航海星象風帆台地；黑洞黨將觀星鏡調校為鎖定地面，年輕水手在候鳥羽毛繫上加密信籤跨區傳訊。  
+- **\#4 候風帆台 小鎮**（Town・木柵 3–4.5 m｜地區 02 中緯西風帶 \|y\| ∈ \[0.30, 0.70\]｜人類 70%・鳥人 18%・猴人 12%）：大洋洲／東南亞大航海星象風帆台地；黑洞黨將觀星鏡調校為鎖定地面，年輕水手在候鳥羽毛繫上加密信籤跨區傳訊。  
 - **天然衛星「搖籃星」**（返鄉重逢舞台）：因位於靜默天幕內殼與母星磁層庇護圈內，「候鳥歸途」可在天幕瓦解前自由往返雙星。
 
 ## 三、系統解鎖與劇情里程碑
 
-- 雙鑰齊備（天幕漏洞座標 ＋ 候鳥歸途）→ 正式解鎖\*\*行星級（960 m）\*\*隨機微星遠航。  
+- 雙鑰齊備（天幕漏洞座標 ＋ 候鳥歸途）→ 正式解鎖**行星級（960 m）**隨機微星遠航。  
 - 4.5 返鄉搖籃星與摯友正式對戰 → 取得**摯友圖鑑**、正式解鎖 **2vs2 戰鬥與 AI 追隨者系統**（支援「原生組隊模式」與「玩家自訂組隊模式」，開啟野生生態位衝突、雙打 NPC、雙打競技場）。
 
-## 四、L2 小節路由表（待補充遭遇情節與劇本）
+## 四、L2 小節路由表
 
 | 小節編號 | 預計 L2 檔名 | 遭遇情節定位 | 類型／戰鬥規模 | 狀態 |
 | :---- | :---- | :---- | :---- | :---- |
-| Ch.03-S01 | `ch03_s01_windwatch_arrival.md` | 抵達 \#4 候風帆台：觀風台摯友迎賓切磋與候鳥密信 | 1vs1 切磋 | 📝 遭遇已拆 |
-| Ch.03-S02 | `ch03_s02_migratory_return_quest.md` | 「候鳥歸途」主線：修復測風翼、習得跨星躍遷動力（雙鑰齊備） | 主線任務 | 📝 遭遇已拆 |
-| Ch.03-S03 | `ch03_s03_cradle_reunion_battle.md` | 4.5 返鄉搖籃星：故鄉草坡摯友正式戰與解鎖 2vs2 AI 追隨者 | 1vs1 轉 2vs2 解鎖 | 📝 遭遇已拆 |
+| Ch.03-S01 | [`ch03_s01_windwatch_arrival.md`](https://docs.google.com/document/d/1lcnCwgc3lV4kPVy1vCnfvAB8noEzlpMf59_-scxTtEA/edit) | 抵達 \#4 候風帆台：觀風台摯友迎賓切磋與候鳥密信 | 1vs1 切磋 | ✅ 已精修完稿（2026-12-16 QA 通過） |
+| Ch.03-S02 | [`ch03_s02_migratory_return_quest.md`](https://docs.google.com/document/d/1YGz3dvfbwH3ib2bWkYaEUTStzZUZqphTpykxK2KsacY/edit) | 「候鳥歸途」主線：修復測風翼、習得跨星躍遷動力（雙鑰齊備） | 主線任務 | ✅ 已精修完稿（2026-12-16 QA 通過） |
+| Ch.03-S03 | [`ch03_s03_cradle_reunion_battle.md`](https://docs.google.com/document/d/1Sq0Ymf4rKaXk7U502KKhpCOUTL2Bnro3Ki1DagXbMSA/edit) | 4.5 返鄉搖籃星：故鄉草坡摯友正式戰與解鎖 2vs2 AI 追隨者 | 1vs1 轉 2vs2 解鎖 | ✅ 已精修完稿（2026-12-16 QA 通過） |
 
 ### 各小節遭遇情節細拆（劇本撰寫藍圖）
 
