@@ -1,6 +1,6 @@
 # Drive `cosmos_chimera_forge` 雙向對接窗口
 
-- **最後同步日期**：2026-12-15（整合 Forge `forge_rev: 44` 劇本總綱／88 角色聖經／3 層 ASCII 地圖／高密度時間軸至 `docs/story/`；落實 `POLICY-3D-PIPELINE-20261215`；完成實機地圖比對、新增 `P3-41` 執行計劃、原地更新 Drive 9 份 ASCII 地圖並於 `game_inbox.json` 派發 `STORY-03-GEO-FIX-SYNC`）
+- **最後同步日期**：2026-12-18（簽收 Forge `forge_rev 45–61` 全劇本庫；前次：2026-12-15（整合 Forge `forge_rev: 44` 劇本總綱／88 角色聖經／3 層 ASCII 地圖／高密度時間軸至 `docs/story/`；落實 `POLICY-3D-PIPELINE-20261215`；完成實機地圖比對、新增 `P3-41` 執行計劃、原地更新 Drive 9 份 ASCII 地圖並於 `game_inbox.json` 派發 `STORY-03-GEO-FIX-SYNC`））
 - **Drive 交接窗口**：`GAME_SYNC_HANDOFF.md`（File ID：`1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX`，[開啟檔案](https://drive.google.com/file/d/1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX/view)）
 - **本專案職責邊界**：本專案維護 Unity 規則層、骨架／Animator／Socket 契約、`Data/` 與實機匯入；Drive 端維護角色／宙獸／招式模型、立繪、動作預覽與 QA。
 
@@ -81,3 +81,4 @@
 | 2026-12-13 | Drive ↔ Game | 清理 Drive 17 份重複 `forge_outbox.json`（僅保留 `1qrF_E8B-zGzeEtpK-LM0bfNf0aNcEm-W`）；補收 `PA-25 rev 18`（接回 `SpecForTrainer` 性別／原型）、`PA-26 rev 5`（35 `GearKind`）、`P5-13-BLACK-HOLE-EXPANSION`（定案採用 19 線含舊淵古神章／綿羊／挽馬＋22 招 VFX）、`P5-14-CATALOG-130-AND-LOCOMOTION`（15 線含鐵砧裝甲犀牛與狐獴替換）；回覆 `AUD-05` 保留 `line_shadow_needlebat` | ✅ 已匯入、EditMode 624/624 全綠並回寫 `game_inbox.json` | 遊戲端待將 `Data/_incoming/p5-13-black-hole-19lines/`、`Data/_incoming/pa26/` 與 `line_metal_anvil_rhino` 轉入正式 `Data/_catalog/`；Forge 端依 `AUD-05` 補跑 `line_shadow_needlebat` v4＋7-Socket 並更新 `aligned_game_commit` |
 | 2026-12-14 | Game → Drive | 派發 20 項非 Unity 任務（資料／文案／平衡模擬／概念圖／純 C# 規則與審查）至 `game_inbox.json`，並單向同步 `2e171b52..1f9a3a11` 規格差異至 `_game_specs/` | ✅ `forge_rev 40–43` 已於 `eae1f069` 匯入 | 見 `eae1f069` 與下方 2026-12-15 批次 |
 | 2026-12-15 | Drive ↔ Game | 接收並整合 `forge_rev: 44`（`STORY-01..04` 共 35 檔匯入 `docs/story/`）；落實 `POLICY-3D-PIPELINE-20261215`（移除 `P5-04` 宙獸概念圖與 image-to-3D 路線）；實機地圖地理比對：將可擴充項目寫入 `docs/roadmap/phase-3.md#P3-41`，空間矛盾（緯度帶／城牆有無與 7–10 m 尺度／ADR-0001+0011 單值高度場與獨立場景／搖籃星聚落邊界／BOSS-1 圈層）原地更新 Drive 9 份 ASCII 地圖並於 `game_inbox.json` 回覆 `decision_responses` 與派發 `STORY-03-GEO-FIX-SYNC` | ✅ 已整合並同步回 Drive | 待雲端 Neon 依新版 ASCII 地圖校正受影響章節總綱與 `ch00_s01` 後，批次展開 Ch.00-S02 起之後續 L2 劇本 |
+| 2026-12-18 | Drive → Game | 接收並簽收 `forge_rev 45–61`：`story_chapters/`（114 檔，78 份 L2 劇本＋`STORY_FLAG_REGISTRY.md`／`STORY_DE_AI_STYLE_GUIDE.md`＋角色聖經＋地圖）整包匯入 `docs/story/`（沿用本機 `chapters/` 版型）；`game_inbox.json` 於 `imported_revs` 簽收 15 項 | ✅ 已匯入（`42fcbf7c`）、`validate_data` 0 error／0 warning、pytest 241 passed／9 failed（乾淨 HEAD 同樣 9 failed，與本批無關） | 待排程：`STORY_FLAG_REGISTRY` 旗標／差分語法 Parser 接線；處理 9 個既有 pytest 失敗（`test_audit_*`、`test_move_balance`） |
