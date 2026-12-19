@@ -10,7 +10,8 @@ namespace Cosmimera.Bootstrap.Demo
     {
         private void OpenInteract()
         {
-            if (TryBeginnerVillageInteract() || TryLobbyGatekeeperInteract() || TryMainWorldNpcInteract() ||
+            if (TryBeginnerVillageInteract() || TryLobbyGatekeeperInteract() || TrySingularityDomeInteract() ||
+                TryCradleLandmarkInteract() || TryMainWorldNpcInteract() ||
                 TryFieldReviveInteract() || TryStarRiftInteract() || TryTrialInteract() ||
                 TryTunnelInteract() || TryResidentOrRoadCampInteract())
             {

@@ -31,7 +31,7 @@ namespace Cosmimera.Bootstrap.Demo
         internal bool TryEmitCheckpoint(SaveCheckpointKind kind)
         {
             SaveWorldKind worldKind = CurrentWorldKind;
-            if (!SaveCheckpointPolicy.CanSaveCheckpoint(worldKind, kind, TrialInside))
+            if (!SaveCheckpointPolicy.CanSaveCheckpoint(worldKind, kind, IsInsideAnyInterior))
             {
                 return false;
             }
@@ -82,7 +82,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            if (SaveCheckpointPolicy.ShouldAutoSaveOnOverworld(worldKind, TrialInside) &&
+            if (SaveCheckpointPolicy.ShouldAutoSaveOnOverworld(worldKind, IsInsideAnyInterior) &&
                 (_team == null || !_team.InCombat) &&
                 Time.unscaledTime >= _nextOverworldAutoSaveTime)
             {

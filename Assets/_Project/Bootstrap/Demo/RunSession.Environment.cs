@@ -22,16 +22,16 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int AshCoverId = Shader.PropertyToID("_AshCover");
 
         private WeatherProfile WeatherAt(float3 direction, long nowMs) =>
-            _setup.IsBeginnerQuest || TrialInside || TunnelInside ? WeatherProfiles.For(WeatherKind.Clear) : _weather.ProfileAt(direction, nowMs);
+            _setup.IsBeginnerQuest || IsInsideAnyInterior ? WeatherProfiles.For(WeatherKind.Clear) : _weather.ProfileAt(direction, nowMs);
 
         private WeatherState WeatherStateAt(float3 direction, long nowMs) =>
-            _setup.IsBeginnerQuest || TrialInside || TunnelInside ? default : _weather.StateAt(direction, nowMs);
+            _setup.IsBeginnerQuest || IsInsideAnyInterior ? default : _weather.StateAt(direction, nowMs);
 
         private float3 SunDirectionAt(float3 _, long nowMs) => SolarClock.SunDirection(nowMs);
 
         private void VorticesAt(float3 direction, long nowMs, List<WindVortex> dst)
         {
-            if (TrialInside || _weather == null) return;
+            if (IsInsideAnyInterior || _weather == null) return;
             _weather.VorticesAround(direction, nowMs, 32f, dst);
         }
 
@@ -73,10 +73,10 @@ namespace Cosmimera.Bootstrap.Demo
             float heading = _atmosphere.WindHeadingRad;
             float3 downwind = frame.East * math.cos(heading) + frame.North * math.sin(heading);
             WeatherState s = _playerWeatherState;
-            float wind = TrialInside ? 0f : math.saturate(math.max(0.12f, math.max(s.WindPermille, s.ThunderPermille) / 1000f) + 0.35f * _playerGust);
+            float wind = IsInsideAnyInterior ? 0f : math.saturate(math.max(0.12f, math.max(s.WindPermille, s.ThunderPermille) / 1000f) + 0.35f * _playerGust);
             _sea.Step(_rig.Config.ToWorld(direction, PlanetLook.SeaLevelM), direction, downwind, wind, _playerGust, dt);
             _sea.Publish(_playerGust);
-            if (_surface == null || TrialInside) return;
+            if (_surface == null || IsInsideAnyInterior) return;
             _groundAltitudeOrZero ??= _surface.GroundAltitude;
             _spray.Tick(dt, _rig.Config, player, downwind, _sea, _groundAltitudeOrZero, PlanetLook.SeaLevelM);
         }
@@ -90,12 +90,12 @@ namespace Cosmimera.Bootstrap.Demo
             float3 eye = camera.position;
             float3 direction = _rig.Config.ToDirection(eye);
             float surface = PlanetLook.SeaLevelM + _sea.HeightAt(_rig.Config.ToWorld(direction, PlanetLook.SeaLevelM));
-            float depth = TrialInside ? 0f : surface - _rig.Config.Altitude(eye);
+            float depth = IsInsideAnyInterior ? 0f : surface - _rig.Config.Altitude(eye);
             _atmosphere.SetUnderwater(depth, _shallowWater, _deepWater);
             float3 toSun = -(float3)_rig.Sun.transform.forward;
             float daylight = math.saturate((math.dot(direction, toSun) + 0.05f) / 0.3f);
             // Indoors the floor sits below sea level: no sea there, so no caustics on dungeon floors.
-            float seaRadius = TrialInside ? 0f : _rig.Config.Radius + PlanetLook.SeaLevelM;
+            float seaRadius = IsInsideAnyInterior ? 0f : _rig.Config.Radius + PlanetLook.SeaLevelM;
             _underwater.Tick(dt, _rig.Config, camera, PlayerPosition(), depth, seaRadius, toSun, daylight);
         }
 
@@ -103,7 +103,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             if (_lightning == null || _atmosphere == null) return;
             float3 direction = _rig.Config.ToDirection(PlayerPosition());
-            float thunder = TrialInside ? 0f : _playerWeatherState.ThunderPermille / 1000f;
+            float thunder = IsInsideAnyInterior ? 0f : _playerWeatherState.ThunderPermille / 1000f;
             // Cached delegate: a method group here would allocate every frame.
             _groundAltitudeAt ??= BoltGround;
             float shake = _lightning.Tick(dt, _rig.Config, direction, thunder, _groundAltitudeAt);
@@ -114,7 +114,7 @@ namespace Cosmimera.Bootstrap.Demo
         // REQ: weather.md#落雷 — open sky only: no strikes in indoor dungeons, trials inside, or the cradle planet's tutorial.
         private int2 StormAt(float3 direction, long timeMs)
         {
-            if (_setup.IsBeginnerQuest || TrialInside || _weather.IsIndoor(direction)) return int2.zero;
+            if (_setup.IsBeginnerQuest || IsInsideAnyInterior || _weather.IsIndoor(direction)) return int2.zero;
             WeatherState state = _weather.StateAt(direction, timeMs);
             int ion = state.Exotic == WeatherKind.IonStorm ? state.ExoticStrengthPermille : 0;
             return new int2(state.ThunderPermille, ion);
@@ -122,20 +122,20 @@ namespace Cosmimera.Bootstrap.Demo
 
         private bool VolcanicAt(float3 direction)
         {
-            if (_setup.IsBeginnerQuest || TrialInside || _weather.IsIndoor(direction) || _rig.IsSea(direction)) return false;
+            if (_setup.IsBeginnerQuest || IsInsideAnyInterior || _weather.IsIndoor(direction) || _rig.IsSea(direction)) return false;
             if (_setup.PlanetType.Id == "lava_planet") return true;
             return _terrainAt(direction).Id is "volcano" or "volcano_foothills" or "rift_valley";
         }
 
         private int2 FireWindAt(float3 direction, long timeMs)
         {
-            if (TrialInside || _weather.IsIndoor(direction)) return int2.zero;
+            if (IsInsideAnyInterior || _weather.IsIndoor(direction)) return int2.zero;
             return new int2(_weather.WindHeadingAt(direction, timeMs), _weather.StateAt(direction, timeMs).WindPermille);
         }
 
         private int FireWetAt(float3 direction, long timeMs)
         {
-            if (TrialInside || _weather.IsIndoor(direction)) return 0;
+            if (IsInsideAnyInterior || _weather.IsIndoor(direction)) return 0;
             WeatherState state = _weather.StateAt(direction, timeMs);
             return math.max(state.RainPermille, state.SnowPermille);
         }
@@ -325,19 +325,19 @@ namespace Cosmimera.Bootstrap.Demo
             _playerTerrain = _terrainAt(direction);
             _playerAltitudeM = _rig.Config.Altitude(player);
             float groundAltM = _surface != null ? _surface.GroundAltitude(direction) : _playerAltitudeM;
-            if (_utilityModifiers.CanIceStride && _hasOcean && !TrialInside && _rig.IsSea(direction))
+            if (_utilityModifiers.CanIceStride && _hasOcean && !IsInsideAnyInterior && _rig.IsSea(direction))
             {
                 _encounter?.TryPlaceIceStridePatch(direction, _nowMs);
             }
             bool effectiveSea = _encounter != null ? _encounter.IsEffectiveSea(direction, _nowMs) : _rig.IsSea(direction);
             // Indoors there is no sea: the flat floor sits at altitude 0, below the planet's sea level.
             // On a frozen IceBridge (or IceStride patch), IsEffectiveSea is false so the player walks dry-shod without water slowdown.
-            _playerWaterDepthM = _hasOcean && !TrialInside && (effectiveSea || (groundAltM < PlanetLook.SeaLevelM && effectiveSea))
+            _playerWaterDepthM = _hasOcean && !IsInsideAnyInterior && (effectiveSea || (groundAltM < PlanetLook.SeaLevelM && effectiveSea))
                 ? math.max(0f, PlanetLook.SeaLevelM - groundAltM)
                 : 0f;
             RefreshAdvancedTerrainHazard(direction);
             // REQ: planet-world.md#季節 (P3-26) — winter ground snow slows movement & increases roll CD in temperate/polar bands.
-            if (_setup.IsBeginnerQuest || TrialInside || TunnelInside || _playerWaterDepthM > 0.05f)
+            if (_setup.IsBeginnerQuest || IsInsideAnyInterior || _playerWaterDepthM > 0.05f)
             {
                 _winterSnowMoveScale = 1f;
                 _winterSnowSprintScale = 1f;
@@ -365,17 +365,17 @@ namespace Cosmimera.Bootstrap.Demo
             // shaders take the prevailing heading and add each vortex's swirl per vertex; particles take the local wind.
             WindSample windHere = _weather.WindAt(direction, _nowMs);
             int heading = windHere.HeadingTenths;
-            float vortex = TrialInside ? 0f : windHere.VortexPermille / 1000f;
+            float vortex = IsInsideAnyInterior ? 0f : windHere.VortexPermille / 1000f;
             _vortexScratch.Clear();
-            if (!TrialInside) _weather.VorticesAround(direction, _nowMs, VortexViewReachM, _vortexScratch);
+            if (!IsInsideAnyInterior) _weather.VorticesAround(direction, _nowMs, VortexViewReachM, _vortexScratch);
             _atmosphere.SetVortices(_vortexScratch, direction);
             _vortexView?.Sync(_vortexScratch, _rig.Config, player, _groundAltitudeAt ??= BoltGround);
-            float gust = TrialInside ? 0f : math.max(_weather.GustAt(direction, _nowMs) / 1000f, vortex * 0.8f);
+            float gust = IsInsideAnyInterior ? 0f : math.max(_weather.GustAt(direction, _nowMs) / 1000f, vortex * 0.8f);
             _playerGust = gust;
             float3 windTangent = WindField.Tangent(direction, heading);
-            _playerDownwind = TrialInside ? float3.zero : windTangent;
-            _playerWindSpeed01 = TrialInside ? 0f : math.saturate(math.max(state.WindPermille / 1000f, math.max(gust * 0.85f, vortex)));
-            _playerWindWorld = TrialInside ? Vector3.zero : (Vector3)(windTangent * (_playerWindSpeed01 * 10.5f));
+            _playerDownwind = IsInsideAnyInterior ? float3.zero : windTangent;
+            _playerWindSpeed01 = IsInsideAnyInterior ? 0f : math.saturate(math.max(state.WindPermille / 1000f, math.max(gust * 0.85f, vortex)));
+            _playerWindWorld = IsInsideAnyInterior ? Vector3.zero : (Vector3)(windTangent * (_playerWindSpeed01 * 10.5f));
             if (_weatherView != null)
             {
                 bool foliage = _worldObjects != null && _worldObjects.HasFoliage(direction, DebrisFoliageReachM);
@@ -386,19 +386,19 @@ namespace Cosmimera.Bootstrap.Demo
 
             float cloud = math.max(_baseCloud, state.CloudsPermille / 1000f);
             float storm = math.max(math.max(state.RainPermille, state.SnowPermille), math.max(state.SandPermille, state.ThunderPermille)) / 1000f;
-            _atmosphere.SetWindHeading(TrialInside ? heading : _weather.PrevailingHeadingAt(direction, _nowMs));
+            _atmosphere.SetWindHeading(IsInsideAnyInterior ? heading : _weather.PrevailingHeadingAt(direction, _nowMs));
             // Under a cyclone's bands the sky closes in even when the local weather vector is fair.
-            float cyclone = TrialInside ? 0f : CycloneCover(direction);
+            float cyclone = IsInsideAnyInterior ? 0f : CycloneCover(direction);
             cloud = math.max(cloud, cyclone);
             _atmosphere.SetWeather(math.lerp(cloud, 0.96f, storm),
                 _baseWind + 1.4f * math.max(storm, state.WindPermille / 1000f) + 1.6f * gust);
             // A violent gust is felt as well as seen (weather.md#風向 暴風碎片).
-            if (gust > 0.7f && !TrialInside) _hitFeel?.PlayEnvironmentShake(0.03f * (gust - 0.7f) / 0.3f);
-            _stormDarkness = TrialInside ? 0f : math.saturate(math.max(math.max(state.RainPermille, state.ThunderPermille) / 1000f,
+            if (gust > 0.7f && !IsInsideAnyInterior) _hitFeel?.PlayEnvironmentShake(0.03f * (gust - 0.7f) / 0.3f);
+            _stormDarkness = IsInsideAnyInterior ? 0f : math.saturate(math.max(math.max(state.RainPermille, state.ThunderPermille) / 1000f,
                 cyclone * 0.7f));
             _atmosphere.SetSimulationTime(_nowMs);
             // REQ: vision.md#美術投資 第 4 項 — indoors the dungeon keeps its own air (DungeonAtmosphere): no height fog, no shafts.
-            _atmosphere.SetFogMedium(_fogMediumForTests ?? (TrialInside ? FogMedium.None : FogMedium.FromWeather(state)));
+            _atmosphere.SetFogMedium(_fogMediumForTests ?? (IsInsideAnyInterior ? FogMedium.None : FogMedium.FromWeather(state)));
             ApplyPlayerEnvironment();
             float vis = FieldUtilityRules.AdjustWeatherVisibilityM(
                 _playerWeather.PlayerVisibilityRadiusM,
@@ -408,7 +408,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 vis = math.min(vis, _activeTerrainHazard.Value.MaxVisibilityM);
             }
-            bool isDark = IsNightAt(direction, _nowMs) || TrialInside || TunnelInside ||
+            bool isDark = IsNightAt(direction, _nowMs) || IsInsideAnyInterior ||
                 _playerWaterDepthM > FieldUtilityRules.DiveDepthThresholdM ||
                 (_activeTerrainHazard.HasValue &&
                  (_activeTerrainHazard.Value.TerrainId is "cave" or "labyrinth" or "deep_sea"));

@@ -985,6 +985,11 @@ namespace Cosmimera.Bootstrap.Demo
                 ExitInterior();
             }
 
+            if (SingularityDomeInside)
+            {
+                ExitSingularityDome();
+            }
+
             if (_setup.IsLobbyPlanet)
             {
                 RecoverLobbyAtNearestTown();
@@ -1258,15 +1263,25 @@ namespace Cosmimera.Bootstrap.Demo
             for (int i = 0; i < count; i++)
             {
                 CreatureDef def = _setup.StarterChoices[i];
-                float angle = (i - (count - 1) * 0.5f) * 0.65f;
-                float3 tangent = frame.East * math.sin(angle) + frame.North * math.cos(angle);
-                float3 dir = math.normalize(_bqVillageCenterDir * _rig.Config.Radius + tangent * 6.5f);
+                float3 dir;
+                float pedestalLiftM = 0f;
+                if (_cradleLandmarks != null && i < _cradleLandmarks.StarterPedestalDirections.Count)
+                {
+                    dir = _cradleLandmarks.StarterPedestalDirections[i];
+                    pedestalLiftM = CradlePedestalTopHeightM;
+                }
+                else
+                {
+                    float angle = (i - (count - 1) * 0.5f) * 0.65f;
+                    float3 tangent = frame.East * math.sin(angle) + frame.North * math.cos(angle);
+                    dir = math.normalize(_bqVillageCenterDir * _rig.Config.Radius + tangent * 6.5f);
+                }
                 var station = new StarterStationVisual { Def = def, Dir = dir };
 
                 if (_viewFactory != null)
                 {
                     PlanetFrame sf = PlanetFrame.FromUp(dir);
-                    float3 world = _rig.Config.ToWorld(dir, _surface.GroundAltitude(dir));
+                    float3 world = _rig.Config.ToWorld(dir, _surface.GroundAltitude(dir) + pedestalLiftM);
                     var root = new GameObject($"StarterStation_{def.Id}");
                     root.transform.SetPositionAndRotation(new Vector3(world.x, world.y, world.z),
                         Quaternion.LookRotation((Vector3)(-sf.North), (Vector3)dir));

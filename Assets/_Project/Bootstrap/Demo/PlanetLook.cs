@@ -653,6 +653,9 @@ namespace Cosmimera.Bootstrap.Demo
         private Light _moon;
         private float _moonLight;
         private MoonOrbit[] _rocky = System.Array.Empty<MoonOrbit>();
+        private float _silentCanopyTarget;
+        private float _silentCanopyCurrent;
+        private float _silentCanopyMode = 1f;
 
         private static readonly int PlanetId = Shader.PropertyToID("_CosmiPlanet");
         private static readonly int PoleAxisId = Shader.PropertyToID("_CosmiPoleAxis");
@@ -666,6 +669,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int MoonLookId = Shader.PropertyToID("_CosmiMoonLook");
         private static readonly int MoonBId = Shader.PropertyToID("_CosmiMoonB");
         private static readonly int MoonLookBId = Shader.PropertyToID("_CosmiMoonLookB");
+        private static readonly int SilentCanopyId = Shader.PropertyToID("_CosmiSilentCanopy");
         // Moonlight reads cold beside the sun's warm white; the toon ramp keeps it from turning grey.
         private static readonly Color MoonTint = new Color(0.62f, 0.72f, 1f);
         private static readonly int WindId = Shader.PropertyToID("_CosmiWind");
@@ -879,6 +883,32 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: in [0, SkyMoon.MotherLight]. Side effects: none.</remarks>
         public float MoonLight => _moonLight;
 
+        /// <summary>Current blended opacity of the Silent Canopy sky arcs (0 = hidden, 1 = visible).</summary>
+        /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
+        public float SilentCanopyStrength => _silentCanopyCurrent;
+
+        /// <summary>Target opacity of the Silent Canopy sky arcs (0 = hidden, 1 = visible).</summary>
+        /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
+        public float SilentCanopyTarget => _silentCanopyTarget;
+
+        /// <summary>Controls the high-altitude Silent Canopy silver-arc sky visual (P3-41).</summary>
+        /// <remarks>
+        /// REQ: docs/story/world_maps/WORLD_MAP_ATLAS.md.
+        /// Pre: none.
+        /// Post: target opacity updated; when <paramref name="immediate"/> is true, current strength snaps and uploads immediately.
+        /// Side effects: updates _CosmiSilentCanopy shader global when immediate is true, otherwise in LateUpdate.
+        /// </remarks>
+        public void SetSilentCanopy(bool active, bool isCradleMoonView = false, bool immediate = false)
+        {
+            _silentCanopyTarget = active ? 1f : 0f;
+            _silentCanopyMode = isCradleMoonView ? 2f : 1f;
+            if (immediate)
+            {
+                _silentCanopyCurrent = _silentCanopyTarget;
+                Shader.SetGlobalVector(SilentCanopyId, new Vector4(_silentCanopyCurrent, Time.time, 0.42f, _silentCanopyMode));
+            }
+        }
+
         /// <summary>The volumetric budget in use (default: from the active quality level's name).</summary>
         /// <remarks>
         /// Pre: Configure has run before setting. Post: the shaft pass follows the new tier from the next frame.
@@ -1087,6 +1117,9 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             Shader.SetGlobalFloat(MoonLookId, look);
+            float canopyStep = Time.deltaTime / 1.5f;
+            _silentCanopyCurrent = Mathf.MoveTowards(_silentCanopyCurrent, _silentCanopyTarget, canopyStep);
+            Shader.SetGlobalVector(SilentCanopyId, new Vector4(_silentCanopyCurrent, Time.time, 0.42f, _silentCanopyMode));
             // One key light at a time: URP's shadows and the shaft pass follow only the main light. SkyMoon.Light starts
             // where the sun's light ends, so the swap happens with both near zero and never pops.
             bool moonKey = _moonLight > _sun.intensity;
@@ -1177,6 +1210,7 @@ namespace Cosmimera.Bootstrap.Demo
             Shader.SetGlobalVector(CloudId, Vector4.zero);
             Shader.SetGlobalVector(WindId, Vector4.zero);
             Shader.SetGlobalFloat(VortexCountId, 0f);
+            Shader.SetGlobalVector(SilentCanopyId, Vector4.zero);
         }
     }
 }

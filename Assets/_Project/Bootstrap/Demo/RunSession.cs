@@ -566,6 +566,29 @@ namespace Cosmimera.Bootstrap.Demo
         private const float FleeSpeedMps = 10f;
         private const float FleeFadeSec = 0.5f;
 
+        private bool IsInsideAnyInterior => TrialInside || TunnelInside || SingularityDomeInside;
+
+        internal float SilentCanopyTargetForTests => _atmosphere != null ? _atmosphere.SilentCanopyTarget : 0f;
+        internal float SilentCanopyStrengthForTests => _atmosphere != null ? _atmosphere.SilentCanopyStrength : 0f;
+
+        private void SyncSilentCanopyState(bool immediate)
+        {
+            if (_atmosphere == null || _setup == null)
+            {
+                return;
+            }
+
+            bool isCradle = _setup.PlanetType != null &&
+                            string.Equals(_setup.PlanetType.Id, SilentCanopyRules.CradlePlanetTypeId, StringComparison.Ordinal);
+            bool active = SilentCanopyRules.IsCanopyActive(
+                _setup.IsLobbyPlanet,
+                _setup.PlanetType?.Id,
+                _setup.IsHomesteadPlanet,
+                BuildStorySnapshot());
+            float target = SilentCanopyRules.EvaluateTargetStrength(active, IsInsideAnyInterior);
+            _atmosphere.SetSilentCanopy(target > 0f, isCradle, immediate);
+        }
+
         private bool IsOverworldCradle =>
             !_setup.IsBeginnerQuest &&
             _setup.PlanetType != null &&
@@ -1413,6 +1436,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             ConfigureRoadCampNpcs(config, isLand, surface.GroundAltitude, toonShader, scenery?.Props);
             ConfigureTunnels(config, isLand, _terrainMaterial, toonShader);
+            ConfigureSingularityDome(config, isLand, _terrainMaterial, toonShader, scenery?.Props);
+            SyncSilentCanopyState(immediate: true);
 
             if (_rig != null && _rig.Character != null)
             {
@@ -1638,6 +1663,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
             ConfigureJournal();
             ConfigureBeginnerQuest();
+            ConfigureCradleLandmarks(config, isLand, toonShader, scenery?.Props);
             ConfigureBeginnerVillage(toonShader);
             ConfigureTrial(wildPool, terrainMaterial, toonShader, scenery?.Props);
             ConfigureLobbyGatekeepers(toonShader);
@@ -1852,6 +1878,8 @@ namespace Cosmimera.Bootstrap.Demo
             StepStarRifts(player);
             StepTrial(player);
             StepTunnel();
+            StepSingularityDome(player);
+            StepCradleLandmarks(player);
             StepRoadCampNpcs(TickMs / 1000f);
             if (_nowMs >= _nextAffixMs)
             {
@@ -4000,6 +4028,8 @@ namespace Cosmimera.Bootstrap.Demo
             DisposeLobbyGatekeepers();
             DisposeMainWorldNpcs();
             DisposeTunnels();
+            DisposeSingularityDome();
+            DisposeCradleLandmarks();
             DisposeCharacterFollowerView();
             DisposeStarRifts();
             DisposeHarvestPileViews();

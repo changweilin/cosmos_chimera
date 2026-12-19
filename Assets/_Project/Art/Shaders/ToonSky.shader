@@ -29,6 +29,7 @@ Shader "Cosmimera/ToonSky"
             float _CosmiMoonLook;  // SkyBody: 1 = cradle star, 2 = mother planet, 3 + tint = rocky moon (Q-A39)
             float4 _CosmiMoonB;    // a second rocky moon, same layout (w = 0: none)
             float _CosmiMoonLookB;
+            float4 _CosmiSilentCanopy; // x = opacity [0,1], y = phase time, z = elevation bias, w = mode (1 mother, 2 cradle)
 
             // Q-V17: the cradle star (forest, river valleys, plateaus) or the mother planet (seas, continents, clouds,
             // ice caps, an air rim), phase-lit by the real sun with a toon terminator. The surface frame is fixed to the
@@ -90,6 +91,59 @@ Shader "Cosmimera/ToonSky"
                 return lerp(col, surf, a);
             }
 
+            // P3-41: Loop 1 high-altitude Silent Canopy silver gravity-net arcs (dissipates after Ch.07).
+            half3 SilentCanopyArcs(float3 dir, float3 up, float e, float cloudDensity, half3 col)
+            {
+                if (_CosmiSilentCanopy.x <= 0.001 || e <= 0.015) return col;
+
+                float horizonFade = smoothstep(0.03, 0.22, e);
+                float3 pole = dot(_CosmiPoleAxis.xyz, _CosmiPoleAxis.xyz) > 0.5 ? normalize(_CosmiPoleAxis.xyz) : float3(0, 1, 0);
+                float3 eqA = normalize(cross(pole, abs(pole.x) < 0.9 ? float3(1, 0, 0) : float3(0, 0, 1)));
+                float3 eqB = cross(pole, eqA);
+
+                // Two tilted orbital great-circle arcs + elevated latitude & meridian lattice sweeping overhead.
+                float3 nA = normalize(pole * 0.86 + eqA * 0.36 + eqB * 0.36);
+                float3 nB = normalize(pole * 0.84 - eqA * 0.40 + eqB * 0.37);
+                float dA = abs(dot(dir, nA));
+                float dB = abs(dot(dir, nB));
+                float arcA = 1.0 - smoothstep(0.0025, 0.011, dA);
+                float arcB = 1.0 - smoothstep(0.0025, 0.011, dB);
+                float glowA = exp(-dA * 72.0) * 0.35;
+                float glowB = exp(-dB * 72.0) * 0.35;
+
+                float latDelta = abs(e - _CosmiSilentCanopy.z);
+                float latBand = 1.0 - smoothstep(0.003, 0.014, latDelta);
+                float latGlow = exp(-latDelta * 55.0) * 0.25;
+
+                float mDist = min(abs(dot(dir, eqA)), abs(dot(dir, eqB)));
+                float meridian = (1.0 - smoothstep(0.0018, 0.007, mDist)) * 0.42 * smoothstep(0.18, 0.55, e);
+
+                float ringHalo = 0.0;
+                float ringCore = 0.0;
+                if (_CosmiSilentCanopy.w > 1.5 && _CosmiMoon.w > 0.0)
+                {
+                    float ang = acos(clamp(dot(dir, _CosmiMoon.xyz), -1.0, 1.0));
+                    float inner = _CosmiMoon.w * 1.10;
+                    float outer = _CosmiMoon.w * 1.24;
+                    float mid = 0.5 * (inner + outer);
+                    float halfW = 0.5 * (outer - inner);
+                    float dist = abs(ang - mid);
+                    ringCore = 1.0 - smoothstep(halfW * 0.15, halfW * 0.55, dist);
+                    ringHalo = (1.0 - smoothstep(halfW * 0.35, halfW * 1.25, dist)) * 0.55;
+                }
+
+                float shimmer = 0.85 + 0.15 * sin(_CosmiSilentCanopy.y * 1.4 + dot(dir, float3(1.7, 2.3, -1.1)) * 5.0);
+                float core = saturate(max(max(arcA, arcB), max(latBand, max(meridian, ringCore))));
+                float halo = saturate(glowA + glowB + latGlow + ringHalo);
+                float visibility = _CosmiSilentCanopy.x * horizonFade * (1.0 - cloudDensity * 0.6) * shimmer;
+
+                half3 silver = half3(0.84, 0.91, 1.0);
+                half3 brightCore = half3(0.96, 0.99, 1.0);
+                col += silver * (halo * 0.55 * visibility);
+                col = lerp(col, brightCore, saturate(core * 0.78 * visibility));
+                return col;
+            }
+
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 dir : TEXCOORD0; };
 
@@ -123,6 +177,7 @@ Shader "Cosmimera/ToonSky"
                 col = MoonDisc(dir, col, sun, _CosmiMoonB, _CosmiMoonLookB);
                 col = MoonDisc(dir, col, sun, _CosmiMoon, _CosmiMoonLook);
 
+                float cloudD = 0.0;
                 if (e > 0.0 && _CosmiPlanet.w > 0.0)
                 {
                     // Where this view ray meets the cloud deck (height `cell`·0.6 above the camera), as a surface
@@ -137,10 +192,12 @@ Shader "Cosmimera/ToonSky"
                         float lit = smoothstep(0.0, 0.5, d - CosmiCloudDensity(normalize(hitUp + key * 0.025)) + 0.12);
                         half3 cloud = lerp(_CosmiSkyHorizon.rgb * 0.7 + _CosmiSkyZenith.rgb * 0.22,
                             _CosmiSunColor.rgb * 0.9 + _CosmiSkyHorizon.rgb * 0.4, lit);
-                        col = lerp(col, cloud, d * smoothstep(0.015, 0.12, e) * 0.95);
+                        cloudD = d * smoothstep(0.015, 0.12, e) * 0.95;
+                        col = lerp(col, cloud, cloudD);
                     }
                 }
 
+                col = SilentCanopyArcs(dir, up, e, cloudD, col);
                 return half4(col, 1);
             }
             ENDHLSL

@@ -622,7 +622,7 @@ namespace Cosmimera.Bootstrap.Demo
         // Called from OpenInteract before wild and trainer interactions: the master and the exit pad are fixed points.
         private bool TryTrialInteract()
         {
-            if (_trial == null || _trial.TransitPending || _team.InCombat || _encounter.HasActiveTrainerBattle ||
+            if (_trial == null || _trial.TransitPending || TunnelInside || SingularityDomeInside || _team.InCombat || _encounter.HasActiveTrainerBattle ||
                 HasActiveBeginnerTrainerBattle || _activeEncounterTrainerId >= 0)
             {
                 return false;
@@ -806,6 +806,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             _surface.Interior = _trial.Walls;
             _trial.Inside = true;
+            SyncSilentCanopyState(immediate: false);
             // The interior shares the planet material. Keep this tint local to the room visit.
             if (_trial.Spec.Id == "deep_sea" && _terrainMaterial != null)
             {
@@ -1056,6 +1057,7 @@ namespace Cosmimera.Bootstrap.Demo
             _trial.Suspended.Clear();
             _surface.Interior = null;
             _trial.Inside = false;
+            SyncSilentCanopyState(immediate: false);
             if (_trial.Spec.Id == "deep_sea" && _terrainMaterial != null)
                 _terrainMaterial.SetVector(ReefGlowId, Vector4.zero);
             if (_trial.Spec.Id == "laboratory" && _terrainMaterial != null)

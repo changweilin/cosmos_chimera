@@ -55,7 +55,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal bool EnterTunnelForTests(int tunnelIndex, bool fromExitPortal = false)
         {
-            if (tunnelIndex < 0 || tunnelIndex >= _tunnels.Count || TrialInside || TunnelInside)
+            if (tunnelIndex < 0 || tunnelIndex >= _tunnels.Count || TrialInside || TunnelInside || SingularityDomeInside)
             {
                 return false;
             }
@@ -261,7 +261,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private bool TryTunnelInteract()
         {
-            if (TrialInside || _tunnels.Count == 0 || _rig == null || _rig.Character == null)
+            if (TrialInside || SingularityDomeInside || _tunnels.Count == 0 || _rig == null || _rig.Character == null)
             {
                 return false;
             }
@@ -352,6 +352,7 @@ namespace Cosmimera.Bootstrap.Demo
             _surface.Interior = tunnel.Walls;
             _activeTunnel = tunnel;
             tunnel.Mood?.SetInside(true);
+            SyncSilentCanopyState(immediate: false);
 
             // Suspend surface wild creatures while inside the tunnel.
             _tunnelSuspendedWild.Clear();
@@ -432,6 +433,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             SetSurfaceShownForTunnel(true);
+            SyncSilentCanopyState(immediate: false);
 
             TunnelPortal exitPortal = throughExitPortal ? tunnel.Plan.ExitPortal : tunnel.Plan.EntryPortal;
             float3 surfaceExitDir = TunnelInteriorPlanner.ComputeSurfaceExitDirection(

@@ -230,7 +230,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void StepNavigationBeacon(float3 playerDir)
         {
-            if (_rig == null || _surface == null || _toonShader == null || TrialInside)
+            if (_rig == null || _surface == null || _toonShader == null || IsInsideAnyInterior)
             {
                 SetNavigationBeaconActive(false);
                 return;

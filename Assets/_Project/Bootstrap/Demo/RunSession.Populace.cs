@@ -72,7 +72,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void StepRoadCampNpcs(float dt)
         {
-            if (_roadCampNpcView == null || TrialInside || TunnelInside)
+            if (_roadCampNpcView == null || IsInsideAnyInterior)
             {
                 return;
             }
@@ -82,7 +82,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private bool TryResidentOrRoadCampInteract()
         {
-            if (TrialInside || TunnelInside || (_team != null && _team.InCombat) ||
+            if (IsInsideAnyInterior || (_team != null && _team.InCombat) ||
                 _encounter.HasActiveTrainerBattle || HasActiveBeginnerTrainerBattle || _activeEncounterTrainerId >= 0)
             {
                 return false;

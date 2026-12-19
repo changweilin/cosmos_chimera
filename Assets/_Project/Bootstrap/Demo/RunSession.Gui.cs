@@ -43,7 +43,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void DrawSolarFlareGlare()
         {
-            if (_encounter == null || !_encounter.IsSolarFlareFlashing || TrialInside || TunnelInside)
+            if (_encounter == null || !_encounter.IsSolarFlareFlashing || IsInsideAnyInterior)
             {
                 return;
             }

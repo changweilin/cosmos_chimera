@@ -281,6 +281,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             RebuildActiveUtilities();
             InvalidateNavigationCache();
+            SyncSingularityDomeBarriers();
+            SyncSilentCanopyState(immediate: false);
 
             if (unlockedNgPlusNow)
             {
@@ -628,6 +630,8 @@ namespace Cosmimera.Bootstrap.Demo
             StoryFlagLedger.RecordEvent(candidate, "rival_finale");
             _setup.Services.CommitSave(candidate, out _);
             InvalidateNavigationCache();
+            SyncSingularityDomeBarriers();
+            SyncSilentCanopyState(immediate: false);
             if (!TryShowNgPlusUnlockTransition())
             {
                 Toast("宿敵終戰勝利！已解鎖二周目（另一極點神獸已開放觸發）。");

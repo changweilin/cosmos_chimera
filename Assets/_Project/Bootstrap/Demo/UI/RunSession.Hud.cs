@@ -1624,6 +1624,12 @@ namespace Cosmimera.Bootstrap.Demo
             string gk = LobbyGatekeeperPromptText();
             if (!string.IsNullOrEmpty(gk)) return gk;
 
+            string dome = SingularityDomePromptText();
+            if (!string.IsNullOrEmpty(dome)) return dome;
+
+            string cradle = CradleLandmarkPromptText();
+            if (!string.IsNullOrEmpty(cradle)) return cradle;
+
             if (_nearestMainWorldNpcIndex >= 0 && _nearestMainWorldNpcIndex < _mainWorldNpcs.Count)
             {
                 return NpcRoleTitle(_mainWorldNpcs[_nearestMainWorldNpcIndex].Placement.Role);
