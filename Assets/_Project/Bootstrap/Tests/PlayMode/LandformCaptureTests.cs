@@ -59,6 +59,7 @@ namespace Cosmimera.Bootstrap.Tests
                 "grassland-all" => ("grassland", 1f, "grassland"),
                 "forest-all" => ("forest", 2f, "forest"),
                 "swamp-all" => ("swamp", 3f, "swamp"),
+                "plateau-all" => ("plateau", 20f, "plateau"),
                 "basalt-all" => ("basalt_terrace", 19f, "basalt_terrace"),
                 "volcano-all" => ("volcano", 17f, "volcano"),
                 "cave-all" => ("cave", 18f, "cave"),
@@ -149,7 +150,7 @@ namespace Cosmimera.Bootstrap.Tests
                     string[] drawn = TemplatePlanner.Kinds(s, type.TerrainTags, count, out var placements);
                     int found = drawn.Intersect(kinds).Count();
                     // Leave enough solar elevation for both full daylight and night at the camera.
-                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
+                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
                         continue;
                     if (found > most)
                     {
@@ -189,6 +190,19 @@ namespace Cosmimera.Bootstrap.Tests
                             continue;
                         }
                         TemplateStamp stamp = view.Stamp(i);
+                        if (allPlanets && kind == "plateau")
+                        {
+                            // Look along the lip so the cap and the exposed beds share the frame.
+                            for (int k = 1; k <= 80; k++)
+                            {
+                                float3 lip = math.normalize(stamp.Center + stamp.Right * (stamp.TanHalf * k / 100f));
+                                if (view.Apply(lip, 0f) > stamp.Amplitude * 0.76f) continue;
+                                Assert.That(view.IsSea(lip), Is.False, typeId);
+                                shots.Add((kind, lip, math.normalize(stamp.Up + stamp.Right * 0.32f)));
+                                break;
+                            }
+                            continue;
+                        }
                         if (allPlanets && kind == "volcano")
                         {
                             // Look across the cone so the crater rim and the apron both break the skyline.
@@ -334,7 +348,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
 
                     // The first hop can precede the local collider. Re-anchor on the loaded surface.
-                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace") session.PlaceCharacterForTests(dir);
+                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau") session.PlaceCharacterForTests(dir);
 
                     for (int f = 0; f < 60; f++)
                     {
@@ -431,6 +445,7 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     WeatherKind exotic = capturePlanet switch
                     {
+                        _ when kind == "plateau" => WeatherKind.Tornado,
                         _ when IsCold(kind) && kind != "moraine" => WeatherKind.DiamondDust,
                         _ when kind is "rift_valley" or "volcano" or "basalt_terrace" => WeatherKind.VolcanicAsh,
                         _ when kind == "fjord" => WeatherKind.SaltSpray,
@@ -444,12 +459,18 @@ namespace Cosmimera.Bootstrap.Tests
                     WeatherKind second = capturePlanet switch
                     {
                         // Future-era settlements can add radiation dust to the local weather.
-                        _ when kind == "basalt_terrace" => WeatherKind.RadDust,
+                        _ when kind is "basalt_terrace" or "plateau" => WeatherKind.RadDust,
                         "lava_planet" when exotic != WeatherKind.VolcanicAsh => WeatherKind.VolcanicAsh,
                         "verdant_planet" when kind == "swamp" => WeatherKind.SporeHaze,
                         _ => WeatherKind.Clear,
                     };
-                    yield return CaptureMatrix(session, toward, path, exotic, true, second);
+                    WeatherKind third = (kind, capturePlanet) switch
+                    {
+                        ("plateau", "storm_planet") => WeatherKind.IonStorm,
+                        ("plateau", "lava_planet") => WeatherKind.VolcanicAsh,
+                        _ => WeatherKind.Clear,
+                    };
+                    yield return CaptureMatrix(session, toward, path, exotic, true, second, third);
                     continue;
                 }
                 if (mineral) yield return CaptureMatrix(session, toward, path,
@@ -496,12 +517,12 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         private static IEnumerator CaptureMatrix(RunSession session, float3 toward, string path, WeatherKind exotic,
-            bool nativeSeason = false, WeatherKind second = WeatherKind.Clear)
+            bool nativeSeason = false, WeatherKind second = WeatherKind.Clear, WeatherKind third = WeatherKind.Clear)
         {
-            int attributes = second != WeatherKind.Clear ? 10 : exotic == WeatherKind.Clear ? 8 : 9;
+            int attributes = third != WeatherKind.Clear ? 11 : second != WeatherKind.Clear ? 10 : exotic == WeatherKind.Clear ? 8 : 9;
             int count = 1 << attributes;
             int rows = count / 16 + (nativeSeason ? attributes : 0);
-            int Attribute(int bit) => bit switch { 8 => (int)exotic, 9 => (int)second, _ => bit };
+            int Attribute(int bit) => bit switch { 8 => (int)exotic, 9 => (int)second, 10 => (int)third, _ => bit };
             var tile = new RenderTexture(112, 63, 24);
             var sheet = new Texture2D(tile.width * 16, tile.height * rows, TextureFormat.RGB24, false);
             var vector = new int[WeatherField.AttrCount];
