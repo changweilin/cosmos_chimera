@@ -24,6 +24,9 @@ Shader "Cosmimera/ToonTerrain"
         [HideInInspector] _SurfaceWeather ("Rain, heat, spores, miasma", Vector) = (0,0,0,0)
         [HideInInspector] _DuneWeather ("Wind, blowing sand, tornado, crystal dust", Vector) = (0,0,0,0)
         [HideInInspector] _ReefGlow ("Deep sea bioluminescence", Vector) = (0,0,0,0)
+        [HideInInspector] _LabLight ("Laboratory light and cell size", Vector) = (0,0,0,0)
+        [HideInInspector] _LabEast ("Laboratory grid east", Vector) = (0,0,0,0)
+        [HideInInspector] _LabNorth ("Laboratory grid north", Vector) = (0,0,0,0)
         [HideInInspector] _SaltSpray ("Salt spray", Float) = 0
         [HideInInspector] _SolarFlare ("Solar flare", Float) = 0
         [HideInInspector] _RadDust ("Radiation dust", Float) = 0
@@ -84,6 +87,51 @@ Shader "Cosmimera/ToonTerrain"
                 return o;
             }
 
+            half3 LabFloor(float3 p, CosmiGround g, out half3 glow)
+            {
+                // Undo the dungeon's gnomonic projection before taking derivatives or wrapping panels.
+                float3 anchor = cross(_LabNorth.xyz, _LabEast.xyz);
+                float3 plane = g.up * (_Radius / max(0.001, dot(anchor, g.up)));
+                float2 uv = float2(dot(plane, _LabEast.xyz) + _LabEast.w, dot(plane, _LabNorth.xyz) + _LabNorth.w);
+                float2 footprint = fwidth(uv);
+                float aa = max(0.003, 0.5 * max(footprint.x, footprint.y));
+                float detail = 1.0 - smoothstep(0.025, 0.095, aa);
+                float cell = _LabLight.w;
+                float2 room = abs(frac(uv / cell + 0.5) - 0.5) * cell;
+                float2 axis = float2(max(room.x, room.y), min(room.x, room.y));
+                float pitch = cell / 14.0;
+                float2 tile = abs(frac(uv / pitch) - 0.5) * pitch;
+                float edge = 0.5 * pitch - max(max(tile.x, tile.y), (tile.x + tile.y + 0.16) * 0.5);
+                float seam = 1.0 - smoothstep(0.01 - aa, 0.018 + aa, edge);
+                float lip = 1.0 - smoothstep(0.006, 0.012 + aa, abs(edge - 0.034));
+                float grade = CosmiHash(float3(floor(uv / pitch), 7.0));
+                float3 brush = CosmiStroke(p, g, _StrokeScale);
+                half3 steel = lerp(half3(0.19, 0.27, 0.37), half3(0.43, 0.52, 0.58), grade * 0.56);
+                steel *= 1.0 + brush.g * 0.32 + detail * (0.32 * lip - 0.78 * seam);
+
+                // An octagonal service collar opens onto four paired guide rails.
+                float octagon = max(axis.x, (axis.x + axis.y) * 0.7071);
+                float ring = abs(octagon - 3.5);
+                float rail = abs(axis.y - 1.7);
+                float run = smoothstep(3.72, 3.82, octagon);
+                float track = min(ring, lerp(8.0, rail, run));
+                float trough = 1.0 - smoothstep(0.19 - aa, 0.21 + aa, track);
+                float inset = 1.0 - smoothstep(3.22 - aa, 3.24 + aa, octagon);
+                steel *= 1.0 - 0.72 * trough - 0.26 * inset;
+                float stripe = 1.0 - smoothstep(0.025 - aa, 0.032 + aa, abs(rail - 0.32));
+                float bars = smoothstep(0.48, 0.55, frac((axis.x + axis.y) * 2.0));
+                float paint = run * stripe + bars * (1.0 - smoothstep(0.09, 0.1 + aa, abs(ring - 0.38)));
+                steel = lerp(steel, half3(0.98, 0.57, 0.16), saturate(paint) * detail * saturate(0.85 + brush.b));
+                float strip = 1.0 - smoothstep(0.04 - aa, 0.055 + aa, track);
+                float breaks = smoothstep(0.07, 0.11, abs(frac(axis.x / pitch + 0.5) - 0.5));
+                float lamps = strip * lerp(step(0.24, axis.y), breaks, run);
+                float deposits = CosmiNoise(p * 0.56) * 0.75 + CosmiNoise(p * 3.8) * 0.25 + brush.g * 0.14;
+                float dust = _RadDust * smoothstep(0.48, 0.86, deposits + 0.31 * seam * detail + 0.11 * trough);
+                glow = _LabLight.rgb * (0.64 * lamps + 0.076 * exp2(-track * 5.0)) * (1.0 - 0.6 * dust);
+                glow += half3(0.42, 0.51, 0.055) * dust * (0.22 + 0.46 * seam * detail + 0.28 * trough);
+                return lerp(steel, half3(0.47, 0.52, 0.12), dust * 0.75);
+            }
+
             // Mineral plates stay fixed to the sphere. Only the light travelling through the seams moves.
             half3 ReefFloor(float3 p, CosmiGround g, out half3 glow)
             {
@@ -116,7 +164,11 @@ Shader "Cosmimera/ToonTerrain"
                 float3 n = normalize(i.normalWS);
                 CosmiGround g = CosmiGroundAt(i.positionWS, n);
                 half3 albedo, glow = 0;
-                UNITY_BRANCH if (_ReefGlow.w > 0.5)
+                UNITY_BRANCH if (_LabLight.w > 0.0)
+                {
+                    albedo = LabFloor(i.positionWS, g, glow);
+                }
+                else if (_ReefGlow.w > 0.5)
                 {
                     albedo = ReefFloor(i.positionWS, g, glow);
                 }

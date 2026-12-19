@@ -147,6 +147,13 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            // The imported kit extends 0.39 m from the panel axis. Recess the back of the ducts into either wall.
+            if (style == Style.Lab)
+            {
+                foreach (WallRun run in geometry.WallRuns)
+                    LabDucts(sculpt, run, PanelFootHalfM + (includeWallRuns ? 0f : 0.39f));
+            }
+
             Ring(sculpt, dress, geometry);
             if (HasCeiling(terrainId))
             {
@@ -461,6 +468,41 @@ namespace Cosmimera.Bootstrap.Demo
         // Half width of the panel face at height h (it leans in from the foot to the top).
         private static float FaceHalf(float h) =>
             PanelFootHalfM + (PanelTopHalfM - PanelFootHalfM) * math.saturate((h + SinkM) / (PanelTopM + SinkM));
+
+        private static void LabDucts(Sculptor s, WallRun run, float wallFace)
+        {
+            float2 delta = run.To - run.From;
+            float length = math.length(delta);
+            if (length < 0.5f) return;
+            float3 along = new float3(delta.x, 0f, delta.y) / length;
+            var vertical = new float3(0f, 1f, 0f);
+            int count = math.max(1, (int)math.round(length / SegmentM));
+            float span = length / count;
+            for (int i = 0; i < count; i++)
+            {
+                float3 center = new float3(run.From.x, 0f, run.From.y) + along * ((i + 0.5f) * span);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float3 face = new float3(-along.z, 0f, along.x) * side;
+                    float3 basePoint = center + face * wallFace;
+                    s.Box(TrimSub, basePoint + vertical * 0.43f, along, vertical, face,
+                        new float3(span * 0.495f, 0.63f, 0.23f), 1f, 0.82f, 0.7f);
+                    s.Box(BodySub, basePoint + vertical * 0.91f + face * 0.2f, along, vertical, face,
+                        new float3(span * 0.46f, 0.085f, 0.09f), 1f, 1f, 0.9f);
+                    if ((i & 1) == 0)
+                    {
+                        s.Box(GlowSub, basePoint + vertical * 0.73f + face * 0.21f, along, vertical, face,
+                            new float3(span * 0.25f, 0.035f, 0.035f), 1f, 1f, 1f);
+                    }
+                    else
+                    {
+                        for (int k = 0; k < 3; k++)
+                            s.Box(BodySub, basePoint + vertical * (0.25f + k * 0.17f) + face * 0.24f,
+                                along, vertical, face, new float3(span * 0.27f, 0.042f, 0.06f), 1f, 0.6f, 0.6f);
+                    }
+                }
+            }
+        }
 
         private static void WallPiece(Sculptor s, in Dress dress, float2 from, float2 to)
         {

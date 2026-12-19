@@ -138,6 +138,9 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         private static readonly int ReefGlowId = Shader.PropertyToID("_ReefGlow");
+        private static readonly int LabLightId = Shader.PropertyToID("_LabLight");
+        private static readonly int LabEastId = Shader.PropertyToID("_LabEast");
+        private static readonly int LabNorthId = Shader.PropertyToID("_LabNorth");
 
         private bool TrialInside => _trial != null && _trial.Inside;
 
@@ -815,6 +818,25 @@ namespace Cosmimera.Bootstrap.Demo
                     _ => new Vector4(0.15f, 0.93f, 0.91f, 1f),
                 });
             }
+            if (_trial.Spec.Id == "laboratory" && _terrainMaterial != null)
+            {
+                var grid = _trial.Geometry.Dungeon;
+                PlanetFrame frame = PlanetFrame.FromUp(_trial.Geometry.Anchor);
+                // Match RoomDungeonGeometry's tangent grid, including the half-cell shift on even axes.
+                _terrainMaterial.SetVector(LabEastId, new Vector4(frame.East.x, frame.East.y, frame.East.z,
+                    (grid.Width + 1) % 2 * grid.CellSizeM * 0.5f));
+                _terrainMaterial.SetVector(LabNorthId, new Vector4(frame.North.x, frame.North.y, frame.North.z,
+                    (grid.Height + 1) % 2 * grid.CellSizeM * 0.5f));
+                _terrainMaterial.SetVector(LabLightId, _planetSeason switch
+                {
+                    Season.Spring => new Vector4(0.14f, 1f, 0.55f, grid.CellSizeM),
+                    Season.Summer => new Vector4(0.06f, 0.63f, 1f, grid.CellSizeM),
+                    Season.Autumn => new Vector4(1f, 0.36f, 0.065f, grid.CellSizeM),
+                    Season.Winter => new Vector4(0.67f, 0.42f, 1f, grid.CellSizeM),
+                    _ => new Vector4(0.46f, 0.87f, 1f, grid.CellSizeM),
+                });
+            }
+
             EnterDungeonMood();
             if (_trial.ArenaSeal == null)
             {
@@ -1036,6 +1058,8 @@ namespace Cosmimera.Bootstrap.Demo
             _trial.Inside = false;
             if (_trial.Spec.Id == "deep_sea" && _terrainMaterial != null)
                 _terrainMaterial.SetVector(ReefGlowId, Vector4.zero);
+            if (_trial.Spec.Id == "laboratory" && _terrainMaterial != null)
+                _terrainMaterial.SetVector(LabLightId, Vector4.zero);
             TryEmitCheckpoint(SaveCheckpointKind.OverworldAuto);
             if (_worldObjects != null)
             {

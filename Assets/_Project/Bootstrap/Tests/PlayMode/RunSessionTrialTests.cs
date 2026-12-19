@@ -56,19 +56,34 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.Ignore("Opt-in deep sea captures");
             foreach (Season season in System.Enum.GetValues(typeof(Season)))
             {
-                yield return RunRoom("ocean_planet", season);
+                yield return RunRoom("ocean_planet", season, "deep_sea");
             }
 
-            yield return RunRoom("ice_crystal_planet");
+            yield return RunRoom("ice_crystal_planet", null, "deep_sea");
         }
 
         [UnityTest]
         public IEnumerator A_room_dungeon_trial_runs_from_the_master_to_the_captured_boss_and_back() => RunRoom("mineral_planet");
 
-        private IEnumerator RunRoom(string planet, Season? season = null)
+        [UnityTest]
+        public IEnumerator Laboratory_interior_across_seasons()
+        {
+            if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "laboratory")
+                Assert.Ignore("Opt-in laboratory captures");
+            foreach (Season season in System.Enum.GetValues(typeof(Season)))
+            {
+                yield return RunRoom("mineral_planet", season, "laboratory");
+            }
+
+            yield return RunRoom("metal_planet", null, "laboratory");
+        }
+
+        private IEnumerator RunRoom(string planet, Season? season = null, string terrain = null)
         {
             const string Shaders = "Assets/_Project/Art/Shaders/";
-            bool deep = planet != "mineral_planet";
+            bool capture = terrain != null;
+            bool lab = terrain == "laboratory";
+            WeatherKind anomaly = lab ? WeatherKind.RadDust : WeatherKind.SaltSpray;
             var db = Load<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
             var copy = new DemoCopy("zh-TW", Load<TextAsset>(Copy + "strings.json").text, Load<TextAsset>(Copy + "names.json").text,
                 Load<TextAsset>(Copy + "affixes.json").text, Load<TextAsset>(Copy + "region-themes.json").text,
@@ -97,13 +112,13 @@ namespace Cosmimera.Bootstrap.Tests
             float radius = DemoGame.RadiusFor(BossDraw.SizeFor(stage));
 
             RunSession s = null;
-            for (ulong seed = 11; seed < (deep ? 128UL : 17UL) && s == null; seed++)
+            for (ulong seed = 11; seed < (capture ? 128UL : 17UL) && s == null; seed++)
             {
-                if (deep)
+                if (capture)
                 {
                     PlanetSize size = BossDraw.SizeFor(stage);
                     var elements = PlanetElementDraw.Draw(seed, size, type.ElementBias);
-                    if (!DungeonEntrance.TryDraw(seed, size, elements, out var entrance) || entrance.Id != "deep_sea") continue;
+                    if (!DungeonEntrance.TryDraw(seed, size, elements, out var entrance) || entrance.Id != terrain) continue;
                 }
 
                 var session = new GameObject("RunTrial").AddComponent<RunSession>();
@@ -113,19 +128,19 @@ namespace Cosmimera.Bootstrap.Tests
                     new RunSetup
                     {
                         PlanetType = type, Seed = seed, Radius = radius, BossStage = stage, Party = party, Landforms = false,
-                        Season = season, AssetOverrides = deep ? Load<AssetOverrideTable>("Assets/_Project/Bootstrap/Demo/AssetOverrideTable.asset") : null,
+                        Season = season, AssetOverrides = capture ? Load<AssetOverrideTable>("Assets/_Project/Bootstrap/Demo/AssetOverrideTable.asset") : null,
                         PartyIds = Enumerable.Range(1, party.Count).ToList(),
                         PartyExp = Enumerable.Repeat(progression.XpThreshold(60), party.Count).ToList(),
                         Progression = progression, Materials = MaterialDrops.FromJson(balanceJson),
                     }, wild, o => { }, Load<Shader>("Assets/_Project/Art/Shaders/ToonTerrain.shader"),
                     Load<Shader>("Assets/_Project/Art/Shaders/ToonOutlined.shader"),
-                    deep ? Load<Shader>(Shaders + "Stars.shader") : null,
-                    deep ? new SceneryShaders(Load<Shader>(Shaders + "ToonSky.shader"), Load<Shader>(Shaders + "ToonGrass.shader"),
+                    capture ? Load<Shader>(Shaders + "Stars.shader") : null,
+                    capture ? new SceneryShaders(Load<Shader>(Shaders + "ToonSky.shader"), Load<Shader>(Shaders + "ToonGrass.shader"),
                         Load<Shader>(Shaders + "ToonWater.shader"), Load<Shader>(Shaders + "ToonScenery.shader")) : null);
-                if (session.HasTrialForTests && (!deep || session.TrialTerrainForTests == "deep_sea"))
+                if (session.HasTrialForTests && (!capture || session.TrialTerrainForTests == terrain))
                 {
                     s = session;
-                    if (deep) Debug.Log($"DEEP SEA {planet} seed={seed} season={season}");
+                    if (capture) Debug.Log($"{terrain} {planet} seed={seed} season={season}");
                 }
                 else
                 {
@@ -155,26 +170,26 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(s.TrialInteriorUnitsForTests.Count, Is.GreaterThan(0));
             // REQ: combat-feel.md#地城氛圍 — the indoor look fades in, one lamp per room (four round the arena).
             yield return WaitUntil(() => s.DungeonMoodWeightForTests >= 1f, 5f, "dungeon mood faded in");
-            if (deep)
+            if (capture)
             {
                 Assert.That(s.PlanetSeason, Is.EqualTo(season));
-                Assert.That(s.ReefGlowForTests.w, Is.EqualTo(1f));
-                string label = season?.ToString() ?? "fixed";
+                Assert.That(lab ? s.LabLightForTests.w : s.ReefGlowForTests.w, Is.EqualTo(lab ? g.Dungeon.CellSizeM : 1f));
+                string label = (lab ? "lab" : "deep") + "-" + (season?.ToString() ?? "fixed");
                 var frame = PlanetFrame.FromUp(g.Anchor);
                 var vector = new int[WeatherField.AttrCount];
                 // Include both sides of the exotic activation threshold and a visible half-strength frame.
                 foreach (int input in new[] { 0, 125, 250, 375, 500, 625, 750, 800, 849, 850, 875, 900, 925, 950, 975, 999, 1000 })
                 {
-                    vector[(int)WeatherKind.SaltSpray] = input;
+                    vector[(int)anomaly] = input;
                     var state = WeatherDynamics.Resolve(vector);
                     s.PreviewClimateForTests(state, new int[4]);
                     yield return null;
-                    Assert.That(s.SaltSprayForTests, Is.EqualTo(state.Exotic == WeatherKind.SaltSpray
+                    Assert.That(lab ? s.RadDustForTests : s.SaltSprayForTests, Is.EqualTo(state.Exotic == anomaly
                         ? state.ExoticStrengthPermille * 0.001f : 0f).Within(0.001f));
                     if (input is 0 or 875 or 1000)
                     {
-                        s.CaptureEntranceForTests($"Logs/deep-{label}-{input}.png", frame.East + frame.North, 3.4f, 1.95f);
-                        s.CaptureEntranceForTests($"Logs/deep-{label}-{input}-wide.png", frame.East - frame.North, 5.7f, 3.4f);
+                        s.CaptureEntranceForTests($"Logs/{label}-{input}.png", frame.East + frame.North, 3.4f, 1.95f);
+                        s.CaptureEntranceForTests($"Logs/{label}-{input}-wide.png", frame.East - frame.North, 5.7f, 3.4f);
                     }
                 }
 
@@ -184,9 +199,10 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(s.InteractTrialForTests(), Is.True);
                 Assert.That(s.TrialInsideForTests, Is.False);
                 Assert.That(s.ReefGlowForTests, Is.EqualTo(Vector4.zero));
+                Assert.That(s.LabLightForTests, Is.EqualTo(Vector4.zero));
                 yield return WaitUntil(() => !s.TrialTransitPendingForTests, 30f, "surface colliders");
                 yield return WaitUntil(() => s.DungeonMoodWeightForTests <= 0f, 5f, "surface lighting");
-                s.CaptureGroundForTests($"Logs/deep-{label}-exit.png", frame.East, 8f, 4f);
+                s.CaptureGroundForTests($"Logs/{label}-exit.png", frame.East, 8f, 4f);
                 Object.Destroy(s.gameObject);
                 yield return null;
                 yield break;
