@@ -60,6 +60,7 @@ float4 _CosmiGeoSnow[COSMI_GEO_MAX];
 float _CosmiGeoCount;
 float _CosmiGeoMinSnow;
 float _CosmiGeoSurface;
+#define COSMI_DESERT 6
 #define COSMI_CANYON 7
 #define COSMI_KARST 8
 #define COSMI_GRANITE 9
@@ -841,16 +842,21 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
             ash * (0.74 + fleck * 0.16));
         turf = 1.0 - snow;
     }
-    else if (kind > 5.5)
+    else if (kind == COSMI_DESERT)
     {
-        // Wide apricot faces and mauve hollows survive the loss of the fine windward lips.
-        float face = smoothstep(0.26, 0.65, n.x + broad.r * 0.15 + (n.y - 0.5) * 0.36);
-        float pan = (1.0 - smoothstep(0.01, 0.08, g.slope)) * (1.0 - face);
-        half3 sand = lerp(_Low.rgb, _Shore.rgb, 0.64);
-        paint = lerp(sand * half3(0.65, 0.50, 0.61), sand * half3(1.28, 1.11, 0.89), face);
-        paint = lerp(paint, _Mid.rgb * half3(0.89, 0.75, 1.05), pan * 0.46);
-        paint = lerp(paint, c, 0.20);
-        paint *= 1.0 + (n.y - 0.5) * 0.22 + CosmiDab(broad.g) * 0.08;
+        // Keep the broad slip face readable after the camera loses individual ripples.
+        float bank = n.x + broad.r * 0.11 + (n.y - 0.5) * 0.4;
+        float pan = (1.0 - smoothstep(0.01, 0.08, g.slope)) * (1.0 - smoothstep(0.22, 0.42, bank));
+        float face = smoothstep(0.35, 0.59, bank);
+        float crest = bank - 0.49 + fine.r * 0.018;
+        float rim = (1.0 - smoothstep(0.006, 0.036 + fwidth(crest), abs(crest))) * sunlit * near;
+        half3 sand = lerp(half3(0.78, 0.39, 0.135), _Shore.rgb, 0.38);
+        half3 hollow = lerp(half3(0.26, 0.105, 0.105), _Mid.rgb, 0.26);
+        paint = lerp(hollow, sand, 0.16 + 0.84 * face);
+        paint = lerp(paint, _Low.rgb, 0.10 + 0.24 * pan);
+        paint = lerp(paint, c, 0.12);
+        paint *= 1.0 + (n.y - 0.5) * 0.28 + CosmiDab(broad.g) * 0.09;
+        paint += half3(0.24, 0.15, 0.055) * rim;
         float phase = along * 1.65 + n.x * 5.0 + n.y * 1.35 + fine.g * 0.14;
         float width = fwidth(phase);
         float detail = (1.0 - smoothstep(0.07, 0.30, width)) * near * (1.0 - pan * 0.76)
@@ -864,7 +870,15 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint *= 1.0 + detail * (lip * (0.23 + scour * 0.23) - lee * 0.19 + fleck * 0.11);
         paint += _Snow.rgb * fringe * (0.08 + scour * 0.25) * dry;
         paint = lerp(paint, _Shore.rgb, smoothstep(0.46, 0.63, n.y + fleck * 0.24) * scour * 0.32);
-        damp = pan;
+        // Wind lifts sand from dry crests. Keep the ripple bed stationary underneath.
+        float trail = along * 0.47 + n.y * 2.3 + n.x - _Time.y * 0.64;
+        float veil = 1.0 - smoothstep(0.01, 0.17, abs(frac(trail) - 0.5));
+        veil *= near * face * scour * (1.0 - smoothstep(0.08, 0.36, fwidth(trail)));
+        paint += half3(0.24, 0.165, 0.075) * veil * saturate(fine.r + n.y + _DuneWeather.z * 0.5);
+        damp = saturate(pan + detail * lee * 0.68);
+        paint *= 1.0 - (1.0 - dry) * damp * 0.38;
+        paint += half3(0.36, 0.62, 0.10) * _RadDust * (fringe + rim * 0.6) * dry;
+        shelter *= 1.0 - scour * face * 0.48;
         turf = settle * (1.0 - snow);
     }
     else
@@ -887,7 +901,7 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         }
         paint += _Snow.rgb * _IceWeather.w * fringe * 0.44;
     }
-    if (kind < 3.5 || kind == COSMI_ETERNAL_DAY || kind == COSMI_ETERNAL_NIGHT || kind == COSMI_RIVER_VALLEY || kind == COSMI_ARCHIPELAGO || kind == COSMI_FJORD || kind == COSMI_RIFT || kind == COSMI_VOLCANO || kind == COSMI_CAVERN || kind == COSMI_BASALT || kind == COSMI_MOUNTAIN || kind == COSMI_PLATEAU)
+    if (kind < 3.5 || kind == COSMI_ETERNAL_DAY || kind == COSMI_ETERNAL_NIGHT || kind == COSMI_RIVER_VALLEY || kind == COSMI_ARCHIPELAGO || kind == COSMI_FJORD || kind == COSMI_RIFT || kind == COSMI_VOLCANO || kind == COSMI_CAVERN || kind == COSMI_BASALT || kind == COSMI_MOUNTAIN || kind == COSMI_DESERT || kind == COSMI_PLATEAU)
     {
         float ash = smoothstep(0.0, 0.82, _AshCover * shelter * settle);
         paint = lerp(paint, half3(0.24, 0.21, 0.22) * (1.0 + fleck * 0.45), ash);
@@ -1135,7 +1149,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             }
         }
 
-        if ((_WaterGlow <= 0.5 || (surface.x > 0 && surface.x < 3.5) || surface.x == COSMI_MOUNTAIN || surface.x == COSMI_PLATEAU || surface.x == COSMI_BASALT || surface.x == COSMI_CAVERN || surface.x == COSMI_VOLCANO || surface.x == COSMI_RIFT || surface.x == COSMI_ETERNAL_DAY || surface.x == COSMI_ETERNAL_NIGHT || surface.x == COSMI_ARCHIPELAGO || surface.x == COSMI_FJORD || surface.x == COSMI_RIVER_VALLEY || surface.x == COSMI_CANYON || surface.x == COSMI_KARST || surface.x == COSMI_GRANITE || surface.x == COSMI_SLATE)
+        if ((_WaterGlow <= 0.5 || (surface.x > 0 && surface.x < 3.5) || surface.x == COSMI_MOUNTAIN || surface.x == COSMI_PLATEAU || surface.x == COSMI_BASALT || surface.x == COSMI_CAVERN || surface.x == COSMI_VOLCANO || surface.x == COSMI_RIFT || surface.x == COSMI_ETERNAL_DAY || surface.x == COSMI_ETERNAL_NIGHT || surface.x == COSMI_ARCHIPELAGO || surface.x == COSMI_FJORD || surface.x == COSMI_RIVER_VALLEY || surface.x == COSMI_DESERT || surface.x == COSMI_CANYON || surface.x == COSMI_KARST || surface.x == COSMI_GRANITE || surface.x == COSMI_SLATE)
             && _CosmiGeoSurface >= 0 && (_CosmiGeoSurface > 0 || surface.x > 0))
         {
             marsh = CosmiMarsh(surface.xy) * (1.0 - _WaterGlow);
@@ -1146,6 +1160,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             if (surface.y > 0) stamp = CosmiSurfacePaint(c, surface.x, g, n, fine, broad, near, snow, grazing, surface.z, river);
             float coast = smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height + marsh * 0.27);
             c = lerp(c, lerp(base, stamp, surface.y), coast);
+            grass *= 1.0 - lerp(_CosmiGeoSurface == COSMI_DESERT ? 1.0 : 0.0, surface.x == COSMI_DESERT ? 1.0 : 0.0, surface.y);
         }
 
         if (_WaterGlow > 0.5 && g.height > _SeaLevel)

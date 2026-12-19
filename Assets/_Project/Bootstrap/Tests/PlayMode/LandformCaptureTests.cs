@@ -76,6 +76,7 @@ namespace Cosmimera.Bootstrap.Tests
                 "slate-all" => ("slate_cliffs", 10f, "slate"),
                 "granite-all" => ("granite_domes", 9f, "granite"),
                 "karst-all" => ("karst", 8f, "karst"),
+                "desert-all" => ("desert", 6f, "desert"),
                 "canyon-all" => ("canyon", 7f, "canyon"),
                 "ice_field-all" => ("ice_field", 11f, "ice_field"),
                 "glacier-all" => ("glacier", 12f, "glacier"),
@@ -156,7 +157,7 @@ namespace Cosmimera.Bootstrap.Tests
                     string[] drawn = TemplatePlanner.Kinds(s, type.TerrainTags, count, out var placements);
                     int found = drawn.Intersect(kinds).Count();
                     // Leave enough solar elevation for both full daylight and night at the camera.
-                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau" or "mountain" or "archipelago" or "eternal_day" or "eternal_night") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
+                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau" or "desert" or "mountain" or "archipelago" or "eternal_day" or "eternal_night") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
                         continue;
                     if (found > most)
                     {
@@ -404,7 +405,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
 
                     // The first hop can precede the local collider. Re-anchor on the loaded surface.
-                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau" or "mountain" or "archipelago" or "eternal_day" or "eternal_night") session.PlaceCharacterForTests(dir);
+                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau" or "desert" or "mountain" or "archipelago" or "eternal_day" or "eternal_night") session.PlaceCharacterForTests(dir);
 
                     for (int f = 0; f < 60; f++)
                     {
@@ -510,7 +511,7 @@ namespace Cosmimera.Bootstrap.Tests
                         "storm_planet" when kind == "mountain" => WeatherKind.Tornado,
                         _ when kind == "mountain" => WeatherKind.RadDust,
                         _ when kind == "eternal_day" => WeatherKind.SolarFlare,
-                        _ when kind == "plateau" => WeatherKind.Tornado,
+                        _ when kind is "plateau" or "desert" => WeatherKind.Tornado,
                         _ when IsCold(kind) && kind != "moraine" => WeatherKind.DiamondDust,
                         _ when kind is "rift_valley" or "volcano" or "basalt_terrace" => WeatherKind.VolcanicAsh,
                         _ when kind is "fjord" or "archipelago" => WeatherKind.SaltSpray,
@@ -525,7 +526,7 @@ namespace Cosmimera.Bootstrap.Tests
                     {
                         // Future-era settlements can add radiation dust to the local weather.
                         "storm_planet" when kind == "mountain" => WeatherKind.RadDust,
-                        _ when kind is "basalt_terrace" or "plateau" or "archipelago" or "eternal_day" => WeatherKind.RadDust,
+                        _ when kind is "basalt_terrace" or "plateau" or "desert" or "archipelago" or "eternal_day" => WeatherKind.RadDust,
                         "lava_planet" when exotic != WeatherKind.VolcanicAsh => WeatherKind.VolcanicAsh,
                         "verdant_planet" when kind == "swamp" => WeatherKind.SporeHaze,
                         _ => WeatherKind.Clear,
@@ -533,10 +534,10 @@ namespace Cosmimera.Bootstrap.Tests
                     WeatherKind third = (kind, capturePlanet) switch
                     {
                         ("plateau" or "mountain" or "archipelago", "storm_planet") => WeatherKind.IonStorm,
-                        ("plateau" or "archipelago" or "eternal_day", "lava_planet") => WeatherKind.VolcanicAsh,
+                        ("plateau" or "desert" or "archipelago" or "eternal_day", "lava_planet") => WeatherKind.VolcanicAsh,
                         _ => WeatherKind.Clear,
                     };
-                    yield return CaptureMatrix(session, toward, path, exotic, true, second, third);
+                    yield return CaptureMatrix(session, toward, path, exotic, true, second, third, desert: kind == "desert");
                     continue;
                 }
                 if (mineral) yield return CaptureMatrix(session, toward, path,
@@ -583,7 +584,7 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         private static IEnumerator CaptureMatrix(RunSession session, float3 toward, string path, WeatherKind exotic,
-            bool nativeSeason = false, WeatherKind second = WeatherKind.Clear, WeatherKind third = WeatherKind.Clear)
+            bool nativeSeason = false, WeatherKind second = WeatherKind.Clear, WeatherKind third = WeatherKind.Clear, bool desert = false)
         {
             int attributes = third != WeatherKind.Clear ? 11 : second != WeatherKind.Clear ? 10 : exotic == WeatherKind.Clear ? 8 : 9;
             int count = 1 << attributes;
@@ -635,6 +636,8 @@ namespace Cosmimera.Bootstrap.Tests
                         Assert.That(session.IceWeatherForTests.y, Is.EqualTo(state.RainPermille / 3000f).Within(0.004f));
                         Assert.That(session.IceWeatherForTests.z, Is.EqualTo(state.SandPermille / 3000f).Within(0.004f));
                         Assert.That(session.AshCoverForTests, Is.EqualTo(state.AshPermille / 3000f).Within(0.004f));
+                        if (desert && mask < count && mask is 1 or 2 or 4 or 9 or 17 or 32 or 64 or 128 or 256 or 512 or 1024)
+                            session.CaptureGroundForTests($"{path}-weather-{mask}.png", toward, 8f, 6f);
                         if (exotic is WeatherKind.SolarFlare or WeatherKind.Miasma && mask is 0 or 256)
                             session.CaptureGroundForTests($"{path}-polar-{mask}.png", toward, 8f, 6f);
                         if (exotic == WeatherKind.SaltSpray && mask is 0 or 256 or 260)
