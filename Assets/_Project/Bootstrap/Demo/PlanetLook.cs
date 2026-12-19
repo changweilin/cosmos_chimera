@@ -224,7 +224,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int GeoSurfaceId = Shader.PropertyToID("_CosmiGeoSurface");
 
         // _CosmiGeoSnow.y selects a paint treatment, independently of the rock and snow line.
-        private enum SurfacePaint { None, Meadow, Forest, Marsh, Cirque, Tundra, Desert, Canyon, Karst, Granite, Slate, IceField, Glacier, Moraine, RiverValley, Fjord, RiftValley, Volcano, CavernOuter, BasaltTerrace, Plateau }
+        private enum SurfacePaint { None, Meadow, Forest, Marsh, Cirque, Tundra, Desert, Canyon, Karst, Granite, Slate, IceField, Glacier, Moraine, RiverValley, Fjord, RiftValley, Volcano, CavernOuter, BasaltTerrace, Plateau, Mountain }
 
         private static SurfacePaint PaintFor(string kind) => kind switch
         {
@@ -234,6 +234,7 @@ namespace Cosmimera.Bootstrap.Demo
             "volcano" => SurfacePaint.Volcano,
             "cave" => SurfacePaint.CavernOuter,
             "basalt_terrace" => SurfacePaint.BasaltTerrace,
+            "mountain" => SurfacePaint.Mountain,
             "plateau" => SurfacePaint.Plateau,
             "rift_valley" => SurfacePaint.RiftValley,
             "fjord" => SurfacePaint.Fjord,

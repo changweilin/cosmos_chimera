@@ -59,6 +59,8 @@ namespace Cosmimera.Bootstrap.Tests
                 "grassland-all" => ("grassland", 1f, "grassland"),
                 "forest-all" => ("forest", 2f, "forest"),
                 "swamp-all" => ("swamp", 3f, "swamp"),
+                "mountain-ridge" => ("mountain", 21f, "mountain-ridge"),
+                "mountain-all" => ("mountain", 21f, "mountain"),
                 "plateau-all" => ("plateau", 20f, "plateau"),
                 "basalt-all" => ("basalt_terrace", 19f, "basalt_terrace"),
                 "volcano-all" => ("volcano", 17f, "volcano"),
@@ -150,7 +152,7 @@ namespace Cosmimera.Bootstrap.Tests
                     string[] drawn = TemplatePlanner.Kinds(s, type.TerrainTags, count, out var placements);
                     int found = drawn.Intersect(kinds).Count();
                     // Leave enough solar elevation for both full daylight and night at the camera.
-                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
+                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau" or "mountain") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
                         continue;
                     if (found > most)
                     {
@@ -190,6 +192,25 @@ namespace Cosmimera.Bootstrap.Tests
                             continue;
                         }
                         TemplateStamp stamp = view.Stamp(i);
+                        if (capture == "mountain-ridge")
+                        {
+                            // A central shot often lands on a meadow. Look across the steepest dry flank.
+                            float rise = 0f;
+                            for (int u = -10; u <= 10; u++)
+                            for (int v = -8; v <= 8; v++)
+                            {
+                                float3 p = stamp.Center + (stamp.Right * u + stamp.Up * v) * (stamp.TanHalf / 20f);
+                                float3 a = math.normalize(p);
+                                float3 b = math.normalize(p + stamp.Up * (10f / RadiusM));
+                                if (view.IsSea(a) || view.IsSea(b)) continue;
+                                float dh = view.Apply(b, 0f) - view.Apply(a, 0f);
+                                if (math.abs(dh) <= rise) continue;
+                                rise = math.abs(dh);
+                                shots.Clear();
+                                shots.Add((kind, dh > 0 ? a : b, math.normalize(stamp.Right + math.sign(dh) * stamp.Up * 0.72f)));
+                            }
+                            continue;
+                        }
                         if (allPlanets && kind == "plateau")
                         {
                             // Look along the lip so the cap and the exposed beds share the frame.
@@ -348,7 +369,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
 
                     // The first hop can precede the local collider. Re-anchor on the loaded surface.
-                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau") session.PlaceCharacterForTests(dir);
+                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau" or "mountain") session.PlaceCharacterForTests(dir);
 
                     for (int f = 0; f < 60; f++)
                     {
@@ -445,6 +466,8 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     WeatherKind exotic = capturePlanet switch
                     {
+                        "storm_planet" when kind == "mountain" => WeatherKind.Tornado,
+                        _ when kind == "mountain" => WeatherKind.RadDust,
                         _ when kind == "plateau" => WeatherKind.Tornado,
                         _ when IsCold(kind) && kind != "moraine" => WeatherKind.DiamondDust,
                         _ when kind is "rift_valley" or "volcano" or "basalt_terrace" => WeatherKind.VolcanicAsh,
@@ -459,6 +482,7 @@ namespace Cosmimera.Bootstrap.Tests
                     WeatherKind second = capturePlanet switch
                     {
                         // Future-era settlements can add radiation dust to the local weather.
+                        "storm_planet" when kind == "mountain" => WeatherKind.RadDust,
                         _ when kind is "basalt_terrace" or "plateau" => WeatherKind.RadDust,
                         "lava_planet" when exotic != WeatherKind.VolcanicAsh => WeatherKind.VolcanicAsh,
                         "verdant_planet" when kind == "swamp" => WeatherKind.SporeHaze,
@@ -466,7 +490,7 @@ namespace Cosmimera.Bootstrap.Tests
                     };
                     WeatherKind third = (kind, capturePlanet) switch
                     {
-                        ("plateau", "storm_planet") => WeatherKind.IonStorm,
+                        ("plateau" or "mountain", "storm_planet") => WeatherKind.IonStorm,
                         ("plateau", "lava_planet") => WeatherKind.VolcanicAsh,
                         _ => WeatherKind.Clear,
                     };
