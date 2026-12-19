@@ -60,6 +60,8 @@ namespace Cosmimera.Bootstrap.Tests
                 "forest-all" => ("forest", 2f, "forest"),
                 "swamp-all" => ("swamp", 3f, "swamp"),
                 "mountain-ridge" => ("mountain", 21f, "mountain-ridge"),
+                "archipelago-all" => ("archipelago", 22f, "archipelago"),
+                "archipelago-shore" => ("archipelago", 22f, "archipelago-shore"),
                 "mountain-all" => ("mountain", 21f, "mountain"),
                 "plateau-all" => ("plateau", 20f, "plateau"),
                 "basalt-all" => ("basalt_terrace", 19f, "basalt_terrace"),
@@ -152,7 +154,7 @@ namespace Cosmimera.Bootstrap.Tests
                     string[] drawn = TemplatePlanner.Kinds(s, type.TerrainTags, count, out var placements);
                     int found = drawn.Intersect(kinds).Count();
                     // Leave enough solar elevation for both full daylight and night at the camera.
-                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau" or "mountain") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
+                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau" or "mountain" or "archipelago") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
                         continue;
                     if (found > most)
                     {
@@ -270,6 +272,26 @@ namespace Cosmimera.Bootstrap.Tests
                             }
                             continue;
                         }
+                        if (capture == "archipelago-shore")
+                        {
+                            // On low islands the residual planetary noise can submerge an entire spit.
+                            var noise = PlanetHeight.ForPlanet(config, seed);
+                            float best = float.PositiveInfinity;
+                            for (int u = -12; u <= 12; u++)
+                            for (int v = -12; v <= 12; v++)
+                            {
+                                float3 p = math.normalize(stamp.Center + (stamp.Right * u + stamp.Up * v) * (stamp.TanHalf / 24f));
+                                if (view.IsSea(p)) continue;
+                                float height = view.Apply(p, noise.Sample(p));
+                                float3 sea = math.normalize(p + stamp.Up * (10f / RadiusM));
+                                float score = math.abs(height - 2.8f) + (view.IsSea(sea) ? 0f : 1f);
+                                if (height < 1f || score >= best) continue;
+                                best = score;
+                                shots.Clear();
+                                shots.Add((kind, p, math.normalize(stamp.Right + stamp.Up * 0.42f)));
+                            }
+                            continue;
+                        }
                         // Walk out from the centre until the ground is land; stay inside the stamp's full-weight core.
                         float highest = float.NegativeInfinity;
                         float3 dry = default;
@@ -282,8 +304,14 @@ namespace Cosmimera.Bootstrap.Tests
                             if (!view.IsSea(dir))
                             {
                                 float h = view.Apply(dir, 0f);
+                                // Keep the camera above the interpolated waterline with a beach to its right.
+                                if (allPlanets && kind == "archipelago")
+                                {
+                                    float3 sea = math.normalize(dir + stamp.Up * (12f / RadiusM));
+                                    h = -math.abs(h - 3f) + (h > 1f && view.IsSea(sea) ? 2f : 0f);
+                                }
                                 if (h > highest) (highest, dry) = (h, dir);
-                                if (kind != "swamp" || !(cradle || allPlanets)) break;
+                                if (kind is not ("swamp" or "archipelago") || !(cradle || allPlanets)) break;
                             }
                         }
                         if (math.isfinite(highest)) shots.Add((kind, dry, kind == "canyon" ? stamp.Up : stamp.Right));
@@ -369,7 +397,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
 
                     // The first hop can precede the local collider. Re-anchor on the loaded surface.
-                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau" or "mountain") session.PlaceCharacterForTests(dir);
+                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau" or "mountain" or "archipelago") session.PlaceCharacterForTests(dir);
 
                     for (int f = 0; f < 60; f++)
                     {
@@ -471,7 +499,7 @@ namespace Cosmimera.Bootstrap.Tests
                         _ when kind == "plateau" => WeatherKind.Tornado,
                         _ when IsCold(kind) && kind != "moraine" => WeatherKind.DiamondDust,
                         _ when kind is "rift_valley" or "volcano" or "basalt_terrace" => WeatherKind.VolcanicAsh,
-                        _ when kind == "fjord" => WeatherKind.SaltSpray,
+                        _ when kind is "fjord" or "archipelago" => WeatherKind.SaltSpray,
                         "mineral_planet" when kind == "cave" => WeatherKind.RadDust,
                         _ when kind == "swamp" => WeatherKind.Miasma,
                         "verdant_planet" when kind == "forest" => WeatherKind.SporeHaze,
@@ -483,15 +511,15 @@ namespace Cosmimera.Bootstrap.Tests
                     {
                         // Future-era settlements can add radiation dust to the local weather.
                         "storm_planet" when kind == "mountain" => WeatherKind.RadDust,
-                        _ when kind is "basalt_terrace" or "plateau" => WeatherKind.RadDust,
+                        _ when kind is "basalt_terrace" or "plateau" or "archipelago" => WeatherKind.RadDust,
                         "lava_planet" when exotic != WeatherKind.VolcanicAsh => WeatherKind.VolcanicAsh,
                         "verdant_planet" when kind == "swamp" => WeatherKind.SporeHaze,
                         _ => WeatherKind.Clear,
                     };
                     WeatherKind third = (kind, capturePlanet) switch
                     {
-                        ("plateau" or "mountain", "storm_planet") => WeatherKind.IonStorm,
-                        ("plateau", "lava_planet") => WeatherKind.VolcanicAsh,
+                        ("plateau" or "mountain" or "archipelago", "storm_planet") => WeatherKind.IonStorm,
+                        ("plateau" or "archipelago", "lava_planet") => WeatherKind.VolcanicAsh,
                         _ => WeatherKind.Clear,
                     };
                     yield return CaptureMatrix(session, toward, path, exotic, true, second, third);
