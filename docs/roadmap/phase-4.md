@@ -12,7 +12,7 @@
 | P4-04 | 圖鑑、主動技表、被動技表、關係表（關係網視覺化） | 全部由 Data 自動生成 | ✅ |
 | P4-05 | 孵蛋所（依 Q-M3 定案規則）：`EggCatalog`（`Copy/eggs.json`）、BOSS 掉蛋與結算自動孵化／聚落孵蛋所 NPC 手動破蛋（含 v6–v20 舊蛋 `DrawLegacySpecies`、LV1 起點、親代器皿與詞綴繼承）皆已接線並通過 PlayMode 測試 | 孵化結果依資料表 | 🟨 |
 | P4-06 | 存檔：格式、版本號、遷移（依 Q-M4）：`LobbySave` v1–v29 全版本遷移矩陣、`LobbySaveRetiredIdSanitizer.CanonicalRetiredIds` 與 `SaveSlotStore` 全量退役 ID（含 `retired-ids.txt` 同步測試）與失效 `tracked_quest_id` 清理已收尾 | 舊版存檔可遷移；ID 退役不壞檔 | 🟨 |
-| P4-07 | 隊伍編成 UI：6 主力、4 輪替、副手配對提示 | 不合法配對有清楚理由 | 🟨 |
+| P4-07 | 隊伍編成 UI：6 主力、4 輪替、副手配對提示 | 不合法配對有清楚理由 | ✅ |
 | P4-08 | UI 文案與本地化（繁中/英/日）：字串外部化、自動化三語 key 100% 覆蓋檢查、自帶 CJK 字型缺字掃描與 Steam Deck 800p 截斷檢核 | 字串全部外部化；三語覆蓋與 800p 排版檢查 0 錯誤 | 🟦 |
 | P4-09 | 角色／宙獸／技能圖鑑內容與分階解鎖 | 與 Forge 共用結構、Drive 來源可追溯，遭遇／對話／目擊與捕獲／任務／取得分階解鎖 | 🟨 |
 | P4-10 | 旅人職業圖鑑與試煉進度存檔（[trainer-battles.md](../design/trainer-battles.md)#旅人圖鑑）：`LobbySave` v15 每職業對戰計數（首戰 basic、累積 10 次 complete）、`completed_trials` 試煉章；結算寫回（放棄 run 不計）、v1–v14 舊存檔遷移與 `Clone()` 修復 | 計數跨 run 累積；放棄 run 不計；遷移測試 | 🟨 |

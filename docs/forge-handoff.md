@@ -1,7 +1,7 @@
 # Drive `cosmos_chimera_forge` 雙向對接窗口
 
-- **最後同步日期**：2026-12-18（簽收 Forge `forge_rev 45–61` 全劇本庫；前次：2026-12-15（整合 Forge `forge_rev: 44` 劇本總綱／88 角色聖經／3 層 ASCII 地圖／高密度時間軸至 `docs/story/`；落實 `POLICY-3D-PIPELINE-20261215`；完成實機地圖比對、新增 `P3-41` 執行計劃、原地更新 Drive 9 份 ASCII 地圖並於 `game_inbox.json` 派發 `STORY-03-GEO-FIX-SYNC`））
-- **Drive 交接窗口**：`GAME_SYNC_HANDOFF.md`（File ID：`1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX`，[開啟檔案](https://drive.google.com/file/d/1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX/view)）
+- **最後同步日期**：2026-12-19（派發 5 項非 Unity 任務至 `game_inbox.json`，並單向同步 `1f9a3a11..8e31ce9a` 規格差異至 `_game_specs/`；前次：2026-12-18（簽收 Forge `forge_rev 45–61` 全劇本庫；前次：2026-12-15（整合 Forge `forge_rev: 44` 劇本總綱／88 角色聖經／3 層 ASCII 地圖／高密度時間軸至 `docs/story/`；落實 `POLICY-3D-PIPELINE-20261215`；完成實機地圖比對、新增 `P3-41` 執行計劃、原地更新 Drive 9 份 ASCII 地圖並於 `game_inbox.json` 派發 `STORY-03-GEO-FIX-SYNC`）））
+- **Drive 交接窗口**：`GAME_SYNC_HANDOFF.md`（Google Doc，File ID：`10QzLpZyplkg2gYtYlzfovEMruHKT2ugPv47zDxqWT-A`，[開啟檔案](https://docs.google.com/document/d/10QzLpZyplkg2gYtYlzfovEMruHKT2ugPv47zDxqWT-A/edit)）
 - **本專案職責邊界**：本專案維護 Unity 規則層、骨架／Animator／Socket 契約、`Data/` 與實機匯入；Drive 端維護角色／宙獸／招式模型、立繪、動作預覽與 QA。
 
 ## 一、Drive 核心資源與規範索引
@@ -10,8 +10,8 @@
 |---|---|---|---|
 | `cosmos_chimera_forge/` | `1AQR7UfEk7lL85rHHiZTK9PBOHc4GcEC0` | Drive 專案根目錄 | [開啟](https://drive.google.com/drive/folders/1AQR7UfEk7lL85rHHiZTK9PBOHc4GcEC0) |
 | `cosmos_chimera_forge backup/` | `166t1Srpn8VzNK8ocIR3VvEvTErQE2fit` | 舊版資產與歷史備份區 | [開啟](https://drive.google.com/drive/folders/166t1Srpn8VzNK8ocIR3VvEvTErQE2fit) |
-| `GAME_SYNC_HANDOFF.md` | `1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX` | Drive 端雙向交接窗口（`gdrive mutate update` 原地更新） | [開啟](https://drive.google.com/file/d/1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX/view) |
-| `_game_specs/` | `1OJCpQSK8zIM6heO9WMP45j-1Vw8GE53h` | 遊戲端唯讀規格 SSOT 快照（23 schemas + 2 anim JSON + 22 design docs，基準 `1f9a3a11`） | [開啟](https://drive.google.com/drive/folders/1OJCpQSK8zIM6heO9WMP45j-1Vw8GE53h) |
+| `GAME_SYNC_HANDOFF.md` | `10QzLpZyplkg2gYtYlzfovEMruHKT2ugPv47zDxqWT-A` | Drive 端雙向交接窗口（Google Doc；勿以純文字 `gdrive mutate update` 覆蓋以免破壞格式） | [開啟](https://docs.google.com/document/d/10QzLpZyplkg2gYtYlzfovEMruHKT2ugPv47zDxqWT-A/edit) |
+| `_game_specs/` | `1OJCpQSK8zIM6heO9WMP45j-1Vw8GE53h` | 遊戲端唯讀規格 SSOT 快照（24 schemas + 2 anim JSON + 22 design docs，基準 `8e31ce9a`） | [開啟](https://drive.google.com/drive/folders/1OJCpQSK8zIM6heO9WMP45j-1Vw8GE53h) |
 | `CLOUD_AGENT_PLAN.md` | `16e5UPrfd3v2ttGRUKOmt6MjxDplgN7Nt` | 雲端 Agent 漸進式揭露 L0 總入口計畫（路由表＋全域契約） | [開啟](https://drive.google.com/file/d/16e5UPrfd3v2ttGRUKOmt6MjxDplgN7Nt/view) |
 | `_cloud_plan/` | `1J4ZRlI9wk_Fd0WloJD7ovocs0PZrhDiL` | 雲端 Agent L1 五軌子計畫目錄（`00_sync_prereqs`～`04_lore_l10n_data`） | [開啟](https://drive.google.com/drive/folders/1J4ZRlI9wk_Fd0WloJD7ovocs0PZrhDiL) |
 | `DIRECTORY.md` | `1sIl3kDjMX-06AMSYLmfds39MRx58uY2ui0jsvDDhgrQ` | 單一管線扁平化目錄結構規範 | [開啟](https://docs.google.com/document/d/1sIl3kDjMX-06AMSYLmfds39MRx58uY2ui0jsvDDhgrQ/edit) |
@@ -28,7 +28,7 @@
 1. **Drive → Game（拉取新資產）**：
    - 先檢查 Drive `GAME_SYNC_HANDOFF.md` 與對應索引，確認資產符合單一管線命名契約（無中間子目錄、無 `_vN` 詞綴，宙獸分型態保留 `_form1..4`）且通過 QA（Grade A · P3）。
    - 下載落位至 `Assets/_Project/Art/Characters/<char_id>/`、`Assets/_Project/Art/Creatures/<line_id>/<stage>/` 或 `Assets/_Project/Art/VFX/<element>/<move_id>/`。
-   - 若改動設計概念、`body_plan`、招式或關係表，同步更新 `Data/` 與 `docs/design/`，執行 `tools/validate-data` 與對應 Unity EditMode／PlayMode 測試，並以 `gdrive mutate update 1TiZNIWN7sRQuMUJjhDg3QX6IneUKuCVX` 同步雙方窗口。
+   - 若改動設計概念、`body_plan`、招式或關係表，同步更新 `Data/` 與 `docs/design/`，執行 `tools/validate-data` 與對應 Unity EditMode／PlayMode 測試，並同步更新 Drive Google Doc `GAME_SYNC_HANDOFF.md`（`10QzLpZyplkg2gYtYlzfovEMruHKT2ugPv47zDxqWT-A`）。
 2. **Game → Drive（推送規格更新）**：
    - 凡改動 `Data/character-anims/`、`Data/creature-grip-anims/`、Socket 掛點、Animator 參數、體型級距或元素／戰鬥演出需求，須於本檔更新摘要，並以 `gdrive mutate update` 原地同步 Drive `GAME_SYNC_HANDOFF.md`。
 
@@ -82,3 +82,4 @@
 | 2026-12-14 | Game → Drive | 派發 20 項非 Unity 任務（資料／文案／平衡模擬／概念圖／純 C# 規則與審查）至 `game_inbox.json`，並單向同步 `2e171b52..1f9a3a11` 規格差異至 `_game_specs/` | ✅ `forge_rev 40–43` 已於 `eae1f069` 匯入 | 見 `eae1f069` 與下方 2026-12-15 批次 |
 | 2026-12-15 | Drive ↔ Game | 接收並整合 `forge_rev: 44`（`STORY-01..04` 共 35 檔匯入 `docs/story/`）；落實 `POLICY-3D-PIPELINE-20261215`（移除 `P5-04` 宙獸概念圖與 image-to-3D 路線）；實機地圖地理比對：將可擴充項目寫入 `docs/roadmap/phase-3.md#P3-41`，空間矛盾（緯度帶／城牆有無與 7–10 m 尺度／ADR-0001+0011 單值高度場與獨立場景／搖籃星聚落邊界／BOSS-1 圈層）原地更新 Drive 9 份 ASCII 地圖並於 `game_inbox.json` 回覆 `decision_responses` 與派發 `STORY-03-GEO-FIX-SYNC` | ✅ 已整合並同步回 Drive | 待雲端 Neon 依新版 ASCII 地圖校正受影響章節總綱與 `ch00_s01` 後，批次展開 Ch.00-S02 起之後續 L2 劇本 |
 | 2026-12-18 | Drive → Game | 接收並簽收 `forge_rev 45–61`：`story_chapters/`（114 檔，78 份 L2 劇本＋`STORY_FLAG_REGISTRY.md`／`STORY_DE_AI_STYLE_GUIDE.md`＋角色聖經＋地圖）整包匯入 `docs/story/`（沿用本機 `chapters/` 版型）；`game_inbox.json` 於 `imported_revs` 簽收 15 項 | ✅ 已匯入（`42fcbf7c`）、`validate_data` 0 error／0 warning、pytest 241 passed／9 failed（乾淨 HEAD 同樣 9 failed，與本批無關） | 待排程：`STORY_FLAG_REGISTRY` 旗標／差分語法 Parser 接線；處理 9 個既有 pytest 失敗（`test_audit_*`、`test_move_balance`） |
+| 2026-12-19 | Game → Drive | 派發 5 項非 Unity 任務至 `game_inbox.json`：`P5-10-TRIAL-BOSS-DRAFT-02`、`P5-11-MYTHIC-THREESTAR-L10N-RELATIONS`、`P5-12-13-VILLAIN-CATALOG-CLOSEOUT`、`P3-26-SEASON-DATA-DRAFT`、`P3-41-SETTLEMENT-TERRAIN-L10N`；單向同步規格 `1f9a3a11..8e31ce9a`：新增 `schemas/story-script.schema.json`、`design/art-asset-pipeline.md`（`POLICY-3D-PIPELINE-20261215`）、`design/creature-concept-pipeline.md`；`forge_outbox.json` `decisions_needed` 為空，無 `decision_responses` | ✅ 已派發並同步 Drive | 本機等待雲端 Neon 交付；`P0-04`～`P7-11` 等審查佇列與 Unity 實機項目維持本機處理，不派發 |
