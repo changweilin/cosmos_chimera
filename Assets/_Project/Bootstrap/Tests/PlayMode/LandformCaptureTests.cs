@@ -60,6 +60,8 @@ namespace Cosmimera.Bootstrap.Tests
                 "forest-all" => ("forest", 2f, "forest"),
                 "swamp-all" => ("swamp", 3f, "swamp"),
                 "mountain-ridge" => ("mountain", 21f, "mountain-ridge"),
+                "eternal_day-all" => ("eternal_day", 23f, "eternal_day"),
+                "eternal_night-all" => ("eternal_night", 24f, "eternal_night"),
                 "archipelago-all" => ("archipelago", 22f, "archipelago"),
                 "archipelago-shore" => ("archipelago", 22f, "archipelago-shore"),
                 "mountain-all" => ("mountain", 21f, "mountain"),
@@ -154,7 +156,7 @@ namespace Cosmimera.Bootstrap.Tests
                     string[] drawn = TemplatePlanner.Kinds(s, type.TerrainTags, count, out var placements);
                     int found = drawn.Intersect(kinds).Count();
                     // Leave enough solar elevation for both full daylight and night at the camera.
-                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau" or "mountain" or "archipelago") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
+                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau" or "mountain" or "archipelago" or "eternal_day" or "eternal_night") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
                         continue;
                     if (found > most)
                     {
@@ -272,27 +274,32 @@ namespace Cosmimera.Bootstrap.Tests
                             }
                             continue;
                         }
-                        if (capture == "archipelago-shore")
+                        bool polarCoast = kind is "eternal_day" or "eternal_night";
+                        if (capture == "archipelago-shore" || polarCoast)
                         {
-                            // On low islands the residual planetary noise can submerge an entire spit.
+                            // Check the rendered height too: shallow bays can be dry after noise blending.
                             var noise = PlanetHeight.ForPlanet(config, seed);
                             float best = float.PositiveInfinity;
-                            for (int u = -12; u <= 12; u++)
-                            for (int v = -12; v <= 12; v++)
+                            int steps = polarCoast ? 24 : 12;
+                            float spacing = stamp.TanHalf / (polarCoast ? 40f : 24f);
+                            float3 offshore = polarCoast ? -stamp.Right : stamp.Up;
+                            float3 coast = polarCoast ? stamp.Up : stamp.Right;
+                            for (int u = -steps; u <= steps; u++)
+                            for (int v = -steps; v <= steps; v++)
                             {
-                                float3 p = math.normalize(stamp.Center + (stamp.Right * u + stamp.Up * v) * (stamp.TanHalf / 24f));
+                                float3 p = math.normalize(stamp.Center + (stamp.Right * u + stamp.Up * v) * spacing);
                                 if (view.IsSea(p)) continue;
                                 float height = view.Apply(p, noise.Sample(p));
-                                float3 sea = math.normalize(p + stamp.Up * (10f / RadiusM));
+                                float3 sea = math.normalize(p + offshore * ((polarCoast ? 13f : 10f) / RadiusM));
                                 float score = math.abs(height - 2.8f) + (view.IsSea(sea) ? 0f : 1f);
+                                if (polarCoast && view.Apply(sea, noise.Sample(sea)) > PlanetLook.SeaLevelM - 0.6f) score += 8f;
                                 if (height < 1f || score >= best) continue;
                                 best = score;
                                 shots.Clear();
-                                shots.Add((kind, p, math.normalize(stamp.Right + stamp.Up * 0.42f)));
+                                shots.Add((kind, p, math.normalize(coast + offshore * (polarCoast ? 0.68f : 0.42f))));
                             }
                             continue;
                         }
-                        // Walk out from the centre until the ground is land; stay inside the stamp's full-weight core.
                         float highest = float.NegativeInfinity;
                         float3 dry = default;
                         for (int k = 0; k < 24; k++)
@@ -397,7 +404,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
 
                     // The first hop can precede the local collider. Re-anchor on the loaded surface.
-                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau" or "mountain" or "archipelago") session.PlaceCharacterForTests(dir);
+                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace" or "plateau" or "mountain" or "archipelago" or "eternal_day" or "eternal_night") session.PlaceCharacterForTests(dir);
 
                     for (int f = 0; f < 60; f++)
                     {
@@ -478,6 +485,11 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(session.CaptureWeatherForTests.BaseKind, Is.EqualTo(WeatherKind.Clear));
                 Assert.That(session.IceWeatherForTests, Is.EqualTo(Vector4.zero));
                 session.CaptureGroundForTests($"{path}-{phase}.png", toward, 8f, 6f);
+                if (kind == "eternal_night" && phase == DayPhase.Night)
+                {
+                    yield return CaptureMatrix(session, toward, path, WeatherKind.Miasma, true, WeatherKind.RadDust,
+                        capturePlanet == "lava_planet" ? WeatherKind.VolcanicAsh : WeatherKind.Clear);
+                }
                 if (phase != DayPhase.Day) continue;
                 session.CaptureGroundForTests(path + "-vista.png", vista, 32f, 29f);
                 try
@@ -490,12 +502,14 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     Shader.SetGlobalFloat("_CosmiGeoSurface", paint);
                 }
+                if (kind == "eternal_night") continue;
                 if (capturePlanet != null)
                 {
                     WeatherKind exotic = capturePlanet switch
                     {
                         "storm_planet" when kind == "mountain" => WeatherKind.Tornado,
                         _ when kind == "mountain" => WeatherKind.RadDust,
+                        _ when kind == "eternal_day" => WeatherKind.SolarFlare,
                         _ when kind == "plateau" => WeatherKind.Tornado,
                         _ when IsCold(kind) && kind != "moraine" => WeatherKind.DiamondDust,
                         _ when kind is "rift_valley" or "volcano" or "basalt_terrace" => WeatherKind.VolcanicAsh,
@@ -511,7 +525,7 @@ namespace Cosmimera.Bootstrap.Tests
                     {
                         // Future-era settlements can add radiation dust to the local weather.
                         "storm_planet" when kind == "mountain" => WeatherKind.RadDust,
-                        _ when kind is "basalt_terrace" or "plateau" or "archipelago" => WeatherKind.RadDust,
+                        _ when kind is "basalt_terrace" or "plateau" or "archipelago" or "eternal_day" => WeatherKind.RadDust,
                         "lava_planet" when exotic != WeatherKind.VolcanicAsh => WeatherKind.VolcanicAsh,
                         "verdant_planet" when kind == "swamp" => WeatherKind.SporeHaze,
                         _ => WeatherKind.Clear,
@@ -519,7 +533,7 @@ namespace Cosmimera.Bootstrap.Tests
                     WeatherKind third = (kind, capturePlanet) switch
                     {
                         ("plateau" or "mountain" or "archipelago", "storm_planet") => WeatherKind.IonStorm,
-                        ("plateau" or "archipelago", "lava_planet") => WeatherKind.VolcanicAsh,
+                        ("plateau" or "archipelago" or "eternal_day", "lava_planet") => WeatherKind.VolcanicAsh,
                         _ => WeatherKind.Clear,
                     };
                     yield return CaptureMatrix(session, toward, path, exotic, true, second, third);
@@ -610,6 +624,7 @@ namespace Cosmimera.Bootstrap.Tests
                         float strength = state.ExoticStrengthPermille * 0.001f;
                         Assert.That(session.SaltSprayForTests, Is.EqualTo(state.Exotic == WeatherKind.SaltSpray ? strength : 0f).Within(0.001f));
                         Vector4 surface = session.SurfaceWeatherForTests;
+                        Assert.That(session.SolarFlareForTests, Is.EqualTo(state.Exotic == WeatherKind.SolarFlare ? strength : 0f).Within(0.001f));
                         Assert.That(session.RadDustForTests, Is.EqualTo(state.Exotic == WeatherKind.RadDust ? strength : 0f).Within(0.001f));
                         Assert.That(surface.z, Is.EqualTo(state.Exotic == WeatherKind.SporeHaze ? strength : 0f).Within(0.001f));
                         Assert.That(surface.w, Is.EqualTo(state.Exotic == WeatherKind.Miasma ? strength : 0f).Within(0.001f));
@@ -620,6 +635,8 @@ namespace Cosmimera.Bootstrap.Tests
                         Assert.That(session.IceWeatherForTests.y, Is.EqualTo(state.RainPermille / 3000f).Within(0.004f));
                         Assert.That(session.IceWeatherForTests.z, Is.EqualTo(state.SandPermille / 3000f).Within(0.004f));
                         Assert.That(session.AshCoverForTests, Is.EqualTo(state.AshPermille / 3000f).Within(0.004f));
+                        if (exotic is WeatherKind.SolarFlare or WeatherKind.Miasma && mask is 0 or 256)
+                            session.CaptureGroundForTests($"{path}-polar-{mask}.png", toward, 8f, 6f);
                         if (exotic == WeatherKind.SaltSpray && mask is 0 or 256 or 260)
                         {
                             session.CaptureShoreForTests($"{path}-shore-{mask}.png", toward);

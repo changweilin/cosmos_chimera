@@ -224,7 +224,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int GeoSurfaceId = Shader.PropertyToID("_CosmiGeoSurface");
 
         // _CosmiGeoSnow.y selects a paint treatment, independently of the rock and snow line.
-        private enum SurfacePaint { None, Meadow, Forest, Marsh, Cirque, Tundra, Desert, Canyon, Karst, Granite, Slate, IceField, Glacier, Moraine, RiverValley, Fjord, RiftValley, Volcano, CavernOuter, BasaltTerrace, Plateau, Mountain, Archipelago }
+        private enum SurfacePaint { None, Meadow, Forest, Marsh, Cirque, Tundra, Desert, Canyon, Karst, Granite, Slate, IceField, Glacier, Moraine, RiverValley, Fjord, RiftValley, Volcano, CavernOuter, BasaltTerrace, Plateau, Mountain, Archipelago, EternalDay, EternalNight }
 
         private static SurfacePaint PaintFor(string kind) => kind switch
         {
@@ -234,6 +234,8 @@ namespace Cosmimera.Bootstrap.Demo
             "volcano" => SurfacePaint.Volcano,
             "cave" => SurfacePaint.CavernOuter,
             "basalt_terrace" => SurfacePaint.BasaltTerrace,
+            "eternal_day" => SurfacePaint.EternalDay,
+            "eternal_night" => SurfacePaint.EternalNight,
             "archipelago" => SurfacePaint.Archipelago,
             "mountain" => SurfacePaint.Mountain,
             "plateau" => SurfacePaint.Plateau,
@@ -309,7 +311,7 @@ namespace Cosmimera.Bootstrap.Demo
                 var paint = landforms == null ? SurfacePaint.None : PaintFor(landforms[i]);
                 snow[i] = new Vector4(snowLine, (float)paint, 0f, 0f);
                 // Grass vertices also need the stamp below the snow line wherever turf changes colour.
-                if (paint is SurfacePaint.Meadow or SurfacePaint.Forest or SurfacePaint.Marsh or SurfacePaint.RiverValley or SurfacePaint.RiftValley) minSnow = 0f;
+                if (paint is SurfacePaint.Meadow or SurfacePaint.Forest or SurfacePaint.Marsh or SurfacePaint.RiverValley or SurfacePaint.RiftValley or SurfacePaint.EternalDay or SurfacePaint.EternalNight) minSnow = 0f;
                 if (snowLine > 0f)
                 {
                     minSnow = math.min(minSnow, snowLine);

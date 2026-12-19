@@ -17,6 +17,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int SurfaceWeatherId = Shader.PropertyToID("_SurfaceWeather");
         private static readonly int DuneWeatherId = Shader.PropertyToID("_DuneWeather");
         private static readonly int SaltSprayId = Shader.PropertyToID("_SaltSpray");
+        private static readonly int SolarFlareId = Shader.PropertyToID("_SolarFlare");
         private static readonly int RadDustId = Shader.PropertyToID("_RadDust");
         private static readonly int AshCoverId = Shader.PropertyToID("_AshCover");
 
@@ -299,6 +300,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (_terrainMaterial != null)
             {
                 _terrainMaterial.SetFloat(SaltSprayId, state.Exotic == WeatherKind.SaltSpray ? state.ExoticStrengthPermille * 0.001f : 0f);
+                _terrainMaterial.SetFloat(SolarFlareId, state.Exotic == WeatherKind.SolarFlare ? state.ExoticStrengthPermille * 0.001f : 0f);
                 _terrainMaterial.SetFloat(RadDustId, state.Exotic == WeatherKind.RadDust ? state.ExoticStrengthPermille * 0.001f : 0f);
                 _terrainMaterial.SetFloat(AshCoverId, profile.GroundCoverPermille(GroundDeposit.Ash) * 0.001f);
                 _terrainMaterial.SetVector(IceWeatherId, new Vector4(
