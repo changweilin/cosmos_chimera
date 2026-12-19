@@ -1085,11 +1085,11 @@ namespace Cosmimera.Bootstrap.Demo
                     "主線：食物系列主線（2 號部落）",
                     "學習採集與火烤料理，完成後解鎖矮行星與基礎料理生活技。",
                     "推進食物主線",
-                    () =>
+                    () => PlayLinkedStoryThen("main_food_quest", () =>
                     {
                         CompleteFoodQuestStory();
                         BuildQuestGuideOverlay(title, settlementIndex);
-                    });
+                    }));
             }
             if (settlementIndex == 3 && snapshot.FoodQuestDone && !snapshot.MigratoryReturnDone)
             {
@@ -1097,11 +1097,11 @@ namespace Cosmimera.Bootstrap.Demo
                     "主線：候鳥歸途與返鄉搖籃星（4 號小鎮）",
                     "領悟跨星歸途航道，完成後解鎖返鄉搖籃星與歸途傳送生活技。",
                     "推進候鳥歸途主線",
-                    () =>
+                    () => PlayLinkedStoryThen("main_migratory_return", () =>
                     {
                         CompleteMigratoryReturnStory();
                         BuildQuestGuideOverlay(title, settlementIndex);
-                    });
+                    }));
             }
             if (settlementIndex == 4 && snapshot.MigratoryReturnDone && !snapshot.WeaponQuestDone)
             {
@@ -1109,11 +1109,11 @@ namespace Cosmimera.Bootstrap.Demo
                     "主線：武器製造主線（5 號城邦）",
                     "完成重工鑄造坊的進階武器鍛造委託，解鎖雷煉鍛造生活技。",
                     "推進武器製造主線",
-                    () =>
+                    () => PlayLinkedStoryThen("main_weapon_quest", () =>
                     {
                         CompleteWeaponQuestStory();
                         BuildQuestGuideOverlay(title, settlementIndex);
-                    });
+                    }));
             }
             if (settlementIndex == 5 && snapshot.MigratoryReturnDone && !snapshot.ArmorQuestDone)
             {
@@ -1121,11 +1121,11 @@ namespace Cosmimera.Bootstrap.Demo
                     "主線：防具製造主線（6 號小鎮）",
                     "完成染織花園的防具織裁委託，解鎖影織與光裁生活技。",
                     "推進防具製造主線",
-                    () =>
+                    () => PlayLinkedStoryThen("main_armor_quest", () =>
                     {
                         CompleteArmorQuestStory();
                         BuildQuestGuideOverlay(title, settlementIndex);
-                    });
+                    }));
             }
 
             // Black Hole 9-battle main story arc at this settlement (#2, #3, #7, #8, #9)
@@ -1213,6 +1213,32 @@ namespace Cosmimera.Bootstrap.Demo
                     CloseServiceOverlay();
                     OpenJournal(AdventurePanel.Page.Quests);
                 });
+
+            StoryScriptCatalog storyCatalog = StoryScriptRuntime.Catalog;
+            if (storyCatalog != null)
+            {
+                HashSet<string> activeFlags = ActiveStoryFlags();
+                List<StoryScriptDef> availableScripts = StoryScriptProgression.EvaluateAvailable(storyCatalog, activeFlags);
+                if (availableScripts.Count > 0)
+                {
+                    int limit = Math.Min(availableScripts.Count, 4);
+                    for (int i = 0; i < limit; i++)
+                    {
+                        StoryScriptDef s = availableScripts[i];
+                        _serviceOverlay.AddCard(
+                            $"可進行劇本：{s.Code}｜{s.Title}",
+                            $"{s.Chapter} · {s.Scenes.Count} 場次",
+                            "開始演出",
+                            () => OpenStoryScriptOverlay(s, () => OpenMainWorldNpcOverlayByIndex(settlementIndex)));
+                    }
+                }
+
+                _serviceOverlay.AddCard(
+                    $"劇本圖書館（全 {storyCatalog.All.Count} 篇）",
+                    "檢視與回顧 Ch.00–Ch.11 主線、二週目贖罪線、跨章支線 Side-A～D 與宿緣彩蛋 Egg-01～05。",
+                    "開啟劇本圖書館",
+                    () => OpenStoryScriptLibraryOverlay());
+            }
 
             PlanetSize maxUnlocked = ResolveUnlockedPlanetSize(_setup.Services?.Save);
             QuestHintDetail activeTrack = QuestNavigationRules.ResolveTrackedQuest(

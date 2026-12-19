@@ -255,8 +255,28 @@ def validate(root: Path, schema_dir: Path, retired_ids_path: Path | None = None,
         retired_ids_path,
         validator=all_validators[ENV_MATERIALS_SCHEMA],
     )
+    _check_story_scripts(root, schemas, all_validators, findings)
     findings.sort(key=lambda f: (f.file, f.pointer, f.code))
     return findings
+
+
+def _check_story_scripts(
+    root: Path,
+    schemas: dict[str, dict],
+    all_validators: dict[str, Draft202012Validator],
+    findings: list[Finding],
+) -> None:
+    story_path = root / "story" / "story_scripts.json"
+    if not story_path.exists() or "story-script" not in schemas:
+        return
+    rel = story_path.relative_to(root).as_posix()
+    doc = _load_json(story_path, rel, findings)
+    if doc is _INVALID_JSON:
+        return
+    validator = all_validators["story-script"]
+    for err in sorted(validator.iter_errors(doc), key=lambda e: list(e.absolute_path)):
+        for leaf in _leaf_errors(err):
+            findings.append(Finding("error", "schema", rel, _pointer(leaf.absolute_path), _schema_message(leaf)))
 
 
 STAT_KEYS = ("hp", "speed", "yin_atk", "yang_atk", "yin_def", "yang_def")

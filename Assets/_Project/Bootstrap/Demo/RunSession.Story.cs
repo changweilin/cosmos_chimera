@@ -181,7 +181,6 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            OpenServiceOverlay();
             string title = ResolveStoryText(plan.LocationKey, plan.LocationFallback);
             string subtitle = plan.IsTwoVsTwoWithFriend
                 ? "黑洞黨主線核心戰（與摯友 2 vs 2 並肩作戰，開戰前全隊自動回復）"
@@ -206,6 +205,41 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            string fightLabel = plan.Choices.Count > 0
+                ? ResolveStoryText(plan.Choices[0].TextKey, plan.Choices[0].PlaceholderLabel)
+                : "現在應戰";
+            string prepLabel = plan.Choices.Count > 1
+                ? ResolveStoryText(plan.Choices[1].TextKey, plan.Choices[1].PlaceholderLabel)
+                : "先去整裝";
+
+            void AddBattleChoices()
+            {
+                _serviceOverlay.AddChoiceDialog(
+                    "主線對決",
+                    "開戰前會自動替全隊回復至滿血；亦可選擇先整裝整備。",
+                    null,
+                    (fightLabel, () =>
+                    {
+                        CloseServiceOverlay();
+                        RestoreAllPartyVitals();
+                        CompleteBlackHoleBattle(plan);
+                    }, true, true),
+                    (prepLabel, () =>
+                    {
+                        CloseServiceOverlay();
+                        onPrepareFirst?.Invoke();
+                        Toast("已保留整備時間，準備好隨時再上前觸發主線對決。");
+                    }, true, false));
+            }
+
+            StoryScriptDef linkedScript = StoryScriptRuntime.Catalog?.FindByLegacyEvent(plan.EventId);
+            if (linkedScript != null)
+            {
+                OpenStoryScriptOverlay(linkedScript, persistFlagsOnFinish: false, customFinishChoices: _ => AddBattleChoices());
+                return;
+            }
+
+            OpenServiceOverlay();
             _serviceOverlay.Show(title, subtitle);
 
             for (int i = 0; i < plan.Dialogue.Count; i++)
@@ -215,29 +249,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _serviceOverlay.AddDialogueBox(line.Speaker, ResolveStoryText(line.TextKey, line.PlaceholderText), speakerPortrait);
             }
 
-            string fightLabel = plan.Choices.Count > 0
-                ? ResolveStoryText(plan.Choices[0].TextKey, plan.Choices[0].PlaceholderLabel)
-                : "現在應戰";
-            string prepLabel = plan.Choices.Count > 1
-                ? ResolveStoryText(plan.Choices[1].TextKey, plan.Choices[1].PlaceholderLabel)
-                : "先去整裝";
-
-            _serviceOverlay.AddChoiceDialog(
-                "主線對決",
-                "開戰前會自動替全隊回復至滿血；亦可選擇先整裝整備。",
-                null,
-                (fightLabel, () =>
-                {
-                    CloseServiceOverlay();
-                    RestoreAllPartyVitals();
-                    CompleteBlackHoleBattle(plan);
-                }, true, true),
-                (prepLabel, () =>
-                {
-                    CloseServiceOverlay();
-                    onPrepareFirst?.Invoke();
-                    Toast("已保留整備時間，準備好隨時再上前觸發主線對決。");
-                }, true, false));
+            AddBattleChoices();
             _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, false);
         }
 
@@ -332,6 +344,13 @@ namespace Cosmimera.Bootstrap.Demo
             StoryFlagLedger.RecordEvent(candidate, NgPlusMythicEventRules.EventNgPlusUnlockIntro);
             _setup.Services.CommitSave(candidate, out _);
 
+            StoryScriptDef introScript = StoryScriptRuntime.Catalog?.FindByLegacyEvent(NgPlusMythicEventRules.EventNgPlusUnlockIntro);
+            if (introScript != null)
+            {
+                OpenStoryScriptOverlay(introScript, finishButtonLabel: "踏上新星海");
+                return true;
+            }
+
             OpenServiceOverlay();
             _serviceOverlay.Show("二周目解鎖 · 靜默天幕散去", "已開放超巨星航道、另一極點神獸與星球家園系統！");
             for (int i = 0; i < lines.Count; i++)
@@ -407,6 +426,41 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            string fightLabel = plan.Choices.Count > 0
+                ? ResolveStoryText(plan.Choices[0].TextKey, plan.Choices[0].PlaceholderLabel)
+                : "現在應戰";
+            string prepLabel = plan.Choices.Count > 1
+                ? ResolveStoryText(plan.Choices[1].TextKey, plan.Choices[1].PlaceholderLabel)
+                : "先去整裝";
+
+            void AddEncounterChoices()
+            {
+                _serviceOverlay.AddChoiceDialog(
+                    "劇情抉擇",
+                    plan.HealsTeamBeforeBattle
+                        ? "開戰前會自動替全隊回復至滿血；亦可選擇先整裝整備。"
+                        : "請選擇是否立即進入劇情對戰。",
+                    null,
+                    (fightLabel, () =>
+                    {
+                        CloseServiceOverlay();
+                        ExecuteStoryEncounterFight(plan);
+                    }, true, true),
+                    (prepLabel, () =>
+                    {
+                        CloseServiceOverlay();
+                        onPrepareFirst?.Invoke();
+                        Toast("已保留整備時間，準備好隨時再上前觸發劇情。");
+                    }, true, false));
+            }
+
+            StoryScriptDef linkedScript = StoryScriptRuntime.Catalog?.FindByLegacyEvent(plan.EventId);
+            if (linkedScript != null)
+            {
+                OpenStoryScriptOverlay(linkedScript, persistFlagsOnFinish: false, customFinishChoices: _ => AddEncounterChoices());
+                return;
+            }
+
             OpenServiceOverlay();
             string title = ResolveStoryText(plan.PreviewKey, plan.PreviewPlaceholder);
             _serviceOverlay.Show(title, "請選擇是否立即進入劇情對戰或先去整裝。");
@@ -418,30 +472,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _serviceOverlay.AddDialogueBox(line.Speaker, ResolveStoryText(line.TextKey, line.PlaceholderText), speakerPortrait);
             }
 
-            string fightLabel = plan.Choices.Count > 0
-                ? ResolveStoryText(plan.Choices[0].TextKey, plan.Choices[0].PlaceholderLabel)
-                : "現在應戰";
-            string prepLabel = plan.Choices.Count > 1
-                ? ResolveStoryText(plan.Choices[1].TextKey, plan.Choices[1].PlaceholderLabel)
-                : "先去整裝";
-
-            _serviceOverlay.AddChoiceDialog(
-                "劇情抉擇",
-                plan.HealsTeamBeforeBattle
-                    ? "開戰前會自動替全隊回復至滿血；亦可選擇先整裝整備。"
-                    : "請選擇是否立即進入劇情對戰。",
-                null,
-                (fightLabel, () =>
-                {
-                    CloseServiceOverlay();
-                    ExecuteStoryEncounterFight(plan);
-                }, true, true),
-                (prepLabel, () =>
-                {
-                    CloseServiceOverlay();
-                    onPrepareFirst?.Invoke();
-                    Toast("已保留整備時間，準備好隨時再上前觸發劇情。");
-                }, true, false));
+            AddEncounterChoices();
             _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, false);
         }
 

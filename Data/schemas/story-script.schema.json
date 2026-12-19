@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cosmos-chimera.local/schemas/story-script.schema.json",
+  "title": "Compiled Story Scripts Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "scripts"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "scripts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/script" }
+    }
+  },
+  "$defs": {
+    "flagId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "variantLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "text"],
+      "properties": {
+        "stage": { "type": "string" },
+        "text": { "type": "string" }
+      }
+    },
+    "beat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "speaker", "stage", "text", "variant_slot", "variants", "options"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["narration", "dialogue", "monologue", "action", "choice"]
+        },
+        "speaker": { "type": "string" },
+        "stage": { "type": "string" },
+        "text": { "type": "string" },
+        "variant_slot": {
+          "type": "string",
+          "enum": ["", "protagonist", "friend", "rival", "companion"]
+        },
+        "variants": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ye_chengxi": { "$ref": "#/$defs/variantLine" },
+            "luo_en": { "$ref": "#/$defs/variantLine" },
+            "yumori_sumiha": { "$ref": "#/$defs/variantLine" }
+          }
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "beats"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1 },
+              "beats": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/beat" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "beats"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "beats": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/beat" }
+        }
+      }
+    },
+    "script": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "code",
+        "chapter",
+        "part",
+        "title",
+        "source_path",
+        "anchor_settlement",
+        "legacy_event_id",
+        "required_flags",
+        "completion_flags",
+        "scenes"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 64 },
+        "code": { "type": "string", "minLength": 1 },
+        "chapter": { "type": "string", "minLength": 1 },
+        "part": { "type": "string", "enum": ["part1", "part2", "side", "egg"] },
+        "title": { "type": "string", "minLength": 1 },
+        "source_path": { "type": "string", "minLength": 1 },
+        "anchor_settlement": { "type": "integer", "minimum": -1, "maximum": 8 },
+        "legacy_event_id": { "type": "string" },
+        "required_flags": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/flagId" }
+        },
+        "completion_flags": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/flagId" }
+        },
+        "scenes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/scene" }
+        }
+      }
+    }
+  }
+}

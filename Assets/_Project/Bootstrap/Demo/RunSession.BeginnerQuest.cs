@@ -221,6 +221,7 @@ namespace Cosmimera.Bootstrap.Demo
                     RefillField(PlayerPosition());
                     GrantBeginnerTutorialSupplies();
                     _bqTracker.OnFriendBattleEnded(won);
+                    RecordStoryFlagSingle(StoryFlags.Ch00S03SparDone);
 
                     List<DialogueLine> lines = BeginnerQuestRules.FriendBattleOutcomeDialogue(
                         _setup.FriendId ?? string.Empty, won);
@@ -246,6 +247,9 @@ namespace Cosmimera.Bootstrap.Demo
                     }
 
                     _bqTracker.OnBossAndRivalDefeated();
+                    RecordStoryFlagSingle(StoryFlags.Ch00S05Ridge2v2Done);
+                    RecordStoryFlagSingle(StoryFlags.Ch00S06LandedShiomi);
+                    RecordStoryFlagSingle(StoryFlags.SysAsteroid1starUnlocked);
                     List<DialogueLine> victory = BeginnerQuestRules.BossAndRivalVictoryDialogue(
                         _setup.FriendId ?? string.Empty, _setup.RivalId ?? string.Empty);
                     if (victory.Count > 0)
@@ -1388,6 +1392,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
             else if (_bqTracker.Stage == BeginnerQuestStage.StarterSelect)
             {
+                RecordStoryFlagSingle(StoryFlags.Ch00S01Awakened);
                 SpawnStarterStations(_toonShader);
                 string friend = BeginnerQuestRules.CharacterDisplayName(_setup.FriendId ?? string.Empty);
                 ShowDialogue(friend, "好了，這三隻就是這次的新手御三家！走近看看並挑選你喜歡的夥伴吧！");
@@ -1600,6 +1605,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             DisposeBeginnerVillage();
             _bqTracker.OnStarterChosen();
+            RecordStoryFlagSingle(StoryFlags.Ch00S02StarterPicked);
             SummonOpening();
         }
 
