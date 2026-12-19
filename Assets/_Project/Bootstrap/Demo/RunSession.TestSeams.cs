@@ -643,6 +643,8 @@ namespace Cosmimera.Bootstrap.Demo
         internal Vector4 DuneWeatherForTests => _terrainMaterial.GetVector(DuneWeatherId);
         internal Vector4 SurfaceWeatherForTests => _terrainMaterial.GetVector(SurfaceWeatherId);
         internal Vector4 ReefGlowForTests => _terrainMaterial.GetVector(ReefGlowId);
+        internal Vector4 TowerLightForTests => _terrainMaterial.GetVector(TowerLightId);
+        internal float IonStormForTests => _terrainMaterial.GetFloat(IonStormId);
         internal Vector4 LabLightForTests => _terrainMaterial.GetVector(LabLightId);
         internal float SaltSprayForTests => _terrainMaterial.GetFloat(SaltSprayId);
         internal float AshCoverForTests => _terrainMaterial.GetFloat(AshCoverId);

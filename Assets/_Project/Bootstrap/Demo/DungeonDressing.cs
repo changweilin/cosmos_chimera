@@ -147,11 +147,11 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            // The imported kit extends 0.39 m from the panel axis. Recess the back of the ducts into either wall.
-            if (style == Style.Lab)
+            // The imported kit extends 0.39 m from the panel axis. Recess the trim into either wall.
+            if (style is Style.Lab or Style.Tower)
             {
                 foreach (WallRun run in geometry.WallRuns)
-                    LabDucts(sculpt, run, PanelFootHalfM + (includeWallRuns ? 0f : 0.39f));
+                    WallPlinths(sculpt, style, run, PanelFootHalfM + (includeWallRuns ? 0f : 0.39f));
             }
 
             Ring(sculpt, dress, geometry);
@@ -469,7 +469,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static float FaceHalf(float h) =>
             PanelFootHalfM + (PanelTopHalfM - PanelFootHalfM) * math.saturate((h + SinkM) / (PanelTopM + SinkM));
 
-        private static void LabDucts(Sculptor s, WallRun run, float wallFace)
+        private static void WallPlinths(Sculptor s, Style style, WallRun run, float wallFace)
         {
             float2 delta = run.To - run.From;
             float length = math.length(delta);
@@ -485,6 +485,21 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     float3 face = new float3(-along.z, 0f, along.x) * side;
                     float3 basePoint = center + face * wallFace;
+                    if (style == Style.Tower)
+                    {
+                        s.Box(BodySub, basePoint + vertical * 0.28f, along, vertical, face,
+                            new float3(span * 0.5f, 0.48f, 0.16f), 1f, 1f, 0.85f);
+                        s.Box(TrimSub, basePoint + vertical * 0.79f, along, vertical, face,
+                            new float3(span * 0.5f, 0.08f, 0.22f), 1f, 1f, 0.86f);
+                        float3 diamond = basePoint + vertical * 0.42f + face * 0.16f;
+                        float3 u = (along + vertical) * 0.707107f;
+                        float3 v = (vertical - along) * 0.707107f;
+                        s.Box(TrimSub, diamond, u, v, face, new float3(0.24f, 0.24f, 0.065f), 1f, 1f, 0.8f);
+                        s.Box(GlowSub, diamond + face * 0.07f, u, v, face,
+                            new float3(0.125f, 0.125f, 0.025f), 1f, 1f, 1f);
+                        continue;
+                    }
+
                     s.Box(TrimSub, basePoint + vertical * 0.43f, along, vertical, face,
                         new float3(span * 0.495f, 0.63f, 0.23f), 1f, 0.82f, 0.7f);
                     s.Box(BodySub, basePoint + vertical * 0.91f + face * 0.2f, along, vertical, face,

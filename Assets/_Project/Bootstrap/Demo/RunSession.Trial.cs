@@ -138,9 +138,10 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         private static readonly int ReefGlowId = Shader.PropertyToID("_ReefGlow");
+        private static readonly int TowerLightId = Shader.PropertyToID("_TowerLight");
         private static readonly int LabLightId = Shader.PropertyToID("_LabLight");
-        private static readonly int LabEastId = Shader.PropertyToID("_LabEast");
-        private static readonly int LabNorthId = Shader.PropertyToID("_LabNorth");
+        private static readonly int RoomEastId = Shader.PropertyToID("_RoomEast");
+        private static readonly int RoomNorthId = Shader.PropertyToID("_RoomNorth");
 
         private bool TrialInside => _trial != null && _trial.Inside;
 
@@ -819,16 +820,24 @@ namespace Cosmimera.Bootstrap.Demo
                     _ => new Vector4(0.15f, 0.93f, 0.91f, 1f),
                 });
             }
-            if (_trial.Spec.Id == "laboratory" && _terrainMaterial != null)
+            if (_terrainMaterial != null && _trial.Spec.Id is "laboratory" or "tower")
             {
                 var grid = _trial.Geometry.Dungeon;
                 PlanetFrame frame = PlanetFrame.FromUp(_trial.Geometry.Anchor);
                 // Match RoomDungeonGeometry's tangent grid, including the half-cell shift on even axes.
-                _terrainMaterial.SetVector(LabEastId, new Vector4(frame.East.x, frame.East.y, frame.East.z,
+                _terrainMaterial.SetVector(RoomEastId, new Vector4(frame.East.x, frame.East.y, frame.East.z,
                     (grid.Width + 1) % 2 * grid.CellSizeM * 0.5f));
-                _terrainMaterial.SetVector(LabNorthId, new Vector4(frame.North.x, frame.North.y, frame.North.z,
+                _terrainMaterial.SetVector(RoomNorthId, new Vector4(frame.North.x, frame.North.y, frame.North.z,
                     (grid.Height + 1) % 2 * grid.CellSizeM * 0.5f));
-                _terrainMaterial.SetVector(LabLightId, _planetSeason switch
+                bool tower = _trial.Spec.Id == "tower";
+                _terrainMaterial.SetVector(tower ? TowerLightId : LabLightId, tower ? _planetSeason switch
+                {
+                    Season.Spring => new Vector4(0.14f, 0.94f, 0.57f, grid.CellSizeM),
+                    Season.Summer => new Vector4(0.09f, 0.64f, 1f, grid.CellSizeM),
+                    Season.Autumn => new Vector4(1f, 0.34f, 0.075f, grid.CellSizeM),
+                    Season.Winter => new Vector4(0.58f, 0.38f, 1f, grid.CellSizeM),
+                    _ => new Vector4(1f, 0.79f, 0.32f, grid.CellSizeM),
+                } : _planetSeason switch
                 {
                     Season.Spring => new Vector4(0.14f, 1f, 0.55f, grid.CellSizeM),
                     Season.Summer => new Vector4(0.06f, 0.63f, 1f, grid.CellSizeM),
@@ -1060,8 +1069,8 @@ namespace Cosmimera.Bootstrap.Demo
             SyncSilentCanopyState(immediate: false);
             if (_trial.Spec.Id == "deep_sea" && _terrainMaterial != null)
                 _terrainMaterial.SetVector(ReefGlowId, Vector4.zero);
-            if (_trial.Spec.Id == "laboratory" && _terrainMaterial != null)
-                _terrainMaterial.SetVector(LabLightId, Vector4.zero);
+            if (_terrainMaterial != null && _trial.Spec.Id is "laboratory" or "tower")
+                _terrainMaterial.SetVector(_trial.Spec.Id == "tower" ? TowerLightId : LabLightId, Vector4.zero);
             TryEmitCheckpoint(SaveCheckpointKind.OverworldAuto);
             if (_worldObjects != null)
             {

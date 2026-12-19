@@ -24,9 +24,11 @@ Shader "Cosmimera/ToonTerrain"
         [HideInInspector] _SurfaceWeather ("Rain, heat, spores, miasma", Vector) = (0,0,0,0)
         [HideInInspector] _DuneWeather ("Wind, blowing sand, tornado, crystal dust", Vector) = (0,0,0,0)
         [HideInInspector] _ReefGlow ("Deep sea bioluminescence", Vector) = (0,0,0,0)
+        [HideInInspector] _TowerLight ("Tower light and cell size", Vector) = (0,0,0,0)
+        [HideInInspector] _IonStorm ("Ion storm", Float) = 0
         [HideInInspector] _LabLight ("Laboratory light and cell size", Vector) = (0,0,0,0)
-        [HideInInspector] _LabEast ("Laboratory grid east", Vector) = (0,0,0,0)
-        [HideInInspector] _LabNorth ("Laboratory grid north", Vector) = (0,0,0,0)
+        [HideInInspector] _RoomEast ("Room grid east", Vector) = (0,0,0,0)
+        [HideInInspector] _RoomNorth ("Room grid north", Vector) = (0,0,0,0)
         [HideInInspector] _SaltSpray ("Salt spray", Float) = 0
         [HideInInspector] _SolarFlare ("Solar flare", Float) = 0
         [HideInInspector] _RadDust ("Radiation dust", Float) = 0
@@ -87,12 +89,58 @@ Shader "Cosmimera/ToonTerrain"
                 return o;
             }
 
-            half3 LabFloor(float3 p, CosmiGround g, out half3 glow)
+            float2 RoomUV(CosmiGround g)
             {
                 // Undo the dungeon's gnomonic projection before taking derivatives or wrapping panels.
-                float3 anchor = cross(_LabNorth.xyz, _LabEast.xyz);
+                float3 anchor = cross(_RoomNorth.xyz, _RoomEast.xyz);
                 float3 plane = g.up * (_Radius / max(0.001, dot(anchor, g.up)));
-                float2 uv = float2(dot(plane, _LabEast.xyz) + _LabEast.w, dot(plane, _LabNorth.xyz) + _LabNorth.w);
+                return float2(dot(plane, _RoomEast.xyz) + _RoomEast.w, dot(plane, _RoomNorth.xyz) + _RoomNorth.w);
+            }
+
+            half3 TowerFloor(float3 p, CosmiGround g, out half3 glow)
+            {
+                float2 uv = RoomUV(g);
+                float2 pixel = fwidth(uv);
+                float aa = max(0.003, 0.5 * max(pixel.x, pixel.y));
+                float detail = 1.0 - smoothstep(0.02, 0.085, aa);
+                float cell = _TowerLight.w;
+                float2 q = abs(frac(uv / cell + 0.5) - 0.5) * cell;
+                float r = length(q);
+                // Fold each octant onto one spoke so the diagonal points meet without angular seams.
+                float2 a = float2(max(q.x, q.y), min(q.x, q.y));
+                float2 b = float2(a.x + a.y, a.x - a.y) * 0.707107;
+                float2 spoke = float2(max(a.x, b.x), min(a.y, b.y));
+                float star = dot(spoke, float2(0.243, 0.970)) - 0.84;
+                float ring = abs(r - 3.62);
+                float track = min(abs(r - 2.53), abs(a.y - 1.35) + max(0.0, 3.8 - r));
+                float jewel = abs(spoke.x - 3.62) * 0.6 + spoke.y;
+                float2 tile = abs(frac((uv - float2(uv.y, -uv.x)) * (10.0 / cell)) - 0.5);
+                float joint = (0.5 - max(tile.x, tile.y)) * (cell * 0.07071);
+                float seam = 1.0 - smoothstep(0.004 - aa, 0.014 + aa, joint);
+                float grain = CosmiNoise(p * 0.48);
+                float vein = abs(grain - 0.48 + 0.09 * CosmiNoise(p * 3.7));
+                half3 marble = lerp(half3(0.18,0.24,0.32), half3(0.62,0.56,0.43), grain);
+                marble += 0.095 * (1.0 - smoothstep(0.0,0.036,vein)) * detail;
+                marble *= 1.0 - 0.46 * seam * detail;
+                half3 stone = lerp(half3(0.025,0.05,0.12), marble, smoothstep(3.85-aa,3.86+aa,r));
+                float facet = smoothstep(-aa,aa,a.x-b.x);
+                stone = lerp(stone, lerp(half3(0.27,0.14,0.04),half3(0.95,0.69,0.29),facet),
+                    1.0 - smoothstep(-aa,aa,star));
+                float trim = min(abs(ring - 0.19), min(abs(star), abs(track - 0.115)));
+                float gold = (1.0 - smoothstep(0.022-aa,0.027+aa,trim)) * detail;
+                stone = lerp(stone, half3(0.95,0.61,0.19), gold);
+                float wire = min(track, min(ring, abs(r - 0.68)));
+                float lamps = 1.0 - smoothstep(0.039-aa,0.049+aa,wire);
+                float gem = 1.0 - smoothstep(0.16-aa,0.17+aa,jewel);
+                float surge = _IonStorm * (0.68 + 0.32 * sin(5.0 * r - _Time.y * 3.0));
+                half3 light = lerp(_TowerLight.rgb, half3(0.28,0.85,1.0), surge * 0.72);
+                glow = light * (0.78 * gem + lamps * (0.26 + surge) + exp2(-wire * 6.0) * (0.05 + 0.24 * surge));
+                return stone;
+            }
+
+            half3 LabFloor(float3 p, CosmiGround g, out half3 glow)
+            {
+                float2 uv = RoomUV(g);
                 float2 footprint = fwidth(uv);
                 float aa = max(0.003, 0.5 * max(footprint.x, footprint.y));
                 float detail = 1.0 - smoothstep(0.025, 0.095, aa);
@@ -167,6 +215,10 @@ Shader "Cosmimera/ToonTerrain"
                 UNITY_BRANCH if (_LabLight.w > 0.0)
                 {
                     albedo = LabFloor(i.positionWS, g, glow);
+                }
+                else if (_TowerLight.w > 0.0)
+                {
+                    albedo = TowerFloor(i.positionWS, g, glow);
                 }
                 else if (_ReefGlow.w > 0.5)
                 {
