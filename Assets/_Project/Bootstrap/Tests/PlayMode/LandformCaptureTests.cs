@@ -59,6 +59,7 @@ namespace Cosmimera.Bootstrap.Tests
                 "grassland-all" => ("grassland", 1f, "grassland"),
                 "forest-all" => ("forest", 2f, "forest"),
                 "swamp-all" => ("swamp", 3f, "swamp"),
+                "basalt-all" => ("basalt_terrace", 19f, "basalt_terrace"),
                 "volcano-all" => ("volcano", 17f, "volcano"),
                 "cave-all" => ("cave", 18f, "cave"),
                 "cave-rock" => ("cave", 18f, "cave-rock"),
@@ -148,7 +149,7 @@ namespace Cosmimera.Bootstrap.Tests
                     string[] drawn = TemplatePlanner.Kinds(s, type.TerrainTags, count, out var placements);
                     int found = drawn.Intersect(kinds).Count();
                     // Leave enough solar elevation for both full daylight and night at the camera.
-                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
+                    if ((IsCold(targetKind) || targetKind is "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace") && found > 0 && math.abs(placements[System.Array.IndexOf(drawn, targetKind)].Center.y) > 0.91f)
                         continue;
                     if (found > most)
                     {
@@ -196,7 +197,7 @@ namespace Cosmimera.Bootstrap.Tests
                             shots.Add((kind, flank, math.normalize(stamp.Up - stamp.Right * 0.62f)));
                             continue;
                         }
-                        if (allPlanets && (kind == "rift_valley" || capture == "cave-rock"))
+                        if (allPlanets && (kind is "rift_valley" or "basalt_terrace" || capture == "cave-rock"))
                         {
                             // The channel can be submerged. Find a dry scarp above the water or lava.
                             for (int k = 1; k <= 48 && shots.Count == 0; k++)
@@ -333,7 +334,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
 
                     // The first hop can precede the local collider. Re-anchor on the loaded surface.
-                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave") session.PlaceCharacterForTests(dir);
+                    if (IsCold(targetKind) || targetKind is "grassland" or "forest" or "swamp" or "river_valley" or "fjord" or "rift_valley" or "volcano" or "cave" or "basalt_terrace") session.PlaceCharacterForTests(dir);
 
                     for (int f = 0; f < 60; f++)
                     {
@@ -431,7 +432,7 @@ namespace Cosmimera.Bootstrap.Tests
                     WeatherKind exotic = capturePlanet switch
                     {
                         _ when IsCold(kind) && kind != "moraine" => WeatherKind.DiamondDust,
-                        _ when kind is "rift_valley" or "volcano" => WeatherKind.VolcanicAsh,
+                        _ when kind is "rift_valley" or "volcano" or "basalt_terrace" => WeatherKind.VolcanicAsh,
                         _ when kind == "fjord" => WeatherKind.SaltSpray,
                         "mineral_planet" when kind == "cave" => WeatherKind.RadDust,
                         _ when kind == "swamp" => WeatherKind.Miasma,
@@ -442,6 +443,8 @@ namespace Cosmimera.Bootstrap.Tests
                     };
                     WeatherKind second = capturePlanet switch
                     {
+                        // Future-era settlements can add radiation dust to the local weather.
+                        _ when kind == "basalt_terrace" => WeatherKind.RadDust,
                         "lava_planet" when exotic != WeatherKind.VolcanicAsh => WeatherKind.VolcanicAsh,
                         "verdant_planet" when kind == "swamp" => WeatherKind.SporeHaze,
                         _ => WeatherKind.Clear,
