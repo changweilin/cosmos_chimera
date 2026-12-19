@@ -7,6 +7,7 @@ using Cosmimera.Combat;
 using Cosmimera.Core.Random;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
+using Cosmimera.Planet;
 using Cosmimera.WorldGen;
 using NUnit.Framework;
 using Unity.Mathematics;
@@ -49,8 +50,25 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
-        public IEnumerator A_room_dungeon_trial_runs_from_the_master_to_the_captured_boss_and_back()
+        public IEnumerator Deep_sea_interior_across_seasons()
         {
+            if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "deep_sea")
+                Assert.Ignore("Opt-in deep sea captures");
+            foreach (Season season in System.Enum.GetValues(typeof(Season)))
+            {
+                yield return RunRoom("ocean_planet", season);
+            }
+
+            yield return RunRoom("ice_crystal_planet");
+        }
+
+        [UnityTest]
+        public IEnumerator A_room_dungeon_trial_runs_from_the_master_to_the_captured_boss_and_back() => RunRoom("mineral_planet");
+
+        private IEnumerator RunRoom(string planet, Season? season = null)
+        {
+            const string Shaders = "Assets/_Project/Art/Shaders/";
+            bool deep = planet != "mineral_planet";
             var db = Load<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
             var copy = new DemoCopy("zh-TW", Load<TextAsset>(Copy + "strings.json").text, Load<TextAsset>(Copy + "names.json").text,
                 Load<TextAsset>(Copy + "affixes.json").text, Load<TextAsset>(Copy + "region-themes.json").text,
@@ -67,21 +85,27 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     (c.LineId.StartsWith("starter_") ? party : wild).Add(c);
                 }
-                else if (d is PlanetTypeDef t && t.Id == "mineral_planet")
+                else if (d is PlanetTypeDef t && t.Id == planet)
                 {
                     type = t;
                 }
             }
 
-            Assert.That(type, Is.Not.Null, "mineral_planet");
-            // Metal / earth planet on the moon tier: its entrance is the laboratory or the mine, both room dungeons.
+            Assert.That(type, Is.Not.Null, planet);
             party.RemoveAll(c => c.Stage != CreatureStage.Adult);
             CreatureStage stage = CreatureStage.Adolescent;
             float radius = DemoGame.RadiusFor(BossDraw.SizeFor(stage));
 
             RunSession s = null;
-            for (ulong seed = 11; seed < 17 && s == null; seed++)
+            for (ulong seed = 11; seed < (deep ? 128UL : 17UL) && s == null; seed++)
             {
+                if (deep)
+                {
+                    PlanetSize size = BossDraw.SizeFor(stage);
+                    var elements = PlanetElementDraw.Draw(seed, size, type.ElementBias);
+                    if (!DungeonEntrance.TryDraw(seed, size, elements, out var entrance) || entrance.Id != "deep_sea") continue;
+                }
+
                 var session = new GameObject("RunTrial").AddComponent<RunSession>();
                 _live.Add(session.gameObject);
                 session.Configure(copy, balance, Load<InputActionAsset>("Assets/_Project/Settings/Input/InputSystem_Actions.inputactions"),
@@ -89,14 +113,19 @@ namespace Cosmimera.Bootstrap.Tests
                     new RunSetup
                     {
                         PlanetType = type, Seed = seed, Radius = radius, BossStage = stage, Party = party, Landforms = false,
+                        Season = season, AssetOverrides = deep ? Load<AssetOverrideTable>("Assets/_Project/Bootstrap/Demo/AssetOverrideTable.asset") : null,
                         PartyIds = Enumerable.Range(1, party.Count).ToList(),
                         PartyExp = Enumerable.Repeat(progression.XpThreshold(60), party.Count).ToList(),
                         Progression = progression, Materials = MaterialDrops.FromJson(balanceJson),
                     }, wild, o => { }, Load<Shader>("Assets/_Project/Art/Shaders/ToonTerrain.shader"),
-                    Load<Shader>("Assets/_Project/Art/Shaders/ToonOutlined.shader"));
-                if (session.HasTrialForTests)
+                    Load<Shader>("Assets/_Project/Art/Shaders/ToonOutlined.shader"),
+                    deep ? Load<Shader>(Shaders + "Stars.shader") : null,
+                    deep ? new SceneryShaders(Load<Shader>(Shaders + "ToonSky.shader"), Load<Shader>(Shaders + "ToonGrass.shader"),
+                        Load<Shader>(Shaders + "ToonWater.shader"), Load<Shader>(Shaders + "ToonScenery.shader")) : null);
+                if (session.HasTrialForTests && (!deep || session.TrialTerrainForTests == "deep_sea"))
                 {
                     s = session;
+                    if (deep) Debug.Log($"DEEP SEA {planet} seed={seed} season={season}");
                 }
                 else
                 {
@@ -105,7 +134,7 @@ namespace Cosmimera.Bootstrap.Tests
                 }
             }
 
-            Assert.That(s, Is.Not.Null, "a mineral moon in seeds 11..16 opens a room-dungeon trial");
+            Assert.That(s, Is.Not.Null, planet);
             Assert.That(AdvancedTerrains.TryGet(s.TrialTerrainForTests, out AdvancedTerrainSpec spec) &&
                         spec.Form == AdvancedDungeonForm.Rooms, Is.True);
             yield return WaitUntil(() => s.StartedForTests, 60f, "landing");
@@ -126,6 +155,43 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(s.TrialInteriorUnitsForTests.Count, Is.GreaterThan(0));
             // REQ: combat-feel.md#地城氛圍 — the indoor look fades in, one lamp per room (four round the arena).
             yield return WaitUntil(() => s.DungeonMoodWeightForTests >= 1f, 5f, "dungeon mood faded in");
+            if (deep)
+            {
+                Assert.That(s.PlanetSeason, Is.EqualTo(season));
+                Assert.That(s.ReefGlowForTests.w, Is.EqualTo(1f));
+                string label = season?.ToString() ?? "fixed";
+                var frame = PlanetFrame.FromUp(g.Anchor);
+                var vector = new int[WeatherField.AttrCount];
+                // Include both sides of the exotic activation threshold and a visible half-strength frame.
+                foreach (int input in new[] { 0, 125, 250, 375, 500, 625, 750, 800, 849, 850, 875, 900, 925, 950, 975, 999, 1000 })
+                {
+                    vector[(int)WeatherKind.SaltSpray] = input;
+                    var state = WeatherDynamics.Resolve(vector);
+                    s.PreviewClimateForTests(state, new int[4]);
+                    yield return null;
+                    Assert.That(s.SaltSprayForTests, Is.EqualTo(state.Exotic == WeatherKind.SaltSpray
+                        ? state.ExoticStrengthPermille * 0.001f : 0f).Within(0.001f));
+                    if (input is 0 or 875 or 1000)
+                    {
+                        s.CaptureEntranceForTests($"Logs/deep-{label}-{input}.png", frame.East + frame.North, 3.4f, 1.95f);
+                        s.CaptureEntranceForTests($"Logs/deep-{label}-{input}-wide.png", frame.East - frame.North, 5.7f, 3.4f);
+                    }
+                }
+
+                s.PreviewClimateForTests(null);
+                s.PlaceOnCurrentGroundForTests(g.Exit);
+                yield return null;
+                Assert.That(s.InteractTrialForTests(), Is.True);
+                Assert.That(s.TrialInsideForTests, Is.False);
+                Assert.That(s.ReefGlowForTests, Is.EqualTo(Vector4.zero));
+                yield return WaitUntil(() => !s.TrialTransitPendingForTests, 30f, "surface colliders");
+                yield return WaitUntil(() => s.DungeonMoodWeightForTests <= 0f, 5f, "surface lighting");
+                s.CaptureGroundForTests($"Logs/deep-{label}-exit.png", frame.East, 8f, 4f);
+                Object.Destroy(s.gameObject);
+                yield return null;
+                yield break;
+            }
+
             (int lamps, int lit) = s.DungeonLampsForTests;
             Assert.That(s.DungeonDressingMeshesForTests, Is.GreaterThan(0), "wall panels and ceiling");
             // REQ: planet-world.md#地城文化 — every planned wall-foot prop is drawn with a collider on first entry.

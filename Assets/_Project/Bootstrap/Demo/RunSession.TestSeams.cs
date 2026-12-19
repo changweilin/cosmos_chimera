@@ -400,6 +400,16 @@ namespace Cosmimera.Bootstrap.Demo
             RenderCameraTo(path);
         }
 
+        internal void CaptureEntranceForTests(string path, float3 forward, float distance, float height)
+        {
+            var geometry = TrialGeometryForTests;
+            float3 up = geometry.RoomCenter(geometry.Dungeon.EntranceRoom);
+            float3 center = _rig.Config.ToWorld(up, 0f);
+            float3 eye = center - math.normalizesafe(forward - up * math.dot(up, forward)) * distance + up * height;
+            _rig.Camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(center + up * 1.1f - eye, up));
+            RenderCameraTo(path);
+        }
+
         /// <summary>Renders a screenshot of the ground ahead of the player from a raised viewpoint behind them.</summary>
         /// <remarks>
         /// Pre: the run landed; toward finite and not parallel to the local up; backM and upM &gt; 0; path writable.
@@ -632,6 +642,7 @@ namespace Cosmimera.Bootstrap.Demo
         internal Vector4 IceWeatherForTests => _terrainMaterial.GetVector(IceWeatherId);
         internal Vector4 DuneWeatherForTests => _terrainMaterial.GetVector(DuneWeatherId);
         internal Vector4 SurfaceWeatherForTests => _terrainMaterial.GetVector(SurfaceWeatherId);
+        internal Vector4 ReefGlowForTests => _terrainMaterial.GetVector(ReefGlowId);
         internal float SaltSprayForTests => _terrainMaterial.GetFloat(SaltSprayId);
         internal float AshCoverForTests => _terrainMaterial.GetFloat(AshCoverId);
         internal float SolarFlareForTests => _terrainMaterial.GetFloat(SolarFlareId);

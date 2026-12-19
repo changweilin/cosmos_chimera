@@ -137,6 +137,8 @@ namespace Cosmimera.Bootstrap.Demo
             surface.MazeOuterSealM = maze.Style.DoorInnerM + 1.5f;
         }
 
+        private static readonly int ReefGlowId = Shader.PropertyToID("_ReefGlow");
+
         private bool TrialInside => _trial != null && _trial.Inside;
 
         private void ConfigureTrial(IReadOnlyList<CreatureDef> pool, Material terrainMaterial, Shader toonShader,
@@ -801,6 +803,18 @@ namespace Cosmimera.Bootstrap.Demo
 
             _surface.Interior = _trial.Walls;
             _trial.Inside = true;
+            // The interior shares the planet material. Keep this tint local to the room visit.
+            if (_trial.Spec.Id == "deep_sea" && _terrainMaterial != null)
+            {
+                _terrainMaterial.SetVector(ReefGlowId, _planetSeason switch
+                {
+                    Season.Spring => new Vector4(0.12f, 1f, 0.65f, 1f),
+                    Season.Summer => new Vector4(0.08f, 0.76f, 1f, 1f),
+                    Season.Autumn => new Vector4(1f, 0.48f, 0.26f, 1f),
+                    Season.Winter => new Vector4(0.57f, 0.65f, 1f, 1f),
+                    _ => new Vector4(0.15f, 0.93f, 0.91f, 1f),
+                });
+            }
             EnterDungeonMood();
             if (_trial.ArenaSeal == null)
             {
@@ -1020,6 +1034,8 @@ namespace Cosmimera.Bootstrap.Demo
             _trial.Suspended.Clear();
             _surface.Interior = null;
             _trial.Inside = false;
+            if (_trial.Spec.Id == "deep_sea" && _terrainMaterial != null)
+                _terrainMaterial.SetVector(ReefGlowId, Vector4.zero);
             TryEmitCheckpoint(SaveCheckpointKind.OverworldAuto);
             if (_worldObjects != null)
             {

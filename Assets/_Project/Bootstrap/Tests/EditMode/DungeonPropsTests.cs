@@ -4,6 +4,7 @@ using System.IO;
 using Cosmimera.Bootstrap.Demo;
 using Cosmimera.Combat;
 using Cosmimera.Core.Contracts;
+using Cosmimera.Planet;
 using Cosmimera.WorldGen;
 using NUnit.Framework;
 using Unity.Mathematics;
@@ -41,6 +42,41 @@ namespace Cosmimera.Bootstrap.Tests
             float2 ab = b - a;
             float t = math.saturate(math.dot(p - a, ab) / math.max(math.lengthsq(ab), 1e-6f));
             return math.distance(p, a + ab * t);
+        }
+
+        // PlayMode releases CPU vertex data after upload (PA-17).
+        [TestCase("temple")]
+        [TestCase("deep_sea")]
+        public void Same_dungeon_gives_the_same_walls_and_lamp(string terrain)
+        {
+            Assert.That(AdvancedTerrains.TryGet(terrain, out AdvancedTerrainSpec spec), Is.True);
+            RoomDungeonGeometry g = GeometryFor(spec, 5);
+            var config = new PlanetConfig(g.Radius, float3.zero);
+            var culture = DungeonCulture.For(ArchitectureMeshes.PlanetStyleFor("twilight_planet", 7), terrain, 7);
+            var owned = new List<Mesh>();
+            List<Mesh> Build()
+            {
+                var meshes = DungeonDressing.BuildWalls(g, terrain, culture, config, _ => 0f, config.ToWorld(g.Anchor, 0f));
+                owned.AddRange(meshes);
+                var lamp = DungeonDressing.BuildLamp(terrain, out _);
+                owned.Add(lamp);
+                meshes.Add(lamp);
+                return meshes;
+            }
+
+            try
+            {
+                var a = Build();
+                var b = Build();
+                Assert.That(a.Count, Is.GreaterThan(1));
+                Assert.That(b.Count, Is.EqualTo(a.Count));
+                for (int i = 0; i < a.Count; i++)
+                    Assert.That(b[i].vertices, Is.EqualTo(a[i].vertices));
+            }
+            finally
+            {
+                foreach (Mesh mesh in owned) UnityEngine.Object.DestroyImmediate(mesh);
+            }
         }
 
         [Test]

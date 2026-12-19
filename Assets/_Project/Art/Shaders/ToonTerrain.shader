@@ -23,6 +23,7 @@ Shader "Cosmimera/ToonTerrain"
         [HideInInspector] _IceWeather ("Snow, water, sand, diamond dust", Vector) = (0,0,0,0)
         [HideInInspector] _SurfaceWeather ("Rain, heat, spores, miasma", Vector) = (0,0,0,0)
         [HideInInspector] _DuneWeather ("Wind, blowing sand, tornado, crystal dust", Vector) = (0,0,0,0)
+        [HideInInspector] _ReefGlow ("Deep sea bioluminescence", Vector) = (0,0,0,0)
         [HideInInspector] _SaltSpray ("Salt spray", Float) = 0
         [HideInInspector] _SolarFlare ("Solar flare", Float) = 0
         [HideInInspector] _RadDust ("Radiation dust", Float) = 0
@@ -83,15 +84,50 @@ Shader "Cosmimera/ToonTerrain"
                 return o;
             }
 
+            // Mineral plates stay fixed to the sphere. Only the light travelling through the seams moves.
+            half3 ReefFloor(float3 p, CosmiGround g, out half3 glow)
+            {
+                float3 brush = CosmiStroke(p, g, _StrokeScale);
+                float bank = CosmiNoise(p * 0.19);
+                float id;
+                float ripple = CosmiNoise(p * 1.35);
+                float3 warp = float3(bank, ripple, bank - ripple) * float3(0.63, 0.18, 0.15);
+                float gap = CosmiPebbles(p * 0.58 + warp, id);
+                float aa = max(fwidth(gap), 0.006);
+                float seam = 1.0 - smoothstep(0.006, 0.027 + aa, gap);
+                float lip = (1.0 - smoothstep(0.006, 0.024 + aa, abs(gap - 0.039)))
+                    * smoothstep(0.35, 0.76, ripple + brush.r * 0.32);
+                float silt = smoothstep(0.54, 0.74, bank + brush.r * 0.19 + (ripple - 0.5) * 0.21 - g.slope);
+                float tide = CosmiNoise(p * 0.48 + _Time.y * float3(0.09, -0.05, 0.04));
+                float bloom = smoothstep(0.38, 0.78, tide + brush.b * 0.23);
+                half3 stone = lerp(half3(0.042, 0.083, 0.16), half3(0.12, 0.31, 0.34), id);
+                stone *= 1.0 + brush.g * 0.38 - seam * 0.68;
+                stone += half3(0.16, 0.28, 0.28) * lip * (0.3 + bloom);
+                half3 shell = half3(0.47, 0.49, 0.43) * (0.85 + brush.b * 0.37);
+                float salt = _SaltSpray * smoothstep(0.38, 0.68, bank + brush.g * 0.38);
+                glow = _ReefGlow.rgb * (0.035 + 0.21 * seam + 0.075 * lip) * bloom * (1.0 - silt);
+                float crystals = smoothstep(0.61, 0.79, ripple + brush.b * 0.43);
+                glow += half3(0.14, 0.23, 0.26) * salt * (0.12 + crystals * 0.61 + lip * (1.0 - silt));
+                return lerp(stone, shell, silt * 0.94) * (1.0 - salt * 0.28);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 n = normalize(i.normalWS);
                 CosmiGround g = CosmiGroundAt(i.positionWS, n);
-                float grass;
-                float3 nNoise, fineStroke;
-                half3 albedo = CosmiBiomeColor(i.positionWS, g, i.river, grass, nNoise, fineStroke);
-                albedo = CosmiMeadowTint(albedo, i.positionWS, g, grass);
-                albedo = CosmiRiverbed(albedo, i.positionWS, g, i.river, nNoise, fineStroke);
+                half3 albedo, glow = 0;
+                UNITY_BRANCH if (_ReefGlow.w > 0.5)
+                {
+                    albedo = ReefFloor(i.positionWS, g, glow);
+                }
+                else
+                {
+                    float grass;
+                    float3 nNoise, fineStroke;
+                    albedo = CosmiBiomeColor(i.positionWS, g, i.river, grass, nNoise, fineStroke);
+                    albedo = CosmiMeadowTint(albedo, i.positionWS, g, grass);
+                    albedo = CosmiRiverbed(albedo, i.positionWS, g, i.river, nNoise, fineStroke);
+                }
 
                 n = CosmiCliffNormal(i.positionWS, n, g.up);
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
@@ -100,7 +136,7 @@ Shader "Cosmimera/ToonTerrain"
                 half3 lit = CosmiToon(albedo, n, i.positionWS, light.color, light.direction, light.shadowAttenuation,
                     _Shadow.rgb, _Bands, ambient);
                 lit += CosmiPointLights(albedo, n, i.positionWS, i.positionCS);
-                return half4(CosmiAtmosphere(lit, i.positionWS, i.fog, light.direction), 1);
+                return half4(CosmiAtmosphere(lit + glow, i.positionWS, i.fog, light.direction), 1);
             }
             ENDHLSL
         }

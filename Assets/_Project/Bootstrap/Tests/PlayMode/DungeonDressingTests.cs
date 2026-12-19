@@ -65,23 +65,6 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
-        public void Same_dungeon_gives_the_same_wall_meshes()
-        {
-            AdvancedTerrains.TryGet("temple", out AdvancedTerrainSpec spec);
-            RoomDungeonGeometry g = GeometryFor(spec, 5);
-            var config = new PlanetConfig(g.Radius, float3.zero);
-            List<Mesh> a = DungeonDressing.BuildWalls(g, spec.Id, CultureFor(spec.Id, 7), config, _ => 0f, config.ToWorld(g.Anchor, 0f));
-            List<Mesh> b = DungeonDressing.BuildWalls(g, spec.Id, CultureFor(spec.Id, 7), config, _ => 0f, config.ToWorld(g.Anchor, 0f));
-            _owned.AddRange(a);
-            _owned.AddRange(b);
-            Assert.That(a.Count, Is.EqualTo(b.Count));
-            for (int i = 0; i < a.Count; i++)
-            {
-                Assert.That(a[i].vertices, Is.EqualTo(b[i].vertices));
-            }
-        }
-
-        [Test]
         public void Builders_change_the_dressing_of_the_same_dungeon()
         {
             foreach (string id in new[] { "rainforest", "laboratory" })

@@ -358,17 +358,27 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 case "deep_sea":
                 {
-                    // Glowing coral: branching cones on a rock.
-                    s.Box(BodySub, new float3(0f, 0.25f, 0f), x, y, z, new float3(0.7f, 0.35f, 0.6f), 0.7f, 0.7f, 0.8f);
+                    // A dark calyx keeps the tips legible against the lamp's own pool of light.
+                    s.Prism(BodySub, -y * 0.1f, y, 0.96f, 0.62f, 0.52f, 9, 0.85f);
+                    s.Prism(TrimSub, y * 0.34f, y, 0.49f, 0.68f, 0.21f, 9, 1f);
                     for (int k = 0; k < 7; k++)
                     {
                         float a = k * 2.39996f;
-                        float3 axis = math.normalize(new float3(math.cos(a) * 0.45f, 1f, math.sin(a) * 0.45f));
-                        s.Prism(GlowSub, new float3(math.cos(a) * 0.25f, 0.5f, math.sin(a) * 0.25f), axis,
-                            0.12f, 0.02f, 0.9f + 0.12f * (k % 4), 5, 1f);
+                        float3 radial = x * math.cos(a) + z * math.sin(a);
+                        float3 stem = y * 0.48f + radial * 0.23f;
+                        float3 axis = math.normalize(y + radial * (0.25f + 0.18f * (k % 3)));
+                        float length = 0.76f + 0.28f * (k % 4);
+                        s.Prism(TrimSub, stem, axis, 0.14f, 0.075f, length, 6, 0.92f);
+                        for (int side = -1; side <= 1; side += 2)
+                        {
+                            float3 fork = math.normalize(axis + math.cross(y, radial) * (side * 0.62f));
+                            float3 joint = stem + axis * length * (side < 0 ? 0.61f : 0.93f);
+                            s.Prism(GlowSub, joint, fork, 0.054f, 0.11f, 0.28f, 5, 0.82f);
+                            s.Prism(GlowSub, joint + fork * 0.28f, fork, 0.11f, 0.015f, 0.23f, 5, 1f);
+                        }
                     }
 
-                    lightHeightM = 1.4f;
+                    lightHeightM = 1.7f;
                     break;
                 }
                 case "cave":
