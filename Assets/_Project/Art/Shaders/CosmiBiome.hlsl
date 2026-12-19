@@ -857,13 +857,19 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint = lerp(paint, c, 0.12);
         paint *= 1.0 + (n.y - 0.5) * 0.28 + CosmiDab(broad.g) * 0.09;
         paint += half3(0.24, 0.15, 0.055) * rim;
-        float phase = along * 1.65 + n.x * 5.0 + n.y * 1.35 + fine.g * 0.14;
+        // Only the tangent component separates opposing slopes on a spherical horizon.
+        float exposure = dot(g.normal - g.up * dot(g.normal, g.up), GetMainLight().direction);
+        paint *= lerp(1.0, half3(0.73, 0.66, 0.96), smoothstep(0.015, 0.22, -exposure));
+        paint += half3(0.17, 0.085, 0.023) * smoothstep(0.025, 0.24, exposure) * (0.45 + face);
+        // Local phase slips split a ripple into two, without moving the underlying dune.
+        float fork = smoothstep(0.33, 0.68, n.y + broad.g * 0.26);
+        float phase = along * 1.65 + n.x * 5.0 + n.y * 0.88 + fine.g * 0.14 + fork;
         float width = fwidth(phase);
         float detail = (1.0 - smoothstep(0.07, 0.30, width)) * near * (1.0 - pan * 0.76)
             * smoothstep(0.22, 0.64, n.y + broad.g * 0.28);
         float ridge = frac(phase) - 0.5;
         float lip = 1.0 - smoothstep(0.018, 0.094 + width, abs(ridge));
-        float lee = 1.0 - smoothstep(0.03, 0.21 + width, abs(ridge + 0.15));
+        float lee = 1.0 - smoothstep(0.03, 0.21 + width, abs(frac(phase + 0.15) - 0.5));
         float dry = 1.0 - saturate(_IceWeather.y + _SurfaceWeather.x);
         float scour = saturate(dot(_DuneWeather.xyz, float3(0.55, 0.68, 1.0)) + _CosmiSea.y * 0.32) * dry;
         shelter = lerp(1.1, 0.37, face) + (n.y - 0.5) * 0.24;
@@ -875,10 +881,18 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         float veil = 1.0 - smoothstep(0.01, 0.17, abs(frac(trail) - 0.5));
         veil *= near * face * scour * (1.0 - smoothstep(0.08, 0.36, fwidth(trail)));
         paint += half3(0.24, 0.165, 0.075) * veil * saturate(fine.r + n.y + _DuneWeather.z * 0.5);
+        // The wet front retreats inside the pale mineral margin as standing water drains.
+        float basin = bank + g.slope * 2.6 + fleck * 0.045;
+        float edgeWidth = max(0.008, fwidth(basin));
+        float salt = 1.0 - smoothstep(0.006, 0.021 + edgeWidth, abs(basin - 0.34));
+        salt *= near * dry * (1.0 - smoothstep(0.03, 0.09, edgeWidth)) * smoothstep(0.32, 0.6, n.y);
+        paint = lerp(paint, half3(1.0, 0.81, 0.53), salt * (0.31 + _SurfaceWeather.y * 0.19));
+        float pool = 1.0 - smoothstep(-edgeWidth, edgeWidth, basin - 0.19 - _IceWeather.y * 0.15);
         damp = saturate(pan + detail * lee * 0.68);
         paint *= 1.0 - (1.0 - dry) * damp * 0.38;
+        paint = lerp(paint, _ShallowWater.rgb, pool * saturate(_IceWeather.y * 3.0) * (0.29 + grazing * 0.52));
         paint += half3(0.36, 0.62, 0.10) * _RadDust * (fringe + rim * 0.6) * dry;
-        shelter *= 1.0 - scour * face * 0.48;
+        shelter *= (1.0 - scour * face * 0.48) * (1.0 + detail * (lee * 0.34 - lip * 0.28));
         turf = settle * (1.0 - snow);
     }
     else
