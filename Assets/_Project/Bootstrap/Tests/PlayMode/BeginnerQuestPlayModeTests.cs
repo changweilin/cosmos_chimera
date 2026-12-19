@@ -328,6 +328,166 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator Cradle_planet_full_onboarding_resume_phase0_and_dialogue_queue()
+        {
+            RunOutcome outcome = null;
+            var db = Load<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
+            var copy = new DemoCopy("zh-TW", Load<TextAsset>(Copy + "strings.json").text,
+                Load<TextAsset>(Copy + "names.json").text, Load<TextAsset>(Copy + "affixes.json").text,
+                Load<TextAsset>(Copy + "region-themes.json").text, Load<TextAsset>(Copy + "quest-templates.json").text,
+                Load<TextAsset>(Copy + "boss-epithets.json").text);
+            CombatBalance balance = CombatBalance.FromJson(Load<TextAsset>(Copy + "balance.json").text);
+            Progression progression = Progression.FromJson(Load<TextAsset>(Copy + "balance.json").text);
+            var actions = Load<InputActionAsset>("Assets/_Project/Settings/Input/InputSystem_Actions.inputactions");
+
+            var wild = new List<CreatureDef>();
+            CreatureDef sun = null, moon = null, star = null;
+            foreach (GameDef d in db.All)
+            {
+                if (d is CreatureDef c)
+                {
+                    if (c.Stage == CreatureStage.Juvenile && c.LineId == "starter_sun_line") sun = c;
+                    else if (c.Stage == CreatureStage.Juvenile && c.LineId == "starter_moon_line") moon = c;
+                    else if (c.Stage == CreatureStage.Juvenile && c.LineId == "starter_star_line") star = c;
+                    else if (!c.LineId.StartsWith("starter_")) wild.Add(c);
+                }
+            }
+
+            var cradleType = ScriptableObject.CreateInstance<PlanetTypeDef>();
+            const System.Reflection.BindingFlags flags =
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            typeof(GameDef).GetField("id", flags)?.SetValue(cradleType, "cradle_planet");
+            typeof(PlanetTypeDef).GetField("terrainTags", flags)?.SetValue(
+                cradleType, new List<string> { "forest", "river_valley", "plateau" });
+            typeof(PlanetTypeDef).GetField("elementBias", flags)?.SetValue(
+                cradleType, new List<Element> { Element.Wood, Element.Water, Element.Wind });
+
+            // Phase 1: Full village tour -> starter select -> Stage 4 -> Stage 5 HealItem (phase 0) -> emit checkpoint.
+            Cosmimera.Save.RunCheckpointSave savedCp = null;
+            var go1 = new GameObject("CradleOnboardingRun1");
+            var s1 = go1.AddComponent<RunSession>();
+            try
+            {
+                s1.CheckpointTriggered += cp => savedCp = cp;
+                s1.Configure(copy, balance, actions,
+                    Load<Material>("Assets/_Project/Bootstrap/SandboxTerrain.mat"),
+                    new RunSetup
+                    {
+                        PlanetType = cradleType,
+                        Seed = DemoGame.BeginnerQuestSeed,
+                        Radius = 320f,
+                        BossStage = CreatureStage.Juvenile,
+                        Party = new List<CreatureDef>(),
+                        PartyIds = new List<int>(),
+                        PartyExp = new List<int>(),
+                        Progression = progression,
+                        Materials = MaterialDrops.FromJson(Load<TextAsset>(Copy + "balance.json").text),
+                        EnvMaterials = EnvMaterials.FromJson(Load<TextAsset>(Copy + "env-materials.json").text),
+                        IsBeginnerQuest = true,
+                        InitialBeginnerStage = BeginnerQuestStage.FriendWorldIntro,
+                        StarterChoices = new[] { sun, moon, star },
+                        PlayerCharacterId = "ye_chengxi",
+                        FriendId = "luo_en",
+                        RivalId = "yumori_sumiha",
+                        PlayerStarterVessel = VesselKind.GlassBead,
+                    }, wild, _ => { },
+                    Load<Shader>("Assets/_Project/Art/Shaders/ToonTerrain.shader"),
+                    Load<Shader>("Assets/_Project/Art/Shaders/ToonOutlined.shader"),
+                    Load<Shader>("Assets/_Project/Art/Shaders/Stars.shader"));
+
+                float deadline = Time.realtimeSinceStartup + 60f;
+                while (!s1.StartedForTests && Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.That(s1.StartedForTests, Is.True);
+
+                Assert.That(s1.AdvanceBeginnerVillageTourForTests(), Is.True);
+                Assert.That(s1.AdvanceBeginnerVillageTourForTests(), Is.True);
+                Assert.That(s1.AdvanceBeginnerVillageTourForTests(), Is.True);
+                Assert.That(s1.ConfirmBeginnerStarterForTests(sun), Is.True);
+                Assert.That(s1.BeginnerTrackerForTests.Stage, Is.EqualTo(BeginnerQuestStage.FriendBattleTutorial));
+
+                Kill(s1, balance, s1.BeginnerFriendOpponentUnitIdForTests);
+                s1.StepCombatForTests();
+                Assert.That(s1.BeginnerTrackerForTests.Stage, Is.EqualTo(BeginnerQuestStage.FriendFieldTutorial));
+                Assert.That(s1.BeginnerTrackerForTests.FieldStep, Is.EqualTo(BeginnerFieldStep.HealItem));
+                Assert.That(s1.DialogueQueueCountForTests, Is.EqualTo(1));
+                Assert.That(s1.AdvanceBeginnerDialogueForTests(), Is.True);
+                Assert.That(s1.DialogueQueueCountForTests, Is.EqualTo(0));
+
+                Assert.That(s1.TryEmitCheckpoint(Cosmimera.Save.SaveCheckpointKind.OverworldAuto), Is.True);
+                Assert.That(savedCp, Is.Not.Null);
+                Assert.That(savedCp.WorldKind, Is.EqualTo(Cosmimera.Save.SaveWorldKind.CradlePlanet));
+                Assert.That(savedCp.BeginnerQuestPhase, Is.EqualTo(0));
+            }
+            finally
+            {
+                Object.DestroyImmediate(go1);
+            }
+
+            // Phase 2: Resume directly from the phase-0 checkpoint -> must NOT re-trigger Stage 4, must grant heal supplies.
+            var go2 = new GameObject("CradleOnboardingRun2");
+            var s2 = go2.AddComponent<RunSession>();
+            try
+            {
+                int starterExp = progression.XpThreshold(progression.StarterLevel);
+                s2.Configure(copy, balance, actions,
+                    Load<Material>("Assets/_Project/Bootstrap/SandboxTerrain.mat"),
+                    new RunSetup
+                    {
+                        PlanetType = cradleType,
+                        Seed = savedCp.PlanetSeed,
+                        Radius = 320f,
+                        BossStage = CreatureStage.Juvenile,
+                        Party = new List<CreatureDef> { sun },
+                        PartyIds = new List<int> { 1 },
+                        PartyExp = new List<int> { starterExp },
+                        Progression = progression,
+                        Materials = MaterialDrops.FromJson(Load<TextAsset>(Copy + "balance.json").text),
+                        EnvMaterials = EnvMaterials.FromJson(Load<TextAsset>(Copy + "env-materials.json").text),
+                        IsBeginnerQuest = true,
+                        FriendId = "luo_en",
+                        FriendStarter = star,
+                        RivalId = "yumori_sumiha",
+                        RivalStarter = moon,
+                        PlayerStarterVessel = VesselKind.GlassBead,
+                        ResumeCheckpoint = savedCp,
+                    }, wild, o => outcome = o,
+                    Load<Shader>("Assets/_Project/Art/Shaders/ToonTerrain.shader"),
+                    Load<Shader>("Assets/_Project/Art/Shaders/ToonOutlined.shader"),
+                    Load<Shader>("Assets/_Project/Art/Shaders/Stars.shader"));
+
+                float deadline = Time.realtimeSinceStartup + 60f;
+                while (!s2.StartedForTests && Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.That(s2.StartedForTests, Is.True);
+                Assert.That(s2.BeginnerTrackerForTests.Stage, Is.EqualTo(BeginnerQuestStage.FriendFieldTutorial),
+                    "resuming from phase 0 checkpoint must restore Stage 5 instead of restarting Stage 4");
+                Assert.That(s2.BeginnerTrackerForTests.FieldStep, Is.EqualTo(BeginnerFieldStep.HealItem));
+                Assert.That(s2.BeginnerFriendBattleTrainerIdForTests, Is.EqualTo(-1));
+                Assert.That(s2.BeginnerHealFoodCountForTests, Is.EqualTo(BeginnerQuestRules.TutorialHealGrantCount));
+
+                // Complete field steps -> Stage 6 2vs2 -> confirm dialogue queue -> win.
+                s2.CompleteBeginnerFieldStepsForTests();
+                s2.TriggerBeginnerBoss2v2ForTests();
+                Assert.That(s2.BeginnerTrackerForTests.Stage, Is.EqualTo(BeginnerQuestStage.BossAndRival2v2));
+                Assert.That(s2.DialogueQueueCountForTests, Is.EqualTo(1), "Stage 6 intro must queue both rival and friend lines");
+                Assert.That(s2.AdvanceBeginnerDialogueForTests(), Is.True);
+                Assert.That(s2.DialogueQueueCountForTests, Is.EqualTo(0));
+
+                Kill(s2, balance, s2.BeginnerBossUnitIdForTests);
+                Kill(s2, balance, s2.BeginnerRivalUnitIdForTests);
+                s2.StepCombatForTests();
+                Assert.That(s2.EndedForTests, Is.True);
+                Assert.That(outcome, Is.Not.Null);
+                Assert.That(outcome.Victory, Is.True);
+                Assert.That(s2.BeginnerTrackerForTests.Stage, Is.EqualTo(BeginnerQuestStage.MainWorldLobby));
+            }
+            finally
+            {
+                Object.DestroyImmediate(go2);
+                Object.DestroyImmediate(cradleType);
+            }
+        }
+
         private static void Kill(RunSession s, CombatBalance balance, int unitId)
         {
             long now = s.NowMsForTests;

@@ -192,6 +192,28 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void Lobby_save_begin_tutorial_persists_all_ids_without_marking_tutorial_done()
+        {
+            var prog = Progression.FromJson(Resources.Load<TextAsset>("balance") != null
+                ? Resources.Load<TextAsset>("balance").text
+                : System.IO.File.ReadAllText("Data/balance.json"));
+            var fresh = new LobbySave();
+            fresh.BeginTutorial("luo_en", "yumori_sumiha", "ye_chengxi", "starter_star", "starter_sun");
+            Assert.That(fresh.TutorialDone, Is.False);
+
+            LobbySave roundtrip = LobbySave.FromJson(fresh.ToJson(), prog, _ => CreatureStage.Juvenile);
+            Assert.That(roundtrip.TutorialDone, Is.False);
+            Assert.That(roundtrip.CharacterId, Is.EqualTo("luo_en"));
+            Assert.That(roundtrip.FriendId, Is.EqualTo("yumori_sumiha"));
+            Assert.That(roundtrip.RivalId, Is.EqualTo("ye_chengxi"));
+            Assert.That(roundtrip.RivalStarterId, Is.EqualTo("starter_star"));
+            Assert.That(roundtrip.FriendStarterId, Is.EqualTo("starter_sun"));
+
+            Assert.Throws<ContractException>(() => fresh.BeginTutorial("", "a", "b", "c", "d"));
+            Assert.Throws<ContractException>(() => fresh.BeginTutorial("a", " ", "b", "c", "d"));
+        }
+
+        [Test]
         public void Cradle_planet_has_no_advanced_dungeons_and_clear_weather_only()
         {
             var config = new PlanetConfig(320f, float3.zero);
@@ -265,6 +287,18 @@ namespace Cosmimera.Bootstrap.Tests
             }
             allLines.AddRange(BeginnerQuestRules.BossAndRivalIntroDialogue("luo_en", "yumori_sumiha"));
             allLines.AddRange(BeginnerQuestRules.BossAndRivalVictoryDialogue("luo_en", "yumori_sumiha"));
+            foreach (string cid in BeginnerQuestRules.CharacterRing)
+            {
+                (string friend, string rival) = BeginnerQuestRules.AssignCompanions(cid);
+                allLines.AddRange(BeginnerQuestWorldviewDialogues.BuildWorldviewTourDialogue(friend));
+                allLines.AddRange(BeginnerQuestWorldviewDialogues.BuildBossAndRivalIntro(friend, rival));
+            }
+
+            var p7CopyKeys = Newtonsoft.Json.Linq.JObject.Parse(
+                System.IO.File.ReadAllText(copyDir + "p7_02i_beginner_quest_copy.json"))["strings"]
+                as Newtonsoft.Json.Linq.JObject;
+            Assert.That(p7CopyKeys, Is.Not.Null);
+            Assert.That(p7CopyKeys.Count, Is.EqualTo(96));
 
             foreach (string lang in new[] { "zh-TW", "en", "ja" })
             {
@@ -275,6 +309,11 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     Assert.That(copy.Ui(line.TextKey), Is.Not.EqualTo(line.TextKey),
                         $"Missing localization key {line.TextKey} in {lang}");
+                }
+                foreach (var kv in p7CopyKeys)
+                {
+                    Assert.That(copy.Ui(kv.Key), Is.Not.EqualTo(kv.Key),
+                        $"Missing p7_02i key {kv.Key} in {lang}");
                 }
             }
         }

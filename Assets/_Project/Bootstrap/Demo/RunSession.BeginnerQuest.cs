@@ -38,6 +38,7 @@ namespace Cosmimera.Bootstrap.Demo
         private int _bqTutorialVesselsRemaining;
         private bool _bqCaptureSuppliesGranted;
         private bool _bqHealSuppliesGranted;
+        private readonly Queue<DialogueLine> _dialogueQueue = new Queue<DialogueLine>();
         private string _dialogueSpeaker = string.Empty;
         private string _dialogueBody = string.Empty;
         private long _dialogueUntilMs;
@@ -54,6 +55,8 @@ namespace Cosmimera.Bootstrap.Demo
         internal int BeginnerRivalUnitIdForTests => _bqRivalUnitId;
         internal int BeginnerVesselsRemainingForTests => _bqTutorialVesselsRemaining;
         internal int BeginnerHealFoodCountForTests => _foodInventory.CountFood(BeginnerQuestRules.TutorialHealItemId);
+        internal int DialogueQueueCountForTests => _dialogueQueue.Count;
+        internal bool AdvanceBeginnerDialogueForTests() => TryAdvanceBeginnerDialogue();
         internal void TriggerBeginnerBoss2v2ForTests() => StartBeginnerBossAndRival2v2();
         internal void CompleteBeginnerFieldStepsForTests()
         {
@@ -97,18 +100,20 @@ namespace Cosmimera.Bootstrap.Demo
             _bqFriendOpponentUnitId = friendOpp.Id;
             CreateView(friendOpp, SpawnRole.Normal);
             _encounter.StartTrainerBattle(_bqFriendBattleTrainerId);
+            if (_team != null && !_team.InCombat)
+            {
+                BeginCombat();
+            }
             _vessel = _setup.PlayerStarterVessel;
             _craftedVessel = null;
 
             List<DialogueLine> intro = BeginnerQuestRules.FriendBattleIntroDialogue(_setup.FriendId ?? string.Empty);
-            if (intro.Count > 0)
-            {
-                ShowDialogue(intro[0].Speaker, ResolveBeginnerDialogue(intro[0]));
-            }
+            QueueDialogue(intro);
         }
 
         private void StepBeginnerQuest()
         {
+            StepBeginnerDialogue();
             if (!_setup.IsBeginnerQuest || _bqTracker == null)
             {
                 return;
@@ -191,13 +196,15 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            List<DialogueLine> intro = BeginnerQuestRules.BossAndRivalIntroDialogue(
-                _setup.FriendId ?? string.Empty, _setup.RivalId ?? string.Empty);
-            if (intro.Count > 0)
+            if (_team != null && !_team.InCombat)
             {
-                DialogueLine last = intro[intro.Count - 1];
-                ShowDialogue(last.Speaker, ResolveBeginnerDialogue(last));
+                BeginCombat();
             }
+
+            List<DialogueLine> intro = (!string.IsNullOrEmpty(_setup.FriendId) && !string.IsNullOrEmpty(_setup.RivalId))
+                ? BeginnerQuestWorldviewDialogues.BuildBossAndRivalIntro(_setup.FriendId, _setup.RivalId)
+                : BeginnerQuestRules.BossAndRivalIntroDialogue(_setup.FriendId ?? string.Empty, _setup.RivalId ?? string.Empty);
+            QueueDialogue(intro);
         }
 
         private bool CheckBeginnerQuestEnd()
@@ -252,11 +259,7 @@ namespace Cosmimera.Bootstrap.Demo
                     RecordStoryFlagSingle(StoryFlags.SysAsteroid1starUnlocked);
                     List<DialogueLine> victory = BeginnerQuestRules.BossAndRivalVictoryDialogue(
                         _setup.FriendId ?? string.Empty, _setup.RivalId ?? string.Empty);
-                    if (victory.Count > 0)
-                    {
-                        DialogueLine last = victory[victory.Count - 1];
-                        ShowDialogue(last.Speaker, ResolveBeginnerDialogue(last));
-                    }
+                    QueueDialogue(victory);
 
                     End(true, false);
                     return true;
@@ -324,18 +327,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void ShowFriendBattleOutcome(List<DialogueLine> lines)
         {
-            if (lines.Count == 0)
-            {
-                return;
-            }
-
-            string body = ResolveBeginnerDialogue(lines[0]);
-            if (lines.Count > 1)
-            {
-                body += "\n" + ResolveBeginnerDialogue(lines[1]);
-            }
-
-            ShowDialogue(lines[0].Speaker, body, 8000);
+            QueueDialogue(lines, 8000);
         }
 
         private void GrantBeginnerTutorialSupplies()
@@ -343,6 +335,17 @@ namespace Cosmimera.Bootstrap.Demo
             _vessel = _setup.PlayerStarterVessel;
             _craftedVessel = null;
             GrantBeginnerStepSupplies(BeginnerFieldStep.HealItem);
+        }
+
+        private void GrantBeginnerResumeSupplies(BeginnerFieldStep step)
+        {
+            _vessel = _setup.PlayerStarterVessel;
+            _craftedVessel = null;
+            GrantBeginnerStepSupplies(BeginnerFieldStep.HealItem);
+            if (step >= BeginnerFieldStep.CaptureItem)
+            {
+                GrantBeginnerStepSupplies(BeginnerFieldStep.CaptureItem);
+            }
         }
 
         private void GrantBeginnerStepSupplies(BeginnerFieldStep step)
@@ -502,6 +505,42 @@ namespace Cosmimera.Bootstrap.Demo
             _characterAnimDriver?.SetTalking(true);
             _characterAnimDriver?.TriggerTalkGesture();
             _bqFriendNpcStride?.TriggerAction(NpcAction.TalkGesture);
+        }
+
+        private void QueueDialogue(IReadOnlyList<DialogueLine> lines, long durationMs = 6000)
+        {
+            _dialogueQueue.Clear();
+            if (lines == null || lines.Count == 0)
+            {
+                return;
+            }
+
+            DialogueLine first = lines[0];
+            ShowDialogue(first.Speaker, ResolveBeginnerDialogue(first), durationMs);
+            for (int i = 1; i < lines.Count; i++)
+            {
+                _dialogueQueue.Enqueue(lines[i]);
+            }
+        }
+
+        private bool TryAdvanceBeginnerDialogue()
+        {
+            if (_dialogueQueue.Count == 0)
+            {
+                return false;
+            }
+
+            DialogueLine next = _dialogueQueue.Dequeue();
+            ShowDialogue(next.Speaker, ResolveBeginnerDialogue(next), 6000);
+            return true;
+        }
+
+        private void StepBeginnerDialogue()
+        {
+            if (_dialogueQueue.Count > 0 && _nowMs >= _dialogueUntilMs)
+            {
+                TryAdvanceBeginnerDialogue();
+            }
         }
 
         private void ShowBeginnerStepToast(BeginnerFieldStep step)
@@ -1106,7 +1145,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_bqTracker.Stage == BeginnerQuestStage.FriendWorldIntro)
             {
-                List<DialogueLine> tour = BeginnerQuestRules.VillageTourDialogue(_setup.FriendId ?? string.Empty);
+                List<DialogueLine> tour = !string.IsNullOrEmpty(_setup.FriendId)
+                    ? BeginnerQuestWorldviewDialogues.BuildWorldviewTourDialogue(_setup.FriendId)
+                    : BeginnerQuestRules.VillageTourDialogue(string.Empty);
                 if (tour.Count > 0)
                 {
                     ShowDialogue(tour[0].Speaker, ResolveBeginnerDialogue(tour[0]));
@@ -1379,7 +1420,9 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void AdvanceFriendVillageTour()
         {
-            List<DialogueLine> tour = BeginnerQuestRules.VillageTourDialogue(_setup.FriendId ?? string.Empty);
+            List<DialogueLine> tour = !string.IsNullOrEmpty(_setup.FriendId)
+                ? BeginnerQuestWorldviewDialogues.BuildWorldviewTourDialogue(_setup.FriendId)
+                : BeginnerQuestRules.VillageTourDialogue(string.Empty);
             if (!_bqTracker.AdvanceVillageTour(tour.Count))
             {
                 return;

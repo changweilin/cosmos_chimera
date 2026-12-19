@@ -831,12 +831,15 @@ namespace Cosmimera.Bootstrap.Demo
                 CraftLooks = _save.CraftStock.LookSnapshot(),
                 Equipment = _save.Equipment.Snapshot(),
                 TrialBadges = _save.CompletedTrialsSnapshot(),
+                IsBeginnerQuest = o.IsBeginnerQuest,
                 IsLobbyPlanet = o.IsLobbyPlanet,
                 TutorialDone = _save.TutorialDone,
+                PlayerCharacterId = _save.CharacterId,
+                PlayerStarterVessel = BeginnerQuestRules.SignatureVessel(_save.CharacterId),
                 FriendId = _save.FriendId,
-                FriendStarter = FindCreatureById(_save.FriendStarterId),
+                FriendStarter = FindCreatureById(_save.FriendStarterId) ?? FindCreatureById(_bqFriendStarterId),
                 RivalId = _save.RivalId,
-                RivalStarter = FindCreatureById(_save.RivalStarterId),
+                RivalStarter = FindCreatureById(_save.RivalStarterId) ?? FindCreatureById(_bqRivalStarterId),
                 ResumeCheckpoint = resumeCheckpoint,
                 Services = Services,
                 RiftRefreshEpoch = _riftRefreshEpoch,
@@ -950,6 +953,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (outcome.Victory)
                 {
                     _save.CompleteTutorial(_bqCharacterId, _bqFriendId, _bqRivalId, _bqRivalStarterId, _bqFriendStarterId);
+                    _save.ClearCheckpoint();
                     _save.AddGold(ShopAndRepairRules.QuestCompletionGold);
                     _save.Codex.Record(Codex.CodexEvent.Capture, _bqCharacterId);
                     TrySettle();
@@ -1052,6 +1056,21 @@ namespace Cosmimera.Bootstrap.Demo
                     _bqCharacterId = _save.CharacterId;
                     _bqFriendId = _save.FriendId;
                     _bqRivalId = _save.RivalId;
+                    _bqRivalStarterId = _save.RivalStarterId;
+                    _bqFriendStarterId = _save.FriendStarterId;
+                    if ((string.IsNullOrEmpty(_bqRivalStarterId) || string.IsNullOrEmpty(_bqFriendStarterId)) &&
+                        !string.IsNullOrEmpty(_save.StarterLine))
+                    {
+                        (string rivalLine, string friendLine) = BeginnerQuestRules.AssignStarterLines(_save.StarterLine);
+                        if (string.IsNullOrEmpty(_bqRivalStarterId))
+                        {
+                            _bqRivalStarterId = FindStarterByLine(rivalLine)?.Id ?? string.Empty;
+                        }
+                        if (string.IsNullOrEmpty(_bqFriendStarterId))
+                        {
+                            _bqFriendStarterId = FindStarterByLine(friendLine)?.Id ?? string.Empty;
+                        }
+                    }
                     Launch(new PlanetOption
                     {
                         Type = cradleType,

@@ -3382,7 +3382,11 @@ namespace Cosmimera.Bootstrap.Demo
                 Reward(XpSource.Capture, w.Level, false, battle);
                 _quest.OnCaptured();
                 PayQuest(battle);
-                NotifyBeginnerWildCaptured();
+                // REQ: docs/design/beginner-quest.md — Stage 5 capture step requires a non-boss wild creature.
+                if (role != SpawnRole.Boss)
+                {
+                    NotifyBeginnerWildCaptured();
+                }
                 if (doubleBoss)
                 {
                     _claimedBossGroups.Add(w.BossGroupId);

@@ -17,6 +17,11 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            if (TryAdvanceBeginnerDialogue())
+            {
+                return;
+            }
+
             int id = _encounter.NearestInteractable(PlayerPosition());
             if (id < 0)
             {
@@ -35,6 +40,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _interactTarget = id;
+            NotifyBeginnerAdventureControl();
             _interactable = -1;
             _interactChoice = InteractChoice.Observe;
             _observeText = null;

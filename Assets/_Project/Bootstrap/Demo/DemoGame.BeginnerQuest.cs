@@ -219,17 +219,24 @@ namespace Cosmimera.Bootstrap.Demo
             _bqFriendStarterId = friendStarter.Id;
 
             int starterExp = _progression.XpThreshold(_progression.StarterLevel);
-            if (_save.StarterLine == null)
+            LobbySave candidate = _save.Clone();
+            if (candidate.StarterLine == null)
             {
                 if (starter.Niches.Count > 0)
                 {
                     WildIndividual ind = WildIndividual.Draw(starter, null, WildIndividual.KeyFor(0x53545254UL, 1UL));
-                    _save.ChooseStarter(starter.LineId, starter.Id, starterExp, ind.Niche.Id, ind.Habit, ind.Diel);
+                    candidate.ChooseStarter(starter.LineId, starter.Id, starterExp, ind.Niche.Id, ind.Habit, ind.Diel);
                 }
                 else
                 {
-                    _save.ChooseStarter(starter.LineId, starter.Id, starterExp);
+                    candidate.ChooseStarter(starter.LineId, starter.Id, starterExp);
                 }
+            }
+            candidate.BeginTutorial(_bqCharacterId, _bqFriendId, _bqRivalId, _bqRivalStarterId, _bqFriendStarterId);
+            if (!CommitLobby(candidate))
+            {
+                // Keep in-memory state consistent even if disk write fails in a read-only harness.
+                _save = candidate;
             }
 
             SyncRunPartyIdsFromSave();

@@ -1327,6 +1327,25 @@ namespace Cosmimera.Save
             TutorialDone = true;
         }
 
+        /// <summary>Records the chosen protagonist, friend, rival, and starter ids while the beginner quest is in progress.</summary>
+        /// <remarks>
+        /// Pre: all five ids non-null and non-whitespace.
+        /// Post: CharacterId, FriendId, RivalId, RivalStarterId, FriendStarterId match the arguments; TutorialDone is unchanged.
+        /// Side effects: mutates this save.
+        /// </remarks>
+        public void BeginTutorial(string characterId, string friendId, string rivalId,
+            string rivalStarterId, string friendStarterId)
+        {
+            Contract.Requires(!string.IsNullOrWhiteSpace(characterId) && !string.IsNullOrWhiteSpace(friendId) &&
+                !string.IsNullOrWhiteSpace(rivalId) && !string.IsNullOrWhiteSpace(rivalStarterId) &&
+                !string.IsNullOrWhiteSpace(friendStarterId), "all tutorial ids are required");
+            CharacterId = characterId;
+            FriendId = friendId;
+            RivalId = rivalId;
+            RivalStarterId = rivalStarterId;
+            FriendStarterId = friendStarterId;
+        }
+
         /// <summary>Assigns player/friend/rival character ids for an existing pre-v13 save that skipped tutorial.</summary>
         /// <remarks>
         /// Pre: all three ids non-null and non-whitespace.

@@ -118,9 +118,12 @@ namespace Cosmimera.Bootstrap.Demo
                 _rig.Character.Teleport(_rig.Config.ToWorld(dir, _surface.GroundAltitude(dir) + 1f));
             }
 
-            if (_bqTracker != null && cp.BeginnerQuestPhase > 0)
+            if (_bqTracker != null && cp.WorldKind == SaveWorldKind.CradlePlanet &&
+                Enum.IsDefined(typeof(BeginnerFieldStep), cp.BeginnerQuestPhase))
             {
-                _bqTracker.RestoreFieldStepForResume((BeginnerFieldStep)cp.BeginnerQuestPhase);
+                var resumedStep = (BeginnerFieldStep)cp.BeginnerQuestPhase;
+                _bqTracker.RestoreFieldStepForResume(resumedStep);
+                GrantBeginnerResumeSupplies(resumedStep);
             }
         }
     }
