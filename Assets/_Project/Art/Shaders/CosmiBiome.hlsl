@@ -17,6 +17,7 @@ CBUFFER_START(UnityPerMaterial)
     float4 _IceWeather;
     float4 _SurfaceWeather;
     float4 _DuneWeather;
+    float4 _CaveGlow;
     float4 _ReefGlow;
     float4 _LabLight;
     float4 _TowerLight;

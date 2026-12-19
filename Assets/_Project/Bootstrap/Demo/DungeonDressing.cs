@@ -148,7 +148,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             // The imported kit extends 0.39 m from the panel axis. Recess the trim into either wall.
-            if (style is Style.Lab or Style.Tower)
+            if (style is Style.Lab or Style.Tower or Style.Cave)
             {
                 foreach (WallRun run in geometry.WallRuns)
                     WallPlinths(sculpt, style, run, PanelFootHalfM + (includeWallRuns ? 0f : 0.39f));
@@ -485,6 +485,24 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     float3 face = new float3(-along.z, 0f, along.x) * side;
                     float3 basePoint = center + face * wallFace;
+                    if (style == Style.Cave)
+                    {
+                        uint hash = Hash(basePoint);
+                        if (hash % 3 == 0) continue;
+                        float size = 0.32f + (hash % 7) * 0.055f;
+                        Lump(s, basePoint, along, vertical, face, size * 0.66f, hash);
+                        for (int k = -1; k <= 1; k++)
+                        {
+                            float3 axis = math.normalize(vertical + along * (k * 0.52f));
+                            float3 across = math.normalize(along - vertical * (k * 0.52f));
+                            float height = size * (k == 0 ? 1.5f : k < 0 ? 0.85f : 1.05f);
+                            s.Box(GlowSub, basePoint + face * 0.16f + axis * height * 0.5f,
+                                across, axis, face, new float3(size * 0.19f, height * 0.5f, size * 0.17f),
+                                0.09f, 0.12f, 0.82f);
+                        }
+                        continue;
+                    }
+
                     if (style == Style.Tower)
                     {
                         s.Box(BodySub, basePoint + vertical * 0.28f, along, vertical, face,

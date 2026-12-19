@@ -23,6 +23,7 @@ Shader "Cosmimera/ToonTerrain"
         [HideInInspector] _IceWeather ("Snow, water, sand, diamond dust", Vector) = (0,0,0,0)
         [HideInInspector] _SurfaceWeather ("Rain, heat, spores, miasma", Vector) = (0,0,0,0)
         [HideInInspector] _DuneWeather ("Wind, blowing sand, tornado, crystal dust", Vector) = (0,0,0,0)
+        [HideInInspector] _CaveGlow ("Cave glow", Vector) = (0,0,0,0)
         [HideInInspector] _ReefGlow ("Deep sea bioluminescence", Vector) = (0,0,0,0)
         [HideInInspector] _TowerLight ("Tower light and cell size", Vector) = (0,0,0,0)
         [HideInInspector] _IonStorm ("Ion storm", Float) = 0
@@ -180,6 +181,32 @@ Shader "Cosmimera/ToonTerrain"
                 return lerp(steel, half3(0.47, 0.52, 0.12), dust * 0.75);
             }
 
+            half3 CaveFloor(float3 p, CosmiGround g, out half3 glow)
+            {
+                float3 brush = CosmiStroke(p, g, _StrokeScale);
+                float bed = CosmiNoise(p * 0.25);
+                float grit = CosmiNoise(p * 1.7);
+                float id;
+                float gap = CosmiPebbles(p * 0.69 + float3(bed, grit * 0.10, -bed) * 0.58, id);
+                float aa = max(0.004, fwidth(gap) * 0.5);
+                float detail = 1.0 - smoothstep(0.025, 0.13, aa);
+                float joint = (1.0 - smoothstep(0.009 - aa, 0.028 + aa, gap)) * detail;
+                float bevel = (1.0 - smoothstep(0.007, 0.034 + aa, abs(gap - 0.055))) * detail;
+                float ore = smoothstep(0.44, 0.71, bed + 0.36 * (grit - 0.5));
+                float facet = smoothstep(0.44, 0.75, grit + brush.b * 0.38);
+                float sand = 1.0 - smoothstep(0.27, 0.47, bed + brush.r * 0.22);
+                half3 rock = lerp(half3(0.065,0.074,0.12), half3(0.24,0.21,0.22), id);
+                rock *= 0.86 + brush.g * 0.37 + grit * 0.25 - joint * 0.68;
+                rock += half3(0.31,0.21,0.14) * bevel * facet;
+                rock = lerp(rock, half3(0.39,0.23,0.125) * (0.74 + grit * 0.45), sand);
+                // Dust settles in the fines, while crystal refraction picks out exposed facets.
+                float powder = _RadDust * saturate(sand + 0.38 * joint + 0.27 * facet);
+                float glint = _DuneWeather.w * facet * (0.33 + bevel + 0.5 * ore);
+                glow = _CaveGlow.rgb * ore * (0.055 + 0.46 * joint + 0.16 * bevel * facet);
+                glow += half3(0.32,0.49,0.045) * powder + half3(0.34,0.64,0.95) * glint;
+                return rock;
+            }
+
             // Mineral plates stay fixed to the sphere. Only the light travelling through the seams moves.
             half3 ReefFloor(float3 p, CosmiGround g, out half3 glow)
             {
@@ -219,6 +246,10 @@ Shader "Cosmimera/ToonTerrain"
                 else if (_TowerLight.w > 0.0)
                 {
                     albedo = TowerFloor(i.positionWS, g, glow);
+                }
+                else if (_CaveGlow.w > 0.5)
+                {
+                    albedo = CaveFloor(i.positionWS, g, glow);
                 }
                 else if (_ReefGlow.w > 0.5)
                 {

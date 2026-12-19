@@ -137,6 +137,7 @@ namespace Cosmimera.Bootstrap.Demo
             surface.MazeOuterSealM = maze.Style.DoorInnerM + 1.5f;
         }
 
+        private static readonly int CaveGlowId = Shader.PropertyToID("_CaveGlow");
         private static readonly int ReefGlowId = Shader.PropertyToID("_ReefGlow");
         private static readonly int TowerLightId = Shader.PropertyToID("_TowerLight");
         private static readonly int LabLightId = Shader.PropertyToID("_LabLight");
@@ -809,9 +810,9 @@ namespace Cosmimera.Bootstrap.Demo
             _trial.Inside = true;
             SyncSilentCanopyState(immediate: false);
             // The interior shares the planet material. Keep this tint local to the room visit.
-            if (_trial.Spec.Id == "deep_sea" && _terrainMaterial != null)
+            if (_terrainMaterial != null && _trial.Spec.Id is "deep_sea" or "cave")
             {
-                _terrainMaterial.SetVector(ReefGlowId, _planetSeason switch
+                _terrainMaterial.SetVector(_trial.Spec.Id == "cave" ? CaveGlowId : ReefGlowId, _planetSeason switch
                 {
                     Season.Spring => new Vector4(0.12f, 1f, 0.65f, 1f),
                     Season.Summer => new Vector4(0.08f, 0.76f, 1f, 1f),
@@ -1067,8 +1068,8 @@ namespace Cosmimera.Bootstrap.Demo
             _surface.Interior = null;
             _trial.Inside = false;
             SyncSilentCanopyState(immediate: false);
-            if (_trial.Spec.Id == "deep_sea" && _terrainMaterial != null)
-                _terrainMaterial.SetVector(ReefGlowId, Vector4.zero);
+            if (_terrainMaterial != null && _trial.Spec.Id is "deep_sea" or "cave")
+                _terrainMaterial.SetVector(_trial.Spec.Id == "cave" ? CaveGlowId : ReefGlowId, Vector4.zero);
             if (_terrainMaterial != null && _trial.Spec.Id is "laboratory" or "tower")
                 _terrainMaterial.SetVector(_trial.Spec.Id == "tower" ? TowerLightId : LabLightId, Vector4.zero);
             TryEmitCheckpoint(SaveCheckpointKind.OverworldAuto);
