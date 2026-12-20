@@ -8,12 +8,18 @@ using Cosmimera.Bootstrap.Demo;
 using Cosmimera.Combat;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
+using Cosmimera.Lobby;
+using Cosmimera.Planet;
+using Cosmimera.WorldGen;
 using NUnit.Framework;
+using Unity.Mathematics;
 using Unity.Profiling;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Profiling;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.TestTools;
 
 namespace Cosmimera.Bootstrap.Tests
@@ -167,8 +173,7 @@ namespace Cosmimera.Bootstrap.Tests
             AppendLargest<Texture>(report, "textures");
             AppendLargest<AudioClip>(report, "audio clips");
 
-            string dir = Path.Combine(Directory.GetCurrentDirectory(), "Logs");
-            Directory.CreateDirectory(dir);
+            string dir = PerfOutputDir();
             File.WriteAllText(Path.Combine(dir, $"perf-{planet}.txt"), report.ToString(), new UTF8Encoding(false));
             Debug.Log(report.ToString());
             File.WriteAllText(Path.Combine(dir, $"perf-{planet}-meshes.txt"), MeshDigest(), new UTF8Encoding(false));
@@ -429,6 +434,461 @@ namespace Cosmimera.Bootstrap.Tests
             report.AppendLine($"-- {label}: {total / 1e6:F1} MB, top 15");
             foreach (KeyValuePair<string, (int count, long bytes)> g in groups.OrderByDescending(x => x.Value.bytes).Take(15))
                 report.AppendLine($"   {g.Value.bytes / 1e6,8:F1} MB  ×{g.Value.count,-6} {g.Key}");
+        }
+
+        private static long FindNoonMsForV02(float3 dir)
+        {
+            long bestMs = 0;
+            int bestElev = int.MinValue;
+            for (int step = 0; step < 48; step++)
+            {
+                long t = (long)step * SolarClock.DayLengthMs / 48;
+                int elev = SolarClock.SunElevationPermille(dir, t);
+                if (elev > bestElev)
+                {
+                    bestElev = elev;
+                    bestMs = t;
+                }
+            }
+
+            return bestMs;
+        }
+
+        private static string PerfOutputDir()
+        {
+            string env = System.Environment.GetEnvironmentVariable("COSMIMERA_PERF_DIR");
+            string dir = string.IsNullOrWhiteSpace(env)
+                ? Path.Combine(Directory.GetCurrentDirectory(), "Logs")
+                : Path.IsPathRooted(env) ? env : Path.Combine(Directory.GetCurrentDirectory(), env);
+            Directory.CreateDirectory(dir);
+            return dir;
+        }
+
+        [System.Serializable]
+        private sealed class PhaseMetrics
+        {
+            public string phase;
+            public int frames;
+            public float medianMs;
+            public float p95Ms;
+            public float maxMs;
+            public float monitorAvgFps;
+            public float monitorP95Ms;
+            public int monitorGen0;
+            public float mainThreadMeanMs;
+            public float mainThreadP95Ms;
+            public float renderThreadMeanMs;
+            public float renderThreadP95Ms;
+            public float frameTimingCpuMs;
+            public float frameTimingGpuMs;
+            public int batches;
+            public int setPass;
+            public int triangles;
+            public int vertices;
+            public float totalUsedMb;
+            public float gcUsedMb;
+            public float gfxUsedMb;
+            public float meshMb;
+            public float textureMb;
+            public float gcAllocMeanKb;
+            public float gcAllocMaxKb;
+            public float liveHeapDeltaMb;
+            public int grassClumps;
+            public int grassNearClumps;
+            public int grassFlowerClumps;
+            public int grassCoverInstances;
+            public int grassEstimatedBlades;
+            public int scatterLive;
+            public int floorUploads;
+            public int farTiles;
+        }
+
+        [System.Serializable]
+        private sealed class ScenarioMetrics
+        {
+            public string scenario;
+            public string seed;
+            public string season;
+            public string screenshot;
+            public PhaseMetrics cold;
+            public PhaseMetrics warm;
+        }
+
+        [System.Serializable]
+        private sealed class V02BaselineReport
+        {
+            public string unityVersion;
+            public string gpu;
+            public int vramMb;
+            public string cpu;
+            public int cpuCores;
+            public int ramMb;
+            public string os;
+            public string resolution;
+            public string qualityName;
+            public string preset;
+            public float renderScale;
+            public float shadowDistanceM;
+            public string note;
+            public List<ScenarioMetrics> scenarios = new List<ScenarioMetrics>();
+        }
+
+        [UnityTest]
+        [Timeout(1800000)]
+        public IEnumerator Measure_vegetation_pc_baseline_when_requested()
+        {
+            if (System.Environment.GetEnvironmentVariable("COSMIMERA_PERF") != "1")
+                Assert.Ignore("measurement only: set COSMIMERA_PERF=1 and run without -nographics");
+
+            const string Shaders = "Assets/_Project/Art/Shaders/";
+            const float RadiusM = 640f;
+            const CreatureStage Stage = CreatureStage.Adult;
+
+            var db = Load<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
+            var wild = new List<CreatureDef>();
+            var party = new List<CreatureDef>();
+            PlanetTypeDef type = null;
+            foreach (GameDef d in db.All)
+            {
+                if (d is CreatureDef c) (c.LineId.StartsWith("starter_") ? party : wild).Add(c);
+                else if (d is PlanetTypeDef t && t.Id == "verdant_planet") type = t;
+            }
+            Assert.That(type, Is.Not.Null);
+            party.RemoveAll(c => c.Stage != CreatureStage.Adult);
+            string balanceJson = Load<TextAsset>(Copy + "balance.json").text;
+            Progression progression = Progression.FromJson(balanceJson);
+            var copy = new DemoCopy("zh-TW", Load<TextAsset>(Copy + "strings.json").text, Load<TextAsset>(Copy + "names.json").text,
+                Load<TextAsset>(Copy + "affixes.json").text, Load<TextAsset>(Copy + "region-themes.json").text,
+                Load<TextAsset>(Copy + "quest-templates.json").text, Load<TextAsset>(Copy + "boss-epithets.json").text);
+            var config = new PlanetConfig(RadiusM, float3.zero);
+
+            ulong forestSeed = 0;
+            float3 forestDir = default, forestRight = default;
+            for (ulong s = 1; s <= 80 && forestSeed == 0; s++)
+            {
+                using PlanetTemplates t = TemplatePlanner.Build(config, s, type.TerrainTags, BossDraw.SizeFor(Stage));
+                for (int i = 0; i < t.StampIds.Count; i++)
+                {
+                    TemplateStamp st = t.View.Stamp(i);
+                    if (LandformSynth.KindOf(t.StampIds[i]) == "forest" && math.abs(st.Center.y) < 0.5f && !t.View.IsSea(st.Center))
+                    {
+                        forestSeed = s; forestDir = st.Center; forestRight = st.Right; break;
+                    }
+                }
+            }
+            Assert.That(forestSeed, Is.Not.EqualTo(0UL));
+
+            ulong meadowSeed = 0;
+            float3 meadowDir = default, meadowRight = default;
+            for (ulong s = 1; s <= 60 && meadowSeed == 0; s++)
+            {
+                using PlanetTemplates t = TemplatePlanner.Build(config, s, type.TerrainTags, BossDraw.SizeFor(Stage));
+                for (int i = 0; i < t.View.Count && meadowSeed == 0; i++)
+                {
+                    TemplateStamp st = t.View.Stamp(i);
+                    for (int gy = -12; gy <= 12 && meadowSeed == 0; gy += 2)
+                    {
+                        for (int gx = -12; gx <= 12 && meadowSeed == 0; gx += 2)
+                        {
+                            float3 d = math.normalize(st.Center + (st.Right * gx + st.Up * gy) * (st.TanHalf * 0.55f / 12f));
+                            if (t.View.IsSea(d) || t.View.River(d) > 0f || t.View.Apply(d, 0f) < 3f) continue;
+                            if (GrassField.MeadowAt(config, d, 1f) > 0.9f)
+                            {
+                                meadowSeed = s; meadowDir = d; meadowRight = st.Right;
+                            }
+                        }
+                    }
+                }
+            }
+            Assert.That(meadowSeed, Is.Not.EqualTo(0UL));
+
+            string outDir = PerfOutputDir();
+            var monitorGo = new GameObject("V02PerfMonitor");
+            var monitor = monitorGo.AddComponent<RuntimePerformanceMonitor>();
+            monitor.ApplyPreset(PerformancePreset.Desktop60);
+            var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+
+            var report = new V02BaselineReport
+            {
+                unityVersion = Application.unityVersion,
+                gpu = SystemInfo.graphicsDeviceName,
+                vramMb = SystemInfo.graphicsMemorySize,
+                cpu = SystemInfo.processorType,
+                cpuCores = SystemInfo.processorCount,
+                ramMb = SystemInfo.systemMemorySize,
+                os = SystemInfo.operatingSystem,
+                resolution = "1920x1080",
+                qualityName = QualitySettings.names[QualitySettings.GetQualityLevel()],
+                preset = monitor.ActivePreset.ToString(),
+                renderScale = urp != null ? urp.renderScale : 1f,
+                shadowDistanceM = urp != null ? urp.shadowDistance : 0f,
+                note = "Editor GPU batchmode relative baseline on local PC; Steam Deck 800p hardware not yet measured.",
+            };
+
+            (string name, ulong seed, Season season, float3 dir, float3 right, bool storm, bool glide)[] specs =
+            {
+                ("dense_forest", forestSeed, Season.Summer, forestDir, forestRight, false, false),
+                ("flower_meadow", meadowSeed, Season.Spring, meadowDir, meadowRight, false, false),
+                ("storm_forest", forestSeed, Season.Autumn, forestDir, forestRight, true, false),
+                ("high_altitude_glide", forestSeed, Season.Summer, forestDir, forestRight, false, true),
+            };
+
+            var target = new RenderTexture(1920, 1080, 24) { name = "V02PerfTarget" };
+            var timings = new FrameTiming[4];
+            try
+            {
+                foreach (var spec in specs)
+                {
+                    long gcBefore = Profiler.GetMonoUsedSizeLong();
+                    var session = new GameObject($"RunV02_{spec.name}").AddComponent<RunSession>();
+                    session.Configure(copy, CombatBalance.FromJson(balanceJson),
+                        Load<InputActionAsset>("Assets/_Project/Settings/Input/InputSystem_Actions.inputactions"),
+                        Load<Material>("Assets/_Project/Bootstrap/SandboxTerrain.mat"),
+                        new RunSetup
+                        {
+                            PlanetType = type, Seed = spec.seed, Season = spec.season, Radius = RadiusM, BossStage = Stage,
+                            Party = party, PartyIds = Enumerable.Range(1, party.Count).ToList(),
+                            PartyExp = Enumerable.Repeat(progression.XpThreshold(progression.StarterLevel), party.Count).ToList(),
+                            Progression = progression, Materials = MaterialDrops.FromJson(balanceJson),
+                            EnvMaterials = EnvMaterials.FromJson(Load<TextAsset>(Copy + "env-materials.json").text),
+                        }, wild, _ => { }, Load<Shader>(Shaders + "ToonTerrain.shader"),
+                        Load<Shader>(Shaders + "ToonOutlined.shader"), Load<Shader>(Shaders + "Stars.shader"),
+                        new SceneryShaders(Load<Shader>(Shaders + "ToonSky.shader"), Load<Shader>(Shaders + "ToonGrass.shader"),
+                            Load<Shader>(Shaders + "ToonWater.shader"), Load<Shader>(Shaders + "ToonScenery.shader")));
+
+                    float deadline = Time.realtimeSinceStartup + 60f;
+                    while (!session.StartedForTests && Time.realtimeSinceStartup < deadline) yield return null;
+                    Assert.That(session.StartedForTests, Is.True);
+                    session.SuspendCameraForTests();
+
+                    float3 cur = session.DirectionForTests(session.PlayerPositionForTests);
+                    for (int h = 0; h < 8 && math.dot(cur, spec.dir) < 0.9999f; h++)
+                    {
+                        float angle = math.acos(math.clamp(math.dot(cur, spec.dir), -1f, 1f));
+                        if (angle <= math.radians(40f)) cur = spec.dir;
+                        else
+                        {
+                            float3 axis = math.cross(cur, spec.dir);
+                            if (math.lengthsq(axis) < 1e-6f) axis = math.cross(cur, math.abs(cur.y) < 0.9f ? new float3(0, 1, 0) : new float3(1, 0, 0));
+                            cur = math.normalize(math.mul(quaternion.AxisAngle(math.normalize(axis), math.radians(40f)), cur));
+                        }
+                        session.PlaceCharacterForTests(cur);
+                        yield return new WaitForFixedUpdate();
+                        yield return new WaitForFixedUpdate();
+                    }
+
+                    if (spec.storm)
+                    {
+                        var vals = new int[WeatherField.AttrCount];
+                        vals[(int)WeatherAttr.Wind] = 1000;
+                        vals[(int)WeatherAttr.Rain] = 900;
+                        vals[(int)WeatherAttr.Clouds] = 1000;
+                        session.PreviewClimateForTests(WeatherDynamics.Resolve(vals), new[] { 420, 0, 0, 0 });
+                        session.SummonForCapture(WeatherKind.Thunderstorm);
+                    }
+                    else
+                    {
+                        session.PreviewClimateForTests(WeatherDynamics.Resolve(new int[WeatherField.AttrCount]), new int[4]);
+                    }
+
+                    float3 tangent = math.normalize(spec.right - math.dot(spec.right, spec.dir) * spec.dir);
+                    long noonMs = FindNoonMsForV02(spec.dir);
+                    session.SetSimulationTimeForTests(noonMs);
+                    if (!spec.glide) session.AimGroundForTests(tangent, 12f, 5f);
+                    else session.AimGroundForTests(tangent, 14f, 22f);
+
+                    Camera[] cameras = Camera.allCameras;
+                    var prev = new RenderTexture[cameras.Length];
+                    for (int c = 0; c < cameras.Length; c++)
+                    {
+                        prev[c] = cameras[c].targetTexture;
+                        cameras[c].targetTexture = target;
+                    }
+
+                    PhaseMetrics SamplePhase(string phaseName, int count, List<float> frameMs, List<float> mainMs,
+                        List<float> renderMs, long gcAllocTotal, long gcAllocMax, int gcCount, float cpuSum, float gpuSum, int timingCount,
+                        ProfilerRecorder[] phaseRecorders)
+                    {
+                        frameMs.Sort();
+                        mainMs.Sort();
+                        renderMs.Sort();
+                        var grass = session.GetComponent<GrassField>();
+                        var scatter = session.GetComponent<ScatterField>();
+                        var far = session.GetComponent<FarScenery>();
+                        int clumps = grass != null ? grass.InstanceCount : 0;
+                        int near = grass != null ? grass.NearCount : 0;
+                        int flowers = grass != null ? grass.FlowerCount : 0;
+                        int cover = grass != null ? grass.CoverCount : 0;
+                        int baseGrass = math.max(0, clumps - near - flowers);
+                        int estBlades = baseGrass * 12 + flowers * 10 + math.max(0, near - cover) * 14;
+                        long ReadIdx(int idx) => phaseRecorders[idx].Valid ? phaseRecorders[idx].LastValue : -1;
+                        long totalUsed = ReadIdx(0), gcUsed = ReadIdx(2), gfxUsed = ReadIdx(3), meshB = ReadIdx(4), texB = ReadIdx(5);
+                        int batches = (int)ReadIdx(7), setPass = (int)ReadIdx(8), tris = (int)ReadIdx(9), verts = (int)ReadIdx(10);
+                        System.GC.Collect();
+                        System.GC.WaitForPendingFinalizers();
+                        System.GC.Collect();
+                        float liveDelta = (Profiler.GetMonoUsedSizeLong() - gcBefore) / 1e6f;
+
+                        return new PhaseMetrics
+                        {
+                            phase = phaseName,
+                            frames = count,
+                            medianMs = frameMs.Count > 0 ? frameMs[frameMs.Count / 2] : 0f,
+                            p95Ms = frameMs.Count > 0 ? frameMs[math.min(frameMs.Count - 1, frameMs.Count * 95 / 100)] : 0f,
+                            maxMs = frameMs.Count > 0 ? frameMs[frameMs.Count - 1] : 0f,
+                            monitorAvgFps = monitor.AverageFps,
+                            monitorP95Ms = monitor.P95FrameMs,
+                            monitorGen0 = monitor.Gen0Collections,
+                            mainThreadMeanMs = mainMs.Count > 0 ? mainMs.Average() : 0f,
+                            mainThreadP95Ms = mainMs.Count > 0 ? mainMs[math.min(mainMs.Count - 1, mainMs.Count * 95 / 100)] : 0f,
+                            renderThreadMeanMs = renderMs.Count > 0 ? renderMs.Average() : 0f,
+                            renderThreadP95Ms = renderMs.Count > 0 ? renderMs[math.min(renderMs.Count - 1, renderMs.Count * 95 / 100)] : 0f,
+                            frameTimingCpuMs = timingCount > 0 ? cpuSum / timingCount : 0f,
+                            frameTimingGpuMs = timingCount > 0 ? gpuSum / timingCount : 0f,
+                            batches = batches,
+                            setPass = setPass,
+                            triangles = tris,
+                            vertices = verts,
+                            totalUsedMb = totalUsed >= 0 ? totalUsed / 1e6f : -1f,
+                            gcUsedMb = gcUsed >= 0 ? gcUsed / 1e6f : -1f,
+                            gfxUsedMb = gfxUsed >= 0 ? gfxUsed / 1e6f : -1f,
+                            meshMb = meshB >= 0 ? meshB / 1e6f : -1f,
+                            textureMb = texB >= 0 ? texB / 1e6f : -1f,
+                            gcAllocMeanKb = gcAllocTotal / (double)math.max(1, gcCount) / 1e3 > 0 ? (float)(gcAllocTotal / (double)math.max(1, gcCount) / 1e3) : 0f,
+                            gcAllocMaxKb = gcAllocMax / 1e3f,
+                            liveHeapDeltaMb = liveDelta,
+                            grassClumps = clumps,
+                            grassNearClumps = near,
+                            grassFlowerClumps = flowers,
+                            grassCoverInstances = cover,
+                            grassEstimatedBlades = estBlades,
+                            scatterLive = scatter != null ? scatter.LiveCount : 0,
+                            floorUploads = scatter != null ? scatter.ForestFloorUploadCountForTests : 0,
+                            farTiles = far != null ? far.BuiltTileCount : 0,
+                        };
+                    }
+
+                    IEnumerator RunPhase(string phaseName, int count, System.Action<PhaseMetrics> done)
+                    {
+                        var frameMs = new List<float>(count);
+                        var mainMs = new List<float>(count);
+                        var renderMs = new List<float>(count);
+                        var phaseRecorders = Counters.Select(c => ProfilerRecorder.StartNew(c.category, c.counter)).ToArray();
+                        using var mainRec = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread", count);
+                        using var renderRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Render Thread", count);
+                        using var gcRec = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", count);
+                        float cpuSum = 0f, gpuSum = 0f;
+                        int timingCount = 0;
+                        float glideArc = 0f;
+                        monitor.ResetCounters();
+                        for (int i = 0; i < count; i++)
+                        {
+                            if (spec.glide)
+                            {
+                                glideArc += 0.333f / RadiusM;
+                                float3 gdir = math.normalize(spec.dir + tangent * glideArc);
+                                session.PlaceCharacterForTests(gdir);
+                                session.AimGroundForTests(tangent, 14f, 22f);
+                            }
+                            FrameTimingManager.CaptureFrameTimings();
+                            foreach (Camera cam in cameras)
+                                if (cam != null && cam.isActiveAndEnabled) cam.Render();
+                            yield return null;
+                            frameMs.Add(Time.unscaledDeltaTime * 1000f);
+                            if (mainRec.Count > 0) mainMs.Add(mainRec.LastValue * 1e-6f);
+                            if (renderRec.Count > 0) renderMs.Add(renderRec.LastValue * 1e-6f);
+                            uint n = FrameTimingManager.GetLatestTimings((uint)timings.Length, timings);
+                            if (n > 0)
+                            {
+                                cpuSum += (float)timings[0].cpuFrameTime;
+                                gpuSum += (float)timings[0].gpuFrameTime;
+                                timingCount++;
+                            }
+                        }
+
+                        long gcSum = 0, gcMax = 0;
+                        for (int i = 0; i < gcRec.Count; i++)
+                        {
+                            long v = gcRec.GetSample(i).Value;
+                            gcSum += v;
+                            gcMax = System.Math.Max(gcMax, v);
+                        }
+                        try
+                        {
+                            done(SamplePhase(phaseName, count, frameMs, mainMs, renderMs, gcSum, gcMax, gcRec.Count, cpuSum, gpuSum, timingCount, phaseRecorders));
+                        }
+                        finally
+                        {
+                            foreach (ProfilerRecorder rec in phaseRecorders) rec.Dispose();
+                        }
+                    }
+
+                    PhaseMetrics cold = null, warm = null;
+                    yield return RunPhase("cold", 30, m => cold = m);
+
+                    float settleDeadline = Time.realtimeSinceStartup + 30f;
+                    while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < settleDeadline) yield return null;
+                    for (int f = 0; f < 60; f++)
+                    {
+                        foreach (Camera cam in cameras)
+                            if (cam != null && cam.isActiveAndEnabled) cam.Render();
+                        yield return null;
+                    }
+                    yield return RunPhase("warm", 180, m => warm = m);
+
+                    string png = $"v02-{spec.name}.png";
+                    RenderTexture.active = target;
+                    var shot = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+                    shot.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+                    RenderTexture.active = null;
+                    File.WriteAllBytes(Path.Combine(outDir, png), shot.EncodeToPNG());
+                    Object.Destroy(shot);
+
+                    for (int c = 0; c < cameras.Length; c++)
+                        if (cameras[c] != null) cameras[c].targetTexture = prev[c];
+
+                    report.scenarios.Add(new ScenarioMetrics
+                    {
+                        scenario = spec.name,
+                        seed = spec.seed.ToString(),
+                        season = spec.season.ToString(),
+                        screenshot = png,
+                        cold = cold,
+                        warm = warm,
+                    });
+
+                    session.PreviewClimateForTests(null);
+                    Object.Destroy(session.gameObject);
+                    yield return null;
+                    yield return null;
+                }
+            }
+            finally
+            {
+                target.Release();
+                Object.Destroy(target);
+                Object.Destroy(monitorGo);
+            }
+
+            File.WriteAllText(Path.Combine(outDir, "v02-baseline.json"), JsonUtility.ToJson(report, true), new UTF8Encoding(false));
+            var md = new StringBuilder();
+            md.AppendLine("# V02 PC Vegetation Performance Baseline");
+            md.AppendLine();
+            md.AppendLine($"- Unity: `{report.unityVersion}` · Resolution: `{report.resolution}` · Quality: `{report.qualityName}` (`{report.preset}`, renderScale `{report.renderScale:F2}`, shadowDist `{report.shadowDistanceM:F0} m`)");
+            md.AppendLine($"- Hardware: GPU `{report.gpu}` ({report.vramMb} MB) · CPU `{report.cpu}` ({report.cpuCores} cores) · RAM `{report.ramMb} MB` · OS `{report.os}`");
+            md.AppendLine($"- Note: {report.note}");
+            md.AppendLine();
+            md.AppendLine("| Scenario | Phase | Median ms | p95 ms | Max ms | Main / Render ms | GPU ms | Batches | SetPass | Tris | Clumps / Near / Flowers / Cover | Est. Blades | Scatter / FarTiles / FloorUploads | GC mean KB (max) |");
+            md.AppendLine("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---|---|");
+            foreach (var s in report.scenarios)
+            {
+                foreach (var p in new[] { s.cold, s.warm })
+                {
+                    string gpuStr = p.frameTimingGpuMs > 0.001f ? $"{p.frameTimingGpuMs:F2}" : "n/a";
+                    md.AppendLine($"| `{s.scenario}` | {p.phase} ({p.frames}f) | {p.medianMs:F2} | {p.p95Ms:F2} | {p.maxMs:F2} | {p.mainThreadMeanMs:F2} / {p.renderThreadMeanMs:F2} | {gpuStr} | {p.batches} | {p.setPass} | {p.triangles} | {p.grassClumps} / {p.grassNearClumps} / {p.grassFlowerClumps} / {p.grassCoverInstances} | {p.grassEstimatedBlades} | {p.scatterLive} / {p.farTiles} / {p.floorUploads} | {p.gcAllocMeanKb:F1} ({p.gcAllocMaxKb:F1}) |");
+                }
+            }
+            File.WriteAllText(Path.Combine(outDir, "v02-baseline.md"), md.ToString(), new UTF8Encoding(false));
         }
     }
 }

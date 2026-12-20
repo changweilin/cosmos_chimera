@@ -145,6 +145,40 @@ namespace Cosmimera.Bootstrap.Demo
 #if UNITY_EDITOR
         internal Cover? IsolatedCoverForTests { get; set; }
 #endif
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        internal int BuiltCellCountForTests => _cells.Count;
+        internal int WantedCellCountForTests => _wanted.Count;
+        internal float3 LastFocusForTests => _lastFocus;
+
+        internal int PendingBaseCellCountForTests
+        {
+            get
+            {
+                int n = 0;
+                foreach (long key in _wanted)
+                    if (!_cells.ContainsKey(key)) n++;
+                return n;
+            }
+        }
+
+        internal int PendingNearCellCountForTests
+        {
+            get
+            {
+                int n = 0;
+                foreach (Cell cell in _cells.Values)
+                    if (!cell.NearBuilt && !cell.Steep && InNearRing(cell)) n++;
+                return n;
+            }
+        }
+
+        internal void CopyCellCentresForTests(List<(float3 centre, bool nearBuilt, bool steep, int grassCount, int nearCount)> dst)
+        {
+            dst.Clear();
+            foreach (Cell cell in _cells.Values)
+                dst.Add((cell.Centre, cell.NearBuilt, cell.Steep, cell.GrassCount, cell.NearCount));
+        }
+#endif
         private readonly float[] _nearAltitude = new float[NearGrid * NearGrid];
         private float3 _lastFocus = new float3(float.NaN);
         private bool _dirty;

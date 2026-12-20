@@ -86,6 +86,276 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(Shader.GetGlobalVector("_CosmiFloorOrigin").w, Is.Zero);
         }
 
+        private static Color SampleFloorAt(float3 worldPos)
+        {
+            var mask = (Texture2D)Shader.GetGlobalTexture("_CosmiForestFloor");
+            Assert.That(mask, Is.Not.Null, "_CosmiForestFloor should be bound");
+            Vector4 origin = Shader.GetGlobalVector("_CosmiFloorOrigin");
+            Vector4 east = Shader.GetGlobalVector("_CosmiFloorEast");
+            Vector4 north = Shader.GetGlobalVector("_CosmiFloorNorth");
+            float3 delta = worldPos - new float3(origin.x, origin.y, origin.z);
+            float u = math.dot(delta, new float3(east.x, east.y, east.z)) + 0.5f;
+            float v = math.dot(delta, new float3(north.x, north.y, north.z)) + 0.5f;
+            return mask.GetPixelBilinear(u, v);
+        }
+
+        [Test]
+        public void Forest_floor_skips_small_moves_and_recenters_cleanly_past_threshold()
+        {
+            var floor = new ForestFloor(Season.Summer);
+            var config = new PlanetConfig(640f, new float3(10f, -5f, 30f));
+            float3 up = math.normalize(new float3(0.4f, 0.9f, -0.2f));
+            PlanetFrame frame = PlanetFrame.FromUp(up);
+            float3 focus = config.ToWorld(up, 2f);
+            float3 treePos = focus + frame.East * 6f;
+            try
+            {
+                floor.Add(1, treePos, ScatterShape.Tree, 6f, false);
+                floor.Refresh(focus, config);
+                Assert.That(floor.UploadCount, Is.EqualTo(1));
+                Assert.That(SampleFloorAt(treePos).r, Is.GreaterThan(0.9f));
+
+                // Sub-3 m move with no stand changes must not re-upload.
+                floor.Refresh(focus + frame.North * 2.5f, config);
+                Assert.That(floor.UploadCount, Is.EqualTo(1));
+
+                // Move > 3 m: re-centers and keeps peak contact at exact shader UV.
+                float3 moved = focus + frame.East * 5f;
+                floor.Refresh(moved, config);
+                Assert.That(floor.UploadCount, Is.EqualTo(2));
+                Vector4 origin = Shader.GetGlobalVector("_CosmiFloorOrigin");
+                Assert.That(Vector3.Distance(new Vector3(origin.x, origin.y, origin.z), (Vector3)moved), Is.LessThan(0.01f));
+                Assert.That(SampleFloorAt(treePos).r, Is.GreaterThan(0.9f));
+                Assert.That(SampleFloorAt(treePos).g, Is.GreaterThan(0.9f));
+            }
+            finally
+            {
+                floor.Release();
+            }
+        }
+
+        [Test]
+        public void Forest_floor_keeps_peak_contact_without_drift_on_steep_slopes()
+        {
+            var floor = new ForestFloor(Season.Spring);
+            var config = new PlanetConfig(640f, float3.zero);
+            float3 up = math.normalize(new float3(0.2f, 0.95f, 0.1f));
+            PlanetFrame frame = PlanetFrame.FromUp(up);
+            float3 focus = config.ToWorld(up, 0f);
+            float3 highTree = config.ToWorld(math.normalize(up + frame.East * (10f / 640f)), 8f);
+            float3 lowTree = config.ToWorld(math.normalize(up - frame.East * (10f / 640f)), -8f);
+            try
+            {
+                floor.Add(1, highTree, ScatterShape.Tree, 6f, false);
+                floor.Add(2, lowTree, ScatterShape.Tree, 6f, false);
+                floor.Refresh(focus, config);
+                Assert.That(SampleFloorAt(highTree).r, Is.GreaterThan(0.9f), "up-slope contact peak");
+                Assert.That(SampleFloorAt(lowTree).r, Is.GreaterThan(0.9f), "down-slope contact peak");
+                Assert.That(SampleFloorAt(focus).r, Is.Zero, "mid-slope between trees stays clear");
+            }
+            finally
+            {
+                floor.Release();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Forest_floor_clears_removed_and_detached_trees_on_live_scatter_field()
+        {
+            float3 up = math.normalize(new float3(0f, 1f, 0.2f));
+            var config = new PlanetConfig(640f, float3.zero);
+            var planner = new Cosmimera.WorldGen.ScatterPlanner(config, 12345, "verdant_planet", _ => 0f, null, null,
+                _ => 0.8f, (d, roll) => ScatterBiomes.BiomeOf("forest"));
+            var destroyed = new HashSet<long>();
+            var root = new GameObject("floor-live-test");
+            _roots.Add(root);
+            ScatterField field = root.AddComponent<ScatterField>();
+            field.Configure(config, planner, "verdant_planet", () => config.ToWorld(up, 0f),
+                Shader.Find("Cosmimera/ToonOutlined"), destroyed.Contains);
+            yield return null;
+            yield return null;
+
+            var items = new List<(long key, float3 pos, ScatterShape shape, float size)>();
+            field.CopyLiveItemsForTests(items);
+            var trees = items.FindAll(i => i.shape == ScatterShape.Tree && math.distance(i.pos, config.ToWorld(up, 0f)) < 20f);
+            Assert.That(trees.Count, Is.GreaterThanOrEqualTo(2), "need two trees near focus to test Remove and Detach");
+
+            var removed = trees[0];
+            var detached = trees[1];
+            int standsBefore = field.ForestFloorStandCountForTests;
+            Assert.That(SampleFloorAt(removed.pos).r, Is.GreaterThan(0.5f));
+            Assert.That(SampleFloorAt(detached.pos).r, Is.GreaterThan(0.5f));
+
+            destroyed.Add(removed.key);
+            field.Remove(removed.key);
+            GameObject detachedGo = field.Detach(detached.key);
+            if (detachedGo != null) _roots.Add(detachedGo);
+            yield return null;
+            yield return null;
+
+            Assert.That(field.ForestFloorStandCountForTests, Is.EqualTo(standsBefore - 2));
+            // Verify no surviving overlapping stand masks the cleared spot.
+            bool removedCovered = items.Exists(i => i.key != removed.key && i.key != detached.key &&
+                math.distance(i.pos, removed.pos) < math.max(1f, i.size * 0.7f));
+            bool detachedCovered = items.Exists(i => i.key != removed.key && i.key != detached.key &&
+                math.distance(i.pos, detached.pos) < math.max(1f, i.size * 0.7f));
+            if (!removedCovered) Assert.That(SampleFloorAt(removed.pos).r, Is.Zero, "removed tree shadow cleared");
+            if (!detachedCovered) Assert.That(SampleFloorAt(detached.pos).r, Is.Zero, "detached tree shadow cleared");
+        }
+
+        [UnityTest]
+        public IEnumerator Forest_floor_survives_overlapping_planet_switch_and_disable_reenable()
+        {
+            float3 upA = math.normalize(new float3(0.3f, 0.9f, 0.2f));
+            float3 upB = math.normalize(new float3(-0.4f, 0.8f, -0.3f));
+            ScatterField fieldA = Field(640f, float3.zero, upA);
+            fieldA.enabled = true;
+            yield return null;
+            yield return null;
+            Texture texA = Shader.GetGlobalTexture("_CosmiForestFloor");
+            Assert.That(texA, Is.Not.Null);
+            Assert.That(Shader.GetGlobalVector("_CosmiFloorOrigin").w, Is.GreaterThan(0f));
+
+            // Disable -> release globals; re-enable -> re-stamp live stands.
+            int stands = fieldA.ForestFloorStandCountForTests;
+            Assert.That(stands, Is.GreaterThan(0));
+            fieldA.enabled = false;
+            Assert.That(Shader.GetGlobalVector("_CosmiFloorOrigin").w, Is.Zero);
+            Assert.That(Shader.GetGlobalTexture("_CosmiForestFloor"), Is.Null);
+            fieldA.enabled = true;
+            yield return null;
+            yield return null;
+            Assert.That(Shader.GetGlobalVector("_CosmiFloorOrigin").w, Is.GreaterThan(0f));
+            Assert.That(Shader.GetGlobalTexture("_CosmiForestFloor"), Is.Not.Null);
+            Assert.That(fieldA.ForestFloorStandCountForTests, Is.EqualTo(stands));
+
+            // Overlapping planet switch: destroying A must not clear B's globals.
+            ScatterField fieldB = Field(640f, new float3(2000f, 0f, 0f), upB);
+            fieldB.enabled = true;
+            yield return null;
+            yield return null;
+            Texture texB = Shader.GetGlobalTexture("_CosmiForestFloor");
+            Assert.That(texB, Is.Not.Null);
+            Assert.That(texB, Is.Not.SameAs(texA));
+
+            Object.Destroy(fieldA.gameObject);
+            yield return null;
+            Assert.That(Shader.GetGlobalVector("_CosmiFloorOrigin").w, Is.GreaterThan(0f));
+            Assert.That(Shader.GetGlobalTexture("_CosmiForestFloor"), Is.SameAs(texB));
+
+            // Disabling B then destroying it must leave no leaked global residue.
+            fieldB.enabled = false;
+            Object.Destroy(fieldB.gameObject);
+            yield return null;
+            Assert.That(Shader.GetGlobalVector("_CosmiFloorOrigin").w, Is.Zero);
+            Assert.That(Shader.GetGlobalTexture("_CosmiForestFloor"), Is.Null);
+        }
+
+        [TestCase(1f, 1f, 0f)]
+        [TestCase(1f, 1f, 1f)]
+        [TestCase(0.01f, 1f, 0f)]
+        public void Forest_floor_stamps_across_cube_face_seams_corners_and_poles(float x, float y, float z)
+        {
+            float3 up = math.normalize(new float3(x, y, z));
+            var config = new PlanetConfig(640f, float3.zero);
+            var planner = new Cosmimera.WorldGen.ScatterPlanner(config, 12345, "verdant_planet", _ => 0f, null, null,
+                _ => 0.8f, (d, roll) => ScatterBiomes.BiomeOf("forest"));
+            var root = new GameObject($"floor-seam-{x}-{y}-{z}");
+            _roots.Add(root);
+            ScatterField field = root.AddComponent<ScatterField>();
+            field.enabled = false;
+            field.Configure(config, planner, "verdant_planet", () => config.ToWorld(up, 0f),
+                Shader.Find("Cosmimera/ToonOutlined"), null);
+            Call(field, "Refresh", config.ToWorld(up, 0f));
+            field.SendMessage("LateUpdate");
+
+            var items = new List<(long key, float3 pos, ScatterShape shape, float size)>();
+            field.CopyLiveItemsForTests(items);
+            int checkedTrees = 0;
+            float3 focus = config.ToWorld(up, 0f);
+            foreach (var item in items)
+            {
+                if (item.shape != ScatterShape.Tree || math.distance(item.pos, focus) > 18f) continue;
+                Assert.That(SampleFloorAt(item.pos).r, Is.GreaterThan(0.5f), $"tree {item.key} at seam ({x},{y},{z})");
+                checkedTrees++;
+            }
+
+            Assert.That(checkedTrees, Is.GreaterThan(0), $"expected trees near ({x},{y},{z})");
+        }
+
+#if UNITY_EDITOR
+        [UnityTest]
+        [Timeout(180000)]
+        public IEnumerator Forest_floor_tracks_run_session_enable_disable_and_destroy()
+        {
+            const string Copy = "Assets/_Project/Data/Copy/";
+            const string Shaders = "Assets/_Project/Art/Shaders/";
+            var db = UnityEditor.AssetDatabase.LoadAssetAtPath<Cosmimera.GameData.GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
+            var wild = new List<Cosmimera.GameData.CreatureDef>();
+            var party = new List<Cosmimera.GameData.CreatureDef>();
+            Cosmimera.GameData.PlanetTypeDef type = null;
+            foreach (Cosmimera.GameData.GameDef d in db.All)
+            {
+                if (d is Cosmimera.GameData.CreatureDef c) (c.LineId.StartsWith("starter_") ? party : wild).Add(c);
+                else if (d is Cosmimera.GameData.PlanetTypeDef t && t.Id == "verdant_planet") type = t;
+            }
+            party.RemoveAll(c => c.Stage != Cosmimera.GameData.CreatureStage.Adult);
+            string balanceJson = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(Copy + "balance.json").text;
+            var progression = Cosmimera.Creatures.Progression.FromJson(balanceJson);
+            var copy = new DemoCopy("zh-TW",
+                UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(Copy + "strings.json").text,
+                UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(Copy + "names.json").text,
+                UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(Copy + "affixes.json").text,
+                UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(Copy + "region-themes.json").text,
+                UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(Copy + "quest-templates.json").text,
+                UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(Copy + "boss-epithets.json").text);
+
+            var session = new GameObject("RunFloorLifecycle").AddComponent<RunSession>();
+            _roots.Add(session.gameObject);
+            session.Configure(copy, Cosmimera.Combat.CombatBalance.FromJson(balanceJson),
+                UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>("Assets/_Project/Settings/Input/InputSystem_Actions.inputactions"),
+                UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Bootstrap/SandboxTerrain.mat"),
+                new RunSetup
+                {
+                    PlanetType = type, Seed = 2026, Season = Season.Summer, Radius = 640f, BossStage = Cosmimera.GameData.CreatureStage.Adult,
+                    Party = party, PartyIds = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Range(1, party.Count)),
+                    PartyExp = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Repeat(progression.XpThreshold(progression.StarterLevel), party.Count)),
+                    Progression = progression,
+                    Materials = Cosmimera.Creatures.MaterialDrops.FromJson(balanceJson),
+                    EnvMaterials = Cosmimera.Combat.EnvMaterials.FromJson(UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(Copy + "env-materials.json").text),
+                }, wild, _ => { },
+                UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>(Shaders + "ToonTerrain.shader"),
+                UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>(Shaders + "ToonOutlined.shader"),
+                UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>(Shaders + "Stars.shader"),
+                new SceneryShaders(
+                    UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>(Shaders + "ToonSky.shader"),
+                    UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>(Shaders + "ToonGrass.shader"),
+                    UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>(Shaders + "ToonWater.shader"),
+                    UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>(Shaders + "ToonScenery.shader")));
+            float deadline = Time.realtimeSinceStartup + 60f;
+            while (!session.StartedForTests && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(session.StartedForTests, Is.True);
+            yield return null;
+            yield return null;
+
+            ScatterField scatter = session.GetComponent<ScatterField>();
+            Assert.That(scatter, Is.Not.Null);
+            Assert.That(Shader.GetGlobalVector("_CosmiFloorOrigin").w, Is.GreaterThan(0f));
+            scatter.enabled = false;
+            Assert.That(Shader.GetGlobalVector("_CosmiFloorOrigin").w, Is.Zero);
+            scatter.enabled = true;
+            yield return null;
+            yield return null;
+            Assert.That(Shader.GetGlobalVector("_CosmiFloorOrigin").w, Is.GreaterThan(0f));
+
+            Object.Destroy(session.gameObject);
+            _roots.Remove(session.gameObject);
+            yield return null;
+            Assert.That(Shader.GetGlobalVector("_CosmiFloorOrigin").w, Is.Zero);
+            Assert.That(Shader.GetGlobalTexture("_CosmiForestFloor"), Is.Null);
+        }
+#endif
+
         [TestCase(320f)]
         [TestCase(640f)]
         [TestCase(1280f)]

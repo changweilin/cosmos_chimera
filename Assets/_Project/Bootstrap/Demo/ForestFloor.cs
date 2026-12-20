@@ -21,8 +21,12 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Color32[] _pixels = new Color32[Resolution * Resolution];
         private readonly Season _season;
         private Texture2D _texture;
-        private float3 _centre;
+        private float3 _centre = new float3(float.NaN);
         private bool _dirty = true;
+
+        internal int StandCount => _stands.Count;
+        internal int UploadCount { get; private set; }
+        internal Texture2D TextureForTests => _texture;
 
         internal ForestFloor(Season season) => _season = season;
 
@@ -39,18 +43,19 @@ namespace Cosmimera.Bootstrap.Demo
 
             float crown = shape == ScatterShape.Tree ? size * (bare ? 0.4f : 0.62f) : 0f;
             _stands[key] = (point, math.max(0.36f, root), crown);
-            if (math.distancesq(point, _centre) < Width * Width) _dirty = true;
+            if (math.all(math.isfinite(_centre)) && math.distancesq(point, _centre) < Width * Width) _dirty = true;
         }
 
         internal void Remove(long key)
         {
-            if (_stands.Remove(key, out var stand) && math.distancesq(stand.point, _centre) < Width * Width)
+            if (_stands.Remove(key, out var stand) && math.all(math.isfinite(_centre)) &&
+                math.distancesq(stand.point, _centre) < Width * Width)
                 _dirty = true;
         }
 
         internal void Refresh(float3 focus, in PlanetConfig config)
         {
-            if (!_dirty && math.distancesq(_centre, focus) < 9f) return;
+            if (!_dirty && math.all(math.isfinite(_centre)) && math.distancesq(_centre, focus) < 9f) return;
             _dirty = false;
             _centre = focus;
             PlanetFrame frame = PlanetFrame.FromUp(config.ToDirection(focus));
@@ -67,6 +72,7 @@ namespace Cosmimera.Bootstrap.Demo
                     { name = "ForestFloor", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             _texture.SetPixels32(_pixels);
             _texture.Apply(false, false);
+            UploadCount++;
             Shader.SetGlobalTexture(Map, _texture);
             Shader.SetGlobalVector(Origin, new Vector4(focus.x, focus.y, focus.z, 1f + (int)_season));
             Shader.SetGlobalVector(East, (Vector3)(frame.East / Width));

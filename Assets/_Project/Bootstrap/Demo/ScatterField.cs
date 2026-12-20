@@ -539,7 +539,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public void Remove(long key)
         {
-            _floor.Remove(key);
+            _floor?.Remove(key);
             ItemGone?.Invoke(key);
             if (!_live.TryGetValue(key, out List<GameObject> objects) || objects.Count == 0)
             {
@@ -564,7 +564,7 @@ namespace Cosmimera.Bootstrap.Demo
         public GameObject Detach(long key)
         {
             _detached.Add(key);
-            _floor.Remove(key);
+            _floor?.Remove(key);
             ItemGone?.Invoke(key);
             if (!_live.TryGetValue(key, out List<GameObject> objects) || objects.Count == 0)
             {
@@ -672,7 +672,8 @@ namespace Cosmimera.Bootstrap.Demo
             root.transform.rotation = Quaternion.LookRotation((Vector3)frame.North, (Vector3)frame.Up) *
                                       Quaternion.AngleAxis(item.YawDeg, Vector3.up);
             Build(root.transform, item, _looks[item.KindIndex]);
-            _floor.Add(key, world, item.Shape, item.SizeM, _looks[item.KindIndex].Archetype == SceneryArchetype.Snag);
+            bool bare = Form(_looks[item.KindIndex], Hash(item.CellKey)).Archetype == SceneryArchetype.Snag;
+            _floor.Add(key, world, item.Shape, item.SizeM, bare);
             objects.Add(root);
         }
 
@@ -1013,6 +1014,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void OnDestroy()
         {
+            _floor?.Release();
             foreach (Material m in _materials.Values)
             {
                 if (m != null)
@@ -1029,6 +1031,27 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
         }
+
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        internal int ForestFloorStandCountForTests => _floor?.StandCount ?? 0;
+        internal int ForestFloorUploadCountForTests => _floor?.UploadCount ?? 0;
+        internal int PendingCellCountForTests => _pending.Count;
+        internal float3 LastFocusForTests => _lastFocus;
+
+        internal void CopyLiveItemsForTests(List<(long key, float3 pos, ScatterShape shape, float size)> dst)
+        {
+            dst.Clear();
+            foreach (var pair in _live)
+            {
+                if (pair.Value.Count == 0) continue;
+                if (_planner.TryGetItem(pair.Key, out ScatterItem item))
+                {
+                    float3 world = _config.ToWorld(item.Direction, item.AltitudeM - 0.1f);
+                    dst.Add((pair.Key, world, item.Shape, item.SizeM));
+                }
+            }
+        }
+#endif
 
         private static Color Tone(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, 1f);
 

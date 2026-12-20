@@ -82,6 +82,9 @@ namespace Cosmimera.Bootstrap.Demo
             public MeshFilter Filter;
             public Mesh Mesh;
             public bool Built;
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            public readonly List<(long key, float3 world, float scaledSize, FarShape shape)> ItemsForTests = new();
+#endif
         }
 
 
@@ -106,6 +109,19 @@ namespace Cosmimera.Bootstrap.Demo
 
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
         internal bool KeepMeshReadableForTests { get; set; }
+        internal float RadiusMForTests => _radiusM;
+        internal float3 LastFocusForTests => _lastFocus;
+        internal Vector4 FarFadeForTests => _material != null ? _material.GetVector(FarFadeId) : Vector4.zero;
+
+        internal void CopyBuiltTileItemsForTests(List<(long key, float3 world, float scaledSize, FarShape shape)> dst)
+        {
+            dst.Clear();
+            foreach (Tile tile in _tiles.Values)
+            {
+                if (!tile.Built) continue;
+                for (int i = 0; i < tile.ItemsForTests.Count; i++) dst.Add(tile.ItemsForTests[i]);
+            }
+        }
 #endif
 
 
@@ -262,6 +278,9 @@ namespace Cosmimera.Bootstrap.Demo
         {
             Tile tile = _tiles[id];
             tile.Built = true;
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            tile.ItemsForTests.Clear();
+#endif
             _vertices.Clear();
             _normals.Clear();
             _colors.Clear();
@@ -315,6 +334,9 @@ namespace Cosmimera.Bootstrap.Demo
                     FarSceneryMeshes.Append(shape, _vertices, _normals, _colors, _anchors, _triangles,
                         new Vector3(world.x, world.y, world.z), rotation, new Vector3(width, scaledSize, width), farBody, farAccent, farTop);
                     BakeAtmosphericRidgeGradient(startVert, _vertices.Count, world, frame, scaledSize, altBand);
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                    tile.ItemsForTests.Add((key, world, scaledSize, shape));
+#endif
                 }
             }
 

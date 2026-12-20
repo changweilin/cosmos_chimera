@@ -675,6 +675,46 @@ namespace Cosmimera.Bootstrap.Demo
             _nowMs += deltaMs;
         }
 
+        /// <summary>Pins the simulation clock and immediately updates sky and lighting (V01 reproducible captures).</summary>
+        /// <remarks>Pre: the run landed; nowMs >= 0. Post: _nowMs == nowMs and sky reflects local time. Side effects: _nowMs, camera brain disabled, sky/sun.</remarks>
+        internal void SetSimulationTimeForTests(long nowMs)
+        {
+            Contract.Requires(_started && nowMs >= 0, "landed run and nowMs >= 0 required");
+            _nowMs = nowMs;
+            SyncSkyForTests();
+        }
+
+        internal Vector3 SunDirectionForTests => RenderSettings.sun != null ? RenderSettings.sun.transform.forward : Vector3.down;
+        internal Vector3 CameraForwardForTests => _rig.Camera.transform.forward;
+        internal Quaternion CameraRotationForTests => _rig.Camera.transform.rotation;
+        internal float CameraFovForTests => _rig.Camera.fieldOfView;
+
+        internal void CaptureBacklitTreeForTests(string path, Transform model)
+        {
+            Transform tree = model.parent;
+            float size = model.localScale.y;
+            Vector3 up = tree.up;
+            Vector3 centre = tree.position + up * (size * 0.48f);
+            Vector3 sunForward = SunDirectionForTests;
+            // Place camera on the shadow side looking through the crown toward the sun.
+            Vector3 tangent = Vector3.ProjectOnPlane(sunForward, up);
+            if (tangent.sqrMagnitude < 1e-4f) tangent = tree.forward;
+            tangent.Normalize();
+            float dist = size * 1.35f;
+            Vector3 eye = centre + tangent * dist - up * (size * 0.22f);
+            float3 eyeDir = _rig.Config.ToDirection(eye);
+            float3 minEye = _rig.Config.ToWorld(eyeDir, _rig.SurfaceHeight(eyeDir) + 1.2f);
+            if (math.dot((float3)eye - minEye, eyeDir) < 0f) eye = minEye;
+            _rig.Camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(centre - eye, up));
+            RenderCameraTo(path);
+        }
+
+        internal void CapturePoseForTests(string path, Vector3 eye, Vector3 lookAt, Vector3 up)
+        {
+            _rig.Camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(lookAt - eye, up));
+            RenderCameraTo(path);
+        }
+
         internal WeatherControlResult SummonForCapture(WeatherKind kind) => ApplyLocalWeather(kind, true);
         internal WeatherControlResult DispelForCapture() => _weatherControl.TryDispelExotics(
             _weather.RegionAt(_rig.Config.ToDirection(PlayerPosition())), _nowMs, true);

@@ -30,10 +30,10 @@
 
 | ID | 目標與修改入口 | 前置 | 驗收證據 | 狀態 |
 |---|---|---|---|---|
-| V01 | 建立可重跑的定鏡與動態路線。擴充 SeasonCaptureTests、MeadowCaptureTests，保存種子、鏡位、時間、天氣與品質設定 | 無 | 重跑能對齊角色和樹木位置。涵蓋樹根、逆光、林緣、遠景及移動路線，保留原始畫面和對照索引 | ⬜ |
-| V02 | 建立 PC 成本基準。用 PerfProbeTests、RuntimePerformanceMonitor 量測密林、花海、暴風與高空移動 | 無 | 分開記錄冷啟動與暖機，列硬體、解析度、幀時間中位數與 p95、批次、記憶體、GC，能取得時分列 CPU / GPU | ⬜ |
-| V03 | 追查 LOD 斷層。檢查 GrassField、ScatterField、FarScenery 的距離、更新步長和載入佇列 | 無 | 步行、衝刺、滑翔往返 14 m、30 m、72–96 m 及實際外圈，逐段記錄消失、雙影、忽大忽小與遮擋位置 | ⬜ |
-| V04 | 檢查接觸陰影生命週期。ForestFloor、ScatterFieldTests、RunSession | 無 | 追蹤移動重建、重疊樹石、砍倒、Detach、換星、停用重啟、坡地與球面接縫。無舊陰影、漂移或跨場景殘留 | ⬜ |
+| V01 | 建立可重跑的定鏡與動態路線。擴充 SeasonCaptureTests、MeadowCaptureTests，保存種子、鏡位、時間、天氣與品質設定 | 無 | 重跑能對齊角色和樹木位置。涵蓋樹根、逆光、林緣、遠景及移動路線，保留原始畫面和對照索引（`Logs/V01/baseline/`，61 PNG + `season-manifest.json` + `meadow-manifest.json` + HTML 索引；`Repeat_capture_aligns_character_and_tree_positions` 通過） | ✅ |
+| V02 | 建立 PC 成本基準。用 PerfProbeTests、RuntimePerformanceMonitor 量測密林、花海、暴風與高空移動 | 無 | 分開記錄冷啟動與暖機，列硬體、解析度、幀時間中位數與 p95、批次、記憶體、GC，能取得時分列 CPU / GPU（`Logs/V02/baseline/v02-baseline.{md,json}` + 4 張 PNG；RTX 3060 / 1080p Editor 相對基準；Deck 800p 實機待測） | ✅ |
+| V03 | 追查 LOD 斷層。檢查 GrassField、ScatterField、FarScenery 的距離、更新步長和載入佇列 | 無 | 步行、衝刺、滑翔往返 14 m、30 m、72–96 m 及實際外圈，逐段記錄消失、雙影、忽大忽小與遮擋位置（`Logs/V03/baseline/lod-audit.{md,json}` + 6 張邊界 PNG；雙影峰值 114–117 棵於 72–115 m、高空弦弧差 13.40 m、散佈佇列峰值 30–36） | ✅ |
+| V04 | 檢查接觸陰影生命週期。ForestFloor、ScatterFieldTests、RunSession | 無 | 追蹤移動重建、重疊樹石、砍倒、Detach、換星、停用重啟、坡地與球面接縫。無舊陰影、漂移或跨場景殘留（`Logs/V04/summary.md`；已補 NaN 初值防護、空值防護、`Form` 判定一致與 `OnDestroy` 釋放；8 項 PlayMode 全過） | ✅ |
 | V05 | 修正林地遮蔽圖的抖動與更新成本。ForestFloor、CosmiBiome.hlsl | V02、V04 | 比較 3 m 更新點與 16–24 m 淡出區，量測紋理上傳次數、耗時及邊界變化。靜止無變化時不重傳 | ⬜ |
 | V06 | 修正近距離浮草、穿坡和裸露帶。GrassField 的取樣、埋根及縮放 | V01、V03 | 以低視角跨坡、岸線、道路、岩腳與立方體面邊緣，草根貼地，路面、雪線與河床仍符合原限制 | ⬜ |
 | V07 | 修正中遠景輪廓交接。FarScenery、FarSceneryMeshes、ToonScenery.shader | V03 | 比較近遠樹冠寬高、枯樹分叉與樹種剪影。轉身和快速移動時無明顯空窗、重複樹冠或整排升降 | ⬜ |
