@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: mythic_thunder_zenith_overload
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: mythic_thunder_zenith_overload
+  lineId: line_mythic_thunder_garuda
+  stage: 3
+  sizeClass: 3
+  aiStyle: 2
+  bodyPlan: 2
+  niches:
+  - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 11400000, guid: 23f89a35de1fa274e92043da52d6e4fe, type: 2}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 6e0000006400000064000000690000005f0000006400000078000000af000000960000002d000000
+  mastery:
+  - element: 6
+    value: 80
+  - element: 7
+    value: 125
+  - element: 8
+    value: 125
+  stats:
+    hp: 108
+    speed: 156
+    yinAtk: 90
+    yangAtk: 174
+    yinDef: 84
+    yangDef: 108
+  signatureMove: {fileID: 11400000, guid: 571cd6b8961b69d4faa77daec8a4361f, type: 2}
+  trait: {fileID: 11400000, guid: c30c262807b0dd943831a0886726c04f, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u5927\u9D6C\u91D1\u7FC5\u9CE5 \xD7 \u5782\u5929\u938F\u91D1\u5203\u7FBD\u3001\u96F7\u5149\u65E5\u8F2A\u51A0\u74B0\",\"stage_look\":\"\u8D85\u8F09\u6642\u4E3B\u98DB\u7FBD\u96E2\u9AD4\u6D6E\u6E38\u5982\u91D1\u8272\u96F7\u621F\u9663\u5217\uFF0C\u4E09\u91CD\u540C\u5FC3\u65E5\u8F2A\u8FF8\u767C\u71BE\u9752\u96F7\u5F27\u3002\",\"role\":\"\u6975\u967D\u8FC5\u8972\u88C1\u6C7A\uFF08\u96F7/\u5149\u96D9125\uFF09\uFF1A\u958B\u5C40\u9032\u5834\u96D9\u5C08\u7CBE\u8207\u79FB\u901F\u66B4\u6F32\uFF0C\u9577\u8DDD\u8CAB\u7A7F\u58D3\u5236\",\"palette\":\"\u8056\u6F54\u96FB\u767D\u3001\u5782\u5929\u714C\u91D1\u3001\u9AD8\u58D3\u96FB\u9752\",\"design_prototypes\":[\"\u5927\u9D6C\u91D1\u7FC5\u9CE5\",\"\u5782\u5929\u938F\u91D1\u5203\u7FBD\",\"\u96F7\u5149\u65E5\u8F2A\u51A0\u74B0\"],\"base_entity\":\"supernatural-bio\",\"morphology_primary\":\"bio-totem\",\"morphology_secondary\":[\"bio-element\"],\"sensitivity\":\"review\"}"
+  needsSensitivityReview: 1
+  mythic: 1
+  affixCategory: 0

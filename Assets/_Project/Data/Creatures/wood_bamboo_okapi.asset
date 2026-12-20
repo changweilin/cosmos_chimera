@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: wood_bamboo_okapi
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: wood_bamboo_okapi
+  lineId: line_wood_bamboo_okapi
+  stage: 2
+  sizeClass: 2
+  aiStyle: 0
+  bodyPlan: 1
+  niches:
+  - niche: {fileID: 11400000, guid: 874d11c0092756d438b15f4af69cc211, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: cc23bcd8b9e99bb44aa110664d3e6390, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 11400000, guid: c6f2355a16d023641ac7862c47276c7a, type: 2}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 640000009b000000780000005f0000005f000000370000005f0000005f0000005f0000005f000000
+  mastery:
+  - element: 1
+    value: 125
+  - element: 2
+    value: 100
+  - element: 4
+    value: 30
+  - element: 8
+    value: 45
+  stats:
+    hp: 86
+    speed: 94
+    yinAtk: 102
+    yangAtk: 36
+    yinDef: 54
+    yangDef: 48
+  signatureMove: {fileID: 11400000, guid: 61ba6a20c4b50d54d84b85d1645d54cc, type: 2}
+  trait: {fileID: 11400000, guid: a5f3773c4a186344f8e325a833c53923, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u6797\u68F2\u970D\u52A0\u72D3 \xD7 \u4E2D\u7A7A\u7FE0\u7AF9\u9577\u89D2\u3001\u9732\u6C34\u85E4\u8513\u817F\u6591\",\"stage_look\":\"\u4FEE\u9577\u5178\u96C5\u7684\u6210\u5E74\u7FE0\u7AF9\u970D\u52A0\u72D3\uFF0C\u4E09\u7BC0\u4E2D\u7A7A\u7FE0\u7AF9\u9577\u89D2\u672B\u7AEF\u958B\u51FA\u88C2\u74E3\u5439\u53E3\uFF0C\u80A9\u80CC\u5782\u639B\u9732\u73E0\u85E4\u66FC\u3002\",\"role\":\"\u4E2D\u8DDD\u96E2\u63A7\u8DDD\u7A7F\u523A\u624B\uFF1A\u85C9\u4E2D\u7A7A\u7AF9\u89D2\u767C\u5C04\u9AD8\u58D3\u6728\u9748\u9577\u69CD\uFF0C\u914D\u5408\u6D41\u9AD4\u8EAB\u6CD5\u4FDD\u6301\u5B89\u5168\u8DDD\u96E2\",\"palette\":\"\u6797\u852D\u6817\u8910\u3001\u6625\u7AF9\u5AE9\u7FE0\u3001\u9727\u9732\u5976\u767D\",\"design_prototypes\":[\"\u6797\u68F2\u970D\u52A0\u72D3\",\"\u4E2D\u7A7A\u7FE0\u7AF9\u9577\u89D2\",\"\u9732\u6C34\u85E4\u8513\u817F\u6591\"],\"base_entity\":\"natural-bio\",\"morphology_primary\":\"bio-nature\",\"morphology_secondary\":[\"bio-element\"],\"archetype\":\"arch_meduu_ribtal\",\"region\":\"\u5927\u6D0B\u6D32\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

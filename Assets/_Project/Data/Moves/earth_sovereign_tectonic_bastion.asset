@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fee4a263ad2320140be20f5f8b40d8df, type: 3}
+  m_Name: earth_sovereign_tectonic_bastion
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.MoveDef
+  id: earth_sovereign_tectonic_bastion
+  element: 4
+  kind: 2
+  power: 84
+  hasEffect: 1
+  effect:
+    type: 12
+    anyElement: 0
+    element: 0
+    delta: 0
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 4
+    buildup: 65
+  effectDurationMs: 0
+  fieldDurationMs: 0
+  cooldownMs: 4800
+  windupMs: 400
+  accuracy: 95
+  rangeClass: 0
+  shape: 6
+  baseRangeMm: 2400
+  movement: 0
+  origin: 0
+  star: 3
+  polarity: 0
+  hasDowngraded: 1
+  downPower: 72
+  downCooldownMs: -1
+  downAccuracy: -1
+  downHasEffect: 1
+  downEffect:
+    type: 12
+    anyElement: 0
+    element: 0
+    delta: 0
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 4
+    buildup: 39
+  downEffectDurationMs: -1
+  effectChance: 100
+  selfCostHpPercent: 0
+  selfEffects:
+  - type: 11
+    anyElement: 0
+    element: 0
+    delta: 18
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  selfEffectDurationMs: 4500
+  downEffectChance: -1
+  downSelfCostHpPercent: -1
+  downHasSelfEffects: 1
+  downSelfEffects:
+  - type: 11
+    anyElement: 0
+    element: 0
+    delta: 11
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  downSelfEffectDurationMs: -1

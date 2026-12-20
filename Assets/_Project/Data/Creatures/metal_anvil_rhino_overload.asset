@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: metal_anvil_rhino_overload
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: metal_anvil_rhino_overload
+  lineId: line_metal_anvil_rhino
+  stage: 3
+  sizeClass: 3
+  aiStyle: 2
+  bodyPlan: 1
+  niches:
+  - niche: {fileID: 11400000, guid: 13c0a69aeebcda348bb767dacc987105, type: 2}
+    weight: 5
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 11400000, guid: a630e953a728b754bb1bd0b181afbd14, type: 2}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 8c000000640000005000000046000000820000005f0000005f000000640000005f0000005f000000
+  mastery:
+  - element: 0
+    value: 125
+  - element: 3
+    value: 100
+  - element: 4
+    value: 75
+  stats:
+    hp: 158
+    speed: 84
+    yinAtk: 65
+    yangAtk: 144
+    yinDef: 118
+    yangDef: 151
+  signatureMove: {fileID: 11400000, guid: 45a18807d1d7e434d89331b6bf79e7f4, type: 2}
+  trait: {fileID: 11400000, guid: 893cd60e5701882458a180ef71f1841a, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u91CD\u88DD\u56DB\u8DB3\u7280\u725B \xD7 \u935B\u9020\u9435\u7827\u9F3B\u89D2\u3001\u7194\u7210\u6563\u71B1\u88DD\u7532\",\"role\":\"\u91CD\u88DD\u7834\u9663\u885D\u92D2\u5766\u514B\uFF1A\u9AD8\u751F\u547D\u8207\u967D\u653B\u967D\u9632\uFF0C\u84C4\u71B1\u885D\u649E\u4E26\u4EE5\u9435\u7827\u91CD\u64CA\u9707\u88C2\u6575\u9663\",\"palette\":\"\u935B\u92FC\u5CA9\u7070\u3001\u62C9\u7D72\u6697\u92FC\u3001\u4EAE\u935B\u9435\u7827\u92FC\u3001\u53E4\u9285\u925A\u91D8\u3001\u7194\u7210\u9918\u71FC\u6A58\",\"design_prototypes\":[\"\u91CD\u88DD\u56DB\u8DB3\u7280\u725B\",\"\u9435\u5320\u9435\u7827\",\"\u9AD8\u6EAB\u5730\u71B1\u7194\u7210\"],\"base_entity\":\"natural-bio\",\"morphology_primary\":\"bio-artifact\",\"morphology_secondary\":[\"bio-nature\"],\"name_zh\":\"\u8D85\u8F09\u5DE8\u7827\u7194\u935B\u7280\",\"name_en\":\"Anvilrhino
+    Overload\",\"stage_look\":\"\u7A81\u7834\u71B1\u529B\u81E8\u754C\u7684\u8D85\u8F09\u5DE8\u7378\uFF0C\u80A9\u5F8C\u61F8\u6D6E\u4EAE\u92FC\u5DE8\u7827\u795E\u74B0\u8207\u516D\u7247\u5E7E\u4F55\u6563\u71B1\u9C2D\u9663\u5217\uFF0C\u6B63\u9762\u81C9\u90E8\u8996\u7DDA\u5B8C\u5168\u66A2\u901A\u3002\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

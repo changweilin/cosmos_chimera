@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: wind_frigate_skimmer
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: wind_frigate_skimmer
+  lineId: line_wind_frigate_glider
+  stage: 1
+  sizeClass: 1
+  aiStyle: 1
+  bodyPlan: 2
+  niches:
+  - niche: {fileID: 11400000, guid: b2a8acbba631c7645a9702d3cb8661a4, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 11400000, guid: 70f8d1401c7ec6841b8b8e7f00434d04, type: 2}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 45
+  evolutionMaterials:
+  - element: 6
+    tier: 2
+    qty: 5
+  resist: 640000005f0000005f0000005f000000370000005f0000009b000000780000005f0000005f000000
+  mastery:
+  - element: 2
+    value: 45
+  - element: 6
+    value: 125
+  - element: 7
+    value: 100
+  - element: 8
+    value: 30
+  stats:
+    hp: 65
+    speed: 98
+    yinAtk: 32
+    yangAtk: 85
+    yinDef: 58
+    yangDef: 62
+  signatureMove: {fileID: 11400000, guid: 73e8070d6ad91ce48a360c6953df1935, type: 2}
+  trait: {fileID: 11400000, guid: 303dbb0e059998349871cfc6d7e0f9df, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u9060\u6D0B\u8ECD\u8266\u9CE5 \xD7 \u6C23\u58D3\u8D64\u7D05\u5589\u56CA\u3001\u6298\u89D2\u71D5\u5C3E\u98DB\u7FFC\",\"stage_look\":\"\u96D9\u7FFC\u62C9\u9577\u5448\u73FE\u660E\u986F
+    W \u5B57\u7A84\u9577\u6298\u89D2\uFF0C\u7FFC\u7DE3\u8986\u4E0A\u6674\u7A7A\u9752\u9280\u7834\u98A8\u7FBD\u7247\uFF0C\u5599\u5C16\u92B3\u5229\u5982\u77DB\u3002\",\"role\":\"\u8D85\u9577\u8DDD\u96E2\u7A81\u9032\u7E5E\u80CC\u624B\uFF1A\u81EA\u9AD8\u7A7A\u5E73\u6D41\u5C64\u4FEF\u885D\u8CAB\u7A7F\u6575\u9663\u4E26\u8D8A\u885D\u8D8A\u5FEB\",\"palette\":\"\u6DF1\u66DC\u7FBD\u9ED1\u3001\u6C23\u56CA\u7DCB\u7D05\u3001\u6674\u7A7A\u9752\u9280\",\"design_prototypes\":[\"\u9060\u6D0B\u8ECD\u8266\u9CE5\",\"\u6C23\u58D3\u8D64\u7D05\u5589\u56CA\",\"\u6298\u89D2\u71D5\u5C3E\u98DB\u7FFC\"],\"base_entity\":\"natural-bio\",\"morphology_primary\":\"bio-element\",\"morphology_secondary\":[\"bio-artifact\"],\"archetype\":\"arch_kingsford_smith\",\"region\":\"\u5927\u6D0B\u6D32\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

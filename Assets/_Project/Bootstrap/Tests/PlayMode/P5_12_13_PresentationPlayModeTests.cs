@@ -462,11 +462,32 @@ namespace Cosmimera.Bootstrap.Tests
             }
             Assert.That(session.StartedForTests, Is.True, "RunSession did not finish startup within timeout");
 
+            var verifiedLeaderIds = new HashSet<string>(StringComparer.Ordinal);
+            var battleLeadersScratch = new List<BlackHoleLeaderPresentationEntry>(2);
+            void AssertBattleLeadersResident(BlackHoleCoreBattleId battleId)
+            {
+                battleLeadersScratch.Clear();
+                villainTable.GetLeadersForBattle(battleId, battleLeadersScratch);
+                for (int i = 0; i < battleLeadersScratch.Count; i++)
+                {
+                    BlackHoleLeaderPresentationEntry leader = battleLeadersScratch[i];
+                    verifiedLeaderIds.Add(leader.characterId);
+                    Assert.That(runtime.Tracker.IsResident(StreamAssetDomain.CreatureModel, leader.symbolicLineId),
+                        Is.True, $"Leader symbolic line not resident after {battleId}: {leader.symbolicLineId}");
+                    for (int m = 0; m < leader.pairedMoveIds.Length; m++)
+                    {
+                        Assert.That(runtime.Tracker.IsResident(StreamAssetDomain.MoveVfx, leader.pairedMoveIds[m]),
+                            Is.True, $"Leader paired move VFX not resident after {battleId}: {leader.pairedMoveIds[m]}");
+                    }
+                }
+            }
+
             // 1. LeaderDuel1 (Scout: Baiye Cang)
             BlackHoleEncounterPlan duel1 = session.EvaluateBlackHoleBattleAtSettlement(1);
             Assert.That(duel1, Is.Not.Null);
             Assert.That(duel1.BattleId, Is.EqualTo(BlackHoleCoreBattleId.LeaderDuel1_BaiyeCang));
             session.OpenBlackHoleEncounterOverlay(duel1);
+            AssertBattleLeadersResident(duel1.BattleId);
             yield return null;
 
             // Advance story state directly to unlock Singularity Palace Phase 1..3.
@@ -490,6 +511,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(phase1 != null && phase1.BattleId == BlackHoleCoreBattleId.SingularityPalace_Phase1_OuterCurtain,
                 Is.True, "Expected SingularityPalace Phase 1");
             session.OpenBlackHoleEncounterOverlay(phase1);
+            AssertBattleLeadersResident(phase1.BattleId);
             Assert.That(session.CompleteBlackHoleBattle(phase1), Is.True);
             yield return null;
 
@@ -498,6 +520,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(phase2 != null && phase2.BattleId == BlackHoleCoreBattleId.SingularityPalace_Phase2_InnerVault,
                 Is.True, "Expected SingularityPalace Phase 2");
             session.OpenBlackHoleEncounterOverlay(phase2);
+            AssertBattleLeadersResident(phase2.BattleId);
             Assert.That(session.CompleteBlackHoleBattle(phase2), Is.True);
             yield return null;
 
@@ -506,19 +529,11 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(phase3 != null && phase3.BattleId == BlackHoleCoreBattleId.SingularityPalace_Phase3_ChessboardFinale,
                 Is.True, "Expected SingularityPalace Phase 3");
             session.OpenBlackHoleEncounterOverlay(phase3);
+            AssertBattleLeadersResident(phase3.BattleId);
             yield return null;
 
-            for (int i = 0; i < villainTable.Leaders.Count; i++)
-            {
-                BlackHoleLeaderPresentationEntry leader = villainTable.Leaders[i];
-                Assert.That(runtime.Tracker.IsResident(StreamAssetDomain.CreatureModel, leader.symbolicLineId),
-                    Is.True, $"Leader symbolic line not resident: {leader.symbolicLineId}");
-                for (int m = 0; m < leader.pairedMoveIds.Length; m++)
-                {
-                    Assert.That(runtime.Tracker.IsResident(StreamAssetDomain.MoveVfx, leader.pairedMoveIds[m]),
-                        Is.True, $"Leader paired move VFX not resident: {leader.pairedMoveIds[m]}");
-                }
-            }
+            Assert.That(verifiedLeaderIds.Count, Is.EqualTo(villainTable.Leaders.Count),
+                "Expected all 5 Black Hole leaders verified across encounter prewarms.");
 
             Assert.That(loader.EditorFallbackLoadCount + loader.BundleLoadCount, Is.GreaterThanOrEqualTo(15),
                 "Expected at least 5 leader GLBs + 10 paired move VFX cold loads");

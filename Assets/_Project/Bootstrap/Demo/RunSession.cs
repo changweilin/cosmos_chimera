@@ -566,7 +566,7 @@ namespace Cosmimera.Bootstrap.Demo
         private const float FleeSpeedMps = 10f;
         private const float FleeFadeSec = 0.5f;
 
-        private bool IsInsideAnyInterior => TrialInside || TunnelInside || SingularityDomeInside;
+        private bool IsInsideAnyInterior => TrialInside || TunnelInside || SingularityDomeInside || StrongholdInside;
 
         internal float SilentCanopyTargetForTests => _atmosphere != null ? _atmosphere.SilentCanopyTarget : 0f;
         internal float SilentCanopyStrengthForTests => _atmosphere != null ? _atmosphere.SilentCanopyStrength : 0f;
@@ -1443,6 +1443,7 @@ namespace Cosmimera.Bootstrap.Demo
             ConfigureRoadCampNpcs(config, isLand, surface.GroundAltitude, toonShader, scenery?.Props);
             ConfigureTunnels(config, isLand, _terrainMaterial, toonShader);
             ConfigureSingularityDome(config, isLand, _terrainMaterial, toonShader, scenery?.Props);
+            ConfigureStoryStrongholds(config, isLand, _terrainMaterial, toonShader, scenery?.Props);
             SyncSilentCanopyState(immediate: true);
 
             if (_rig != null && _rig.Character != null)
@@ -1892,6 +1893,7 @@ namespace Cosmimera.Bootstrap.Demo
             StepTrial(player);
             StepTunnel();
             StepSingularityDome(player);
+            StepStoryStrongholds(player);
             StepCradleLandmarks(player);
             StepRoadCampNpcs(TickMs / 1000f);
             if (_nowMs >= _nextAffixMs)
@@ -4042,6 +4044,7 @@ namespace Cosmimera.Bootstrap.Demo
             DisposeMainWorldNpcs();
             DisposeTunnels();
             DisposeSingularityDome();
+            DisposeStoryStrongholds();
             DisposeCradleLandmarks();
             DisposeCharacterFollowerView();
             DisposeStarRifts();

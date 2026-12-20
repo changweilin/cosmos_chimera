@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: earth_ankylo_pebble
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: earth_ankylo_pebble
+  lineId: line_earth_anvil_ankylosaur
+  stage: 0
+  sizeClass: 0
+  aiStyle: 2
+  bodyPlan: 3
+  niches:
+  - niche: {fileID: 11400000, guid: 9fd3058dca385024dbecd2ddf984508e, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: 13c0a69aeebcda348bb767dacc987105, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 11400000, guid: 4e096cef67a4e174587afee49a720ece, type: 2}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 25
+  evolutionMaterials:
+  - element: 4
+    tier: 1
+    qty: 3
+  resist: 7800000064000000370000005f0000009b0000005f0000005f0000005f0000005f0000005f000000
+  mastery:
+  - element: 0
+    value: 100
+  - element: 1
+    value: 30
+  - element: 3
+    value: 45
+  - element: 4
+    value: 125
+  stats:
+    hp: 80
+    speed: 32
+    yinAtk: 58
+    yangAtk: 26
+    yinDef: 62
+    yangDef: 62
+  signatureMove: {fileID: 11400000, guid: 75010f4666a6d7a48933822a3d84afd0, type: 2}
+  trait: {fileID: 11400000, guid: 07fc916816448454eacbe855071b1228, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u91CD\u88DD\u7532\u9F8D \xD7 \u935B\u7827\u9435\u9AA8\u5C3E\u69CC\u3001\u7384\u6B66\u677F\u5CA9\u80CC\u7532\",\"stage_look\":\"\u77EE\u80D6\u7D50\u5BE6\u7684\u5C0F\u7532\u9F8D\uFF0C\u80CC\u7532\u8986\u8457\u5E7E\u584A\u5713\u6ED1\u5C0F\u792B\u77F3\uFF0C\u5C3E\u5DF4\u672B\u7AEF\u9802\u8457\u4E00\u9846\u5C0F\u5713\u9435\u7403\u3002\",\"role\":\"\u4E0D\u5C48\u91CD\u88DD\u524D\u885B\uFF1A\u64C1\u6709\u5E38\u99D0\u91D1\u76FE\u5171\u9CF4\u8B77\u9AD4\uFF0C\u53D7\u64CA\u4E0D\u9000\u4E26\u4EE5\u65B7\u5C64\u7A81\u9032\u9707\u788E\u6575\u65B9\u7AD9\u4F4D\",\"palette\":\"\u7384\u6B66\u6DF1\u7070\u3001\u9435\u93FD\u8910\u68D5\u3001\u7194\u935B\u53E4\u9285\",\"design_prototypes\":[\"\u91CD\u88DD\u7532\u9F8D\",\"\u935B\u7827\u9435\u9AA8\u5C3E\u69CC\",\"\u7384\u6B66\u677F\u5CA9\u80CC\u7532\"],\"base_entity\":\"natural-bio\",\"morphology_primary\":\"bio-nature\",\"morphology_secondary\":[\"bio-artifact\"],\"archetype\":\"arch_kaassassuk\",\"region\":\"\u6975\u5730\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

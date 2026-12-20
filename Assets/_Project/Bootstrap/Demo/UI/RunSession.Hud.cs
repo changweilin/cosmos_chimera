@@ -1627,6 +1627,9 @@ namespace Cosmimera.Bootstrap.Demo
             string dome = SingularityDomePromptText();
             if (!string.IsNullOrEmpty(dome)) return dome;
 
+            string stronghold = StoryStrongholdsPromptText();
+            if (!string.IsNullOrEmpty(stronghold)) return stronghold;
+
             string cradle = CradleLandmarkPromptText();
             if (!string.IsNullOrEmpty(cradle)) return cradle;
 

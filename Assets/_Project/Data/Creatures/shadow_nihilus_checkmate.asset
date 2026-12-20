@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: shadow_nihilus_checkmate
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: shadow_nihilus_checkmate
+  lineId: line_shadow_obsidian_king
+  stage: 3
+  sizeClass: 3
+  aiStyle: 0
+  bodyPlan: 15
+  niches:
+  - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 9216dda9f0376f0458aa0e121efef433, type: 2}
+    weight: 1
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 11400000, guid: 71135c72c2884b84088e1db43a439f3f, type: 2}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 5f000000500000005f0000005f0000005f000000780000005f0000005f0000005000000096000000
+  mastery:
+  - element: 0
+    value: 65
+  - element: 5
+    value: 110
+  - element: 9
+    value: 125
+  stats:
+    hp: 98
+    speed: 84
+    yinAtk: 119
+    yangAtk: 80
+    yinDef: 103
+    yangDef: 92
+  signatureMove: {fileID: 11400000, guid: d73c696b7a4ffbf44894fb5d291a2563, type: 2}
+  trait: {fileID: 11400000, guid: 4d844747630e3ed4ca3c458f152d933b, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u9ED1\u66DC\u5947\u9EDE\u9ED1\u738B\u68CB \xD7 \u61F8\u6D6E\u4E94\u6307\u9ED1\u624B\u5957\u57F7\u68CB\u64CD\u7E31\",\"stage_look\":\"\u8D85\u8F09\u9ED1\u624B\u7D42\u5C40\u7687\uFF1A\u9ED1\u66DC\u5947\u9EDE\u9ED1\u738B\u68CB
+    \xD7 \u61F8\u6D6E\u4E94\u6307\u9ED1\u624B\u5957\u57F7\u68CB\u64CD\u7E31\uFF08overload
+    \u578B\u614B\uFF09\",\"role\":\"\u9ED1\u6D1E\u9EE8\u4E3B\u5E2D\u8D6B\u5229\u4FC4\u65AF\xB7\u8AFE\u514B\u65AF\u5C08\u5C6C\u8C61\u5FB5\u5B99\u7378\uFF0C\u5168\u57DF\u79E9\u5E8F\u8207\u5947\u9EDE\u610F\u5FD7\u4E4B\u5177\u73FE\",\"palette\":\"\u7384\u591C\u9ED1\u3001\u9280\u767D\u3001\u6DF1\u7D2B\u7F85\u862D\u3001\u5438\u7A4D\u91D1\",\"faction\":\"black_hole_party\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

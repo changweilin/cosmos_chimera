@@ -50,9 +50,9 @@ MonoBehaviour:
   signatureMove: {fileID: 11400000, guid: 90bde4d10db7ffb40b30649130b1fea8, type: 2}
   trait: {fileID: 11400000, guid: 407fab7f88e5d684ba0df77c61f7d5fd, type: 2}
   fieldUtility: 7
-  conceptJson: "{\"name_zh\":\"\u5929\u9802\u8ECC\u9053\u96FB\u78C1\u885B\u661F\",\"name_en\":null,\"stage_look\":\"-
-    **\u96D9\u5EA7\u524D\u50BE\u9AD8\u58D3\u7279\u65AF\u62C9\u7DDA\u5708\u5854 (`Drone_Chassis`
-    / `Neon_Cyan_Arc`)**\uFF1A\u7576\u8D85\u5C0E\u96FB\u5BB9\u9032\u5165\u6975\u9650\u8D85\u983B\u72C0\u614B\uFF08`overload_enter`\uFF09\uFF0C\u6A5F\u80CC\u88DD\u7532\u89E3\u9396\u5F48\u958B\uFF0C\u5169\u5EA7\u9AD8\u9054
+  conceptJson: "{\"name_zh\":\"\u5929\u9802\u8ECC\u9053\u96FB\u78C1\u885B\u661F\",\"name_en\":\"Zenith
+    Rail Sat\",\"stage_look\":\"- **\u96D9\u5EA7\u524D\u50BE\u9AD8\u58D3\u7279\u65AF\u62C9\u7DDA\u5708\u5854
+    (`Drone_Chassis` / `Neon_Cyan_Arc`)**\uFF1A\u7576\u8D85\u5C0E\u96FB\u5BB9\u9032\u5165\u6975\u9650\u8D85\u983B\u72C0\u614B\uFF08`overload_enter`\uFF09\uFF0C\u6A5F\u80CC\u88DD\u7532\u89E3\u9396\u5F48\u958B\uFF0C\u5169\u5EA7\u9AD8\u9054
     0.86 \u7C73\u3001\u5E36\u56DB\u5C64\u8AE7\u632F\u96FB\u96E2\u74B0\u7684\u300C\u9AD8\u58D3\u7279\u65AF\u62C9\u7DDA\u5708\u5854\u300D\uFF08\u9748\u611F\u6E90\u81EA
     [Nikola Tesla Colorado Springs Notes](https://sanandres.uep.edu.py/ProductPdf/TLhpxj/703507/nikola-tesla_colorado_springs_notes_1899_1900.pdf)
     \u7684\u653E\u5927\u767C\u5C04\u6A5F\u8AE7\u632F\u5854\uFF09\u81EA\u96D9\u80A9\u5F8C\u4E0A\u65B9\u5A01\u56B4\u5347\u8D77\u4E26\u5411\u524D\u50BE\u659C\u3002\\n-

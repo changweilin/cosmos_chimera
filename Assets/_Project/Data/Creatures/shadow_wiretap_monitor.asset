@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: shadow_wiretap_monitor
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: shadow_wiretap_monitor
+  lineId: line_shadow_panoptic_screen
+  stage: 1
+  sizeClass: 1
+  aiStyle: 0
+  bodyPlan: 10
+  niches:
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: e4b26d309e2f0914390659fd5bd0bbe3, type: 2}
+    weight: 2
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 1
+  evolvesTo: {fileID: 11400000, guid: d734bcfb8186dc04092a0317a5194bd2, type: 2}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 42
+  evolutionMaterials:
+  - element: 9
+    tier: 2
+    qty: 3
+  resist: 5f00000050000000780000005f0000005f0000005f0000005f0000005f0000005000000096000000
+  mastery:
+  - element: 0
+    value: 65
+  - element: 7
+    value: 110
+  - element: 9
+    value: 125
+  stats:
+    hp: 82
+    speed: 74
+    yinAtk: 116
+    yangAtk: 47
+    yinDef: 107
+    yangDef: 74
+  signatureMove: {fileID: 11400000, guid: d467cd8e95f82014db27280f9f5df638, type: 2}
+  trait: {fileID: 11400000, guid: 3332c1376f9fb9847a200b670030863d, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"name_zh\":\"\u7ACA\u807D\u76E3\u5C4F\",\"name_en\":\"Wiretap Monitor\",\"summary\":\"\u5C11\u5E74\u578B\u614B\uFF1A\u52A0\u5BEC\u9EC3\u9285\u925A\u91D8\u76E3\u8996\u6846\u9AD4\u3001\u96D9\u5074\u63DA\u8072\u67F5\u6B04\u8207\u9AD8\u58D3\u9670\u6975\u5C04\u7DDA\u7DDA\u5708\u3002\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

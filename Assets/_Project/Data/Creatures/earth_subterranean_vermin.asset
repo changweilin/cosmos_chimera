@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: earth_subterranean_vermin
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: earth_subterranean_vermin
+  lineId: line_earth_tunnel_rat
+  stage: 3
+  sizeClass: 3
+  aiStyle: 3
+  bodyPlan: 1
+  niches:
+  - niche: {fileID: 11400000, guid: 13c0a69aeebcda348bb767dacc987105, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: 15ae3551e17c51b4e8ccac0140008d91, type: 2}
+    weight: 2
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 1
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 11400000, guid: 1254ec0050664ae4f9e7f36292075f67, type: 2}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 5f000000500000005f00000078000000960000005f0000005f0000005f000000500000005f000000
+  mastery:
+  - element: 3
+    value: 110
+  - element: 4
+    value: 125
+  - element: 9
+    value: 65
+  stats:
+    hp: 162
+    speed: 48
+    yinAtk: 66
+    yangAtk: 144
+    yinDef: 138
+    yangDef: 162
+  signatureMove: {fileID: 11400000, guid: 7088e576544bbcf44902890a8359b42c, type: 2}
+  trait: {fileID: 11400000, guid: 4d2cb62d277ff9c42b8aedaaebf21f71, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u300A\u52D5\u7269\u8FB2\u838A\u300B\u6697\u6E20\u566C\u8A0A\u5DE8\u9F20
+    \xD7 \u7194\u9285\u96FB\u7E9C\u947F\u9F52\u8207\u9577\u7BC0\u74B0\u7D0B\u6398\u571F\u5C3E\",\"stage_look\":\"\u9ED1\u6D1E\u9EE8\u70AD\u7070\u62F1\u80CC\u6697\u6E20\u5DE8\u9F20\uFF0C\u5916\u9732\u7194\u9285\u947F\u9F52\u9580\u7259\u8207\u9577\u7BC0\u74B0\u7D0B\u9F20\u5C3E\uFF08overload
+    \u578B\u614B\uFF09\",\"role\":\"\u9ED1\u6D1E\u9EE8\u5730\u4E0B\u6697\u6E20\u7834\u58DE\u9F20\uFF1A\u6316\u6398\u79D8\u5BC6\u5751\u9053\u3001\u5543\u54AC\u6C11\u7528\u901A\u8A0A\u7BA1\u7DDA\u4E26\u7ACA\u807D\u5730\u4E0B\u5BC6\u5831\",\"palette\":\"\u70AD\u7070\u7C97\u6BDB\u3001\u7194\u9285\u96FB\u7E9C\u91D1\u3001\u6697\u7D05\u5730\u8108\u77B3\u5149\",\"faction\":\"black_hole_party\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

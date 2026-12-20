@@ -55,7 +55,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal bool EnterTunnelForTests(int tunnelIndex, bool fromExitPortal = false)
         {
-            if (tunnelIndex < 0 || tunnelIndex >= _tunnels.Count || TrialInside || TunnelInside || SingularityDomeInside)
+            if (tunnelIndex < 0 || tunnelIndex >= _tunnels.Count || TrialInside || TunnelInside || SingularityDomeInside || StrongholdInside)
             {
                 return false;
             }
@@ -261,7 +261,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private bool TryTunnelInteract()
         {
-            if (TrialInside || SingularityDomeInside || _tunnels.Count == 0 || _rig == null || _rig.Character == null)
+            if (TrialInside || SingularityDomeInside || StrongholdInside || _tunnels.Count == 0 || _rig == null || _rig.Character == null)
             {
                 return false;
             }

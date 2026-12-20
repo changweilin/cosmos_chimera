@@ -53,7 +53,8 @@ MonoBehaviour:
   signatureMove: {fileID: 11400000, guid: cca095bc8bf9cce49bbd5f619b24e7a7, type: 2}
   trait: {fileID: 11400000, guid: e31cec3dd0b58fc4e9526e575d68786f, type: 2}
   fieldUtility: 23
-  conceptJson: "{\"name_zh\":\"\u9ED1\u9727\u7D68\u7403\u77B3\",\"name_en\":null,\"stage_look\":\"\u3010\u9ED1\u9727\u7D68\u7403\u77B3\u3011\\n\\t0.78m
+  conceptJson: "{\"name_zh\":\"\u9ED1\u9727\u7D68\u7403\u77B3\",\"name_en\":\"Sootpuff
+    Eye\",\"stage_look\":\"\u3010\u9ED1\u9727\u7D68\u7403\u77B3\u3011\\n\\t0.78m
     \xD7 0.82m \xD7 0.98m\\n\\t3.2 kg\\n\\t\u5713\u6EFE\u6DF1\u6DF5\u9ED1\u9727\u5C0F\u6BDB\u7403\uFF08\u9748\u611F\u6E90\u81EA
     Susuwatari\uFF09\u3001\u982D\u9802\u7D2B\u9752\u6F38\u8B8A\u9B3C\u706B\u7D68\u89D2\u3001\u4E2D\u592E\u7329\u7D05\u8840\u74B0\u8207\u6BD2\u7D2B\u5E7D\u9752\u5927\u7368\u773C\u3001\u6697\u7D05\u722A\u5C16\u5C0F\u5F71\u722A\\n\\tadolescent\",\"source_wiki\":{\"id\":\"wiki\",\"storage\":\"drive\",\"path\":\"creatures/cr_shadow_eye/cr_shadow_eye_juvenile_05_wiki.md\",\"sha256\":\"2868365724716cdaefbc6ab85e7be920197e97f13cfe09998eeeb8421dbee438\",\"drive_file_id\":\"1wvMNsVwg-DxskfK3DyIMO4cgRiEFvw0A\"},\"status\":\"review_required\",\"gameplay_archetype\":\"moon_night_pup\",\"gameplay_note\":\"\u6578\u503C\u8207\u5019\u9078\u68F2\u4F4D\u6CBF\u73FE\u6709\u5C6C\u6027\u539F\u578B\u8349\u64EC\uFF1B\u6280\u80FD\u66AB\u5171\u7528\u65E2\u6709\u62DB\u5F0F\uFF0C\u4E0D\u4EE3\u8868
     wiki \u6240\u6709\u6B66\u88DD\u6548\u679C\u5747\u5DF2\u5BE6\u88DD\u3002\"}"

@@ -282,6 +282,7 @@ namespace Cosmimera.Bootstrap.Demo
             RebuildActiveUtilities();
             InvalidateNavigationCache();
             SyncSingularityDomeBarriers();
+            SyncStoryStrongholdsVisualState();
             SyncSilentCanopyState(immediate: false);
 
             if (unlockedNgPlusNow)
@@ -631,6 +632,7 @@ namespace Cosmimera.Bootstrap.Demo
             _setup.Services.CommitSave(candidate, out _);
             InvalidateNavigationCache();
             SyncSingularityDomeBarriers();
+            SyncStoryStrongholdsVisualState();
             SyncSilentCanopyState(immediate: false);
             if (!TryShowNgPlusUnlockTransition())
             {

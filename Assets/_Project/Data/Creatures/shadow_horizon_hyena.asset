@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: shadow_horizon_hyena
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: shadow_horizon_hyena
+  lineId: line_shadow_event_horizon_hyena
+  stage: 1
+  sizeClass: 1
+  aiStyle: 2
+  bodyPlan: 1
+  niches:
+  - niche: {fileID: 11400000, guid: b2a8acbba631c7645a9702d3cb8661a4, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: e4b26d309e2f0914390659fd5bd0bbe3, type: 2}
+    weight: 2
+  - niche: {fileID: 11400000, guid: 9216dda9f0376f0458aa0e121efef433, type: 2}
+    weight: 1
+  evolvesTo: {fileID: 11400000, guid: 1b4406091c3f24742b7b75b520a812d3, type: 2}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 42
+  evolutionMaterials:
+  - element: 9
+    tier: 2
+    qty: 3
+  resist: 78000000500000005f0000005f0000005f0000005f0000005f0000005f0000005000000096000000
+  mastery:
+  - element: 0
+    value: 110
+  - element: 7
+    value: 65
+  - element: 9
+    value: 125
+  stats:
+    hp: 79
+    speed: 88
+    yinAtk: 51
+    yangAtk: 107
+    yinDef: 64
+    yangDef: 111
+  signatureMove: {fileID: 11400000, guid: d6bd47c1414ba274d9ea7b7185edc872, type: 2}
+  trait: {fileID: 11400000, guid: d951052657d0d3741aeca5c57d6b9620, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u6697\u6DF5\u6591\u9B23\u72D7 \xD7 \u5438\u7A4D\u76E4\u9805\u5708\u8207\u788E\u9AA8\u865B\u7A7A\u984E\",\"stage_look\":\"\u9ED1\u6D1E\u9EE8\u5148\u92D2\u968A\u6A19\u6E96\u5DE1\u908F\u6591\u9B23\u72D7\uFF0C\u659C\u80CC\u6591\u7D0B\u8207\u9838\u90E8\u5FAE\u5149\u5438\u7A4D\u76E4\u9805\u5708\uFF08adolescent
+    \u578B\u614B\uFF09\",\"role\":\"\u9ED1\u6D1E\u9EE8\u6697\u57DF\u5DE1\u908F\u6E05\u9053\u592B\uFF1A\u4EE5\u7FA4\u9AD4\u570D\u7375\u8207\u788E\u9AA8\u54AC\u529B\u8FFD\u8E64\u7570\u8B70\u8005\u8207\u6E05\u7406\u75D5\u8DE1\u7684\u5DE1\u908F\u7378\",\"palette\":\"\u7384\u9ED1\u3001\u6DF1\u7D2B\u7F85\u862D\u3001\u5438\u7A4D\u91D1\",\"faction\":\"black_hole_party\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: trial_earth_geode_colossus
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: trial_earth_geode_colossus
+  lineId: line_trial_earth_geode
+  stage: 2
+  sizeClass: 2
+  aiStyle: 2
+  bodyPlan: 8
+  niches:
+  - niche: {fileID: 11400000, guid: 13c0a69aeebcda348bb767dacc987105, type: 2}
+    weight: 5
+  - niche: {fileID: 11400000, guid: 15ae3551e17c51b4e8ccac0140008d91, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 11400000, guid: 391ddd7531c82ea48b00e16e38ba3c90, type: 2}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 78000000460000004600000064000000780000006400000064000000780000006400000064000000
+  mastery:
+  - element: 0
+    value: 100
+  - element: 3
+    value: 75
+  - element: 4
+    value: 125
+  stats:
+    hp: 106
+    speed: 58
+    yinAtk: 67
+    yangAtk: 77
+    yinDef: 86
+    yangDef: 86
+  signatureMove: {fileID: 11400000, guid: 701dc38cb11f9064e92c77583a14d9ef, type: 2}
+  trait: {fileID: 11400000, guid: 5c8bd60da0f7ae54cb70c96022b7969c, type: 2}
+  fieldUtility: 5
+  conceptJson: "{\"name_zh\":\"\u6676\u6D1E\u5CA9\u58C1\u5DE8\u87AF\",\"name_en\":\"Geodoloss\",\"primary_archetype\":\"\u5730\u5E95\u7D2B\u6676\u7C07\u947D\u5CA9\u76F2\u8766\",\"culture_motif\":\"\u4E2D\u6B50\u6DF1\u5751\u7926\u9053\u7D50\u6676\u6D1E\u8207\u5730\u5E95\u5DE8\u87F9\u610F\u8C61\",\"trial_terrain\":\"cave\",\"trial_terrain_zh\":\"\u7926\u5751\",\"planet_tier\":\"dwarf_planet\",\"legacy_line_resolution\":\"\u53D6\u4EE3\u820A\u7248
+    ch_trial_boss_earth_line\uFF08AUD-09 \u660E\u78BA\u908A\u754C\uFF1A\u820A\u7248\u5C01\u5B58\u6216\u964D\u8F49\u4E00\u822C\u7DDA\uFF0CP5-10
+    \u6B63\u5F0F\u8A66\u7149 BOSS \u63A1\u672C\u65B0\u7DDA\uFF09\",\"balance_note\":\"\u8349\u7A3F\u5F85\u5E73\u8861\u9A57\u8B49\uFF08\u4E09\u6C60\u4EFD\u6578\u5B88\u6046\u5DF2\u4F9D
+    creatures.md \u7CBE\u78BA\u914D\u5E73\uFF09\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 2

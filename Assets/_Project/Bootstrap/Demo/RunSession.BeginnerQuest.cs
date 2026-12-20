@@ -990,6 +990,11 @@ namespace Cosmimera.Bootstrap.Demo
                 ExitSingularityDome();
             }
 
+            if (StrongholdInside)
+            {
+                ExitStronghold();
+            }
+
             if (_setup.IsLobbyPlanet)
             {
                 RecoverLobbyAtNearestTown();

@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: ice_prism_narwhal_overload
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: ice_prism_narwhal_overload
+  lineId: line_ice_prism_narwhal
+  stage: 3
+  sizeClass: 3
+  aiStyle: 3
+  bodyPlan: 6
+  niches:
+  - niche: {fileID: 11400000, guid: b2a8acbba631c7645a9702d3cb8661a4, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 11400000, guid: 5e4e633b1144ab840aadf0237f2b44de, type: 2}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 640000005f0000005f000000370000005f0000009b000000780000005f0000005f0000005f000000
+  mastery:
+  - element: 2
+    value: 45
+  - element: 5
+    value: 125
+  - element: 6
+    value: 100
+  - element: 8
+    value: 30
+  stats:
+    hp: 132
+    speed: 80
+    yinAtk: 130
+    yangAtk: 50
+    yinDef: 100
+    yangDef: 84
+  signatureMove: {fileID: 11400000, guid: 5dd07aad5437b8643920c48109030995, type: 2}
+  trait: {fileID: 11400000, guid: 7317341e226d9ad4dbbb4b2cbb8f67bd, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u6975\u6D77\u4E00\u89D2\u9BE8 \xD7 \u87BA\u65CB\u7A1C\u93E1\u51B0\u7259\u3001\u6975\u5149\u8584\u51B0\u5C3E\u9C2D\",\"stage_look\":\"\u8D85\u8F09\u6642\u9AD4\u5074\u74B0\u7E5E\u516D\u9762\u61F8\u6D6E\u516D\u89D2\u51B0\u93E1\u7A1C\u67F1\uFF0C\u5C3E\u9C2D\u5C55\u958B\u5982\u5317\u6975\u6975\u5149\u5E37\u5E55\u822C\u6D41\u8F49\u3002\",\"role\":\"\u8FD1\u6230\u51CD\u7D50\u9663\u5730\u63A7\u5236\uFF1A\u7A69\u5B88\u6838\u5FC3\u4F4D\u7F6E\uFF0C\u91CB\u653E\u5468\u8EAB\u7A1C\u6676\u7206\u88C2\u7D2F\u7A4D\u51CD\u50B7\u58D3\u5236\u8FD1\u8EAB\u6575\u4EBA\",\"palette\":\"\u51B0\u6D77\u975B\u7070\u3001\u534A\u900F\u660E\u971C\u767D\u3001\u6975\u5149\u7FE0\u9752\",\"design_prototypes\":[\"\u6975\u6D77\u4E00\u89D2\u9BE8\",\"\u87BA\u65CB\u7A1C\u93E1\u51B0\u7259\",\"\u6975\u5149\u8584\u51B0\u5C3E\u9C2D\"],\"base_entity\":\"natural-bio\",\"morphology_primary\":\"bio-element\",\"morphology_secondary\":[\"bio-nature\"],\"archetype\":\"arch_ernest_shackleton\",\"region\":\"\u6975\u5730\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

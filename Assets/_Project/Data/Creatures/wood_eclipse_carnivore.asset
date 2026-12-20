@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: wood_eclipse_carnivore
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: wood_eclipse_carnivore
+  lineId: line_wood_blight_pitcher
+  stage: 3
+  sizeClass: 3
+  aiStyle: 3
+  bodyPlan: 12
+  niches:
+  - niche: {fileID: 11400000, guid: 15ae3551e17c51b4e8ccac0140008d91, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
+    weight: 2
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 1
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 11400000, guid: b00a5d2bd5ea561448b6825b587a38da, type: 2}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 5f000000960000005f0000005f0000005f000000500000005f0000005f0000005000000078000000
+  mastery:
+  - element: 1
+    value: 125
+  - element: 2
+    value: 65
+  - element: 9
+    value: 110
+  stats:
+    hp: 167
+    speed: 60
+    yinAtk: 140
+    yangAtk: 73
+    yinDef: 153
+    yangDef: 127
+  signatureMove: {fileID: 11400000, guid: 88ba8563cef086942973f688502e93fc, type: 2}
+  trait: {fileID: 11400000, guid: 27f87b4ee968d27459a22ed3bf578ed9, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u8755\u8150\u9ED1\u6D1E\u98DF\u8089\u8C6C\u7C60\u8349
+    \xD7 \u6DF1\u7D2B\u8150\u8755\u9178\u6DB2\u56CA\u8207\u5BEC\u5507\u6298\u84CB\",\"stage_look\":\"\u9ED1\u6D1E\u9EE8\u8755\u8150\u98DF\u8089\u8C6C\u7C60\u8349\uFF0C\u6697\u58A8\u7DA0\u881F\u8CEA\u8449\u51A0\u8207\u6DF1\u7D2B\u7DB2\u7D0B\u6CB8\u9A30\u9178\u6DB2\u6355\u56CA\uFF08overload
+    \u578B\u614B\uFF09\",\"role\":\"\u9ED1\u6D1E\u9EE8\u751F\u5316\u5C01\u9396\u690D\u7378\uFF1A\u4EE5\u5DE8\u578B\u98DF\u8089\u8C6C\u7C60\u56CA\u888B\u5206\u6CCC\u8150\u8755\u9178\u6CBC\u5C01\u9396\u5340\u57DF\u4E26\u8A98\u6355\u6575\u8ECD\",\"palette\":\"\u6697\u58A8\u7DA0\u3001\u6DF1\u7D2B\u9ED1\u7DB2\u7D0B\u3001\u87A2\u5149\u6BD2\u7D2B\u9178\u6DB2\",\"faction\":\"black_hole_party\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

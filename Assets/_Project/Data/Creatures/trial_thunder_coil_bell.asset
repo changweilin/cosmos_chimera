@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: trial_thunder_coil_bell
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: trial_thunder_coil_bell
+  lineId: line_trial_thunder_spire
+  stage: 1
+  sizeClass: 1
+  aiStyle: 0
+  bodyPlan: 15
+  niches:
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
+    weight: 5
+  - niche: {fileID: 11400000, guid: b2a8acbba631c7645a9702d3cb8661a4, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 11400000, guid: 6173109f1ac824c4eb7ad66f81588589, type: 2}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 40
+  evolutionMaterials:
+  - element: 7
+    tier: 2
+    qty: 4
+  resist: 78000000460000006400000064000000460000006400000078000000780000006400000064000000
+  mastery:
+  - element: 0
+    value: 100
+  - element: 6
+    value: 75
+  - element: 7
+    value: 125
+  stats:
+    hp: 81
+    speed: 76
+    yinAtk: 86
+    yangAtk: 63
+    yinDef: 72
+    yangDef: 72
+  signatureMove: {fileID: 11400000, guid: d616e1f2a6cc182489a0ec9be13b87e0, type: 2}
+  trait: {fileID: 11400000, guid: 36b46b14fde49b74c8915767d024dc28, type: 2}
+  fieldUtility: 7
+  conceptJson: "{\"name_zh\":\"\u7DDA\u5708\u96F7\u9418\u9748\",\"name_en\":\"Coilbell\",\"primary_archetype\":\"\u7279\u65AF\u62C9\u907F\u96F7\u91DD\u9418\u6A13\u9748\",\"culture_motif\":\"\u8FD1\u73FE\u4EE3\u9AD8\u58D3\u8F38\u96FB\u5C16\u5854\u8207\u96F7\u9F13\u9418\u6A13\u610F\u8C61\",\"trial_terrain\":\"tower\",\"trial_terrain_zh\":\"\u9AD8\u5854\",\"planet_tier\":\"planet\",\"legacy_line_resolution\":\"\u53D6\u4EE3\u820A\u7248
+    ch_trial_boss_thunder_line\uFF08AUD-09 \u660E\u78BA\u908A\u754C\uFF1A\u820A\u7248\u5C01\u5B58\u6216\u964D\u8F49\u4E00\u822C\u7DDA\uFF0CP5-10
+    \u6B63\u5F0F\u8A66\u7149 BOSS \u63A1\u672C\u65B0\u7DDA\uFF09\",\"balance_note\":\"\u8349\u7A3F\u5F85\u5E73\u8861\u9A57\u8B49\uFF08\u4E09\u6C60\u4EFD\u6578\u5B88\u6046\u5DF2\u4F9D
+    creatures.md \u7CBE\u78BA\u914D\u5E73\uFF09\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 3

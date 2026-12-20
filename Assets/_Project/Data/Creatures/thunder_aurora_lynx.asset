@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: thunder_aurora_lynx
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: thunder_aurora_lynx
+  lineId: line_thunder_aurora_lynx
+  stage: 2
+  sizeClass: 2
+  aiStyle: 2
+  bodyPlan: 1
+  niches:
+  - niche: {fileID: 11400000, guid: b2a8acbba631c7645a9702d3cb8661a4, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: e4b26d309e2f0914390659fd5bd0bbe3, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 11400000, guid: 571b7cad25a8ffc46b5d157100380b7f, type: 2}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 640000005f0000005f0000005f00000037000000780000005f0000009b0000005f0000005f000000
+  mastery:
+  - element: 5
+    value: 100
+  - element: 6
+    value: 45
+  - element: 7
+    value: 125
+  - element: 8
+    value: 30
+  stats:
+    hp: 78
+    speed: 102
+    yinAtk: 98
+    yangAtk: 38
+    yinDef: 52
+    yangDef: 52
+  signatureMove: {fileID: 11400000, guid: 4833fc57efce1ef4cb40027a1305271b, type: 2}
+  trait: {fileID: 11400000, guid: 81d7ef65cbd2f7b4a8748e983ffefd1c, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u96EA\u539F\u731E\u7301 \xD7 \u96FB\u96E2\u5929\u7DDA\u8033\u7C07\u3001\u971C\u6676\u96EA\u978B\u5DE8\u638C\",\"stage_look\":\"\u6975\u81F4\u512A\u96C5\u51CC\u53B2\u7684\u6975\u5730\u731B\u7378\uFF0C\u96D9\u8033\u7C07\u5316\u70BA\u53C9\u72C0\u96FB\u6F3F\u5929\u7DDA\uFF0C\u56DB\u638C\u8986\u8457\u51B0\u6676\u96EA\u978B\u5229\u722A\u3002\",\"role\":\"\u9AD8\u8840\u7DDA\u7CBE\u5BC6\u7206\u7834\u7A81\u64CA\u624B\uFF1A\u6EFF\u72C0\u614B\u85C9\u51B0\u93E1\u9396\u5B9A\u5927\u5E45\u62C9\u9AD8\u547D\u4E2D\u8207\u66B4\u50B7\uFF0C\u96F7\u99B3\u7A81\u9032\u4E00\u64CA\u91CD\u5275\",\"palette\":\"\u6975\u591C\u971C\u767D\u3001\u96FB\u96E2\u7D2B\u85CD\u3001\u51B0\u6676\u51B0\u9752\",\"design_prototypes\":[\"\u96EA\u539F\u731E\u7301\",\"\u96FB\u96E2\u5929\u7DDA\u8033\u7C07\",\"\u971C\u6676\u96EA\u978B\u5DE8\u638C\"],\"base_entity\":\"natural-bio\",\"morphology_primary\":\"bio-element\",\"morphology_secondary\":[\"bio-nature\"],\"archetype\":\"arch_johan_turi_account\",\"region\":\"\u6975\u5730\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

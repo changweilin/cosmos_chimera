@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: trial_wind_exosphere_seraph
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: trial_wind_exosphere_seraph
+  lineId: line_trial_wind_orbital
+  stage: 3
+  sizeClass: 3
+  aiStyle: 1
+  bodyPlan: 2
+  niches:
+  - niche: {fileID: 11400000, guid: b2a8acbba631c7645a9702d3cb8661a4, type: 2}
+    weight: 5
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 11400000, guid: 639e745b9ef34be42b25b8b102da13f3, type: 2}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 64000000640000006400000064000000460000004600000078000000780000007800000064000000
+  mastery:
+  - element: 6
+    value: 125
+  - element: 7
+    value: 75
+  - element: 8
+    value: 100
+  stats:
+    hp: 81
+    speed: 91
+    yinAtk: 101
+    yangAtk: 111
+    yinDef: 60
+    yangDef: 60
+  signatureMove: {fileID: 11400000, guid: 76d25b953d66f0a4eb233927a119b520, type: 2}
+  trait: {fileID: 11400000, guid: c4894db4014c24a44a249949c20e9377, type: 2}
+  fieldUtility: 8
+  conceptJson: "{\"name_zh\":\"\u8D85\u8F09\u5916\u6C23\u5C64\u5E06\u7687\",\"name_en\":\"Exoseraph\",\"primary_archetype\":\"\u592A\u967D\u5E06\u8ECC\u9053\u4FE1\u5929\u7FC1\",\"culture_motif\":\"\u592A\u7A7A\u96FB\u68AF\u592A\u967D\u5E06\u8207\u9AD8\u7A7A\u6ED1\u7FD4\u4FE1\u5929\u7FC1\u610F\u8C61\",\"trial_terrain\":\"space\",\"trial_terrain_zh\":\"\u592A\u7A7A\u8A2D\u65BD\",\"planet_tier\":\"planet\",\"legacy_line_resolution\":\"\u53D6\u4EE3\u820A\u7248
+    ch_trial_boss_wind_line\uFF08AUD-09 \u660E\u78BA\u908A\u754C\uFF1A\u820A\u7248\u5C01\u5B58\u6216\u964D\u8F49\u4E00\u822C\u7DDA\uFF0CP5-10
+    \u6B63\u5F0F\u8A66\u7149 BOSS \u63A1\u672C\u65B0\u7DDA\uFF09\",\"balance_note\":\"\u8349\u7A3F\u5F85\u5E73\u8861\u9A57\u8B49\uFF08\u4E09\u6C60\u4EFD\u6578\u5B88\u6046\u5DF2\u4F9D
+    creatures.md \u7CBE\u78BA\u914D\u5E73\uFF09\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 1

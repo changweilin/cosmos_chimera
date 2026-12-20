@@ -656,7 +656,7 @@ namespace Cosmimera.Bootstrap.Demo
         // Called from OpenInteract before wild and trainer interactions: the master and the exit pad are fixed points.
         private bool TryTrialInteract()
         {
-            if (_trial == null || _trial.TransitPending || TunnelInside || SingularityDomeInside || _team.InCombat || _encounter.HasActiveTrainerBattle ||
+            if (_trial == null || _trial.TransitPending || TunnelInside || SingularityDomeInside || StrongholdInside || _team.InCombat || _encounter.HasActiveTrainerBattle ||
                 HasActiveBeginnerTrainerBattle || _activeEncounterTrainerId >= 0)
             {
                 return false;

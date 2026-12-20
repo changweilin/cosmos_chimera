@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: mythic_earth_bastion_triceratops
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: mythic_earth_bastion_triceratops
+  lineId: line_mythic_earth_triceratops
+  stage: 1
+  sizeClass: 2
+  aiStyle: 3
+  bodyPlan: 3
+  niches:
+  - niche: {fileID: 11400000, guid: 13c0a69aeebcda348bb767dacc987105, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: 9fd3058dca385024dbecd2ddf984508e, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 11400000, guid: 2dc445db870170146a6a6675288ca8de, type: 2}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 45
+  evolutionMaterials:
+  - element: 4
+    tier: 2
+    qty: 5
+  resist: 870000002d0000005f0000007d000000af000000690000005f000000780000006400000069000000
+  mastery:
+  - element: 0
+    value: 110
+  - element: 1
+    value: 40
+  - element: 3
+    value: 55
+  - element: 4
+    value: 125
+  stats:
+    hp: 125
+    speed: 38
+    yinAtk: 83
+    yangAtk: 46
+    yinDef: 104
+    yangDef: 104
+  signatureMove: {fileID: 11400000, guid: ad39ead362c8538448ae96e68b32de01, type: 2}
+  trait: {fileID: 11400000, guid: a6aaa9d3570b9e748bc14f77818cd212, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u78D0\u5CA9\u4E09\u89D2\u9F8D \xD7 \u5C71\u5DD2\u6D6E\u96D5\u982D\u76FE\u3001\u53E4\u7389\u4E09\u5CF0\u5DE8\u89D2\",\"stage_look\":\"\u5BEC\u5927\u982D\u76FE\u523B\u51FA\u968E\u68AF\u5C71\u5DD2\u6D6E\u96D5\u8207\u62BD\u8C61\u77F3\u5370\u7D0B\uFF0C\u4E09\u652F\u7926\u6676\u89D2\u5DF2\u5177\u5099\u885D\u649E\u5CA9\u58C1\u7684\u786C\u5EA6\u3002\",\"role\":\"\u5B9A\u9EDE\u53CD\u64CA\u91CD\u5766\uFF1A\u8D85\u9AD8\u8840\u9632\u8207\u5931\u8861\u683C\u64CB\u5F37\u5316\uFF0C\u7D0B\u7D72\u4E0D\u52D5\u93AE\u5B88\u524D\u7DDA\",\"palette\":\"\u82B1\u5D17\u7384\u7070\u3001\u8D6D\u77F3\u7802\u68D5\u3001\u53E4\u7389\u7425\u73C0\",\"design_prototypes\":[\"\u78D0\u5CA9\u4E09\u89D2\u9F8D\",\"\u5C71\u5DD2\u6D6E\u96D5\u982D\u76FE\",\"\u53E4\u7389\u4E09\u5CF0\u5DE8\u89D2\"],\"base_entity\":\"supernatural-bio\",\"morphology_primary\":\"bio-nature\",\"morphology_secondary\":[\"bio-totem\"],\"sensitivity\":\"review\"}"
+  needsSensitivityReview: 1
+  mythic: 1
+  affixCategory: 0

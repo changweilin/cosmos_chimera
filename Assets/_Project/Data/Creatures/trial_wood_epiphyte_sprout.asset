@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: trial_wood_epiphyte_sprout
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: trial_wood_epiphyte_sprout
+  lineId: line_trial_wood_canopy
+  stage: 0
+  sizeClass: 0
+  aiStyle: 0
+  bodyPlan: 12
+  niches:
+  - niche: {fileID: 11400000, guid: 874d11c0092756d438b15f4af69cc211, type: 2}
+    weight: 5
+  - niche: {fileID: 11400000, guid: cc23bcd8b9e99bb44aa110664d3e6390, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 11400000, guid: 14c8cce8312d3ee4b8493c116b49de40, type: 2}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 25
+  evolutionMaterials:
+  - element: 1
+    tier: 1
+    qty: 3
+  resist: 64000000780000007800000046000000780000004600000064000000640000006400000064000000
+  mastery:
+  - element: 1
+    value: 125
+  - element: 2
+    value: 100
+  - element: 4
+    value: 75
+  stats:
+    hp: 72
+    speed: 68
+    yinAtk: 76
+    yangAtk: 56
+    yinDef: 64
+    yangDef: 64
+  signatureMove: {fileID: 11400000, guid: 2affce7380da94940a3d6c1b1ddc4661, type: 2}
+  trait: {fileID: 11400000, guid: 79b0efd0ece754546b88fd23b9b5ca24, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"name_zh\":\"\u9644\u751F\u6C23\u6839\u82BD\",\"name_en\":\"Episprout\",\"primary_archetype\":\"\u7D5E\u6BBA\u6995\u6C23\u6839\u6A39\u51A0\u7378\",\"culture_motif\":\"\u71B1\u5E36\u96E8\u6797\u7D5E\u6BBA\u6995\u8207\u746A\u96C5\u6A39\u795E\u67F1\u610F\u8C61\",\"trial_terrain\":\"rainforest\",\"trial_terrain_zh\":\"\u96E8\u6797\",\"planet_tier\":\"dwarf_planet\",\"legacy_line_resolution\":\"\u53D6\u4EE3\u820A\u7248
+    ch_trial_boss_wood_line\uFF08AUD-09 \u660E\u78BA\u908A\u754C\uFF1A\u820A\u7248\u5C01\u5B58\u6216\u964D\u8F49\u4E00\u822C\u7DDA\uFF0CP5-10
+    \u6B63\u5F0F\u8A66\u7149 BOSS \u63A1\u672C\u65B0\u7DDA\uFF09\",\"balance_note\":\"\u8349\u7A3F\u5F85\u5E73\u8861\u9A57\u8B49\uFF08\u4E09\u6C60\u4EFD\u6578\u5B88\u6046\u5DF2\u4F9D
+    creatures.md \u7CBE\u78BA\u914D\u5E73\uFF09\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 3

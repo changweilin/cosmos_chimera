@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: light_peacock_peachick
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: light_peacock_peachick
+  lineId: line_light_solar_peacock
+  stage: 0
+  sizeClass: 0
+  aiStyle: 0
+  bodyPlan: 2
+  niches:
+  - niche: {fileID: 11400000, guid: cc23bcd8b9e99bb44aa110664d3e6390, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: 8ea272888593fbc47a22e6faa533325b, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 11400000, guid: c5ed2213b416ff44f8870d2bbc15a5f4, type: 2}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 25
+  evolutionMaterials:
+  - element: 8
+    tier: 1
+    qty: 3
+  resist: 640000005f0000005f000000780000005f0000005f0000005f0000005f0000009b00000037000000
+  mastery:
+  - element: 1
+    value: 30
+  - element: 3
+    value: 100
+  - element: 6
+    value: 45
+  - element: 8
+    value: 125
+  stats:
+    hp: 58
+    speed: 56
+    yinAtk: 68
+    yangAtk: 26
+    yinDef: 58
+    yangDef: 54
+  signatureMove: {fileID: 11400000, guid: 266d1e43a06ecd84cbbc396ec44e4f93, type: 2}
+  trait: {fileID: 11400000, guid: 9720e1e3493db3649a8227347a11c563, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u7FBD\u5C4F\u7DA0\u5B54\u96C0 \xD7 \u65E5\u8F2A\u773C\u6591\u5C3E\u5C4F\u3001\u71BE\u7130\u91D1\u7E37\u51A0\u7FBD\",\"stage_look\":\"\u6BDB\u8338\u8338\u7684\u7FE1\u7FE0\u7DA0\u5C0F\u5B54\u96C0\uFF0C\u982D\u9802\u7ACB\u8457\u4E09\u6839\u91D1\u9EC3\u5C0F\u7FBD\u82BD\uFF0C\u5C0F\u5C3E\u7FBD\u5E36\u8457\u4E00\u9846\u7D05\u91D1\u5C0F\u773C\u9EDE\u3002\",\"role\":\"\u4E2D\u9060\u7A0B\u80CC\u6C34\u66B4\u64CA\u7832\u624B\uFF1A\u4EE5\u65E5\u5195\u5149\u5F27\u58D3\u5236\u8DDD\u96E2\uFF0C\u534A\u8840\u4EE5\u4E0B\u89F8\u767C\u9918\u71FC\u904E\u8F09\u66B4\u64CA\u706B\u529B\u5168\u958B\",\"palette\":\"\u5B54\u96C0\u7FE1\u7FE0\u3001\u65E5\u66DC\u91D1\u9EC3\u3001\u9918\u71FC\u6731\u7D05\",\"design_prototypes\":[\"\u7FBD\u5C4F\u7DA0\u5B54\u96C0\",\"\u65E5\u8F2A\u773C\u6591\u5C3E\u5C4F\",\"\u71BE\u7130\u91D1\u7E37\u51A0\u7FBD\"],\"base_entity\":\"natural-bio\",\"morphology_primary\":\"bio-totem\",\"morphology_secondary\":[\"bio-element\"],\"archetype\":\"arch_melqart\",\"region\":\"\u897F\u4E9E/\u4E2D\u6771\",\"sensitivity\":\"review\"}"
+  needsSensitivityReview: 1
+  mythic: 0
+  affixCategory: 0

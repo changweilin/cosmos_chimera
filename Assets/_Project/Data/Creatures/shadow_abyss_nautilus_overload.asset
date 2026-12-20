@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: shadow_abyss_nautilus_overload
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: shadow_abyss_nautilus_overload
+  lineId: line_shadow_abyss_nautilus
+  stage: 3
+  sizeClass: 3
+  aiStyle: 1
+  bodyPlan: 10
+  niches:
+  - niche: {fileID: 11400000, guid: e4b26d309e2f0914390659fd5bd0bbe3, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: b2a8acbba631c7645a9702d3cb8661a4, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 11400000, guid: 00c79844096f5c242a25cb2dacbba6a7, type: 2}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 640000005f000000780000005f0000005f0000005f0000005f0000005f000000370000009b000000
+  mastery:
+  - element: 0
+    value: 30
+  - element: 2
+    value: 100
+  - element: 5
+    value: 45
+  - element: 9
+    value: 125
+  stats:
+    hp: 94
+    speed: 100
+    yinAtk: 50
+    yangAtk: 116
+    yinDef: 72
+    yangDef: 72
+  signatureMove: {fileID: 11400000, guid: f17fc6f83e32958408fe700fd87ce359, type: 2}
+  trait: {fileID: 11400000, guid: 8f69732afc4c6db41bd7b269b3a0288a, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u6DF1\u6D77\u9E1A\u9D61\u87BA \xD7 \u73CD\u73E0\u6BCD\u8C9D\u87BA\u65CB\u6BBC\u3001\u58A8\u9727\u6D41\u5149\u89F8\u8155\",\"stage_look\":\"\u8D85\u8F09\u6642\u87BA\u65CB\u8C9D\u6BBC\u5916\u570D\u6D6E\u73FE\u534A\u900F\u660E\u591C\u6F6E\u661F\u96F2\u5149\u8F2A\uFF0C\u9577\u89F8\u8155\u5206\u5316\u70BA\u9583\u720D\u661F\u9EDE\u7684\u58A8\u9727\u62AB\u7D17\u3002\",\"role\":\"\u6DF1\u6DF5\u8A6D\u8972\u7E5E\u80CC\u624B\uFF1A\u5229\u7528\u58A8\u9727\u89F8\u8155\u5074\u7FFC\u6025\u8972\uFF0C\u4E26\u85C9\u6DF1\u6D0B\u5F8B\u52D5\u9AD8\u901F\u5FAA\u74B0\u6280\u80FD\u8207\u9583\u8F49\",\"palette\":\"\u6DF1\u6DF5\u58A8\u7D2B\u3001\u8679\u5F69\u73CD\u73E0\u767D\u3001\u6F6E\u6C50\u5E7D\u85CD\",\"design_prototypes\":[\"\u6DF1\u6D77\u9E1A\u9D61\u87BA\",\"\u73CD\u73E0\u6BCD\u8C9D\u87BA\u65CB\u6BBC\",\"\u58A8\u9727\u6D41\u5149\u89F8\u8155\"],\"base_entity\":\"natural-bio\",\"morphology_primary\":\"bio-nature\",\"morphology_secondary\":[\"amorphous-astral\"],\"archetype\":\"arch_ahuizotl\",\"region\":\"\u7F8E\u6D32\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

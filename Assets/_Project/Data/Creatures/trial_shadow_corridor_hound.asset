@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: trial_shadow_corridor_hound
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: trial_shadow_corridor_hound
+  lineId: line_trial_shadow_maze
+  stage: 1
+  sizeClass: 1
+  aiStyle: 1
+  bodyPlan: 18
+  niches:
+  - niche: {fileID: 11400000, guid: e4b26d309e2f0914390659fd5bd0bbe3, type: 2}
+    weight: 5
+  - niche: {fileID: 11400000, guid: 9216dda9f0376f0458aa0e121efef433, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 11400000, guid: 1443fc7ffd675b84c997a83652132340, type: 2}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 40
+  evolutionMaterials:
+  - element: 9
+    tier: 2
+    qty: 4
+  resist: 64000000640000006400000046000000780000007800000064000000640000004600000078000000
+  mastery:
+  - element: 4
+    value: 100
+  - element: 5
+    value: 75
+  - element: 9
+    value: 125
+  stats:
+    hp: 72
+    speed: 81
+    yinAtk: 90
+    yangAtk: 99
+    yinDef: 54
+    yangDef: 54
+  signatureMove: {fileID: 11400000, guid: c0f407d123adb5e45b973fb1206ca769, type: 2}
+  trait: {fileID: 11400000, guid: 6b8564e75bb5bca4cbc930ee4ab8a40a, type: 2}
+  fieldUtility: 9
+  conceptJson: "{\"name_zh\":\"\u8FF4\u5ECA\u6298\u5F71\u7378\",\"name_en\":\"Corrihound\",\"primary_archetype\":\"\u7121\u76E1\u8FF4\u5ECA\u5F71\u93E1\u725B\u982D\u9748\",\"culture_motif\":\"\u514B\u91CC\u7279\u514B\u8AFE\u7D22\u65AF\u8FF7\u5BAE\u8207\u93E1\u5EF3\u6697\u5F71\u610F\u8C61\",\"trial_terrain\":\"labyrinth\",\"trial_terrain_zh\":\"\u8FF7\u5BAE\",\"planet_tier\":\"supergiant\",\"legacy_line_resolution\":\"\u53D6\u4EE3\u820A\u7248
+    ch_trial_boss_shadow_line\uFF08AUD-09 \u660E\u78BA\u908A\u754C\uFF1A\u820A\u7248\u5C01\u5B58\u6216\u964D\u8F49\u4E00\u822C\u7DDA\uFF0CP5-10
+    \u6B63\u5F0F\u8A66\u7149 BOSS \u63A1\u672C\u65B0\u7DDA\uFF09\",\"balance_note\":\"\u8349\u7A3F\u5F85\u5E73\u8861\u9A57\u8B49\uFF08\u4E09\u6C60\u4EFD\u6578\u5B88\u6046\u5DF2\u4F9D
+    creatures.md \u7CBE\u78BA\u914D\u5E73\uFF09\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 1

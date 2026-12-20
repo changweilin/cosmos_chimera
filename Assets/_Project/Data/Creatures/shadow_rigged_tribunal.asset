@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: shadow_rigged_tribunal
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: shadow_rigged_tribunal
+  lineId: line_shadow_false_scale
+  stage: 3
+  sizeClass: 3
+  aiStyle: 2
+  bodyPlan: 15
+  niches:
+  - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: e4b26d309e2f0914390659fd5bd0bbe3, type: 2}
+    weight: 2
+  - niche: {fileID: 11400000, guid: 9216dda9f0376f0458aa0e121efef433, type: 2}
+    weight: 1
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 11400000, guid: fff2bb0acbec8b745baaf6393e4c952d, type: 2}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 5f000000780000005f0000005f0000005f000000500000005f0000005f0000005000000096000000
+  mastery:
+  - element: 0
+    value: 65
+  - element: 1
+    value: 110
+  - element: 9
+    value: 125
+  stats:
+    hp: 133
+    speed: 120
+    yinAtk: 87
+    yangAtk: 167
+    yinDef: 100
+    yangDef: 113
+  signatureMove: {fileID: 11400000, guid: 2bea14f1afbe8ea46b82d50102d7fdea, type: 2}
+  trait: {fileID: 11400000, guid: 60316f332fe13ea4c87560931756e7bf, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u8755\u65E5\u5931\u8861\u5929\u79E4 \xD7 \u9ED1\u6838\u65E5\u8755\u6A1E\u8EF8\u8207\u523B\u610F\u50BE\u659C\u4E4B\u9ED1\u91D1\u5BE9\u5224\u96D9\u79E4\u76E4\uFF08\u975E\u751F\u7269\u6975\u6B0A\u6CD5\u5668\uFF0C\u5F71\uFF0F\u6728\u96D9\u5C6C\uFF09\",\"stage_look\":\"\u9ED1\u6D1E\u9EE8\u61F8\u6D6E\u9ED1\u91D1\u8755\u65E5\u5931\u8861\u5929\u79E4\uFF0C\u9ED1\u6838\u65E5\u8755\u6A1E\u8EF8\u8207\u6697\u7D2B\u9727\u9762\u5782\u589C\u96D9\u79E4\u76BF\uFF08overload
+    \u578B\u614B\uFF09\",\"role\":\"\u9ED1\u6D1E\u9EE8\u9ED1\u7BB1\u5BE9\u5224\u6CD5\u5668\uFF1A\u4EE5\u523B\u610F\u5931\u8861\u7684\u79E4\u76E4\u9042\u884C\u4E0D\u516C\u914D\u7D66\u8207\u80FD\u91CF\u62BD\u5438\",\"palette\":\"\u9ED1\u91D1\u935B\u92FC\u3001\u6697\u7D2B\u9727\u9762\u3001\u9ED1\u66DC\u8755\u65E5\u6838\",\"faction\":\"black_hole_party\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

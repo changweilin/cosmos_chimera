@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: trial_water_trench_kraken
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: trial_water_trench_kraken
+  lineId: line_trial_water_abyss
+  stage: 2
+  sizeClass: 2
+  aiStyle: 1
+  bodyPlan: 10
+  niches:
+  - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
+    weight: 5
+  - niche: {fileID: 11400000, guid: e4b26d309e2f0914390659fd5bd0bbe3, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 11400000, guid: bbb073f73e2bb1640883c305fa8f1d74, type: 2}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 64000000460000007800000064000000640000007800000064000000460000006400000078000000
+  mastery:
+  - element: 2
+    value: 125
+  - element: 5
+    value: 75
+  - element: 9
+    value: 100
+  stats:
+    hp: 76
+    speed: 86
+    yinAtk: 96
+    yangAtk: 106
+    yinDef: 58
+    yangDef: 58
+  signatureMove: {fileID: 11400000, guid: 3dfe014f97469db4492edded3b6a26f7, type: 2}
+  trait: {fileID: 11400000, guid: 2c876a084db252740b52c18efda2bba4, type: 2}
+  fieldUtility: 3
+  conceptJson: "{\"name_zh\":\"\u6D77\u6E9D\u9AD8\u58D3\u5DE8\u9B77\",\"name_en\":\"Trenchken\",\"primary_archetype\":\"\u6DF1\u6DF5\u71B1\u6CC9\u5438\u8840\u70CF\u8CCA\",\"culture_motif\":\"\u5317\u6B50\u6DF1\u6D77\u6D77\u602A\u514B\u62C9\u80AF\u8207\u71B1\u6DB2\u7159\u56EA\u610F\u8C61\",\"trial_terrain\":\"deep_sea\",\"trial_terrain_zh\":\"\u6DF1\u6D77\",\"planet_tier\":\"dwarf_planet\",\"legacy_line_resolution\":\"\u53D6\u4EE3\u820A\u7248
+    ch_trial_boss_water_line\uFF08AUD-09 \u660E\u78BA\u908A\u754C\uFF1A\u820A\u7248\u5C01\u5B58\u6216\u964D\u8F49\u4E00\u822C\u7DDA\uFF0CP5-10
+    \u6B63\u5F0F\u8A66\u7149 BOSS \u63A1\u672C\u65B0\u7DDA\uFF09\",\"balance_note\":\"\u8349\u7A3F\u5F85\u5E73\u8861\u9A57\u8B49\uFF08\u4E09\u6C60\u4EFD\u6578\u5B88\u6046\u5DF2\u4F9D
+    creatures.md \u7CBE\u78BA\u914D\u5E73\uFF09\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 1

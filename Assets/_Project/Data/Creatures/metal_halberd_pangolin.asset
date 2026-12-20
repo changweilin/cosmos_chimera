@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: metal_halberd_pangolin
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: metal_halberd_pangolin
+  lineId: line_metal_halberd_pangolin
+  stage: 2
+  sizeClass: 2
+  aiStyle: 2
+  bodyPlan: 1
+  niches:
+  - niche: {fileID: 11400000, guid: 13c0a69aeebcda348bb767dacc987105, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: 15ae3551e17c51b4e8ccac0140008d91, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 11400000, guid: 9a68e897b16ebe445a782d73a27053e5, type: 2}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 9b000000640000005f00000037000000780000005f0000005f0000005f0000005f0000005f000000
+  mastery:
+  - element: 0
+    value: 125
+  - element: 3
+    value: 45
+  - element: 4
+    value: 100
+  - element: 7
+    value: 30
+  stats:
+    hp: 108
+    speed: 72
+    yinAtk: 38
+    yangAtk: 108
+    yinDef: 72
+    yangDef: 82
+  signatureMove: {fileID: 11400000, guid: c4aed2441366cc4479eaf5bd85f62ae6, type: 2}
+  trait: {fileID: 11400000, guid: 27254a37454ed2f449beaef376208d8f, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u9C57\u7532\u7A7F\u5C71\u7532 \xD7 \u51B7\u935B\u758A\u5C64\u92FC\u9C57\u3001\u9577\u67C4\u6708\u7259\u621F\u5C3E\",\"stage_look\":\"\u8EAB\u62AB\u4E09\u5C64\u4EA4\u932F\u51B7\u935B\u74E6\u9C57\u7532\u7684\u5A01\u731B\u5DE8\u7A7F\u5C71\u7532\uFF0C\u9577\u5C3E\u672B\u6BB5\u69CB\u6210\u5B8C\u6574\u96D9\u9762\u6708\u7259\u9577\u621F\u8207\u8D64\u9285\u8B77\u74B0\u3002\",\"role\":\"\u8FD1\u6230\u7834\u9663\u7A81\u64CA\u624B\uFF1A\u9AD8\u967D\u653B\u8207\u539A\u91CD\u758A\u7532\uFF0C\u63EE\u52D5\u6230\u621F\u9577\u5C3E\u6A6B\u6383\u524D\u65B9\u6575\u7FA4\",\"palette\":\"\u51B7\u935B\u9280\u92FC\u3001\u8D64\u9285\u925A\u91D8\u3001\u5CA9\u677F\u9ED1\u7070\",\"design_prototypes\":[\"\u9C57\u7532\u7A7F\u5C71\u7532\",\"\u51B7\u935B\u758A\u5C64\u92FC\u9C57\",\"\u9577\u67C4\u6708\u7259\u621F\u5C3E\"],\"base_entity\":\"natural-bio\",\"morphology_primary\":\"bio-artifact\",\"morphology_secondary\":[\"bio-nature\"]}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

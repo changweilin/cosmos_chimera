@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: trial_metal_turbine_warden
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: trial_metal_turbine_warden
+  lineId: line_trial_metal_reactor
+  stage: 2
+  sizeClass: 2
+  aiStyle: 2
+  bodyPlan: 14
+  niches:
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
+    weight: 5
+  - niche: {fileID: 11400000, guid: 13c0a69aeebcda348bb767dacc987105, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 11400000, guid: 55d44e5508dfe0049b9d30729e49ec83, type: 2}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 78000000640000004600000046000000780000006400000064000000780000006400000064000000
+  mastery:
+  - element: 0
+    value: 125
+  - element: 4
+    value: 75
+  - element: 7
+    value: 100
+  stats:
+    hp: 106
+    speed: 58
+    yinAtk: 67
+    yangAtk: 77
+    yinDef: 86
+    yangDef: 86
+  signatureMove: {fileID: 11400000, guid: d917509c86111594c8398f17b4c5a3f0, type: 2}
+  trait: {fileID: 11400000, guid: 6e2b50c4fba979840a9e3b89c5e0a018, type: 2}
+  fieldUtility: 1
+  conceptJson: "{\"name_zh\":\"\u6E26\u8F2A\u6A5F\u623F\u5B88\u885B\",\"name_en\":\"Turbwarden\",\"primary_archetype\":\"\u6DB2\u51B7\u78C1\u6D6E\u4F3A\u670D\u5668\u9B54\u50CF\",\"culture_motif\":\"\u5DE5\u696D\u6642\u4EE3\u5DEE\u5206\u6A5F\u8207\u9AD8\u58D3\u914D\u96FB\u5854\u610F\u8C61\",\"trial_terrain\":\"laboratory\",\"trial_terrain_zh\":\"\u6A5F\u623F\",\"planet_tier\":\"dwarf_planet\",\"legacy_line_resolution\":\"\u53D6\u4EE3\u820A\u7248
+    ch_trial_boss_metal_line\uFF08AUD-09 \u660E\u78BA\u908A\u754C\uFF1A\u820A\u7248\u5C01\u5B58\u6216\u964D\u8F49\u4E00\u822C\u7DDA\uFF0CP5-10
+    \u6B63\u5F0F\u8A66\u7149 BOSS \u63A1\u672C\u65B0\u7DDA\uFF09\",\"balance_note\":\"\u8349\u7A3F\u5F85\u5E73\u8861\u9A57\u8B49\uFF08\u4E09\u6C60\u4EFD\u6578\u5B88\u6046\u5DF2\u4F9D
+    creatures.md \u7CBE\u78BA\u914D\u5E73\uFF09\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 2

@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: fire_hornbill_squab
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: fire_hornbill_squab
+  lineId: line_fire_magma_hornbill
+  stage: 0
+  sizeClass: 0
+  aiStyle: 3
+  bodyPlan: 2
+  niches:
+  - niche: {fileID: 11400000, guid: cc23bcd8b9e99bb44aa110664d3e6390, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: 13c0a69aeebcda348bb767dacc987105, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 11400000, guid: f64161fcbdfa1d445acdda6560ef2d66, type: 2}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 25
+  evolutionMaterials:
+  - element: 3
+    tier: 1
+    qty: 3
+  resist: 640000005f000000370000009b000000780000005f0000005f0000005f0000005f0000005f000000
+  mastery:
+  - element: 0
+    value: 45
+  - element: 3
+    value: 125
+  - element: 4
+    value: 100
+  - element: 6
+    value: 30
+  stats:
+    hp: 74
+    speed: 42
+    yinAtk: 64
+    yangAtk: 24
+    yinDef: 58
+    yangDef: 58
+  signatureMove: {fileID: 11400000, guid: b5e4c528330212940893d4b832b94a19, type: 2}
+  trait: {fileID: 11400000, guid: 027d331df26804f4a85a435d4a31d847, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u76D4\u51A0\u7280\u9CE5 \xD7 \u706B\u5C71\u9ED1\u66DC\u5DE8\u5599\u3001\u7194\u5CA9\u88C2\u7D0B\u76D4\u51A0\",\"stage_look\":\"\u9ED1\u767D\u7D68\u6BDB\u5206\u660E\u7684\u5C0F\u7280\u9CE5\uFF0C\u5927\u5634\u5DF4\u5448\u6696\u6A58\u8272\uFF0C\u984D\u982D\u4E0A\u65B9\u5FAE\u5FAE\u9686\u8D77\u4E00\u5C0F\u584A\u9ED1\u66DC\u5C0F\u7624\u3002\",\"role\":\"\u9663\u5730\u6297\u58D3\u7832\u53F0\uFF1A\u53D7\u64CA\u5F8C\u89F8\u767C\u9707\u5CA9\u58C1\u58D8\u5927\u5E45\u63D0\u5347\u571F\u653B\u3001\u683C\u64CB\u8207\u97CC\u6027\uFF0C\u8FD1\u8DDD\u96E2\u91CB\u653E\u7194\u6F3F\u9707\u6CE2\",\"palette\":\"\u70AD\u5CA9\u9ED1\u7FBD\u3001\u7194\u5CA9\u4EAE\u6A58\u3001\u9ED1\u66DC\u8D64\u8910\",\"design_prototypes\":[\"\u76D4\u51A0\u7280\u9CE5\",\"\u706B\u5C71\u9ED1\u66DC\u5DE8\u5599\",\"\u7194\u5CA9\u88C2\u7D0B\u76D4\u51A0\"],\"base_entity\":\"natural-bio\",\"morphology_primary\":\"bio-nature\",\"morphology_secondary\":[\"bio-element\"],\"archetype\":\"arch_dushara_petra\",\"region\":\"\u897F\u4E9E/\u4E2D\u6771\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

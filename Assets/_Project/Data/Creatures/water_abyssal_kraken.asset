@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: water_abyssal_kraken
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: water_abyssal_kraken
+  lineId: line_water_abyssal_kraken
+  stage: 2
+  sizeClass: 2
+  aiStyle: 0
+  bodyPlan: 10
+  niches:
+  - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: e4b26d309e2f0914390659fd5bd0bbe3, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 9216dda9f0376f0458aa0e121efef433, type: 2}
+    weight: 1
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 11400000, guid: 17190439c2d3b754fbac12b845675ca2, type: 2}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 5f00000050000000960000005f000000500000005f0000005f000000780000005f0000005f000000
+  mastery:
+  - element: 2
+    value: 125
+  - element: 7
+    value: 110
+  - element: 9
+    value: 65
+  stats:
+    hp: 95
+    speed: 81
+    yinAtk: 111
+    yangAtk: 72
+    yinDef: 100
+    yangDef: 81
+  signatureMove: {fileID: 11400000, guid: 27f9c8e3021959e49ae3b5a5ea02c4bb, type: 2}
+  trait: {fileID: 11400000, guid: 06ece680f62da694ca9c4b5c904001da, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u6DF1\u6D77\u53E4\u795E\u7AE0\u9B5A \xD7 \u96F7\u91D1\u8108\u7D61\u98A8\u66B4\u8760\u7FFC\u8207\u5F8C\u7F6E\u661F\u66C6\u661F\u76E4\uFF08v3
+    \u53D6\u4EE3\u820A\u6A61\u76AE\u64E6\u8349\u6848\uFF09\",\"stage_look\":\"\u820A\u6DF5\u53E4\u795E\u7AE0\uFF1A\u6DF1\u6D77\u53E4\u795E\u7AE0\u9B5A
+    \xD7 \u96F7\u91D1\u8108\u7D61\u98A8\u66B4\u8760\u7FFC\u8207\u5F8C\u7F6E\u661F\u66C6\u661F\u76E4\uFF08v3
+    \u53D6\u4EE3\u820A\u6A61\u76AE\u64E6\u8349\u6848\uFF09\uFF08adult \u578B\u614B\uFF09\",\"role\":\"\u661F\u53F2\u6821\u8A02\u7D71\u9818\u4F0A\u8299\u7433\xB7\u79D1\u74E6\u5947\u8C61\u5FB5\u5B99\u7378\uFF0C\u4EE5\u5FD8\u537B\u58A8\u6F6E\u8207\u96F7\u7D0B\u5857\u92B7\u6539\u5BEB\u661F\u53F2\",\"palette\":\"\u6DF1\u6D77\u975B\u85CD\u3001\u6C34\u9752\u3001\u96F7\u91D1\u3001\u7384\u591C\u9ED1\",\"faction\":\"black_hole_party\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

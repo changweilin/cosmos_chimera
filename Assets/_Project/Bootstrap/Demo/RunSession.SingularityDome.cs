@@ -67,7 +67,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal bool EnterSingularityDomeForTests()
         {
-            if (_domeSpec == null || TrialInside || TunnelInside || _domeInside)
+            if (_domeSpec == null || TrialInside || TunnelInside || StrongholdInside || _domeInside)
             {
                 return false;
             }
@@ -667,7 +667,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (!_domeInside)
             {
-                if (TrialInside || TunnelInside)
+                if (TrialInside || TunnelInside || StrongholdInside)
                 {
                     return;
                 }

@@ -53,12 +53,12 @@ namespace Cosmimera.Bootstrap.Tests
         {
             foreach (GameObject go in _live)
             {
-                if (go != null) UnityEngine.Object.Destroy(go);
+                if (go != null) UnityEngine.Object.DestroyImmediate(go);
             }
             _live.Clear();
             foreach (UnityEngine.Object obj in _createdAssets)
             {
-                if (obj != null) UnityEngine.Object.Destroy(obj);
+                if (obj != null) UnityEngine.Object.DestroyImmediate(obj);
             }
             _createdAssets.Clear();
             if (!string.IsNullOrEmpty(_tempDir) && Directory.Exists(_tempDir))
@@ -293,7 +293,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(gateDist, Is.GreaterThan(CradleLandmarksPlanner.VillageBoundaryLockRadiusM));
             Assert.That(bqSession.SilentCanopyTargetForTests, Is.EqualTo(1f));
 
-            UnityEngine.Object.Destroy(goBq);
+            UnityEngine.Object.DestroyImmediate(goBq);
             _live.Remove(goBq);
             yield return null;
 
@@ -335,6 +335,119 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(owSession.EndedForTests, Is.True);
             Assert.That(capturedOutcome, Is.Not.Null);
             Assert.That(capturedOutcome.TravelToLobbyPlanet, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator P3_41_BlackHoleStrongholds_bronze_plaza_and_settlement_story_props_lifecycle()
+        {
+            var f = LoadFixtures();
+            CreatureDef starter = f.starters[0];
+            var save = new LobbySave();
+            save.Add(starter.Id, VesselKind.TalismanCard, 0);
+            save.CompleteTutorial("ye_chengxi", "luo_en", "star_blaze_foal", "yumori_sumiha", "moon_night_pup");
+            string savePath = Path.Combine(_tempDir, "slot_strongholds.json");
+            save.Write(savePath);
+            MainWorldServices services = MainWorldServices.CreateForTests(save, savePath, f.db, f.progression);
+
+            const float radius = 640f;
+            var go = new GameObject("P341_StrongholdsSession");
+            _live.Add(go);
+            var session = go.AddComponent<RunSession>();
+            session.Configure(
+                f.copy,
+                f.balance,
+                f.actions,
+                Load<Material>("Assets/_Project/Bootstrap/SandboxTerrain.mat"),
+                new RunSetup
+                {
+                    PlanetType = f.verdant,
+                    Seed = LobbyPlanet.Seed,
+                    Radius = radius,
+                    BossStage = CreatureStage.Juvenile,
+                    Party = new List<CreatureDef> { starter },
+                    PartyIds = new List<int> { save.Party[0] },
+                    PartyExp = new List<int> { save.Get(save.Party[0]).Exp },
+                    Progression = f.progression,
+                    Materials = f.drops,
+                    EnvMaterials = f.env,
+                    Database = f.db,
+                    Owned = new List<OwnedCreature>(save.Owned),
+                    IsLobbyPlanet = true,
+                    TutorialDone = true,
+                    FriendId = "luo_en",
+                    RivalId = "yumori_sumiha",
+                    Services = services,
+                },
+                f.wild,
+                _ => { },
+                Load<Shader>("Assets/_Project/Art/Shaders/ToonTerrain.shader"),
+                Load<Shader>("Assets/_Project/Art/Shaders/ToonOutlined.shader"),
+                Load<Shader>("Assets/_Project/Art/Shaders/Stars.shader"));
+
+            yield return WaitForSessionStart(session);
+
+            // 1. Plan & surface visuals created for 4 strongholds, #3 Bronze Charter Plaza, and 9x2 settlement props.
+            MotherPlanetStoryPlan plan = session.StoryStrongholdsPlanForTests;
+            Assert.That(plan, Is.Not.Null);
+            Assert.That(plan.Strongholds.Count, Is.EqualTo(4));
+            foreach (BlackHoleStrongholdKind kind in Enum.GetValues(typeof(BlackHoleStrongholdKind)))
+            {
+                Assert.That(session.StrongholdPortalRootForTests(kind), Is.Not.Null, kind.ToString());
+            }
+
+            Assert.That(session.BronzeCharterPlazaRootForTests, Is.Not.Null);
+            Assert.That(session.BronzeCharterAstrolabeRootForTests, Is.Not.Null);
+            Assert.That(session.BronzeCharterAstrolabeRootForTests.activeSelf, Is.False, "Astrolabe stays dormant in Loop 1.");
+
+            for (int i = 0; i < StoryStrongholdsPlanner.MotherSettlementCount; i++)
+            {
+                Assert.That(session.BlockadePropRootForTests(i), Is.Not.Null, $"Blockade S{i + 1}");
+                Assert.That(session.BlockadeActiveVisualForTests(i).activeSelf, Is.True, $"Blockade S{i + 1} enforced in Loop 1");
+                Assert.That(session.CivilHiddenPointRootForTests(i), Is.Not.Null, $"HiddenPoint S{i + 1}");
+            }
+
+            // 2. Locked strongholds refuse entry before prerequisites.
+            Assert.That(session.EnterStrongholdForTests(BlackHoleStrongholdKind.ThousandTonPressYard), Is.False);
+            Assert.That(session.EnterStrongholdForTests(BlackHoleStrongholdKind.InkTideArchiveVault), Is.False);
+            Assert.That(session.EnterStrongholdForTests(BlackHoleStrongholdKind.CrimsonHornBastion), Is.False);
+            Assert.That(session.StrongholdInsideForTests, Is.False);
+
+            // 3. Interact with #3 Bronze Charter Plaza, blockade prop, and civil hidden point on surface.
+            Assert.That(session.InteractBronzeCharterPlazaForTests(), Is.True);
+            Assert.That(session.InteractStoryPropForTests(SettlementStoryPropKind.BlockadeProp, 0), Is.True);
+            Assert.That(session.InteractStoryPropForTests(SettlementStoryPropKind.CivilHiddenPoint, 2), Is.True);
+
+            // 4. Enter SilentRelayCellar (unlocked by TutorialDone), verify interior switching, trigger boss altar, exit cleanly.
+            Assert.That(session.EnterStrongholdForTests(BlackHoleStrongholdKind.SilentRelayCellar), Is.True);
+            Assert.That(session.StrongholdInsideForTests, Is.True);
+            Assert.That(session.ActiveStrongholdKindForTests, Is.EqualTo(BlackHoleStrongholdKind.SilentRelayCellar));
+            Assert.That(session.StrongholdInteriorRootForTests, Is.Not.Null);
+            Assert.That(session.StrongholdInteriorRootForTests.activeSelf, Is.True);
+            Assert.That(session.SilentCanopyTargetForTests, Is.EqualTo(0f), "Silent Canopy hidden indoors.");
+            Assert.That(session.TriggerStrongholdBossForTests(), Is.True);
+            yield return null;
+
+            Assert.That(session.ExitStrongholdForTests(), Is.True);
+            Assert.That(session.StrongholdInsideForTests, Is.False);
+            Assert.That(session.ActiveStrongholdKindForTests, Is.Null);
+            Assert.That(session.StrongholdInteriorRootForTests, Is.Null);
+            Assert.That(session.SilentCanopyTargetForTests, Is.EqualTo(1f), "Silent Canopy restored on surface.");
+
+            // 5. Completing the Ch.07 finale / NG+ unlock awakens #3 Sky Astrolabe and lifts all 9 settlement blockades.
+            session.CompleteRivalFinale();
+            yield return null;
+
+            Assert.That(session.BronzeCharterAstrolabeRootForTests.activeSelf, Is.True, "Astrolabe awakens after Ch.07 finale.");
+            for (int i = 0; i < StoryStrongholdsPlanner.MotherSettlementCount; i++)
+            {
+                Assert.That(session.BlockadeActiveVisualForTests(i).activeSelf, Is.False, $"Blockade S{i + 1} lifted after finale");
+            }
+            Assert.That(StoryStrongholdsPlanner.CanEnterStronghold(
+                BlackHoleStrongholdKind.CrimsonHornBastion, false, false, 0, false, true), Is.True,
+                "NG+ unlocks CrimsonHornBastion.");
+            Assert.That(session.EnterStrongholdForTests(BlackHoleStrongholdKind.InkTideArchiveVault), Is.True,
+                "NG+ unlocks InkTideArchiveVault (#3, within 90 deg of #2).");
+            Assert.That(session.ExitStrongholdForTests(), Is.True);
         }
     }
 }

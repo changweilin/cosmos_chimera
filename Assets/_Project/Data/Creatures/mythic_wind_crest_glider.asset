@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: mythic_wind_crest_glider
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: mythic_wind_crest_glider
+  lineId: line_mythic_wind_pterosaur
+  stage: 1
+  sizeClass: 2
+  aiStyle: 1
+  bodyPlan: 2
+  niches:
+  - niche: {fileID: 11400000, guid: b2a8acbba631c7645a9702d3cb8661a4, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 11400000, guid: 92d5b4fe59800ac4fbb1418c26fd7008, type: 2}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 45
+  evolutionMaterials:
+  - element: 6
+    tier: 2
+    qty: 5
+  resist: 64000000730000006900000069000000690000002d000000af000000820000007800000064000000
+  mastery:
+  - element: 5
+    value: 55
+  - element: 6
+    value: 125
+  - element: 7
+    value: 110
+  - element: 8
+    value: 40
+  stats:
+    hp: 63
+    speed: 138
+    yinAtk: 50
+    yangAtk: 121
+    yinDef: 62
+    yangDef: 66
+  signatureMove: {fileID: 11400000, guid: 61758803f144523449009360bcf7dea2, type: 2}
+  trait: {fileID: 11400000, guid: c78133888bc5a7d4f9314ff73e117bcb, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u5DE8\u51A0\u98A8\u795E\u7FFC\u9F8D \xD7 \u6230\u65D7\u98A8\u9C2D\u3001\u771F\u7A7A\u75BE\u98A8\u5203\u819C\",\"stage_look\":\"\u982D\u51A0\u5411\u5F8C\u62C9\u9577\u70BA\u96D9\u9053\u9752\u7389\u98A8\u65D7\u6A19\uFF0C\u4FEE\u9577\u96D9\u7FFC\u80FD\u5207\u51FA\u771F\u7A7A\u6C23\u6D41\u5203\u3002\",\"role\":\"\u6975\u901F\u7E5E\u80CC\u523A\u5BA2\uFF1A\u9AD8\u901F\u75BE\u885D\u5272\u88C2\u4E26\u758A\u52A0\u79FB\u901F\u8207\u51B7\u537B\u7E2E\u6E1B\",\"palette\":\"\u84BC\u7A7A\u91C9\u767D\u3001\u75BE\u98A8\u78A7\u9752\u3001\u938F\u91D1\u98A8\u773C\",\"design_prototypes\":[\"\u5DE8\u51A0\u98A8\u795E\u7FFC\u9F8D\",\"\u6230\u65D7\u98A8\u9C2D\",\"\u771F\u7A7A\u75BE\u98A8\u5203\u819C\"],\"base_entity\":\"supernatural-bio\",\"morphology_primary\":\"bio-element\",\"morphology_secondary\":[\"bio-totem\"],\"sensitivity\":\"review\"}"
+  needsSensitivityReview: 1
+  mythic: 1
+  affixCategory: 0

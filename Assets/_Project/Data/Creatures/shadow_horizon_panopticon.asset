@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: shadow_horizon_panopticon
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: shadow_horizon_panopticon
+  lineId: line_shadow_panoptic_screen
+  stage: 3
+  sizeClass: 3
+  aiStyle: 0
+  bodyPlan: 10
+  niches:
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: e4b26d309e2f0914390659fd5bd0bbe3, type: 2}
+    weight: 2
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 1
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 11400000, guid: d734bcfb8186dc04092a0317a5194bd2, type: 2}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 5f00000050000000780000005f0000005f0000005f0000005f0000005f0000005000000096000000
+  mastery:
+  - element: 0
+    value: 65
+  - element: 7
+    value: 110
+  - element: 9
+    value: 125
+  stats:
+    hp: 120
+    speed: 107
+    yinAtk: 166
+    yangAtk: 67
+    yinDef: 153
+    yangDef: 107
+  signatureMove: {fileID: 11400000, guid: d467cd8e95f82014db27280f9f5df638, type: 2}
+  trait: {fileID: 11400000, guid: 3332c1376f9fb9847a200b670030863d, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"name_zh\":\"\u8996\u754C\u5168\u76E3\u5854\",\"name_en\":\"Horizon
+    Panopticon\",\"summary\":\"\u904E\u8F09\u578B\u614B\uFF1A\u4E3B\u5C4F\uFF0B\u56DB\u5EA7\u5074\u7FFC\u526F\u76E3\u63A7\u5C4F\u9663\u5217\u3001\u9AD8\u58D3\u96F7\u9054\u51A0\u8207\u7D55\u7DE3\u96FB\u7E9C\u4E09\u722A\u81C2\u3002\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0

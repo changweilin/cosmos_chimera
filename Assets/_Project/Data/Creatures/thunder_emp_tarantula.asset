@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: thunder_emp_tarantula
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: thunder_emp_tarantula
+  lineId: line_thunder_arc_spider
+  stage: 2
+  sizeClass: 2
+  aiStyle: 1
+  bodyPlan: 7
+  niches:
+  - niche: {fileID: 11400000, guid: ef7eeb9258091344fa4e98200f1821aa, type: 2}
+    weight: 4
+  - niche: {fileID: 11400000, guid: e4b26d309e2f0914390659fd5bd0bbe3, type: 2}
+    weight: 2
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 1
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 11400000, guid: 24f9ed0536d444e4eacb125448c5e5b4, type: 2}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 5f000000500000005f0000005f0000005f0000005f0000005f000000960000005000000078000000
+  mastery:
+  - element: 0
+    value: 65
+  - element: 7
+    value: 125
+  - element: 9
+    value: 110
+  stats:
+    hp: 83
+    speed: 128
+    yinAtk: 133
+    yangAtk: 72
+    yinDef: 95
+    yangDef: 89
+  signatureMove: {fileID: 11400000, guid: 51bc16eaed2cfea4380109dc88d6b9c6, type: 2}
+  trait: {fileID: 11400000, guid: 2afa1b6ffd0516a4d9fa37e34c52eeb4, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"base\":\"\u9AD8\u58D3\u96FB\u86DB \xD7 \u8108\u885D\u96FB\u7DB2\u8207\u9ED1\u91D1\u87AF\u80A2\",\"stage_look\":\"\u9ED1\u6D1E\u9EE8\u79D1\u7814\u54E1\u914D\u7F6E\u65BC\u57FA\u5730\u8207\u91CE\u5916\u5E72\u64FE\u901A\u8A0A\u7684\u96FB\u64CA\u9B54\u86DB\uFF08adult
+    \u578B\u614B\uFF09\",\"role\":\"\u9ED1\u6D1E\u9EE8\u8A0A\u865F\u5E72\u64FE\u7BC0\u9EDE\uFF1A\u5207\u65B7\u6C11\u9593\u901A\u8A0A\u4E26\u7DAD\u6301\u55AE\u5411\u5EE3\u64AD\u7DB2\",\"palette\":\"\u6DF1\u70AD\u9ED1\u3001\u96FB\u5149\u7D2B\u3001\u87A2\u5149\u9EC3\",\"faction\":\"black_hole_party\"}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 0
