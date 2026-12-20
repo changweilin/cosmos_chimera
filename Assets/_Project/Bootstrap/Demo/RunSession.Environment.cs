@@ -297,7 +297,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private void UpdateSurfaceWeather(WeatherProfile profile, WeatherState state)
+        private void UpdateSurfaceWeather(WeatherProfile profile, WeatherState state, WeatherState iceState)
         {
             if (_terrainMaterial != null)
             {
@@ -311,7 +311,7 @@ namespace Cosmimera.Bootstrap.Demo
                     profile.GroundCoverPermille(GroundDeposit.Snow),
                     profile.GroundCoverPermille(GroundDeposit.Water),
                     profile.GroundCoverPermille(GroundDeposit.Sand),
-                    state.Exotic == WeatherKind.DiamondDust ? state.ExoticStrengthPermille : 0) * 0.001f);
+                    iceState.Exotic == WeatherKind.DiamondDust ? iceState.ExoticStrengthPermille : 0) * 0.001f);
                 _terrainMaterial.SetVector(DuneWeatherId, new Vector4(state.WindPermille, state.SandPermille,
                     state.Exotic == WeatherKind.Tornado ? state.ExoticStrengthPermille : 0,
                     state.Exotic == WeatherKind.CrystalDust ? state.ExoticStrengthPermille : 0) * 0.001f);
@@ -357,14 +357,19 @@ namespace Cosmimera.Bootstrap.Demo
             _playerWeather = WeatherAt(direction, _nowMs);
             var localWeather = TrialInside && _trial.Spec.Id is "space" or "temple" ? _roomWeather : _weather;
             WeatherState state = localWeather.StateAt(direction, _nowMs);
+            // The outdoor biome underneath the maze may not support diamond dust. Only the ice samples
+            // the maze's exotic weather. Keep outdoor deposits, HUD and combat on the planet simulation.
+            WeatherState iceState = _trial?.Spec.Id == "ice_cap" && _trial.Geometry.Contains(direction)
+                ? _roomWeather.StateAt(direction, _nowMs) : state;
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
             if (_previewClimate.HasValue)
             {
                 (state, _playerWeather) = _previewClimate.Value;
+                iceState = state;
             }
 #endif
             _playerWeatherState = state;
-            UpdateSurfaceWeather(_playerWeather, state);
+            UpdateSurfaceWeather(_playerWeather, state, iceState);
             bool volcanic = _setup.PlanetType.Id == "lava_planet" || _playerTerrain.Id is "volcano" or "volcano_foothills";
             // REQ: weather.md#風向 — one rule-layer wind field drives grass, trees, particles and debris together. The
             // shaders take the prevailing heading and add each vortex's swirl per vertex; particles take the local wind.

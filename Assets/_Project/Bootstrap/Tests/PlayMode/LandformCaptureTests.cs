@@ -583,7 +583,7 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
-        private static IEnumerator CaptureMatrix(RunSession session, float3 toward, string path, WeatherKind exotic,
+        internal static IEnumerator CaptureMatrix(RunSession session, float3 toward, string path, WeatherKind exotic,
             bool nativeSeason = false, WeatherKind second = WeatherKind.Clear, WeatherKind third = WeatherKind.Clear, bool desert = false)
         {
             int attributes = third != WeatherKind.Clear ? 11 : second != WeatherKind.Clear ? 10 : exotic == WeatherKind.Clear ? 8 : 9;

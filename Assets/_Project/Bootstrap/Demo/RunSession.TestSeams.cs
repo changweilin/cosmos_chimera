@@ -497,6 +497,13 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Whether this run planned a terrain trial at its dungeon entrance.</summary>
         /// <remarks>Pre: configured. Post: none. Side effects: none.</remarks>
         internal bool HasTrialForTests => _trial != null;
+        internal bool DryMazeFixtureForTests { get; set; }
+
+        internal void FreezeMazeForCapture()
+        {
+            enabled = false;
+            _rig.Character.enabled = false;
+        }
 
         internal string TrialTerrainForTests => _trial?.Spec.Id;
         internal DungeonBossMode TrialModeForTests => _trial.Progress.Mode;
@@ -655,6 +662,11 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal WeatherState CaptureWeatherForTests => _playerWeatherState;
         internal Vector4 IceWeatherForTests => _terrainMaterial.GetVector(IceWeatherId);
+        internal Vector4 IceCapExtentForTests
+        {
+            get => _terrainMaterial.GetVector(IceCapExtentId);
+            set => _terrainMaterial.SetVector(IceCapExtentId, value);
+        }
         internal Vector4 DuneWeatherForTests => _terrainMaterial.GetVector(DuneWeatherId);
         internal Vector4 SurfaceWeatherForTests => _terrainMaterial.GetVector(SurfaceWeatherId);
         internal Vector4 CaveGlowForTests => _terrainMaterial.GetVector(CaveGlowId);

@@ -154,6 +154,27 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int LabLightId = Shader.PropertyToID("_LabLight");
         private static readonly int RoomEastId = Shader.PropertyToID("_RoomEast");
         private static readonly int RoomNorthId = Shader.PropertyToID("_RoomNorth");
+        private static readonly int IceCapExtentId = Shader.PropertyToID("_IceCapExtent");
+
+        private void ConfigureIceCap(Material material)
+        {
+            if (_mazeGeometry?.Dungeon.TerrainId != "ice_cap") return;
+
+            var grid = _mazeGeometry.Dungeon;
+            PlanetFrame frame = PlanetFrame.FromUp(_mazeGeometry.Anchor);
+            material.SetVector(RoomEastId, (Vector3)frame.East);
+            material.SetVector(RoomNorthId, (Vector3)frame.North);
+            float halfCell = 0.5f * grid.CellSizeM;
+            float frost = _planetSeason switch
+            {
+                Season.Spring => 0.04f,
+                Season.Summer => -0.09f,
+                Season.Autumn => -0.02f,
+                Season.Winter => 0.13f,
+                _ => 0f,
+            };
+            material.SetVector(IceCapExtentId, new Vector4(grid.Width * halfCell, grid.Height * halfCell, frost, 0f));
+        }
 
         private bool TrialInside => _trial != null && _trial.Inside;
 

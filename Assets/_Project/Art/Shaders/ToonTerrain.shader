@@ -32,6 +32,7 @@ Shader "Cosmimera/ToonTerrain"
         [HideInInspector] _LabLight ("Laboratory light and cell size", Vector) = (0,0,0,0)
         [HideInInspector] _RoomEast ("Room grid east", Vector) = (0,0,0,0)
         [HideInInspector] _RoomNorth ("Room grid north", Vector) = (0,0,0,0)
+        [HideInInspector] _IceCapExtent ("Ice maze half size", Vector) = (0,0,0,0)
         [HideInInspector] _SaltSpray ("Salt spray", Float) = 0
         [HideInInspector] _SolarFlare ("Solar flare", Float) = 0
         [HideInInspector] _RadDust ("Radiation dust", Float) = 0
@@ -361,6 +362,40 @@ Shader "Cosmimera/ToonTerrain"
                 return lerp(stone, shell, silt * 0.94) * (1.0 - salt * 0.28);
             }
 
+            half3 IceShelf(float3 pos, CosmiGround g, float3 grain, half3 ground, out half3 glow)
+            {
+                glow = 0;
+                if (dot(g.up, cross(_RoomNorth.xyz, _RoomEast.xyz)) <= 0.1) return ground;
+                float2 uv = RoomUV(g);
+                float2 edge = abs(uv) - _IceCapExtent.xy;
+                float mask = 1.0 - smoothstep(-2.0, 3.5, max(edge.x, edge.y));
+                if (mask <= 0) return ground;
+
+                // Two oblique fracture families share a displaced bank, with frost only on the raised lip.
+                float2 phase = float2(uv.x + 0.58*uv.y, uv.y - 0.32*uv.x) * float2(0.16,0.29)
+                    + grain.xz * float2(1.3,0.06) + grain.y * 0.19;
+                float2 gap = frac(phase + 0.5) - 0.5;
+                float cut = abs(gap.x) < abs(gap.y) || grain.y < 0.47 ? gap.x : gap.y;
+                float detail = 1.0 - smoothstep(18.0, 64.0, distance(pos, _WorldSpaceCameraPos));
+                float fissure = (1.0 - smoothstep(0.008,0.042,abs(cut))) * detail;
+                float rim = (1.0 - smoothstep(0.0,0.023,abs(cut - 0.045))) * detail;
+                float wet = saturate(_IceWeather.y + _SurfaceWeather.x);
+                float frost = smoothstep(0.38,0.72, dot(grain,float3(0.64,0.29,0.07)) + g.slope*0.32 - wet*0.18 + _IceCapExtent.z);
+                half3 ice = lerp(half3(0.045,0.23,0.43), half3(0.25,0.73,0.80), smoothstep(0.18,0.54,grain.x));
+                ice = lerp(ice, _Snow.rgb, frost);
+                ice = lerp(ice, _Mid.rgb, 0.19 * (1.0 - frost));
+                ice = lerp(ice, half3(0.012,0.11,0.24), fissure * (0.94 - frost*0.66));
+                ice += half3(0.49,0.83,0.93) * rim * (1.0 - frost);
+                float cover = 0.55 + grain.y + fissure*0.35;
+                ice = lerp(ice, _Shore.rgb, saturate(_IceWeather.z*cover));
+                ice = lerp(ice, half3(0.14,0.12,0.16), saturate(_AshCover*cover));
+                ice = lerp(ice, _Snow.rgb, smoothstep(0.0,0.65,_IceWeather.x*cover));
+                float sparkle = smoothstep(0.68,0.84,grain.z) * pow(saturate(sin(phase.x*13.0 + _Time.y*2.2)),6.0);
+                glow = mask * _IceWeather.w * half3(0.46,0.89,1.0) * (0.30*rim + sparkle*detail);
+                glow += mask * _RadDust * half3(0.32,0.48,0.045) * (rim + 0.12*frost);
+                return lerp(ground, ice, mask);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 n = normalize(i.normalWS);
@@ -397,6 +432,8 @@ Shader "Cosmimera/ToonTerrain"
                     albedo = CosmiBiomeColor(i.positionWS, g, i.river, grass, nNoise, fineStroke);
                     albedo = CosmiMeadowTint(albedo, i.positionWS, g, grass);
                     albedo = CosmiRiverbed(albedo, i.positionWS, g, i.river, nNoise, fineStroke);
+                    UNITY_BRANCH if (_IceCapExtent.x > 0.0)
+                        albedo = IceShelf(i.positionWS, g, nNoise, albedo, glow);
                 }
 
                 n = CosmiCliffNormal(i.positionWS, n, g.up);

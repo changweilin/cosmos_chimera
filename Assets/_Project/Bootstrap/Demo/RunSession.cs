@@ -1113,6 +1113,10 @@ namespace Cosmimera.Bootstrap.Demo
                     d => (isLand != null ? isLand(d) : surface.GroundAltitude(d) >= LobbyPlanetPlanner.MinDryAltitudeM) &&
                          surface.IsOffWalls(d))
                 : LandmarkPlanner.Generate(config, _plan, _layout,
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                    // The isolated surface-maze fixture has no ocean. Negative altitude is traversable there.
+                    DryMazeFixtureForTests && !_hasOcean ? null :
+#endif
                     d => (isLand != null ? isLand(d) : surface.GroundAltitude(d) >= LobbyPlanetPlanner.MinDryAltitudeM) &&
                          surface.IsOffWalls(d));
             _landmarks = landmarks;
@@ -1244,6 +1248,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (terrainShader != null)
             {
                 _terrainMaterial = PlanetLook.TerrainMaterial(terrainShader, setup.PlanetType.Id, config, relief, season);
+                ConfigureIceCap(_terrainMaterial);
                 terrainMaterial = _terrainMaterial;
                 if (geologies != null)
                 {
@@ -1667,7 +1672,7 @@ namespace Cosmimera.Bootstrap.Demo
             ConfigureCradleLandmarks(config, isLand, toonShader, scenery?.Props);
             ConfigureBeginnerVillage(toonShader);
             ConfigureTrial(wildPool, terrainMaterial, toonShader, scenery?.Props);
-            if (_trial?.Spec.Id is "space" or "temple" || _lobbyTrials.Exists(trial => trial.Spec.Id is "space" or "temple"))
+            if (_trial?.Spec.Id is "space" or "temple" or "ice_cap" || _lobbyTrials.Exists(trial => trial.Spec.Id is "space" or "temple"))
             {
                 // The floor samples the room's climate without changing outdoor simulation or combat.
                 _roomWeather = new WeatherService(setup.Seed, config.Radius, setup.PlanetType.Id, weatherSeason,
