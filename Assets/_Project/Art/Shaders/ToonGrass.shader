@@ -60,7 +60,7 @@ Shader "Cosmimera/ToonGrass"
             {
                 float4 positionOS : POSITION;
                 float2 uv : TEXCOORD0; // x = per-blade random, y = 0 at the root … 1 at the tip
-                float2 bloom : TEXCOORD1; // x = blade / blossom / ear, y = heart or ridge
+                float2 bloom : TEXCOORD1; // x = negative groundcover ID or blade / blossom / ear, y = heart or ridge
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -142,7 +142,19 @@ Shader "Cosmimera/ToonGrass"
                 ws += lean * h2 - up * (dot(lean, lean) * h2 * 0.45 + push * h2 * 0.25);
 
                 half3 albedo;
-                if (i.bloom.x > 1.5)
+                if (i.bloom.x < -0.5)
+                {
+                    // Preserve the planet palette under the local species tint, including on twilight worlds.
+                    half3 tint = half3(0.71, 1.02, 0.74);
+                    if (i.bloom.x < -4.5) tint = half3(1.54, 0.93, 0.49);
+                    else if (i.bloom.x < -3.5) tint = half3(0.84, 0.98, 1.54);
+                    else if (i.bloom.x < -2.5) tint = half3(0.64, 1.12, 1.18);
+                    else if (i.bloom.x < -1.5) tint = half3(0.57, 0.91, 0.79);
+                    half3 leaf = lerp(_Low.rgb, _Mid.rgb, saturate(0.24 + upland * 0.62 + i.uv.x * 0.2)) * tint;
+                    leaf = lerp(leaf, half3(0.48, 0.21, 0.046), _GrassSeason.z * (0.17 + 0.36 * i.uv.x));
+                    albedo = leaf * (0.52 + 0.62 * i.bloom.y) + half3(0.026, 0.044, 0.02) * i.bloom.y;
+                }
+                else if (i.bloom.x > 1.5)
                 {
                     half3 seed = lerp(_Mid.rgb, half3(0.91, 0.59, 0.17),
                         dot(_GrassSeason, float4(0.15, 0.44, 0.86, 0.38)));
@@ -164,6 +176,7 @@ Shader "Cosmimera/ToonGrass"
                     tipColor = lerp(tipColor, half3(0.76, 0.38, 0.09), upland * 0.22 + _GrassSeason.z * i.uv.x * 0.48);
                     tipColor += half3(0.026, 0.045, 0.018) * _GrassSeason.x * i.uv.x;
                     albedo = lerp(ground * half3(0.68, 0.77, 0.92), tipColor, h);
+                    albedo *= 1.0 + i.bloom.y * 0.15;
                     albedo += gust * _CosmiWind.x * h * 0.07; // gust fronts flash the pale underside
                 }
 

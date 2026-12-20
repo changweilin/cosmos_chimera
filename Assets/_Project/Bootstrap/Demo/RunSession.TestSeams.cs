@@ -432,13 +432,13 @@ namespace Cosmimera.Bootstrap.Demo
                 Quaternion.LookRotation(player + ahead * backM - (float3)_rig.Camera.transform.position, up);
         }
 
-        internal void CaptureSwardForTests(string path, float3 toward)
+        internal void CaptureSwardForTests(string path, float3 toward, float pitch = 0.19f)
         {
             float3 player = PlayerPosition();
             float3 up = _rig.Config.ToDirection(player);
             float3 ahead = math.normalize(toward - math.dot(toward, up) * up);
             _rig.Camera.transform.position = player + ahead * 1.5f + up * 0.75f;
-            _rig.Camera.transform.rotation = Quaternion.LookRotation(ahead - up * 0.19f, up);
+            _rig.Camera.transform.rotation = Quaternion.LookRotation(ahead - up * pitch, up);
             RenderCameraTo(path);
         }
 

@@ -589,6 +589,11 @@ Shader "Cosmimera/ToonTerrain"
                     float grass;
                     float3 nNoise, fineStroke;
                     albedo = CosmiBiomeColor(i.positionWS, g, i.river, grass, nNoise, fineStroke);
+                    // Carry the clumps' cool contact shadows into the midground using the sampled
+                    // brush texture. Suppress litter on snow and riverbeds.
+                    float turf = grass * _StrokeStrength * (1.0 - saturate(_IceWeather.x * 2.0 + i.river * 4.0));
+                    float fleck = smoothstep(-0.035, 0.11, fineStroke.g * 0.72 + fineStroke.b * 0.28);
+                    albedo *= 1.0 + turf * lerp(half3(-0.18, -0.12, -0.04), half3(0.16, 0.11, 0.02), fleck);
                     albedo = CosmiMeadowTint(albedo, i.positionWS, g, grass);
                     albedo = CosmiRiverbed(albedo, i.positionWS, g, i.river, nNoise, fineStroke);
                     UNITY_BRANCH if (_MazeExtent.x > 0.0)

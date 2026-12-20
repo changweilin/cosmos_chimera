@@ -63,6 +63,17 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int BloomId = Shader.PropertyToID("_CosmiBloom");
         private static readonly int FadeId = Shader.PropertyToID("_GrassFade");
 
+        internal enum Cover { Clover, Fern, Rush, Rosette, Fescue }
+
+        internal static Cover CoverFor(string terrain) => terrain switch
+        {
+            "forest" or "karst" or "cavern_outer" or "eternal_night" => Cover.Fern,
+            "river_valley" or "swamp" or "archipelago" or "fjord" => Cover.Rush,
+            "mountain" or "tundra" or "moraine" or "granite_domes" or "slate_cliffs" => Cover.Rosette,
+            "plateau" or "canyon" or "rift_valley" or "volcano_foothills" or "basalt_terrace" or "eternal_day" => Cover.Fescue,
+            _ => Cover.Clover,
+        };
+
         private sealed class Cell
         {
             public readonly Matrix4x4[] Grass = new Matrix4x4[ClumpsPerCell];
@@ -71,6 +82,8 @@ namespace Cosmimera.Bootstrap.Demo
             public int GrassCount;
             public int FlowerCount;
             public int NearCount;
+            public int CoverCount;
+            public Cover Habitat;
             public bool Steep;
             public bool NearBuilt;
             public float3 Centre;
@@ -105,6 +118,7 @@ namespace Cosmimera.Bootstrap.Demo
         private ulong _seed;
         private Func<float3, float> _groundAltitude;
         private Func<float3, bool> _isClear;
+        private Func<float3, string> _terrainId;
         private Func<float3> _focus;
         private Material _material;
         private Material _nearMaterial;
@@ -125,6 +139,12 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Batches _grassBatches = new Batches();
         private readonly Batches _flowerBatches = new Batches();
         private readonly Batches _nearBatches = new Batches();
+        private readonly Mesh[] _coverMeshes = new Mesh[(int)Cover.Fescue + 1];
+        private readonly Batches[] _coverBatches = new Batches[(int)Cover.Fescue + 1];
+        internal int CoverCount { get; private set; }
+#if UNITY_EDITOR
+        internal Cover? IsolatedCoverForTests { get; set; }
+#endif
         private readonly float[] _nearAltitude = new float[NearGrid * NearGrid];
         private float3 _lastFocus = new float3(float.NaN);
         private bool _dirty;
@@ -148,13 +168,14 @@ namespace Cosmimera.Bootstrap.Demo
         ///      isClear may be null (nothing to avoid) and must be deterministic; density in [0, 1];
         ///      maxAltitudeM > 0 (grass stops below it: the snow line); maxLat in (0, 1] (|sin latitude| of the polar cap);
         ///      meadow in [0, 1]; blooms has exactly 4 colours when meadow > 0 (ignored otherwise).
+        ///      Optional terrainId selects near groundcover once per cell. Unstamped ground grows clover.
         /// Post: Update streams cells in and out and draws them; nothing grows when density == 0; no flowers when
         ///       meadow == 0; this component owns material and destroys it with itself.
         /// Side effects: allocates the clump meshes and a copy of material for the near layer; sets the meadow globals.
         /// </remarks>
         public void Configure(in PlanetConfig config, ulong seed, Func<float3, float> groundAltitude, Func<float3, bool> isClear,
             Func<float3> focus, Material material, float density, float maxAltitudeM, float maxLat, float meadow = 0f,
-            Color[] blooms = null)
+            Color[] blooms = null, Func<float3, string> terrainId = null)
         {
             Contract.Requires(groundAltitude != null && focus != null && material != null,
                 "groundAltitude, focus and material are required");
@@ -167,6 +188,7 @@ namespace Cosmimera.Bootstrap.Demo
             _seed = seed;
             _groundAltitude = groundAltitude;
             _isClear = isClear;
+            _terrainId = terrainId;
             _focus = focus;
             _material = material;
             _density = density;
@@ -177,6 +199,11 @@ namespace Cosmimera.Bootstrap.Demo
             _mesh = BuildClumpMesh(BladesPerClump, 0, 0.42f, 0xC1A5Ful, "GrassClump", simpleBlades: true, widthScale: 1.25f);
             _nearMesh = BuildClumpMesh(NearBlades, 0, 0.3f, 0xC1A5Eul, "GrassClumpNear", simpleBlades: false, widthScale: 1.25f);
             _flowerMesh = BuildClumpMesh(10, 7, 0.4f, 0xF10Eul, "FlowerClump");
+            for (int i = 0; i < _coverMeshes.Length; i++)
+            {
+                _coverMeshes[i] = BuildCoverMesh((Cover)i);
+                _coverBatches[i] = new Batches();
+            }
             // The near layer shrinks to nothing at its own edge, so the ring boundary never shows as a line.
             _nearMaterial = new Material(material);
             _nearMaterial.SetFloat(FadeId, NearM);
@@ -227,9 +254,19 @@ namespace Cosmimera.Bootstrap.Demo
             var bounds = new Bounds((Vector3)focus, Vector3.one * (2f * (RadiusM + CellM * 2f)));
             _renderParams.worldBounds = bounds;
             _nearParams.worldBounds = bounds;
+#if UNITY_EDITOR
+            if (IsolatedCoverForTests.HasValue)
+            {
+                foreach (Batches batch in _coverBatches)
+                    batch.Draw(_nearParams, _coverMeshes[(int)IsolatedCoverForTests.Value]);
+                return;
+            }
+#endif
             _grassBatches.Draw(_renderParams, _mesh);
             _flowerBatches.Draw(_renderParams, _flowerMesh);
             _nearBatches.Draw(_nearParams, _nearMesh);
+            for (int i = 0; i < _coverMeshes.Length; i++)
+                _coverBatches[i].Draw(_nearParams, _coverMeshes[i]);
         }
 
         // Samples the tangent plane at half-cell spacing and keeps the grid cell under each sample: every cell that
@@ -411,6 +448,8 @@ namespace Cosmimera.Bootstrap.Demo
         {
             cell.NearBuilt = true;
             cell.NearCount = 0;
+            cell.CoverCount = 0;
+            cell.Habitat = CoverFor(_terrainId?.Invoke(_config.ToDirection(cell.Centre)));
             Corner(key, out CubeFace face, out float u0, out float v0, out float span);
             const int last = NearGrid - 1;
             for (int gy = 0; gy < NearGrid; gy++)
@@ -444,12 +483,6 @@ namespace Cosmimera.Bootstrap.Demo
                         continue;
                     }
 
-                    // A meadow's sward is thinner, or ten times the blades would bury its flowers.
-                    if (_meadow > 0f && floral < MeadowAt(_config, dir, _meadow) * 0.6f)
-                    {
-                        continue;
-                    }
-
                     float gxf = fx * last, gyf = fy * last;
                     int ix = math.min((int)gxf, last - 1), iy = math.min((int)gyf, last - 1);
                     float tx = gxf - ix, ty = gyf - iy;
@@ -461,7 +494,14 @@ namespace Cosmimera.Bootstrap.Demo
                         continue;
                     }
 
-                    cell.Near[cell.NearCount++] = Place(dir, altitude, yaw, scale);
+                    // Replace some tall blades and fill part of the open meadow with short plants.
+                    // Pack from opposite ends: at most one plant per sample, no second matrix array.
+                    float meadow = _meadow > 0f ? MeadowAt(_config, dir, _meadow) : 0f;
+                    if (floral < 0.21f * meadow) continue;
+                    if (floral < 0.19f + 0.41f * meadow)
+                        cell.Near[NearPerCell - 1 - cell.CoverCount++] = Place(dir, altitude, yaw, scale);
+                    else
+                        cell.Near[cell.NearCount++] = Place(dir, altitude, yaw, scale);
                 }
             }
         }
@@ -482,6 +522,8 @@ namespace Cosmimera.Bootstrap.Demo
             _grassBatches.Clear();
             _flowerBatches.Clear();
             _nearBatches.Clear();
+            foreach (Batches batch in _coverBatches) batch.Clear();
+            CoverCount = 0;
             foreach (Cell cell in _cells.Values)
             {
                 for (int k = 0; k < cell.GrassCount; k++) _grassBatches.Add(cell.Grass[k]);
@@ -489,11 +531,14 @@ namespace Cosmimera.Bootstrap.Demo
                 if (cell.NearBuilt && InNearRing(cell))
                 {
                     for (int k = 0; k < cell.NearCount; k++) _nearBatches.Add(cell.Near[k]);
+                    Batches cover = _coverBatches[(int)cell.Habitat];
+                    for (int k = 0; k < cell.CoverCount; k++) cover.Add(cell.Near[NearPerCell - 1 - k]);
+                    CoverCount += cell.CoverCount;
                 }
             }
 
             FlowerCount = _flowerBatches.Total;
-            NearCount = _nearBatches.Total;
+            NearCount = _nearBatches.Total + CoverCount;
             InstanceCount = _grassBatches.Total + FlowerCount + NearCount;
         }
 
@@ -502,6 +547,8 @@ namespace Cosmimera.Bootstrap.Demo
             if (_mesh != null) Destroy(_mesh);
             if (_nearMesh != null) Destroy(_nearMesh);
             if (_flowerMesh != null) Destroy(_flowerMesh);
+            foreach (Mesh mesh in _coverMeshes)
+                if (mesh != null) Destroy(mesh);
             if (_material != null) Destroy(_material);
             if (_nearMaterial != null) Destroy(_nearMaterial);
             if (_configured)
@@ -543,6 +590,131 @@ namespace Cosmimera.Bootstrap.Demo
             float b = math.lerp(math.lerp(Hash(i + new float3(0, 0, 1)), Hash(i + new float3(1, 0, 1)), f.x),
                 math.lerp(Hash(i + new float3(0, 1, 1)), Hash(i + new float3(1, 1, 1)), f.x), f.y);
             return math.lerp(a, b, f.z);
+        }
+
+        // UV2.x < 0 selects the understorey palette. Height, not a per-leaf fraction, drives
+        // bending so paired leaflets stay attached to their rachis.
+        internal static Mesh BuildCoverMesh(Cover kind)
+        {
+            var vertices = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var marks = new List<Vector2>();
+            var indices = new List<int>();
+            var rng = new Pcg32(0x5EEDul, NearStream + (ulong)kind);
+            float phase = 0f;
+
+            void Point(Vector3 p, float light)
+            {
+                vertices.Add(p);
+                uvs.Add(new Vector2(phase, math.saturate(p.y * 2f)));
+                marks.Add(new Vector2(-1f - (int)kind, light));
+            }
+
+            // Rounded leaflets with two raised lobes and a shallow notch at the outer edge.
+            // The shared stem tip closes each fan and keeps all three leaflets attached.
+            void CloverLeaf(Vector3 joint, int stemTip, Vector3 ray, float length)
+            {
+                Vector3 across = new Vector3(-ray.z, 0, ray.x) * (0.069f * length);
+                Vector3 axis = ray * (0.14f * length);
+                int centre = vertices.Count;
+                Point(joint + axis * 0.56f + new Vector3(0, 0.012f, 0), 0.47f);
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    int first = vertices.Count;
+                    Vector3 side = across * sign;
+                    Point(joint + axis * 0.55f + side + new Vector3(0, 0.029f, 0), 0.64f);
+                    Point(joint + axis * 0.88f + side * 0.84f + new Vector3(0, 0.035f, 0), 0.95f);
+                    Point(joint + axis + side * 0.39f + new Vector3(0, 0.028f, 0), 0.79f);
+                    indices.Add(centre); indices.Add(stemTip); indices.Add(first);
+                    indices.Add(centre); indices.Add(first); indices.Add(first + 1);
+                    indices.Add(centre); indices.Add(first + 1); indices.Add(first + 2);
+                }
+                int notch = vertices.Count;
+                Point(joint + axis * 0.88f + new Vector3(0, 0.017f, 0), 0.57f);
+                indices.Add(centre); indices.Add(centre + 3); indices.Add(notch);
+                indices.Add(centre); indices.Add(centre + 6); indices.Add(notch);
+            }
+
+            void Leaf(Vector3 start, Vector3 end, Vector3 side, float arch, float shoulder, int joint = -1)
+            {
+                Vector3 mid = Vector3.Lerp(start, end, shoulder) + new Vector3(0f, arch, 0f);
+                if (joint < 0)
+                {
+                    joint = vertices.Count;
+                    Point(start, 0.12f);
+                }
+                int v = vertices.Count;
+                Point(mid - side, 0.42f);
+                Point(mid + new Vector3(0f, side.magnitude * 0.26f, 0f), 1f);
+                Point(mid + side, 0.63f);
+                Point(end, 0.88f);
+                for (int j = 0; j < 2; j++)
+                {
+                    indices.Add(joint); indices.Add(v + j); indices.Add(v + j + 1);
+                    indices.Add(v + 3); indices.Add(v + j + 1); indices.Add(v + j);
+                }
+            }
+
+            int shoots = kind switch { Cover.Clover => 3, Cover.Fern => 2, Cover.Rosette => 9, _ => 11 };
+            for (int i = 0; i < shoots; i++)
+            {
+                float angle = i * 2.399963f + rng.NextFloat() * 0.32f;
+                var axis = new Vector3(math.cos(angle), 0f, math.sin(angle));
+                var side = new Vector3(-axis.z, 0f, axis.x);
+                phase = rng.NextFloat();
+                float length = 0.76f + rng.NextFloat() * 0.44f;
+                if (kind == Cover.Clover)
+                {
+                    Vector3 root = axis * 0.132f;
+                    Vector3 joint = root + axis * 0.038f + new Vector3(0, 0.15f * length, 0);
+                    Leaf(root, joint, side * 0.007f, 0f, 0.5f);
+                    int stemTip = vertices.Count - 1;
+                    for (int j = -1; j <= 1; j++)
+                    {
+                        Vector3 ray = axis * math.cos(j * 2.0944f) + side * math.sin(j * 2.0944f);
+                        CloverLeaf(joint, stemTip, ray, 0.94f + phase * 0.13f);
+                    }
+                }
+                else if (kind == Cover.Fern)
+                {
+                    Vector3 tip = (axis * 0.31f + new Vector3(0, 0.23f, 0)) * length;
+                    // Each joint is an actual spine vertex. Nonlinear wind would otherwise pull
+                    // the pinnae off a stem interpolated only between its ends.
+                    int spine = vertices.Count;
+                    for (int j = 0; j <= 5; j++)
+                    {
+                        float t = j == 5 ? 1f : j * 0.19f;
+                        Point(tip * t, 0.74f);
+                        Point(tip * t + side * (0.014f - t * 0.01f), 0.4f);
+                        if (j == 0) continue;
+                        int v = spine + (j - 1) * 2;
+                        indices.Add(v); indices.Add(v + 1); indices.Add(v + 2);
+                        indices.Add(v + 1); indices.Add(v + 3); indices.Add(v + 2);
+                    }
+                    for (int j = 1; j <= 4; j++)
+                    {
+                        Vector3 joint = tip * (j * 0.19f);
+                        for (int sign = -1; sign <= 1; sign += 2)
+                            Leaf(joint, joint + tip * 0.19f + side * (sign * (0.158f - j * 0.023f)),
+                                (axis - side * (sign * 0.4f)) * (0.036f - j * 0.003f), 0.016f, 0.44f, spine + j * 2);
+                    }
+                }
+                else if (kind == Cover.Rosette)
+                {
+                    float inner = i / 8f;
+                    Leaf(Vector3.zero, axis * (0.24f - 0.16f * inner) + new Vector3(0, 0.09f + 0.14f * inner, 0),
+                        side * (0.069f * length), 0.028f, 0.62f);
+                }
+                else
+                {
+                    bool rush = kind == Cover.Rush;
+                    Vector3 root = axis * (0.035f + phase * 0.057f);
+                    Leaf(root, root + (axis * (rush ? 0.13f : 0.22f) + new Vector3(0, rush ? 0.39f : 0.17f, 0)) * length,
+                        side * (rush ? 0.029f : 0.022f), rush ? 0.056f : 0.091f, 0.44f);
+                }
+            }
+
+            return ClumpMesh(kind.ToString(), vertices, uvs, marks, indices);
         }
 
         // UV2.x labels blades (0), petals (1) and seed heads (2). All vertices on a head share
@@ -606,7 +778,7 @@ namespace Cosmimera.Bootstrap.Demo
                 float random = rng.NextFloat();
                 Vector3 head = Blade(vertices, uvs, marks, indices, root, side, lean, height, 0.007f, random);
                 int petals = 4 + f % 3;
-                int points = petals * 3;
+                int points = petals * 4;
                 float cup = f % 3 == 0 ? 0.42f : 0.18f;
                 float petal = 0.055f + rng.NextFloat() * 0.03f;
                 float turn = rng.NextFloat() * 2f * math.PI;
@@ -618,12 +790,12 @@ namespace Cosmimera.Bootstrap.Demo
                 for (int k = 0; k < points; k++)
                 {
                     float a = turn + k * 2f * math.PI / points;
-                    float r = petal * (k % 3 == 0 ? 0.49f : 1f);
+                    float r = petal * (k % 4 == 0 ? 0.49f : k % 4 == 2 ? 1f : 0.84f);
                     var rim = new Vector3(math.cos(a) * r, 0f, math.sin(a) * r);
-                    rim.y = Vector3.Dot(rim, tilt) + r * cup * (k % 3 == 1 ? 1.2f : 0.8f);
+                    rim.y = Vector3.Dot(rim, tilt) + r * cup * (k % 4 == 2 ? 0.76f : 1f);
                     vertices.Add(head + rim);
                     uvs.Add(new Vector2(random, 1f));
-                    marks.Add(new Vector2(1f, k % 3 == 0 ? 0.32f : 0f));
+                    marks.Add(new Vector2(1f, k % 4 == 0 ? 0.32f : 0f));
                 }
 
                 for (int k = 0; k < points; k++)
@@ -634,6 +806,12 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            return ClumpMesh(name, vertices, uvs, marks, indices);
+        }
+
+        private static Mesh ClumpMesh(string name, List<Vector3> vertices, List<Vector2> uvs, List<Vector2> marks,
+            List<int> indices)
+        {
             var mesh = new Mesh { name = name };
             mesh.SetVertices(vertices);
             mesh.SetUVs(0, uvs);
@@ -667,15 +845,22 @@ namespace Cosmimera.Bootstrap.Demo
             vertices.Add(root + side * width);
             // PA-01 v2 (P2): Quadratic arch + outward splay using the exact same 5-vertex topology (+0% verts).
             Vector3 splay = new Vector3(root.x, 0f, root.z) * 0.36f;
-            vertices.Add(root - side * (width * 0.68f) + (lean + splay) * 0.28f + new Vector3(0f, height * 0.56f, 0f));
-            vertices.Add(root + side * (width * 0.68f) + (lean + splay) * 0.28f + new Vector3(0f, height * 0.56f, 0f));
+            Vector3 twist = new Vector3(-side.z, 0f, side.x) * ((random - 0.5f) * 0.94f);
+            Vector3 edge = (side + twist) * (width * 0.68f);
+            Vector3 mid = root + (lean + splay) * 0.28f + new Vector3(0f, height * 0.56f, 0f);
+            vertices.Add(mid - edge);
+            vertices.Add(mid + edge);
             vertices.Add(root + lean + splay + new Vector3(0f, height * 0.96f, 0f));
             uvs.Add(new Vector2(random, 0f));
             uvs.Add(new Vector2(random, 0f));
             uvs.Add(new Vector2(random, 0.5f));
             uvs.Add(new Vector2(random, 0.5f));
             uvs.Add(new Vector2(random, 1f));
-            for (int k = 0; k < 5; k++) marks.Add(Vector2.zero);
+            marks.Add(Vector2.zero);
+            marks.Add(Vector2.zero);
+            marks.Add(new Vector2(0f, -1f));
+            marks.Add(new Vector2(0f, 1f));
+            marks.Add(Vector2.zero);
             indices.Add(v);
             indices.Add(v + 2);
             indices.Add(v + 1);

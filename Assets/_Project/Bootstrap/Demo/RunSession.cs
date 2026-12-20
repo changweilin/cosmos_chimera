@@ -1354,7 +1354,7 @@ namespace Cosmimera.Bootstrap.Demo
                         PlayerPosition,
                         PlanetLook.GrassMaterial(scenery.Grass, setup.PlanetType.Id, config, relief, GrassField.RadiusM, season),
                         grassDensity, relief * math.max(0.05f, snowLine - 0.08f), math.clamp(polarLat - 0.03f, 0.05f, 1f),
-                        PlanetLook.Meadow(setup.PlanetType.Id, season, out Color[] blooms), blooms);
+                        PlanetLook.Meadow(setup.PlanetType.Id, season, out Color[] blooms), blooms, d => _terrainAt(d).Id);
                 }
             }
             if (starShader != null)

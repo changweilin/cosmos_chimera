@@ -132,6 +132,14 @@ Shader "Cosmimera/ToonScenery"
                 o.paint = float4(i.positionOS.xyz * scale + TransformObjectToWorld(float3(0, 0, 0)) * 0.37,
                     ComputeFogFactor(o.positionCS.z));
                 o.color = i.color;
+                // Merged tiles span several depth bands. Use each tree's anchor, not the tile
+                // pivot, to narrow the value range toward the outer edge of the visible forest.
+                if (_FarFade.y > 0.0)
+                {
+                    float range = distance(TransformObjectToWorld(i.anchor), _WorldSpaceCameraPos);
+                    float depth = smoothstep(_FarFade.y, _FarFade.w, range) * _CosmiSkyHorizon.a;
+                    o.color.rgb = lerp(o.color.rgb, _CosmiSkyHorizon.rgb, depth * 0.16);
+                }
                 return o;
             }
 

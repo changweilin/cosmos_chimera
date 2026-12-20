@@ -138,7 +138,8 @@ namespace Cosmimera.Bootstrap.Tests
                 RenderSettings.fogEndDistance = 700f;
                 string name = "meadow-" + typeId.Replace("_planet", "");
                 GrassField grass = session.GetComponent<GrassField>();
-                Debug.Log($"MEADOW {typeId} clumps={grass.InstanceCount} near={grass.NearCount} flowers={grass.FlowerCount}");
+                Debug.Log($"MEADOW {typeId} clumps={grass.InstanceCount} near={grass.NearCount} flowers={grass.FlowerCount} cover={grass.CoverCount}");
+                Assert.That(grass.CoverCount, Is.Positive);
                 session.CaptureGroundForTests(System.IO.Path.Combine(logs, name + "-near.png"), along, 5f, 1.6f);
                 session.CaptureGroundForTests(System.IO.Path.Combine(logs, name + "-low.png"), -along, 3f, 0.7f);
                 session.CaptureGroundForTests(System.IO.Path.Combine(logs, name + "-far.png"), along, 26f, 12f);
@@ -158,6 +159,18 @@ namespace Cosmimera.Bootstrap.Tests
                     Assert.That(weather.z, Is.GreaterThanOrEqualTo(deposits[2] * 0.001f));
                     string label = attr == WeatherAttr.Clouds ? "clear" : attr.ToString().ToLowerInvariant();
                     session.CaptureSwardForTests(System.IO.Path.Combine(logs, name + "-" + label + ".png"), along);
+                    if (typeId == "verdant_planet" && label == "clear")
+                    {
+                        // Hold placement and light constant to compare the five meshes in isolation.
+                        foreach (GrassField.Cover kind in System.Enum.GetValues(typeof(GrassField.Cover)))
+                        {
+                            grass.IsolatedCoverForTests = kind;
+                            yield return null;
+                            yield return null;
+                            session.CaptureSwardForTests(System.IO.Path.Combine(logs, $"cover-{kind}.png"), along, 0.88f);
+                        }
+                        grass.IsolatedCoverForTests = null;
+                    }
                 }
                 session.PreviewClimateForTests(null);
                 shotsTaken++;

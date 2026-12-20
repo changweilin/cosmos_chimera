@@ -37,6 +37,43 @@ namespace Cosmimera.Bootstrap.Tests
             _meshes.Clear();
         }
 
+        [TestCase("grassland", "Clover")]
+        [TestCase("forest", "Fern")]
+        [TestCase("swamp", "Rush")]
+        [TestCase("mountain", "Rosette")]
+        [TestCase("plateau", "Fescue")]
+        public void Groundcover_has_stable_folded_leaves_with_rooted_wind_weights(string terrain, string expected)
+        {
+            var kind = GrassField.CoverFor(terrain);
+            Assert.That(kind.ToString(), Is.EqualTo(expected));
+            Mesh a = GrassField.BuildCoverMesh(kind);
+            Mesh b = GrassField.BuildCoverMesh(kind);
+            _meshes.Add(a);
+            _meshes.Add(b);
+            Vector3[] points = a.vertices;
+            Vector2[] weights = a.uv;
+            Vector2[] marks = a.uv2;
+            Assert.That(points, Is.EqualTo(b.vertices));
+            Assert.That(weights, Is.EqualTo(b.uv));
+            Assert.That(points.Length, Is.InRange(1, 100));
+            bool rooted = false;
+            for (int i = 0; i < points.Length; i++)
+            {
+                Assert.That(a.bounds.Contains(points[i]), Is.True);
+                Assert.That(marks[i].x, Is.EqualTo(-1f - (int)kind));
+                Assert.That(weights[i].y, Is.EqualTo(Mathf.Clamp01(points[i].y * 2f)));
+                rooted |= weights[i].y == 0f;
+            }
+            Assert.That(rooted, Is.True);
+            int[] triangles = a.triangles;
+            for (int k = 0; k < triangles.Length; k += 3)
+            {
+                Vector3 p = points[triangles[k]];
+                Vector3 normal = Vector3.Cross(points[triangles[k + 1]] - p, points[triangles[k + 2]] - p);
+                Assert.That(normal.sqrMagnitude, Is.GreaterThan(1e-12f));
+            }
+        }
+
         [TestCase(12, 0, true, 2)]
         [TestCase(10, 7, false, 7)]
         [TestCase(14, 0, false, 0)]

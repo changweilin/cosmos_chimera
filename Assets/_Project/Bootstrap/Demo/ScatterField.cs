@@ -598,11 +598,13 @@ namespace Cosmimera.Bootstrap.Demo
             Look look = Form(_looks[item.KindIndex], hash);
             shape = look.Archetype switch
             {
-                SceneryArchetype.Broadleaf or SceneryArchetype.Birch or SceneryArchetype.Willow => FarShape.Broadleaf,
+                SceneryArchetype.Broadleaf or SceneryArchetype.Willow => FarShape.Broadleaf,
+                SceneryArchetype.Birch => FarShape.Birch,
                 SceneryArchetype.SwampTree or SceneryArchetype.Mangrove => FarShape.Broadleaf,
-                SceneryArchetype.Conifer or SceneryArchetype.Cypress => FarShape.Conifer,
-                SceneryArchetype.Umbrella or SceneryArchetype.Pine or SceneryArchetype.Palm or SceneryArchetype.Baobab or
-                    SceneryArchetype.TreeFern => FarShape.Umbrella,
+                SceneryArchetype.Conifer => FarShape.Conifer,
+                SceneryArchetype.Cypress => FarShape.Cypress,
+                SceneryArchetype.Palm or SceneryArchetype.TreeFern => FarShape.Palm,
+                SceneryArchetype.Umbrella or SceneryArchetype.Pine or SceneryArchetype.Baobab => FarShape.Umbrella,
                 SceneryArchetype.Snag => FarShape.Snag,
                 SceneryArchetype.Mushroom => FarShape.Mushroom,
                 SceneryArchetype.Cactus => FarShape.Column,
@@ -619,8 +621,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             // Two-part looks (trunk + crown, stalk + cap) carry the body in part B, exactly as Build picks it.
-            bool twoPart = shape == FarShape.Broadleaf || shape == FarShape.Conifer || shape == FarShape.Umbrella ||
-                           shape == FarShape.Mushroom;
+            bool twoPart = shape is FarShape.Broadleaf or FarShape.Conifer or FarShape.Umbrella or FarShape.Mushroom
+                or FarShape.Cypress or FarShape.Birch or FarShape.Palm;
             if (twoPart)
             {
                 Palette second = look.VariantsB != null ? look.VariantsB[(int)((hash >> 4) % (uint)look.VariantsB.Length)] : look.B;

@@ -202,6 +202,8 @@ namespace Cosmimera.Bootstrap.Tests
             yield return Settle();
             Assert.That(a.InstanceCount, Is.GreaterThan(1000), "a 30 m disc of meadow is thousands of clumps");
             Assert.That(b.InstanceCount, Is.EqualTo(a.InstanceCount), "same seed, same place: same grass");
+            Assert.That(a.CoverCount, Is.InRange(1, a.NearCount - 1));
+            Assert.That(b.CoverCount, Is.EqualTo(a.CoverCount));
             Assert.That(other.InstanceCount, Is.LessThan(a.InstanceCount), "density thins the field");
             Assert.That(other.InstanceCount, Is.GreaterThan(0));
         }

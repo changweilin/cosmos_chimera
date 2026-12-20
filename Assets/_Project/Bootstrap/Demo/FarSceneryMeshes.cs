@@ -23,6 +23,9 @@ namespace Cosmimera.Bootstrap.Demo
         Spire = 6,
         Boulder = 7,
         Crystal = 8,
+        Cypress = 9,
+        Birch = 10,
+        Palm = 11,
     }
 
 
@@ -98,7 +101,7 @@ namespace Cosmimera.Bootstrap.Demo
                 Color c = paint == 0 ? accent : Color.Lerp(body, top, paint / 255f);
                 // PA-04 + PA-20: Zero-cost atmospheric depth, cool base AO, and Clash top-ridge warm sunlit highlight
                 float hNorm = Mathf.Clamp01(t.Positions[i].y);
-                float baseAo = Mathf.SmoothStep(0f, 0.34f, hNorm);
+                float baseAo = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.34f, hNorm));
                 Color coolShadow = new Color(c.r * 0.74f, c.g * 0.80f, Mathf.Min(1f, c.b * 0.93f + 0.04f), 1f);
                 c = Color.Lerp(coolShadow, c, baseAo);
                 float ny = t.Normals[i].y;
@@ -107,7 +110,8 @@ namespace Cosmimera.Bootstrap.Demo
                     float sunLift = Mathf.Clamp01((ny - 0.1f) / 0.9f) * (0.14f + 0.10f * hNorm);
                     c = Color.Lerp(c, new Color(Mathf.Min(1f, c.r * 1.14f + 0.05f), Mathf.Min(1f, c.g * 1.12f + 0.04f), Mathf.Min(1f, c.b * 1.04f + 0.01f), 1f), sunLift);
                     // Top-ridge warm sunlight rim boost aligned with FacetCos (0.65f) for distant ridge/spire/canopy pop
-                    float ridgeMask = Mathf.SmoothStep(0.32f, FacetCos, ny) * Mathf.SmoothStep(0.42f, 0.92f, hNorm);
+                    float ridgeMask = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.32f, FacetCos, ny)) *
+                                      Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.42f, 0.92f, hNorm));
                     if (ridgeMask > 0f)
                     {
                         float ridgeBoost = ridgeMask * 0.26f;
@@ -137,7 +141,40 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static Template[] BuildTemplates()
         {
-            var all = new Template[9];
+            var all = new Template[(int)FarShape.Palm + 1];
+
+            var cypress = new Template();
+            Prism(cypress, 0.046f, 0.032f, 0f, 0.32f, 0);
+            Prism(cypress, 0.096f, 0.14f, 0.18f, 0.43f, 26);
+            Prism(cypress, 0.14f, 0.083f, 0.43f, 0.79f, 84);
+            Prism(cypress, 0.083f, 0f, 0.79f, 1f, 173);
+            all[(int)FarShape.Cypress] = cypress;
+
+            var birch = new Template();
+            Prism(birch, 0.042f, 0.024f, 0f, 0.62f, 0);
+            Ellipsoid(birch, 0.69f, 0.19f, 0.31f, 0.16f, 0.04f);
+            all[(int)FarShape.Birch] = birch;
+
+            // Leave sky between the drooping fronds instead of capping the whole trunk.
+            var palm = new Template();
+            Prism(palm, 0.055f, 0.034f, 0f, 0.94f, 0);
+            for (int i = 0; i < 9; i++)
+            {
+                float a = i * Mathf.PI * 2f / 9f;
+                var ray = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                var side = new Vector3(-ray.z, 0f, ray.x) * 0.091f;
+                Vector3 shoulder = ray * 0.22f + new Vector3(0, 0.96f, 0);
+                int first = palm.Positions.Count;
+                palm.Positions.Add(new Vector3(0, 0.99f, 0));
+                palm.Positions.Add(shoulder - side);
+                palm.Positions.Add(shoulder + side);
+                palm.Positions.Add(ray * (i % 2 == 0 ? 0.46f : 0.37f) + new Vector3(0, 0.69f + i % 3 * 0.07f, 0));
+                palm.Triangles.AddRange(new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3 });
+                palm.Paint.AddRange(new byte[] { 182, 100, 142, 44 });
+                for (int j = 0; j < 4; j++)
+                    palm.Normals.Add((ray * (j == 3 ? 1.5f : 0.25f) + new Vector3(0, 1, 0)).normalized);
+            }
+            all[(int)FarShape.Palm] = palm;
 
 
             // Sturdy trunk + three chunky stepped tiers: reads as a sculpted Clash conifer from any angle.
