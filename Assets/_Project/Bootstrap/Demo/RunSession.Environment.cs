@@ -14,7 +14,7 @@ namespace Cosmimera.Bootstrap.Demo
     public sealed partial class RunSession
     {
         private static readonly int IceWeatherId = Shader.PropertyToID("_IceWeather");
-        private static readonly int MazeSporesId = Shader.PropertyToID("_MazeSpores");
+        private static readonly int MazeExoticId = Shader.PropertyToID("_MazeExotic");
         private static readonly int SurfaceWeatherId = Shader.PropertyToID("_SurfaceWeather");
         private static readonly int DuneWeatherId = Shader.PropertyToID("_DuneWeather");
         private static readonly int SaltSprayId = Shader.PropertyToID("_SaltSpray");
@@ -316,9 +316,12 @@ namespace Cosmimera.Bootstrap.Demo
                 _terrainMaterial.SetVector(DuneWeatherId, new Vector4(state.WindPermille, state.SandPermille,
                     state.Exotic == WeatherKind.Tornado ? state.ExoticStrengthPermille : 0,
                     state.Exotic == WeatherKind.CrystalDust ? state.ExoticStrengthPermille : 0) * 0.001f);
-                if (_trial?.Spec.Id == "rainforest")
-                    _terrainMaterial.SetFloat(MazeSporesId, mazeState.Exotic == WeatherKind.SporeHaze
+                if (_trial?.Spec.Id is "rainforest" or "volcano")
+                {
+                    var local = _trial.Spec.Id == "volcano" ? WeatherKind.VolcanicAsh : WeatherKind.SporeHaze;
+                    _terrainMaterial.SetFloat(MazeExoticId, mazeState.Exotic == local
                         ? mazeState.ExoticStrengthPermille * 0.001f : 0f);
+                }
                 _terrainMaterial.SetVector(SurfaceWeatherId, new Vector4(
                     state.RainPermille,
                     state.BaseKind == WeatherKind.Heatwave ? state.BaseStrengthPermille : 0,
@@ -362,7 +365,7 @@ namespace Cosmimera.Bootstrap.Demo
             var localWeather = TrialInside && _trial.Spec.Id is "space" or "temple" ? _roomWeather : _weather;
             WeatherState state = localWeather.StateAt(direction, _nowMs);
             // Only maze shading samples local anomalies. Deposits, HUD and combat stay on the outdoor simulation.
-            WeatherState mazeState = (_trial?.Spec.Id is "ice_cap" or "rainforest") && _trial.Geometry.Contains(direction)
+            WeatherState mazeState = (_trial?.Spec.Id is "ice_cap" or "rainforest" or "volcano") && _trial.Geometry.Contains(direction)
                 ? _roomWeather.StateAt(direction, _nowMs) : state;
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
             if (_previewClimate.HasValue)

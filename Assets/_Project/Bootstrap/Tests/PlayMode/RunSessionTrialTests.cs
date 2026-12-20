@@ -440,11 +440,16 @@ namespace Cosmimera.Bootstrap.Tests
         public IEnumerator Rainforest_follows_surface_weather()
             => RunMazeWeather("rainforest", "verdant_planet");
 
+        [UnityTest]
+        [Timeout(1800000)]
+        public IEnumerator Crater_follows_surface_weather()
+            => RunMazeWeather("volcano", "lava_planet");
+
         private IEnumerator RunMazeWeather(string terrain, string defaultPlanet)
         {
             if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != terrain)
             {
-                yield return RunSurfaceTrial(defaultPlanet, CreatureStage.Adult, terrain);
+                yield return RunSurfaceTrial(defaultPlanet, CreatureStage.Adult, terrain, painted: true);
                 yield break;
             }
 
@@ -453,14 +458,14 @@ namespace Cosmimera.Bootstrap.Tests
             foreach (Season? season in Seasons.ForPlanet(0, type.Id).HasValue
                 ? System.Enum.GetValues(typeof(Season)).Cast<Season?>() : new Season?[] { null })
             {
-                yield return RunSurfaceTrial(type.Id, CreatureStage.Adult, terrain, season, true);
+                yield return RunSurfaceTrial(type.Id, CreatureStage.Adult, terrain, season, true, painted: true);
                 TearDown();
                 yield return null;
             }
         }
 
         private IEnumerator RunSurfaceTrial(string planet, CreatureStage stage, string terrain, Season? season = null,
-            bool capture = false)
+            bool capture = false, bool painted = false)
         {
             var db = Load<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
             var copy = new DemoCopy("zh-TW", Load<TextAsset>(Copy + "strings.json").text, Load<TextAsset>(Copy + "names.json").text,
@@ -489,7 +494,7 @@ namespace Cosmimera.Bootstrap.Tests
             RunSession s = null;
             const string Shaders = "Assets/_Project/Art/Shaders/";
             bool rainforest = terrain == "rainforest";
-            bool painted = rainforest || terrain == "ice_cap";
+            bool crater = terrain == "volcano";
             float3 room = default;
             for (ulong seed = 11; seed < (painted ? 4096UL : 41UL) && s == null; seed++)
             {
@@ -522,10 +527,15 @@ namespace Cosmimera.Bootstrap.Tests
                         var geometry = session.TrialGeometryForTests;
                         // The water renderer can occlude low rooms even on the template-free test planet.
                         float highest = 4f;
-                        for (int i = 0; i < geometry.Dungeon.Rooms.Count; i++)
+                        // The crater's only non-boss room is the crystal-covered gate.
+                        int points = crater ? 16 : geometry.Dungeon.Rooms.Count;
+                        for (int i = 0; i < points; i++)
                         {
-                            if (i == geometry.Dungeon.BossRoom) continue;
-                            float3 center = geometry.RoomCenter(i);
+                            if (!crater && i == geometry.Dungeon.BossRoom) continue;
+                            float angle = 2f * math.PI * i / points;
+                            float3 center = crater
+                                ? geometry.LocalToDirection(new float2(math.cos(angle), math.sin(angle)) * (geometry.ArenaRadiusM * 0.70f))
+                                : geometry.RoomCenter(i);
                             float altitude = session.SurfaceHeightForTests(center);
                             if (altitude <= highest) continue;
                             highest = altitude;
@@ -534,6 +544,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
                     if (!painted || math.lengthsq(room) > 0f)
                     {
+                        season ??= Seasons.ForPlanet(seed, planet);
                         s = session;
                         break;
                     }
@@ -549,11 +560,11 @@ namespace Cosmimera.Bootstrap.Tests
                 s.SuspendCameraForTests();
                 var maze = s.TrialGeometryForTests;
                 var extent = s.MazeExtentForTests;
-                Assert.That(extent.x, Is.EqualTo(maze.Dungeon.Width * maze.Dungeon.CellSizeM * 0.5f));
-                Assert.That(extent.y, Is.EqualTo(maze.Dungeon.Height * maze.Dungeon.CellSizeM * 0.5f));
+                Assert.That(extent.x, Is.EqualTo(crater ? maze.ArenaRadiusM : maze.Dungeon.Width * maze.Dungeon.CellSizeM * 0.5f));
+                Assert.That(extent.y, Is.EqualTo(crater ? 0f : maze.Dungeon.Height * maze.Dungeon.CellSizeM * 0.5f));
                 Debug.Log($"{terrain} maze ready {planet} {season}");
                 s.PlaceOnCurrentGroundForTests(room);
-                float3 toward = PlanetFrame.FromUp(room).East;
+                float3 toward = crater ? math.normalize(math.cross(room, maze.Anchor)) : PlanetFrame.FromUp(room).East;
                 if (capture)
                 {
                     s.FreezeMazeForCapture();
@@ -566,11 +577,12 @@ namespace Cosmimera.Bootstrap.Tests
                 yield return null;
                 var vector = new int[WeatherField.AttrCount];
                 Assert.That(s.PlanetSeason, Is.EqualTo(season));
-                Assert.That(extent.w, Is.EqualTo(rainforest ? 1 + (int)(season ?? Season.Summer) : 0));
-                var exotic = rainforest ? WeatherKind.SporeHaze : WeatherKind.DiamondDust;
+                int seasonCode = 1 + (int)(season ?? Season.Summer);
+                Assert.That(extent.w, Is.EqualTo(crater ? -seasonCode : rainforest ? seasonCode : 0));
+                var exotic = crater ? WeatherKind.VolcanicAsh : rainforest ? WeatherKind.SporeHaze : WeatherKind.DiamondDust;
                 bool native = !rainforest || planet == "verdant_planet";
-                float Strength() => rainforest ? s.MazeSporesForTests : s.IceWeatherForTests.w;
-                string prefix = rainforest ? "rainforest" : "cap";
+                float Strength() => rainforest || crater ? s.MazeExoticForTests : s.IceWeatherForTests.w;
+                string prefix = crater ? "crater" : rainforest ? "rainforest" : "cap";
                 string path = $"Logs/{prefix}-{planet}-{season?.ToString() ?? "fixed"}";
                 foreach (int level in new[] { 0, 850, 1000 })
                 {
@@ -593,7 +605,7 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     yield return LandformCaptureTests.CaptureMatrix(s, toward, path, native ? exotic : WeatherKind.RadDust, true,
                         native ? WeatherKind.RadDust : planet == "lava_planet" ? WeatherKind.VolcanicAsh : WeatherKind.Clear,
-                        native && planet == "lava_planet" ? WeatherKind.VolcanicAsh : WeatherKind.Clear);
+                        !crater && native && planet == "lava_planet" ? WeatherKind.VolcanicAsh : WeatherKind.Clear, crater: crater);
                     var clear = WeatherDynamics.Resolve(new int[WeatherField.AttrCount]);
                     for (int i = 0; i < 4; i++)
                     {
@@ -621,7 +633,7 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(Strength(), Is.EqualTo(1f).Within(0.001f));
                 yield break;
             }
-            Assert.That(s.MazeExtentForTests, Is.EqualTo(Vector4.zero));
+            Assert.That(s.MazeExtentForTests.x, Is.EqualTo(s.TrialGeometryForTests.ArenaRadiusM));
             Assert.That(s.TrialTerrainForTests, Is.EqualTo("volcano"));
             Assert.That(s.TrialGeometryForTests.Dungeon.IsCrater, Is.True, "the volcano is a crater, not a maze");
             yield return WaitUntil(() => s.StartedForTests, 60f, "landing");

@@ -584,14 +584,17 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         internal static IEnumerator CaptureMatrix(RunSession session, float3 toward, string path, WeatherKind exotic,
-            bool nativeSeason = false, WeatherKind second = WeatherKind.Clear, WeatherKind third = WeatherKind.Clear, bool desert = false)
+            bool nativeSeason = false, WeatherKind second = WeatherKind.Clear, WeatherKind third = WeatherKind.Clear,
+            bool desert = false, bool crater = false)
         {
             int attributes = third != WeatherKind.Clear ? 11 : second != WeatherKind.Clear ? 10 : exotic == WeatherKind.Clear ? 8 : 9;
             int count = 1 << attributes;
             int rows = count / 16 + (nativeSeason ? attributes : 0);
             int Attribute(int bit) => bit switch { 8 => (int)exotic, 9 => (int)second, 10 => (int)third, _ => bit };
             var tile = new RenderTexture(112, 63, 24);
-            var sheet = new Texture2D(tile.width * 16, tile.height * rows, TextureFormat.RGB24, false);
+            // Check every input, but render a contact strip for each crater climate.
+            int[] samples = crater ? new[] { 0, 1, 2, 4, 9, 17, 21, 32, 36, 73, 128, 256, 265, 273, 512, 1023 } : null;
+            var sheet = new Texture2D(tile.width * 16, tile.height * (crater ? 1 : rows), TextureFormat.RGB24, false);
             var vector = new int[WeatherField.AttrCount];
             int[] levels = { 0, 500, 749, 750, 751, 800, 825, 849, 850, 851, 875, 900, 925, 950, 975, 1000 };
             try
@@ -644,6 +647,14 @@ namespace Cosmimera.Bootstrap.Tests
                         {
                             session.CaptureShoreForTests($"{path}-shore-{mask}.png", toward);
                             if (mask == 0) session.CaptureSaltDetailForTests(path, toward);
+                        }
+                        if (crater)
+                        {
+                            Assert.That(session.MazeExoticForTests, Is.EqualTo(state.Exotic == WeatherKind.VolcanicAsh ? strength : 0f).Within(0.001f));
+                            int sample = System.Array.IndexOf(samples, mask);
+                            if (sample >= 0) session.CaptureSurfaceForTests(null, toward, season, tile, sheet, sample);
+                            if (mask % 128 == 127) yield return null;
+                            continue;
                         }
                         session.CaptureSurfaceForTests(null, toward, season, tile, sheet, mask);
                         if (mask % 16 == 15) yield return null;

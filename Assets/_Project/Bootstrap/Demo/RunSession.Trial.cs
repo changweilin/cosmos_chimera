@@ -158,14 +158,20 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void ConfigureMazeFloor(Material material)
         {
-            if (_mazeGeometry?.Dungeon.TerrainId is not ("ice_cap" or "rainforest")) return;
+            if (_mazeGeometry?.Dungeon.TerrainId is not ("ice_cap" or "rainforest" or "volcano")) return;
 
             var grid = _mazeGeometry.Dungeon;
             PlanetFrame frame = PlanetFrame.FromUp(_mazeGeometry.Anchor);
             material.SetVector(RoomEastId, (Vector3)frame.East);
             material.SetVector(RoomNorthId, (Vector3)frame.North);
             float halfCell = 0.5f * grid.CellSizeM;
-            float foliage = grid.TerrainId == "rainforest" ? 1f + (int)(_planetSeason ?? Season.Summer) : 0f;
+            float season = 1f + (int)(_planetSeason ?? Season.Summer);
+            if (grid.IsCrater)
+            {
+                // Negative season selects the circular crater. Rim radius is measured along the sphere.
+                material.SetVector(MazeExtentId, new Vector4(_mazeGeometry.ArenaRadiusM, 0f, 0f, -season));
+                return;
+            }
             float frost = _planetSeason switch
             {
                 Season.Spring => 0.04f,
@@ -174,7 +180,7 @@ namespace Cosmimera.Bootstrap.Demo
                 Season.Winter => 0.13f,
                 _ => 0f,
             };
-            material.SetVector(MazeExtentId, new Vector4(grid.Width * halfCell, grid.Height * halfCell, frost, foliage));
+            material.SetVector(MazeExtentId, new Vector4(grid.Width * halfCell, grid.Height * halfCell, frost, grid.TerrainId == "rainforest" ? season : 0f));
         }
 
         private bool TrialInside => _trial != null && _trial.Inside;

@@ -32,8 +32,8 @@ Shader "Cosmimera/ToonTerrain"
         [HideInInspector] _LabLight ("Laboratory light and cell size", Vector) = (0,0,0,0)
         [HideInInspector] _RoomEast ("Room grid east", Vector) = (0,0,0,0)
         [HideInInspector] _RoomNorth ("Room grid north", Vector) = (0,0,0,0)
-        [HideInInspector] _MazeSpores ("Local spore haze", Float) = 0
-        [HideInInspector] _MazeExtent ("Maze half size, frost, foliage", Vector) = (0,0,0,0)
+        [HideInInspector] _MazeExotic ("Local spores or volcanic ash", Float) = 0
+        [HideInInspector] _MazeExtent ("Maze size, frost, signed season", Vector) = (0,0,0,0)
         [HideInInspector] _SaltSpray ("Salt spray", Float) = 0
         [HideInInspector] _SolarFlare ("Solar flare", Float) = 0
         [HideInInspector] _RadDust ("Radiation dust", Float) = 0
@@ -363,6 +363,54 @@ Shader "Cosmimera/ToonTerrain"
                 return lerp(stone, shell, silt * 0.94) * (1.0 - salt * 0.28);
             }
 
+            half3 CraterFloor(float2 uv, float3 grain, float detail, float wet, out half3 glow)
+            {
+                // The two nearest cooling centres define a joint. Highlight only the raised side.
+                float fracture = CosmiNoise(float3(uv*1.83,7.0));
+                float2 p = uv * float2(0.53,0.76) + (grain.xy - 0.5) * 0.92
+                    + (fracture-0.5)*float2(0.19,-0.14);
+                float2 cell = floor(p);
+                float2 nearest = 8.0;
+                float plate = 0.0;
+                [unroll] for (int y = -1; y <= 1; y++)
+                [unroll] for (int x = -1; x <= 1; x++)
+                {
+                    float2 id = cell + float2(x,y);
+                    float2 seed = float2(CosmiHash(float3(id,3)), CosmiHash(float3(id,17)));
+                    float2 delta = id + 0.20 + seed * 0.60 - p;
+                    float d = dot(delta,delta);
+                    if (d < nearest.x) plate = seed.x;
+                    nearest = float2(min(d,nearest.x), min(nearest.y,max(d,nearest.x)));
+                }
+                float gap = sqrt(nearest.y) - sqrt(nearest.x);
+                float broken = smoothstep(0.23,0.62,fracture);
+                float joint = (1.0-smoothstep(0.008,0.04+0.074*broken,gap))*detail;
+                float lip = (1.0-smoothstep(0.0,0.048,abs(gap-0.11)))*detail*plate*broken;
+                float season = -_MazeExtent.w;
+                half3 oxide = season < 1.5 ? half3(0.66,0.44,0.12) : season < 2.5 ? half3(0.58,0.20,0.065)
+                    : season < 3.5 ? half3(0.72,0.125,0.038) : half3(0.36,0.41,0.53);
+                float flow = grain.x*0.58 + grain.y*0.27 + grain.z*0.15;
+                float heat = smoothstep(0.43,0.64,flow + 0.08*_SurfaceWeather.y - 0.055*wet)*broken;
+                float halo = (1.0-smoothstep(0.025,0.26,gap))*heat*detail;
+                half3 rock = lerp(half3(0.049,0.039,0.083),half3(0.23,0.235,0.32),grain.y);
+                rock *= 1.0 + (plate-0.5)*0.48*detail;
+                rock = lerp(rock,oxide,0.72*smoothstep(0.36,0.59,flow));
+                rock *= 1.0-0.40*wet;
+                rock += lip*half3(0.38,0.275,0.20) + wet*smoothstep(0.59,0.76,grain.z)*half3(0.14,0.22,0.29);
+                rock = lerp(rock,half3(0.026,0.012,0.028),joint);
+                float cover = (0.46 + grain.y + 0.28*joint)*(1.0-0.81*halo);
+                float ash = saturate(_AshCover*cover + _MazeExotic*(0.12+0.34*grain.z));
+                float snow = smoothstep(0.04,0.84,_IceWeather.x*cover);
+                rock = lerp(rock,_Shore.rgb,saturate(_IceWeather.z*cover));
+                rock = lerp(rock,half3(0.245,0.215,0.25),ash);
+                rock = lerp(rock,_Snow.rgb,snow);
+                float pulse = 0.88 + 0.12*sin(_Time.y*1.7 + grain.x*16.0);
+                glow = (half3(1.85,0.39,0.036)*joint*heat + half3(0.45,0.048,0.005)*halo)
+                    * pulse*(1.0-snow)*(1.0-ash*0.65);
+                glow += _RadDust*lip*half3(0.33,0.46,0.045)*(1.0-snow);
+                return rock;
+            }
+
             half3 MazeFloor(float3 pos, CosmiGround g, float3 grain, half3 ground, out half3 glow)
             {
                 glow = 0;
@@ -370,10 +418,18 @@ Shader "Cosmimera/ToonTerrain"
                 float2 uv = RoomUV(g);
                 float2 edge = abs(uv) - _MazeExtent.xy;
                 float mask = 1.0 - smoothstep(-2.0, 3.5, max(edge.x, edge.y));
+                if (_MazeExtent.w < 0.0)
+                    mask = 1.0 - smoothstep(-2.0,3.5,_Radius*atan(length(uv)/_Radius)-_MazeExtent.x);
                 if (mask <= 0) return ground;
 
                 float detail = 1.0 - smoothstep(18.0, 64.0, distance(pos, _WorldSpaceCameraPos));
                 float wet = saturate(_IceWeather.y + _SurfaceWeather.x);
+                UNITY_BRANCH if (_MazeExtent.w < 0.0)
+                {
+                    half3 rock = CraterFloor(uv,grain,detail,wet,glow);
+                    glow *= mask;
+                    return lerp(ground,rock,mask);
+                }
                 UNITY_BRANCH if (_MazeExtent.w > 0.0)
                 {
                     // Broad moss banks remain readable after individual roots and fallen leaves fade.
@@ -412,7 +468,7 @@ Shader "Cosmimera/ToonTerrain"
                     bed = lerp(bed,half3(0.135,0.118,0.145),saturate(_AshCover*cover));
                     float snow = smoothstep(0.0,0.78,_IceWeather.x*cover);
                     float motes = smoothstep(0.68,0.80,grain.z)*(0.55+0.45*sin(_Time.y*1.9+channel*8.0));
-                    glow = mask*(1.0-snow)*detail*(_MazeSpores*half3(0.21,0.97,0.62)*(motes+leaf*0.52)
+                    glow = mask*(1.0-snow)*detail*(_MazeExotic*half3(0.21,0.97,0.62)*(motes+leaf*0.52)
                         + _RadDust*half3(0.66,0.78,0.08)*bark);
                     return lerp(ground,lerp(bed,_Snow.rgb,snow),mask);
                 }
