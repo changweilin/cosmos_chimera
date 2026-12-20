@@ -25,6 +25,7 @@ Shader "Cosmimera/ToonTerrain"
         [HideInInspector] _DuneWeather ("Wind, blowing sand, tornado, crystal dust", Vector) = (0,0,0,0)
         [HideInInspector] _CaveGlow ("Cave glow", Vector) = (0,0,0,0)
         [HideInInspector] _ReefGlow ("Deep sea bioluminescence", Vector) = (0,0,0,0)
+        [HideInInspector] _TempleLight ("Sun mosaic tint and cell size", Vector) = (0,0,0,0)
         [HideInInspector] _SpaceLight ("Orbital chart tint and cell size", Vector) = (0,0,0,0)
         [HideInInspector] _TowerLight ("Tower light and cell size", Vector) = (0,0,0,0)
         [HideInInspector] _IonStorm ("Ion storm", Float) = 0
@@ -98,6 +99,65 @@ Shader "Cosmimera/ToonTerrain"
                 float3 anchor = cross(_RoomNorth.xyz, _RoomEast.xyz);
                 float3 plane = g.up * (_Radius / max(0.001, dot(anchor, g.up)));
                 return float2(dot(plane, _RoomEast.xyz) + _RoomEast.w, dot(plane, _RoomNorth.xyz) + _RoomNorth.w);
+            }
+
+            half3 TempleFloor(float3 p, CosmiGround g, out half3 glow)
+            {
+                float2 uv = RoomUV(g);
+                float2 pixel = fwidth(uv);
+                float aa = max(0.003, 0.5 * max(pixel.x, pixel.y));
+                float detail = 1.0 - smoothstep(0.025, 0.11, aa);
+                float cell = _TempleLight.w;
+                float2 q = (frac(uv / cell + 0.5) - 0.5) * cell;
+                float r = length(q);
+                float lane = min(abs(q.x), abs(q.y));
+                float2 tile = uv * (12.0 / cell);
+                float2 edge = abs(frac(tile) - 0.5);
+                float seam = (0.5 - max(edge.x, edge.y)) * (cell / 12.0);
+                float mortar = (1.0 - smoothstep(0.012-aa, 0.023+aa, seam)) * detail;
+                float grain = CosmiNoise(p * 0.64);
+                float stone = CosmiNoise(float3(floor(tile), 2.3));
+                float vein = CosmiNoise(float3(uv.x*0.85 + uv.y*2.7, uv.y*0.92, stone) + grain*2.0);
+                float calcite = 1.0 - smoothstep(0.012,0.065,abs(vein-0.43));
+                half3 ivory = half3(0.86,0.69,0.45) * (0.75 + stone*0.34 + grain*0.18);
+                ivory *= 0.91 + vein*0.17 + calcite*detail*0.15;
+                half3 lapis = half3(0.065,0.115,0.19) * (0.75 + grain*0.55);
+                half3 gold = half3(1.0,0.58,0.14);
+                float border = min(abs(r - 3.18), abs(lane - 1.25) + max(0.0, 3.18-r));
+                float band = 1.0 - smoothstep(0.14-aa, 0.15+aa, border);
+                half3 base = lerp(ivory, lapis, max(band, 1.0-smoothstep(2.98-aa,3.0+aa,r)));
+                base *= 1.0 - mortar*0.58;
+                float relief = saturate(1.0 - abs(seam-0.035)/0.016) * detail;
+                base += ivory * relief * 0.13;
+
+                // Fold the stone into eight sectors. Each pointed petal has a light and a dark facet.
+                float2 v = float2(max(abs(q.x),abs(q.y)), lane);
+                if (v.y > v.x * 0.41421356) v = float2(v.x+v.y,v.x-v.y)*0.70710678;
+                float petal = abs(v.x-1.66)*0.48 + v.y - 0.54;
+                float inset = 1.0 - smoothstep(-0.055-aa,-0.055+aa,petal);
+                half3 jewel = _TempleLight.rgb * (0.36 + 0.46*smoothstep(1.65-aa,1.67+aa,v.x));
+                float bevel = smoothstep(-0.16,-0.055,petal);
+                jewel *= 1.0 - bevel*0.42;
+                jewel += half3(0.38,0.56,0.66) * saturate(1.0-v.y*3.0) * (0.18+vein*0.34);
+                base = lerp(base, jewel, inset);
+                float ring = min(abs(r-0.68),abs(r-2.86));
+                float stud = length(v - float2(2.19,0.62));
+                float fillet = min(min(abs(petal),ring),abs(border-0.093));
+                fillet = min(fillet, abs(stud-0.093));
+                float inlay = (1.0 - smoothstep(0.022-aa,0.035+aa,fillet)) * detail;
+                float sun = 1.0 - smoothstep(0.54-aa,0.54+aa,r);
+                base = lerp(base, gold, max(inlay,sun));
+                base *= 1.0 - sun * 0.55 * (1.0-smoothstep(0.018-aa,0.03+aa,abs(r-0.41))) * detail;
+
+                float wave = 0.5 + 0.5*cos(r*4.0 - _Time.y*2.3);
+                float flare = _SolarFlare * (0.48 + wave*0.52);
+                glow = gold * (sun*0.52 + inlay*0.26 + 0.16*exp2(-r*1.8));
+                glow += _TempleLight.rgb * inset * (0.16 + grain*0.19);
+                glow += half3(1.0,0.46,0.09) * flare * (inlay + inset*0.52 + band*0.7 + exp2(-r));
+                // Keep the inlays on the paving where the entrance rises into rock.
+                float rock = smoothstep(0.12,0.5,g.slope);
+                glow *= 1.0-rock;
+                return lerp(base, lerp(lapis,ivory,0.24+grain*0.35), rock);
             }
 
             half3 SpaceFloor(float3 p, CosmiGround g, out half3 glow)
@@ -309,6 +369,10 @@ Shader "Cosmimera/ToonTerrain"
                 UNITY_BRANCH if (_LabLight.w > 0.0)
                 {
                     albedo = LabFloor(i.positionWS, g, glow);
+                }
+                else if (_TempleLight.w > 0.0)
+                {
+                    albedo = TempleFloor(i.positionWS, g, glow);
                 }
                 else if (_SpaceLight.w > 0.0)
                 {

@@ -355,7 +355,7 @@ namespace Cosmimera.Bootstrap.Demo
                     out _winterSnowMoveScale, out _winterSnowSprintScale, out _winterSnowRollCdPercent);
             }
             _playerWeather = WeatherAt(direction, _nowMs);
-            var localWeather = TrialInside && _trial.Spec.Id == "space" ? _spaceWeather : _weather;
+            var localWeather = TrialInside && _trial.Spec.Id is "space" or "temple" ? _roomWeather : _weather;
             WeatherState state = localWeather.StateAt(direction, _nowMs);
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
             if (_previewClimate.HasValue)

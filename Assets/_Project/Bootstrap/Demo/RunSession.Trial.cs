@@ -141,12 +141,14 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int ReefGlowId = Shader.PropertyToID("_ReefGlow");
         private static int RoomLightId(string terrain) => terrain switch
         {
+            "temple" => TempleLightId,
             "space" => SpaceLightId,
             "tower" => TowerLightId,
             "laboratory" => LabLightId,
             _ => throw new System.ArgumentOutOfRangeException(nameof(terrain)),
         };
 
+        private static readonly int TempleLightId = Shader.PropertyToID("_TempleLight");
         private static readonly int SpaceLightId = Shader.PropertyToID("_SpaceLight");
         private static readonly int TowerLightId = Shader.PropertyToID("_TowerLight");
         private static readonly int LabLightId = Shader.PropertyToID("_LabLight");
@@ -830,7 +832,7 @@ namespace Cosmimera.Bootstrap.Demo
                     _ => new Vector4(0.15f, 0.93f, 0.91f, 1f),
                 });
             }
-            if (_terrainMaterial != null && _trial.Spec.Id is "laboratory" or "tower" or "space")
+            if (_terrainMaterial != null && _trial.Spec.Id is "laboratory" or "tower" or "space" or "temple")
             {
                 var grid = _trial.Geometry.Dungeon;
                 PlanetFrame frame = PlanetFrame.FromUp(_trial.Geometry.Anchor);
@@ -1079,7 +1081,7 @@ namespace Cosmimera.Bootstrap.Demo
             SyncSilentCanopyState(immediate: false);
             if (_terrainMaterial != null && _trial.Spec.Id is "deep_sea" or "cave")
                 _terrainMaterial.SetVector(_trial.Spec.Id == "cave" ? CaveGlowId : ReefGlowId, Vector4.zero);
-            if (_terrainMaterial != null && _trial.Spec.Id is "laboratory" or "tower" or "space")
+            if (_terrainMaterial != null && _trial.Spec.Id is "laboratory" or "tower" or "space" or "temple")
                 _terrainMaterial.SetVector(RoomLightId(_trial.Spec.Id), Vector4.zero);
             TryEmitCheckpoint(SaveCheckpointKind.OverworldAuto);
             if (_worldObjects != null)

@@ -20,6 +20,7 @@ CBUFFER_START(UnityPerMaterial)
     float4 _CaveGlow;
     float4 _ReefGlow;
     float4 _LabLight;
+    float4 _TempleLight;
     float4 _SpaceLight;
     float4 _TowerLight;
     float _IonStorm;

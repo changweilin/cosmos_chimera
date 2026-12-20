@@ -653,7 +653,7 @@ namespace Cosmimera.Bootstrap.Demo
         private float _baseCloud, _baseWind;
         private WeatherControl _weatherControl;
         private WeatherService _weather;
-        private WeatherService _spaceWeather;
+        private WeatherService _roomWeather;
         private WeatherState _playerWeatherState;
         private float _stormDarkness;
         private Func<float3, bool> _nearSettlement;
@@ -1667,11 +1667,11 @@ namespace Cosmimera.Bootstrap.Demo
             ConfigureCradleLandmarks(config, isLand, toonShader, scenery?.Props);
             ConfigureBeginnerVillage(toonShader);
             ConfigureTrial(wildPool, terrainMaterial, toonShader, scenery?.Props);
-            if (_trial?.Spec.Id == "space" || _lobbyTrials.Exists(trial => trial.Spec.Id == "space"))
+            if (_trial?.Spec.Id is "space" or "temple" || _lobbyTrials.Exists(trial => trial.Spec.Id is "space" or "temple"))
             {
-                // The chart samples the room's climate without changing outdoor simulation or combat.
-                _spaceWeather = new WeatherService(setup.Seed, config.Radius, setup.PlanetType.Id, weatherSeason,
-                    _weather.RegionAt, r => weatherPlan.Regions[r].Center, _ => "space", _weatherControl, futureVicinity);
+                // The floor samples the room's climate without changing outdoor simulation or combat.
+                _roomWeather = new WeatherService(setup.Seed, config.Radius, setup.PlanetType.Id, weatherSeason,
+                    _weather.RegionAt, r => weatherPlan.Regions[r].Center, _ => _trial.Spec.Id, _weatherControl, futureVicinity);
             }
 
             ConfigureLobbyGatekeepers(toonShader);
