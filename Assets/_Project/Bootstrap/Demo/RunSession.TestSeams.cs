@@ -442,6 +442,22 @@ namespace Cosmimera.Bootstrap.Demo
             RenderCameraTo(path);
         }
 
+        internal void CaptureTreeForTests(string path, Transform model)
+        {
+            Transform tree = model.parent;
+            float size = model.localScale.y;
+            Vector3 centre = tree.position + tree.up * (size * 0.48f);
+            Vector3 eye = centre - tree.forward * (size * 1.14f) - tree.up * (size * 0.16f);
+            _rig.Camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(centre - eye, tree.up));
+            RenderCameraTo(path + "-tree.png");
+
+            // Look at the exposed ground immediately outside the trunk, independent of player heading.
+            Vector3 target = tree.position - tree.forward * (0.35f + size * 0.085f) + tree.up * 0.1f;
+            eye = target + tree.up * 1.24f - tree.forward * 0.74f;
+            _rig.Camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye, tree.up));
+            RenderCameraTo(path + "-roots.png");
+        }
+
         internal void CaptureShoreForTests(string path, float3 toward)
         {
             float3 up = _rig.Config.ToDirection(PlayerPosition());

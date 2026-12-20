@@ -108,11 +108,17 @@ Shader "Cosmimera/ToonGrass"
                 float bank = 1.0 - smoothstep(1.2, 4.5, altitude);
                 float upland = smoothstep(0.32, 0.72, altitude / max(_Relief, 0.01));
                 float4 weather = _CosmiSceneryWeather;
+                half2 floorMask = CosmiFloorMask(root);
                 // Rescale the entire stem and head together. Shore reeds stand above the sward,
                 // alpine grass hugs the slope and snow weighs down the tallest stems first.
                 size *= (1.0 + bank * 0.32 - upland * 0.29 + _GrassSeason.y * 0.09 - _GrassSeason.w * 0.21)
                     * (1.0 - weather.x * 0.28 - weather.y * 0.06);
                 float h = i.uv.y;
+                // Open space around trunks and favour ferns over sun-loving grass under the crown.
+                float fern = 1.0 - step(0.5, abs(i.bloom.x + 2.0));
+                float clearing = smoothstep(0.06, 0.72, floorMask.x + floorMask.y * (0.19 + 0.08 * _GrassSeason.z));
+                size *= (1.0 - clearing) * (1.0 + floorMask.y * (fern * 0.54 - 0.39));
+                if (size <= 0.001) return o;
                 float3 local = i.positionOS.xyz;
                 local.y *= size;
                 float3 ws = TransformObjectToWorld(local);
@@ -190,7 +196,8 @@ Shader "Cosmimera/ToonGrass"
                 o.rootWS = root;
                 o.positionCS = TransformWorldToHClip(ws);
                 o.upAndCloud = float4(up, CosmiCloudLight(root));
-                o.albedo = albedo;
+                o.albedo = albedo * (1.0 - floorMask.x * (0.48 - 0.23 * h))
+                    * lerp(1.0, half3(0.65, 0.79, 0.86), floorMask.y);
                 o.sh = SampleSH(up);
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;

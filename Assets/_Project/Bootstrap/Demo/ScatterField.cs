@@ -425,6 +425,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private PlanetConfig _config;
         private ScatterPlanner _planner;
+        private ForestFloor _floor;
         private Look[] _looks;
         private int _cellsPerFace;
         private Func<long, bool> _isDestroyed;
@@ -503,6 +504,8 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(season >= Season.Spring && season <= Season.Winter, "season must be defined");
             _config = config;
             _planner = planner;
+            _floor?.Release();
+            _floor = new ForestFloor(season);
             _assetOverrides = assetOverrides;
             _regionHint = ArchitectureMeshes.PlanetStyleFor(planetTypeId, 0).Tradition.ToString();
             Theme theme = planetTypeId != null && Themes.TryGetValue(planetTypeId, out Theme t) ? t : Themes["verdant_planet"];
@@ -536,6 +539,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public void Remove(long key)
         {
+            _floor.Remove(key);
             ItemGone?.Invoke(key);
             if (!_live.TryGetValue(key, out List<GameObject> objects) || objects.Count == 0)
             {
@@ -560,6 +564,7 @@ namespace Cosmimera.Bootstrap.Demo
         public GameObject Detach(long key)
         {
             _detached.Add(key);
+            _floor.Remove(key);
             ItemGone?.Invoke(key);
             if (!_live.TryGetValue(key, out List<GameObject> objects) || objects.Count == 0)
             {
@@ -667,6 +672,7 @@ namespace Cosmimera.Bootstrap.Demo
             root.transform.rotation = Quaternion.LookRotation((Vector3)frame.North, (Vector3)frame.Up) *
                                       Quaternion.AngleAxis(item.YawDeg, Vector3.up);
             Build(root.transform, item, _looks[item.KindIndex]);
+            _floor.Add(key, world, item.Shape, item.SizeM, _looks[item.KindIndex].Archetype == SceneryArchetype.Snag);
             objects.Add(root);
         }
 
@@ -677,7 +683,6 @@ namespace Cosmimera.Bootstrap.Demo
             // and collider are untouched, so the same item blocks the same way whatever it looks like.
             uint hash = Hash(item.CellKey);
             look = Form(look, hash);
-            float girth = 0.9f + ((hash >> 8) & 0xFF) / 255f * 0.24f;
             // Colliders keep the primitive shapes ScatterItem.BlockRadiusM / VolumeL were derived from.
             switch (item.Shape)
             {
@@ -732,9 +737,7 @@ namespace Cosmimera.Bootstrap.Demo
             Mesh mesh = MeshFor(look.Archetype, hash);
             // Rocks keep the rule layer's size on every axis; everything that grows varies a little in girth.
             // Living trees also express age (sapling slender → ancient full) and health (ailing sparser canopy).
-            float visualGirth = item.Shape == ScatterShape.Tree && item.Health > 0
-                ? girth * TreeVisualGirthFactor(item.Age, item.Health)
-                : girth;
+            float visualGirth = VisualGirth(item);
             Vector3 scale = item.Shape == ScatterShape.Rock || item.Shape == ScatterShape.OreVein
                 ? Vector3.one * size
                 : new Vector3(size * visualGirth, size, size * visualGirth);
@@ -890,6 +893,13 @@ namespace Cosmimera.Bootstrap.Demo
             return m;
         }
 
+        internal static float VisualGirth(in ScatterItem item)
+        {
+            float girth = 0.9f + ((Hash(item.CellKey) >> 8) & 0xFF) / 255f * 0.24f;
+            return item.Shape == ScatterShape.Tree && item.Health > 0
+                ? girth * TreeVisualGirthFactor(item.Age, item.Health) : girth;
+        }
+
         // SplitMix64 finaliser: neighbouring cell keys must not pick neighbouring variants.
         private static uint Hash(long key)
         {
@@ -927,6 +937,13 @@ namespace Cosmimera.Bootstrap.Demo
             DrainPending();
         }
 
+        private void LateUpdate()
+        {
+            if (_configured) _floor.Refresh(_focus(), _config);
+        }
+
+        private void OnDisable() => _floor?.Release();
+
         private void BeginRefresh(float3 focus)
         {
             float3 up = _config.ToDirection(focus);
@@ -949,6 +966,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 _live.Remove(key);
+                _floor.Remove(key);
             }
 
             _pending.Clear();

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using Cosmimera.Bootstrap.Demo;
 using Cosmimera.Planet;
+using Cosmimera.WorldGen;
 using NUnit.Framework;
 using Unity.Mathematics;
 using UnityEngine;
@@ -50,6 +51,39 @@ namespace Cosmimera.Bootstrap.Tests
             foreach (GameObject root in _roots) Object.Destroy(root);
             _roots.Clear();
             yield return null;
+        }
+
+        [Test]
+        public void Forest_floor_separates_tree_and_rock_contacts_and_clears_removed_stands()
+        {
+            var floor = new ForestFloor(Season.Autumn);
+            var config = new PlanetConfig(640f, new float3(43, -21, 120));
+            float3 focus = config.ToWorld(math.normalize(new float3(1, 1, -1)), 4f);
+            try
+            {
+                floor.Add(1, focus, ScatterShape.Tree, 6f, false);
+                floor.Add(2, focus, ScatterShape.Rock, 2f, false);
+                floor.Refresh(focus, config);
+                var mask = (Texture2D)Shader.GetGlobalTexture("_CosmiForestFloor");
+                Color centre = mask.GetPixelBilinear(0.5f, 0.5f);
+                Assert.That(centre.r, Is.GreaterThan(0.9f));
+                Assert.That(centre.g, Is.GreaterThan(0.9f));
+                Color fringe = mask.GetPixelBilinear(0.54f, 0.5f);
+                Assert.That(fringe.r, Is.Zero);
+                Assert.That(fringe.g, Is.Positive);
+                floor.Remove(1);
+                floor.Refresh(focus, config);
+                Assert.That(mask.GetPixelBilinear(0.5f, 0.5f).g, Is.Zero);
+                Assert.That(mask.GetPixelBilinear(0.5f, 0.5f).r, Is.Positive);
+                floor.Remove(2);
+                floor.Refresh(focus, config);
+                Assert.That(mask.GetPixelBilinear(0.5f, 0.5f).r, Is.Zero);
+            }
+            finally
+            {
+                floor.Release();
+            }
+            Assert.That(Shader.GetGlobalVector("_CosmiFloorOrigin").w, Is.Zero);
         }
 
         [TestCase(320f)]

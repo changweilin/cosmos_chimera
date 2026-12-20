@@ -51,15 +51,19 @@ Shader "Cosmimera/ToonScenery"
         float3 SceneryWorld(Attributes i)
         {
             float3 ws = TransformObjectToWorld(i.positionOS.xyz);
-            // P1-15 far layer (FarScenery): many items merged into one mesh. Each shrinks into its own ground point
-            // where the near field draws the real object, and again at the layer's outer edge, so nothing is drawn
-            // twice and nothing pops in at full size.
+            // Keep the skyline at full height during the handoff. A thin core expands inside
+            // the near crown before streaming drops it. The outer fade still sinks into the haze.
             if (_FarFade.y > 0.0)
             {
                 float3 anchor = TransformObjectToWorld(i.anchor);
                 float d = distance(anchor, _CosmiFarFocus.xyz);
-                float k = smoothstep(_FarFade.x, _FarFade.y, d) * (1.0 - smoothstep(_FarFade.z, _FarFade.w, d));
-                return anchor + (ws - anchor) * k;
+                float fill = sqrt(smoothstep(_FarFade.x, _FarFade.y, d));
+                float fade = 1.0 - smoothstep(_FarFade.z, _FarFade.w, d);
+                if (fill <= 0.0 || fade <= 0.0) return anchor;
+                float3 axisUp = SafeNormalize(anchor - _CosmiPlanet.xyz);
+                float3 offset = ws - anchor;
+                float3 vertical = axisUp * dot(offset, axisUp);
+                return anchor + (vertical + (offset - vertical) * fill) * fade;
             }
 
             float weight = i.wind.x * _Sway * _CosmiWind.x;

@@ -44,10 +44,9 @@ namespace Cosmimera.Bootstrap.Demo
         public const int TilesPerFrame = 2;
 
 
-        // Silhouettes are full size from here on; ScatterField's cells cover at least RadiusM, so a real object
-        // already stands wherever a silhouette is still shrunk.
+        // The far core widens inside the near mesh before the six-metre refresh step can drop it.
         private const float FadeInEndM = ScatterField.RadiusM + 6f;
-        private const float FadeInStartM = ScatterField.RadiusM - 6f;
+        private const float FadeInStartM = ScatterField.RadiusM - 18f;
         private const float FadeOutM = 40f;
         private const float RefreshMoveM = 10f;
 
@@ -295,7 +294,9 @@ namespace Cosmimera.Bootstrap.Demo
                     // PA-24: Deterministic high-low staggered skyline rhythm (uniform scale) + atmospheric depth band.
                     uint h = HashCellKey(key);
                     float rhythmScale = SkylineRhythmScale(h);
-                    float scaledSize = item.SizeM * rhythmScale;
+                    bool tree = item.Shape == ScatterShape.Tree;
+                    float scaledSize = item.SizeM * (tree ? math.lerp(1f, rhythmScale, 0.3f) : rhythmScale);
+                    float width = tree ? item.SizeM * ScatterField.VisualGirth(item) : scaledSize;
                     float depthBand = ((h >> 8) & 0xFFu) * (1f / 255f);
                     float altBand = math.saturate(item.AltitudeM / AltitudeHighlightSpanM);
 
@@ -312,7 +313,7 @@ namespace Cosmimera.Bootstrap.Demo
 
                     int startVert = _vertices.Count;
                     FarSceneryMeshes.Append(shape, _vertices, _normals, _colors, _anchors, _triangles,
-                        new Vector3(world.x, world.y, world.z), rotation, Vector3.one * scaledSize, farBody, farAccent, farTop);
+                        new Vector3(world.x, world.y, world.z), rotation, new Vector3(width, scaledSize, width), farBody, farAccent, farTop);
                     BakeAtmosphericRidgeGradient(startVert, _vertices.Count, world, frame, scaledSize, altBand);
                 }
             }

@@ -63,7 +63,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int BloomId = Shader.PropertyToID("_CosmiBloom");
         private static readonly int FadeId = Shader.PropertyToID("_GrassFade");
 
-        internal enum Cover { Clover, Fern, Rush, Rosette, Fescue }
+        internal enum Cover : byte { Clover, Fern, Rush, Rosette, Fescue }
 
         internal static Cover CoverFor(string terrain) => terrain switch
         {
@@ -79,11 +79,11 @@ namespace Cosmimera.Bootstrap.Demo
             public readonly Matrix4x4[] Grass = new Matrix4x4[ClumpsPerCell];
             public readonly Matrix4x4[] Flowers = new Matrix4x4[ClumpsPerCell];
             public readonly Matrix4x4[] Near = new Matrix4x4[NearPerCell];
+            public readonly Cover[] Species = new Cover[NearPerCell];
             public int GrassCount;
             public int FlowerCount;
             public int NearCount;
             public int CoverCount;
-            public Cover Habitat;
             public bool Steep;
             public bool NearBuilt;
             public float3 Centre;
@@ -449,7 +449,7 @@ namespace Cosmimera.Bootstrap.Demo
             cell.NearBuilt = true;
             cell.NearCount = 0;
             cell.CoverCount = 0;
-            cell.Habitat = CoverFor(_terrainId?.Invoke(_config.ToDirection(cell.Centre)));
+            Cover habitat = CoverFor(_terrainId?.Invoke(_config.ToDirection(cell.Centre)));
             Corner(key, out CubeFace face, out float u0, out float v0, out float span);
             const int last = NearGrid - 1;
             for (int gy = 0; gy < NearGrid; gy++)
@@ -498,8 +498,17 @@ namespace Cosmimera.Bootstrap.Demo
                     // Pack from opposite ends: at most one plant per sample, no second matrix array.
                     float meadow = _meadow > 0f ? MeadowAt(_config, dir, _meadow) : 0f;
                     if (floral < 0.21f * meadow) continue;
-                    if (floral < 0.19f + 0.41f * meadow)
-                        cell.Near[NearPerCell - 1 - cell.CoverCount++] = Place(dir, altitude, yaw, scale);
+                    // Metre-scale patches cross cell and cube-face boundaries without another RNG stream.
+                    float colony = habitat == Cover.Fern
+                        ? math.smoothstep(0.32f, 0.68f, Noise(dir * (_config.Radius * 0.43f) + 17f)) : 0f;
+                    if (floral < 0.19f + 0.41f * meadow + 0.27f * colony)
+                    {
+                        Cover species = habitat;
+                        if (habitat == Cover.Fern && floral < 0.21f * meadow + 0.13f * (1f - colony))
+                            species = Cover.Clover;
+                        cell.Species[cell.CoverCount] = species;
+                        cell.Near[NearPerCell - 1 - cell.CoverCount++] = Place(dir, altitude, yaw, scale * (1f + 0.18f * colony));
+                    }
                     else
                         cell.Near[cell.NearCount++] = Place(dir, altitude, yaw, scale);
                 }
@@ -531,8 +540,8 @@ namespace Cosmimera.Bootstrap.Demo
                 if (cell.NearBuilt && InNearRing(cell))
                 {
                     for (int k = 0; k < cell.NearCount; k++) _nearBatches.Add(cell.Near[k]);
-                    Batches cover = _coverBatches[(int)cell.Habitat];
-                    for (int k = 0; k < cell.CoverCount; k++) cover.Add(cell.Near[NearPerCell - 1 - k]);
+                    for (int k = 0; k < cell.CoverCount; k++)
+                        _coverBatches[(int)cell.Species[k]].Add(cell.Near[NearPerCell - 1 - k]);
                     CoverCount += cell.CoverCount;
                 }
             }

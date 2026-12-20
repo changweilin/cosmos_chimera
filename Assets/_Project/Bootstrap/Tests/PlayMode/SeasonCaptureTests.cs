@@ -164,9 +164,15 @@ namespace Cosmimera.Bootstrap.Tests
                 RenderSettings.fogStartDistance = 120f;
                 RenderSettings.fogEndDistance = 700f;
                 string name = "season-" + season.ToString().ToLowerInvariant();
+                session.CaptureSwardForTests(System.IO.Path.Combine(logs, name + "-floor.png"), toward, 0.82f);
                 session.CaptureSwardForTests(System.IO.Path.Combine(logs, name + "-sward.png"), toward);
                 session.CaptureGroundForTests(System.IO.Path.Combine(logs, name + "-near.png"), toward, 14f, 7f);
                 session.CaptureGroundForTests(System.IO.Path.Combine(logs, name + "-far.png"), -toward, 40f, 24f);
+                var tree = session.GetComponent<ScatterField>().GetComponentsInChildren<MeshFilter>()
+                    .Where(m => m.transform.parent.name == "Scatter_Tree")
+                    .OrderBy(m => Vector3.SqrMagnitude(m.transform.position - (Vector3)session.PlayerPositionForTests))
+                    .First();
+                session.CaptureTreeForTests(System.IO.Path.Combine(logs, name), tree.transform);
                 Object.Destroy(session.gameObject);
                 yield return null;
                 yield return null;

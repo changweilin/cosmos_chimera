@@ -73,6 +73,40 @@ Shader "Cosmimera/ToonTerrain"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "CosmiBiome.hlsl"
 
+            // Stamp curled leaves and forked sticks directly on the slope. Only the density mask
+            // follows the player. The pattern itself is fixed to the planet and never floats on hills.
+            half3 ForestLitter(half3 soil, float3 ws, float3 up, float amount, float footprint)
+            {
+                UNITY_BRANCH if (amount < 0.015 || footprint > 0.055) return soil;
+                float3 p = ws - _PlanetCenter.xyz;
+                float3 a = abs(up);
+                float2 uv = a.x > max(a.y, a.z) ? p.zy : (a.y > a.z ? p.xz : p.xy);
+                float2 cell = floor(uv * 3.2);
+                float seed = CosmiHash(float3(cell, 11.7));
+                float value = CosmiHash(float3(cell, 71.9));
+                float2 q = (frac(uv * 3.2) - 0.5 + 0.28 * (frac(float2(seed, value) * 37.5) - 0.5)) / 3.2;
+                float sn, cs;
+                sincos(seed * 6.283185, sn, cs);
+                q = float2(dot(q, float2(cs, sn)), dot(q, float2(-sn, cs)));
+                float aa = clamp(footprint * 0.55, 0.001, 0.024);
+                float autumn = 1.0 - step(0.5, abs(_CosmiFloorOrigin.w - 3.0));
+                float winter = step(3.5, _CosmiFloorOrigin.w);
+                float density = 0.36 + autumn * 0.54 + winter * 0.17;
+                float x = q.x / (0.052 + seed * 0.036);
+                float fold = q.y + 0.011 * x * x;
+                float leaf = abs(fold) - 0.033 * (1.0 - x * x) * (1.0 + 0.22 * x);
+                half3 pigment = lerp(half3(0.22, 0.075, 0.018), half3(0.83, 0.43, 0.075), seed);
+                pigment *= 0.75 + step(0.0, fold) * 0.34;
+                pigment = lerp(pigment, half3(0.51, 0.13, 0.025), autumn * value);
+                float twig = max(abs(q.y + 0.18 * abs(q.x)) - 0.007, abs(q.x) - 0.102);
+                float spur = max(abs(q.y - q.x * 0.82) - 0.005, abs(q.x - 0.029) - 0.029);
+                float stick = step(value, 0.105 + winter * 0.1);
+                float edge = lerp(leaf, min(twig, spur), stick);
+                float alpha = (1.0 - smoothstep(-aa, aa, edge)) * step(value, density);
+                return lerp(soil, lerp(pigment, half3(0.115, 0.061, 0.031), stick),
+                    alpha * amount * (1.0 - smoothstep(0.015, 0.055, footprint)));
+            }
+
             // uv.x = river mask (Planet ChunkVertex.River); meshes without UV0 read 0.
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
             struct Varyings
@@ -595,6 +629,10 @@ Shader "Cosmimera/ToonTerrain"
                     float fleck = smoothstep(-0.035, 0.11, fineStroke.g * 0.72 + fineStroke.b * 0.28);
                     albedo *= 1.0 + turf * lerp(half3(-0.18, -0.12, -0.04), half3(0.16, 0.11, 0.02), fleck);
                     albedo = CosmiMeadowTint(albedo, i.positionWS, g, grass);
+                    half2 floorMask = CosmiFloorMask(i.positionWS);
+                    albedo = ForestLitter(albedo, i.positionWS, g.up, saturate(turf * floorMask.y * 1.5),
+                        length(fwidth(i.positionWS)));
+                    albedo *= (1.0 - 0.61 * floorMask.x) * lerp(1.0, half3(0.61, 0.74, 0.83), floorMask.y);
                     albedo = CosmiRiverbed(albedo, i.positionWS, g, i.river, nNoise, fineStroke);
                     UNITY_BRANCH if (_MazeExtent.x > 0.0)
                         albedo = MazeFloor(i.positionWS, g, nNoise, albedo, glow);

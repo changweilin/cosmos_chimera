@@ -333,9 +333,14 @@ namespace Cosmimera.Bootstrap.Demo
 
             var wood = new Part();
             Tube(wood, spine, 7, (i, k) => TrunkRadius(0.062f, i / (float)(spine.Length - 1), k), BarkColor);
-            for (int b = 0; b < 3; b++)
+            for (int b = 0; b < ring; b++)
             {
-                Limb(wood, spine, 0.5f + b * 0.12f, lobes[1 + b * (ring - 1) / 2].Centre, 0.03f);
+                float fork = 0.41f + 0.075f * ((b * 3) % ring);
+                Limb(wood, spine, fork, lobes[1 + b].Centre, 0.034f - b * 0.002f);
+                float3 outward = lobes[1 + b].Centre - top;
+                outward.y = 0f;
+                Tube(wood, new[] { SpineAt(spine, 0.26f), spine[0] + outward * 0.48f + new float3(0, 0.084f, 0),
+                    spine[0] + outward * 1.13f }, 5, (i, _) => 0.044f - 0.016f * i, BarkColor);
             }
 
             data.EmitSmooth(wood, 0, null);
@@ -581,11 +586,24 @@ namespace Cosmimera.Bootstrap.Demo
                 for (int i = 0; i < hang.Length; i++)
                 {
                     float t = i / (float)(hang.Length - 1);
-                    hang[i] = root + outward * (0.06f * math.sin(t * math.PI * 0.5f)) - new float3(0f, length * t, 0f);
+                    float curl = 0.035f * math.sin(a * 3f + t * 4f) * t;
+                    hang[i] = root + outward * (0.06f * math.sin(t * math.PI * 0.5f))
+                        + Across(a) * curl - new float3(0f, length * t, 0f);
                 }
 
                 float tone = 0.85f + rng.NextFloat() * 0.2f;
-                Blade(strands, hang, Across(a), 0.022f, rng.NextFloat(), t => Tint(tone * math.lerp(0.9f, 1.08f, t), 0.8f));
+                float phase = rng.NextFloat();
+                Blade(strands, hang, Across(a), 0.0045f, phase, t => Tint(tone * (0.61f + 0.23f * t), 0.94f));
+                // Alternating leaves share the twig's phase. Longer strands carry more nodes,
+                // with smaller, more vertical blades at the pendant tip.
+                int nodes = (int)math.ceil(length / 0.055f);
+                for (int j = 0; j < nodes; j++)
+                {
+                    float t = (j + 0.35f) / nodes;
+                    float bearing = a + ((j & 1) == 0 ? 1.12f : -1.12f) + phase * 0.56f;
+                    CrownBlade(strands, SpineAt(hang, t), bearing, 0.055f - 0.024f * t,
+                        -1.24f - t, 0.29f, tone * (0.82f + t * 0.29f), phase);
+                }
             }
 
             data.EmitFaceted(strands, 1, FacetCos, null);
@@ -719,14 +737,25 @@ namespace Cosmimera.Bootstrap.Demo
         private static void Limb(Part wood, float3[] spine, float t, float3 toward, float radius)
         {
             float3 from = SpineAt(spine, t);
-            float3 end = math.lerp(from, toward, 0.78f);
+            float3 reach = toward - from;
+            float3 side = new float3(-reach.z, 0, reach.x);
+            float bend = math.sin(t * 19f + toward.x * 12f + toward.z * 7f);
+            float3 elbow = from + reach * 0.43f + side * (0.19f * bend);
+            elbow.y -= math.min(0.042f, math.length(side) * 0.22f);
+            float3 fork = from + reach * 0.71f + side * (0.08f * bend);
             var limb = new[]
             {
                 from - new float3(0f, 0.02f, 0f),
-                math.lerp(from, end, 0.5f) + new float3(0f, -0.025f, 0f),
-                end,
+                elbow, fork, toward,
             };
-            Tube(wood, limb, 5, (i, k) => radius * math.lerp(1f, 0.4f, i * 0.5f), (p, k) => Tint(0.82f, 1f));
+            Tube(wood, limb, 5, (i, _) => radius * (1.12f - i * 0.29f), BarkColor);
+            // Both forks start on a parent ring so the same height-based wind holds the junction together.
+            float3 lateral = side * (bend < 0f ? -1f : 1f);
+            float3 spur = elbow + reach * 0.23f + lateral * 0.36f;
+            float3 rise = new float3(0f, 0.054f, 0f);
+            Tube(wood, new[] { elbow, spur, spur + lateral * 0.18f + rise }, 4,
+                (i, _) => radius * (0.57f - i * 0.22f), BarkColor);
+            Twig(wood, fork, fork + reach * 0.19f - lateral * 0.32f + rise, radius * 0.34f);
         }
 
         // A closed tube along `spine`, ending in a point. Sway weight grows with height² so roots stay planted.
