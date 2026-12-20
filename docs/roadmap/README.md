@@ -36,6 +36,8 @@ P1 and P2 can run in parallel (separate features).
 ## Now
 D0 is playable end-to-end. Remaining open work:
 
+- **Vegetation follow-up** — [第三輪後的植被與背景美術任務](phase-1-vegetation.md)。先量測 V01–V04，再按檔案分派造型、光照、風場與地形工作。
+
 1. **Manual Playtest (`Bootstrap/Demo.unity`, see `../demo-runbook.md`)**:
    - World & visuals: 10 planet types x 15 eras, seasons/snowlines, geology & 12 landforms, `SettlementPlanner` v12 roads, R=1280 load, far scenery, props/mining/pickups.
    - Weather & hazards: weather cycling/lightning, bush stealth, wind vortices/fire spread, sea waves, seismic/geothermal features, underwater diving/oxygen/combat, moons.

@@ -3,6 +3,8 @@
 **Exit Criteria**: Walk/jump full loop around R=640 m procedural planet in 3rd/1st person; crack-free LOD; toon style baseline; 60 fps on target PC, >= 30 fps measured on Steam Deck per phase.
 Docs: `../architecture/planet-tech.md`, `../decisions/ADR-0001-cube-sphere.md`
 
+Vegetation work packages for P1-09/12/14/15/18/20 and related world and performance items live in [phase-1-vegetation.md](phase-1-vegetation.md).
+
 | ID | Item | Acceptance Criteria | Status |
 |---|---|---|---|
 | P1-01 | `PlanetConfig`, `PlanetFrame` (up/east/north), direction <-> position | Unit tests: orthonormal basis; up points away from center | 🟦 |
