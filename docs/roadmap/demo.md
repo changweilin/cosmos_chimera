@@ -1,43 +1,41 @@
-# D0 初始 Demo（即遊戲新手任務 · 對應 P7-02）
+# D0 Initial Demo (Beginner Quest · Maps to P7-02)
 
-**定位**：Demo 版即為遊戲的正式**新手任務（Beginner Quest）**入口，並與當前遊戲版本（六大能力值、裝備槽改制、採集製作、野生生態、圖鑑與地形奇觀）完全聯動。
-**出口條件**（新手任務改版後以 [beginner-quest.md](../design/beginner-quest.md) 為準，P7-02a～i）：地球大廳選御三家 → 星海選星（首次遊玩預設提供固定種子的「新手任務星球」翠綠小行星 R=320 m）→ 降落在程序化地貌印章 + 噪聲細節的 cube-sphere → 依區域圖探索、遇野生宙獸戰鬥（2 隻在場、輪替、施招、HUD）→ 擊倒後可投擲道具收服 → 完成主線任務鏈 → 擊敗星球 BOSS（野外巢穴）→ 結算返回大廳，收服的宙獸存入大廳存檔。
-各項以原 phase 項目 ID 追蹤狀態；本檔只定義 demo 子集與簡化。
+**Role**: Official entry point and Beginner Quest aligned with current systems (6 stats, revised gear slots, gathering/crafting, wild ecology, codex, terrain landmarks).
+**Exit Criteria** (per [beginner-quest.md](../design/beginner-quest.md), P7-02a–i): Earth lobby starter selection -> star select (defaults to fixed-seed R=320 m Cradle Planet) -> procedural cube-sphere landing -> region exploration & wild combat (2 active, switching, moves, HUD) -> post-KO capture -> main quest chain -> field-nest BOSS -> results back to lobby with saved captures.
 
-優先順序：可 demo 的工作 → 遊戲系統完整性 → 宙獸／角色文案、畫面及 3D 建模。操作提示與任務引導屬 demo 必需 UI；內容擴量與美術製作後置。
+Priority: playable demo -> system completeness -> copy, visuals, and 3D art. Controls prompts and quest guidance are required demo UI.
 
-## 範圍決定
-| 決定 | 內容 | 寫入 |
+## Scope Decisions
+| Decision | Details | Source |
 |---|---|---|
-| 不做 | 地城室內（P3-07）；BOSS 在野外巢穴 | — |
-| 不做 | 孵蛋（P4-05，Q-M3 延後）：蛋只進背包顯示 | — |
-| 佔位 | 宙獸/角色模型用卡通著色幾何體 + 屬性色 + 體型尺寸；程式端保留模型替換介面 | `art-asset-pipeline.md` |
-| 定案 | Q-M2 野外可收服（擊倒後投擲）；Q-M4 roguelite 一場到底；Q-W1 方案 A；Q-T1 steering | 各設計文件 |
+| Out of scope | Dungeon interiors (P3-07); BOSS uses field nest | — |
+| Out of scope | Egg hatching (P4-05); eggs display in inventory only | — |
+| Placeholder | Toon-shaded primitives + element colors + body scale; keep mesh-swap interfaces | `art-asset-pipeline.md` |
+| Finalized | Field capture post-KO; roguelite single-run; steering navigation; procedural landforms (plan A) | Design docs |
 
-## Demo 子集
-| 群組 | 項目 | 備註 |
+## Demo Subset
+| Group | Items | Notes |
 |---|---|---|
-| 地形 | P3-02 地理模板烘焙工具 | 方案 A 資料；獨立 Python 工具 |
-| 地形 | P3-03 模板拼貼、P3-04 生物群系、P3-09 散佈 | 依 P3-02 輸出格式 |
-| 渲染 | P1-07 卡通著色（最低限度）、P1-08 天空 | 不含 P1-09 大量草 |
-| 導航 | P1-06 → steering | 不做 NavMesh 原型 |
-| 世界 | P3-05 區域圖 + 詞綴、P3-06 POI/野生、P3-08 任務鏈 + BOSS | |
-| 戰鬥 | P2-05/07/09/10 表現層接線、P2-11 HUD | 規則層已完成 |
-| Meta | P4-01 大廳（最低限度）、P4-02 選星、P4-03 收服、P4-06 存檔（只存大廳）、P4-07 隊伍編成（最低限度） | |
-| 文案 | 區域主題/詞綴/任務/BOSS/UI 字串 zh-TW + en | `Data/_incoming/d0-copy-terra/` |
-| 文案 | 上項 ja 翻譯初稿 | `Data/_incoming/d0-copy-flash-ja/` |
+| Terrain | P3-02 landform synth, P3-03 tiling, P3-04 biomes, P3-09 scatter | Standalone Python tool for plan A data |
+| Rendering | P1-07 minimal toon shading, P1-08 sky | Excludes P1-09 dense grass |
+| Navigation | P1-06 -> steering | No NavMesh prototype |
+| World | P3-05 region graph + affixes, P3-06 POI/wild, P3-08 quest chain + BOSS | |
+| Combat | P2-05/07/09/10 presentation wiring, P2-11 HUD | Rules complete |
+| Meta | P4-01 minimal lobby, P4-02 star select, P4-03 capture, P4-06 lobby-only save, P4-07 minimal party | |
+| Copy | Region themes/affixes/quests/BOSS/UI strings (`zh-TW` + `en`) | `Data/_incoming/d0-copy-terra/` |
+| Copy | Draft `ja` translations of the above | `Data/_incoming/d0-copy-flash-ja/` |
 
-### 追加項目
-| ID | 項目 | 規格 | 狀態 |
+### Added Demo Items
+| ID | Item | Spec | Status |
 |---|---|---|---|
-| D0-B2 | BOSS 階段決定星球尺寸（幼→小行星 320、少→衛星 640、成→行星 960、超載→超巨星 1280，超載待 Q-C12）；選星卡片顯示 BOSS 階段與尺寸；`planet-types.size` 退役；玩家等級解鎖 BOSS 階段 | `planet-world.md#boss-尺寸`、`level-progression.md#玩家等級`；R=320 依 Q-D1 定案（2026-11-11） | ✅ |
-| D0-W1 | 野生在生成點附近依性格遊蕩 | `combat.md#遊蕩`；數值 Q-D2 已定案 | ✅ |
-| D0-W2 | 角色／宙獸實體碰撞 | `combat.md#實體碰撞` | ✅ |
-| D0-W3 | 近身互動：觀察／挑釁／撫摸 | `combat.md#近身互動` | ✅ |
-| D0-W4 | 指定攻擊目標：目標切換＋鎖定標記 | `combat.md#指定目標` | ✅ |
-| D0-U1 | 冒險手冊：副手裝備／保存、道具查看／使用、既有生活技能、圖鑑與關係網；未開放能力明示 | `creatures.md#隊伍規則`、`field-utilities.md`、`lobby-meta.md`；含存檔 v5／副手經驗與 API 接線，須審查 | ✅ |
-| D0-U2 | 採集／製作與穿戴（`design/crafting.md`）：礦物、纖維、狩獵原料、工具、器皿、陷阱與裝備；既有場景外觀不變 | 原子扣料／產出、節點耗盡、工具不消耗、角色／宙獸加成、四副手共存、結算替換背包及存檔 v7 遷移；新增 API／存檔格式須審查 | ✅ |
-| D0-U3 | 裝備槽改制（`design/crafting.md` 槽位改制）：單手／雙手武器、盾／上身／下身、飾品；物種持握方式 1～2 種；存檔遷移（武器→單手、防具→上身） | 武器數值模型見 `crafting.md#武器數值模型`（Q-C57）；新存檔格式須審查 | 🟨 |
-| D0-U4 | 製造擴充（`design/crafting.md#製造擴充`）：新槽位品項、材質三階、製造專屬生活能力、時裝／染色、耐久修理、品質／詞綴；場景互動物件外觀不變 | 依賴 D0-U3；已補齊下身與三階／獨立附魔媒介／時裝資料、`LobbySave` v29（耐久／獨立附魔槽／時裝染色）、戰鬥耐久扣除與修理／附魔／時裝 UI；新 API／存檔格式須審查 | 🟨 |
-| D0-S1 | 六大能力值與技能星級改制（`design/creatures.md#六大能力值`、`#技能星級`）：schema／資料／`DerivedStats`／傷害公式／副手降格／星級預算／裝備新數值 | 已做：六能力值、陰陽、星級預算、副手 ★ 降格、暴擊／命中／格擋減免／失衡值、玩家角色守（等級底值＋防具）、場景物件生活技能 ×2 與擊倒＝收成（收成堆為方塊佔位）、暴擊表現（`EncounterEvent.IsCritical`＋`CombatFeedback`）；資料為機械轉換待人工審（`Data/_incoming/d0-s1-six-stats/report.md`）。schema 與傷害公式變更須審查 | 🟨 |
-| D0-I1 | 鍵鼠／手把操作一致性：阿爾宙斯優先配置、消除動作衝突、選單上下文、裝置提示切換 | `controls.md`；實體手把／Steam Deck 驗收由 P7-07 追蹤 | ✅ |
+| D0-B2 | BOSS stage determines planet radius (320 / 640 / 960 / 1280 m); star card shows stage & size; player level unlocks stages | `planet-world.md`, `level-progression.md` | ✅ |
+| D0-W1 | Personality-based wild wandering near spawn | `combat.md` | ✅ |
+| D0-W2 | Physical collision for player and creatures | `combat.md` | ✅ |
+| D0-W3 | Close interaction: observe / taunt / pet | `combat.md` | ✅ |
+| D0-W4 | Target switching and lock-on marker | `combat.md` | ✅ |
+| D0-U1 | Adventure journal: assistants, items, field skills, codex & relation web | `creatures.md`, `field-utilities.md`, `lobby-meta.md` | ✅ |
+| D0-U2 | Gathering, crafting, equipping, atomic costs, node depletion, save migration | `crafting.md` | ✅ |
+| D0-U3 | Revised gear slots (1H/2H weapon, shield/upper/lower, accessory), species grip rules, save migration | `crafting.md` (mandatory review: save format) | 🟨 |
+| D0-U4 | Crafting expansion: new-slot items, 3 material tiers, crafting skills, fashion/dye, durability/repair, quality/affixes (`LobbySave` v29) | `crafting.md` (mandatory review: API/save format) | 🟨 |
+| D0-S1 | 6 stats & move star-rank rework: schema, `DerivedStats`, damage formula, assistant downgrade, star budgets, gear stats, criticals; mechanical data migration pending review (`Data/_incoming/d0-s1-six-stats/report.md`) | `creatures.md` (mandatory review: schema/formulas) | 🟨 |
+| D0-I1 | Input consistency: Legends: Arceus-first layout, conflict removal, menu contexts, device glyph swap | `controls.md` (Deck/controller check in P7-07) | ✅ |
