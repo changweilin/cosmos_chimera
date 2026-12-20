@@ -1,0 +1,1356 @@
+[
+  {
+    "id": "metal_trial_laboratory_strike",
+    "star": 1,
+    "polarity": "yang",
+    "element": "metal",
+    "kind": "both",
+    "power": 65,
+    "cooldown_ms": 4800,
+    "windup_ms": 550,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "sweep",
+    "base_range_mm": 6500,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "sunder",
+        "buildup": 28
+      }
+    },
+    "effect_chance": 85
+  },
+  {
+    "id": "metal_trial_laboratory_surge",
+    "star": 2,
+    "polarity": "yin",
+    "element": "metal",
+    "kind": "both",
+    "power": 90,
+    "cooldown_ms": 7400,
+    "windup_ms": 720,
+    "accuracy": 93,
+    "range_class": "mid",
+    "shape": "line",
+    "base_range_mm": 11000,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "metal",
+        "delta": -10
+      }
+    },
+    "effect_chance": 90,
+    "effect_duration_ms": 6500,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "metal",
+          "delta": 8
+        }
+      }
+    ],
+    "self_effect_duration_ms": 6000,
+    "downgraded": {
+      "power": 68,
+      "cooldown_ms": 8000,
+      "accuracy": 90,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "metal",
+          "delta": -6
+        }
+      },
+      "effect_chance": 80,
+      "effect_duration_ms": 5000,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "metal",
+            "delta": 6
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "metal_trial_laboratory_cataclysm",
+    "star": 3,
+    "polarity": "yang",
+    "element": "metal",
+    "kind": "both",
+    "power": 116,
+    "cooldown_ms": 9600,
+    "windup_ms": 900,
+    "accuracy": 92,
+    "range_class": "long",
+    "shape": "burst",
+    "origin": "target",
+    "base_range_mm": 16500,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "sunder",
+        "buildup": 48
+      }
+    },
+    "effect_chance": 100,
+    "self_effects": [
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "metal",
+          "delta": -9
+        }
+      }
+    ],
+    "self_effect_duration_ms": 7000,
+    "downgraded": {
+      "power": 90,
+      "cooldown_ms": 10500,
+      "accuracy": 90,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "sunder",
+          "buildup": 34
+        }
+      },
+      "effect_chance": 85,
+      "self_effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "metal",
+            "delta": -5
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5500
+    }
+  },
+  {
+    "id": "wood_trial_rainforest_strike",
+    "star": 1,
+    "polarity": "yin",
+    "element": "wood",
+    "kind": "both",
+    "power": 62,
+    "cooldown_ms": 4600,
+    "windup_ms": 520,
+    "accuracy": 96,
+    "range_class": "melee",
+    "shape": "cone",
+    "base_range_mm": 6200,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "toxin",
+        "buildup": 30
+      }
+    },
+    "effect_chance": 88
+  },
+  {
+    "id": "wood_trial_rainforest_surge",
+    "star": 2,
+    "polarity": "yang",
+    "element": "wood",
+    "kind": "both",
+    "power": 88,
+    "cooldown_ms": 7200,
+    "windup_ms": 700,
+    "accuracy": 94,
+    "range_class": "mid",
+    "shape": "sweep",
+    "base_range_mm": 10800,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "wood",
+        "delta": -11
+      }
+    },
+    "effect_chance": 90,
+    "effect_duration_ms": 6500,
+    "self_effects": [
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "wood",
+          "delta": -8
+        }
+      }
+    ],
+    "self_effect_duration_ms": 6000,
+    "downgraded": {
+      "power": 66,
+      "cooldown_ms": 7800,
+      "accuracy": 90,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "wood",
+          "delta": -6
+        }
+      },
+      "effect_chance": 80,
+      "effect_duration_ms": 5000,
+      "self_effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "wood",
+            "delta": -5
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "wood_trial_rainforest_cataclysm",
+    "star": 3,
+    "polarity": "yin",
+    "element": "wood",
+    "kind": "both",
+    "power": 112,
+    "cooldown_ms": 9400,
+    "windup_ms": 880,
+    "accuracy": 92,
+    "range_class": "long",
+    "shape": "field",
+    "field_duration_ms": 7500,
+    "base_range_mm": 16000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "toxin",
+        "buildup": 46
+      }
+    },
+    "effect_chance": 95,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "wood",
+          "delta": 14
+        }
+      }
+    ],
+    "self_effect_duration_ms": 7500,
+    "downgraded": {
+      "power": 88,
+      "cooldown_ms": 10200,
+      "accuracy": 90,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "toxin",
+          "buildup": 32
+        }
+      },
+      "effect_chance": 82,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "wood",
+            "delta": 8
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5500
+    }
+  },
+  {
+    "id": "water_trial_deep_sea_strike",
+    "star": 1,
+    "polarity": "yin",
+    "element": "water",
+    "kind": "both",
+    "power": 64,
+    "cooldown_ms": 4900,
+    "windup_ms": 580,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "line",
+    "base_range_mm": 10500,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "soaked",
+        "buildup": 32
+      }
+    },
+    "effect_chance": 90
+  },
+  {
+    "id": "water_trial_deep_sea_surge",
+    "star": 2,
+    "polarity": "yang",
+    "element": "water",
+    "kind": "both",
+    "power": 92,
+    "cooldown_ms": 7600,
+    "windup_ms": 760,
+    "accuracy": 93,
+    "range_class": "mid",
+    "shape": "burst",
+    "origin": "caster",
+    "base_range_mm": 11500,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "water",
+        "delta": -12
+      }
+    },
+    "effect_chance": 92,
+    "effect_duration_ms": 7000,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "water",
+          "delta": 10
+        }
+      }
+    ],
+    "self_effect_duration_ms": 6500,
+    "downgraded": {
+      "power": 68,
+      "cooldown_ms": 8200,
+      "accuracy": 90,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "water",
+          "delta": -7
+        }
+      },
+      "effect_chance": 80,
+      "effect_duration_ms": 5000,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "water",
+            "delta": 6
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "water_trial_deep_sea_cataclysm",
+    "star": 3,
+    "polarity": "yin",
+    "element": "water",
+    "kind": "both",
+    "power": 114,
+    "cooldown_ms": 9800,
+    "windup_ms": 920,
+    "accuracy": 91,
+    "range_class": "long",
+    "shape": "field",
+    "field_duration_ms": 8000,
+    "base_range_mm": 17000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "soaked",
+        "buildup": 50
+      }
+    },
+    "effect_chance": 98,
+    "self_effects": [
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "water",
+          "delta": -10
+        }
+      }
+    ],
+    "self_effect_duration_ms": 7000,
+    "downgraded": {
+      "power": 88,
+      "cooldown_ms": 10600,
+      "accuracy": 90,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "soaked",
+          "buildup": 35
+        }
+      },
+      "effect_chance": 85,
+      "self_effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "water",
+            "delta": -5
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "fire_trial_volcano_strike",
+    "star": 1,
+    "polarity": "yang",
+    "element": "fire",
+    "kind": "both",
+    "power": 68,
+    "cooldown_ms": 5200,
+    "windup_ms": 600,
+    "accuracy": 94,
+    "range_class": "melee",
+    "shape": "cone",
+    "base_range_mm": 6800,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "burn",
+        "buildup": 30
+      }
+    },
+    "effect_chance": 85
+  },
+  {
+    "id": "fire_trial_volcano_surge",
+    "star": 2,
+    "polarity": "yang",
+    "element": "fire",
+    "kind": "both",
+    "power": 94,
+    "cooldown_ms": 7800,
+    "windup_ms": 780,
+    "accuracy": 92,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 15500,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "fire",
+        "delta": -13
+      }
+    },
+    "effect_chance": 90,
+    "effect_duration_ms": 6500,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "fire",
+          "delta": 11
+        }
+      }
+    ],
+    "self_effect_duration_ms": 6500,
+    "downgraded": {
+      "power": 70,
+      "cooldown_ms": 8400,
+      "accuracy": 90,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "fire",
+          "delta": -8
+        }
+      },
+      "effect_chance": 78,
+      "effect_duration_ms": 5000,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "fire",
+            "delta": 6
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "fire_trial_volcano_cataclysm",
+    "star": 3,
+    "polarity": "yang",
+    "element": "fire",
+    "kind": "both",
+    "power": 120,
+    "cooldown_ms": 10000,
+    "windup_ms": 950,
+    "accuracy": 91,
+    "range_class": "long",
+    "shape": "burst",
+    "origin": "target",
+    "base_range_mm": 18000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "burn",
+        "buildup": 50
+      }
+    },
+    "effect_chance": 100,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "fire",
+          "delta": 15
+        }
+      }
+    ],
+    "self_effect_duration_ms": 8000,
+    "downgraded": {
+      "power": 92,
+      "cooldown_ms": 10800,
+      "accuracy": 90,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "burn",
+          "buildup": 35
+        }
+      },
+      "effect_chance": 85,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "fire",
+            "delta": 8
+          }
+        }
+      ],
+      "self_effect_duration_ms": 6000
+    }
+  },
+  {
+    "id": "earth_trial_cave_strike",
+    "star": 1,
+    "polarity": "yang",
+    "element": "earth",
+    "kind": "both",
+    "power": 66,
+    "cooldown_ms": 5000,
+    "windup_ms": 620,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "burst",
+    "origin": "caster",
+    "base_range_mm": 6400,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "weighted",
+        "buildup": 28
+      }
+    },
+    "effect_chance": 86
+  },
+  {
+    "id": "earth_trial_cave_surge",
+    "star": 2,
+    "polarity": "yin",
+    "element": "earth",
+    "kind": "both",
+    "power": 89,
+    "cooldown_ms": 7500,
+    "windup_ms": 790,
+    "accuracy": 93,
+    "range_class": "mid",
+    "shape": "cone",
+    "base_range_mm": 11200,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "earth",
+        "delta": -12
+      }
+    },
+    "effect_chance": 92,
+    "effect_duration_ms": 7000,
+    "self_effects": [
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "earth",
+          "delta": -7
+        }
+      }
+    ],
+    "self_effect_duration_ms": 6000,
+    "downgraded": {
+      "power": 67,
+      "cooldown_ms": 8100,
+      "accuracy": 90,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "earth",
+          "delta": -6
+        }
+      },
+      "effect_chance": 80,
+      "effect_duration_ms": 5000,
+      "self_effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "earth",
+            "delta": -5
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "earth_trial_cave_cataclysm",
+    "star": 3,
+    "polarity": "yin",
+    "element": "earth",
+    "kind": "both",
+    "power": 115,
+    "cooldown_ms": 9500,
+    "windup_ms": 910,
+    "accuracy": 92,
+    "range_class": "long",
+    "shape": "field",
+    "field_duration_ms": 7000,
+    "base_range_mm": 16800,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "weighted",
+        "buildup": 48
+      }
+    },
+    "effect_chance": 96,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "earth",
+          "delta": 13
+        }
+      }
+    ],
+    "self_effect_duration_ms": 7500,
+    "downgraded": {
+      "power": 89,
+      "cooldown_ms": 10300,
+      "accuracy": 90,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "weighted",
+          "buildup": 34
+        }
+      },
+      "effect_chance": 84,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "earth",
+            "delta": 7
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5500
+    }
+  },
+  {
+    "id": "ice_trial_ice_cap_strike",
+    "star": 1,
+    "polarity": "yin",
+    "element": "ice",
+    "kind": "both",
+    "power": 64,
+    "cooldown_ms": 4800,
+    "windup_ms": 580,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "sweep",
+    "base_range_mm": 6500,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "frostbite",
+        "buildup": 28
+      }
+    },
+    "effect_chance": 80
+  },
+  {
+    "id": "ice_trial_ice_cap_surge",
+    "star": 2,
+    "polarity": "yin",
+    "element": "ice",
+    "kind": "both",
+    "power": 90,
+    "cooldown_ms": 7400,
+    "windup_ms": 720,
+    "accuracy": 93,
+    "range_class": "mid",
+    "shape": "cone",
+    "base_range_mm": 11000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "frostbite",
+        "buildup": 38
+      }
+    },
+    "effect_chance": 90,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "ice",
+          "delta": 9
+        }
+      }
+    ],
+    "self_effect_duration_ms": 6000,
+    "downgraded": {
+      "power": 68,
+      "cooldown_ms": 7800,
+      "accuracy": 91,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "frostbite",
+          "buildup": 26
+        }
+      },
+      "effect_chance": 78,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "ice",
+            "delta": 6
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "ice_trial_ice_cap_cataclysm",
+    "star": 3,
+    "polarity": "yang",
+    "element": "ice",
+    "kind": "both",
+    "power": 116,
+    "cooldown_ms": 9600,
+    "windup_ms": 900,
+    "accuracy": 92,
+    "range_class": "long",
+    "shape": "field",
+    "base_range_mm": 16500,
+    "field_duration_ms": 7500,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "ice",
+        "delta": -14
+      }
+    },
+    "effect_chance": 95,
+    "effect_duration_ms": 7500,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "ice",
+          "delta": 13
+        }
+      }
+    ],
+    "self_effect_duration_ms": 7000,
+    "downgraded": {
+      "power": 90,
+      "cooldown_ms": 10000,
+      "accuracy": 90,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "ice",
+          "delta": -8
+        }
+      },
+      "effect_chance": 82,
+      "effect_duration_ms": 5500,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "ice",
+            "delta": 8
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "thunder_trial_tower_strike",
+    "star": 1,
+    "polarity": "yang",
+    "element": "thunder",
+    "kind": "both",
+    "power": 66,
+    "cooldown_ms": 4700,
+    "windup_ms": 540,
+    "accuracy": 94,
+    "range_class": "mid",
+    "shape": "line",
+    "base_range_mm": 11000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "shock",
+        "buildup": 30
+      }
+    },
+    "effect_chance": 82
+  },
+  {
+    "id": "thunder_trial_tower_surge",
+    "star": 2,
+    "polarity": "yang",
+    "element": "thunder",
+    "kind": "both",
+    "power": 92,
+    "cooldown_ms": 7500,
+    "windup_ms": 700,
+    "accuracy": 93,
+    "range_class": "mid",
+    "shape": "burst",
+    "origin": "target",
+    "base_range_mm": 11500,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "shock",
+        "buildup": 40
+      }
+    },
+    "effect_chance": 90,
+    "self_effects": [
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "thunder",
+          "delta": -7
+        }
+      }
+    ],
+    "self_effect_duration_ms": 6000,
+    "downgraded": {
+      "power": 69,
+      "cooldown_ms": 7900,
+      "accuracy": 91,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "shock",
+          "buildup": 27
+        }
+      },
+      "effect_chance": 78,
+      "self_effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "thunder",
+            "delta": -5
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "thunder_trial_tower_cataclysm",
+    "star": 3,
+    "polarity": "yang",
+    "element": "thunder",
+    "kind": "both",
+    "power": 118,
+    "cooldown_ms": 9800,
+    "windup_ms": 920,
+    "accuracy": 91,
+    "range_class": "long",
+    "shape": "field",
+    "base_range_mm": 17000,
+    "field_duration_ms": 7000,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "thunder",
+        "delta": -15
+      }
+    },
+    "effect_chance": 96,
+    "effect_duration_ms": 7000,
+    "self_effects": [
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "thunder",
+          "delta": -10
+        }
+      }
+    ],
+    "self_effect_duration_ms": 7500,
+    "downgraded": {
+      "power": 92,
+      "cooldown_ms": 10000,
+      "accuracy": 90,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "thunder",
+          "delta": -9
+        }
+      },
+      "effect_chance": 84,
+      "effect_duration_ms": 5500,
+      "self_effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "thunder",
+            "delta": -6
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "wind_trial_space_strike",
+    "star": 1,
+    "polarity": "yang",
+    "element": "wind",
+    "kind": "both",
+    "power": 62,
+    "cooldown_ms": 4600,
+    "windup_ms": 520,
+    "accuracy": 96,
+    "range_class": "mid",
+    "shape": "cone",
+    "base_range_mm": 10500,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "turbulent",
+        "buildup": 26
+      }
+    },
+    "effect_chance": 80
+  },
+  {
+    "id": "wind_trial_space_surge",
+    "star": 2,
+    "polarity": "yin",
+    "element": "wind",
+    "kind": "both",
+    "power": 88,
+    "cooldown_ms": 7200,
+    "windup_ms": 680,
+    "accuracy": 94,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 16000,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "wind",
+        "delta": -10
+      }
+    },
+    "effect_chance": 85,
+    "effect_duration_ms": 6000,
+    "self_effects": [
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "wind",
+          "delta": -7
+        }
+      }
+    ],
+    "self_effect_duration_ms": 6000,
+    "downgraded": {
+      "power": 66,
+      "cooldown_ms": 7600,
+      "accuracy": 92,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "wind",
+          "delta": -6
+        }
+      },
+      "effect_chance": 75,
+      "effect_duration_ms": 5000,
+      "self_effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "wind",
+            "delta": -5
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "wind_trial_space_cataclysm",
+    "star": 3,
+    "polarity": "yin",
+    "element": "wind",
+    "kind": "both",
+    "power": 114,
+    "cooldown_ms": 9400,
+    "windup_ms": 880,
+    "accuracy": 92,
+    "range_class": "long",
+    "shape": "burst",
+    "origin": "target",
+    "base_range_mm": 18000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "turbulent",
+        "buildup": 48
+      }
+    },
+    "effect_chance": 95,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "wind",
+          "delta": 14
+        }
+      }
+    ],
+    "self_effect_duration_ms": 7500,
+    "downgraded": {
+      "power": 88,
+      "cooldown_ms": 9900,
+      "accuracy": 90,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "turbulent",
+          "buildup": 32
+        }
+      },
+      "effect_chance": 82,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "wind",
+            "delta": 9
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5500
+    }
+  },
+  {
+    "id": "shadow_trial_labyrinth_strike",
+    "star": 1,
+    "polarity": "yin",
+    "element": "shadow",
+    "kind": "both",
+    "power": 65,
+    "cooldown_ms": 5000,
+    "windup_ms": 600,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "burst",
+    "origin": "caster",
+    "base_range_mm": 6000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "eclipse",
+        "buildup": 28
+      }
+    },
+    "effect_chance": 80
+  },
+  {
+    "id": "shadow_trial_labyrinth_surge",
+    "star": 2,
+    "polarity": "yin",
+    "element": "shadow",
+    "kind": "both",
+    "power": 89,
+    "cooldown_ms": 7600,
+    "windup_ms": 740,
+    "accuracy": 93,
+    "range_class": "mid",
+    "shape": "sweep",
+    "base_range_mm": 11000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "eclipse",
+        "buildup": 38
+      }
+    },
+    "effect_chance": 88,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "shadow",
+          "delta": 10
+        }
+      }
+    ],
+    "self_effect_duration_ms": 6500,
+    "downgraded": {
+      "power": 67,
+      "cooldown_ms": 8000,
+      "accuracy": 91,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "eclipse",
+          "buildup": 25
+        }
+      },
+      "effect_chance": 76,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "shadow",
+            "delta": 6
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "shadow_trial_labyrinth_cataclysm",
+    "star": 3,
+    "polarity": "yin",
+    "element": "shadow",
+    "kind": "both",
+    "power": 115,
+    "cooldown_ms": 9700,
+    "windup_ms": 950,
+    "accuracy": 92,
+    "range_class": "long",
+    "shape": "field",
+    "base_range_mm": 16000,
+    "field_duration_ms": 8000,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "shadow",
+        "delta": -14
+      }
+    },
+    "effect_chance": 95,
+    "effect_duration_ms": 8000,
+    "self_effects": [
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "shadow",
+          "delta": -9
+        }
+      }
+    ],
+    "self_effect_duration_ms": 7000,
+    "downgraded": {
+      "power": 88,
+      "cooldown_ms": 10000,
+      "accuracy": 90,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "shadow",
+          "delta": -8
+        }
+      },
+      "effect_chance": 80,
+      "effect_duration_ms": 6000,
+      "self_effects": [
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "shadow",
+            "delta": -5
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "light_trial_temple_strike",
+    "star": 1,
+    "polarity": "yang",
+    "element": "light",
+    "kind": "both",
+    "power": 63,
+    "cooldown_ms": 4900,
+    "windup_ms": 560,
+    "accuracy": 96,
+    "range_class": "mid",
+    "shape": "line",
+    "base_range_mm": 10500,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "dazzle",
+        "buildup": 27
+      }
+    },
+    "effect_chance": 80
+  },
+  {
+    "id": "light_trial_temple_surge",
+    "star": 2,
+    "polarity": "yang",
+    "element": "light",
+    "kind": "both",
+    "power": 91,
+    "cooldown_ms": 7300,
+    "windup_ms": 710,
+    "accuracy": 94,
+    "range_class": "mid",
+    "shape": "burst",
+    "origin": "caster",
+    "base_range_mm": 12000,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "light",
+        "delta": -11
+      }
+    },
+    "effect_chance": 88,
+    "effect_duration_ms": 6000,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "light",
+          "delta": 10
+        }
+      }
+    ],
+    "self_effect_duration_ms": 6500,
+    "downgraded": {
+      "power": 68,
+      "cooldown_ms": 7800,
+      "accuracy": 92,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "light",
+          "delta": -6
+        }
+      },
+      "effect_chance": 76,
+      "effect_duration_ms": 5000,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "light",
+            "delta": 6
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "light_trial_temple_cataclysm",
+    "star": 3,
+    "polarity": "yang",
+    "element": "light",
+    "kind": "both",
+    "power": 120,
+    "cooldown_ms": 9900,
+    "windup_ms": 940,
+    "accuracy": 93,
+    "range_class": "long",
+    "shape": "cone",
+    "base_range_mm": 17500,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "dazzle",
+        "buildup": 50
+      }
+    },
+    "effect_chance": 96,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "light",
+          "delta": 15
+        }
+      }
+    ],
+    "self_effect_duration_ms": 7500,
+    "downgraded": {
+      "power": 94,
+      "cooldown_ms": 10000,
+      "accuracy": 91,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "dazzle",
+          "buildup": 35
+        }
+      },
+      "effect_chance": 84,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "light",
+            "delta": 10
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5500
+    }
+  }
+]

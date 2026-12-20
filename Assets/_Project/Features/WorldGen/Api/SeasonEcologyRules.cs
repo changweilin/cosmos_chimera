@@ -217,7 +217,7 @@ namespace Cosmimera.WorldGen
     {
         /// <summary>Bump whenever seasonal weights or ecology multipliers change.</summary>
         /// <remarks>Pre: none. Post: constant &gt;= 1. Side effects: none.</remarks>
-        public const int GeneratorVersion = 1;
+        public const int GeneratorVersion = 2;
 
         /// <summary>Dedicated PCG32 stream ID ("SECO") for seasonal ecology draws.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
@@ -239,7 +239,7 @@ namespace Cosmimera.WorldGen
         // Gatherable order: WildBerry, HerbAndLeaf, MushroomAndFungi, RootAndGrain, AquaticSeafood, WildGameMeat, MineralAndOre, NectarAndSap
         private static readonly SeasonEcologyProfile SpringProfile = new SeasonEcologyProfile(
             Season.Spring,
-            new SeasonWeatherWeights(clear: 310, fog: 160, rain: 280, thunderstorm: 80, blizzard: 0, sandstorm: 20, heatwave: 20, gale: 130),
+            new SeasonWeatherWeights(clear: 330, fog: 160, rain: 280, thunderstorm: 80, blizzard: 0, sandstorm: 20, heatwave: 0, gale: 130),
             new[] { 1400, 1200, 900, 750, 1150, 1000, 950, 1100, 900, 1000 },
             new[] { 1350, 1450, 1150, 1050, 1200, 1000, 1000, 1400 },
             12.5f);
@@ -253,14 +253,14 @@ namespace Cosmimera.WorldGen
 
         private static readonly SeasonEcologyProfile AutumnProfile = new SeasonEcologyProfile(
             Season.Autumn,
-            new SeasonWeatherWeights(clear: 260, fog: 180, rain: 160, thunderstorm: 60, blizzard: 20, sandstorm: 80, heatwave: 20, gale: 220),
+            new SeasonWeatherWeights(clear: 280, fog: 180, rain: 160, thunderstorm: 60, blizzard: 20, sandstorm: 80, heatwave: 0, gale: 220),
             new[] { 950, 1000, 1000, 950, 1350, 1250, 1050, 950, 1150, 1050 },
             new[] { 1100, 950, 1450, 1400, 1050, 1300, 1150, 850 },
             11.5f);
 
         private static readonly SeasonEcologyProfile WinterProfile = new SeasonEcologyProfile(
             Season.Winter,
-            new SeasonWeatherWeights(clear: 200, fog: 150, rain: 40, thunderstorm: 30, blizzard: 360, sandstorm: 30, heatwave: 0, gale: 190),
+            new SeasonWeatherWeights(clear: 200, fog: 150, rain: 40, thunderstorm: 0, blizzard: 390, sandstorm: 30, heatwave: 0, gale: 190),
             new[] { 650, 800, 750, 1500, 900, 1100, 950, 700, 1350, 1200 },
             new[] { 550, 600, 850, 800, 850, 950, 1350, 500 },
             9.0f);

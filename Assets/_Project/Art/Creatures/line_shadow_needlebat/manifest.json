@@ -1,0 +1,93 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_id": "AUD-05-line_shadow_needlebat",
+  "task_type": "model-rig",
+  "subject_id": "line_shadow_needlebat",
+  "produced_by": "cosmos_chimera_forge_prompt_to_3d",
+  "policy": "POLICY-3D-PIPELINE-20261215",
+  "verified_at": "2026-12-19T23:05:00+08:00",
+  "rig_conventions": {
+    "rig_type": "unity_generic",
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_EggCore",
+      "Socket_Front",
+      "Socket_Ground_FX",
+      "Socket_Head",
+      "Socket_Mouth",
+      "Socket_PetTouch",
+      "Socket_Weapon_L",
+      "Socket_Weapon_R"
+    ],
+    "weapon_meshes": 0,
+    "animations_per_form": 10
+  },
+  "files": [
+    {
+      "path": "line_shadow_needlebat_model_form1.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 515736
+    },
+    {
+      "path": "line_shadow_needlebat_model_form2.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 692616
+    },
+    {
+      "path": "line_shadow_needlebat_model_form3.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 912628
+    },
+    {
+      "path": "line_shadow_needlebat_model_form4.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 1430152
+    },
+    {
+      "path": "line_shadow_needlebat_anim_form1.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 853385
+    },
+    {
+      "path": "line_shadow_needlebat_anim_form2.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 928116
+    },
+    {
+      "path": "line_shadow_needlebat_anim_form3.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1214696
+    },
+    {
+      "path": "line_shadow_needlebat_anim_form4.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1400374
+    },
+    {
+      "path": "line_shadow_needlebat.prompt.md",
+      "kind": "design_prompt",
+      "level": "L1"
+    },
+    {
+      "path": "line_shadow_needlebat_wiki.md",
+      "kind": "wiki",
+      "level": "L1"
+    },
+    {
+      "path": "line_shadow_needlebat_model.py",
+      "kind": "build_script",
+      "level": "L2",
+      "bytes": 96730
+    }
+  ],
+  "missing": [],
+  "notes": "Binary GLB audit verified 9/9 required sockets (7 body + 2 empty weapon sockets), 0 weapon meshes, 10 animations per form. Scoring Sheet row 132: 87.4 Grade A P3. Rev 69: fixed GIF filenames to match Drive (_anim_form1..4.gif with exact byte sizes) and added prompt/wiki/build script entries."
+}

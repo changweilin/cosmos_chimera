@@ -1,0 +1,146 @@
+[
+  {
+    "a": "mythic_wind_crest_glider",
+    "b": "mythic_wind_gale_hatchling",
+    "kind": "evolution_family",
+    "note": "風神獸幼→少"
+  },
+  {
+    "a": "mythic_wind_crest_glider",
+    "b": "mythic_wind_sovereign_pterosaur",
+    "kind": "evolution_family",
+    "note": "風神獸少→成"
+  },
+  {
+    "a": "mythic_wood_canopy_sauropod",
+    "b": "mythic_wood_sprout_sauropod",
+    "kind": "evolution_family",
+    "note": "林神獸幼→少"
+  },
+  {
+    "a": "mythic_wood_canopy_sauropod",
+    "b": "mythic_wood_sovereign_sauropod",
+    "kind": "evolution_family",
+    "note": "林神獸少→成"
+  },
+  {
+    "a": "mythic_fire_ember_tyrant",
+    "b": "mythic_fire_magma_tyrant",
+    "kind": "evolution_family",
+    "note": "火神獸幼→少"
+  },
+  {
+    "a": "mythic_fire_magma_tyrant",
+    "b": "mythic_fire_sovereign_tyrannosaur",
+    "kind": "evolution_family",
+    "note": "火神獸少→成"
+  },
+  {
+    "a": "mythic_earth_bastion_triceratops",
+    "b": "mythic_earth_crag_calf",
+    "kind": "evolution_family",
+    "note": "山神獸幼→少"
+  },
+  {
+    "a": "mythic_earth_bastion_triceratops",
+    "b": "mythic_earth_sovereign_triceratops",
+    "kind": "evolution_family",
+    "note": "山神獸少→成"
+  },
+  {
+    "a": "mythic_thunder_gilt_fledgling",
+    "b": "mythic_thunder_halo_roc",
+    "kind": "evolution_family",
+    "note": "雷神獸幼→少"
+  },
+  {
+    "a": "mythic_thunder_halo_roc",
+    "b": "mythic_thunder_sovereign_garuda",
+    "kind": "evolution_family",
+    "note": "雷神獸少→成"
+  },
+  {
+    "a": "mythic_water_abyss_fry",
+    "b": "mythic_water_tide_kun",
+    "kind": "evolution_family",
+    "note": "陰神獸幼→少"
+  },
+  {
+    "a": "mythic_water_sovereign_kunpeng",
+    "b": "mythic_water_tide_kun",
+    "kind": "evolution_family",
+    "note": "陰神獸少→成"
+  },
+  {
+    "a": "mythic_thunder_sovereign_garuda",
+    "b": "mythic_water_sovereign_kunpeng",
+    "kind": "rival_symbiosis",
+    "note": "雷陽×水影雙極"
+  },
+  {
+    "a": "mythic_fire_sovereign_tyrannosaur",
+    "b": "mythic_wind_sovereign_pterosaur",
+    "kind": "myth_kin",
+    "note": "疾風×烈火"
+  },
+  {
+    "a": "mythic_earth_sovereign_triceratops",
+    "b": "mythic_wood_sovereign_sauropod",
+    "kind": "myth_kin",
+    "note": "徐林×不動山"
+  },
+  {
+    "a": "mythic_earth_sovereign_triceratops",
+    "b": "mythic_fire_sovereign_tyrannosaur",
+    "kind": "rival_symbiosis",
+    "note": "烈火×不動山"
+  },
+  {
+    "a": "mythic_art_of_war_scroll_shell",
+    "b": "mythic_art_of_war_tablet_hatchling",
+    "kind": "evolution_family",
+    "note": "兵法神獸幼→少"
+  },
+  {
+    "a": "mythic_art_of_war_astrolabe_tortoise",
+    "b": "mythic_art_of_war_scroll_shell",
+    "kind": "evolution_family",
+    "note": "兵法神獸少→成"
+  },
+  {
+    "a": "mythic_art_of_war_astrolabe_tortoise",
+    "b": "mythic_wind_sovereign_pterosaur",
+    "kind": "mentor",
+    "note": "星帆總律《六陣星圖》統攝：疾風之陣"
+  },
+  {
+    "a": "mythic_art_of_war_astrolabe_tortoise",
+    "b": "mythic_wood_sovereign_sauropod",
+    "kind": "mentor",
+    "note": "星帆總律《六陣星圖》統攝：徐林之陣"
+  },
+  {
+    "a": "mythic_art_of_war_astrolabe_tortoise",
+    "b": "mythic_fire_sovereign_tyrannosaur",
+    "kind": "mentor",
+    "note": "星帆總律《六陣星圖》統攝：烈火之陣"
+  },
+  {
+    "a": "mythic_art_of_war_astrolabe_tortoise",
+    "b": "mythic_earth_sovereign_triceratops",
+    "kind": "mentor",
+    "note": "星帆總律《六陣星圖》統攝：不動如山之陣"
+  },
+  {
+    "a": "mythic_art_of_war_astrolabe_tortoise",
+    "b": "mythic_thunder_sovereign_garuda",
+    "kind": "mentor",
+    "note": "星帆總律《六陣星圖》統攝：雷陽極"
+  },
+  {
+    "a": "mythic_art_of_war_astrolabe_tortoise",
+    "b": "mythic_water_sovereign_kunpeng",
+    "kind": "mentor",
+    "note": "星帆總律《六陣星圖》統攝：水陰極"
+  }
+]

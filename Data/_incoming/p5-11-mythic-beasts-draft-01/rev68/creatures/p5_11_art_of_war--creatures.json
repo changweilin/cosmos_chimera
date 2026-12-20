@@ -1,0 +1,276 @@
+[
+  {
+    "id": "mythic_art_of_war_tablet_hatchling",
+    "line_id": "line_mythic_art_of_war",
+    "mythic": true,
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "artifact",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 3
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "mythic_art_of_war_scroll_shell",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "light",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 110,
+      "wood": 110,
+      "water": 110,
+      "fire": 110,
+      "earth": 110,
+      "ice": 100,
+      "wind": 110,
+      "thunder": 110,
+      "light": 140,
+      "shadow": 90
+    },
+    "mastery": {
+      "light": 125,
+      "wind": 65,
+      "water": 55,
+      "earth": 45,
+      "fire": 40
+    },
+    "stats": {
+      "hp": 72,
+      "speed": 64,
+      "yin_atk": 76,
+      "yang_atk": 48,
+      "yin_def": 72,
+      "yang_def": 68
+    },
+    "signature_move": "light_art_of_war_six_formations",
+    "trait": "trait_art_of_war_win_without_fighting",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "玉簡幼龜",
+      "name_en": "Jadechip Hatchling",
+      "name_ja": "玉簡の幼亀",
+      "base": "星策玉簡玄龜／玉簡星靈（無武器無護甲）",
+      "q_m8_lock": "v3.0 Plan A"
+    }
+  },
+  {
+    "id": "mythic_art_of_war_scroll_shell",
+    "line_id": "line_mythic_art_of_war",
+    "mythic": true,
+    "stage": "adolescent",
+    "size_class": "L",
+    "body_plan": "artifact",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 3
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "mythic_art_of_war_astrolabe_tortoise",
+    "evolution": {
+      "level": 45,
+      "materials": [
+        {
+          "element": "light",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 110,
+      "wood": 110,
+      "water": 110,
+      "fire": 110,
+      "earth": 110,
+      "ice": 100,
+      "wind": 110,
+      "thunder": 110,
+      "light": 140,
+      "shadow": 90
+    },
+    "mastery": {
+      "light": 125,
+      "wind": 65,
+      "water": 55,
+      "earth": 45,
+      "fire": 40
+    },
+    "stats": {
+      "hp": 90,
+      "speed": 80,
+      "yin_atk": 95,
+      "yang_atk": 60,
+      "yin_def": 90,
+      "yang_def": 85
+    },
+    "signature_move": "light_art_of_war_six_formations",
+    "trait": "trait_art_of_war_win_without_fighting",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "策簡玄龜",
+      "name_en": "Scrollshell Tortoise",
+      "name_ja": "策簡の玄亀",
+      "base": "星策玉簡玄龜／玉簡星靈（無武器無護甲）",
+      "q_m8_lock": "v3.0 Plan A"
+    }
+  },
+  {
+    "id": "mythic_art_of_war_astrolabe_tortoise",
+    "line_id": "line_mythic_art_of_war",
+    "mythic": true,
+    "stage": "adult",
+    "size_class": "XL",
+    "body_plan": "artifact",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 3
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 110,
+      "wood": 110,
+      "water": 110,
+      "fire": 110,
+      "earth": 110,
+      "ice": 100,
+      "wind": 110,
+      "thunder": 110,
+      "light": 140,
+      "shadow": 90
+    },
+    "mastery": {
+      "light": 125,
+      "wind": 65,
+      "water": 55,
+      "earth": 45,
+      "fire": 40
+    },
+    "stats": {
+      "hp": 108,
+      "speed": 96,
+      "yin_atk": 114,
+      "yang_atk": 72,
+      "yin_def": 108,
+      "yang_def": 102
+    },
+    "signature_move": "light_art_of_war_six_formations",
+    "trait": "trait_art_of_war_win_without_fighting",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "星帆總律・玉簡玄龜",
+      "name_en": "Astrolabe Sovereign Tortoise",
+      "name_ja": "星帆総律・玉簡玄亀",
+      "base": "星策玉簡玄龜／玉簡星靈（無武器無護甲）",
+      "q_m8_lock": "v3.0 Plan A"
+    }
+  },
+  {
+    "id": "mythic_art_of_war_grand_law_overload",
+    "line_id": "line_mythic_art_of_war",
+    "mythic": true,
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "artifact",
+    "overload_of": "mythic_art_of_war_astrolabe_tortoise",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 3
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 110,
+      "wood": 110,
+      "water": 110,
+      "fire": 110,
+      "earth": 110,
+      "ice": 100,
+      "wind": 110,
+      "thunder": 110,
+      "light": 140,
+      "shadow": 90
+    },
+    "mastery": {
+      "light": 125,
+      "wind": 65,
+      "water": 55,
+      "earth": 45,
+      "fire": 40
+    },
+    "stats": {
+      "hp": 130,
+      "speed": 115,
+      "yin_atk": 137,
+      "yang_atk": 86,
+      "yin_def": 130,
+      "yang_def": 122
+    },
+    "signature_move": "light_art_of_war_six_formations",
+    "trait": "trait_art_of_war_win_without_fighting",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "超載・六陣星憲玄龜",
+      "name_en": "Grand Law Overload Tortoise",
+      "name_ja": "過負荷・六陣星憲玄亀",
+      "base": "星策玉簡玄龜／玉簡星靈（無武器無護甲）",
+      "q_m8_lock": "v3.0 Plan A"
+    }
+  }
+]

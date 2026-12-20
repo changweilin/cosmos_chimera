@@ -75,6 +75,22 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         [Test]
+        public void Seasonal_weather_weights_obey_planet_world_exclusion_table()
+        {
+            SeasonEcologyProfile spring = SeasonEcologyRules.GetProfile(Season.Spring);
+            SeasonEcologyProfile summer = SeasonEcologyRules.GetProfile(Season.Summer);
+            SeasonEcologyProfile autumn = SeasonEcologyRules.GetProfile(Season.Autumn);
+            SeasonEcologyProfile winter = SeasonEcologyRules.GetProfile(Season.Winter);
+
+            Assert.That(spring.WeatherWeights.GetWeightPermille(WeatherKind.Blizzard), Is.EqualTo(0));
+            Assert.That(spring.WeatherWeights.GetWeightPermille(WeatherKind.Heatwave), Is.EqualTo(0));
+            Assert.That(summer.WeatherWeights.GetWeightPermille(WeatherKind.Blizzard), Is.EqualTo(0));
+            Assert.That(autumn.WeatherWeights.GetWeightPermille(WeatherKind.Heatwave), Is.EqualTo(0));
+            Assert.That(winter.WeatherWeights.GetWeightPermille(WeatherKind.Heatwave), Is.EqualTo(0));
+            Assert.That(winter.WeatherWeights.GetWeightPermille(WeatherKind.Thunderstorm), Is.EqualTo(0));
+        }
+
+        [Test]
         public void Species_spawn_weight_and_gatherable_yield_scaling_are_deterministic_and_non_negative()
         {
             Assert.That(SeasonEcologyRules.ComputeSpeciesSpawnWeight(0, Season.Winter, EcologySpeciesGroup.FloraWood), Is.EqualTo(0));

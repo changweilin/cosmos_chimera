@@ -1,0 +1,67 @@
+[
+  {
+    "id": "light_art_of_war_six_formations",
+    "star": 3,
+    "polarity": "yin",
+    "element": "light",
+    "kind": "both",
+    "power": 115,
+    "cooldown_ms": 9000,
+    "windup_ms": 900,
+    "accuracy": 95,
+    "range_class": "long",
+    "shape": "field",
+    "base_range_mm": 18000,
+    "field_duration_ms": 8000,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "light",
+        "delta": -15
+      }
+    },
+    "effect_chance": 100,
+    "effect_duration_ms": 8000,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "light",
+          "delta": 15
+        }
+      },
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "light",
+          "delta": -10
+        }
+      }
+    ],
+    "self_effect_duration_ms": 8000,
+    "downgraded": {
+      "power": 75,
+      "cooldown_ms": 10500,
+      "accuracy": 90,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "light",
+          "delta": -8
+        }
+      },
+      "effect_chance": 80,
+      "effect_duration_ms": 6000,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "light",
+            "delta": 8
+          }
+        }
+      ],
+      "self_effect_duration_ms": 6000
+    }
+  }
+]

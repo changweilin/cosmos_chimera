@@ -1,0 +1,148 @@
+{
+  "metadata": {
+    "task_id": "P5-11-MYTHIC-THREESTAR-L10N-BALANCE",
+    "status": "draft_recommended_values",
+    "baseline_commit": "8e31ce9a",
+    "date": "2026-12-19",
+    "q_m8_spec": "Q_M8_PROPOSAL.md v3.0 Plan A",
+    "story_ref": "story_chapters/part2_ng_plus/ch11_art_of_war_epilogue/",
+    "weapon_policy": "zero_weapons_zero_shields",
+    "scope_note": "Covers the 7th mythic line (line_mythic_art_of_war, 4 forms + signature move + trait) and P5-07 balance advisory. Remaining 6 mythic lines and three-star specialists are authored in local Data/_incoming/p5-11-mythic-beasts-draft-01/ and p5-12-three-star-specialists-draft-01/."
+  },
+  "art_of_war_trilingual_l10n": {
+    "mythic_art_of_war_tablet_hatchling": {
+      "name": {
+        "zh-Hant": "玉簡幼龜",
+        "en": "Jadechip Hatchling",
+        "ja": "玉簡の幼亀"
+      },
+      "codex_basic": {
+        "zh-Hant": "背甲由溫潤玉簡自然拼合而成的幼年星靈，能感應六象星潮的微弱脈動。",
+        "en": "A juvenile astral spirit whose shell forms from interlocking jade slips, sensing faint pulses of the six cosmic tides.",
+        "ja": "温かな玉簡が自然に組み合わさった甲羅を持つ幼い星霊。六象の星潮のかすかな脈動を感じ取る。"
+      }
+    },
+    "mythic_art_of_war_scroll_shell": {
+      "name": {
+        "zh-Hant": "策簡玄龜",
+        "en": "Scrollshell Tortoise",
+        "ja": "策簡の玄亀"
+      },
+      "codex_basic": {
+        "zh-Hant": "甲紋刻滿無字星律的少年玄龜，行止沉穩，常於風勢未起前便先一步轉向。",
+        "en": "An adolescent tortoise whose shell bears wordless star laws, turning calmly before the wind even rises.",
+        "ja": "無字の星律が刻まれた甲羅を持つ少年期の玄亀。風が吹く前に一歩先んじて向きを変える。"
+      }
+    },
+    "mythic_art_of_war_astrolabe_tortoise": {
+      "name": {
+        "zh-Hant": "星帆總律・玉簡玄龜",
+        "en": "Astrolabe Sovereign Tortoise",
+        "ja": "星帆総律・玉簡玄亀"
+      },
+      "codex_basic": {
+        "zh-Hant": "統領風林火山雷陰六象之第七神獸，以純粹體能與星盤韻律行陣，從不假手兵刃。",
+        "en": "The seventh mythic uniting Wind, Forest, Fire, Mountain, Thunder, and Shadow through pure astrolabe resonance without weapons.",
+        "ja": "風林火山雷陰の六象を統べる第七の神獣。刃を一切用いず、純粋な体躯と星盤の律動のみで陣を成す。"
+      }
+    },
+    "mythic_art_of_war_grand_law_overload": {
+      "name": {
+        "zh-Hant": "超載・六陣星憲玄龜",
+        "en": "Grand Law Overload Tortoise",
+        "ja": "過負荷・六陣星憲玄亀"
+      },
+      "codex_basic": {
+        "zh-Hant": "六陣星圖全開的超載姿態，周身光環映照「秩序非牢籠、自由非失序」之星潮總律。",
+        "en": "Its overloaded state with all six star arrays unfurled, embodying the Grand Law that order is no cage and freedom is no chaos.",
+        "ja": "六陣星図を全開にした過負荷形態。秩序は檻にあらず、自由は無秩序にあらずという星潮総律を体現する。"
+      }
+    },
+    "light_art_of_war_six_formations": {
+      "name": {
+        "zh-Hant": "六陣星圖",
+        "en": "Six-Array Star Chart",
+        "ja": "六陣星図"
+      },
+      "desc": {
+        "zh-Hant": "依序引動風、林、火、山、雷、陰六相星軌共振，以純粹能量陣列壓制全場。",
+        "en": "Channels Wind, Forest, Fire, Mountain, Thunder, and Shadow trajectories in sequence through pure energy resonance.",
+        "ja": "風・林・火・山・雷・陰の六相星軌を順に共鳴させ、純粋なエネルギー陣列で戦場を制する。"
+      }
+    },
+    "trait_art_of_war_win_without_fighting": {
+      "name": {
+        "zh-Hant": "不戰而屈",
+        "en": "Subdue Without Strife",
+        "ja": "戦わずして屈す"
+      },
+      "desc": {
+        "zh-Hant": "開局與轉階時以星憲氣場緩解對手急躁攻勢並揭示單一屬性破綻。",
+        "en": "Tempers reckless enemy tempo at battle start and phase shifts while exposing a single elemental weakness.",
+        "ja": "開幕と形態移行時に星憲の気配で相手の攻勢を抑え、一つの属性弱点を看破する。"
+      }
+    }
+  },
+  "p5_07_balance_advisory": {
+    "status": "provisional_recommendation_pending_local_sim",
+    "sm13_baseline": {
+      "seed": 20261214,
+      "matches": 20000,
+      "highest_element": {
+        "element": "fire",
+        "win_rate_pct": 56.08
+      },
+      "lowest_element": {
+        "element": "light",
+        "win_rate_pct": 43.58
+      },
+      "spread_pct": 12.5,
+      "target_spread_pct": "< 10.0"
+    },
+    "art_of_war_tuning_rationale": "Assigned primary mastery light=125 (secondary wind=65, water=55, earth=45, fire=40) and resist light=140 / shadow=90 to lift light-element performance in mythic-enabled pools and help narrow the fire-vs-light spread below 10% in P5-07 local Monte Carlo re-runs."
+  },
+  "l10n_flat": {
+    "zh-Hant": {
+      "creature.mythic_art_of_war_tablet_hatchling.name": "玉簡幼龜",
+      "creature.mythic_art_of_war_tablet_hatchling.desc": "背甲由溫潤玉簡自然拼合而成的幼年星靈，能感應六象星潮的微弱脈動。",
+      "creature.mythic_art_of_war_scroll_shell.name": "策簡玄龜",
+      "creature.mythic_art_of_war_scroll_shell.desc": "甲紋刻滿無字星律的少年玄龜，行止沉穩，常於風勢未起前便先一步轉向。",
+      "creature.mythic_art_of_war_astrolabe_tortoise.name": "星帆總律・玉簡玄龜",
+      "creature.mythic_art_of_war_astrolabe_tortoise.desc": "統領風林火山雷陰六象之第七神獸，以純粹體能與星盤韻律行陣，從不假手兵刃。",
+      "creature.mythic_art_of_war_grand_law_overload.name": "超載・六陣星憲玄龜",
+      "creature.mythic_art_of_war_grand_law_overload.desc": "六陣星圖全開的超載姿態，周身光環映照「秩序非牢籠、自由非失序」之星潮總律。",
+      "move.light_art_of_war_six_formations.name": "六陣星圖",
+      "move.light_art_of_war_six_formations.desc": "依序引動風、林、火、山、雷、陰六相星軌共振，以純粹能量陣列壓制全場。",
+      "trait.trait_art_of_war_win_without_fighting.name": "不戰而屈",
+      "trait.trait_art_of_war_win_without_fighting.desc": "開局與轉階時以星憲氣場緩解對手急躁攻勢並揭示單一屬性破綻。"
+    },
+    "en": {
+      "creature.mythic_art_of_war_tablet_hatchling.name": "Jadechip Hatchling",
+      "creature.mythic_art_of_war_tablet_hatchling.desc": "A juvenile astral spirit whose shell forms from interlocking jade slips, sensing faint pulses of the six cosmic tides.",
+      "creature.mythic_art_of_war_scroll_shell.name": "Scrollshell Tortoise",
+      "creature.mythic_art_of_war_scroll_shell.desc": "An adolescent tortoise whose shell bears wordless star laws, turning calmly before the wind even rises.",
+      "creature.mythic_art_of_war_astrolabe_tortoise.name": "Astrolabe Sovereign Tortoise",
+      "creature.mythic_art_of_war_astrolabe_tortoise.desc": "The seventh mythic uniting Wind, Forest, Fire, Mountain, Thunder, and Shadow through pure astrolabe resonance without weapons.",
+      "creature.mythic_art_of_war_grand_law_overload.name": "Grand Law Overload Tortoise",
+      "creature.mythic_art_of_war_grand_law_overload.desc": "Its overloaded state with all six star arrays unfurled, embodying the Grand Law that order is no cage and freedom is no chaos.",
+      "move.light_art_of_war_six_formations.name": "Six-Array Star Chart",
+      "move.light_art_of_war_six_formations.desc": "Channels Wind, Forest, Fire, Mountain, Thunder, and Shadow trajectories in sequence through pure energy resonance.",
+      "trait.trait_art_of_war_win_without_fighting.name": "Subdue Without Strife",
+      "trait.trait_art_of_war_win_without_fighting.desc": "Tempers reckless enemy tempo at battle start and phase shifts while exposing a single elemental weakness."
+    },
+    "ja": {
+      "creature.mythic_art_of_war_tablet_hatchling.name": "玉簡の幼亀",
+      "creature.mythic_art_of_war_tablet_hatchling.desc": "温かな玉簡が自然に組み合わさった甲羅を持つ幼い星霊。六象の星潮のかすかな脈動を感じ取る。",
+      "creature.mythic_art_of_war_scroll_shell.name": "策簡の玄亀",
+      "creature.mythic_art_of_war_scroll_shell.desc": "無字の星律が刻まれた甲羅を持つ少年期の玄亀。風が吹く前に一歩先んじて向きを変える。",
+      "creature.mythic_art_of_war_astrolabe_tortoise.name": "星帆総律・玉簡玄亀",
+      "creature.mythic_art_of_war_astrolabe_tortoise.desc": "風林火山雷陰の六象を統べる第七の神獣。刃を一切用いず、純粋な体躯と星盤の律動のみで陣を成す。",
+      "creature.mythic_art_of_war_grand_law_overload.name": "過負荷・六陣星憲玄亀",
+      "creature.mythic_art_of_war_grand_law_overload.desc": "六陣星図を全開にした過負荷形態。秩序は檻にあらず、自由は無秩序にあらずという星潮総律を体現する。",
+      "move.light_art_of_war_six_formations.name": "六陣星図",
+      "move.light_art_of_war_six_formations.desc": "風・林・火・山・雷・陰の六相星軌を順に共鳴させ、純粋なエネルギー陣列で戦場を制する。",
+      "trait.trait_art_of_war_win_without_fighting.name": "戦わずして屈す",
+      "trait.trait_art_of_war_win_without_fighting.desc": "開幕と形態移行時に星憲の気配で相手の攻勢を抑え、一つの属性弱点を看破する。"
+    }
+  }
+}

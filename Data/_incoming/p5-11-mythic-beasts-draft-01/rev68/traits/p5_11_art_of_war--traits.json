@@ -1,0 +1,58 @@
+[
+  {
+    "id": "trait_art_of_war_win_without_fighting",
+    "star": 3,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": 10
+        }
+      },
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 10
+        }
+      },
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 12
+        }
+      },
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "light",
+          "delta": -8
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "accuracy_mod",
+          "params": {
+            "delta": 5
+          }
+        },
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 5
+          }
+        },
+        {
+          "type": "block_reduction_mod",
+          "params": {
+            "delta": 6
+          }
+        }
+      ]
+    }
+  }
+]

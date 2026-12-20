@@ -1,0 +1,797 @@
+[
+  {
+    "id": "trait_trial_laboratory_ward",
+    "star": 1,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "metal",
+          "delta": 8
+        }
+      },
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_laboratory_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_move_used",
+      "params": {
+        "element": "metal",
+        "duration_ms": 6000
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "metal",
+          "delta": 13
+        }
+      },
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "metal",
+          "delta": -10
+        }
+      },
+      {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": 8
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "metal",
+            "delta": 7
+          }
+        },
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "metal",
+            "delta": -5
+          }
+        },
+        {
+          "type": "accuracy_mod",
+          "params": {
+            "delta": 4
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_rainforest_ward",
+    "star": 1,
+    "trigger": {
+      "type": "on_hp_above",
+      "params": {
+        "percent": 65
+      }
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "wood",
+          "delta": 8
+        }
+      },
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_rainforest_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_summon",
+      "params": {
+        "duration_ms": 7500
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "wood",
+          "delta": 12
+        }
+      },
+      {
+        "type": "stagger_capacity_mod_percent",
+        "params": {
+          "delta": 14
+        }
+      },
+      {
+        "type": "range_mod_percent",
+        "params": {
+          "delta": 10
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "wood",
+            "delta": 6
+          }
+        },
+        {
+          "type": "stagger_capacity_mod_percent",
+          "params": {
+            "delta": 8
+          }
+        },
+        {
+          "type": "range_mod_percent",
+          "params": {
+            "delta": 5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_deep_sea_ward",
+    "star": 1,
+    "trigger": {
+      "type": "on_hit_taken",
+      "params": {
+        "element": "any",
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "water",
+          "delta": 9
+        }
+      },
+      {
+        "type": "stagger_capacity_mod_percent",
+        "params": {
+          "delta": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_deep_sea_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 55
+      }
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "water",
+          "delta": 15
+        }
+      },
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 11
+        }
+      },
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "water",
+          "delta": -9
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "water",
+            "delta": 8
+          }
+        },
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 6
+          }
+        },
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "water",
+            "delta": -5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_volcano_ward",
+    "star": 1,
+    "trigger": {
+      "type": "on_move_used",
+      "params": {
+        "element": "fire",
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "fire",
+          "delta": 8
+        }
+      },
+      {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_volcano_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 50
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "fire",
+          "delta": 14
+        }
+      },
+      {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 11
+        }
+      },
+      {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": 10
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "fire",
+            "delta": 7
+          }
+        },
+        {
+          "type": "crit_rate_mod",
+          "params": {
+            "delta": 5
+          }
+        },
+        {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": 6
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_cave_ward",
+    "star": 1,
+    "trigger": {
+      "type": "always"
+    },
+    "effects": [
+      {
+        "type": "stagger_capacity_mod_percent",
+        "params": {
+          "delta": 10
+        }
+      },
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "earth",
+          "delta": 7
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_cave_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hit_taken",
+      "params": {
+        "element": "any",
+        "duration_ms": 6000
+      }
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "earth",
+          "delta": 16
+        }
+      },
+      {
+        "type": "stagger_capacity_mod_percent",
+        "params": {
+          "delta": 16
+        }
+      },
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 12
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "earth",
+            "delta": 9
+          }
+        },
+        {
+          "type": "stagger_capacity_mod_percent",
+          "params": {
+            "delta": 9
+          }
+        },
+        {
+          "type": "block_reduction_mod",
+          "params": {
+            "delta": 6
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_ice_cap_ward",
+    "star": 1,
+    "trigger": {
+      "type": "on_hp_above",
+      "params": {
+        "percent": 70
+      }
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "ice",
+          "delta": 9
+        }
+      },
+      {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_ice_cap_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_summon",
+      "params": {
+        "duration_ms": 8000
+      }
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "ice",
+          "delta": 14
+        }
+      },
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "ice",
+          "delta": 11
+        }
+      },
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 10
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "ice",
+            "delta": 8
+          }
+        },
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "ice",
+            "delta": 6
+          }
+        },
+        {
+          "type": "block_reduction_mod",
+          "params": {
+            "delta": 5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_tower_ward",
+    "star": 1,
+    "trigger": {
+      "type": "on_ally_swap",
+      "params": {
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": 8
+        }
+      },
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "thunder",
+          "delta": -5
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_tower_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_move_used",
+      "params": {
+        "element": "thunder",
+        "duration_ms": 5500
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "thunder",
+          "delta": 13
+        }
+      },
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "thunder",
+          "delta": -11
+        }
+      },
+      {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 9
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "thunder",
+            "delta": 7
+          }
+        },
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "thunder",
+            "delta": -6
+          }
+        },
+        {
+          "type": "crit_rate_mod",
+          "params": {
+            "delta": 4
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_space_ward",
+    "star": 1,
+    "trigger": {
+      "type": "on_summon",
+      "params": {
+        "duration_ms": 6500
+      }
+    },
+    "effects": [
+      {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": 7
+        }
+      },
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 7
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_space_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_ally_swap",
+      "params": {
+        "duration_ms": 6000
+      }
+    },
+    "effects": [
+      {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": 13
+        }
+      },
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 12
+        }
+      },
+      {
+        "type": "range_mod_percent",
+        "params": {
+          "delta": 12
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": 7
+          }
+        },
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 6
+          }
+        },
+        {
+          "type": "range_mod_percent",
+          "params": {
+            "delta": 6
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_labyrinth_ward",
+    "star": 1,
+    "trigger": {
+      "type": "on_hit_taken",
+      "params": {
+        "element": "shadow",
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 8
+        }
+      },
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "shadow",
+          "delta": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_labyrinth_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 45
+      }
+    },
+    "effects": [
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 13
+        }
+      },
+      {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 10
+        }
+      },
+      {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": 10
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 7
+          }
+        },
+        {
+          "type": "crit_rate_mod",
+          "params": {
+            "delta": 5
+          }
+        },
+        {
+          "type": "accuracy_mod",
+          "params": {
+            "delta": 5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_trial_temple_ward",
+    "star": 1,
+    "trigger": {
+      "type": "on_hp_above",
+      "params": {
+        "percent": 75
+      }
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "light",
+          "delta": 9
+        }
+      },
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 7
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_trial_temple_dominion",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_above",
+      "params": {
+        "percent": 65
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "light",
+          "delta": 12
+        }
+      },
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "light",
+          "delta": 15
+        }
+      },
+      {
+        "type": "range_mod_percent",
+        "params": {
+          "delta": 11
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "light",
+            "delta": 6
+          }
+        },
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "light",
+            "delta": 8
+          }
+        },
+        {
+          "type": "range_mod_percent",
+          "params": {
+            "delta": 6
+          }
+        }
+      ]
+    }
+  }
+]

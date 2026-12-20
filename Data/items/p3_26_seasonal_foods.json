@@ -72,12 +72,12 @@
     ],
     "l10n": {
       "name": {
-        "zh-TW": "盛夏熾莓蜜漬盅",
+        "zh-TW": "盛夏漿果蜜漬盅",
         "en": "Summer Sunberry Compote",
         "ja": "盛夏熾ベリーの蜜漬けコンポート"
       },
       "description": {
-        "zh-TW": "以盛夏熾莓與蔗糖冰鎮拌漬的酸甜果盅。回復角色與隊伍生命，並在 120 秒內提升火屬性元素精通 12 點。",
+        "zh-TW": "以盛夏漿果與蔗糖冰鎮拌漬的酸甜果盅。回復角色與隊伍生命，並在 120 秒內提升火屬性元素精通 12 點。",
         "en": "A chilled, tangy-sweet compote of summer sunberries and cane sugar. Restores player and party HP while boosting Fire Mastery by 12 for 120s.",
         "ja": "盛夏の熾ベリーをきび糖で冷やし漬けた甘酸っぱい果物鉢。主人公と手持ちのHPを回復し、120秒間炎属性の元素熟練度を12上昇させる。"
       }
@@ -163,7 +163,7 @@
         "ja": "冬霜の清心蒸し煎じ"
       },
       "description": {
-        "zh-TW": "以冬霜葉與野根隔水蒸煉而成的清冽熱飲。回復角色與隊伍生命、立即淨化負面異常，並在 150 秒內提升冰屬性抗性 15 點。",
+        "zh-TW": "以冬霜冰葉與野根隔水蒸煉而成的清冽熱飲。回復角色與隊伍生命、立即淨化負面異常，並在 150 秒內提升冰屬性抗性 15 點。",
         "en": "A clarifying steamed decoction of winter frostleaf and wild root. Restores player and party HP, cleanses negative ailments, and grants +15 Ice Resistance for\n150s.",
         "ja": "冬霜の葉と野根を蒸し煎じた清冽な温飲。主人公と手持ちのHPを回復し状態異常を浄化、さらに150秒間氷属性耐性を15上昇させる。"
       }

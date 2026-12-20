@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "P5-12-13-VILLAIN-CATALOG-CLOSEOUT",
+  "track": "02_new_art_assets",
+  "audit_date": "2026-12-19",
+  "game_base_commit": "8e31ce9a",
+  "drive_outbox_rev_checked": 70,
+  "drive_outbox_rev_updated": 71,
+  "policy_checks": {
+    "POLICY-3D-PIPELINE-20261215": "COMPLIANT",
+    "required_socket_count": 9,
+    "weapon_mesh_policy": "zero_weapon_meshes_empty_sockets_only"
+  },
+  "black_hole_19_lines": {
+    "status": "PASS_0_MISSING_DIRS",
+    "audited_general_lines": 12,
+    "leader_symbolic_lines": 5,
+    "extra_expansion_lines": 2,
+    "total_verified_in_drive": 19,
+    "sm02_promoted_lines": 12,
+    "sm02_pending_promotion_lines": [
+      "line_shadow_obsidian_king",
+      "line_fire_vanguard_boar",
+      "line_earth_standard_stamp",
+      "line_water_abyssal_kraken",
+      "line_wind_cipher_chameleon",
+      "line_earth_yoke_steed",
+      "line_wind_chorus_sheep"
+    ],
+    "sm02_pending_promotion_data_delivered_revs": [
+      65,
+      66,
+      69,
+      71
+    ]
+  },
+  "black_hole_22_moves_vfx": {
+    "status": "PASS_0_MISSING_DIRS",
+    "moves_audited_count": 14,
+    "leader_symbolic_moves_count": 10,
+    "overlap_count": 2,
+    "union_verified_in_drive": 22,
+    "sample_verified": {
+      "move_id": "earth_ration_seal_tribunal",
+      "manifest_schema": "2.4.0_two_stage_qa",
+      "qa_status": "PASS",
+      "fbx_version": 7400,
+      "fbx_bytes": 123532
+    }
+  },
+  "line_shadow_needlebat_v4": {
+    "glb_verified_count": 4,
+    "gif_verified_count": 4,
+    "sockets_per_form": 9,
+    "weapon_meshes_found": 0,
+    "animations_per_form": 10,
+    "missing_files_remediated": [
+      "manifest.json"
+    ],
+    "manifest_gif_filenames_fixed": [
+      "line_shadow_needlebat_anim_form1.gif",
+      "line_shadow_needlebat_anim_form2.gif",
+      "line_shadow_needlebat_anim_form3.gif",
+      "line_shadow_needlebat_anim_form4.gif"
+    ]
+  },
+  "pa26_sm02_summary": {
+    "base_commit": "83c06935",
+    "craft_materials": 43,
+    "craft_items": 792,
+    "craft_recipes": 792,
+    "p5_10_trial_boss_draft_creatures": 40,
+    "p5_14_anvil_rhino_creatures": 4,
+    "validate_data_errors": 0,
+    "validate_data_warnings": 0,
+    "pytest_passed": 154,
+    "base_commit_note": "Historical SM-02/PA-26 verification baseline commit (game_base_commit is 8e31ce9a)."
+  },
+  "clipping_qa_and_style05": {
+    "checklist_total_lines": 140,
+    "checklist_base_glbs": 560,
+    "repaired_lines": 74,
+    "style05_forms_synced": 159,
+    "style05_files_synced": 318
+  },
+  "rev_71_qa_fixes": [
+    "Merged duplicate root forge_outbox.json (rev 69 + rev 70) into single canonical rev 71 with both decisions_needed and handoff_notes.",
+    "Rescaled 16/28 P5-13 creatures stats to exact Decimal creatures.md star-budget formula (28/28 PASS, 0 schema error).",
+    "Removed residual armor wording in P5-13 trilingual l10n (4 creatures, 10 strings).",
+    "Added lang-first l10n_flat block to P3-41 settlement/terrain l10n draft for direct Data/l10n/ ingestion.",
+    "Standardized shadow element naming (影) and formatting in P5-10 moves-traits l10n.",
+    "Archived 4 superseded 2026-12-08 P5-10/T4-02 drafts from data_drafts/ to backup."
+  ]
+}

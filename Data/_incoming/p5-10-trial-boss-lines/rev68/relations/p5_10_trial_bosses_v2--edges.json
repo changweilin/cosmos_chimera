@@ -1,0 +1,122 @@
+[
+  {
+    "a": "trial_metal_busbar_hound",
+    "b": "trial_metal_relay_cub",
+    "kind": "evolution_family",
+    "note": "機房試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_metal_busbar_hound",
+    "b": "trial_metal_turbine_warden",
+    "kind": "evolution_family",
+    "note": "機房試煉線 少年→成年"
+  },
+  {
+    "a": "trial_wood_epiphyte_sprout",
+    "b": "trial_wood_liana_stalker",
+    "kind": "evolution_family",
+    "note": "雨林試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_wood_banyan_titan",
+    "b": "trial_wood_liana_stalker",
+    "kind": "evolution_family",
+    "note": "雨林試煉線 少年→成年"
+  },
+  {
+    "a": "trial_water_bathyal_squid",
+    "b": "trial_water_vent_larva",
+    "kind": "evolution_family",
+    "note": "深海試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_water_bathyal_squid",
+    "b": "trial_water_trench_kraken",
+    "kind": "evolution_family",
+    "note": "深海試煉線 少年→成年"
+  },
+  {
+    "a": "trial_fire_basalt_drake",
+    "b": "trial_fire_cinder_newt",
+    "kind": "evolution_family",
+    "note": "火山試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_fire_basalt_drake",
+    "b": "trial_fire_caldera_wyrm",
+    "kind": "evolution_family",
+    "note": "火山試煉線 少年→成年"
+  },
+  {
+    "a": "trial_earth_shale_mite",
+    "b": "trial_earth_vein_borer",
+    "kind": "evolution_family",
+    "note": "礦坑試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_earth_geode_colossus",
+    "b": "trial_earth_vein_borer",
+    "kind": "evolution_family",
+    "note": "礦坑試煉線 少年→成年"
+  },
+  {
+    "a": "trial_ice_floe_pup",
+    "b": "trial_ice_tusk_breaker",
+    "kind": "evolution_family",
+    "note": "冰棚試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_ice_shelf_behemoth",
+    "b": "trial_ice_tusk_breaker",
+    "kind": "evolution_family",
+    "note": "冰棚試煉線 少年→成年"
+  },
+  {
+    "a": "trial_thunder_coil_bell",
+    "b": "trial_thunder_spark_chime",
+    "kind": "evolution_family",
+    "note": "高塔試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_thunder_coil_bell",
+    "b": "trial_thunder_spire_conductor",
+    "kind": "evolution_family",
+    "note": "高塔試煉線 少年→成年"
+  },
+  {
+    "a": "trial_wind_jet_glider",
+    "b": "trial_wind_vane_chick",
+    "kind": "evolution_family",
+    "note": "太空設施試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_wind_jet_glider",
+    "b": "trial_wind_orbital_albatross",
+    "kind": "evolution_family",
+    "note": "太空設施試煉線 少年→成年"
+  },
+  {
+    "a": "trial_shadow_corridor_hound",
+    "b": "trial_shadow_key_wisp",
+    "kind": "evolution_family",
+    "note": "迷宮試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_shadow_corridor_hound",
+    "b": "trial_shadow_labyrinth_warden",
+    "kind": "evolution_family",
+    "note": "迷宮試煉線 少年→成年"
+  },
+  {
+    "a": "trial_light_prism_acolyte",
+    "b": "trial_light_sundial_keeper",
+    "kind": "evolution_family",
+    "note": "神廟試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_light_sanctum_arbiter",
+    "b": "trial_light_sundial_keeper",
+    "kind": "evolution_family",
+    "note": "神廟試煉線 少年→成年"
+  }
+]
