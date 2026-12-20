@@ -94,6 +94,9 @@ namespace Cosmimera.Bootstrap.Tests.EditMode
             Assert.That(table.VillainMoves.Count, Is.EqualTo(22));
             Assert.That(table.TrainerArchetypes.Count, Is.EqualTo(100));
 
+            var animTable = AssetDatabase.LoadAssetAtPath<CreatureAnimTable>(CreatureAnimTableBuilder.TableAssetPath);
+            Assert.That(animTable, Is.Not.Null, "CreatureAnimTable.asset must be built");
+
             for (int i = 0; i < table.Leaders.Count; i++)
             {
                 BlackHoleLeaderPresentationEntry leader = table.Leaders[i];
@@ -101,7 +104,31 @@ namespace Cosmimera.Bootstrap.Tests.EditMode
                 Assert.That(leader.hasAllPairedMoveVfx, Is.True, $"{leader.characterId} paired move VFX missing");
                 Assert.That(leader.pairedMoveIds.Length, Is.EqualTo(2), $"{leader.characterId} paired moves");
                 Assert.That(leader.stageCreatureIds.Length, Is.EqualTo(4), $"{leader.characterId} stage creatures");
+                Assert.That(leader.primaryElement, Is.Not.Empty, $"{leader.characterId} primaryElement missing");
+                Assert.That(leader.secondaryElement, Is.Not.Empty, $"{leader.characterId} secondaryElement missing");
+                Assert.That(leader.primaryElement, Is.Not.EqualTo(leader.secondaryElement),
+                    $"{leader.characterId} primary and secondary elements must be distinct");
+
+                for (int s = 0; s < 4; s++)
+                {
+                    Assert.That(animTable.TryFindStage(leader.symbolicLineId, (CreatureStage)s, out CreatureAnimStageEntry st),
+                        Is.True, $"{leader.characterId} missing anim stage {(CreatureStage)s} for {leader.symbolicLineId}");
+                    Assert.That(leader.stageCreatureIds[s], Is.EqualTo(st.creatureId),
+                        $"{leader.characterId} stage {(CreatureStage)s} mismatch vs CreatureAnimTable");
+                }
             }
+
+            Assert.That(table.TryFindLeader("evelyn_kovacs", out BlackHoleLeaderPresentationEntry tech), Is.True);
+            Assert.That(tech.symbolicLineId, Is.EqualTo("line_water_abyssal_kraken"));
+            Assert.That(tech.primaryElement, Is.EqualTo("water"));
+            Assert.That(tech.secondaryElement, Is.EqualTo("thunder"));
+            Assert.That(tech.stageCreatureIds, Is.EqualTo(new[]
+            {
+                "water_abyssal_tentacle",
+                "water_tidal_kraken",
+                "water_abyssal_kraken",
+                "water_overload_kraken_lord",
+            }));
 
             var battleLeaders = new List<BlackHoleLeaderPresentationEntry>(2);
             table.GetLeadersForBattle(BlackHoleCoreBattleId.SingularityPalace_Phase1_OuterCurtain, battleLeaders);
@@ -148,6 +175,30 @@ namespace Cosmimera.Bootstrap.Tests.EditMode
 
             Assert.Throws<ContractException>(() =>
                 table.GetLeadersForBattle(BlackHoleCoreBattleId.LeaderDuel1_BaiyeCang, null));
+        }
+
+        [Test]
+        public void All_131_CreatureAnimTable_lines_have_4_stages_in_AssetStreamingCatalog()
+        {
+            var animTable = AssetDatabase.LoadAssetAtPath<CreatureAnimTable>(CreatureAnimTableBuilder.TableAssetPath);
+            var streamCatalog = AssetDatabase.LoadAssetAtPath<AssetStreamingCatalog>(
+                AssetStreamingCatalogBuilder.CatalogAssetPath);
+            Assert.That(animTable, Is.Not.Null, "CreatureAnimTable.asset must be built");
+            Assert.That(streamCatalog, Is.Not.Null, "AssetStreamingCatalog.asset must be built");
+            Assert.That(animTable.Lines.Count, Is.EqualTo(131));
+
+            for (int i = 0; i < animTable.Lines.Count; i++)
+            {
+                CreatureAnimLineEntry line = animTable.Lines[i];
+                for (int s = 0; s < 4; s++)
+                {
+                    var stage = (CreatureStage)s;
+                    Assert.That(streamCatalog.TryFindCreature(line.gameDataLineId, stage, out CreatureStreamRecord rec),
+                        Is.True, $"AssetStreamingCatalog missing {line.gameDataLineId} stage {stage}");
+                    Assert.That(System.IO.File.Exists(rec.assetPath),
+                        Is.True, $"Missing GLB on disk for {line.gameDataLineId} stage {stage}: {rec.assetPath}");
+                }
+            }
         }
 
         [Test]

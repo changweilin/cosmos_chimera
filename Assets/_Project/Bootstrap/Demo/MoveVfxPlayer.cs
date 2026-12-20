@@ -268,23 +268,30 @@ namespace Cosmimera.Bootstrap.Demo
 
         private Slot CreateSlot(string moveId, in MoveVfxEntry entry, bool acquiredFromStream)
         {
-            GameObject go = Object.Instantiate(entry.prefab, _root, false);
-            go.name = "MoveVfx_" + moveId;
-            StripNonVisualComponents(go);
+            // Wrap under an anchor so FBX root translation/rotation curves stay local to casterPos instead of snapping to world origin.
+            var anchor = new GameObject("MoveVfx_" + moveId);
+            anchor.transform.SetParent(_root, false);
+
+            GameObject model = Object.Instantiate(entry.prefab, anchor.transform, false);
+            model.name = "Model";
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.identity;
+            model.transform.localScale = Vector3.one;
+            StripNonVisualComponents(model);
 
             var slot = new Slot
             {
                 MoveId = moveId,
-                Go = go,
+                Go = anchor,
                 AcquiredFromStream = acquiredFromStream,
             };
 
             if (entry.clip != null)
             {
-                Animator anim = go.GetComponentInChildren<Animator>(true);
+                Animator anim = model.GetComponentInChildren<Animator>(true);
                 if (anim == null)
                 {
-                    anim = go.AddComponent<Animator>();
+                    anim = model.AddComponent<Animator>();
                 }
 
                 anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;

@@ -38,7 +38,7 @@ namespace Cosmimera.Bootstrap.Demo
             var streamCatalog = AssetDatabase.LoadAssetAtPath<AssetStreamingCatalog>(AssetStreamingCatalogBuilder.CatalogAssetPath);
             var animTable = AssetDatabase.LoadAssetAtPath<CreatureAnimTable>(CreatureAnimTableBuilder.TableAssetPath);
 
-            var leaders = BuildLeaders(Path.Combine(projectRoot, LeadersJsonRelativePath), charTable, streamCatalog);
+            var leaders = BuildLeaders(Path.Combine(projectRoot, LeadersJsonRelativePath), charTable, streamCatalog, animTable);
             var villainLines = BuildVillainLines(Path.Combine(projectRoot, VillainCreaturesJsonRelativePath), streamCatalog, animTable);
             var villainMoves = BuildVillainMoves(Path.Combine(projectRoot, VillainMovesJsonRelativePath), streamCatalog);
             var trainerArchetypes = BuildTrainerArchetypes();
@@ -80,7 +80,8 @@ namespace Cosmimera.Bootstrap.Demo
         private static List<BlackHoleLeaderPresentationEntry> BuildLeaders(
             string jsonPath,
             CharacterModelTable charTable,
-            AssetStreamingCatalog streamCatalog)
+            AssetStreamingCatalog streamCatalog,
+            CreatureAnimTable animTable)
         {
             var list = new List<BlackHoleLeaderPresentationEntry>(5);
             if (!File.Exists(jsonPath))
@@ -101,7 +102,10 @@ namespace Cosmimera.Bootstrap.Demo
                 string name = obj.Value<string>("character_name") ?? charId;
                 string role = obj.Value<string>("character_role") ?? string.Empty;
                 string lineId = obj.Value<string>("symbolic_line_id") ?? string.Empty;
-                string element = obj.Value<string>("element") ?? string.Empty;
+                string primaryOverride = obj.Value<string>("primary_element");
+                string element = !string.IsNullOrWhiteSpace(primaryOverride)
+                    ? primaryOverride
+                    : (obj.Value<string>("element") ?? string.Empty);
                 string secondary = obj.Value<string>("secondary_element") ?? string.Empty;
 
                 var pairedMoves = new List<string>(2);
@@ -115,7 +119,22 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 var stageIds = new List<string>(4);
-                if (obj["stages"] is JObject stagesObj)
+                if (animTable != null &&
+                    animTable.TryFindStage(lineId, CreatureStage.Juvenile, out CreatureAnimStageEntry st0) &&
+                    !string.IsNullOrEmpty(st0.creatureId) &&
+                    animTable.TryFindStage(lineId, CreatureStage.Adolescent, out CreatureAnimStageEntry st1) &&
+                    !string.IsNullOrEmpty(st1.creatureId) &&
+                    animTable.TryFindStage(lineId, CreatureStage.Adult, out CreatureAnimStageEntry st2) &&
+                    !string.IsNullOrEmpty(st2.creatureId) &&
+                    animTable.TryFindStage(lineId, CreatureStage.Overload, out CreatureAnimStageEntry st3) &&
+                    !string.IsNullOrEmpty(st3.creatureId))
+                {
+                    stageIds.Add(st0.creatureId);
+                    stageIds.Add(st1.creatureId);
+                    stageIds.Add(st2.creatureId);
+                    stageIds.Add(st3.creatureId);
+                }
+                else if (obj["stages"] is JObject stagesObj)
                 {
                     AddStageId(stagesObj, "juvenile", stageIds);
                     AddStageId(stagesObj, "adolescent", stageIds);
@@ -124,7 +143,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 bool hasCharModel = charTable != null && charTable.FindPrefab(charId) != null;
-                bool hasGlb = streamCatalog != null && streamCatalog.TryFindCreature(lineId, CreatureStage.Adult, out _);
+                bool hasGlb = HasAllFourStages(streamCatalog, lineId);
                 bool hasAllVfx = pairedMoves.Count > 0 && streamCatalog != null;
                 if (hasAllVfx)
                 {
@@ -182,7 +201,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (string.IsNullOrEmpty(lineId) || !seen.Add(lineId)) continue;
 
                 string element = ExtractPrimaryElement(obj);
-                bool hasGlb = streamCatalog != null && streamCatalog.TryFindCreature(lineId, CreatureStage.Juvenile, out _);
+                bool hasGlb = HasAllFourStages(streamCatalog, lineId);
                 CreatureAnimLineEntry animEntry = default;
                 bool hasAnim = animTable != null && animTable.TryFindLine(lineId, out animEntry);
                 string gripMode = hasAnim ? animEntry.defaultGripMode : string.Empty;
@@ -274,6 +293,13 @@ namespace Cosmimera.Bootstrap.Demo
             if (characterId.IndexOf("chairman", StringComparison.OrdinalIgnoreCase) >= 0) return BlackHoleDept.Enforcer;
             return BlackHoleDept.None;
         }
+
+        private static bool HasAllFourStages(AssetStreamingCatalog streamCatalog, string lineId) =>
+            streamCatalog != null &&
+            streamCatalog.TryFindCreature(lineId, CreatureStage.Juvenile, out _) &&
+            streamCatalog.TryFindCreature(lineId, CreatureStage.Adolescent, out _) &&
+            streamCatalog.TryFindCreature(lineId, CreatureStage.Adult, out _) &&
+            streamCatalog.TryFindCreature(lineId, CreatureStage.Overload, out _);
 
         private static void AddStageId(JObject stagesObj, string key, List<string> output)
         {

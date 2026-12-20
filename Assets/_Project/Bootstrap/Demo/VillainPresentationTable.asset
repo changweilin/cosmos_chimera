@@ -72,16 +72,16 @@ MonoBehaviour:
     roleTitle: "\u661F\u53F2\u6821\u8A02\u7D71\u9818\uFF08\u6A94\u6848\u6539\u5BEB\u3001\u8A9E\u8A00\u7C21\u5316\u8207\u8A8D\u77E5\u6FFE\u7DB2\u7814\u767C\uFF09"
     department: 3
     symbolicLineId: line_water_abyssal_kraken
-    primaryElement: thunder
+    primaryElement: water
     secondaryElement: thunder
     pairedMoveIds:
     - water_archive_developer_mist
     - thunder_chronicle_redaction_bar
     stageCreatureIds:
-    - thunder_eraser_crumb
-    - thunder_sleeve_eraser
-    - thunder_chronicle_eraser
-    - thunder_redaction_block
+    - water_abyssal_tentacle
+    - water_tidal_kraken
+    - water_abyssal_kraken
+    - water_overload_kraken_lord
     hasDedicatedCharacterModel: 0
     hasSymbolicGlb: 1
     hasAllPairedMoveVfx: 1

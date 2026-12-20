@@ -179,7 +179,37 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            if (sockets != null)
+            {
+                AliasSocketIfMissing(sockets, "Socket_Weapon_R",
+                    "Socket_RightHand", "Socket_RightPaw", "Socket_RightHoof", "Socket_RightFoot");
+                AliasSocketIfMissing(sockets, "Socket_Weapon_L",
+                    "Socket_LeftHand", "Socket_LeftPaw", "Socket_LeftHoof", "Socket_LeftFoot");
+            }
+
             return sockets;
+        }
+
+        private static void AliasSocketIfMissing(
+            Dictionary<string, Transform> sockets,
+            string canonical,
+            string alt1,
+            string alt2,
+            string alt3,
+            string alt4)
+        {
+            if (sockets.ContainsKey(canonical))
+            {
+                return;
+            }
+
+            if (sockets.TryGetValue(alt1, out Transform t) ||
+                sockets.TryGetValue(alt2, out t) ||
+                sockets.TryGetValue(alt3, out t) ||
+                sockets.TryGetValue(alt4, out t))
+            {
+                sockets[canonical] = t;
+            }
         }
 
         private static float NominalRadiusM(CreatureSizeClass sizeClass) => sizeClass switch

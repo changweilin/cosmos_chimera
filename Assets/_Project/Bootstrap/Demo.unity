@@ -171,7 +171,10 @@ MonoBehaviour:
   _characterModels: {fileID: 11400000, guid: 17eaa001b55dcc342b538cea3628a158, type: 2}
   _portraits: {fileID: 11400000, guid: c938fc242c063c246a1f39cd1c09cf16, type: 2}
   _creatureModels: {fileID: 11400000, guid: 5b294c0facf65d747bbb743eef6d25ac, type: 2}
+  _creatureAnims: {fileID: 11400000, guid: 70e86fda36c2ba7409b024a7e4991cd6, type: 2}
   _moveVfx: {fileID: 11400000, guid: 666a346ff7a19ea418f6f23083595609, type: 2}
+  _streamingCatalog: {fileID: 11400000, guid: 2358991a63e3d8c4f8ffedb250afbddf, type: 2}
+  _villainPresentation: {fileID: 11400000, guid: 405d859ff99a4a74cad31469bd8f9396, type: 2}
   _assetOverrides: {fileID: 11400000, guid: 68592355e7aa4f64585127ba3faa13e1, type: 2}
   _volumeProfile: {fileID: 11400000, guid: 10fc4df2da32a41aaa32d77bc913491c, type: 2}
 --- !u!4 &1985157966
