@@ -92,7 +92,8 @@ namespace Cosmimera.Bootstrap.Demo
                         Quaternion.LookRotation((Vector3)facing, (Vector3)d) * Quaternion.Euler(0f, yaw, 0f));
                     if (hasOverride)
                     {
-                        AssetOverrideTable.InstantiateVisual(ov, root.transform, "Mesh", cropHeight, 0f, "Stage_Mature");
+                        AssetOverrideTable.InstantiateVisual(ov, root.transform, "Mesh", cropHeight,
+                            CropFields.PlantSpacingM * 0.42f, "Stage_Mature");
                     }
                     else
                     {

@@ -205,8 +205,11 @@ namespace Cosmimera.Bootstrap.Demo
                     AssetOverrideTable.AnyHint, 0, out AssetOverrideEntry ov) &&
                 ov.prefab != null)
             {
-                float nominal = Mathf.Max(0.15f, GearMeshes.NominalLength(spec.Kind) * spec.Length);
-                GameObject overrideGo = AssetOverrideTable.InstantiateVisual(ov, gearRoot, "Gear_" + slotKey, nominal);
+                // WorldProps gear GLBs are authored at 1:1 adult metres with socket pivot at (0,0,0).
+                float authoredHeight = ov.naturalHeightM > 0.001f
+                    ? ov.naturalHeightM
+                    : Mathf.Max(0.15f, GearMeshes.NominalLength(spec.Kind) * spec.Length);
+                GameObject overrideGo = AssetOverrideTable.InstantiateVisual(ov, gearRoot, "Gear_" + slotKey, authoredHeight);
                 overrideGo.transform.position = at;
                 overrideGo.transform.rotation = modelRoot.rotation * rotation;
                 overrideGo.transform.localScale = Vector3.Scale(overrideGo.transform.localScale, WorldToLocal(gearRoot, scale));

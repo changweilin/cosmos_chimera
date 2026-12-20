@@ -338,6 +338,13 @@ namespace Cosmimera.Bootstrap.Demo
         {
             GearLookSpec spec = gear.Spec;
             float len = GearMeshes.NominalLength(spec.Kind) * spec.Length;
+            bool hasGlb = _assetOverrides != null &&
+                _assetOverrides.TryResolve(AssetDomain.Gear, gear.Slot, AssetOverrideTable.AnyHint,
+                    AssetOverrideTable.AnyHint, 0, out _);
+            // Provisional character GLBs face -Z locally (right hand at lower X), whereas gear GLBs face +Z.
+            bool rigFacesNegZ = rig.HandR.x < rig.HandL.x;
+            Quaternion glbFacing = rigFacesNegZ ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
+            float frontZ = rigFacesNegZ ? -1f : 1f;
             switch (gear.Slot)
             {
                 case EquipmentSlots.MainHand:
@@ -364,34 +371,60 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 case EquipmentSlots.Head:
                 {
-                    Mount(spec, mat, rig.Head + new Vector3(0f, 0.04f, 0f) * rig.HandScale, Quaternion.identity,
+                    float yOffset = hasGlb ? 0.09f : 0.04f;
+                    Mount(spec, mat, rig.Head + new Vector3(0f, yOffset, 0f) * rig.HandScale, hasGlb ? glbFacing : Quaternion.identity,
                         Vector3.one * rig.HandScale, rig.HeadBone != null ? rig.HeadBone : rig.NeckBone, gear.Slot);
                     break;
                 }
                 case EquipmentSlots.Upper:
                 {
-                    // Built from the waist (y 0) to the collar (y len) with 0.2·Width half-shoulders: stretched to this body.
-                    float across = Mathf.Clamp(rig.ShoulderHalf / (0.2f * spec.Width), 0.3f, 3f);
-                    Mount(spec, mat, rig.Hips, Quaternion.identity,
-                        new Vector3(across, Mathf.Max(0.2f, rig.Neck.y - rig.Hips.y) / len, across), rig.HipsBone, gear.Slot);
+                    if (hasGlb)
+                    {
+                        // gear_upper_tunic_mantle.glb is pivoted at the collar/neck with cape trailing along -Z.
+                        Mount(spec, mat, rig.Neck, glbFacing, Vector3.one * rig.HandScale,
+                            rig.NeckBone != null ? rig.NeckBone : rig.HipsBone, gear.Slot);
+                    }
+                    else
+                    {
+                        // Built from the waist (y 0) to the collar (y len) with 0.2·Width half-shoulders: stretched to this body.
+                        float across = Mathf.Clamp(rig.ShoulderHalf / (0.2f * spec.Width), 0.3f, 3f);
+                        Mount(spec, mat, rig.Hips, Quaternion.identity,
+                            new Vector3(across, Mathf.Max(0.2f, rig.Neck.y - rig.Hips.y) / len, across), rig.HipsBone, gear.Slot);
+                    }
                     break;
                 }
                 case EquipmentSlots.Hands:
                 {
+                    // gear_hands_gauntlet_pair.glb is one unsplit rigid vertical pair; use per-hand procedural gloves until split L/R meshes arrive.
                     Vector3 gloveScale = Vector3.one * rig.HandScale;
-                    Mount(spec, mat, rig.HandR, Quaternion.Euler(90f, 0f, 0f), gloveScale, rig.HandRBone, gear.Slot);
-                    Mount(spec, mat, rig.HandL, Quaternion.Euler(90f, 0f, 0f), gloveScale, rig.HandLBone, gear.Slot);
+                    Mount(spec, mat, rig.HandR, Quaternion.Euler(90f, 0f, 0f), gloveScale, rig.HandRBone);
+                    Mount(spec, mat, rig.HandL, Quaternion.Euler(90f, 0f, 0f), gloveScale, rig.HandLBone);
                     break;
                 }
                 case EquipmentSlots.Lower:
                 {
-                    float across = Mathf.Clamp(rig.HipHalf / (0.17f * spec.Width), 0.3f, 3f);
-                    Mount(spec, mat, rig.Ground, Quaternion.identity,
-                        new Vector3(across, Mathf.Max(0.2f, rig.Hips.y - rig.Ground.y) / len, across), rig.HipsBone, gear.Slot);
+                    if (hasGlb)
+                    {
+                        Mount(spec, mat, rig.Ground, glbFacing, Vector3.one * rig.HandScale, rig.HipsBone, gear.Slot);
+                    }
+                    else
+                    {
+                        float across = Mathf.Clamp(rig.HipHalf / (0.17f * spec.Width), 0.3f, 3f);
+                        Mount(spec, mat, rig.Ground, Quaternion.identity,
+                            new Vector3(across, Mathf.Max(0.2f, rig.Hips.y - rig.Ground.y) / len, across), rig.HipsBone, gear.Slot);
+                    }
                     break;
                 }
                 default:
-                    Mount(spec, mat, rig.Neck + new Vector3(0f, -0.06f, 0.1f), Quaternion.identity, Vector3.one, rig.NeckBone, gear.Slot);
+                    if (hasGlb)
+                    {
+                        Mount(spec, mat, rig.Neck + new Vector3(0f, -0.12f, frontZ * 0.15f) * rig.HandScale, glbFacing,
+                            Vector3.one * (rig.HandScale * 0.42f), rig.NeckBone != null ? rig.NeckBone : rig.HipsBone, gear.Slot);
+                    }
+                    else
+                    {
+                        Mount(spec, mat, rig.Neck + new Vector3(0f, -0.06f, 0.1f), Quaternion.identity, Vector3.one, rig.NeckBone, gear.Slot);
+                    }
                     break;
             }
         }

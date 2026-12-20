@@ -24,3 +24,4 @@
 | `docs/decisions/ADR-0007-generation-reproducibility.md` | Q-T6-R1 | med | 生成點選陸地（`IsSea(direction)`）與 Scatter 讀浮點方向，格界附近跨後端可能翻轉；P6 握手比對 `planDiscrete` 偵測，不一致時改以主機計畫下發 |
 | `Q-D1` | Q-D1-R2 | low | 領地／脫戰以 3D 弦長量測（含高度差），非球面弧長；R=320、40 m 短 26 mm。若要精確弧距門檻須先定量測語意 |
 | `Q-D1` | Q-D1-R5 | low | `RunPlanner` 最近陸地掃描成本 O(落海 Scatter 數 × 1.3e5 次 isLand)：陸地稀少時整份計畫可達數百萬次呼叫（實測 R1280 極小陸地 5.4e6 次／88–295 ms，結構上界 5e7）；Demo 遮罩海面有限、未量測原生 TemplateView，尚無生成時間預算 |
+| `P1-16` | P1-16-A1～A3 | low | 外部 Forge 資產待續修：(1) `flora_rocks` Batch 2（`proc05`）內嵌暗藍／近黑貼圖與 Batch 1 柔和粉彩風格落差；(2) `_lod1.glb` 與 LOD0 配色／輪廓落差大（目前實機僅查詢 `lodLevel=0`）；(3) `gear_hands_gauntlet_pair.glb` 為未拆分左右手單一剛體，`PaperdollPreview` 暫以程序化雙手套回退，待 Forge 拆為獨立左右手節點 |

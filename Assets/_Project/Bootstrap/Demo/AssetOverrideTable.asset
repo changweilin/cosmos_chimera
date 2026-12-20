@@ -411,8 +411,8 @@ MonoBehaviour:
     naturalMinY: 0
   - domain: 2
     key: Stargate
-    regionHint: Ancient
-    eraHint: any
+    regionHint: any
+    eraHint: Ancient
     lodLevel: 0
     prefab: {fileID: 4082222997174496213, guid: 11e7bccd29b42c74fb0cc8e8daa36123, type: 3}
     naturalHeightM: 13.302
@@ -420,8 +420,8 @@ MonoBehaviour:
     naturalMinY: 0
   - domain: 2
     key: Stargate
-    regionHint: Ancient
-    eraHint: any
+    regionHint: any
+    eraHint: Ancient
     lodLevel: 1
     prefab: {fileID: 4082222997174496213, guid: a9fc5647ddedb6045bb19a6abd2fb00a, type: 3}
     naturalHeightM: 13.312928
@@ -483,8 +483,8 @@ MonoBehaviour:
     naturalMinY: 0
   - domain: 2
     key: SkyshipWreck
-    regionHint: Steampunk
-    eraHint: any
+    regionHint: any
+    eraHint: Steampunk
     lodLevel: 0
     prefab: {fileID: 6303740088709557505, guid: fa8dff4498aa3384dbf9bc2792f18841, type: 3}
     naturalHeightM: 14.061877
@@ -492,8 +492,8 @@ MonoBehaviour:
     naturalMinY: 0
   - domain: 2
     key: SkyshipWreck
-    regionHint: Steampunk
-    eraHint: any
+    regionHint: any
+    eraHint: Steampunk
     lodLevel: 1
     prefab: {fileID: -9008740911936117511, guid: b31bd2a1a0da87f48879c60d29ecc431, type: 3}
     naturalHeightM: 14.029292

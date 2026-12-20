@@ -504,7 +504,7 @@ namespace Cosmimera.Bootstrap.Demo
             _config = config;
             _planner = planner;
             _assetOverrides = assetOverrides;
-            _regionHint = ArchitectureMeshes.PlanetStyleFor(planetTypeId, 0).Region.ToString();
+            _regionHint = ArchitectureMeshes.PlanetStyleFor(planetTypeId, 0).Tradition.ToString();
             Theme theme = planetTypeId != null && Themes.TryGetValue(planetTypeId, out Theme t) ? t : Themes["verdant_planet"];
             theme = theme.In(season, PlanetLook.SnowColor(planetTypeId));
             _looks = new Look[planner.Kinds.Count];

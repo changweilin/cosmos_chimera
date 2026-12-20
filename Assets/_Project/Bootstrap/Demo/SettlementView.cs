@@ -799,7 +799,7 @@ namespace Cosmimera.Bootstrap.Demo
             string overrideKey = BuildingOverrideKey(b.Kind, index);
             string eraHint = BuildingOverrideEraHint(era);
             if (_assetOverrides != null && !string.IsNullOrEmpty(overrideKey) && !string.IsNullOrEmpty(eraHint) &&
-                _assetOverrides.TryResolveVariant(AssetDomain.Settlements, overrideKey, settlementStyle.Region.ToString(),
+                _assetOverrides.TryResolveVariant(AssetDomain.Settlements, overrideKey, settlementStyle.Tradition.ToString(),
                     eraHint, 0, (uint)index, out AssetOverrideEntry ov) &&
                 ov.prefab != null)
             {

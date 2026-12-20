@@ -72,6 +72,25 @@ namespace Cosmimera.Bootstrap.Demo
                         string regionHint = token["region_hint"]?.ToString();
                         string eraHint = token["era_hint"]?.ToString();
 
+                        // PROC-02 contract placed era hints ("Ancient", "Steampunk") in region_hint for Stargate and SkyshipWreck.
+                        string normalizedRegion = NormalizeEnumKey(regionHint);
+                        bool isEraHintInRegion =
+                            (!string.IsNullOrEmpty(regionHint) &&
+                             regionHint.StartsWith("ArchEra.", StringComparison.OrdinalIgnoreCase)) ||
+                            (!string.Equals(normalizedRegion, AssetOverrideTable.AnyHint, StringComparison.OrdinalIgnoreCase) &&
+                             !Enum.TryParse(normalizedRegion, true, out ArchRegion _) &&
+                             Enum.TryParse(normalizedRegion, true, out ArchEra _));
+                        if (isEraHintInRegion)
+                        {
+                            if (string.IsNullOrEmpty(eraHint) ||
+                                string.Equals(eraHint, AssetOverrideTable.AnyHint, StringComparison.OrdinalIgnoreCase))
+                            {
+                                eraHint = normalizedRegion;
+                            }
+
+                            regionHint = AssetOverrideTable.AnyHint;
+                        }
+
                         if (!TryParseDomain(domainStr, out AssetDomain domain) || string.IsNullOrEmpty(relPath) ||
                             string.IsNullOrEmpty(enumKey))
                         {

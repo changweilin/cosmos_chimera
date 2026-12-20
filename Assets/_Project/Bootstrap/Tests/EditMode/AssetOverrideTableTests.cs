@@ -240,5 +240,27 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(ownedMeshes.Count, Is.EqualTo(1));
             foreach (Mesh m in ownedMeshes) _owned.Add(m);
         }
+
+        [Test]
+        public void BuiltTable_ResolvesEraAndTraditionOverridesAndHas144Entries()
+        {
+            AssetOverrideTable built = AssetOverrideTableBuilder.Build();
+            Assert.That(built.Entries.Count, Is.EqualTo(144));
+
+            Assert.That(built.TryResolve(AssetDomain.Landmarks, "Stargate", "Verdant", "Ancient", 0, out AssetOverrideEntry stargate), Is.True);
+            Assert.That(stargate.regionHint, Is.EqualTo(AssetOverrideTable.AnyHint));
+            Assert.That(stargate.eraHint, Is.EqualTo("Ancient"));
+            Assert.That(built.TryResolve(AssetDomain.Landmarks, "Stargate", "Verdant", "Future", 0, out _), Is.False);
+
+            Assert.That(built.TryResolve(AssetDomain.Landmarks, "SkyshipWreck", "Storm", "Steampunk", 0, out AssetOverrideEntry wreck), Is.True);
+            Assert.That(wreck.regionHint, Is.EqualTo(AssetOverrideTable.AnyHint));
+            Assert.That(wreck.eraHint, Is.EqualTo("Steampunk"));
+
+            Assert.That(built.TryResolve(AssetDomain.Landmarks, "Observatory", "Metropolis", "Future", 0, out _), Is.True);
+            Assert.That(built.TryResolve(AssetDomain.Landmarks, "SunAltar", "Radiant", "Agrarian", 0, out _), Is.True);
+
+            Assert.That(built.TryResolve(AssetDomain.FloraRocks, "Baobab", "Gale", AssetOverrideTable.AnyHint, 0, out _), Is.True);
+            Assert.That(built.TryResolve(AssetDomain.FloraRocks, "CaneClump", "Ocean", AssetOverrideTable.AnyHint, 0, out _), Is.True);
+        }
     }
 }

@@ -128,8 +128,8 @@ namespace Cosmimera.Bootstrap.Demo
                 string overrideKey = LandmarkOverrideKey(landmark.Kind);
                 float bodyHeight;
                 if (assetOverrides != null && !string.IsNullOrEmpty(overrideKey) &&
-                    assetOverrides.TryResolve(AssetDomain.Landmarks, overrideKey, style.Region.ToString(),
-                        AssetOverrideTable.AnyHint, 0, out AssetOverrideEntry ov) &&
+                    assetOverrides.TryResolve(AssetDomain.Landmarks, overrideKey, spec.Region.ToString(),
+                        spec.Era.ToString(), 0, out AssetOverrideEntry ov) &&
                     ov.prefab != null)
                 {
                     bodyHeight = landmark.Solid ? LandmarkMeshes.BodyHeightM(spec) : math.max(8f, landmark.FootprintRadiusM * 2f);

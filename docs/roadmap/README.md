@@ -47,7 +47,7 @@ D0 is playable end-to-end. Remaining open work:
    - Measure 800p framerate and memory on Steam Deck for P1-12 grass (target >= 30 fps), P1-13/14/15/17/20 (FXAA), P3-18/20/25/29/30/38 + dungeon walls, and P7-08 LZ4 bundle streaming/shader warmup.
 4. **Remaining Implementation**:
    - **P7-02 Beginner Quest**: Manual gamepad playtest and `🟨` review.
-   - **World & ecology**: P1-16 imported art acceptance; P3-26 weather ban table, seasonal species weights, 4 seasonal ingredients; P3-41 settlement/terrain l10n names, 4 Black Hole strongholds + `#3` plaza, civil hidden points/blockade props; P5-10 re-emit draft-02 3-stage trial BOSS lines.
+   - **World & ecology**: P3-26 weather ban table, seasonal species weights, 4 seasonal ingredients; P3-41 settlement/terrain l10n names, 4 Black Hole strongholds + `#3` plaza, civil hidden points/blockade props; P5-10 re-emit draft-02 3-stage trial BOSS lines.
    - **Content, MP & release**: P5-11..13 promote draft data into `Data/_catalog/`; P6-02 two-PC LAN test & P6-08 Linux headless build test; P7-05/P7-12 first CI Nightly/Release & soak threshold tuning; P7-07 Deck Verified & accessibility; P7-13 Steamworks & diagnostic bundle.
    - **Cloud SM-01..24 runtime wiring**: Wire `AchievementEvaluator`, `DiagnosticBundleBuilder`, `SeasonEcologyRules`, package `achievements.json`/`audio-manifest.json`, and import SM-02/13 catalog `.asset` files.
 
