@@ -13,6 +13,8 @@ namespace Cosmimera.Bootstrap.Demo
     {
         private UnderwaterLayout _underwaterLayout;
         private UnderwaterFeaturesView _underwaterFeaturesView;
+        private SeaIcebergLayout _seaIcebergLayout;
+        private SeaIcebergView _seaIcebergView;
         private LayoutClearance _underwaterClearance;
 
         private void InitUnderwater(in PlanetConfig config, LayoutClearance clearance, bool hasScenery)
@@ -21,6 +23,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (!_hasOcean || _setup.IsBeginnerQuest)
             {
                 _underwaterLayout = UnderwaterLayout.Empty;
+                _seaIcebergLayout = SeaIcebergLayout.Empty;
                 return;
             }
 
@@ -35,6 +38,13 @@ namespace Cosmimera.Bootstrap.Demo
                 (d, r) => clearance.IsInsideSettlement(d, r),
                 _weather.RegionAt);
 
+            _seaIcebergLayout = SeaIcebergPlanner.Plan(
+                config,
+                _plan.Seed,
+                _setup.PlanetType.Id,
+                WaterDepthAtDirection,
+                (d, r) => clearance.IsInsideSettlement(d, r));
+
             bool hasDive = _utilityModifiers.CanDive;
             bool hasImmuneDeepSea = _utilities != null && _utilities.Contains(FieldUtility.ImmuneDeepSea);
             _encounter.AttachUnderwater(_underwaterLayout, WaterDepthAtDirection, IsInDeepSeaCityBubble, hasDive, hasImmuneDeepSea);
@@ -42,6 +52,11 @@ namespace Cosmimera.Bootstrap.Demo
             if (hasScenery && _underwaterLayout.Features.Count > 0)
             {
                 _underwaterFeaturesView = new UnderwaterFeaturesView(transform, _underwaterLayout, config, _groundAltitudeAt);
+            }
+
+            if (hasScenery && _seaIcebergLayout.Icebergs.Count > 0)
+            {
+                _seaIcebergView = new SeaIcebergView(transform, _seaIcebergLayout, config, _sceneryShader, _toonShader);
             }
         }
 
@@ -91,6 +106,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _underwaterFeaturesView?.Sync(_rig.Config, player, _nowMs);
+            _seaIcebergView?.Sync(_rig.Config, player, _nowMs * 0.001f);
         }
 
         // REQ: docs/design/underwater.md#2 — oxygen gauge displayed when submerged (> 1 m) and not infinite;

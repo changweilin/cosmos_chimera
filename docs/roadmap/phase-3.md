@@ -28,24 +28,24 @@ Docs: `../design/planet-world.md`, `../architecture/planet-tech.md`
 | P3-19 | Natural fauna/flora (age/health variation, destructible ambient critters, wild scars/wounds) | Consistent per seed; recognizable biome mix | ✅ |
 | P3-20 | Understory scatter layer (`ScatterPlanner` v2: shrubs, bamboo, silvergrass) | Canopy snapshot unchanged; elevation bands respected; collision flags correct | 🟨 |
 | P3-21 | Crop fields (12 crops, grass stealth / orchard fruit) | Dry, non-overlapping plots; snapshot | ✅ |
-| P3-22 | Geothermal features (7 kinds) + seismic eruption schedule | Rule tests per feature; deterministic positions & timing | 🟨 |
-| P3-23 | Seabed features (5 kinds) + underwater diving/oxygen/combat (`underwater.md`) | Rule tests and PlayMode verification | 🟨 |
-| P3-24 | Geological variants (4 bedrocks + `LandformSynth` v2 karst/basalt/granite/slate). Pending: live visual check | Recognizable bedrocks; v1 12 landforms bit-identical | 🟨 |
+| P3-22 | Geothermal features (7 kinds) + seismic eruption schedule (`Logs/quake-*.png`, 4 captured) | Rule tests per feature; deterministic positions & timing | 🟨 |
+| P3-23 | Seabed features (5 kinds) + underwater diving/oxygen/combat (`underwater.md`; `Logs/dive-*.png`, 3 captured) | Rule tests and PlayMode verification | 🟨 |
+| P3-24 | Geological variants (4 bedrocks + `LandformSynth` v2 karst/basalt/granite/slate; `Logs/geology-*.png`, 8 captured). Pending: visual pick | Recognizable bedrocks; v1 12 landforms bit-identical | 🟨 |
 | P3-25 | Landform-driven scatter density and species tables (`ScatterBiomes`, `GeneratorVersion` 4) | Species restricted to table; consistent forest type; deterministic | ✅ |
 | P3-26 | Seasons (visuals, winter snow movement mods, weather ban table in `WeatherField` v3, seasonal species weights in `RunPlanner`, 4 seasonal ingredients/foods in `FoodCatalog` + `strings.json`, HUD/journal done; `Logs/season-*.png` captured) | Consistent season per seed; distinct visuals (`Logs/season-*.png`); identical collisions (mandatory review) | 🟨 |
 | P3-27 | Minerals & mining (10 element jewels, geode pools, earth/metal move bonus) | Gems drop matching jewels; mining vs normal bonus verified | ✅ |
-| P3-28 | Polar landforms (`tundra`/`glacier`/`cirque`/`moraine`, per-stamp snowline). Pending: sea icebergs (P3-23) & live visual check | Restricted to ice planet / polar belt; snapshot updated | 🟨 |
-| P3-29 | Landmarks & dungeon entrances (8 + 5 advanced kinds). Pending: interiors (P3-07), interactions, far LOD, live visual check | Snapshot; dry/non-overlapping; distinct silhouettes | 🟨 |
+| P3-28 | Polar landforms (`tundra`/`glacier`/`cirque`/`moraine`, per-stamp snowline) & floating sea icebergs (`SeaIcebergPlanner`/`SeaIcebergView`, 3 variants, colliders, polar belt rule; `Logs/iceberg-polar-sea.png` captured). Pending: mandatory review & visual pick | Restricted to ice planet / polar belt; deterministic tests & PlayMode view pass | 🟨 |
+| P3-29 | Landmarks & dungeon entrances (8 + 5 advanced kinds; `Logs/landmark-*.png`, 17 captured). Pending: visual pick, interiors (P3-07), interactions, far LOD | Snapshot; dry/non-overlapping; distinct silhouettes | 🟨 |
 | P3-30 | Dungeon dark atmosphere, lighting, vignette, audio, affix plates, loot bursts. Pending: Steam Deck perf & manual playtest | Open surface unchanged; Deck fps; manual playtest | 🟨 |
 | P3-31 | Wild creature ecology (niches, habits, wandering variance, 2v2 cap, save v11). Pending: draft promotion | Schema/semantic checks; migration & repro verified | 🟨 |
 | P3-32 | Battle travelers (32 jobs, independent RNG, sightline pursuit, 25 m dodge) | Deterministic; existing gen untouched; level between wild and BOSS | 🟨 |
 | P3-33 | Terrain trials (10 masters, dungeon guide, guaranteed BOSS capture, vessel recipes) | Full PlayMode flow per advanced terrain (mandatory review) | 🟨 |
 | P3-34 | Weather & day-phase overhaul (integer fBM 8+10 vector, surface accumulation, anomalies, diurnal activity) | Bit-identical cross-backend; anomalies locked to landforms; `ReproProbe` covered | 🟨 |
-| P3-35 | Wind direction, gusts & storm debris. Pending: screenshots | Deterministic; `ReproProbe` v9 covered; screenshots | 🟨 |
+| P3-35 | Wind direction, gusts & storm debris (`Logs/wind-gale-debris.png` captured). Pending: visual pick | Deterministic; `ReproProbe` v9 covered; screenshots | 🟨 |
 | P3-36 | Deterministic lightning strikes (high/metal/lone-tree weights, telegraphs, ignite) | Identical strikes/times; dmg inside ring only; elec resist >= 100% immune | 🟨 |
 | P3-37 | Fire spread & 6 fire kinds (1 s fixed step, rain extinguish, scorched earth) | Downwind spreads faster; heavy rain extinguishes; `Logs/fire-kinds-*.png` | 🟨 |
-| P3-38 | Wind field v2 (3-cell circulation, 4 vortex scales, spiral typhoon). Pending: visual check | `WindFieldTests`; `ReproProbe` v11 hashes discrete spawns/spin | 🟨 |
-| P3-39 | Slope-avoiding roads & cultural paving (`SettlementPlanner` v5, `ToonRoad`). Pending: visual check | v4 unchanged without height; lower avg slope with height | 🟨 |
-| P3-40 | Latitude x elevation flora & roadside fauna (`ScatterPlanner` v7, `FieldSpecimen` v4). Pending: visual check | `ClimateFloraTests` / `SceneryMeshesTests`; snapshot updated | 🟨 |
+| P3-38 | Wind field v2 (3-cell circulation, 4 vortex scales, spiral typhoon; `VortexView` culling/curve-mode fix, `Logs/wind-vortices.png` captured). Pending: visual pick | `WindFieldTests`; `ReproProbe` v11 hashes discrete spawns/spin | 🟨 |
+| P3-39 | Slope-avoiding roads & cultural paving (`SettlementPlanner` v5, `ToonRoad`; `Logs/road-*.png` 7, `arch-*.png` 40, `walls-*.png` 10, `factory-*.png` 8 captured). Pending: visual pick | v4 unchanged without height; lower avg slope with height | 🟨 |
+| P3-40 | Latitude x elevation flora & roadside fauna (`ScatterPlanner` v7, `FieldSpecimen` v4; `Logs/scenery-*.png` 35, `field-*.png` 1 captured). Pending: visual pick | `ClimateFloraTests` / `SceneryMeshesTests`; snapshot updated | 🟨 |
 | P3-41 | Story geography & strongholds (`WORLD_MAP_ATLAS.md`). Done: Cradle landmarks, Singularity Dome (`#9`), Silent Canopy, 4 Black Hole strongholds (ADR-0011), `#3` Bronze Star-Charter Plaza, 9x2 settlement blockade/civil hidden props, 64 trilingual settlement/terrain/stronghold/landmark l10n keys wired (`strings.json`, `SettlementDisplayName`, `CradleLandmarks`) | Preserve base `LobbyPlanetPlanner` topology or re-baseline snapshot; interiors use ADR-0011 (mandatory review) | 🟨 |
-| P3-10 | Cross-machine generation reproducibility | Two Windows machines pass `tools/repro/compare.py --policy b` (ADR-0007) | 🟦 |
+| P3-10 | Cross-machine generation reproducibility (local Mono vs IL2CPP `Q-T6(b) PASS`: 0/150 discrete diffs, max height diff 1.63 mm, landing disp 0.21 mm) | Two Windows machines pass `tools/repro/compare.py --policy b` (ADR-0007) | 🟦 |

@@ -4029,6 +4029,7 @@ namespace Cosmimera.Bootstrap.Demo
             _spray?.Dispose();
             _underwater?.Dispose();
             _underwaterFeaturesView?.Dispose();
+            _seaIcebergView?.Dispose();
             if (_sea != null) SeaWaves.Clear();
             CloseServiceOverlay();
             _serviceOverlay?.Dispose();

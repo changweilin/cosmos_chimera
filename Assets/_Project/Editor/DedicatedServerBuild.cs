@@ -51,7 +51,15 @@ namespace Cosmimera.EditorTools
                 options = BuildOptions.None,
             };
 
-            return BuildPipeline.BuildPlayer(options);
+            StandaloneBuildSubtarget previousSubtarget = EditorUserBuildSettings.standaloneBuildSubtarget;
+            try
+            {
+                return BuildPipeline.BuildPlayer(options);
+            }
+            finally
+            {
+                EditorUserBuildSettings.standaloneBuildSubtarget = previousSubtarget;
+            }
         }
 
         private static void BuildHeadless(string outputDir, string exeName, BuildTarget target)

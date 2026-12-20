@@ -57,6 +57,7 @@ namespace Cosmimera.EditorTools
                 scenes = new[] { "Assets/_Project/Bootstrap/Demo.unity" },
                 locationPathName = "Builds/Repro/" + folder + "/Cosmimera.exe",
                 target = BuildTarget.StandaloneWindows64,
+                subtarget = (int)StandaloneBuildSubtarget.Player,
                 options = BuildOptions.None,
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);

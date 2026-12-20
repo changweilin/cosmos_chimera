@@ -115,7 +115,9 @@ namespace Cosmimera.Bootstrap.Demo
             var main = ps.main;
             main.playOnAwake = false;
             // Local space: particles orbit the column's own axis (the planet's up where it stands) and follow it as it drifts.
+            // AlwaysSimulate so a vortex is already spun up when the player turns toward it (instead of popping in empty).
             main.simulationSpace = ParticleSystemSimulationSpace.Local;
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
             main.maxParticles = 420;
             main.startSpeed = 0f;
             var fade = ps.colorOverLifetime;
@@ -193,38 +195,39 @@ namespace Cosmimera.Bootstrap.Demo
             var vel = ps.velocityOverLifetime;
             var emission = ps.emission;
             // Orbit speed (rad/s) so the core wall turns at a speed that reads at a glance; sign = spin.
+            // All velocityOverLifetime curves use TwoConstants so Unity never rejects mixed curve modes.
             float spin = v.Spin;
+            float orbY;
             switch (v.Kind)
             {
                 case VortexKind.Tornado:
                     shape.radius = v.CoreM * 0.8f;
-                    vel.orbitalY = spin * (2.4f + 1.6f * peak);
+                    orbY = spin * (2.4f + 1.6f * peak);
                     vel.radial = new ParticleSystem.MinMaxCurve(0.6f, 1.6f);
                     vel.y = new ParticleSystem.MinMaxCurve(6f, 10f);
                     emission.rateOverTime = 70f * peak;
                     break;
                 case VortexKind.DustDevil:
                     shape.radius = v.CoreM;
-                    vel.orbitalY = spin * (4f + 3f * peak);
+                    orbY = spin * (4f + 3f * peak);
                     vel.radial = new ParticleSystem.MinMaxCurve(-0.15f, 0.2f);
                     vel.y = new ParticleSystem.MinMaxCurve(2f, 4.5f);
                     emission.rateOverTime = 55f * peak;
                     break;
                 default:
                     shape.radius = v.CoreM * 1.6f;
-                    vel.orbitalY = spin * 0.9f;
+                    orbY = spin * 0.9f;
                     vel.radial = new ParticleSystem.MinMaxCurve(-0.2f, 0.05f);
                     vel.y = new ParticleSystem.MinMaxCurve(0.1f, 0.6f);
                     emission.rateOverTime = 14f * peak;
                     break;
             }
 
-
-            // Unused curve modes must match the active one (Unity rejects mixed modes on velocityOverLifetime).
             vel.x = new ParticleSystem.MinMaxCurve(0f, 0f);
             vel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
-            vel.orbitalX = 0f;
-            vel.orbitalZ = 0f;
+            vel.orbitalX = new ParticleSystem.MinMaxCurve(0f, 0f);
+            vel.orbitalY = new ParticleSystem.MinMaxCurve(orbY, orbY);
+            vel.orbitalZ = new ParticleSystem.MinMaxCurve(0f, 0f);
         }
     }
 }

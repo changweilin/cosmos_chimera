@@ -16,13 +16,13 @@ Docs: `../architecture/planet-tech.md`, `../decisions/ADR-0001-cube-sphere.md`
 | P1-09 | GPU-instanced grass/vegetation + wind | 100k blades at 60 fps (mandatory review) | 🟨 |
 | P1-10 | Radius tier switching (`R=320/640/1280`) | All three walkable; horizon matches formula | ✅ |
 | P1-11 | Procedural stroke texture & triplanar biome blending (`CosmiBiome.hlsl`) | Approved screenshots; `_StrokeStrength=0` disables strokes | ✅ |
-| P1-12 | Dense grass ring & seasonal flower meadows (`GrassField`). Pending: Steam Deck perf test | Steam Deck 800p >= 30 fps; screenshot approval (mandatory review) | 🟨 |
+| P1-12 | Dense grass ring & seasonal flower meadows (`GrassField`; `Logs/meadow-*.png`, 6 captured). Pending: Steam Deck perf test | Steam Deck 800p >= 30 fps; screenshot approval (mandatory review) | 🟨 |
 | P1-13 | Water: shore foam, refraction, caustics, wind-driven waves (`SeaWaves`). Pending: user pick from `Logs/sea-*.png` (18 captured) | Wave physics tests pass; user picks `Logs/sea-*.png` (mandatory review) | 🟨 |
 | P1-14 | Height fog & sun shafts (`VolumetricAtmosphere`, weather-tinted). Pending: user pick from `Logs/volfog-*.png` (21 captured) & Deck perf | Screenshot approval (`Logs/volfog-*.png`); Steam Deck >= 30 fps | 🟦 |
 | P1-15 | Far scenery low-poly merged LOD beyond 90 m (`FarScenery`) | Trees/buildings visible past 90 m; Deck perf pending | ✅ |
 | P1-16 | Imported art override pipeline (`IAssetMeshProvider`, `AssetOverrideTable`, 144 GLBs wired in `Demo.unity`, `ArchEra`/`Tradition` hints, 1:1 GLB gear sockets, crop footprint clamp). Accepted (`Logs/p1-16-*.png`); external Forge follow-ups in `../tech-debt.md` (`P1-16-A1～A3`) | Per-category asset acceptance | ✅ |
 | P1-17 | Procedural gear looks (`GearLooks.Sample`, per-item seed, placeholder/shield/mount meshes, 7-slot kits). Pending: v5 snapshot review & screenshots | Deterministic EditMode tests; visual review | 🟦 (c ✅, a v5 snapshot 🟨) |
-| P1-18 | Procedural terrain prop polish: tree species, rock variants, cliffs, riverbeds. Pending: visual pick | Deterministic; user picks testbed screenshots (mandatory review) | 🟨 |
+| P1-18 | Procedural terrain prop polish: tree species, rock variants, cliffs, riverbeds (`Logs/cliff-*.png` 8, `riverbed-*.png` 6, `prop-*.png` 6 captured). Pending: visual pick | Deterministic; user picks testbed screenshots (mandatory review) | 🟨 |
 | P1-19 | Procedural everyday objects (ADR-0016, 105 slots across 8 eras, NPC/settlement/dungeon/vehicle wiring). Pending: reproducibility review & screenshot picks (`Logs/objects-runtime-*.png`, `npc-roles-*.png`, `settlement-props-*.png`, `dungeon-*.png`) | Deterministic tests/snapshots; screenshot acceptance | 🟨 |
 | P1-20 | Visual upgrades: planet/time/weather HDR grading, cel shading bands, Deck FXAA, outline color/distance (`Logs/style-*.png`, 6 captured). Pending: user pick & Deck perf | User picks before/after & style screenshots; Deck frame time unchanged except FXAA | 🟦 |
 | P1-21 | [Terrain Art](terrain-art.md) 01 Ice planet tundra | Same-seed/camera glacier & cirque comparisons logged | ✅ |
