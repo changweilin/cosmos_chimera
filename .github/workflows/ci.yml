@@ -99,17 +99,34 @@ jobs:
           python -m pytest tools/tests -v
       - name: Audit catalog trilingual l10n & retired IDs
         run: |
-          L10N_ARGS=""
-          if [[ -d Data/l10n ]]; then
-            L10N_ARGS="--l10n-dir Data/l10n"
+          if [[ -d Data/_catalog ]]; then
+            L10N_ARGS=""
+            if [[ -d Data/l10n ]]; then
+              L10N_ARGS="--l10n-dir Data/l10n"
+            fi
+            python3 tools/audit_catalog_l10n.py \
+              --catalog Data/_catalog \
+              --retired-ids Data/retired-ids.txt \
+              $L10N_ARGS \
+              --json-out artifacts/ci/catalog_l10n_report.json \
+              --md-out artifacts/ci/catalog_l10n_summary.md
+          else
+            echo "Skipping audit_catalog_l10n: Data/_catalog is gitignored (Drive-synced)."
           fi
-          python3 tools/audit_catalog_l10n.py             --catalog Data/_catalog             --retired-ids Data/retired-ids.txt             $L10N_ARGS             --json-out artifacts/ci/catalog_l10n_report.json             --md-out artifacts/ci/catalog_l10n_summary.md
       - name: Audit standalone C# module contracts & FENCE boundaries
         run: |
           python3 tools/audit_csharp_contracts.py             --src .             --out artifacts/ci/csharp_contracts
       - name: Run Monte Carlo balance regression (fixed seed)
         run: |
-          python3 tools/balance/monte_carlo_sim.py             --seed 20261214             --trials 50             --json-out artifacts/ci/monte_carlo_balance.json             --md-out artifacts/ci/monte_carlo_balance.md
+          if [[ -d Data/_catalog ]]; then
+            python3 tools/balance/monte_carlo_sim.py \
+              --seed 20261214 \
+              --trials 50 \
+              --json-out artifacts/ci/monte_carlo_balance.json \
+              --md-out artifacts/ci/monte_carlo_balance.md
+          else
+            echo "Skipping monte_carlo_sim: Data/_catalog is gitignored (Drive-synced)."
+          fi
           python -m pytest tools/balance/test_monte_carlo_sim.py -v
       - name: Audit provisional assets retirement progress (P7-09)
         env:

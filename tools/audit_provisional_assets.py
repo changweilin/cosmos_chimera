@@ -49,6 +49,8 @@ RETIRED_KEYWORDS: tuple[str, ...] = (
     "已移除",
     "已搬移",
     "已完成替換",
+    "核准沿用程序化",
+    "歷史封存",
     "finalized",
     "retired",
     "replaced",
@@ -230,7 +232,9 @@ def load_catalog_index(catalog_dir: Path | None) -> dict[str, Any]:
 
 def _classify_section(heading: str) -> str:
     lower = heading.lower()
-    if "角色" in heading or "character" in lower:
+    if "總結" in heading or "summary" in lower:
+        return "summary"
+    if "角色" in heading or "主角" in heading or "character" in lower:
         return "character_models"
     if "宙獸" in heading or "creature" in lower:
         return "creature_models"
@@ -295,6 +299,8 @@ def parse_provisional_assets_doc(
         # 1. Markdown table rows (character models or any tabular section)
         table_match = TABLE_ROW_RE.match(line)
         if table_match:
+            if current_section == "summary":
+                continue
             cells = [c.strip() for c in table_match.group(1).split("|")]
             if all(TABLE_SEP_RE.match(c) for c in cells):
                 continue
@@ -430,9 +436,15 @@ def parse_provisional_assets_doc(
                     )
                 continue
 
-            # Historical migration entry (e.g., 舊日線「鏡環天鷺」2D 概念立繪已搬移)
+            # Historical migration entry (e.g., 舊日線「鏡環天鷺」2D 概念立繪已搬移 / 歷史封存)
             mig_match = CREATURE_MIGRATED_RE.search(line)
-            if mig_match and ("搬移" in line or "migrated" in line.lower() or "立繪" in line):
+            if mig_match and (
+                "搬移" in line
+                or "migrated" in line.lower()
+                or "立繪" in line
+                or "概念圖" in line
+                or "歷史封存" in line
+            ):
                 line_id = mig_match.group(1)
                 task_match = TASK_REF_RE.search(line)
                 source_ref = task_match.group(1) if task_match else ""

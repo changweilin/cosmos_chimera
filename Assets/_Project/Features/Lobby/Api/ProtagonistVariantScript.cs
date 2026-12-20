@@ -46,6 +46,7 @@ namespace Cosmimera.Lobby
     }
 
     /// <summary>A single character variant: stage direction and spoken text.</summary>
+    /// <remarks>Pre: built only by <see cref="ProtagonistVariantScript"/>. Post: immutable. Side effects: none.</remarks>
     public sealed class VariantLine
     {
         internal VariantLine(string stage, string text)

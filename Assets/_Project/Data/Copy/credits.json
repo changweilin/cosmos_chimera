@@ -498,6 +498,14 @@
           "license": "MIT",
           "copyright": "Holger Krekel and pytest-dev team",
           "scope": "Automated Python unit and contract test suite (build/CI tooling only; not shipped in game binaries)"
+        },
+        {
+          "id": "PyYAML",
+          "name": "PyYAML",
+          "version": ">=6.0",
+          "license": "MIT",
+          "copyright": "Kirill Simonov and Ingy döt Net",
+          "scope": "YAML parsing for CI workflow validation in Python test suite (build/CI tooling only; not shipped in game binaries)"
         }
       ]
     },

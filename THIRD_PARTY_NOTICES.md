@@ -3,7 +3,7 @@
 - **Task ID**: `SM-15` (`P7-04`)
 - **Base Commit**: `9df5573b`
 - **Audit Date**: `2026-12-14`
-- **Sources Scanned**: `Packages/manifest.json` (52 declared Unity packages & built-in modules), `tools/requirements.txt` (2 declared Python toolchain dependencies), and project UI typography (`docs/design/ui.md`).
+- **Sources Scanned**: `Packages/manifest.json` (52 declared Unity packages & built-in modules), `tools/requirements.txt` (3 declared Python toolchain dependencies), and project UI typography (`docs/design/ui.md`).
 
 Cosmos Chimera incorporates or relies on the following third-party software packages, runtime modules, development/CI libraries, and font assets. All copyrights belong to their respective owners.
 
@@ -81,6 +81,7 @@ The following open-source Python packages are used strictly for offline catalog 
 |---|---|---|---|---|
 | `jsonschema` | `>=4.18` | MIT | Julian Berman | JSON Schema validation for game catalog SSOT (build/CI tooling only; not shipped in game binaries) |
 | `pytest` | `>=8.0` | MIT | Holger Krekel and pytest-dev team | Automated Python unit and contract test suite (build/CI tooling only; not shipped in game binaries) |
+| `PyYAML` | `>=6.0` | MIT | Kirill Simonov and Ingy döt Net | YAML parsing for CI workflow validation in Python test suite (build/CI tooling only; not shipped in game binaries) |
 
 ## 4. Typography & Font Licenses
 
@@ -94,7 +95,7 @@ The following open-source Python packages are used strictly for offline catalog 
 
 ## 5. Reference Open-Source License Texts
 
-### MIT License (Applies to `com.unity.nuget.newtonsoft-json`, `com.unity.mathematics`, `com.unity.test-framework` / NUnit, `jsonschema`, `pytest`)
+### MIT License (Applies to `com.unity.nuget.newtonsoft-json`, `com.unity.mathematics`, `com.unity.test-framework` / NUnit, `jsonschema`, `pytest`, `PyYAML`)
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining a copy

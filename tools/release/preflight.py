@@ -684,13 +684,26 @@ def run_preflight(
                 results.append(_run_tool_check("validate_data", script, cmd, root))
 
             elif check_name == "audit_catalog_l10n":
+                catalog_dir = root / "Data" / "_catalog"
+                if not catalog_dir.is_dir():
+                    results.append(
+                        _make_result(
+                            "audit_catalog_l10n",
+                            "skip",
+                            0,
+                            0,
+                            "Skipped: Data/_catalog not synced (gitignored)",
+                            warnings=["Skipped audit_catalog_l10n: Data/_catalog directory not present."],
+                        )
+                    )
+                    continue
                 script = root / "tools" / "audit_catalog_l10n.py"
                 out_json = work_dir / "catalog_l10n_report.json"
                 cmd = [
                     py,
                     str(script),
                     "--catalog",
-                    str(root / "Data" / "_catalog"),
+                    str(catalog_dir),
                     "--retired-ids",
                     str(root / "Data" / "retired-ids.txt"),
                     "--json-out",

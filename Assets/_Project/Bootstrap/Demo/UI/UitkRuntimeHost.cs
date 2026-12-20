@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -106,10 +108,23 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _fontResolved = true;
             try
             {
-                // Ensure consistent CJK + Latin rendering even without an authored PanelSettings font asset.
-                _fallbackUiFont = Font.CreateDynamicFontFromOSFont(
-                    new[] { "Microsoft JhengHei", "Yu Gothic UI", "PingFang TC", "Noto Sans CJK TC", "Arial" },
-                    16);
+                // Ensure consistent CJK + Latin rendering even without an authored PanelSettings font asset,
+                // skipping unavailable font names so Linux/SteamOS headless runs do not spam missing-font warnings.
+                string[] candidates = { "Microsoft JhengHei", "Yu Gothic UI", "PingFang TC", "Noto Sans CJK TC", "Arial" };
+                string[] installed = Font.GetOSInstalledFontNames();
+                var installedSet = new HashSet<string>(installed ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+                var matched = new List<string>(candidates.Length);
+                for (int i = 0; i < candidates.Length; i++)
+                {
+                    if (installedSet.Contains(candidates[i]))
+                    {
+                        matched.Add(candidates[i]);
+                    }
+                }
+
+                _fallbackUiFont = matched.Count > 0
+                    ? Font.CreateDynamicFontFromOSFont(matched.ToArray(), 16)
+                    : null;
             }
             catch
             {

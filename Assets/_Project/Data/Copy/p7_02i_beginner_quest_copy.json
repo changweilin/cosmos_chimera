@@ -479,7 +479,7 @@
       "ja": "ひるまないで、私が援護するよ！初めての2vs2共闘だ——私の合図に合わせて幼年ボスを鎮め、{rival}に本物の連携を見せてやろう！"
     },
     "story.bq.boss_intro.friend.luo_en": {
-      "zh-TW": "冷靜應對，我從側翼掩護你。這是首次 2vs2 雙打教學——宿敵的御三家剋制你的初始夥伴，善用剛收服的備援宙獸輪替破局！",
+      "zh-TW": "冷靜應對，我從側翼掩護你。這是首次 2vs2 雙打教學——{rival} 的御三家剋制你的初始夥伴，善用剛收服的備援宙獸輪替破局！",
       "en": "Stay calm—I'll cover your flank. This is our first 2vs2 tutorial—{rival}'s starter counters yours, so rotate in the backup Cosmimera you just captured to break\nthe matchup!",
       "ja": "落ち着け、俺が側翼から援護する。初の2vs2実戦だ——{rival}の御三家は君の初期相棒に有利を取る。さっき捕獲した控えを交代させて打開しろ！"
     },

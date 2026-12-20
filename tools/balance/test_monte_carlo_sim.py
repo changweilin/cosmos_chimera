@@ -13,6 +13,9 @@ import unittest
 
 import monte_carlo_sim as sim
 
+_CATALOG_CREATURES_DIR = sim.REPO / "Data" / "_catalog" / "creatures"
+_HAS_CATALOG = _CATALOG_CREATURES_DIR.is_dir() and any(_CATALOG_CREATURES_DIR.glob("*.json"))
+
 
 class DamageModelTests(unittest.TestCase):
     def test_zero_power_returns_zero(self):
@@ -124,6 +127,7 @@ class AilmentStateTests(unittest.TestCase):
         self.assertFalse(book.is_active("toxin", 2600))
 
 
+@unittest.skipUnless(_HAS_CATALOG, "Data/_catalog not synced (gitignored)")
 class CatalogAndMonteCarloTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -209,6 +213,7 @@ class CatalogAndMonteCarloTests(unittest.TestCase):
 
 
 
+@unittest.skipUnless(_HAS_CATALOG, "Data/_catalog not synced (gitignored)")
 class CombatBalanceTuningTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -257,7 +262,7 @@ class TuningPatchV3Tests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.catalog = sim.load_catalog()
+        cls.catalog = sim.load_catalog() if _HAS_CATALOG else None
 
     def _make_mini_catalog(self) -> sim.CatalogData:
         """Build a self-contained deterministic mini catalog covering all v3 patch surfaces."""
@@ -650,6 +655,7 @@ class TuningPatchV3Tests(unittest.TestCase):
             with self.assertRaises(ValueError, msg=f"expected ValueError for {bad}"):
                 sim.apply_tuning_patch(base, bad)
 
+    @unittest.skipUnless(_HAS_CATALOG, "Data/_catalog not synced (gitignored)")
     def test_cli_and_run_monte_carlo_with_v3_tuning_patch_deterministic(self):
         patch_v3 = {
             "schema_version": 3,
