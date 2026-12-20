@@ -25,6 +25,7 @@ Shader "Cosmimera/ToonTerrain"
         [HideInInspector] _DuneWeather ("Wind, blowing sand, tornado, crystal dust", Vector) = (0,0,0,0)
         [HideInInspector] _CaveGlow ("Cave glow", Vector) = (0,0,0,0)
         [HideInInspector] _ReefGlow ("Deep sea bioluminescence", Vector) = (0,0,0,0)
+        [HideInInspector] _SpaceLight ("Orbital chart tint and cell size", Vector) = (0,0,0,0)
         [HideInInspector] _TowerLight ("Tower light and cell size", Vector) = (0,0,0,0)
         [HideInInspector] _IonStorm ("Ion storm", Float) = 0
         [HideInInspector] _LabLight ("Laboratory light and cell size", Vector) = (0,0,0,0)
@@ -33,6 +34,7 @@ Shader "Cosmimera/ToonTerrain"
         [HideInInspector] _SaltSpray ("Salt spray", Float) = 0
         [HideInInspector] _SolarFlare ("Solar flare", Float) = 0
         [HideInInspector] _RadDust ("Radiation dust", Float) = 0
+        [HideInInspector] _AirborneAsh ("Airborne volcanic ash", Float) = 0
         [HideInInspector] _AshCover ("Settled volcanic ash", Float) = 0
         _SnowLine ("Snow Line (0..1 of relief)", Float) = 0.8
         _PolarLat ("Polar Latitude (sin)", Float) = 0.85
@@ -96,6 +98,71 @@ Shader "Cosmimera/ToonTerrain"
                 float3 anchor = cross(_RoomNorth.xyz, _RoomEast.xyz);
                 float3 plane = g.up * (_Radius / max(0.001, dot(anchor, g.up)));
                 return float2(dot(plane, _RoomEast.xyz) + _RoomEast.w, dot(plane, _RoomNorth.xyz) + _RoomNorth.w);
+            }
+
+            half3 SpaceFloor(float3 p, CosmiGround g, out half3 glow)
+            {
+                float2 uv = RoomUV(g);
+                float2 pixel = fwidth(uv);
+                float aa = max(0.003, 0.5 * max(pixel.x, pixel.y));
+                float detail = 1.0 - smoothstep(0.018, 0.075, aa);
+                float cell = _SpaceLight.w;
+                float2 q = (frac(uv / cell + 0.5) - 0.5) * cell;
+                float r = length(q);
+                float2 axis = abs(q);
+                float lane = min(axis.x, axis.y);
+                float2 panel = abs(frac(uv * (12.0 / cell)) - 0.5);
+                float seam = (0.5 - max(panel.x, panel.y)) * (cell / 12.0);
+                float joint = 1.0 - smoothstep(0.009-aa, 0.016+aa, seam);
+                float rim = abs(r - 3.38);
+                float track = min(rim, abs(lane - 1.22) + max(0.0, 3.4 - r));
+                half3 deck = lerp(half3(0.13,0.20,0.29), half3(0.54,0.64,0.69), smoothstep(1.36,1.42,lane));
+                deck *= (0.9 + 0.17 * CosmiNoise(p * 0.8)) * (1.0 - joint * detail * 0.64);
+                deck = lerp(deck, half3(0.033,0.062,0.105), 1.0 - smoothstep(0.17-aa,0.18+aa,track));
+                float trim = min(abs(rim - 0.23), abs(track - 0.14));
+                deck += half3(0.57,0.44,0.24) * (1.0 - smoothstep(0.02-aa,0.025+aa,trim)) * detail;
+
+                // Tilt the orbit and occlude its far arc behind the projected planet.
+                float2 v = float2(q.x + q.y, q.y - q.x) * 0.707107;
+                float2 orbit = float2(v.x + 0.32*v.y, v.y - 0.32*v.x);
+                float band = abs(length(orbit * float2(1.0,2.75)) - 2.45);
+                float disc = 1.0 - smoothstep(1.32-aa,1.32+aa,r);
+                float arc = 1.0 - disc * step(0.0,orbit.y);
+                float rings = arc * (1.0 - smoothstep(0.09-aa,0.1+aa,band)
+                    + 0.54 * detail * (1.0 - smoothstep(0.015-aa,0.025+aa,abs(band-0.21))));
+                float3 sphere = float3(v, sqrt(saturate(1.0 - dot(v,v)/1.7424)) * 1.32);
+                float sun = smoothstep(-0.18,0.16,dot(sphere,float3(0.54,-0.69,0.22)));
+                float clouds = CosmiNoise(sphere * float3(1.9,5.0,1.5));
+                float belts = smoothstep(0.28,0.63,clouds + 0.13*sin(orbit.y*15.0));
+                float2 tile = floor(q * 2.6);
+                float hash = CosmiHash(float3(tile, 37.0));
+                float star = length(frac(q*2.6) - 0.25 - 0.5*float2(hash,frac(hash*13.0)));
+                float stars = step(0.54,hash) * (1.0 - smoothstep(0.01,0.085,star)) * detail;
+
+                float wind = _DuneWeather.z;
+                float2 dir = v / max(r,0.001);
+                float phase = r*6.0 - _Time.y*2.3;
+                float swirl = pow(saturate(dot(dir,float2(cos(phase),sin(phase)))), 5.0);
+                float pulse = _IonStorm * (0.55 + 0.45*sin(r*8.0 - _Time.y*3.6));
+                half3 tint = lerp(_SpaceLight.rgb,half3(0.35,1.0,0.88),wind);
+                tint = lerp(tint,half3(0.48,0.36,1.0),_IonStorm);
+                tint = lerp(tint,half3(1.0,0.39,0.075),_SolarFlare);
+                float glass = 1.0 - smoothstep(3.07-aa,3.08+aa,r);
+                float halo = exp2(-abs(r-1.32)*5.0);
+                half3 sky = half3(0.012,0.025,0.064) + stars * 0.76;
+                half3 globe = half3(0.038,0.053,0.14) + tint * (0.08 + sun*0.46) * (0.48 + belts*0.52);
+                glow = lerp(sky,globe,disc) + rings * lerp(tint,half3(1,0.85,0.58),0.46) * 0.75;
+                glow += tint * (halo*(0.16+_SolarFlare*0.85) + wind*swirl*0.42 + pulse*(0.12+0.52*rings));
+                // Suspended dust crosses the chart without leaving a deposit on the deck.
+                float haze = smoothstep(0.33,0.71,CosmiNoise(float3(q*1.4, _Time.y*0.24)));
+                float ash = _AirborneAsh * (0.32 + 0.68*haze);
+                glow = lerp(glow,half3(0.15,0.104,0.11),ash*0.84);
+                glow += half3(1.0,0.24,0.04) * ash * (stars + 0.5*halo);
+                glow += half3(0.62,0.95,0.075) * _RadDust * (haze*0.32 + stars + 0.38*rings);
+                glow *= glass;
+                float rail = 1.0 - smoothstep(0.032-aa,0.041+aa,track);
+                glow += tint * (rail + 0.16*exp2(-track*8.0)) * (0.48 + pulse + wind*swirl + _SolarFlare*0.55);
+                return lerp(deck,half3(0.015,0.028,0.064),glass);
             }
 
             half3 TowerFloor(float3 p, CosmiGround g, out half3 glow)
@@ -242,6 +309,10 @@ Shader "Cosmimera/ToonTerrain"
                 UNITY_BRANCH if (_LabLight.w > 0.0)
                 {
                     albedo = LabFloor(i.positionWS, g, glow);
+                }
+                else if (_SpaceLight.w > 0.0)
+                {
+                    albedo = SpaceFloor(i.positionWS, g, glow);
                 }
                 else if (_TowerLight.w > 0.0)
                 {

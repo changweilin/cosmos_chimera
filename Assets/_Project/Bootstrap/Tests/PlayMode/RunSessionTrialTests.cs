@@ -78,6 +78,20 @@ namespace Cosmimera.Bootstrap.Tests
             yield return RunRoom("metal_planet", null, "laboratory");
         }
 
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Space_interior_across_seasons()
+        {
+            if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "space")
+                Assert.Ignore("Opt-in space captures");
+            foreach (Season season in System.Enum.GetValues(typeof(Season)))
+            {
+                yield return RunRoom("mineral_planet", season, "space");
+            }
+
+            yield return RunRoom("metal_planet", null, "space");
+            yield return RunRoom("lava_planet", null, "space");
+        }
+
         [UnityTest]
         public IEnumerator Tower_interior_across_seasons()
         {
@@ -104,11 +118,14 @@ namespace Cosmimera.Bootstrap.Tests
             yield return RunRoom("metal_planet", null, "cave");
         }
 
-        private static IEnumerator CaptureCave(RunSession s, PlanetFrame frame, string label)
+        private static IEnumerator CaptureInterior(RunSession s, PlanetFrame frame, string label, bool space)
         {
             var vector = new int[WeatherField.AttrCount];
             var cover = new int[4];
-            foreach (var kind in new[] { WeatherKind.RadDust, WeatherKind.CrystalDust })
+            var kinds = space
+                ? new[] { WeatherKind.Tornado, WeatherKind.IonStorm, WeatherKind.SolarFlare, WeatherKind.RadDust, WeatherKind.VolcanicAsh }
+                : new[] { WeatherKind.RadDust, WeatherKind.CrystalDust };
+            foreach (var kind in kinds)
             {
                 for (int input = 0; input <= 1000; input++)
                 {
@@ -117,8 +134,21 @@ namespace Cosmimera.Bootstrap.Tests
                     s.PreviewClimateForTests(state, cover);
                     if (input is 0 or 850 or 875 or 1000) yield return null;
                     float strength = state.ExoticStrengthPermille * 0.001f;
-                    Assert.That(s.RadDustForTests, Is.EqualTo(state.Exotic == WeatherKind.RadDust ? strength : 0f).Within(0.0001f));
-                    Assert.That(s.DuneWeatherForTests.w, Is.EqualTo(state.Exotic == WeatherKind.CrystalDust ? strength : 0f).Within(0.0001f));
+                    if (space)
+                    {
+                        Assert.That(s.AshCoverForTests, Is.Zero);
+                        Assert.That(s.AirborneAshForTests, Is.EqualTo(state.Exotic == WeatherKind.VolcanicAsh ? strength : 0f).Within(0.0001f));
+                        Assert.That(s.RadDustForTests, Is.EqualTo(state.Exotic == WeatherKind.RadDust ? strength : 0f).Within(0.0001f));
+                        Assert.That(s.DuneWeatherForTests.z, Is.EqualTo(state.Exotic == WeatherKind.Tornado ? strength : 0f).Within(0.0001f));
+                        Assert.That(s.IonStormForTests, Is.EqualTo(state.Exotic == WeatherKind.IonStorm ? strength : 0f).Within(0.0001f));
+                        Assert.That(s.SolarFlareForTests, Is.EqualTo(state.Exotic == WeatherKind.SolarFlare ? strength : 0f).Within(0.0001f));
+                    }
+                    else
+                    {
+                        Assert.That(s.RadDustForTests, Is.EqualTo(state.Exotic == WeatherKind.RadDust ? strength : 0f).Within(0.0001f));
+                        Assert.That(s.DuneWeatherForTests.w, Is.EqualTo(state.Exotic == WeatherKind.CrystalDust ? strength : 0f).Within(0.0001f));
+                    }
+
                     if (input is 0 or 850 or 875 or 1000)
                     {
                         string path = $"Logs/{label}-{kind}-{input}";
@@ -138,6 +168,7 @@ namespace Cosmimera.Bootstrap.Tests
             bool lab = terrain == "laboratory";
             bool cave = terrain == "cave";
             bool tower = terrain == "tower";
+            bool space = terrain == "space";
             WeatherKind anomaly = tower ? WeatherKind.IonStorm : lab ? WeatherKind.RadDust : WeatherKind.SaltSpray;
             var db = Load<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
             var copy = new DemoCopy("zh-TW", Load<TextAsset>(Copy + "strings.json").text, Load<TextAsset>(Copy + "names.json").text,
@@ -163,11 +194,11 @@ namespace Cosmimera.Bootstrap.Tests
 
             Assert.That(type, Is.Not.Null, planet);
             party.RemoveAll(c => c.Stage != CreatureStage.Adult);
-            CreatureStage stage = tower ? CreatureStage.Adult : CreatureStage.Adolescent;
+            CreatureStage stage = tower || space ? CreatureStage.Adult : CreatureStage.Adolescent;
             float radius = DemoGame.RadiusFor(BossDraw.SizeFor(stage));
 
             RunSession s = null;
-            for (ulong seed = 11; seed < (capture ? 128UL : 17UL) && s == null; seed++)
+            for (ulong seed = 11; seed < (space ? 1024UL : capture ? 128UL : 17UL) && s == null; seed++)
             {
                 if (capture)
                 {
@@ -228,13 +259,14 @@ namespace Cosmimera.Bootstrap.Tests
             if (capture)
             {
                 Assert.That(s.PlanetSeason, Is.EqualTo(season));
-                Vector4 light = cave ? s.CaveGlowForTests : tower ? s.TowerLightForTests : lab ? s.LabLightForTests : s.ReefGlowForTests;
-                Assert.That(light.w, Is.EqualTo(lab || tower ? g.Dungeon.CellSizeM : 1f));
-                string label = (cave ? "cave" : tower ? "tower" : lab ? "lab" : "deep") + "-" + (season?.ToString() ?? "fixed");
+                Vector4 light = space ? s.SpaceLightForTests : cave ? s.CaveGlowForTests : tower ? s.TowerLightForTests : lab ? s.LabLightForTests : s.ReefGlowForTests;
+                Assert.That(light.w, Is.EqualTo(lab || tower || space ? g.Dungeon.CellSizeM : 1f));
+                string label = (space ? "space" : cave ? "cave" : tower ? "tower" : lab ? "lab" : "deep") + "-" + (season?.ToString() ?? "fixed");
+                if (space && planet == "lava_planet") label = "space-lava";
                 var frame = PlanetFrame.FromUp(g.Anchor);
-                if (cave)
+                if (cave || space)
                 {
-                    yield return CaptureCave(s, frame, label);
+                    yield return CaptureInterior(s, frame, label, space);
                 }
                 else
                 {
@@ -257,7 +289,14 @@ namespace Cosmimera.Bootstrap.Tests
                     }
                 }
 
+                if (space)
+                {
+                    // A regional pin is discarded if the live weather sampler still uses the outdoor biome.
+                    Assert.That(s.PinSpaceWeatherForTests(WeatherKind.IonStorm), Is.EqualTo(WeatherControlResult.Applied));
+                }
+
                 s.PreviewClimateForTests(null);
+                if (space) Assert.That(s.IonStormForTests, Is.EqualTo(1f).Within(0.001f));
                 s.PlaceOnCurrentGroundForTests(g.Exit);
                 yield return null;
                 Assert.That(s.InteractTrialForTests(), Is.True);
@@ -265,6 +304,7 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(s.CaveGlowForTests, Is.EqualTo(Vector4.zero));
                 Assert.That(s.ReefGlowForTests, Is.EqualTo(Vector4.zero));
                 Assert.That(s.LabLightForTests, Is.EqualTo(Vector4.zero));
+                Assert.That(s.SpaceLightForTests, Is.EqualTo(Vector4.zero));
                 Assert.That(s.TowerLightForTests, Is.EqualTo(Vector4.zero));
                 yield return WaitUntil(() => !s.TrialTransitPendingForTests, 30f, "surface colliders");
                 yield return WaitUntil(() => s.DungeonMoodWeightForTests <= 0f, 5f, "surface lighting");

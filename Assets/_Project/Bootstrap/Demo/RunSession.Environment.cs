@@ -20,6 +20,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int SolarFlareId = Shader.PropertyToID("_SolarFlare");
         private static readonly int IonStormId = Shader.PropertyToID("_IonStorm");
         private static readonly int RadDustId = Shader.PropertyToID("_RadDust");
+        private static readonly int AirborneAshId = Shader.PropertyToID("_AirborneAsh");
         private static readonly int AshCoverId = Shader.PropertyToID("_AshCover");
 
         private WeatherProfile WeatherAt(float3 direction, long nowMs) =>
@@ -304,6 +305,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _terrainMaterial.SetFloat(SolarFlareId, state.Exotic == WeatherKind.SolarFlare ? state.ExoticStrengthPermille * 0.001f : 0f);
                 _terrainMaterial.SetFloat(IonStormId, state.Exotic == WeatherKind.IonStorm ? state.ExoticStrengthPermille * 0.001f : 0f);
                 _terrainMaterial.SetFloat(RadDustId, state.Exotic == WeatherKind.RadDust ? state.ExoticStrengthPermille * 0.001f : 0f);
+                _terrainMaterial.SetFloat(AirborneAshId, state.Exotic == WeatherKind.VolcanicAsh ? state.ExoticStrengthPermille * 0.001f : 0f);
                 _terrainMaterial.SetFloat(AshCoverId, profile.GroundCoverPermille(GroundDeposit.Ash) * 0.001f);
                 _terrainMaterial.SetVector(IceWeatherId, new Vector4(
                     profile.GroundCoverPermille(GroundDeposit.Snow),
@@ -353,7 +355,8 @@ namespace Cosmimera.Bootstrap.Demo
                     out _winterSnowMoveScale, out _winterSnowSprintScale, out _winterSnowRollCdPercent);
             }
             _playerWeather = WeatherAt(direction, _nowMs);
-            WeatherState state = _weather.StateAt(direction, _nowMs);
+            var localWeather = TrialInside && _trial.Spec.Id == "space" ? _spaceWeather : _weather;
+            WeatherState state = localWeather.StateAt(direction, _nowMs);
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
             if (_previewClimate.HasValue)
             {

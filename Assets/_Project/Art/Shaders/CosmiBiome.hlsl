@@ -20,6 +20,7 @@ CBUFFER_START(UnityPerMaterial)
     float4 _CaveGlow;
     float4 _ReefGlow;
     float4 _LabLight;
+    float4 _SpaceLight;
     float4 _TowerLight;
     float _IonStorm;
     float4 _RoomEast;
@@ -27,6 +28,7 @@ CBUFFER_START(UnityPerMaterial)
     float _SaltSpray;
     float _SolarFlare;
     float _RadDust;
+    float _AirborneAsh;
     float _AshCover;
     float _SnowLine;
     float _PolarLat;

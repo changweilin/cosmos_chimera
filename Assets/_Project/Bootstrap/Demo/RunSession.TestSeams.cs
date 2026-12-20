@@ -638,16 +638,25 @@ namespace Cosmimera.Bootstrap.Demo
         internal WeatherControlResult DispelForCapture() => _weatherControl.TryDispelExotics(
             _weather.RegionAt(_rig.Config.ToDirection(PlayerPosition())), _nowMs, true);
 
+        internal WeatherControlResult PinSpaceWeatherForTests(WeatherKind kind)
+        {
+            float3 direction = _rig.Config.ToDirection(PlayerPosition());
+            return _weatherControl.TryApply(_spaceWeather.RegionAt(direction), kind, _nowMs, true,
+                _spaceWeather.IsNativeExotic(direction, kind), _spaceWeather.IsIndoor(direction));
+        }
+
         internal WeatherState CaptureWeatherForTests => _playerWeatherState;
         internal Vector4 IceWeatherForTests => _terrainMaterial.GetVector(IceWeatherId);
         internal Vector4 DuneWeatherForTests => _terrainMaterial.GetVector(DuneWeatherId);
         internal Vector4 SurfaceWeatherForTests => _terrainMaterial.GetVector(SurfaceWeatherId);
         internal Vector4 CaveGlowForTests => _terrainMaterial.GetVector(CaveGlowId);
         internal Vector4 ReefGlowForTests => _terrainMaterial.GetVector(ReefGlowId);
+        internal Vector4 SpaceLightForTests => _terrainMaterial.GetVector(SpaceLightId);
         internal Vector4 TowerLightForTests => _terrainMaterial.GetVector(TowerLightId);
         internal float IonStormForTests => _terrainMaterial.GetFloat(IonStormId);
         internal Vector4 LabLightForTests => _terrainMaterial.GetVector(LabLightId);
         internal float SaltSprayForTests => _terrainMaterial.GetFloat(SaltSprayId);
+        internal float AirborneAshForTests => _terrainMaterial.GetFloat(AirborneAshId);
         internal float AshCoverForTests => _terrainMaterial.GetFloat(AshCoverId);
         internal float SolarFlareForTests => _terrainMaterial.GetFloat(SolarFlareId);
 
