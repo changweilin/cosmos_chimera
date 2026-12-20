@@ -271,5 +271,68 @@ namespace Cosmimera.Food.Tests
             Assert.Throws<ContractException>(() => FoodGatheringRules.TryGather(FoodAcquisitionMethod.Fishing, ctx, _catalog, null, ref rng, yields));
             Assert.Throws<ContractException>(() => FoodGatheringRules.TryGather(FoodAcquisitionMethod.Fishing, ctx, _catalog, inv, ref rng, null));
         }
+
+        [Test]
+        public void Seasonal_ingredients_filter_by_active_season_and_recipes_cook_cleanly()
+        {
+            var pool = new List<IngredientSpec>();
+            (string id, FoodAcquisitionMethod source, string season)[] seasonal =
+            {
+                ("ing_spring_blossom", FoodAcquisitionMethod.ForageBerries, "spring"),
+                ("ing_summer_berry", FoodAcquisitionMethod.ForageBerries, "summer"),
+                ("ing_autumn_truffle", FoodAcquisitionMethod.ForageFungi, "autumn"),
+                ("ing_winter_frostleaf", FoodAcquisitionMethod.ForageBerries, "winter"),
+            };
+
+            string[] allSeasons = { null, "spring", "summer", "autumn", "winter" };
+            foreach ((string id, FoodAcquisitionMethod source, string expectedSeason) in seasonal)
+            {
+                Assert.That(_catalog.TryGetIngredient(id, out IngredientSpec spec), Is.True, id);
+                Assert.That(spec.ExclusiveSeason, Is.EqualTo(expectedSeason), id);
+                foreach (string s in allSeasons)
+                {
+                    _catalog.GetIngredientsBySource(source, pool, s);
+                    bool present = pool.Exists(i => i.Id == id);
+                    Assert.That(present, Is.EqualTo(s == expectedSeason), $"{id} in season={s ?? "null"}");
+                }
+            }
+
+            Assert.Throws<ContractException>(() => _catalog.GetIngredientsBySource(FoodAcquisitionMethod.ForageBerries, pool, "monsoon"));
+            Assert.Throws<ContractException>(() =>
+            {
+                var rng = new Pcg32(1UL, 1UL);
+                FoodGatheringRules.TryGather(
+                    FoodAcquisitionMethod.ForageBerries,
+                    new GatheringContext(AllGatheringSkills(), true, true, false, true, false),
+                    _catalog,
+                    new FoodInventory(),
+                    ref rng,
+                    new List<GatheredStack>(),
+                    "monsoon");
+            });
+
+            string[] seasonalRecipes =
+            {
+                "recipe_food_spring_blossom_tea",
+                "recipe_food_summer_berry_compote",
+                "recipe_food_autumn_truffle_soup",
+                "recipe_food_winter_frostleaf_brew",
+            };
+            var kitchenCtx = new CookingContext(CookingStationKind.Kitchen, AllGatheringSkills());
+            foreach (string recipeId in seasonalRecipes)
+            {
+                Assert.That(_catalog.TryGetRecipe(recipeId, out RecipeSpec recipe), Is.True, recipeId);
+                Assert.That(_catalog.TryGetFood(recipe.OutputFoodId, out _), Is.True, recipe.OutputFoodId);
+                var inv = new FoodInventory();
+                foreach (RecipeIngredientRequirement req in recipe.Requirements)
+                {
+                    inv.AddIngredient(req.IngredientId, req.Quantity);
+                }
+
+                Assert.That(CookingRules.TryCook(recipe, _catalog, inv, kitchenCtx, out CookOutcome outcome),
+                    Is.EqualTo(CookRefusalReason.None), recipeId);
+                Assert.That(inv.CountFood(outcome.Food.Id), Is.GreaterThanOrEqualTo(1), recipeId);
+            }
+        }
     }
 }

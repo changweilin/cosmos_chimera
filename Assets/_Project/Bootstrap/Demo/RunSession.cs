@@ -1060,7 +1060,7 @@ namespace Cosmimera.Bootstrap.Demo
             _plan = setup.IsLobbyPlanet
                 ? LobbyPlanetPlanner.BuildPlan(config, setup.PlanetType, wildPool, vocab, isLand, setup.Seed)
                 : RunPlanner.Generate(config, setup.Seed, setup.PlanetType, setup.BossStage, wildPool, vocab, isLand,
-                    setup.Dungeon ? DungeonPlanner.SpawnBorderClearanceRad(config) : 0f);
+                    setup.Dungeon ? DungeonPlanner.SpawnBorderClearanceRad(config) : 0f, _seasonEcology?.Season);
             // REQ: planet-world.md#道路與建築 — roads bend round hills; the walls and mazes added later are not terrain.
             PlanetTemplates roadTemplates = templates;
             _layout = setup.IsLobbyPlanet

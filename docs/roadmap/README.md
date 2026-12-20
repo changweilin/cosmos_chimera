@@ -42,12 +42,13 @@ D0 is playable end-to-end. Remaining open work:
    - Settlements & life: walls/gates, factories, NPCs/props, vehicles, wild ecology.
    - Combat, dungeons & UX: Z-A/PLA/BotW mechanics, GLB creatures & VFX, hit feel/stagger/telegraphs/BOSS phases, trials & 10 advanced dungeons, cooking/crafting/codex, gamepad & trilingual UI.
 2. **Mandatory Review Queue (`🟨`)**:
-   - P0-04 · P1-05, P1-09, P1-12/13/18/19 · P2-14..21, P2-24 (`LobbySave` v28) · P3-02/03/07/11/12/13/16/17/18/20/22/23/24/28..40 · P4-01/02/05/06/09..14 · P6-01..08 · D0-U3/U4 (`LobbySave` v29)/S1 · P7-02(a/b/d/f/g/i), P7-03, P7-08, P7-09, P7-11 · `LobbySave` v16 `discovered_recipes` · `Data/_incoming/p3-31-ecology-draft-01`.
+   - P0-04 · P1-05, P1-09, P1-12/13/18/19 · P2-14..21, P2-24 (`LobbySave` v28) · P3-02/03/07/11/12/13/16/17/18/20/22/23/24/26/28..41 · P4-01/02/05/06/09..14 · P6-01..08 · D0-U3/U4 (`LobbySave` v29)/S1 · P7-02(a/b/d/f/g/i), P7-03, P7-08, P7-09, P7-11 · `LobbySave` v16 `discovered_recipes` · `Data/_incoming/p3-31-ecology-draft-01`.
 3. **Steam Deck & Performance Profiling**:
    - Measure 800p framerate and memory on Steam Deck for P1-12 grass (target >= 30 fps), P1-13/14/15/17/20 (FXAA), P3-18/20/25/29/30/38 + dungeon walls, and P7-08 LZ4 bundle streaming/shader warmup.
 4. **Remaining Implementation**:
+   - **Visual proof ready for pick (`Logs/`)**: P1-13 `sea-*.png` (18), P1-14 `volfog-*.png` (21), P1-20 `style-*.png` (6), P3-26 `season-*.png` (8), P3-37 `fire-kinds-*.png` (2) & `lightning-strike-night.png` (1).
    - **P7-02 Beginner Quest**: Manual gamepad playtest and `🟨` review.
-   - **World & ecology**: P3-26 weather ban table, seasonal species weights, 4 seasonal ingredients; P3-41 settlement/terrain l10n names (Drive `P3-41-SETTLEMENT-TERRAIN-L10N`); P5-10 re-emit draft-02 3-stage trial BOSS lines.
+   - **World & ecology**: P5-10 re-emit draft-02 3-stage trial BOSS lines.
    - **Content, MP & release**: P5-11..13 promote draft data into `Data/_catalog/`; P6-02 two-PC LAN test & P6-08 Linux headless build test; P7-05/P7-12 first CI Nightly/Release & soak threshold tuning; P7-07 Deck Verified & accessibility; P7-13 Steamworks SDK native bindings.
 
 Keep this section future-only; rewrite or delete items once done.

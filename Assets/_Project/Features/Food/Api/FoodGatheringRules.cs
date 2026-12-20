@@ -310,8 +310,9 @@ namespace Cosmimera.Food
 
         /// <summary>Executes an immediate gathering action for <paramref name="method"/> and adds yields to <paramref name="inventory"/>.</summary>
         /// <remarks>
-        /// Pre: method defined; catalog, inventory, outYields non-null.
+        /// Pre: method defined; catalog, inventory, outYields non-null; activeSeason is null or spring/summer/autumn/winter.
         /// Post: returns None and populates outYields/inventory on success; on refusal, outYields is empty and inventory unchanged.
+        ///       Season-exclusive ingredients drop only when activeSeason matches their ExclusiveSeason.
         /// Side effects: mutates inventory, rng, and outYields on success.
         /// </remarks>
         public static GatheringRefusalReason TryGather(
@@ -320,12 +321,14 @@ namespace Cosmimera.Food
             FoodCatalog catalog,
             FoodInventory inventory,
             ref Pcg32 rng,
-            List<GatheredStack> outYields)
+            List<GatheredStack> outYields,
+            string activeSeason = null)
         {
             Contract.Requires(Enum.IsDefined(typeof(FoodAcquisitionMethod), method), "method must be defined");
             Contract.Requires(catalog != null, "catalog must not be null");
             Contract.Requires(inventory != null, "inventory must not be null");
             Contract.Requires(outYields != null, "outYields must not be null");
+            Contract.Requires(IngredientSpec.IsValidSeasonOrNull(activeSeason), "activeSeason must be null or spring/summer/autumn/winter");
 
             outYields.Clear();
             GatheringRefusalReason refusal = CanGather(method, context);
@@ -335,7 +338,7 @@ namespace Cosmimera.Food
             }
 
             var pool = new List<IngredientSpec>();
-            catalog.GetIngredientsBySource(method, pool);
+            catalog.GetIngredientsBySource(method, pool, activeSeason);
             if (pool.Count == 0)
             {
                 return GatheringRefusalReason.NoPoolAvailable;

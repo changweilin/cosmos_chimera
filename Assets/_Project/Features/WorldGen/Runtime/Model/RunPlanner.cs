@@ -84,13 +84,14 @@ namespace Cosmimera.WorldGen
         ///       no land near its region site takes the nearest land, which may lie across a Voronoi border.
         ///       When borderClearanceRad > 0, every spawn direction and LandingDirection is also farther than it from
         ///       every region border (REQ: planet-world.md#地表地牢 — nothing spawns on or inside a room wall).
+        ///       When season is provided, species draw weights are scaled by SeasonEcologyRules (null keeps v7 weights).
         ///       Same inputs → same plan.
         /// Side effects: allocates. Throws ContractException in every build when the land sweep finds no land (the isLand
         ///          Pre is violated).
         /// </remarks>
         public static RunPlan Generate(in PlanetConfig planet, ulong seed, PlanetTypeDef planetType, CreatureStage bossStage,
             IReadOnlyList<CreatureDef> wildPool, RunPlanVocabulary vocabulary, Func<float3, bool> isLand,
-            float borderClearanceRad = 0f)
+            float borderClearanceRad = 0f, Season? season = null)
         {
             Contract.Requires(borderClearanceRad >= 0f && borderClearanceRad <= 0.1f, "borderClearanceRad must be in [0, 0.1]");
             Contract.Requires(planet.IsValid, "planet must be valid");
@@ -158,7 +159,7 @@ namespace Cosmimera.WorldGen
             int sightMembers = 1 + (int)rng.NextUInt(2);
             for (int m = 0; m < sightMembers; m++)
             {
-                CreatureDef species = PickSpecies(wildPool, elements, CreatureStage.Juvenile, bossStage, ref rng);
+                CreatureDef species = PickSpecies(wildPool, elements, CreatureStage.Juvenile, bossStage, season, ref rng);
                 float3 dir = Scatter(sightCenter, 4f / planet.Radius, isLand, ref rng, landCache, ref remainingProbeBudget);
                 spawns.Add(new RunSpawn(landing, group, dir, species.Id, SpawnRole.Normal));
             }
@@ -179,7 +180,7 @@ namespace Cosmimera.WorldGen
                     for (int m = 0; m < members; m++)
                     {
                         CreatureDef species = PickSpecies(wildPool, elements, (CreatureStage)regions[i].Tier, bossStage,
-                            ref rng);
+                            season, ref rng);
                         float3 dir = Scatter(packCenter, 5f / planet.Radius, isLand, ref rng, landCache, ref remainingProbeBudget);
                         spawns.Add(new RunSpawn(i, group, dir, species.Id, SpawnRole.Normal));
                     }
@@ -193,7 +194,7 @@ namespace Cosmimera.WorldGen
             {
                 int region = route[r];
                 CreatureStage stage = (CreatureStage)math.min(2, regions[region].Tier + 1);
-                CreatureDef species = PickSpecies(wildPool, elements, stage, bossStage, ref rng);
+                CreatureDef species = PickSpecies(wildPool, elements, stage, bossStage, season, ref rng);
                 eliteByRegion[region] = spawns.Count;
                 spawns.Add(new RunSpawn(region, group++, Scatter(sites[region], spacing * 0.2f, isLand, ref rng, landCache, ref remainingProbeBudget),
                     species.Id, SpawnRole.Elite));
@@ -202,13 +203,13 @@ namespace Cosmimera.WorldGen
             if (eliteByRegion.Count == 0)
             {
                 // A two-region route has no middle region; the elite then guards the landing region's edge.
-                CreatureDef species = PickSpecies(wildPool, elements, CreatureStage.Adolescent, bossStage, ref rng);
+                CreatureDef species = PickSpecies(wildPool, elements, CreatureStage.Adolescent, bossStage, season, ref rng);
                 eliteByRegion[landing] = spawns.Count;
                 spawns.Add(new RunSpawn(landing, group++, Scatter(sites[landing], spacing * 0.3f, isLand, ref rng, landCache, ref remainingProbeBudget),
                     species.Id, SpawnRole.Elite));
             }
 
-            CreatureDef bossSpecies = PickSpecies(wildPool, elements, bossStage, bossStage, ref rng);
+            CreatureDef bossSpecies = PickSpecies(wildPool, elements, bossStage, bossStage, season, ref rng);
             int bossSpawn = spawns.Count;
             spawns.Add(new RunSpawn(boss, group, Scatter(sites[boss], 0f, isLand, ref rng, landCache, ref remainingProbeBudget), bossSpecies.Id, SpawnRole.Boss));
 
@@ -534,7 +535,7 @@ namespace Cosmimera.WorldGen
         }
 
         private static CreatureDef PickSpecies(IReadOnlyList<CreatureDef> pool, PlanetElements elements, CreatureStage stage,
-            CreatureStage cap, ref Pcg32 rng)
+            CreatureStage cap, Season? season, ref Pcg32 rng)
         {
             // Weight 10 + 2 * elementPercent (10 for absent, up to 210 for 100% main); fall back to the nearest
             // available stage not above cap. Asking for min(stage, cap) first keeps a capped tier on the boss stage
@@ -550,7 +551,7 @@ namespace Cosmimera.WorldGen
                 uint total = 0;
                 foreach (CreatureDef c in pool)
                 {
-                    total += Weight(c, elements, stage, cap, delta);
+                    total += Weight(c, elements, stage, cap, season, delta);
                 }
 
                 if (total == 0)
@@ -561,7 +562,7 @@ namespace Cosmimera.WorldGen
                 uint pick = rng.NextUInt(total);
                 foreach (CreatureDef c in pool)
                 {
-                    uint w = Weight(c, elements, stage, cap, delta);
+                    uint w = Weight(c, elements, stage, cap, season, delta);
                     if (pick < w)
                     {
                         return c;
@@ -574,14 +575,37 @@ namespace Cosmimera.WorldGen
             return pool[0];
         }
 
-        private static uint Weight(CreatureDef c, PlanetElements elements, CreatureStage stage, CreatureStage cap, int delta)
+        private static uint Weight(CreatureDef c, PlanetElements elements, CreatureStage stage, CreatureStage cap,
+            Season? season, int delta)
         {
             if (c.Stage > cap || math.abs((int)c.Stage - (int)stage) != delta)
             {
                 return 0;
             }
 
-            return 10u + (uint)elements.PercentOf(MainElement(c)) * 2u;
+            Element main = MainElement(c);
+            uint baseWeight = 10u + (uint)elements.PercentOf(main) * 2u;
+            if (!season.HasValue)
+            {
+                return baseWeight;
+            }
+
+            EcologySpeciesGroup group = main switch
+            {
+                Element.Wood => EcologySpeciesGroup.FloraWood,
+                Element.Water => EcologySpeciesGroup.AquaMarine,
+                Element.Fire => EcologySpeciesGroup.EmberThermal,
+                Element.Ice => EcologySpeciesGroup.FrostCryo,
+                Element.Wind => EcologySpeciesGroup.GaleAvian,
+                Element.Earth => EcologySpeciesGroup.TerraMineral,
+                Element.Thunder => EcologySpeciesGroup.StormVoltaic,
+                Element.Light => EcologySpeciesGroup.RadiantSolar,
+                Element.Shadow => EcologySpeciesGroup.NocturnalShadow,
+                Element.Metal => EcologySpeciesGroup.MetallicConstruct,
+                _ => EcologySpeciesGroup.TerraMineral,
+            };
+            int scaled = SeasonEcologyRules.ComputeSpeciesSpawnWeight((int)baseWeight, season, group);
+            return (uint)(scaled > 0 ? scaled : 1);
         }
 
         internal static PlanetSize SizeForRadius(float radius)

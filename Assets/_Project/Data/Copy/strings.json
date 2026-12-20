@@ -7663,5 +7663,365 @@
     "zh-TW": "……確實變強了。進城吧，接下來的試煉主可比我難纏得多。",
     "en": "...You really have grown stronger. Head inside—the Trial Masters ahead are far tougher than I am.",
     "ja": "……確かに強くなったな。入れ、この先の試練主は俺よりずっと手強いぞ。"
+  },
+  "ing_spring_blossom": {
+    "zh-TW": "春櫻花瓣",
+    "en": "Spring Blossom Petal",
+    "ja": "春桜の花びら"
+  },
+  "ing_summer_berry": {
+    "zh-TW": "盛夏漿果",
+    "en": "Summer Sunberry",
+    "ja": "盛夏の熾ベリー"
+  },
+  "ing_autumn_truffle": {
+    "zh-TW": "秋露松露",
+    "en": "Autumn Dew Truffle",
+    "ja": "秋露トリュフ"
+  },
+  "ing_winter_frostleaf": {
+    "zh-TW": "冬霜冰葉",
+    "en": "Winter Frostleaf",
+    "ja": "冬霜の葉"
+  },
+  "food_spring_blossom_tea": {
+    "zh-TW": "春櫻冷泡花茶",
+    "en": "Spring Blossom Cold-Brew Tea",
+    "ja": "春桜の冷浸し花茶"
+  },
+  "food_summer_berry_compote": {
+    "zh-TW": "盛夏漿果蜜漬盅",
+    "en": "Summer Sunberry Compote",
+    "ja": "盛夏熾ベリーの蜜漬けコンポート"
+  },
+  "food_autumn_truffle_soup": {
+    "zh-TW": "秋露松露奶香濃湯",
+    "en": "Autumn Truffle Cream Soup",
+    "ja": "秋露トリュフのクリームスープ"
+  },
+  "food_winter_frostleaf_brew": {
+    "zh-TW": "冬霜清心蒸露",
+    "en": "Winter Frostleaf Steamed Brew",
+    "ja": "冬霜の清心蒸し煎じ"
+  },
+  "world.settlement.00_cradle.name": {
+    "zh-TW": "搖籃星聚落",
+    "en": "Cradle Settlement",
+    "ja": "揺籃の集落"
+  },
+  "world.settlement.00_cradle.desc": {
+    "zh-TW": "無圍牆的教學聚落，位於天氣固定晴朗的搖籃星（半徑 320 公尺）。聚落內涵蓋觀測站草坡與星海鍛爐廣場，古星門則位於聚落邊界之外。",
+    "en": "An unwalled starter tribe on Cradle Planet (320 m radius) under perpetually clear skies. The observatory slope and forge plaza sit within the settlement, while the Ancient Stargate stands beyond its boundary.",
+    "ja": "常に晴天が続く揺籃星（半径320m）にある壁のない集落。観測所の草坂と星海鍛造広場を内包し、古星門は集落の境界外に位置する。"
+  },
+  "world.settlement.01_tidewatch.name": {
+    "zh-TW": "潮見宿場",
+    "en": "Tidewatch Post",
+    "ja": "潮見宿場"
+  },
+  "world.settlement.01_tidewatch.desc": {
+    "zh-TW": "坐落於低中緯溫帶河口海岸的木柵小鎮（木柵高 3 至 4.5 公尺），是旅人自古星門抵達母星的第一站，以潮汐渡口與漁市聞名。",
+    "en": "A coastal estuary town ringed by a 3–4.5 m wooden palisade. As the first stop after stepping through the Ancient Stargate onto the Mother Planet, it bustles with tidal ferries and fish markets.",
+    "ja": "低中緯度の温帯河口海岸に佇み、高さ3〜4.5mの木柵で囲まれた宿場町。古星門から母星へ降り立った旅人が最初に訪れる地で、潮汐の渡し場と魚市場で賑わう。"
+  },
+  "world.settlement.02_frostfjord.name": {
+    "zh-TW": "寒峽長屋",
+    "en": "Frostfjord Longhouse",
+    "ja": "寒峡の長屋"
+  },
+  "world.settlement.02_frostfjord.desc": {
+    "zh-TW": "建於寒溫交界峽灣林緣的無圍牆聚落。居民以長屋禦寒、依林而居；聚落外緣藏有通往獨立地下轉播設施的地表入口。",
+    "en": "An unwalled tribe nestled along the forest edge of a subarctic fjord. Residents gather in timber longhouses against the chill; a surface doorway on the outskirts transitions into an independent subterranean relay vault.",
+    "ja": "寒帯と温帯の境にあるフィヨルドの林縁に築かれた囲いのない集落。住民は長屋で寒さをしのぎ、集落の外縁には独立した地下中継施設へ切り替わる地表入口が潜む。"
+  },
+  "world.settlement.03_andes_highland.name": {
+    "zh-TW": "安地斯高地古都",
+    "en": "Andes Highland Citadel",
+    "ja": "アンデス高地の古都"
+  },
+  "world.settlement.03_andes_highland.desc": {
+    "zh-TW": "座落於中高緯度山麓盆地的無城牆古都，順應梯田與石階依山而建，保存著母星最悠久的典籍與星象檔案。",
+    "en": "An unwalled ancient city set in a high-latitude mountain basin. Terraced plazas and stone steps climb the slope, safeguarding the Mother Planet's oldest chronicles and astrometric archives.",
+    "ja": "中高緯度の山麓盆地に広がる城壁のない古都。山の斜面に沿った段丘と石段が連なり、母星最古の典籍と星象記録が保管されている。"
+  },
+  "world.settlement.04_windward_terrace.name": {
+    "zh-TW": "候風帆台",
+    "en": "Windward Sail Terrace",
+    "ja": "候風帆台"
+  },
+  "world.settlement.04_windward_terrace.desc": {
+    "zh-TW": "屹立於中緯度西風斷崖台地的木柵小鎮（木柵高 3 至 4.5 公尺）。迎風處豎立著成排布帆與風向標，引導航行者穿梭山風走廊。",
+    "en": "A cliffside plateau town braced against mid-latitude westerlies behind a 3–4.5 m wooden palisade. Rows of canvas sails and wind vanes line the terrace to guide travelers along the gale corridors.",
+    "ja": "中緯度の偏西風が吹く断崖台地に建つ、高さ3〜4.5mの木柵に囲まれた町。風上には布帆と風見が並び、風の回廊を行き交う旅人を導く。"
+  },
+  "world.settlement.05_ironhearth_rampart.name": {
+    "zh-TW": "鐵爐高牆",
+    "en": "Ironhearth Rampart",
+    "ja": "鉄炉の高壁"
+  },
+  "world.settlement.05_ironhearth_rampart.desc": {
+    "zh-TW": "母星唯一築有厚實石牆（高 7 至 10 公尺、厚 1.5 公尺）的城邦，扼守中低緯內陸張裂地塹與礦山峽谷，熔爐晝夜不息。",
+    "en": "The sole city-state on the Mother Planet fortified by massive stone walls (7–10 m high, 1.5 m thick). Built across an inland rift valley and mining gorge, its smelters burn day and night.",
+    "ja": "母星で唯一、堅牢な石壁（高さ7〜10m・厚さ1.5m）を持つ都市国家。中低緯度の内陸地溝と鉱山峡谷を押さえ、溶鉱炉の火が昼夜を問わず燃え続ける。"
+  },
+  "world.settlement.06_bloomweave_court.name": {
+    "zh-TW": "織花彩庭",
+    "en": "Bloomweave Court",
+    "ja": "織花彩庭"
+  },
+  "world.settlement.06_bloomweave_court.desc": {
+    "zh-TW": "被溫帶花海草原與次生林濕地環抱的木柵小鎮（木柵高 3 至 4.5 公尺），工坊善於以花瓣草木染織出鮮明布匹與飾帶。",
+    "en": "A wooden-palisaded town (3–4.5 m) nestled among temperate wildflower meadows and woodland wetlands, famed for artisans who dye vivid textiles from seasonal blossoms.",
+    "ja": "温帯の花畑草原と二次林湿地に抱かれた、高さ3〜4.5mの木柵の町。季節の花草で鮮やかな布や飾り帯を染め上げる工房で知られる。"
+  },
+  "world.settlement.07_sunkenstar_port.name": {
+    "zh-TW": "沉星雜港",
+    "en": "Sunkenstar Bazaar Port",
+    "ja": "沈星雑港"
+  },
+  "world.settlement.07_sunkenstar_port.desc": {
+    "zh-TW": "位於赤道高原沙海的無城牆星際自由港，來自各星域的商隊、傭兵與旅人在此匯聚，帳篷與碼頭沿著沙岩臺地鋪展。",
+    "en": "An unwalled interstellar free port on the equatorial desert plateau. Caravans, mercenaries, and wayfarers from distant sectors mingle across its sprawling docks and sandstone markets.",
+    "ja": "赤道高原の砂海に開かれた城壁のない星間自由港。各地の隊商や傭兵、旅人が集い、砂岩の台地に露店と船着き場が広がっている。"
+  },
+  "world.settlement.08_everday_sundial.name": {
+    "zh-TW": "永晝日晷",
+    "en": "Everday Sundial",
+    "ja": "永昼の日時計"
+  },
+  "world.settlement.08_everday_sundial.desc": {
+    "zh-TW": "北極永晝海岸的無圍牆聚落。居民圍繞著巨型石製日晷生活，以日光斜影刻度區分作息與祭典。",
+    "en": "An unwalled tribe along the perpetually sunlit northern polar coast. Life revolves around a colossal stone sundial whose creeping shadow marks work, rest, and rite.",
+    "ja": "北極の永昼海岸に暮らす囲いのない集落。巨大な石製日時計を中心に、斜めに伸びる影の目盛りで日々の営みと祭事を測っている。"
+  },
+  "world.settlement.09_evernight_monolith.name": {
+    "zh-TW": "永夜巨石",
+    "en": "Evernight Monolith",
+    "ja": "永夜の巨石"
+  },
+  "world.settlement.09_evernight_monolith.desc": {
+    "zh-TW": "南極永夜斷崖上的無圍牆聚落。高聳巨石在極光與微弱星輝下投射長影，斷崖一側藏有通往獨立暗影秘道場景的地表洞口。",
+    "en": "An unwalled tribe perched upon the eternally dark southern polar cliffs. Towering monoliths catch faint starlight and aurora, while a cliffside cave mouth serves as the surface portal to an independent shadow-passage interior.",
+    "ja": "南極の永夜断崖に佇む囲いのない集落。そびえ立つ巨石がオーロラと星明かりを受け、崖の一角には独立した暗影の秘道シーンへ切り替わる地表の洞口がある。"
+  },
+  "world.terrain.laboratory.name": {
+    "zh-TW": "機房",
+    "en": "Laboratory",
+    "ja": "電算機房"
+  },
+  "world.terrain.laboratory.entrance": {
+    "zh-TW": "研究室運算中心",
+    "en": "Compute Center",
+    "ja": "研究室演算センター"
+  },
+  "world.terrain.laboratory.desc": {
+    "zh-TW": "金屬屬性進階地形（矮行星 R=640 m），冷光機櫃與幾何線路延伸成迷陣，中心為研究室運算中心入口。",
+    "en": "A Metal-attuned advanced terrain on dwarf planets (R=640 m), lined with humming server racks leading to the Compute Center.",
+    "ja": "金属性の上級地形（準惑星 R=640m）。低温光を放つ筐体と幾何学的な配線が並び、中枢には研究室演算センターの入口がある。"
+  },
+  "world.terrain.rainforest.name": {
+    "zh-TW": "雨林",
+    "en": "Rainforest",
+    "ja": "雨林"
+  },
+  "world.terrain.rainforest.entrance": {
+    "zh-TW": "雨林神木",
+    "en": "Giant Tree",
+    "ja": "雨林の御神木"
+  },
+  "world.terrain.rainforest.desc": {
+    "zh-TW": "木屬性進階地形（矮行星 R=640 m），層疊樹冠遮蔽天光，根系盤繞著雨林神木入口。",
+    "en": "A Wood-attuned advanced terrain on dwarf planets (R=640 m), where dense canopies shade the gnarled roots of the Giant Tree.",
+    "ja": "木属性の上級地形（準惑星 R=640m）。重なり合う樹冠が日光を遮り、絡み合う根の奥に雨林の御神木の入口が佇む。"
+  },
+  "world.terrain.deep_sea.name": {
+    "zh-TW": "深海",
+    "en": "Deep Sea",
+    "ja": "深海"
+  },
+  "world.terrain.deep_sea.entrance": {
+    "zh-TW": "深海海溝口",
+    "en": "Trench Mouth",
+    "ja": "深海海溝口"
+  },
+  "world.terrain.deep_sea.desc": {
+    "zh-TW": "水屬性進階地形（矮行星 R=640 m），高壓幽藍的海盆裂開一道深海海溝口。",
+    "en": "A Water-attuned advanced terrain on dwarf planets (R=640 m), opening downward into the pressurized Trench Mouth.",
+    "ja": "水属性の上級地形（準惑星 R=640m）。高圧の蒼い海底盆地が大きく裂け、深海海溝口へと続いている。"
+  },
+  "world.terrain.volcano.name": {
+    "zh-TW": "火山",
+    "en": "Volcano",
+    "ja": "火山"
+  },
+  "world.terrain.volcano.entrance": {
+    "zh-TW": "火山口",
+    "en": "Crater",
+    "ja": "火口"
+  },
+  "world.terrain.volcano.desc": {
+    "zh-TW": "火屬性進階地形（矮行星 R=640 m），熾熱熔岩河環繞玄武岩錐體，通往火山口深處。",
+    "en": "A Fire-attuned advanced terrain on dwarf planets (R=640 m), where glowing magma rivers skirt the basalt slopes toward the Crater.",
+    "ja": "火属性の上級地形（準惑星 R=640m）。灼熱の溶岩流が玄武岩の斜面を囲み、火口の奥へと誘う。"
+  },
+  "world.terrain.cave.name": {
+    "zh-TW": "礦坑",
+    "en": "Mine Cavern",
+    "ja": "鉱坑"
+  },
+  "world.terrain.cave.entrance": {
+    "zh-TW": "坑道",
+    "en": "Mine Shaft",
+    "ja": "坑道"
+  },
+  "world.terrain.cave.desc": {
+    "zh-TW": "土屬性進階地形（矮行星 R=640 m），層岩與礦脈交錯，軌道延伸進幽暗坑道。",
+    "en": "An Earth-attuned advanced terrain on dwarf planets (R=640 m), crisscrossed with ore seams and rail tracks entering the Mine Shaft.",
+    "ja": "地属性の上級地形（準惑星 R=640m）。岩層と鉱脈が交錯し、敷かれた軌道が薄暗い坑道へと伸びている。"
+  },
+  "world.terrain.ice_cap.name": {
+    "zh-TW": "冰棚",
+    "en": "Ice Shelf",
+    "ja": "氷棚"
+  },
+  "world.terrain.ice_cap.entrance": {
+    "zh-TW": "冰冠城堡",
+    "en": "Ice Castle",
+    "ja": "氷冠の城"
+  },
+  "world.terrain.ice_cap.desc": {
+    "zh-TW": "冰屬性進階地形（行星 R=960 m），萬年厚冰折映冷冽藍光，遠方矗立著冰冠城堡。",
+    "en": "An Ice-attuned advanced terrain on planets (R=960 m), glittering with ancient glaciers that frame the Ice Castle.",
+    "ja": "氷属性の上級地形（惑星 R=960m）。万年氷が冷たい青光を反射し、その先に氷冠の城がそびえ立つ。"
+  },
+  "world.terrain.tower.name": {
+    "zh-TW": "高塔",
+    "en": "Storm Tower",
+    "ja": "雷鳴の塔"
+  },
+  "world.terrain.tower.entrance": {
+    "zh-TW": "高塔",
+    "en": "Tower",
+    "ja": "高塔"
+  },
+  "world.terrain.tower.desc": {
+    "zh-TW": "雷屬性進階地形（行星 R=960 m），避雷尖柱在烏雲下噼啪作響，引導旅人抵達高塔基座。",
+    "en": "A Thunder-attuned advanced terrain on planets (R=960 m), bristling with lightning rods that lead to the base of the Tower.",
+    "ja": "雷属性の上級地形（惑星 R=960m）。避雷針が黒雲の下で火花を散らし、高塔の基部へと旅人を導く。"
+  },
+  "world.terrain.space.name": {
+    "zh-TW": "太空",
+    "en": "Orbital Reach",
+    "ja": "軌道空間"
+  },
+  "world.terrain.space.entrance": {
+    "zh-TW": "太空電梯",
+    "en": "Space Elevator",
+    "ja": "軌道エレベーター"
+  },
+  "world.terrain.space.desc": {
+    "zh-TW": "風屬性進階地形（行星 R=960 m），稀薄高空與強勁氣流包圍著太空電梯地表纜站。",
+    "en": "A Wind-attuned advanced terrain on planets (R=960 m), swept by high-altitude currents around the Space Elevator's ground anchor.",
+    "ja": "風属性の上級地形（惑星 R=960m）。希薄な大気と強風が吹き抜け、軌道エレベーターの地上基部を包み込む。"
+  },
+  "world.terrain.labyrinth.name": {
+    "zh-TW": "迷宮",
+    "en": "Shadow Labyrinth",
+    "ja": "影の迷宮"
+  },
+  "world.terrain.labyrinth.entrance": {
+    "zh-TW": "迷宮",
+    "en": "Labyrinth",
+    "ja": "迷宮"
+  },
+  "world.terrain.labyrinth.desc": {
+    "zh-TW": "影屬性進階地形（超巨行星 R=1280 m），高牆與折返廊道吞沒微光，入口深嵌於迷宮石門之後。",
+    "en": "A Shadow-attuned advanced terrain on supergiants (R=1280 m), where shifting corridors swallow dim light beyond the Labyrinth gate.",
+    "ja": "影属性の上級地形（超巨大惑星 R=1280m）。高い壁と折れ曲がる回廊が微かな光を呑み込み、迷宮の石門へと続いている。"
+  },
+  "world.terrain.temple.name": {
+    "zh-TW": "神廟",
+    "en": "Radiant Temple",
+    "ja": "光輝の神殿"
+  },
+  "world.terrain.temple.entrance": {
+    "zh-TW": "神廟",
+    "en": "Temple",
+    "ja": "神殿"
+  },
+  "world.terrain.temple.desc": {
+    "zh-TW": "光屬性進階地形（超巨行星 R=1280 m），潔白柱廊沐浴在澄澈光束之中，盡頭即是神廟大門。",
+    "en": "A Light-attuned advanced terrain on supergiants (R=1280 m), lined with luminous colonnades leading to the grand Temple portal.",
+    "ja": "光属性の上級地形（超巨大惑星 R=1280m）。純白の列柱が澄んだ光束に照らされ、その突き当たりに神殿の門が開く。"
+  },
+  "world.stronghold.02_silent_relay.name": {
+    "zh-TW": "靜默轉播窖",
+    "en": "Silent Relay Cellar",
+    "ja": "沈黙の中継窖"
+  },
+  "world.stronghold.02_silent_relay.desc": {
+    "zh-TW": "黑洞黨「白夜・蒼」分窖的地表入口。自寒峽長屋外緣的隱蔽窖門踏入，即可傳送切換至獨立的地下轉播室場景。",
+    "en": "Surface entrance to the Black Hole Party's Pale-Night Cobalt relay cellar. Stepping through the hidden hatch outside Frostfjord Longhouse transitions to an independent subterranean interior scene.",
+    "ja": "黒洞党「白夜・蒼」分窖の地表入口。寒峡の長屋の外縁にある隠し扉から入ると、独立した地下中継室シーンへ切り替わる。"
+  },
+  "world.stronghold.03_inktide_vault.name": {
+    "zh-TW": "墨潮封存庫",
+    "en": "Inktide Archive Vault",
+    "ja": "墨潮封存庫"
+  },
+  "world.stronghold.03_inktide_vault.desc": {
+    "zh-TW": "藏於安地斯高地古都古圖書館側門的地表傳送入口，切換後進入獨立封存庫室內場景。",
+    "en": "A surface portal tucked behind the side door of the Andes Highland old library, transitioning into the independent archive vault interior.",
+    "ja": "アンデス高地の古都にある旧図書館の脇扉に設けられた地表の転移入口。独立した封存庫の室内シーンへ切り替わる。"
+  },
+  "world.stronghold.07_crimson_horn.name": {
+    "zh-TW": "赤焰號角堡",
+    "en": "Crimson Horn Bastion",
+    "ja": "赤焔の角砦"
+  },
+  "world.stronghold.07_crimson_horn.desc": {
+    "zh-TW": "黑洞黨於沉星雜港沙岩邊陲設立的堡壘地表入口，經由大門傳送切換至獨立堡壘內部場景。",
+    "en": "Surface entrance to the Black Hole Party bastion on the sandstone rim of Sunkenstar Bazaar Port, transitioning through its gate to an independent fortress interior.",
+    "ja": "沈星雑港の砂岩外縁に築かれた黒洞党の砦の地表入口。正門から独立した砦の内部シーンへ切り替わる。"
+  },
+  "world.stronghold.09_singularity_dome.name": {
+    "zh-TW": "奇點穹宮",
+    "en": "Singularity Dome Palace",
+    "ja": "特異点の穹宮"
+  },
+  "world.stronghold.09_singularity_dome.desc": {
+    "zh-TW": "位於永夜巨石斷崖暗影秘道洞口的地表傳送入口，進入後切換至獨立穹宮室內場景。",
+    "en": "Surface portal at the mouth of the Evernight Monolith shadow passage, transitioning into the independent Singularity Dome interior scene.",
+    "ja": "永夜の巨石の断崖にある暗影の秘道の洞口に設けられた地表入口。入ると独立した穹宮の室内シーンへ切り替わる。"
+  },
+  "world.landmark.cradle_observatory_slope.name": {
+    "zh-TW": "觀測站草坡",
+    "en": "Observatory Slope",
+    "ja": "観測所の草坂"
+  },
+  "world.landmark.cradle_observatory_slope.desc": {
+    "zh-TW": "位於搖籃星聚落北緣的高地草坡，可俯瞰星海鍛爐廣場與晴朗天際。",
+    "en": "A grassy knoll on the northern edge of Cradle Settlement overlooking the Starforge Plaza and clear skies.",
+    "ja": "揺籃の集落の北縁にある草地の丘。星海鍛造広場と澄んだ空を一望できる。"
+  },
+  "world.landmark.cradle_forge_plaza.name": {
+    "zh-TW": "星海鍛爐廣場",
+    "en": "Starforge Plaza",
+    "ja": "星海鍛造広場"
+  },
+  "world.landmark.cradle_forge_plaza.desc": {
+    "zh-TW": "搖籃星聚落中央廣場，設有初始宙獸基座與好友切磋對戰場地。",
+    "en": "The central square of Cradle Settlement, housing the starter chimera pedestals and the sparring ring.",
+    "ja": "揺籃の集落の中央広場。初期宙獣の台座と模擬戦会場が設けられている。"
+  },
+  "world.landmark.cradle_ancient_stargate.name": {
+    "zh-TW": "古星門",
+    "en": "Ancient Stargate",
+    "ja": "古星門"
+  },
+  "world.landmark.cradle_ancient_stargate.desc": {
+    "zh-TW": "矗立於搖籃星聚落邊界之外的古老星門，選定初始夥伴宙獸後即會啟封，踏入即可前往母星潮見宿場。",
+    "en": "An ancient gateway standing beyond the Cradle Settlement boundary. It unlocks once you choose your first partner chimera, leading directly to Tidewatch Post on the Mother Planet.",
+    "ja": "揺籃の集落の境界外に佇む古の星門。最初の相棒宙獣を選ぶと解放され、くぐり抜けると母星の潮見宿場へと辿り着く。"
   }
 }

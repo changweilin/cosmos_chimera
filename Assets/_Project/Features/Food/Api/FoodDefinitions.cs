@@ -31,6 +31,7 @@ namespace Cosmimera.Food
         /// <remarks>
         /// Pre: same as the short constructor; traits constructed via CuisineTraits (validated there).
         ///      For a processed good, source is the raw input's source (it is excluded from gathering pools).
+        ///      exclusiveSeason is null (all seasons) or "spring", "summer", "autumn", or "winter".
         /// Post: properties equal arguments.
         /// Side effects: none.
         /// </remarks>
@@ -42,7 +43,8 @@ namespace Cosmimera.Food
             int tier,
             int rawHealPercent,
             in CuisineTraits traits,
-            bool isProcessed)
+            bool isProcessed,
+            string exclusiveSeason = null)
         {
             Contract.Requires(!string.IsNullOrEmpty(id), "id must be non-empty");
             Contract.Requires(Enum.IsDefined(typeof(IngredientCategory), category), "category must be defined");
@@ -50,6 +52,7 @@ namespace Cosmimera.Food
             Contract.Requires(Enum.IsDefined(typeof(Element), element), "element must be defined");
             Contract.Requires(tier >= 1 && tier <= 3, "tier must be 1..3");
             Contract.Requires(rawHealPercent >= 0 && rawHealPercent <= 100, "rawHealPercent must be 0..100");
+            Contract.Requires(IsValidSeasonOrNull(exclusiveSeason), "exclusiveSeason must be null or spring/summer/autumn/winter");
 
             Id = id;
             Category = category;
@@ -59,7 +62,11 @@ namespace Cosmimera.Food
             RawHealPercent = rawHealPercent;
             Traits = traits;
             IsProcessed = isProcessed;
+            ExclusiveSeason = exclusiveSeason;
         }
+
+        internal static bool IsValidSeasonOrNull(string season) =>
+            season == null || season == "spring" || season == "summer" || season == "autumn" || season == "winter";
 
         /// <summary>Unique snake_case ingredient id.</summary>
         /// <remarks>Pre: none. Post: non-empty. Side effects: none.</remarks>
@@ -96,6 +103,10 @@ namespace Cosmimera.Food
         /// <summary>True for goods made by a <see cref="ProcessSpec"/>; never yielded by gathering.</summary>
         /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
         public bool IsProcessed { get; }
+
+        /// <summary>Exclusive lowercase season id when seasonally gated, or null when available year-round.</summary>
+        /// <remarks>Pre: none. Post: null or spring/summer/autumn/winter. Side effects: none.</remarks>
+        public string ExclusiveSeason { get; }
     }
 
     /// <summary>One ingredient slot required by a cooking recipe (either exact id or category match).</summary>
@@ -511,20 +522,24 @@ namespace Cosmimera.Food
 
         /// <summary>Collects all registered ingredients yielded by <paramref name="source"/> into <paramref name="into"/>.</summary>
         /// <remarks>
-        /// Pre: source is a defined FoodAcquisitionMethod; into != null.
-        /// Post: into cleared and populated with matching raw ingredients (processed goods are never gathered).
+        /// Pre: source is a defined FoodAcquisitionMethod; into != null; activeSeason is null or spring/summer/autumn/winter.
+        /// Post: into cleared and populated with matching raw ingredients (processed goods are never gathered;
+        ///       season-exclusive ingredients require ExclusiveSeason == activeSeason).
         /// Side effects: mutates into.
         /// </remarks>
-        public void GetIngredientsBySource(FoodAcquisitionMethod source, List<IngredientSpec> into)
+        public void GetIngredientsBySource(FoodAcquisitionMethod source, List<IngredientSpec> into, string activeSeason = null)
         {
             Contract.Requires(Enum.IsDefined(typeof(FoodAcquisitionMethod), source), "source must be defined");
             Contract.Requires(into != null, "into must not be null");
+            Contract.Requires(IngredientSpec.IsValidSeasonOrNull(activeSeason), "activeSeason must be null or spring/summer/autumn/winter");
             into.Clear();
             for (int i = 0; i < _ingredientList.Count; i++)
             {
-                if (_ingredientList[i].Source == source && !_ingredientList[i].IsProcessed)
+                IngredientSpec spec = _ingredientList[i];
+                if (spec.Source == source && !spec.IsProcessed
+                    && (spec.ExclusiveSeason == null || spec.ExclusiveSeason == activeSeason))
                 {
-                    into.Add(_ingredientList[i]);
+                    into.Add(spec);
                 }
             }
         }
@@ -612,6 +627,16 @@ namespace Cosmimera.Food
                 Plain(IngredientTags.Fruit, 12));
             Raw(cat, "ing_olive", IngredientCategory.SpiceOil, FoodAcquisitionMethod.HarvestCrops, Element.Light, 1, 0,
                 Plain(IngredientTags.Nut, 5));
+
+            // REQ: planet-world.md#季節 (P3-26, Data/items/p3_26_seasonal_ingredients.json) — season-exclusive raw ingredients.
+            Raw(cat, "ing_spring_blossom", IngredientCategory.BerryHerb, FoodAcquisitionMethod.ForageBerries, Element.Wood, 1, 6,
+                Fx(IngredientTags.Herb, 8, FoodEffectFamily.Tame, Element.Wood, 1), "spring");
+            Raw(cat, "ing_summer_berry", IngredientCategory.BerryHerb, FoodAcquisitionMethod.ForageBerries, Element.Fire, 1, 10,
+                Fx(IngredientTags.Fruit, 12, FoodEffectFamily.Mastery, Element.Fire, 1), "summer");
+            Raw(cat, "ing_autumn_truffle", IngredientCategory.Fungi, FoodAcquisitionMethod.ForageFungi, Element.Earth, 1, 0,
+                Fx(IngredientTags.Mushroom, 10, FoodEffectFamily.Bounty, Element.Earth, 1), "autumn");
+            Raw(cat, "ing_winter_frostleaf", IngredientCategory.BerryHerb, FoodAcquisitionMethod.ForageBerries, Element.Ice, 1, 5,
+                Fx(IngredientTags.Herb, 6, FoodEffectFamily.Resist, Element.Ice, 1), "winter");
 
             // Processed goods: one raw unit becomes one processed unit (cuisine.md#3).
             Processed(cat, ProcessKind.Freeze, "ing_sea_bass", "ing_chilled_sea_bass");
@@ -742,6 +767,27 @@ namespace Cosmimera.Food
                 new FoodEffectSpec(15, 20, 0, false, 0, 3, 0, 300_000,
                     new[] { new EffectSpec(EffectType.CdModPercent, true, default, -4, 0, 1) }));
 
+            // REQ: planet-world.md#季節 (P3-26, Data/items/p3_26_seasonal_foods.json) — 4 seasonal dishes.
+            RegisterDish(cat, "food_spring_blossom_tea", CookingMethod.ChillBrew, FoodTarget.PlayerAndParty, Element.Wood, 1, 1,
+                new[] { RecipeIngredientRequirement.ById("ing_spring_blossom", 2), RecipeIngredientRequirement.ById("ing_tea_leaf", 1) },
+                new FoodEffectSpec(18, 20, 0, false, 0, 10, 0, 120_000,
+                    new[] { new EffectSpec(EffectType.MoveSpeedModPercent, false, default, 8, 0, 1) }));
+
+            RegisterDish(cat, "food_summer_berry_compote", CookingMethod.ColdMix, FoodTarget.PlayerAndParty, Element.Fire, 1, 1,
+                new[] { RecipeIngredientRequirement.ById("ing_summer_berry", 2), RecipeIngredientRequirement.ById("ing_cane_sugar", 1) },
+                new FoodEffectSpec(24, 25, 0, false, 0, 0, 0, 120_000,
+                    new[] { new EffectSpec(EffectType.MasteryMod, false, Element.Fire, 12, 0, 1) }));
+
+            RegisterDish(cat, "food_autumn_truffle_soup", CookingMethod.Stew, FoodTarget.PlayerAndParty, Element.Earth, 1, 1,
+                new[] { RecipeIngredientRequirement.ById("ing_autumn_truffle", 2), RecipeIngredientRequirement.ById("ing_chimera_milk", 1) },
+                new FoodEffectSpec(26, 25, 0, false, 0, 0, 12, 150_000,
+                    new[] { new EffectSpec(EffectType.ResistMod, false, Element.Earth, 10, 0, 1) }));
+
+            RegisterDish(cat, "food_winter_frostleaf_brew", CookingMethod.Steam, FoodTarget.PlayerAndParty, Element.Ice, 1, 1,
+                new[] { RecipeIngredientRequirement.ById("ing_winter_frostleaf", 2), RecipeIngredientRequirement.ById("ing_wild_root", 1) },
+                new FoodEffectSpec(20, 22, 0, true, 0, 0, 0, 150_000,
+                    new[] { new EffectSpec(EffectType.ResistMod, false, Element.Ice, 15, 0, 1) }));
+
             // Failure dish for pots that miss their method's conditions (cuisine.md#4).
             cat.RegisterFood(new FoodItemSpec(PotCookingRules.DubiousFoodId, null, FoodTarget.PlayerAndParty, Element.Earth, 1,
                 new FoodEffectSpec(5, 5, 0, false, 0, 0, 0, 0)));
@@ -755,9 +801,9 @@ namespace Cosmimera.Food
             new CuisineTraits(IngredientRole.Effect, tags, cookHeal, family, element, points);
 
         private static void Raw(FoodCatalog cat, string id, IngredientCategory category, FoodAcquisitionMethod source, Element element,
-            int tier, int rawHeal, in CuisineTraits traits)
+            int tier, int rawHeal, in CuisineTraits traits, string exclusiveSeason = null)
         {
-            cat.RegisterIngredient(new IngredientSpec(id, category, source, element, tier, rawHeal, traits, false));
+            cat.RegisterIngredient(new IngredientSpec(id, category, source, element, tier, rawHeal, traits, false, exclusiveSeason));
         }
 
         private static void Processed(FoodCatalog cat, ProcessKind kind, string inputId, string outputId,

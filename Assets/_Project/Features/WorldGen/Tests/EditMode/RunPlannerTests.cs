@@ -542,5 +542,39 @@ namespace Cosmimera.WorldGen.Tests
             Assert.Throws<ContractException>(() => RunPlanner.RelocateSpawnOffCropField(float3.zero, clearance, null));
             Assert.Throws<ContractException>(() => RunPlanner.RelocateSpawnOffCropField(center, clearance, null, 0f, 0));
         }
+
+        [Test]
+        public void Seasonal_species_weights_are_deterministic_and_shift_element_distribution()
+        {
+            // Default season=null keeps v7 snapshot intact.
+            RunPlan nullA = RunPlanner.Generate(_planet, 12345, _type, CreatureStage.Adult, _pool, _vocab, null);
+            RunPlan nullB = RunPlanner.Generate(_planet, 12345, _type, CreatureStage.Adult, _pool, _vocab, null, 0f, null);
+            Assert.That(RunPlanner.Hash(nullB), Is.EqualTo(RunPlanner.Hash(nullA)));
+
+            // Determinism with explicit season.
+            RunPlan winterA = RunPlanner.Generate(_planet, 777, _type, CreatureStage.Adult, _pool, _vocab, null, 0f, Season.Winter);
+            RunPlan winterB = RunPlanner.Generate(_planet, 777, _type, CreatureStage.Adult, _pool, _vocab, null, 0f, Season.Winter);
+            Assert.That(RunPlanner.Hash(winterB), Is.EqualTo(RunPlanner.Hash(winterA)));
+
+            // Compare fire vs water counts across seeds: summer boosts EmberThermal (1300) over winter (550),
+            // winter boosts AquaMarine (1100) / suppresses wood (700) relative to spring (1400).
+            int springWood = 0, winterWood = 0, summerFire = 0, winterFire = 0;
+            for (ulong seed = 1; seed <= 40; seed++)
+            {
+                RunPlan sp = RunPlanner.Generate(_planet, seed, _type, CreatureStage.Adult, _pool, _vocab, null, 0f, Season.Spring);
+                RunPlan su = RunPlanner.Generate(_planet, seed, _type, CreatureStage.Adult, _pool, _vocab, null, 0f, Season.Summer);
+                RunPlan wi = RunPlanner.Generate(_planet, seed, _type, CreatureStage.Adult, _pool, _vocab, null, 0f, Season.Winter);
+                foreach (RunSpawn s in sp.Spawns) if (s.CreatureId.StartsWith("wood_")) springWood++;
+                foreach (RunSpawn s in wi.Spawns)
+                {
+                    if (s.CreatureId.StartsWith("wood_")) winterWood++;
+                    if (s.CreatureId.StartsWith("fire_")) winterFire++;
+                }
+                foreach (RunSpawn s in su.Spawns) if (s.CreatureId.StartsWith("fire_")) summerFire++;
+            }
+
+            Assert.That(springWood, Is.GreaterThan(winterWood), "Spring should spawn more wood creatures than Winter");
+            Assert.That(summerFire, Is.GreaterThan(winterFire), "Summer should spawn more fire creatures than Winter");
+        }
     }
 }

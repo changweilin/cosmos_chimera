@@ -266,5 +266,36 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(copy.Ui(key), Is.Not.Empty, key);
             }
         }
+
+        [TestCase("zh-TW")]
+        [TestCase("en")]
+        [TestCase("ja")]
+        public void Shipped_p3_26_and_p3_41_copy_resolves_all_keys(string language)
+        {
+            string strings = File.ReadAllText(Path.Combine(Application.dataPath, "_Project", "Data", "Copy", "strings.json"));
+            var copy = new DemoCopy(language, strings, "{\"entries\":[]}", "[]", "[]", "{\"steps\":[],\"chains\":[]}", "[]");
+
+            string[] p326Keys =
+            {
+                "ing_spring_blossom", "ing_summer_berry", "ing_autumn_truffle", "ing_winter_frostleaf",
+                "food_spring_blossom_tea", "food_summer_berry_compote", "food_autumn_truffle_soup", "food_winter_frostleaf_brew",
+            };
+            foreach (string key in p326Keys)
+            {
+                Assert.That(copy.Ui(key), Is.Not.EqualTo(key), key);
+                Assert.That(copy.Ui(key), Is.Not.Empty, key);
+            }
+
+            string p341Path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Data", "l10n", "p3_41_settlement_terrain_l10n_draft.json"));
+            var p341 = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(p341Path));
+            var zhMap = (Newtonsoft.Json.Linq.JObject)p341["l10n_flat"]["zh-Hant"];
+            Assert.That(zhMap.Count, Is.EqualTo(64));
+            foreach (var prop in zhMap.Properties())
+            {
+                string key = prop.Name;
+                Assert.That(copy.Ui(key), Is.Not.EqualTo(key), $"{language}: {key}");
+                Assert.That(copy.Ui(key), Is.Not.Empty, $"{language}: {key}");
+            }
+        }
     }
 }

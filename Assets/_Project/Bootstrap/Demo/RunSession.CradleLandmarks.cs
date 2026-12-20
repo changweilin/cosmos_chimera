@@ -337,11 +337,11 @@ namespace Cosmimera.Bootstrap.Demo
 
             return _nearestCradleLandmark switch
             {
-                0 => "查看觀測站草坡（黃銅風向儀與星軌指針）",
-                1 => "查看星海鍛爐廣場（日／月／星石台）",
+                0 => "查看" + _copy.Ui("world.landmark.cradle_observatory_slope.name") + "（黃銅風向儀與星軌指針）",
+                1 => "查看" + _copy.Ui("world.landmark.cradle_forge_plaza.name") + "（日／月／星石台）",
                 2 => IsAncientStarGateUnlocked()
-                    ? "啟動古星門（躍遷至母星 #1 潮見宿場）"
-                    : "查看古星門（通往母星 #1 潮見宿場）",
+                    ? "啟動" + _copy.Ui("world.landmark.cradle_ancient_stargate.name") + "（躍遷至母星 #1 " + _copy.Ui("world.settlement.01_tidewatch.name") + "）"
+                    : "查看" + _copy.Ui("world.landmark.cradle_ancient_stargate.name") + "（通往母星 #1 " + _copy.Ui("world.settlement.01_tidewatch.name") + "）",
                 _ => null,
             };
         }

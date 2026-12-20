@@ -187,6 +187,60 @@ namespace Cosmimera.WorldGen.Tests
             Assert.Throws<ContractException>(() => new WeatherSite(1, "verdant_planet", null, -1, Equator, "forest"));
             Assert.Throws<ContractException>(() => new WeatherSite(1, "verdant_planet", null, 0, float3.zero, "forest"));
         }
+
+        [Test]
+        public void Seasonal_exclusions_block_natural_attributes_except_in_cold_bands_and_seasonless_planets()
+        {
+            (Season season, int[] excluded)[] table =
+            {
+                (Season.Spring, new[] { (int)WeatherAttr.Snow, (int)WeatherAttr.Heat }),
+                (Season.Summer, new[] { (int)WeatherAttr.Snow }),
+                (Season.Autumn, new[] { (int)WeatherAttr.Heat }),
+                (Season.Winter, new[] { (int)WeatherAttr.Heat, (int)WeatherAttr.Thunder }),
+            };
+
+            foreach ((Season season, int[] excluded) in table)
+            {
+                for (ulong seed = 1; seed <= 8; seed++)
+                {
+                    var temperate = new WeatherSite(seed, "verdant_planet", season, 1, Equator, "grassland");
+                    for (long t = 0; t < 1_800_000; t += 180_000)
+                    {
+                        int[] v = At(temperate, t);
+                        foreach (int attr in excluded)
+                        {
+                            Assert.That(v[attr], Is.Zero, $"{season} seed={seed} t={t} attr={(WeatherAttr)attr}");
+                        }
+                    }
+                }
+            }
+
+            // Cold-band latitude (|y| > 0.7) and cold-band landforms are exempt.
+            var polarSite = new WeatherSite(7, "verdant_planet", Season.Summer, 1, math.normalize(new float3(0.5f, 0.8f, 0f)), "grassland");
+            var glacierSite = new WeatherSite(7, "verdant_planet", Season.Summer, 1, Equator, "glacier");
+            var tundraSite = new WeatherSite(7, "verdant_planet", Season.Spring, 1, Equator, "tundra");
+            var icePlanet = new WeatherSite(7, "ice_crystal_planet", null, 1, Equator, "glacier");
+            var lavaPlanet = new WeatherSite(7, "lava_planet", null, 1, Equator, "volcano");
+
+            bool polarSnow = false, glacierSnow = false, tundraSnow = false, iceSnow = false, lavaHeat = false;
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                for (long t = 0; t < 1_800_000; t += 120_000)
+                {
+                    polarSnow |= At(new WeatherSite(seed, "verdant_planet", Season.Summer, 1, polarSite.RegionCenter, "grassland"), t)[(int)WeatherAttr.Snow] > 0;
+                    glacierSnow |= At(new WeatherSite(seed, "verdant_planet", Season.Summer, 1, glacierSite.RegionCenter, "glacier"), t)[(int)WeatherAttr.Snow] > 0;
+                    tundraSnow |= At(new WeatherSite(seed, "verdant_planet", Season.Spring, 1, tundraSite.RegionCenter, "tundra"), t)[(int)WeatherAttr.Snow] > 0;
+                    iceSnow |= At(new WeatherSite(seed, "ice_crystal_planet", null, 1, icePlanet.RegionCenter, "glacier"), t)[(int)WeatherAttr.Snow] > 0;
+                    lavaHeat |= At(new WeatherSite(seed, "lava_planet", null, 1, lavaPlanet.RegionCenter, "volcano"), t)[(int)WeatherAttr.Heat] > 0;
+                }
+            }
+
+            Assert.That(polarSnow, Is.True, "cold latitude |y|>0.7 must remain exempt");
+            Assert.That(glacierSnow, Is.True, "glacier landform must remain exempt");
+            Assert.That(tundraSnow, Is.True, "tundra landform must remain exempt");
+            Assert.That(iceSnow, Is.True, "seasonless ice planet must remain exempt");
+            Assert.That(lavaHeat, Is.True, "seasonless lava planet must remain exempt");
+        }
     }
 
     public sealed class WeatherDynamicsTests

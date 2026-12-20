@@ -1014,7 +1014,8 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                     else
                     {
-                        refusal = FoodGatheringRules.TryGather(method, environment, _foodCatalog, _foodInventory, ref _foodRng, _gathered);
+                        refusal = FoodGatheringRules.TryGather(method, environment, _foodCatalog, _foodInventory, ref _foodRng, _gathered,
+                            _seasonEcology?.Season?.ToString().ToLowerInvariant());
                         ui.Message = refusal == GatheringRefusalReason.None ? GatheredMessage() : _copy.Ui("gather.reason." + refusal);
                     }
                     GUIUtility.ExitGUI();
@@ -1374,8 +1375,35 @@ namespace Cosmimera.Bootstrap.Demo
             return engaged;
         }
 
+        // REQ: planet-world.md / P3-41 (Data/l10n/p3_41_settlement_terrain_l10n_draft.json) — Mother Planet #1..#9 keys.
+        private static readonly string[] MotherSettlementNameKeys =
+        {
+            "world.settlement.01_tidewatch.name",
+            "world.settlement.02_frostfjord.name",
+            "world.settlement.03_andes_highland.name",
+            "world.settlement.04_windward_terrace.name",
+            "world.settlement.05_ironhearth_rampart.name",
+            "world.settlement.06_bloomweave_court.name",
+            "world.settlement.07_sunkenstar_port.name",
+            "world.settlement.08_everday_sundial.name",
+            "world.settlement.09_evernight_monolith.name",
+        };
+
         private string SettlementDisplayName(RunSettlement settlement)
         {
+            if (_setup?.PlanetType != null
+                && string.Equals(_setup.PlanetType.Id, "cradle_planet", StringComparison.Ordinal)
+                && settlement.Index == 0)
+            {
+                return _copy.Ui("world.settlement.00_cradle.name");
+            }
+
+            if (_setup != null && _setup.IsLobbyPlanet
+                && settlement.Index >= 0 && settlement.Index < MotherSettlementNameKeys.Length)
+            {
+                return _copy.Ui(MotherSettlementNameKeys[settlement.Index]);
+            }
+
             if (settlement.Index == 0) return _copy.Ui("ui.skills.return_start");
             return settlement.Kind switch
             {

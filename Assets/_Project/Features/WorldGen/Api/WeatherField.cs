@@ -132,8 +132,8 @@ namespace Cosmimera.WorldGen
         public const int AttrCount = 18;
 
         /// <summary>Version of the weather generator; bump whenever the same seed would give different weather.</summary>
-        /// <remarks>Pre: none. Post: constant; 1 was the retired 180 s slot planner. Side effects: none.</remarks>
-        public const int GeneratorVersion = 2;
+        /// <remarks>Pre: none. Post: constant; 1 was the retired 180 s slot planner, 2 lacked seasonal weather exclusions. Side effects: none.</remarks>
+        public const int GeneratorVersion = 3;
 
         /// <summary>How long a weather-control request pins attributes before they relax.</summary>
         /// <remarks>Pre: none. Post: constant &gt; 0. Side effects: none.</remarks>
@@ -210,6 +210,12 @@ namespace Cosmimera.WorldGen
                 int init;
                 if (i < WeatherTables.BaseCount)
                 {
+                    if (IsSeasonallyExcluded(site, i))
+                    {
+                        into[i] = 0;
+                        continue;
+                    }
+
                     mu = math.clamp((planet[i] + terrain[i] + season[i]) * 10 + phaseSum[i] / samples, 0, 1000);
                     init = WeatherTables.Presets[opening].values[i] * 10;
                 }
@@ -290,7 +296,15 @@ namespace Cosmimera.WorldGen
             for (int p = 0; p < weights.Length; p++)
             {
                 int attr = WeatherTables.Presets[p].weightAttr;
-                weights[p] = attr < 0 ? 50 : 1 + math.max(0, planet[attr] + terrain[attr] + season[attr]);
+                if (attr >= 0 && IsSeasonallyExcluded(site, attr))
+                {
+                    weights[p] = 0;
+                }
+                else
+                {
+                    weights[p] = attr < 0 ? 50 : 1 + math.max(0, planet[attr] + terrain[attr] + season[attr]);
+                }
+
                 total += weights[p];
             }
 
@@ -302,6 +316,27 @@ namespace Cosmimera.WorldGen
             }
 
             return 0;
+        }
+
+        // REQ: planet-world.md#季節 (Data/world/p3_26_seasonal_weather_exclusion.json) — exclude impossible seasonal
+        // attributes from natural weather while keeping seasonless planets and cold bands exempt.
+        private static bool IsSeasonallyExcluded(in WeatherSite site, int attr)
+        {
+            if (!site.Season.HasValue) return false;
+            if (math.abs(site.RegionCenter.y) > 0.7f) return false;
+            if (site.TerrainId is "ice_field" or "ice_cap" or "tundra" or "glacier" or "cirque" or "moraine")
+            {
+                return false;
+            }
+
+            return site.Season.Value switch
+            {
+                Season.Spring => attr == (int)WeatherAttr.Snow || attr == (int)WeatherAttr.Heat,
+                Season.Summer => attr == (int)WeatherAttr.Snow,
+                Season.Autumn => attr == (int)WeatherAttr.Heat,
+                Season.Winter => attr == (int)WeatherAttr.Heat || attr == (int)WeatherAttr.Thunder,
+                _ => false,
+            };
         }
 
         // Value noise on an integer lattice with smoothstep blending; stands in for the reference's sine sums because
