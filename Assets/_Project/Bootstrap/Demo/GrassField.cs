@@ -545,11 +545,10 @@ namespace Cosmimera.Bootstrap.Demo
             return math.lerp(a, b, f.z);
         }
 
-        // One clump: tapered three-point blades fanned around the root, then `flowers` stems each topped with a
-        // star-shaped blossom. uv.y is the height fraction the shader bends and tints by; uv.x a per-blade random that
-        // de-phases the sway; uv2.x = 1 marks blossom vertices (ToonGrass paints them with the meadow colour).
+        // UV2.x labels blades (0), petals (1) and seed heads (2). All vertices on a head share
+        // the stem tip's bend weight and phase so gusts cannot tear the joint apart.
         // Fixed stream: every clump of a kind shares this mesh.
-        private static Mesh BuildClumpMesh(int blades, int flowers, float spread, ulong state, string name,
+        internal static Mesh BuildClumpMesh(int blades, int flowers, float spread, ulong state, string name,
             bool simpleBlades = false, float widthScale = 1f)
         {
             var rng = new Pcg32(state, Stream);
@@ -568,7 +567,30 @@ namespace Cosmimera.Bootstrap.Demo
                 float height = 0.18f + rng.NextFloat() * 0.2f;
                 float width = (0.016f + rng.NextFloat() * 0.012f) * widthScale;
                 float random = rng.NextFloat();
-                Blade(vertices, uvs, marks, indices, root, side, lean, height, width, random, simpleBlades);
+                if (simpleBlades && b < 2)
+                {
+                    Vector3 tip = Blade(vertices, uvs, marks, indices, root, side, lean, height + 0.15f, 0.009f, random);
+                    // A folded, tapered ear. The central ridge catches light even at grazing angles.
+                    int v = vertices.Count;
+                    Vector3 axis = lean * 0.42f + new Vector3(0f, 0.13f, 0f);
+                    Vector3 waist = tip + axis * 0.38f;
+                    vertices.Add(tip);
+                    vertices.Add(waist - side * 0.022f);
+                    vertices.Add(waist + new Vector3(-side.z, 0f, side.x) * 0.013f);
+                    vertices.Add(waist + side * 0.022f);
+                    vertices.Add(tip + axis);
+                    for (int k = 0; k < 5; k++)
+                    {
+                        uvs.Add(new Vector2(random, 1f));
+                        marks.Add(new Vector2(2f, k == 2 || k == 4 ? 1f : 0f));
+                    }
+                    indices.AddRange(new[] { v, v + 1, v + 2, v, v + 2, v + 3,
+                        v + 1, v + 4, v + 2, v + 2, v + 4, v + 3 });
+                }
+                else
+                {
+                    Blade(vertices, uvs, marks, indices, root, side, lean, height, width, random, simpleBlades);
+                }
             }
 
             for (int f = 0; f < flowers; f++)
@@ -582,33 +604,33 @@ namespace Cosmimera.Bootstrap.Demo
                 // Taller than the blades (≤ 0.38): the blossoms must sit on top of the sward, not inside it.
                 float height = 0.36f + rng.NextFloat() * 0.18f;
                 float random = rng.NextFloat();
-                Blade(vertices, uvs, marks, indices, root, side, lean, height, 0.007f, random);
-
-                // Star blossom: ten rim points alternating petal tip and notch, tipped a little off level.
-                Vector3 head = root + lean + new Vector3(0f, height, 0f);
+                Vector3 head = Blade(vertices, uvs, marks, indices, root, side, lean, height, 0.007f, random);
+                int petals = 4 + f % 3;
+                int points = petals * 3;
+                float cup = f % 3 == 0 ? 0.42f : 0.18f;
                 float petal = 0.055f + rng.NextFloat() * 0.03f;
                 float turn = rng.NextFloat() * 2f * math.PI;
                 var tilt = new Vector3(rng.NextFloat() - 0.5f, 0f, rng.NextFloat() - 0.5f) * 0.6f;
                 int centre = vertices.Count;
-                vertices.Add(head + new Vector3(0f, 0.008f, 0f));
+                vertices.Add(head);
                 uvs.Add(new Vector2(random, 1f));
                 marks.Add(new Vector2(1f, 1f)); // y = 1: the blossom's heart
-                for (int k = 0; k < 10; k++)
+                for (int k = 0; k < points; k++)
                 {
-                    float a = turn + k * math.PI / 5f;
-                    float r = (k & 1) == 0 ? petal : petal * 0.45f;
+                    float a = turn + k * 2f * math.PI / points;
+                    float r = petal * (k % 3 == 0 ? 0.49f : 1f);
                     var rim = new Vector3(math.cos(a) * r, 0f, math.sin(a) * r);
-                    rim.y = Vector3.Dot(rim, tilt);
+                    rim.y = Vector3.Dot(rim, tilt) + r * cup * (k % 3 == 1 ? 1.2f : 0.8f);
                     vertices.Add(head + rim);
                     uvs.Add(new Vector2(random, 1f));
-                    marks.Add(new Vector2(1f, 0f));
+                    marks.Add(new Vector2(1f, k % 3 == 0 ? 0.32f : 0f));
                 }
 
-                for (int k = 0; k < 10; k++)
+                for (int k = 0; k < points; k++)
                 {
                     indices.Add(centre);
                     indices.Add(centre + 1 + k);
-                    indices.Add(centre + 1 + (k + 1) % 10);
+                    indices.Add(centre + 1 + (k + 1) % points);
                 }
             }
 
@@ -622,7 +644,7 @@ namespace Cosmimera.Bootstrap.Demo
             return mesh;
         }
 
-        private static void Blade(List<Vector3> vertices, List<Vector2> uvs, List<Vector2> marks, List<int> indices,
+        private static Vector3 Blade(List<Vector3> vertices, List<Vector2> uvs, List<Vector2> marks, List<int> indices,
             Vector3 root, Vector3 side, Vector3 lean, float height, float width, float random, bool simple = false)
         {
             int v = vertices.Count;
@@ -638,7 +660,7 @@ namespace Cosmimera.Bootstrap.Demo
                 indices.Add(v);
                 indices.Add(v + 2);
                 indices.Add(v + 1);
-                return;
+                return vertices[v + 2];
             }
 
             vertices.Add(root - side * width);
@@ -663,6 +685,7 @@ namespace Cosmimera.Bootstrap.Demo
             indices.Add(v + 2);
             indices.Add(v + 4);
             indices.Add(v + 3);
+            return vertices[v + 4];
         }
     }
 }

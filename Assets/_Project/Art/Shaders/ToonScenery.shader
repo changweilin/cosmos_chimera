@@ -147,6 +147,17 @@ Shader "Cosmimera/ToonScenery"
                 float patch = CosmiNoise(i.paint.xyz * 1.9) * 0.7 + CosmiNoise(i.paint.xyz * 6.1 + 5.0) * 0.3;
                 albedo *= lerp(0.93, 1.06, smoothstep(0.42, 0.58, patch));
 
+                // Use the planet normal even on merged far meshes. Break the snowline at brush
+                // boundaries so snow rests on crown lobes and ledges, leaving bark and walls exposed.
+                float4 weather = _CosmiSceneryWeather;
+                float3 up = SafeNormalize(i.positionWS - _CosmiPlanet.xyz);
+                float shelf = saturate(dot(n, up) + (patch - 0.5) * 0.68);
+                float snow = smoothstep(0.12, 0.72, weather.x * shelf);
+                float wet = weather.y * (1.0 - snow);
+                albedo *= 1.0 - wet * (0.31 - 0.14 * shelf);
+                albedo = lerp(albedo, half3(0.68, 0.44, 0.21), weather.z * shelf * (1.0 - wet) * 0.76);
+                albedo = lerp(albedo, half3(0.74, 0.86, 0.98) * (0.86 + 0.24 * patch), snow);
+
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 float cloudLight = CosmiCloudLight(i.positionWS);
                 half3 lit = CosmiToonLit(albedo, n, i.positionWS, light.color, light.direction, light.shadowAttenuation,
@@ -160,6 +171,10 @@ Shader "Cosmimera/ToonScenery"
                 }
 
                 float fresnel = 1.0 - saturate(dot(n, view));
+                float glint = smoothstep(0.93, 0.995, dot(n, SafeNormalize(view + light.direction)));
+                float sparkle = weather.w * smoothstep(0.69, 0.81, patch) * shelf;
+                lit += light.color * light.shadowAttenuation * cloudLight *
+                    (wet * (glint * 0.43 + fresnel * fresnel * shelf * 0.11) + sparkle * half3(0.48, 0.72, 1.0));
                 float rim = smoothstep(0.62, 0.78, fresnel) * saturate(dot(n, light.direction) + 0.3);
                 lit += _CosmiSkyHorizon.rgb * (rim * 0.18 * CosmiRimGain() * _CosmiSkyHorizon.a);
 

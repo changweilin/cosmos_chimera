@@ -42,6 +42,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _WaterTint;    // rgb = surface tint, a = opacity looking straight down
     float _WaterGlow;    // 0 = reflective water, 1 = self-lit (lava)
     float _GrassHeight;  // blade height multiplier
+    float4 _GrassSeason; // spring, summer, autumn, winter
     float _GrassFade;    // distance (m) at which blades have shrunk to nothing
     float _StrokeStrength; // 0 = no brush texture (unset materials, tests): every stroke term below scales with it
     float _StrokeScale;    // tiles per metre of the fine stroke layer

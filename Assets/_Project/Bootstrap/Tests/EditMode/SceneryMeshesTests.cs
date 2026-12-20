@@ -37,6 +37,34 @@ namespace Cosmimera.Bootstrap.Tests
             _meshes.Clear();
         }
 
+        [TestCase(12, 0, true, 2)]
+        [TestCase(10, 7, false, 7)]
+        [TestCase(14, 0, false, 0)]
+        public void Grass_heads_share_the_stem_tip_and_wind_phase(int blades, int flowers, bool simple, int heads)
+        {
+            Mesh mesh = GrassField.BuildClumpMesh(blades, flowers, 0.4f, 123ul, "test", simple);
+            _meshes.Add(mesh);
+            Vector3[] points = mesh.vertices;
+            Vector2[] wind = mesh.uv;
+            Vector2[] marks = mesh.uv2;
+            var tips = new HashSet<(Vector3, Vector2)>();
+            var phases = new HashSet<float>();
+            for (int i = 0; i < points.Length; i++)
+            {
+                if (marks[i].x == 0f)
+                {
+                    if (wind[i].y == 1f) tips.Add((points[i], wind[i]));
+                    continue;
+                }
+
+                Assert.That(wind[i].y, Is.EqualTo(1f));
+                if (phases.Add(wind[i].x))
+                    Assert.That(tips.Contains((points[i], wind[i])), Is.True, $"detached head at {i}");
+            }
+
+            Assert.That(phases.Count, Is.EqualTo(heads));
+        }
+
         [TestCaseSource(nameof(Every))]
         public void Every_variant_builds_deterministically_and_keeps_every_mesh_contract(SceneryArchetype archetype, int variant)
         {

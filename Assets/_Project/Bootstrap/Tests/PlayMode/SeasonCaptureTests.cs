@@ -164,6 +164,7 @@ namespace Cosmimera.Bootstrap.Tests
                 RenderSettings.fogStartDistance = 120f;
                 RenderSettings.fogEndDistance = 700f;
                 string name = "season-" + season.ToString().ToLowerInvariant();
+                session.CaptureSwardForTests(System.IO.Path.Combine(logs, name + "-sward.png"), toward);
                 session.CaptureGroundForTests(System.IO.Path.Combine(logs, name + "-near.png"), toward, 14f, 7f);
                 session.CaptureGroundForTests(System.IO.Path.Combine(logs, name + "-far.png"), -toward, 40f, 24f);
                 Object.Destroy(session.gameObject);

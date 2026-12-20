@@ -373,6 +373,8 @@ namespace Cosmimera.Bootstrap.Demo
             var m = new Material(shader) { enableInstancing = true };
             Fill(m, p, config, reliefM, season);
             m.SetFloat("_GrassHeight", p.GrassHeight);
+            m.SetVector("_GrassSeason", new Vector4(season == Season.Spring ? 1f : 0f,
+                season == Season.Summer ? 1f : 0f, season == Season.Autumn ? 1f : 0f, season == Season.Winter ? 1f : 0f));
             m.SetFloat("_GrassFade", fadeM);
             return m;
         }

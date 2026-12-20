@@ -7,6 +7,7 @@ Shader "Cosmimera/ToonGrass"
     Properties
     {
         _GrassHeight ("Blade Height Scale", Float) = 1
+        [HideInInspector] _GrassSeason ("Season", Vector) = (0, 1, 0, 0)
         _GrassFade ("Fade Distance (m)", Float) = 32
         // Biome layout shared with ToonTerrain (CosmiBiome.hlsl). Declared here, not just in the CBUFFER: a property
         // missing from this block reads as 0 on instanced draws, which turned every blade black.
@@ -59,7 +60,7 @@ Shader "Cosmimera/ToonGrass"
             {
                 float4 positionOS : POSITION;
                 float2 uv : TEXCOORD0; // x = per-blade random, y = 0 at the root … 1 at the tip
-                float2 bloom : TEXCOORD1; // x = 1 on a blossom (flower clumps only; 0 elsewhere), y = 1 at its heart
+                float2 bloom : TEXCOORD1; // x = blade / blossom / ear, y = heart or ridge
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -101,7 +102,16 @@ Shader "Cosmimera/ToonGrass"
                     return o;
                 }
 
-                float3 up = normalize(root - _PlanetCenter.xyz);
+                float3 radial = root - _PlanetCenter.xyz;
+                float altitude = length(radial) - _Radius;
+                float3 up = normalize(radial);
+                float bank = 1.0 - smoothstep(1.2, 4.5, altitude);
+                float upland = smoothstep(0.32, 0.72, altitude / max(_Relief, 0.01));
+                float4 weather = _CosmiSceneryWeather;
+                // Rescale the entire stem and head together. Shore reeds stand above the sward,
+                // alpine grass hugs the slope and snow weighs down the tallest stems first.
+                size *= (1.0 + bank * 0.32 - upland * 0.29 + _GrassSeason.y * 0.09 - _GrassSeason.w * 0.21)
+                    * (1.0 - weather.x * 0.28 - weather.y * 0.06);
                 float h = i.uv.y;
                 float3 local = i.positionOS.xyz;
                 local.y *= size;
@@ -132,20 +142,37 @@ Shader "Cosmimera/ToonGrass"
                 ws += lean * h2 - up * (dot(lean, lean) * h2 * 0.45 + push * h2 * 0.25);
 
                 half3 albedo;
-                if (i.bloom.x > 0.5)
+                if (i.bloom.x > 1.5)
+                {
+                    half3 seed = lerp(_Mid.rgb, half3(0.91, 0.59, 0.17),
+                        dot(_GrassSeason, float4(0.15, 0.44, 0.86, 0.38)));
+                    seed = lerp(seed, half3(0.45, 0.21, 0.09), bank * 0.7);
+                    albedo = lerp(seed, _Snow.rgb, 0.36 * i.bloom.y + 0.26 * _GrassSeason.w);
+                }
+                else if (i.bloom.x > 0.5)
                 {
                     half3 petal = CosmiBloomColor(up, i.uv.x) * lerp(0.92, 1.08, frac(i.uv.x * 7.3));
-                    albedo = lerp(petal, half3(1.0, 0.82, 0.25), i.bloom.y * 0.8);
+                    albedo = lerp(petal * (0.91 - i.bloom.y * 0.58), half3(0.94, 0.43, 0.04), i.bloom.y * i.bloom.y);
                 }
                 else
                 {
                     CosmiGround g = CosmiGroundAt(root, up);
                     half3 ground = CosmiBiomeColorVertex(root, g);
                     half3 tipColor = ground * half3(1.16, 1.2, 0.9) + half3(0.012, 0.024, 0.0);
-                    albedo = lerp(ground * 0.93, tipColor, h); // mean ≈ ground: no edge where grass streams out
+                    tipColor *= lerp(half3(0.81, 1.08, 1.19), half3(1.24, 1.02, 0.79), i.uv.x);
+                    tipColor = lerp(tipColor, half3(0.14, 0.43, 0.32), bank * 0.38);
+                    tipColor = lerp(tipColor, half3(0.76, 0.38, 0.09), upland * 0.22 + _GrassSeason.z * i.uv.x * 0.48);
+                    tipColor += half3(0.026, 0.045, 0.018) * _GrassSeason.x * i.uv.x;
+                    albedo = lerp(ground * half3(0.68, 0.77, 0.92), tipColor, h);
                     albedo += gust * _CosmiWind.x * h * 0.07; // gust fronts flash the pale underside
                 }
 
+                float exposed = h * (0.52 + 0.48 * i.uv.x);
+                albedo *= 1.0 - weather.y * 0.24;
+                albedo += weather.y * gust * exposed * exposed * half3(0.17, 0.23, 0.29);
+                albedo = lerp(albedo, _Shore.rgb, weather.z * (1.0 - weather.y) * (0.68 - 0.38 * h));
+                albedo = lerp(albedo, _Snow.rgb, smoothstep(0.08, 0.65, weather.x * exposed));
+                albedo += weather.w * step(0.89, i.uv.x) * h * half3(0.32, 0.56, 0.72);
                 o.positionWS = ws;
                 o.rootWS = root;
                 o.positionCS = TransformWorldToHClip(ws);

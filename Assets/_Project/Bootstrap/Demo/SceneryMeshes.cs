@@ -798,6 +798,10 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 Twig(twigs, fork, lobe.Centre, lobe.Radii.x * 0.047f);
                 float turn = rng.NextFloat() * math.PI * 2f;
+                // A shaded inner mass holds the silhouette when individual leaves become
+                // subpixel. Keep the outer shoots open to backlight, especially on birches.
+                Blob(leaves, lobe.Centre, lobe.Radii * new float3(0.71f, 0.58f, 0.71f), 0,
+                    d => Tint(0.78f + d.y * 0.17f, 0.92f - d.y * 0.08f), turn / (2f * math.PI));
                 int shoots = lobe.Detail * 7;
                 for (int i = 0; i < shoots; i++)
                 {
@@ -815,7 +819,8 @@ namespace Cosmimera.Bootstrap.Demo
                         float bearing = a + ((j & 1) == 0 ? 1f : -1f) * (0.88f - 0.38f * u);
                         float length = lobe.Radii.x * (0.58f - u * 0.19f + Signed(ref rng) * 0.06f);
                         float tone = math.lerp(0.72f, 1.05f, math.saturate((root.y - bottomY) / (topY - bottomY)));
-                        CrownBlade(leaves, root, bearing, length, y * 0.44f - u * 0.38f, widthRatio, tone, phase);
+                        float breadth = widthRatio * (1.46f - 0.4f * u);
+                        CrownBlade(leaves, root, bearing, length, y * 0.44f - u * 0.38f, breadth, tone, phase);
                     }
                 }
             }

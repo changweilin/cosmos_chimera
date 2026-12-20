@@ -14,6 +14,7 @@ namespace Cosmimera.Bootstrap.Demo
     public sealed partial class RunSession
     {
         private static readonly int IceWeatherId = Shader.PropertyToID("_IceWeather");
+        private static readonly int SceneryWeatherId = Shader.PropertyToID("_CosmiSceneryWeather");
         private static readonly int MazeExoticId = Shader.PropertyToID("_MazeExotic");
         private static readonly int SurfaceWeatherId = Shader.PropertyToID("_SurfaceWeather");
         private static readonly int DuneWeatherId = Shader.PropertyToID("_DuneWeather");
@@ -300,6 +301,16 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void UpdateSurfaceWeather(WeatherProfile profile, WeatherState state, WeatherState mazeState)
         {
+            // Instanced grass and cached prop materials follow the same deposits without per-renderer updates.
+            var cover = new Vector4(
+                profile.GroundCoverPermille(GroundDeposit.Snow),
+                profile.GroundCoverPermille(GroundDeposit.Water),
+                profile.GroundCoverPermille(GroundDeposit.Sand),
+                mazeState.Exotic == WeatherKind.DiamondDust ? mazeState.ExoticStrengthPermille : 0) * 0.001f;
+            Shader.SetGlobalVector(SceneryWeatherId, new Vector4(
+                math.saturate(cover.x + state.SnowPermille * 0.00018f),
+                math.saturate(cover.y + state.RainPermille * 0.00065f),
+                math.saturate(cover.z + state.SandPermille * 0.00025f), cover.w));
             if (_terrainMaterial != null)
             {
                 _terrainMaterial.SetFloat(SaltSprayId, state.Exotic == WeatherKind.SaltSpray ? state.ExoticStrengthPermille * 0.001f : 0f);
@@ -308,11 +319,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _terrainMaterial.SetFloat(RadDustId, state.Exotic == WeatherKind.RadDust ? state.ExoticStrengthPermille * 0.001f : 0f);
                 _terrainMaterial.SetFloat(AirborneAshId, state.Exotic == WeatherKind.VolcanicAsh ? state.ExoticStrengthPermille * 0.001f : 0f);
                 _terrainMaterial.SetFloat(AshCoverId, profile.GroundCoverPermille(GroundDeposit.Ash) * 0.001f);
-                _terrainMaterial.SetVector(IceWeatherId, new Vector4(
-                    profile.GroundCoverPermille(GroundDeposit.Snow),
-                    profile.GroundCoverPermille(GroundDeposit.Water),
-                    profile.GroundCoverPermille(GroundDeposit.Sand),
-                    mazeState.Exotic == WeatherKind.DiamondDust ? mazeState.ExoticStrengthPermille : 0) * 0.001f);
+                _terrainMaterial.SetVector(IceWeatherId, cover);
                 _terrainMaterial.SetVector(DuneWeatherId, new Vector4(state.WindPermille, state.SandPermille,
                     state.Exotic == WeatherKind.Tornado ? state.ExoticStrengthPermille : 0,
                     state.Exotic == WeatherKind.CrystalDust ? state.ExoticStrengthPermille : 0) * 0.001f);

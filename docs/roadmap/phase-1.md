@@ -16,7 +16,7 @@ Docs: `../architecture/planet-tech.md`, `../decisions/ADR-0001-cube-sphere.md`
 | P1-09 | GPU-instanced grass/vegetation + wind | 100k blades at 60 fps (mandatory review) | 🟨 |
 | P1-10 | Radius tier switching (`R=320/640/1280`) | All three walkable; horizon matches formula | ✅ |
 | P1-11 | Procedural stroke texture & triplanar biome blending (`CosmiBiome.hlsl`) | Approved screenshots; `_StrokeStrength=0` disables strokes | ✅ |
-| P1-12 | Dense grass ring & seasonal flower meadows (`GrassField`; `Logs/meadow-*.png`, 6 captured). Pending: Steam Deck perf test | Steam Deck 800p >= 30 fps; screenshot approval (mandatory review) | 🟨 |
+| P1-12 | Dense grass ring, shore and upland grasses, seasonal seed heads and cupped flowers, weather on foliage and rock (`Logs/meadow-*.png`, `Logs/season-*-sward.png`). Pending: Steam Deck perf test | Steam Deck 800p >= 30 fps; screenshot approval (mandatory review) | 🟨 |
 | P1-13 | Water: shore foam, refraction, caustics, wind-driven waves (`SeaWaves`). Pending: user pick from `Logs/sea-*.png` (18 captured) | Wave physics tests pass; user picks `Logs/sea-*.png` (mandatory review) | 🟨 |
 | P1-14 | Height fog & sun shafts (`VolumetricAtmosphere`, weather-tinted). Pending: user pick from `Logs/volfog-*.png` (21 captured) & Deck perf | Screenshot approval (`Logs/volfog-*.png`); Steam Deck >= 30 fps | 🟦 |
 | P1-15 | Far scenery low-poly merged LOD beyond 90 m (`FarScenery`) | Trees/buildings visible past 90 m; Deck perf pending | ✅ |

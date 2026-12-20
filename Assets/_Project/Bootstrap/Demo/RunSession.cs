@@ -4015,6 +4015,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void OnDestroy()
         {
+            Shader.SetGlobalVector(SceneryWeatherId, Vector4.zero);
             DisposeMultiplayerRoom();
             _weatherView?.Dispose();
             _vortexView?.Dispose();

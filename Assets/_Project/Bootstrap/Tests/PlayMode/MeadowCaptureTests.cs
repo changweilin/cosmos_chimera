@@ -142,6 +142,24 @@ namespace Cosmimera.Bootstrap.Tests
                 session.CaptureGroundForTests(System.IO.Path.Combine(logs, name + "-near.png"), along, 5f, 1.6f);
                 session.CaptureGroundForTests(System.IO.Path.Combine(logs, name + "-low.png"), -along, 3f, 0.7f);
                 session.CaptureGroundForTests(System.IO.Path.Combine(logs, name + "-far.png"), along, 26f, 12f);
+                foreach (WeatherAttr attr in new[] { WeatherAttr.Clouds, WeatherAttr.Rain, WeatherAttr.Snow, WeatherAttr.Sand })
+                {
+                    var values = new int[WeatherField.AttrCount];
+                    if (attr != WeatherAttr.Clouds) values[(int)attr] = 900;
+                    if (attr is WeatherAttr.Rain or WeatherAttr.Snow) values[(int)WeatherAttr.Clouds] = 1000;
+                    int[] deposits = { attr == WeatherAttr.Rain ? 420 : 0, attr == WeatherAttr.Snow ? 580 : 0,
+                        attr == WeatherAttr.Sand ? 520 : 0, 0 };
+                    session.PreviewClimateForTests(WeatherDynamics.Resolve(values), deposits);
+                    yield return null;
+                    yield return null;
+                    var weather = Shader.GetGlobalVector("_CosmiSceneryWeather");
+                    Assert.That(weather.x, Is.GreaterThanOrEqualTo(deposits[1] * 0.001f));
+                    Assert.That(weather.y, Is.GreaterThanOrEqualTo(deposits[0] * 0.001f));
+                    Assert.That(weather.z, Is.GreaterThanOrEqualTo(deposits[2] * 0.001f));
+                    string label = attr == WeatherAttr.Clouds ? "clear" : attr.ToString().ToLowerInvariant();
+                    session.CaptureSwardForTests(System.IO.Path.Combine(logs, name + "-" + label + ".png"), along);
+                }
+                session.PreviewClimateForTests(null);
                 shotsTaken++;
                 Object.Destroy(session.gameObject);
                 yield return null;
