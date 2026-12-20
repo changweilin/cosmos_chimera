@@ -105,7 +105,11 @@ namespace Cosmimera.Bootstrap.Demo
 
             Mesh mesh = data.ToMesh("Prop_" + shape + "_" + variant);
             // PA-17: Release CPU mesh copy at runtime; keep readable in EditMode tests.
-            if (Application.isPlaying)
+            if (Application.isPlaying
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                && !SceneryMeshes.MeshData.KeepMeshReadableForTests
+#endif
+               )
             {
                 mesh.UploadMeshData(true);
             }

@@ -131,7 +131,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         // Cool desaturated cel-slate reads as knocked-out without flat untextured Unity grey.
-        private static readonly Color FaintedColor = new Color(0.46f, 0.49f, 0.56f);
+        internal static readonly Color FaintedColor = new Color(0.46f, 0.49f, 0.56f);
         // PA-23-03: Crisp warm-ivory eye focus colour for immediate +Z facing readability.
         private static readonly Color EyeFocusColor = new Color(1.00f, 0.96f, 0.80f);
 

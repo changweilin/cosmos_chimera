@@ -188,7 +188,11 @@ namespace Cosmimera.Bootstrap.Tests.PlayMode
 
             ICreatureView view = factory.Create(new CreatureViewRequest(unmodeled, false, SpawnRole.Normal, 0.4f));
             Assert.That(view is IAnimatedCreatureView, Is.False, "unmodeled line should fall back to procedural view");
-            Assert.That(view.Root.Find("Torso"), Is.Not.Null);
+            MeshFilter fallbackMf = view.Root.GetComponent<MeshFilter>();
+            Mesh fallbackMesh = fallbackMf != null ? fallbackMf.sharedMesh : null;
+            Assert.That(fallbackMesh, Is.Not.Null);
+            Assert.That(fallbackMesh.name, Is.EqualTo("ProcCreature_" + unmodeled.Id));
+            Assert.That(view.Root.GetComponent<MeshRenderer>(), Is.Not.Null);
             yield return null;
 
             view.Dispose();

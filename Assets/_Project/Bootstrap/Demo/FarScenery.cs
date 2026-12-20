@@ -105,6 +105,10 @@ namespace Cosmimera.Bootstrap.Demo
         private float3 _lastFocus = new float3(float.NaN);
         private bool _configured;
 
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        internal bool KeepMeshReadableForTests { get; set; }
+#endif
+
 
         /// <summary>Number of tiles whose mesh is built, for tests and diagnostics.</summary>
         /// <remarks>Pre: none. Post: ≥ 0. Side effects: none.</remarks>
@@ -367,7 +371,11 @@ namespace Cosmimera.Bootstrap.Demo
             tile.Mesh.SetTriangles(_triangles, 0);
             tile.Mesh.RecalculateBounds();
             // PA-24: Drop CPU-side tile mesh buffers at runtime while preserving EditMode test readability.
-            if (Application.isPlaying && tile.Mesh.isReadable)
+            if (Application.isPlaying && tile.Mesh.isReadable
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                && !KeepMeshReadableForTests
+#endif
+               )
             {
                 tile.Mesh.UploadMeshData(true);
             }

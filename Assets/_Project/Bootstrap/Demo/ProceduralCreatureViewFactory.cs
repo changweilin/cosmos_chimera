@@ -17,7 +17,7 @@ namespace Cosmimera.Bootstrap.Demo
     internal sealed class ProceduralCreatureViewFactory : ICreatureViewFactory
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        private static readonly Color FaintedCelTint = new Color(0.56f, 0.58f, 0.64f, 1f);
+        internal static readonly Color FaintedCelTint = new Color(0.56f, 0.58f, 0.64f, 1f);
 
         private readonly Shader _toonShader;
         private Material _sharedStandardMat;

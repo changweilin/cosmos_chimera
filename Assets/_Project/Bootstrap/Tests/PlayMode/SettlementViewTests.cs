@@ -57,6 +57,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(shader, Is.Not.Null);
             Shader props = scenery ? Shader.Find("Cosmimera/ToonScenery") : null;
             Assert.That(!scenery || props != null, Is.True);
+            view.KeepMeshReadableForTests = true;
             view.Configure(Planet, layout, ground, shader, props, planetTypeId, seed);
             return view;
         }
@@ -269,7 +270,9 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     float3 world = (float3)road.transform.TransformPoint(vertices[i]);
                     float3 dir = Planet.ToDirection(world);
-                    Assert.That(Planet.Altitude(world) - Hills(dir), Is.EqualTo(RoadLiftM).Within(2e-3f), road.name + " vertex " + i);
+                    Assert.That(Planet.Altitude(world) - Hills(dir),
+                        Is.InRange(RoadLiftM - 2e-3f, RoadLiftM + SettlementView.MaxCurbLiftM + 2e-3f),
+                        road.name + " vertex " + i);
                     Assert.That(math.dot((float3)normals[i], dir), Is.GreaterThan(0f), road.name + " normal " + i);
                 }
             }

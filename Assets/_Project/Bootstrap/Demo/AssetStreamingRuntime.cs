@@ -4,6 +4,7 @@ using System.Diagnostics;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Lobby;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Cosmimera.Bootstrap.Demo
 {
@@ -91,7 +92,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             _warmupSteps++;
             _warmupWatch.Restart();
-            if (_variantCollection != null && !_variantCollection.isWarmedUp)
+            // FENCE: Unity's Null graphics device (-nographics / dedicated server) treats WarmUpProgressively as a no-op and never flips isWarmedUp to true · verify by running AssetStreamingBenchmarkTests with -nographics · P7-08
+            if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null &&
+                _variantCollection != null && !_variantCollection.isWarmedUp)
             {
                 // Warm 1 variant per frame: complex URP toon shaders can stall a frame if batched 4-at-a-time.
                 _variantCollection.WarmUpProgressively(1);

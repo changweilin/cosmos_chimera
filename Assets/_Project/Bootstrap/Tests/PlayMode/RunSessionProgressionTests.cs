@@ -141,7 +141,7 @@ namespace Cosmimera.Bootstrap.Tests
             Kill(run.Session, env, ally);
             run.Session.SyncViewsForTests();
             Assert.That(views.Fainted, Is.GreaterThan(0), "SyncViews shows the fielded fainted ally");
-            Assert.That(views.Roots[ally].GetComponent<Renderer>().sharedMaterial.color, Is.EqualTo(Color.gray));
+            AssertColor(views.Roots[ally].GetComponent<Renderer>().sharedMaterial.color, PlaceholderCreatureViewFactory.FaintedColor);
 
             Object.Destroy(run.Session.gameObject);
             yield return null;
@@ -162,7 +162,7 @@ namespace Cosmimera.Bootstrap.Tests
             GameObject root = views.Roots[ally];
             Assert.That(session.isActiveAndEnabled, Is.True);
             Assert.That(before.Fielded && !before.IsFainted, Is.True);
-            Assert.That(root.GetComponent<Renderer>().sharedMaterial.color, Is.Not.EqualTo(Color.gray));
+            Assert.That(root.GetComponent<Renderer>().sharedMaterial.color, Is.Not.EqualTo(PlaceholderCreatureViewFactory.FaintedColor));
             Assert.That(views.FaintedRoots.Contains(root), Is.False);
 
             Kill(session, env, ally);
@@ -182,7 +182,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(before.IsFainted, Is.False, "the earlier unit snapshot stays detached");
             Assert.That(views.FaintedRoots.Contains(root), Is.True, "Unity Update must show this ally fainted");
             Assert.That(root.activeSelf, Is.True, "the fielded fainted ally stays visible");
-            Assert.That(root.GetComponent<Renderer>().sharedMaterial.color, Is.EqualTo(Color.gray));
+            AssertColor(root.GetComponent<Renderer>().sharedMaterial.color, PlaceholderCreatureViewFactory.FaintedColor);
             Assert.That(Vector3.Distance(root.transform.position, after.Position), Is.LessThan(1e-5f));
         }
 
@@ -303,6 +303,11 @@ namespace Cosmimera.Bootstrap.Tests
             // does not start a fight by itself. Habits are drawn per individual: tier 0 alone no longer guarantees it.
             ulong seed = FindSeed(env, p =>
             {
+                RunPlan fast = EcologyFast(env, p);
+                if (!Tier0Normals(p, null).Exists(i => IsAvoidant(fast, i)))
+                {
+                    return false;
+                }
                 RunPlan e = Ecology(env, p);
                 return Tier0Normals(p, null).Exists(i => IsAvoidant(e, i));
             });
@@ -417,6 +422,8 @@ namespace Cosmimera.Bootstrap.Tests
             yield return Launch(env, seed, env.Progression.XpThreshold(10), run, ids: new[] { 6, 5, 4, 3, 2, 1 });
             RunSession s = run.Session;
             ParkAt(s, Quiet(s, plan.Quest[0].Region));
+            Step(s);
+            Assert.That(ActiveSlots(s), Is.EqualTo(new[] { 0, 1 }), "refill fields slot 1 before slot 0 is knocked out");
             Kill(s, env, s.PartyUnitsForTests[0]);
             Kill(s, env, target);
             int[] before = Exp(s);
@@ -593,6 +600,8 @@ namespace Cosmimera.Bootstrap.Tests
             {
                 var rng = new Pcg32(p.Seed, 'D');
                 return rules.TryRoll(SpawnRole.Boss, p.Elements.Elements, p.Elements.Percents, ref rng, out _) &&
+                       EcologyFast(env, p).Spawns.Any(sp => IsCharger(env, sp) &&
+                                                            BorderCrossingM(p, sp.Direction, p.BossRegion) <= ChargerReachM) &&
                        Ecology(env, p).Spawns.Any(sp => IsCharger(env, sp) &&
                                                         BorderCrossingM(p, sp.Direction, p.BossRegion) <= ChargerReachM);
             });
@@ -921,10 +930,20 @@ namespace Cosmimera.Bootstrap.Tests
             return float.MaxValue;
         }
 
-        // Habits are drawn by RunEcology.Apply, which RunSession runs after RunPlanner. With Landforms off the habitat
-        // function depends only on the planet type, and a habit never depends on where a spawn is relocated to.
-        private static RunPlan Ecology(Env env, RunPlan p) =>
+        private static RunPlan EcologyFast(Env env, RunPlan p) =>
             RunEcology.Apply(p, env.Wild, Radius, TemplatePlanner.HabitatAt(null, env.Type.Id), null);
+
+        // Habits are drawn by RunEcology.Apply, which RunSession runs after RunPlanner. With Landforms off the habitat
+        // function depends only on the planet type; settlement clearance matches RunSession.Configure so relocation matches.
+        private static RunPlan Ecology(Env env, RunPlan p)
+        {
+            var config = new PlanetConfig(Radius, float3.zero);
+            PlanetHeight height = PlanetHeight.ForPlanet(config, p.Seed);
+            RunLayout layout = SettlementPlanner.Generate(config, p, null, height.Sample);
+            var clearance = new LayoutClearance(config, layout, 1.5f);
+            return RunEcology.Apply(p, env.Wild, Radius, TemplatePlanner.HabitatAt(null, env.Type.Id), null,
+                clearance.IsInsideSettlement);
+        }
 
         // The spawn and everything within the widest territory (dominant, 28 m) of it is Avoidant: a packmate's
         // territory would otherwise start the fight.
@@ -1027,8 +1046,12 @@ namespace Cosmimera.Bootstrap.Tests
             return def;
         }
 
-        private static RunPlan PlanFor(Env env, ulong seed) =>
-            RunPlanner.Generate(new PlanetConfig(Radius, float3.zero), seed, env.Type, CreatureStage.Adult, env.Wild, env.Vocab, null);
+        private static RunPlan PlanFor(Env env, ulong seed)
+        {
+            Season? season = SeasonEcologyRuntime.ResolveProfile(null, seed, env.Type != null ? env.Type.Id : null)?.Season;
+            return RunPlanner.Generate(new PlanetConfig(Radius, float3.zero), seed, env.Type, CreatureStage.Adult,
+                env.Wild, env.Vocab, null, 0f, season);
+        }
 
         // Same inputs as RunSession.Configure with Landforms off (isLand == null), so the session builds exactly this plan.
         private static ulong FindSeed(Env env, System.Func<RunPlan, bool> suitable)
@@ -1418,11 +1441,15 @@ namespace Cosmimera.Bootstrap.Tests
             var table = (DestructibleTable)typeof(RunSession).GetField("_objectTable", Private).GetValue(s);
             var encounter = (Encounter)typeof(RunSession).GetField("_encounter", Private).GetValue(s);
             var rig = (PlanetRig)typeof(RunSession).GetField("_rig", Private).GetValue(s);
+            var control = (WeatherControl)typeof(RunSession).GetField("_weatherControl", Private).GetValue(s);
+            var service = (WeatherService)typeof(RunSession).GetField("_weather", Private).GetValue(s);
             var candidates = new List<DestructibleCandidate>();
             objects.Query(s.PlayerPositionForTests, 90f, candidates);
             DestructibleCandidate grass = candidates.First(c => objects.NameKey(c) == "ui.object.tall_grass");
             float3 grassUp = rig.Config.ToDirection(grass.Center);
             Assert.That(objects.HasGrassCover(grassUp), Is.True, "the fixture uses an intact generated clump");
+            Assert.That(control.TryApply(service.RegionAt(grassUp), WeatherKind.Clear, s.NowMsForTests, true, false, false),
+                Is.EqualTo(WeatherControlResult.Applied));
 
             // Isolate detection from the run's generated packs and the two exposed party members.
             EncounterUnit wild = encounter.Units.Where(u => u.Side == EncounterSide.Wild)
@@ -1439,9 +1466,23 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(math.length(velocity - grassUp * math.dot(velocity, grassUp)),
                 Is.LessThanOrEqualTo(Encounter.SlowStealthSpeedThresholdMs));
             float angle = territoryM * 0.75f / rig.Config.Radius;
-            float3 wildAt = math.normalize(grassUp * math.cos(angle) + PlanetFrame.FromUp(grassUp).East * math.sin(angle));
-            typeof(EncounterUnit).GetProperty(nameof(EncounterUnit.Position)).SetValue(wild,
-                rig.Config.ToWorld(wildAt, rig.Height.Sample(wildAt) + wild.BodyRadiusM));
+            PlanetFrame grassFrame = PlanetFrame.FromUp(grassUp);
+            float3[] cardinals = { grassFrame.East, grassFrame.North, -grassFrame.East, -grassFrame.North };
+            float3 wildAt = math.normalize(grassUp * math.cos(angle) + cardinals[0] * math.sin(angle));
+            float3 wildWorld = rig.Config.ToWorld(wildAt, rig.Height.Sample(wildAt) + wild.BodyRadiusM);
+            float3 playerWorld = rig.Config.ToWorld(grassUp, rig.Height.Sample(grassUp));
+            for (int i = 0; i < cardinals.Length; i++)
+            {
+                float3 candidateAt = math.normalize(grassUp * math.cos(angle) + cardinals[i] * math.sin(angle));
+                float3 candidateWorld = rig.Config.ToWorld(candidateAt, rig.Height.Sample(candidateAt) + wild.BodyRadiusM);
+                if (!objects.HasTreeCover(candidateWorld, playerWorld))
+                {
+                    wildAt = candidateAt;
+                    wildWorld = candidateWorld;
+                    break;
+                }
+            }
+            typeof(EncounterUnit).GetProperty(nameof(EncounterUnit.Position)).SetValue(wild, wildWorld);
             typeof(EncounterUnit).GetProperty(nameof(EncounterUnit.Forward)).SetValue(wild, PlanetFrame.FromUp(wildAt).North);
 
             Step(s);
@@ -1458,6 +1499,14 @@ namespace Cosmimera.Bootstrap.Tests
         // ---------------------------------------------------------------------------------------------------------
         // Session setup (same data and actions as RunSessionSmokeTests; Landforms off so the plan is reproducible)
         // ---------------------------------------------------------------------------------------------------------
+
+        private static void AssertColor(Color actual, Color expected)
+        {
+            Assert.That(actual.r, Is.EqualTo(expected.r).Within(1e-4f));
+            Assert.That(actual.g, Is.EqualTo(expected.g).Within(1e-4f));
+            Assert.That(actual.b, Is.EqualTo(expected.b).Within(1e-4f));
+            Assert.That(actual.a, Is.EqualTo(expected.a).Within(1e-4f));
+        }
 
         private static T Load<T>(string path) where T : Object
         {

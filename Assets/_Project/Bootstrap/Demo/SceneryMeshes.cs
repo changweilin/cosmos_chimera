@@ -2393,6 +2393,10 @@ namespace Cosmimera.Bootstrap.Demo
                 _wind.Add(wind);
             }
 
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            internal static bool KeepMeshReadableForTests;
+#endif
+
             /// <summary>Vertices emitted so far; ToMesh merges identical ones in place, so read it before ToMesh.</summary>
             public int EmittedVertexCount => _positions.Count;
 
@@ -2419,7 +2423,11 @@ namespace Cosmimera.Bootstrap.Demo
                 mesh.bounds = bounds;
                 // PA-05-06 (P2): Free CPU-side mesh copies for static procedural meshes at runtime (Steam Deck shared RAM);
                 // NPC meshes pass makeNoLongerReadable: false so ResidentStride can still read vertices and UV2.
-                if (makeNoLongerReadable && Application.isPlaying)
+                if (makeNoLongerReadable && Application.isPlaying
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                    && !KeepMeshReadableForTests
+#endif
+                   )
                 {
                     mesh.UploadMeshData(true);
                 }

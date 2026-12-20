@@ -38,6 +38,10 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<Material> _materials = new List<Material>();
         private readonly List<Mesh> _meshes = new List<Mesh>();
 
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        internal bool KeepMeshReadableForTests { get; set; }
+#endif
+
         /// <summary>Seals currently standing: one when the dungeon has a lock; empty after OpenLocks.</summary>
         /// <remarks>Pre: none. Post: ≥ 0. Side effects: none.</remarks>
         public IReadOnlyList<GameObject> Seals => _seals;
@@ -75,6 +79,15 @@ namespace Cosmimera.Bootstrap.Demo
             _materials.Add(sealMaterial);
             _materials.Add(markerMaterial);
 
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            bool prevKeepReadable = SceneryMeshes.MeshData.KeepMeshReadableForTests;
+            if (KeepMeshReadableForTests)
+            {
+                SceneryMeshes.MeshData.KeepMeshReadableForTests = true;
+            }
+            try
+            {
+#endif
             if (dungeon.HasLock)
             {
                 // Unity's cylinder is 2 m tall and 1 m wide; its capsule collider cannot be this flat, so a convex mesh
@@ -116,6 +129,13 @@ namespace Cosmimera.Bootstrap.Demo
                 _markers.Add(marker);
                 _markersByRegion[r] = marker;
             }
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            }
+            finally
+            {
+                SceneryMeshes.MeshData.KeepMeshReadableForTests = prevKeepReadable;
+            }
+#endif
         }
 
         /// <summary>Treasure-room container GameObject for <paramref name="region"/>, or null if absent/destroyed.</summary>
@@ -153,7 +173,11 @@ namespace Cosmimera.Bootstrap.Demo
         private GameObject Draw(string name, Mesh mesh, Material material)
         {
             // PA-19: Release CPU mesh copy at runtime (EditMode tests stay readable).
-            if (Application.isPlaying && mesh != null && mesh.isReadable)
+            if (Application.isPlaying && mesh != null && mesh.isReadable
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                && !KeepMeshReadableForTests
+#endif
+               )
             {
                 mesh.UploadMeshData(true);
             }

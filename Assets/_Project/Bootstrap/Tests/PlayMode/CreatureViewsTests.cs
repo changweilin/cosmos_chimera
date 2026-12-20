@@ -83,18 +83,26 @@ namespace Cosmimera.Bootstrap.Tests
                 mastery.GetArrayElementAtIndex(0).FindPropertyRelative("element").enumValueIndex = i;
                 mastery.GetArrayElementAtIndex(0).FindPropertyRelative("value").intValue = 1;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
+                Mesh allyMesh = null;
+                Mesh wildMesh = null;
                 foreach (bool ally in new[] { true, false })
                 {
                     ICreatureView view = factory.Create(new CreatureViewRequest(def, ally, SpawnRole.Normal, 0.5f));
                     GameObject root = view.Root.gameObject;
-                    Assert.That(root.GetComponent<CapsuleCollider>() != null, Is.EqualTo(ally));
-                    Assert.That(root.GetComponent<SphereCollider>() != null, Is.EqualTo(!ally));
+                    Assert.That(root.GetComponentsInChildren<Collider>(true), Is.Empty);
+                    MeshFilter mf = root.GetComponent<MeshFilter>();
+                    Mesh mesh = mf != null ? mf.sharedMesh : null;
+                    Assert.That(mesh, Is.Not.Null);
+                    if (ally) allyMesh = mesh;
+                    else wildMesh = mesh;
                     Material material = root.GetComponent<Renderer>().sharedMaterial;
                     Assert.That(material.shader, Is.SameAs(shader));
                     Assert.That(material.GetFloat("_OutlineWidth"), Is.EqualTo(0.03f).Within(1e-6f));
                     AssertColor(material.GetColor("_BaseColor"), colors[i]);
                     view.Dispose();
                 }
+
+                Assert.That(allyMesh, Is.Not.SameAs(wildMesh), "ally and wild use distinct figurine meshes");
             }
 
             Object.Destroy(def);
@@ -119,7 +127,7 @@ namespace Cosmimera.Bootstrap.Tests
 
             view.ShowFainted();
             view.ShowFainted();
-            AssertColor(toon ? material.GetColor("_BaseColor") : material.color, Color.gray);
+            AssertColor(toon ? material.GetColor("_BaseColor") : material.color, PlaceholderCreatureViewFactory.FaintedColor);
 
             view.Dispose();
             view.Dispose();
@@ -139,19 +147,26 @@ namespace Cosmimera.Bootstrap.Tests
             Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
             yield return null;
 
-            Assert.That(renderers.Length, Is.GreaterThan(1), "procedural 3D creature has multiple parts");
+            Assert.That(renderers.Length, Is.EqualTo(1), "procedural 3D creature is consolidated into a single mesh");
+            MeshFilter mf = root.GetComponent<MeshFilter>();
+            Mesh mesh = mf != null ? mf.sharedMesh : null;
+            Assert.That(mesh, Is.Not.Null);
+            Assert.That(mesh.vertexCount, Is.GreaterThan(100));
             Assert.That(root.GetComponentsInChildren<Collider>(true), Is.Empty, "views never take part in physics");
 
+            Material sharedMat = renderers[0].sharedMaterial;
             view.ShowFainted();
             view.ShowFainted();
-            Material firstMat = renderers[0].sharedMaterial;
-            AssertColor(toon ? firstMat.GetColor("_BaseColor") : firstMat.color, Color.gray);
+            var mpb = new MaterialPropertyBlock();
+            renderers[0].GetPropertyBlock(mpb);
+            AssertColor(mpb.GetColor("_BaseColor"), ProceduralCreatureViewFactory.FaintedCelTint);
+            AssertColor(toon ? sharedMat.GetColor("_BaseColor") : sharedMat.color, Color.white);
 
             view.Dispose();
             view.Dispose();
             yield return null;
             Assert.That(root == null, Is.True, "root destroyed");
-            Assert.That(firstMat == null, Is.True, "owned material destroyed with the view");
+            Assert.That(mesh == null, Is.True, "per-view mesh destroyed with the view");
         }
     }
 }

@@ -41,6 +41,7 @@ namespace Cosmimera.Bootstrap.Demo
         private const float PavedCrownLiftM = 0.022f;
         private const float PavedGutterLiftM = 0.010f;
         private const float PavedCurbLiftM = 0.034f;
+        internal const float MaxCurbLiftM = PavedCurbLiftM;
         private const float TrailCurbLiftM = 0.012f;
         // Bridge decks keep the old lift: FieldSpecimen's carts ride the deck at this height.
         private const float DeckLiftM = 0.12f;
@@ -93,6 +94,10 @@ namespace Cosmimera.Bootstrap.Demo
         private ArchMix[] _mixes;
         private ulong _seed;
         private IAssetMeshProvider _assetOverrides;
+
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        internal bool KeepMeshReadableForTests { get; set; }
+#endif
 
 
         /// <summary>Road meshes built, one per RunLayout road.</summary>
@@ -176,6 +181,15 @@ namespace Cosmimera.Bootstrap.Demo
                 _roadSurface.SetColor("_Verge", Color.Lerp(vergeBase, RoadMortarAo, 0.14f));
                 _roadSurface.SetColor("_Glow", LaneGlow(_style.Region));
             }
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            bool prevKeepReadable = SceneryMeshes.MeshData.KeepMeshReadableForTests;
+            if (KeepMeshReadableForTests)
+            {
+                SceneryMeshes.MeshData.KeepMeshReadableForTests = true;
+            }
+            try
+            {
+#endif
             foreach (RunRoad road in layout.Roads)
             {
                 _roads.Add(BuildRoad(road));
@@ -199,6 +213,13 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             BuildWalls(layout);
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            }
+            finally
+            {
+                SceneryMeshes.MeshData.KeepMeshReadableForTests = prevKeepReadable;
+            }
+#endif
         }
 
 
@@ -484,7 +505,11 @@ namespace Cosmimera.Bootstrap.Demo
             mesh.triangles = triangles;
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
-            if (Application.isPlaying)
+            if (Application.isPlaying
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                && !KeepMeshReadableForTests
+#endif
+               )
             {
                 mesh.UploadMeshData(true);
             }
@@ -555,7 +580,11 @@ namespace Cosmimera.Bootstrap.Demo
             Mesh mesh = data.ToMesh("Bridge");
             // PA-23: Warm sunlit coping & top highlights vs. cool indigo-violet waterline/under-arch AO.
             ApplyBridgeMiniatureContrast(mesh, centres[0]);
-            if (Application.isPlaying)
+            if (Application.isPlaying
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                && !KeepMeshReadableForTests
+#endif
+               )
             {
                 mesh.UploadMeshData(true);
             }
@@ -811,7 +840,11 @@ namespace Cosmimera.Bootstrap.Demo
                 Mesh mesh = ArchitectureMeshes.Build(spec);
                 // PA-23: Grounded cool indigo-violet base plinth AO + warm sunlit roof/ledge lift for 6-12 m diorama depth.
                 ApplyBuildingMiniatureContrast(mesh, body.y, hi - lo + SinkM);
-                if (Application.isPlaying)
+                if (Application.isPlaying
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                    && !KeepMeshReadableForTests
+#endif
+                   )
                 {
                     mesh.UploadMeshData(true);
                 }
@@ -876,7 +909,11 @@ namespace Cosmimera.Bootstrap.Demo
             deck.transform.SetPositionAndRotation(new Vector3(world.x, world.y, world.z),
                 Quaternion.LookRotation((Vector3)frame.North, (Vector3)s.Center));
             Mesh mesh = BuildDiscMesh(maxDistM, thicknessM);
-            if (Application.isPlaying)
+            if (Application.isPlaying
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                && !KeepMeshReadableForTests
+#endif
+               )
             {
                 mesh.UploadMeshData(true);
             }

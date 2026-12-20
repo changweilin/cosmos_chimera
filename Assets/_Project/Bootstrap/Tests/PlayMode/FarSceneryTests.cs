@@ -33,6 +33,7 @@ namespace Cosmimera.Bootstrap.Tests
             field.Configure(Planet, planner, "verdant_planet", focus, Shader.Find("Cosmimera/ToonOutlined"),
                 destroyed != null ? destroyed.Contains : (System.Func<long, bool>)null, scenery);
             FarScenery far = root.AddComponent<FarScenery>();
+            far.KeepMeshReadableForTests = true;
             far.Configure(Planet, field, planner, focus, scenery, FarM);
             return (far, field, planner);
         }

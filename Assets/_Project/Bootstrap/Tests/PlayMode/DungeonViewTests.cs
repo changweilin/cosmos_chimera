@@ -67,6 +67,7 @@ namespace Cosmimera.Bootstrap.Tests
             DungeonView view = root.AddComponent<DungeonView>();
             Shader shader = Shader.Find("Cosmimera/ToonOutlined");
             Assert.That(shader, Is.Not.Null);
+            view.KeepMeshReadableForTests = true;
             view.Configure(Planet, plan, dungeon, _ => 0f, shader);
             return view;
         }
@@ -157,6 +158,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.Throws<ContractException>(() => view.Configure(Planet, plan, null, _ => 0f, shader));
             Assert.Throws<ContractException>(() => view.Configure(Planet, plan, dungeon, null, shader));
             Assert.Throws<ContractException>(() => view.Configure(Planet, plan, dungeon, _ => 0f, null));
+            view.KeepMeshReadableForTests = true;
             view.Configure(Planet, plan, dungeon, _ => 0f, shader);
             Assert.Throws<ContractException>(() => view.Configure(Planet, plan, dungeon, _ => 0f, shader));
         }

@@ -164,7 +164,9 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(rig.Config.Radius, Is.EqualTo(Cosmimera.WorldGen.LobbyPlanet.RadiusM));
                 Assert.That(layout.Settlements.Count, Is.EqualTo(9));
                 Assert.That(landmarks.Entrances.Count, Is.EqualTo(Cosmimera.WorldGen.AdvancedTerrains.All.Count));
-                Assert.That(run.MainWorldNpcCountForTests, Is.EqualTo(9 * 6));
+                int expectedServiceNpcs = layout.Settlements.Count * System.Enum.GetValues(typeof(SettlementNpcRole)).Length;
+                int expectedQuestGivers = SideQuestCatalog.All.Select(q => q.GiverCharacterId).Distinct().Count();
+                Assert.That(run.MainWorldNpcCountForTests, Is.EqualTo(expectedServiceNpcs + expectedQuestGivers));
                 Assert.That(run.StarRiftCountForTests, Is.EqualTo(StarRiftRules.DefaultRiftCount));
                 Assert.That(run.OpenMainWorldNpcForTests(0), Is.True);
                 Assert.That(run.ServiceOverlayOpenForTests, Is.True);
