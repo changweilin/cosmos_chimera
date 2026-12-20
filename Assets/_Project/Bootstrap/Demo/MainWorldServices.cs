@@ -307,6 +307,19 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: overlay shown. Side effects: opens UI overlay.</remarks>
         public void OpenTitleScreen() => _game.OpenTitleOverlay();
 
+        /// <summary>Opens the achievement progress overlay (P7-13 / SM-16).</summary>
+        /// <remarks>Pre: none. Post: overlay shown. Side effects: opens UI overlay.</remarks>
+        public void OpenAchievements() => _game.OpenAchievementsOverlay();
+
+        /// <summary>Opens the trilingual credits and third-party license overlay (P7-04 / SM-15).</summary>
+        /// <remarks>Pre: none. Post: overlay shown. Side effects: opens UI overlay.</remarks>
+        public void OpenCreditsAndLicenses() => _game.OpenCreditsAndLicensesOverlay();
+
+        /// <summary>Exports a PII-redacted diagnostic bundle JSON file (P7-13 / SM-16).</summary>
+        /// <remarks>Pre: none. Post: returns true iff file written. Side effects: file I/O.</remarks>
+        public bool ExportDiagnosticBundle(out string outputPath) =>
+            _game.ExportDiagnosticBundle(out outputPath, out _);
+
         /// <summary>Toggles NG+ Homestead slot <paramref name="slotNumber"/> (2 or 3) and commits to disk.</summary>
         /// <remarks>Pre: slotNumber is 2 or 3. Post: returns true iff save commit succeeded. Side effects: file I/O.</remarks>
         public bool SetHomesteadSlotUnlocked(int slotNumber, bool unlocked, out string error)

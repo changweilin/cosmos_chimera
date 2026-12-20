@@ -1,0 +1,182 @@
+{
+  "ach_story_first_steps": {
+    "name": "星海への第一歩",
+    "description": "母星の初心者クエストを完了し、宙獣探索の旅を始める。",
+    "hidden_hint": ""
+  },
+  "ach_story_first_trial": {
+    "name": "初めての試練",
+    "description": "いずれか1つの上級地形試練を突破し、試練主を撃破する。",
+    "hidden_hint": ""
+  },
+  "ach_story_all_trials": {
+    "name": "十域試練の制覇者",
+    "description": "全10か所の上級地形試練を突破し、すべての環境適応認証を獲得する。",
+    "hidden_hint": ""
+  },
+  "ach_story_blackhole_outpost": {
+    "name": "沈黙中継所の亀裂",
+    "description": "沈黙中継所でブラックホール軍団幹部・白夜蒼を撃破する。",
+    "hidden_hint": ""
+  },
+  "ach_story_four_leaders": {
+    "name": "四幹部防衛線の崩壊",
+    "description": "母星各地でブラックホール軍団の主要幹部4名全員を撃破する。",
+    "hidden_hint": ""
+  },
+  "ach_story_singularity_finale": {
+    "name": "特異点盤上の終局",
+    "description": "特異点殿堂にて正体を現した議長ヘリオス・ノックスを撃破し、母星の未来を守り抜く。",
+    "hidden_hint": "メインストーリーを特異点殿堂の最終決戦まで進める。"
+  },
+  "ach_story_polar_awakening": {
+    "name": "極地の覚醒",
+    "description": "極地光神殿または永夜聖域で最初の極地幻獣を覚醒させる。",
+    "hidden_hint": "極地の古遺跡を探索し、極地幻獣の覚醒イベントを発生させる。"
+  },
+  "ach_story_ng_plus_start": {
+    "name": "二周目の星図",
+    "description": "二周目（NG+）の旅を始め、もう一柱の極地幻獣と星海の深淵に迫る。",
+    "hidden_hint": "メインストーリークリア後に二周目を開始する。"
+  },
+  "ach_codex_creatures_10": {
+    "name": "生態観察員",
+    "description": "宙獣図鑑に10種類以上の宙獣の基本情報を登録する。",
+    "hidden_hint": ""
+  },
+  "ach_codex_creatures_30": {
+    "name": "星域生物学者",
+    "description": "宙獣図鑑で30種類以上の宙獣の完全登録を達成する。",
+    "hidden_hint": ""
+  },
+  "ach_codex_creatures_60": {
+    "name": "首席図鑑編纂官",
+    "description": "宙獣図鑑で60種類以上の宙獣の完全登録を達成する。",
+    "hidden_hint": ""
+  },
+  "ach_codex_characters_15": {
+    "name": "群像の記録者",
+    "description": "15名以上のキャラクター図鑑の完全登録を達成する。",
+    "hidden_hint": ""
+  },
+  "ach_codex_skills_50": {
+    "name": "百技の博学者",
+    "description": "技図鑑で50種類以上の技を習得し完全登録する。",
+    "hidden_hint": ""
+  },
+  "ach_capture_first": {
+    "name": "初めての共鳴捕獲",
+    "description": "野生の宙獣を初めて1体捕獲し仲間にする。",
+    "hidden_hint": ""
+  },
+  "ach_capture_25": {
+    "name": "星屑の群れ",
+    "description": "累計25体の宙獣を捕獲する。",
+    "hidden_hint": ""
+  },
+  "ach_capture_egg_first": {
+    "name": "孵化の瞬間",
+    "description": "宙獣のタマゴを初めて1個孵化させる。",
+    "hidden_hint": ""
+  },
+  "ach_capture_all_elements": {
+    "name": "十属性コンプリート",
+    "description": "金・木・水・火・土・氷・風・雷・光・闇の全10属性の宙獣を捕獲する。",
+    "hidden_hint": ""
+  },
+  "ach_mythic_first": {
+    "name": "神話との契約",
+    "description": "星域幻獣を初めて1柱捕獲する。",
+    "hidden_hint": ""
+  },
+  "ach_mythic_four_winds": {
+    "name": "風林火山の四柱",
+    "description": "風・林・火・山の四柱の幻獣をすべて捕獲する。",
+    "hidden_hint": ""
+  },
+  "ach_mythic_polar_duality": {
+    "name": "雷影の双極",
+    "description": "雷と影の二柱の極地幻獣を両方捕獲する。",
+    "hidden_hint": "周回を重ねて南北両極の幻獣を両方捕獲する。"
+  },
+  "ach_mythic_all_seven": {
+    "name": "兵法七柱の覇者",
+    "description": "兵法の総主を含む全7柱の星域幻獣をすべて捕獲する。",
+    "hidden_hint": "六柱の幻獣を集め、最後の七柱目の幻獣を追い求める。"
+  },
+  "ach_combat_first_win": {
+    "name": "初陣の勝利",
+    "description": "宙獣バトルで初めて勝利する。",
+    "hidden_hint": ""
+  },
+  "ach_combat_50_wins": {
+    "name": "歴戦の戦術家",
+    "description": "宙獣バトルで累計50勝を達成する。",
+    "hidden_hint": ""
+  },
+  "ach_combat_trainers_10": {
+    "name": "巡回チャレンジャー",
+    "description": "フィールドや集落で10名以上のトレーナーに勝利する。",
+    "hidden_hint": ""
+  },
+  "ach_combat_boss_no_faint": {
+    "name": "無傷の完勝",
+    "description": "パーティの宙獣が1体も気絶せずにボスまたは試練主を撃破する。",
+    "hidden_hint": ""
+  },
+  "ach_homestead_first": {
+    "name": "星間の我が家",
+    "description": "最初のホームステッド惑星を解放し拠点を築く。",
+    "hidden_hint": ""
+  },
+  "ach_homestead_all_slots": {
+    "name": "三星の聖域",
+    "description": "全3枠のホームステッド惑星スロットをすべて解放する。",
+    "hidden_hint": ""
+  },
+  "ach_homestead_harvest_20": {
+    "name": "実り豊かな星牧",
+    "description": "ホームステッド惑星で生産物を累計20回受け取る。",
+    "hidden_hint": ""
+  },
+  "ach_craft_10_items": {
+    "name": "見習い鍛冶師",
+    "description": "装備やアイテムを累計10個以上クラフトする。",
+    "hidden_hint": ""
+  },
+  "ach_cook_15_dishes": {
+    "name": "星光のキャンプ料理人",
+    "description": "キャンプで料理を累計15品以上作る。",
+    "hidden_hint": ""
+  },
+  "ach_craft_master_artisan": {
+    "name": "万能の星域職人",
+    "description": "アイテムを50個クラフトし、さらに料理を30品作り上げる。",
+    "hidden_hint": ""
+  },
+  "ach_explore_utilities_5": {
+    "name": "開拓の先駆者",
+    "description": "フィールド生活・探索スキルを5種類以上解放する。",
+    "hidden_hint": ""
+  },
+  "ach_explore_utilities_12": {
+    "name": "全地形パイオニア",
+    "description": "フィールド生活・探索スキルを12種類以上解放する。",
+    "hidden_hint": ""
+  },
+  "ach_explore_all_settlements": {
+    "name": "母星九集落の旅人",
+    "description": "母星にある全9か所の集落すべてを訪れる。",
+    "hidden_hint": ""
+  },
+  "ach_mp_first_coop_win": {
+    "name": "星絆の共闘",
+    "description": "マルチプレイ協力または2v2アリーナで初勝利を収める。",
+    "hidden_hint": ""
+  },
+  "ach_mastery_platinum": {
+    "name": "コスモス・キメラ至高の覇者",
+    "description": "十域試練、特異点終局、宙獣図鑑60種完全登録、全7柱の幻獣捕獲をすべて達成する。",
+    "hidden_hint": ""
+  }
+}

@@ -1,10 +1,12 @@
 using System;
 using System.IO;
 using Cosmimera.Bootstrap.Demo.UI;
+using Cosmimera.Codex;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
 using Cosmimera.Lobby;
 using Cosmimera.Save;
+using Cosmimera.WorldGen;
 using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Demo
@@ -213,6 +215,20 @@ namespace Cosmimera.Bootstrap.Demo
                 },
                 primary: false);
 
+            _overlay.AddCard(
+                "成就進度",
+                "檢視主線、試煉、圖鑑、神獸與探索里程碑解鎖狀態。",
+                "查看成就",
+                () => OpenAchievementsOverlay(),
+                primary: false);
+
+            _overlay.AddCard(
+                "製作團隊與開源授權",
+                "引擎、第三方開源套件與字型授權聲明。",
+                "檢視授權",
+                () => OpenCreditsAndLicensesOverlay(),
+                primary: false);
+
             _overlay.AddFooterButton(_copy.Ui("ui.lobby.quit"), () => Application.Quit());
         }
 
@@ -241,6 +257,20 @@ namespace Cosmimera.Bootstrap.Demo
                     },
                     primary: true);
                 _overlay.AddFooterButton("切換其他存檔槽位", () => OpenSaveSlotsOverlay());
+            _overlay.AddCard(
+                "匯出診斷報告（不含個資）",
+                "將硬體摘要、存檔版本與近期錯誤紀錄匯出為已脫敏 JSON 檔案。",
+                "匯出診斷 JSON",
+                () =>
+                {
+                    ExportDiagnosticBundle(out string path, out _);
+                    OpenSaveRecoveryOverlay();
+                    if (!string.IsNullOrEmpty(path))
+                    {
+                        Debug.Log($"Diagnostic bundle exported: {path}");
+                    }
+                },
+                primary: false);
                 return;
             }
 
@@ -262,6 +292,245 @@ namespace Cosmimera.Bootstrap.Demo
                 },
                 primary: true);
             _overlay.AddFooterButton("開啟存檔槽位管理", () => OpenSaveSlotsOverlay());
+        }
+
+        internal void LoadOptionalSmRuntimeData()
+        {
+            if (_achievements != null && !string.IsNullOrWhiteSpace(_achievements.text))
+            {
+                _achievementCatalog = AchievementRuntimeCatalog.FromJson(
+                    _achievements.text,
+                    _achievementsZhTw != null ? _achievementsZhTw.text : null,
+                    _achievementsEn != null ? _achievementsEn.text : null,
+                    _achievementsJa != null ? _achievementsJa.text : null);
+            }
+
+            if (_audioManifest != null && !string.IsNullOrWhiteSpace(_audioManifest.text))
+            {
+                _audioManifestRuntime = AudioManifestRuntime.FromJson(_audioManifest.text);
+            }
+
+            if (_credits != null && !string.IsNullOrWhiteSpace(_credits.text))
+            {
+                _creditsDocument = CreditsDocument.FromJson(_credits.text);
+            }
+
+            if (!_diagnosticLogSubscribed)
+            {
+                Application.logMessageReceived += OnDiagnosticLogReceived;
+                _diagnosticLogSubscribed = true;
+            }
+        }
+
+        private void UnsubscribeDiagnosticLogs()
+        {
+            if (_diagnosticLogSubscribed)
+            {
+                Application.logMessageReceived -= OnDiagnosticLogReceived;
+                _diagnosticLogSubscribed = false;
+            }
+        }
+
+        private void OnDiagnosticLogReceived(string condition, string stackTrace, LogType type)
+        {
+            if (string.IsNullOrWhiteSpace(condition))
+            {
+                return;
+            }
+
+            DiagnosticSeverity severity = type switch
+            {
+                LogType.Warning => DiagnosticSeverity.Warning,
+                LogType.Error => DiagnosticSeverity.Error,
+                LogType.Assert => DiagnosticSeverity.Error,
+                LogType.Exception => DiagnosticSeverity.Fatal,
+                _ => DiagnosticSeverity.Info,
+            };
+
+            if (severity == DiagnosticSeverity.Info)
+            {
+                return;
+            }
+
+            _diagnosticErrors.Record(new DiagnosticErrorEntry(
+                DateTime.UtcNow.ToString("o"),
+                severity,
+                "Unity",
+                condition,
+                stackTrace));
+        }
+
+        internal AchievementEvaluationResult EvaluateAchievements(bool notifyNew)
+        {
+            if (_achievementCatalog == null || _save == null)
+            {
+                return null;
+            }
+
+            AchievementEvaluationResult result = _achievementCatalog.Evaluate(_save, _database, _seenUnlockedAchievements);
+            _lastAchievementResult = result;
+            for (int i = 0; i < result.UnlockedEntries.Count; i++)
+            {
+                _seenUnlockedAchievements.Add(result.UnlockedEntries[i].Id);
+            }
+
+            if (notifyNew && result.NewlyUnlockedEntries.Count > 0)
+            {
+                for (int i = 0; i < result.NewlyUnlockedEntries.Count; i++)
+                {
+                    AchievementText text = _achievementCatalog.GetText(result.NewlyUnlockedEntries[i].Id, _language);
+                    Debug.Log($"[Achievement Unlocked] {result.NewlyUnlockedEntries[i].Id}: {text.Name}");
+                }
+            }
+
+            return result;
+        }
+
+        internal bool ExportDiagnosticBundle(
+            out string outputPath,
+            out DiagnosticBundleResult result,
+            string directoryOverride = null)
+        {
+            outputPath = string.Empty;
+            result = null;
+            try
+            {
+                string dir = string.IsNullOrWhiteSpace(directoryOverride)
+                    ? Path.Combine(Application.persistentDataPath, "Diagnostics")
+                    : directoryOverride;
+                Directory.CreateDirectory(dir);
+
+                bool isDeck = SteamDeckCompliance.IsSteamDeckEnvironment(
+                    Environment.GetEnvironmentVariable("SteamDeck"),
+                    SystemInfo.operatingSystem,
+                    UnityEngine.Screen.width,
+                    UnityEngine.Screen.height);
+
+                var hardware = new DiagnosticHardwareSummary(
+                    SystemInfo.operatingSystemFamily.ToString(),
+                    SystemInfo.operatingSystem,
+                    SystemInfo.processorType,
+                    Math.Max(1, SystemInfo.processorCount),
+                    Math.Max(0, SystemInfo.systemMemorySize),
+                    SystemInfo.graphicsDeviceVendor,
+                    SystemInfo.graphicsDeviceName,
+                    $"{UnityEngine.Screen.width}x{UnityEngine.Screen.height}",
+                    isDeck);
+
+                int slot = _settings != null ? _settings.ActiveSaveSlot : -1;
+                ulong seed = _save?.ActiveCheckpoint != null ? _save.ActiveCheckpoint.PlanetSeed : LobbyPlanet.Seed;
+                int loadedVer = _save != null ? _save.LoadedFormatVersion : LobbySave.FormatVersion;
+                string zone = _run != null ? "run" : "lobby";
+
+                var session = new DiagnosticSessionMetadata(
+                    seed,
+                    "1.0",
+                    LobbySave.FormatVersion,
+                    Math.Max(1, loadedVer),
+                    string.IsNullOrWhiteSpace(Application.version) ? "0.1.0" : Application.version,
+                    slot,
+                    zone,
+                    DateTime.UtcNow.ToString("o"));
+
+                var redaction = new DiagnosticRedactionContext(
+                    knownUsernames: new[] { Environment.UserName },
+                    knownHostnames: new[] { Environment.MachineName });
+
+                result = DiagnosticBundleBuilder.Build(session, hardware, _diagnosticErrors, redaction);
+                string fileName = $"cosmimera-diag-{DateTime.UtcNow:yyyyMMdd-HHmmss}.json";
+                outputPath = Path.Combine(dir, fileName);
+                File.WriteAllText(outputPath, result.JsonPayload, System.Text.Encoding.UTF8);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+                return false;
+            }
+        }
+
+        internal void OpenAchievementsOverlay()
+        {
+            _overlay ??= new GameOverlayView(transform);
+            if (_achievementCatalog == null)
+            {
+                _overlay.Show("成就進度", "成就目錄尚未載入。");
+                _overlay.AddFooterButton("返回", () => _overlay.Hide());
+                return;
+            }
+
+            AchievementEvaluationResult eval = EvaluateAchievements(notifyNew: false);
+            int unlocked = eval != null ? eval.UnlockedCount : 0;
+            int total = eval != null ? eval.TotalCount : _achievementCatalog.Definitions.Count;
+            _overlay.Show("成就進度", $"已解鎖 {unlocked} / {total}（{(eval != null ? eval.CompletionPermille / 10f : 0f):0.0}%）");
+
+            if (eval != null)
+            {
+                for (int i = 0; i < eval.AllEntries.Count; i++)
+                {
+                    AchievementEvaluationEntry entry = eval.AllEntries[i];
+                    AchievementText text = _achievementCatalog.GetText(entry.Id, _language);
+                    bool showSecret = entry.Status == AchievementStatus.Unlocked ||
+                        !_achievementCatalog.TryGetDefinition(entry.Id, out AchievementDefinition def) ||
+                        !def.IsHidden;
+                    string title = showSecret ? text.Name : "？？？";
+                    string desc = showSecret
+                        ? text.Description
+                        : (string.IsNullOrEmpty(text.HiddenHint) ? "隱藏成就" : text.HiddenHint);
+                    string badge = entry.Status == AchievementStatus.Unlocked
+                        ? "[已解鎖]"
+                        : $"[{entry.CurrentValue}/{entry.TargetValue}]";
+                    _overlay.AddDialogueBox($"{badge} {title}", desc);
+                }
+            }
+
+            _overlay.AddFooterButton("返回", () => _overlay.Hide());
+        }
+
+        internal void OpenCreditsAndLicensesOverlay()
+        {
+            _overlay ??= new GameOverlayView(transform);
+            if (_creditsDocument == null)
+            {
+                _overlay.Show("製作團隊與開源授權", "授權文件尚未載入。");
+                _overlay.AddFooterButton("返回", () => _overlay.Hide());
+                return;
+            }
+
+            _overlay.Show(
+                _creditsDocument.GetPageTitle(_language),
+                _creditsDocument.GetPageSubtitle(_language));
+
+            for (int s = 0; s < _creditsDocument.Sections.Count; s++)
+            {
+                CreditsSection section = _creditsDocument.Sections[s];
+                string sectionTitle = section.GetTitle(_language);
+                for (int e = 0; e < section.Entries.Count; e++)
+                {
+                    CreditsEntry entry = section.Entries[e];
+                    string header = string.IsNullOrEmpty(entry.Version)
+                        ? $"{sectionTitle} · {entry.Name}"
+                        : $"{sectionTitle} · {entry.Name} ({entry.Version})";
+                    string role = entry.GetRole(_language);
+                    var details = new System.Text.StringBuilder();
+                    if (!string.IsNullOrEmpty(role)) details.Append(role).Append('\n');
+                    if (!string.IsNullOrEmpty(entry.License)) details.Append("License: ").Append(entry.License);
+                    if (!string.IsNullOrEmpty(entry.Copyright))
+                    {
+                        if (details.Length > 0) details.Append(" · ");
+                        details.Append(entry.Copyright);
+                    }
+                    if (!string.IsNullOrEmpty(entry.Scope))
+                    {
+                        if (details.Length > 0) details.Append('\n');
+                        details.Append(entry.Scope);
+                    }
+
+                    _overlay.AddDialogueBox(header, details.ToString());
+                }
+            }
+
+            _overlay.AddFooterButton("返回", () => _overlay.Hide());
         }
 
         internal void OpenSaveSlotsOverlay()

@@ -283,6 +283,24 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     Application.Quit();
                     GUIUtility.ExitGUI();
+                },
+                onOpenAchievements: () =>
+                {
+                    CloseJournal();
+                    OpenAchievementsOverlay();
+                    GUIUtility.ExitGUI();
+                },
+                onExportDiagnostics: () =>
+                {
+                    bool ok = ExportDiagnosticBundle(out string path, out _);
+                    ui.Message = ok ? $"已匯出診斷報告（已脫敏）：{path}" : "診斷報告匯出失敗。";
+                    GUIUtility.ExitGUI();
+                },
+                onOpenCredits: () =>
+                {
+                    CloseJournal();
+                    OpenCreditsAndLicensesOverlay();
+                    GUIUtility.ExitGUI();
                 });
         }
 

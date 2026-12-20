@@ -1,0 +1,635 @@
+{
+  "schema_version": 1,
+  "catalog_version": "1.0.0",
+  "feature": "P7-13",
+  "achievements": [
+    {
+      "id": "ach_story_first_steps",
+      "steam_api_name": "ACH_STORY_FIRST_STEPS",
+      "category": "story",
+      "tier": "bronze",
+      "hidden": false,
+      "display_order": 1,
+      "icon_unlocked": "achievements/ach_story_first_steps_unlocked.png",
+      "icon_locked": "achievements/ach_story_first_steps_locked.png",
+      "steam_stat_name": null,
+      "rule": {
+        "type": "story_event_all",
+        "required_flags": [
+          "beginner_quest_complete"
+        ]
+      }
+    },
+    {
+      "id": "ach_story_first_trial",
+      "steam_api_name": "ACH_STORY_FIRST_TRIAL",
+      "category": "story",
+      "tier": "bronze",
+      "hidden": false,
+      "display_order": 2,
+      "icon_unlocked": "achievements/ach_story_first_trial_unlocked.png",
+      "icon_locked": "achievements/ach_story_first_trial_locked.png",
+      "steam_stat_name": "STAT_TRIALS_COMPLETED",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "trials_completed",
+        "target_value": 1
+      }
+    },
+    {
+      "id": "ach_story_all_trials",
+      "steam_api_name": "ACH_STORY_ALL_TRIALS",
+      "category": "story",
+      "tier": "gold",
+      "hidden": false,
+      "display_order": 3,
+      "icon_unlocked": "achievements/ach_story_all_trials_unlocked.png",
+      "icon_locked": "achievements/ach_story_all_trials_locked.png",
+      "steam_stat_name": "STAT_TRIALS_COMPLETED",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "trials_completed",
+        "target_value": 10
+      }
+    },
+    {
+      "id": "ach_story_blackhole_outpost",
+      "steam_api_name": "ACH_STORY_BLACKHOLE_OUTPOST",
+      "category": "story",
+      "tier": "bronze",
+      "hidden": false,
+      "display_order": 4,
+      "icon_unlocked": "achievements/ach_story_blackhole_outpost_unlocked.png",
+      "icon_locked": "achievements/ach_story_blackhole_outpost_locked.png",
+      "steam_stat_name": null,
+      "rule": {
+        "type": "story_event_all",
+        "required_flags": [
+          "bh_leader_duel_1_cleared"
+        ]
+      }
+    },
+    {
+      "id": "ach_story_four_leaders",
+      "steam_api_name": "ACH_STORY_FOUR_LEADERS",
+      "category": "story",
+      "tier": "silver",
+      "hidden": false,
+      "display_order": 5,
+      "icon_unlocked": "achievements/ach_story_four_leaders_unlocked.png",
+      "icon_locked": "achievements/ach_story_four_leaders_locked.png",
+      "steam_stat_name": null,
+      "rule": {
+        "type": "story_event_all",
+        "required_flags": [
+          "bh_leader_duel_1_cleared",
+          "bh_leader_duel_2_cleared",
+          "bh_leader_duel_3_cleared",
+          "bh_leader_duel_4_cleared"
+        ]
+      }
+    },
+    {
+      "id": "ach_story_singularity_finale",
+      "steam_api_name": "ACH_STORY_SINGULARITY_FINALE",
+      "category": "story",
+      "tier": "gold",
+      "hidden": true,
+      "display_order": 6,
+      "icon_unlocked": "achievements/ach_story_singularity_finale_unlocked.png",
+      "icon_locked": "achievements/ach_story_singularity_finale_locked.png",
+      "steam_stat_name": null,
+      "rule": {
+        "type": "story_event_all",
+        "required_flags": [
+          "bh_singularity_finale_cleared"
+        ]
+      }
+    },
+    {
+      "id": "ach_story_polar_awakening",
+      "steam_api_name": "ACH_STORY_POLAR_AWAKENING",
+      "category": "story",
+      "tier": "silver",
+      "hidden": true,
+      "display_order": 7,
+      "icon_unlocked": "achievements/ach_story_polar_awakening_unlocked.png",
+      "icon_locked": "achievements/ach_story_polar_awakening_locked.png",
+      "steam_stat_name": null,
+      "rule": {
+        "type": "story_event_any",
+        "required_flags": [
+          "polar_mythic_thunder_awakened",
+          "polar_mythic_shadow_awakened"
+        ]
+      }
+    },
+    {
+      "id": "ach_story_ng_plus_start",
+      "steam_api_name": "ACH_STORY_NG_PLUS_START",
+      "category": "story",
+      "tier": "silver",
+      "hidden": true,
+      "display_order": 8,
+      "icon_unlocked": "achievements/ach_story_ng_plus_start_unlocked.png",
+      "icon_locked": "achievements/ach_story_ng_plus_start_locked.png",
+      "steam_stat_name": null,
+      "rule": {
+        "type": "story_event_all",
+        "required_flags": [
+          "ng_plus_loop_started"
+        ]
+      }
+    },
+    {
+      "id": "ach_codex_creatures_10",
+      "steam_api_name": "ACH_CODEX_CREATURES_10",
+      "category": "codex",
+      "tier": "bronze",
+      "hidden": false,
+      "display_order": 9,
+      "icon_unlocked": "achievements/ach_codex_creatures_10_unlocked.png",
+      "icon_locked": "achievements/ach_codex_creatures_10_locked.png",
+      "steam_stat_name": "STAT_CODEX_CREATURES_BASIC",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "codex_creatures_basic",
+        "target_value": 10
+      }
+    },
+    {
+      "id": "ach_codex_creatures_30",
+      "steam_api_name": "ACH_CODEX_CREATURES_30",
+      "category": "codex",
+      "tier": "silver",
+      "hidden": false,
+      "display_order": 10,
+      "icon_unlocked": "achievements/ach_codex_creatures_30_unlocked.png",
+      "icon_locked": "achievements/ach_codex_creatures_30_locked.png",
+      "steam_stat_name": "STAT_CODEX_CREATURES_COMPLETE",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "codex_creatures_complete",
+        "target_value": 30
+      }
+    },
+    {
+      "id": "ach_codex_creatures_60",
+      "steam_api_name": "ACH_CODEX_CREATURES_60",
+      "category": "codex",
+      "tier": "gold",
+      "hidden": false,
+      "display_order": 11,
+      "icon_unlocked": "achievements/ach_codex_creatures_60_unlocked.png",
+      "icon_locked": "achievements/ach_codex_creatures_60_locked.png",
+      "steam_stat_name": "STAT_CODEX_CREATURES_COMPLETE",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "codex_creatures_complete",
+        "target_value": 60
+      }
+    },
+    {
+      "id": "ach_codex_characters_15",
+      "steam_api_name": "ACH_CODEX_CHARACTERS_15",
+      "category": "codex",
+      "tier": "silver",
+      "hidden": false,
+      "display_order": 12,
+      "icon_unlocked": "achievements/ach_codex_characters_15_unlocked.png",
+      "icon_locked": "achievements/ach_codex_characters_15_locked.png",
+      "steam_stat_name": "STAT_CODEX_CHARACTERS_COMPLETE",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "codex_characters_complete",
+        "target_value": 15
+      }
+    },
+    {
+      "id": "ach_codex_skills_50",
+      "steam_api_name": "ACH_CODEX_SKILLS_50",
+      "category": "codex",
+      "tier": "silver",
+      "hidden": false,
+      "display_order": 13,
+      "icon_unlocked": "achievements/ach_codex_skills_50_unlocked.png",
+      "icon_locked": "achievements/ach_codex_skills_50_locked.png",
+      "steam_stat_name": "STAT_CODEX_SKILLS_COMPLETE",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "codex_skills_complete",
+        "target_value": 50
+      }
+    },
+    {
+      "id": "ach_capture_first",
+      "steam_api_name": "ACH_CAPTURE_FIRST",
+      "category": "capture",
+      "tier": "bronze",
+      "hidden": false,
+      "display_order": 14,
+      "icon_unlocked": "achievements/ach_capture_first_unlocked.png",
+      "icon_locked": "achievements/ach_capture_first_locked.png",
+      "steam_stat_name": "STAT_CREATURES_CAPTURED",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "creatures_captured_total",
+        "target_value": 1
+      }
+    },
+    {
+      "id": "ach_capture_25",
+      "steam_api_name": "ACH_CAPTURE_25",
+      "category": "capture",
+      "tier": "silver",
+      "hidden": false,
+      "display_order": 15,
+      "icon_unlocked": "achievements/ach_capture_25_unlocked.png",
+      "icon_locked": "achievements/ach_capture_25_locked.png",
+      "steam_stat_name": "STAT_CREATURES_CAPTURED",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "creatures_captured_total",
+        "target_value": 25
+      }
+    },
+    {
+      "id": "ach_capture_egg_first",
+      "steam_api_name": "ACH_CAPTURE_EGG_FIRST",
+      "category": "capture",
+      "tier": "bronze",
+      "hidden": false,
+      "display_order": 16,
+      "icon_unlocked": "achievements/ach_capture_egg_first_unlocked.png",
+      "icon_locked": "achievements/ach_capture_egg_first_locked.png",
+      "steam_stat_name": "STAT_EGGS_HATCHED",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "eggs_hatched_total",
+        "target_value": 1
+      }
+    },
+    {
+      "id": "ach_capture_all_elements",
+      "steam_api_name": "ACH_CAPTURE_ALL_ELEMENTS",
+      "category": "capture",
+      "tier": "gold",
+      "hidden": false,
+      "display_order": 17,
+      "icon_unlocked": "achievements/ach_capture_all_elements_unlocked.png",
+      "icon_locked": "achievements/ach_capture_all_elements_locked.png",
+      "steam_stat_name": "STAT_DISTINCT_ELEMENTS_CAPTURED",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "distinct_elements_captured",
+        "target_value": 10
+      }
+    },
+    {
+      "id": "ach_mythic_first",
+      "steam_api_name": "ACH_MYTHIC_FIRST",
+      "category": "mythic",
+      "tier": "silver",
+      "hidden": false,
+      "display_order": 18,
+      "icon_unlocked": "achievements/ach_mythic_first_unlocked.png",
+      "icon_locked": "achievements/ach_mythic_first_locked.png",
+      "steam_stat_name": "STAT_MYTHICS_CAPTURED",
+      "rule": {
+        "type": "mythic_captured_count",
+        "target_value": 1
+      }
+    },
+    {
+      "id": "ach_mythic_four_winds",
+      "steam_api_name": "ACH_MYTHIC_FOUR_WINDS",
+      "category": "mythic",
+      "tier": "gold",
+      "hidden": false,
+      "display_order": 19,
+      "icon_unlocked": "achievements/ach_mythic_four_winds_unlocked.png",
+      "icon_locked": "achievements/ach_mythic_four_winds_locked.png",
+      "steam_stat_name": null,
+      "rule": {
+        "type": "mythic_captured_all",
+        "required_ids": [
+          "wind",
+          "forest",
+          "fire",
+          "mountain"
+        ]
+      }
+    },
+    {
+      "id": "ach_mythic_polar_duality",
+      "steam_api_name": "ACH_MYTHIC_POLAR_DUALITY",
+      "category": "mythic",
+      "tier": "gold",
+      "hidden": true,
+      "display_order": 20,
+      "icon_unlocked": "achievements/ach_mythic_polar_duality_unlocked.png",
+      "icon_locked": "achievements/ach_mythic_polar_duality_locked.png",
+      "steam_stat_name": null,
+      "rule": {
+        "type": "mythic_captured_all",
+        "required_ids": [
+          "thunder",
+          "shadow"
+        ]
+      }
+    },
+    {
+      "id": "ach_mythic_all_seven",
+      "steam_api_name": "ACH_MYTHIC_ALL_SEVEN",
+      "category": "mythic",
+      "tier": "gold",
+      "hidden": true,
+      "display_order": 21,
+      "icon_unlocked": "achievements/ach_mythic_all_seven_unlocked.png",
+      "icon_locked": "achievements/ach_mythic_all_seven_locked.png",
+      "steam_stat_name": "STAT_MYTHICS_CAPTURED",
+      "rule": {
+        "type": "mythic_captured_all",
+        "required_ids": [
+          "wind",
+          "forest",
+          "fire",
+          "mountain",
+          "thunder",
+          "shadow",
+          "art_of_war"
+        ]
+      }
+    },
+    {
+      "id": "ach_combat_first_win",
+      "steam_api_name": "ACH_COMBAT_FIRST_WIN",
+      "category": "combat",
+      "tier": "bronze",
+      "hidden": false,
+      "display_order": 22,
+      "icon_unlocked": "achievements/ach_combat_first_win_unlocked.png",
+      "icon_locked": "achievements/ach_combat_first_win_locked.png",
+      "steam_stat_name": "STAT_BATTLES_WON",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "battles_won",
+        "target_value": 1
+      }
+    },
+    {
+      "id": "ach_combat_50_wins",
+      "steam_api_name": "ACH_COMBAT_50_WINS",
+      "category": "combat",
+      "tier": "silver",
+      "hidden": false,
+      "display_order": 23,
+      "icon_unlocked": "achievements/ach_combat_50_wins_unlocked.png",
+      "icon_locked": "achievements/ach_combat_50_wins_locked.png",
+      "steam_stat_name": "STAT_BATTLES_WON",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "battles_won",
+        "target_value": 50
+      }
+    },
+    {
+      "id": "ach_combat_trainers_10",
+      "steam_api_name": "ACH_COMBAT_TRAINERS_10",
+      "category": "combat",
+      "tier": "silver",
+      "hidden": false,
+      "display_order": 24,
+      "icon_unlocked": "achievements/ach_combat_trainers_10_unlocked.png",
+      "icon_locked": "achievements/ach_combat_trainers_10_locked.png",
+      "steam_stat_name": "STAT_TRAINERS_DEFEATED",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "trainers_defeated",
+        "target_value": 10
+      }
+    },
+    {
+      "id": "ach_combat_boss_no_faint",
+      "steam_api_name": "ACH_COMBAT_BOSS_NO_FAINT",
+      "category": "combat",
+      "tier": "gold",
+      "hidden": false,
+      "display_order": 25,
+      "icon_unlocked": "achievements/ach_combat_boss_no_faint_unlocked.png",
+      "icon_locked": "achievements/ach_combat_boss_no_faint_locked.png",
+      "steam_stat_name": "STAT_BOSS_FLAWLESS_WINS",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "boss_wins_without_faint",
+        "target_value": 1
+      }
+    },
+    {
+      "id": "ach_homestead_first",
+      "steam_api_name": "ACH_HOMESTEAD_FIRST",
+      "category": "homestead",
+      "tier": "bronze",
+      "hidden": false,
+      "display_order": 26,
+      "icon_unlocked": "achievements/ach_homestead_first_unlocked.png",
+      "icon_locked": "achievements/ach_homestead_first_locked.png",
+      "steam_stat_name": "STAT_HOMESTEADS_LIBERATED",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "homesteads_liberated",
+        "target_value": 1
+      }
+    },
+    {
+      "id": "ach_homestead_all_slots",
+      "steam_api_name": "ACH_HOMESTEAD_ALL_SLOTS",
+      "category": "homestead",
+      "tier": "silver",
+      "hidden": false,
+      "display_order": 27,
+      "icon_unlocked": "achievements/ach_homestead_all_slots_unlocked.png",
+      "icon_locked": "achievements/ach_homestead_all_slots_locked.png",
+      "steam_stat_name": "STAT_HOMESTEAD_SLOTS",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "homestead_slots_unlocked",
+        "target_value": 3
+      }
+    },
+    {
+      "id": "ach_homestead_harvest_20",
+      "steam_api_name": "ACH_HOMESTEAD_HARVEST_20",
+      "category": "homestead",
+      "tier": "silver",
+      "hidden": false,
+      "display_order": 28,
+      "icon_unlocked": "achievements/ach_homestead_harvest_20_unlocked.png",
+      "icon_locked": "achievements/ach_homestead_harvest_20_locked.png",
+      "steam_stat_name": "STAT_HOMESTEAD_CLAIMS",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "homestead_production_claims",
+        "target_value": 20
+      }
+    },
+    {
+      "id": "ach_craft_10_items",
+      "steam_api_name": "ACH_CRAFT_10_ITEMS",
+      "category": "crafting",
+      "tier": "bronze",
+      "hidden": false,
+      "display_order": 29,
+      "icon_unlocked": "achievements/ach_craft_10_items_unlocked.png",
+      "icon_locked": "achievements/ach_craft_10_items_locked.png",
+      "steam_stat_name": "STAT_ITEMS_CRAFTED",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "items_crafted_total",
+        "target_value": 10
+      }
+    },
+    {
+      "id": "ach_cook_15_dishes",
+      "steam_api_name": "ACH_COOK_15_DISHES",
+      "category": "crafting",
+      "tier": "bronze",
+      "hidden": false,
+      "display_order": 30,
+      "icon_unlocked": "achievements/ach_cook_15_dishes_unlocked.png",
+      "icon_locked": "achievements/ach_cook_15_dishes_locked.png",
+      "steam_stat_name": "STAT_DISHES_COOKED",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "dishes_cooked_total",
+        "target_value": 15
+      }
+    },
+    {
+      "id": "ach_craft_master_artisan",
+      "steam_api_name": "ACH_CRAFT_MASTER_ARTISAN",
+      "category": "crafting",
+      "tier": "gold",
+      "hidden": false,
+      "display_order": 31,
+      "icon_unlocked": "achievements/ach_craft_master_artisan_unlocked.png",
+      "icon_locked": "achievements/ach_craft_master_artisan_locked.png",
+      "steam_stat_name": null,
+      "rule": {
+        "type": "compound_all",
+        "sub_rules": [
+          {
+            "type": "metric_threshold",
+            "metric": "items_crafted_total",
+            "target_value": 50
+          },
+          {
+            "type": "metric_threshold",
+            "metric": "dishes_cooked_total",
+            "target_value": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "ach_explore_utilities_5",
+      "steam_api_name": "ACH_EXPLORE_UTILITIES_5",
+      "category": "exploration",
+      "tier": "bronze",
+      "hidden": false,
+      "display_order": 32,
+      "icon_unlocked": "achievements/ach_explore_utilities_5_unlocked.png",
+      "icon_locked": "achievements/ach_explore_utilities_5_locked.png",
+      "steam_stat_name": "STAT_FIELD_UTILITIES_UNLOCKED",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "field_utilities_unlocked",
+        "target_value": 5
+      }
+    },
+    {
+      "id": "ach_explore_utilities_12",
+      "steam_api_name": "ACH_EXPLORE_UTILITIES_12",
+      "category": "exploration",
+      "tier": "silver",
+      "hidden": false,
+      "display_order": 33,
+      "icon_unlocked": "achievements/ach_explore_utilities_12_unlocked.png",
+      "icon_locked": "achievements/ach_explore_utilities_12_locked.png",
+      "steam_stat_name": "STAT_FIELD_UTILITIES_UNLOCKED",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "field_utilities_unlocked",
+        "target_value": 12
+      }
+    },
+    {
+      "id": "ach_explore_all_settlements",
+      "steam_api_name": "ACH_EXPLORE_ALL_SETTLEMENTS",
+      "category": "exploration",
+      "tier": "silver",
+      "hidden": false,
+      "display_order": 34,
+      "icon_unlocked": "achievements/ach_explore_all_settlements_unlocked.png",
+      "icon_locked": "achievements/ach_explore_all_settlements_locked.png",
+      "steam_stat_name": "STAT_SETTLEMENTS_VISITED",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "settlements_visited",
+        "target_value": 9
+      }
+    },
+    {
+      "id": "ach_mp_first_coop_win",
+      "steam_api_name": "ACH_MP_FIRST_COOP_WIN",
+      "category": "multiplayer",
+      "tier": "bronze",
+      "hidden": false,
+      "display_order": 35,
+      "icon_unlocked": "achievements/ach_mp_first_coop_win_unlocked.png",
+      "icon_locked": "achievements/ach_mp_first_coop_win_locked.png",
+      "steam_stat_name": "STAT_COOP_WINS",
+      "rule": {
+        "type": "metric_threshold",
+        "metric": "coop_or_arena_wins",
+        "target_value": 1
+      }
+    },
+    {
+      "id": "ach_mastery_platinum",
+      "steam_api_name": "ACH_MASTERY_PLATINUM",
+      "category": "mastery",
+      "tier": "platinum",
+      "hidden": false,
+      "display_order": 36,
+      "icon_unlocked": "achievements/ach_mastery_platinum_unlocked.png",
+      "icon_locked": "achievements/ach_mastery_platinum_locked.png",
+      "steam_stat_name": null,
+      "rule": {
+        "type": "compound_all",
+        "sub_rules": [
+          {
+            "type": "metric_threshold",
+            "metric": "trials_completed",
+            "target_value": 10
+          },
+          {
+            "type": "story_event_all",
+            "required_flags": [
+              "bh_singularity_finale_cleared"
+            ]
+          },
+          {
+            "type": "metric_threshold",
+            "metric": "codex_creatures_complete",
+            "target_value": 60
+          },
+          {
+            "type": "mythic_captured_count",
+            "target_value": 7
+          }
+        ]
+      }
+    }
+  ]
+}

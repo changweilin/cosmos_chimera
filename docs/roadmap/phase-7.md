@@ -18,7 +18,7 @@
 | P7-02h | Completion handoff to lobby & `demo-runbook.md` update | Unlocks random worlds & next main story | ✅ |
 | P7-02i | Onboarding copy (friend/rival lines, quest hints) | `validate-data` 0 errors | 🟨 |
 | P7-03 | Audio/BGM integration (6-bus mixer, ducking, spherical 3D attenuation, import compression) | 10 elements distinct; bus & memory budgets met (mandatory review) | 🟨 |
-| P7-04 | Store page copy, credits & license page | All license obligations satisfied | ⬜ |
+| P7-04 | Store page copy, credits & license page (`credits.json`, `THIRD_PARTY_NOTICES.md`, trilingual in-game Credits & License UI) | All license obligations satisfied | ✅ |
 | P7-05 | Release build pipeline (`VERSION`, `ReleaseBuild.cs`, `package_release.py`, CI workflows). Pending: first Nightly/tag artifact run | CI produces installable build artifacts | 🟦 |
 | P7-05a | D0 package release rollback on failure | Failed checksum/dir/ZIP retries cleanly; race files preserved | ✅ |
 | P7-06 | Repo-wide code review (contracts, `FENCE` tags, coverage) | Zero unmarked workarounds; 100% public API contracts | ⬜ |
@@ -28,4 +28,4 @@
 | P7-10 | System settings UI, first-boot flow, key/gamepad rebinding, spherical unstuck | All settings usable & persisted; unstuck safely exits terrain/walls | ✅ |
 | P7-11 | High-impact tech-debt closures (`D0-R1`, `CE-O3`, `CE-O5`, `P3-25-S1/S2`) | Closed with green EditMode/PlayMode regressions (mandatory review) | 🟨 |
 | P7-12 | CI PlayMode / release automation & 2–4 hr soak test (`SoakMemoryTracker`). Pending: first CI Nightly & allocator threshold tuning | CI builds/tests pass; soak memory flat with no leaks | 🟦 |
-| P7-13 | Steamworks integration (achievements, Steam Input, invites, Deck keyboard) & diagnostic bundle | Deck keyboard & invites pass; reproducible bundle with no PII | ⬜ |
+| P7-13 | Steamworks integration (achievements, Steam Input, invites, Deck keyboard) & diagnostic bundle. Done: Achievement & Diagnostic Bundle runtime wiring (`AchievementRuntimeCatalog`, `DiagnosticBundleBuilder`, UI/export hooks). Pending: native Steamworks SDK bindings (ADR/SDK) | Deck keyboard & invites pass; reproducible bundle with no PII | 🟦 |

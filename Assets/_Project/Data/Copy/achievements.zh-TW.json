@@ -1,0 +1,182 @@
+{
+  "ach_story_first_steps": {
+    "name": "啟程：星海初遇",
+    "description": "完成母星新手任務，正式展開宙獸探索之旅。",
+    "hidden_hint": ""
+  },
+  "ach_story_first_trial": {
+    "name": "初試鋒芒",
+    "description": "通過任意 1 座進階地形試煉並擊敗試煉主。",
+    "hidden_hint": ""
+  },
+  "ach_story_all_trials": {
+    "name": "十域試煉制霸",
+    "description": "通過全部 10 座進階地形試煉，獲得所有環境適應認證。",
+    "hidden_hint": ""
+  },
+  "ach_story_blackhole_outpost": {
+    "name": "沉默中繼站的裂痕",
+    "description": "於沉默中繼站擊敗黑洞軍團幹部白夜蒼。",
+    "hidden_hint": ""
+  },
+  "ach_story_four_leaders": {
+    "name": "四幹部防線瓦解",
+    "description": "於母星各地擊敗黑洞軍團四位核心幹部。",
+    "hidden_hint": ""
+  },
+  "ach_story_singularity_finale": {
+    "name": "奇點棋盤的終局",
+    "description": "於奇點殿堂擊敗揭開真面目的主席赫利俄斯·諾克斯，守護母星未來。",
+    "hidden_hint": "推進主線劇情至奇點殿堂最終決戰。"
+  },
+  "ach_story_polar_awakening": {
+    "name": "極地覺醒",
+    "description": "於極地光神殿或永夜聖域喚醒首位極地幻獸。",
+    "hidden_hint": "探索南北極地古遺跡以觸發極地幻獸覺醒事件。"
+  },
+  "ach_story_ng_plus_start": {
+    "name": "二周目星圖重啟",
+    "description": "展開二周目（NG+）旅程，見證另一隻極地幻獸與深層星海秘聞。",
+    "hidden_hint": "通關主線後啟動二周目星圖重啟。"
+  },
+  "ach_codex_creatures_10": {
+    "name": "生態觀察員",
+    "description": "在宙獸圖鑑中記錄至少 10 種宙獸的基礎情報。",
+    "hidden_hint": ""
+  },
+  "ach_codex_creatures_30": {
+    "name": "星域生物學者",
+    "description": "在宙獸圖鑑中完成至少 30 種宙獸的完整登錄。",
+    "hidden_hint": ""
+  },
+  "ach_codex_creatures_60": {
+    "name": "首席圖鑑編纂官",
+    "description": "在宙獸圖鑑中完成至少 60 種宙獸的完整登錄。",
+    "hidden_hint": ""
+  },
+  "ach_codex_characters_15": {
+    "name": "群像紀事者",
+    "description": "完成至少 15 位人物的圖鑑完整檔案與支線委託。",
+    "hidden_hint": ""
+  },
+  "ach_codex_skills_50": {
+    "name": "百技博學者",
+    "description": "於招式圖鑑中習得並完整登錄至少 50 種招式。",
+    "hidden_hint": ""
+  },
+  "ach_capture_first": {
+    "name": "初次共鳴收服",
+    "description": "成功收服第 1 隻野生宙獸成為夥伴。",
+    "hidden_hint": ""
+  },
+  "ach_capture_25": {
+    "name": "繁星牧群",
+    "description": "累計收服至少 25 隻宙獸。",
+    "hidden_hint": ""
+  },
+  "ach_capture_egg_first": {
+    "name": "破殼新生",
+    "description": "成功孵化第 1 顆宙獸蛋。",
+    "hidden_hint": ""
+  },
+  "ach_capture_all_elements": {
+    "name": "十屬性全制霸",
+    "description": "收服涵蓋金、木、水、火、土、冰、風、雷、光、暗全部 10 種屬性的宙獸。",
+    "hidden_hint": ""
+  },
+  "ach_mythic_first": {
+    "name": "神話契約",
+    "description": "成功收服第 1 隻星域幻獸。",
+    "hidden_hint": ""
+  },
+  "ach_mythic_four_winds": {
+    "name": "風林火山四柱",
+    "description": "收服疾風、密林、烈火、不動山四柱幻獸。",
+    "hidden_hint": ""
+  },
+  "ach_mythic_polar_duality": {
+    "name": "雷影雙極",
+    "description": "同時收服雷霆與幽影兩柱極地幻獸。",
+    "hidden_hint": "跨越周目並收服南北兩極的雙生幻獸。"
+  },
+  "ach_mythic_all_seven": {
+    "name": "兵法七柱尊者",
+    "description": "收服包含兵法總主在內的全部 7 柱星域幻獸。",
+    "hidden_hint": "集齊風林火山雷影六柱後，追尋最終的第七柱幻獸。"
+  },
+  "ach_combat_first_win": {
+    "name": "初戰告捷",
+    "description": "贏得第 1 場宙獸對戰勝利。",
+    "hidden_hint": ""
+  },
+  "ach_combat_50_wins": {
+    "name": "百戰星騎",
+    "description": "累計贏得 50 場宙獸對戰勝利。",
+    "hidden_hint": ""
+  },
+  "ach_combat_trainers_10": {
+    "name": "巡迴挑戰者",
+    "description": "在野外與城鎮巡迴對戰中擊敗至少 10 位訓練家。",
+    "hidden_hint": ""
+  },
+  "ach_combat_boss_no_faint": {
+    "name": "無傷制勝",
+    "description": "在隊伍零昏厥的情況下擊敗任意 1 位頭目或試煉主。",
+    "hidden_hint": ""
+  },
+  "ach_homestead_first": {
+    "name": "星間家園落成",
+    "description": "解放並建立第 1 座專屬家園星球。",
+    "hidden_hint": ""
+  },
+  "ach_homestead_all_slots": {
+    "name": "三星聖域",
+    "description": "解鎖全部 3 個家園星球槽位。",
+    "hidden_hint": ""
+  },
+  "ach_homestead_harvest_20": {
+    "name": "豐饒星牧",
+    "description": "於家園星球累計領取 20 次生產收成。",
+    "hidden_hint": ""
+  },
+  "ach_craft_10_items": {
+    "name": "見習鍛造師",
+    "description": "累計鍛造或合成至少 10 件裝備與道具。",
+    "hidden_hint": ""
+  },
+  "ach_cook_15_dishes": {
+    "name": "星光營炊師",
+    "description": "於營地累計烹調至少 15 道星域料理。",
+    "hidden_hint": ""
+  },
+  "ach_craft_master_artisan": {
+    "name": "萬能星域工匠",
+    "description": "累計鍛造 50 件裝備道具並烹調 30 道料理。",
+    "hidden_hint": ""
+  },
+  "ach_explore_utilities_5": {
+    "name": "開拓先鋒",
+    "description": "解鎖至少 5 種野外生活／地形探索技能。",
+    "hidden_hint": ""
+  },
+  "ach_explore_utilities_12": {
+    "name": "全地形探索家",
+    "description": "解鎖至少 12 種野外生活／地形探索技能。",
+    "hidden_hint": ""
+  },
+  "ach_explore_all_settlements": {
+    "name": "母星九聚落行腳者",
+    "description": "造訪母星全部 9 座聚落（從潮見宿場至永夜巨石）。",
+    "hidden_hint": ""
+  },
+  "ach_mp_first_coop_win": {
+    "name": "星羈共戰",
+    "description": "於多人連線合作或 2v2 競技場贏得第 1 場勝利。",
+    "hidden_hint": ""
+  },
+  "ach_mastery_platinum": {
+    "name": "星界宙獸至高宗師",
+    "description": "完成十域試煉、奇點終局、60 種宙獸完整圖鑑並收服全 7 柱幻獸。",
+    "hidden_hint": ""
+  }
+}

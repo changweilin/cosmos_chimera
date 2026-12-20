@@ -656,6 +656,21 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     TryEmergencyUnstuck(out string msg);
                     return msg;
+                },
+                onOpenAchievements: _setup.Services == null ? null : () =>
+                {
+                    CloseJournal();
+                    _setup.Services.OpenAchievements();
+                },
+                onExportDiagnostics: _setup.Services == null ? null : () =>
+                {
+                    bool ok = _setup.Services.ExportDiagnosticBundle(out string path);
+                    ui.Message = ok ? $"已匯出診斷報告（已脫敏）：{path}" : "診斷報告匯出失敗。";
+                },
+                onOpenCredits: _setup.Services == null ? null : () =>
+                {
+                    CloseJournal();
+                    _setup.Services.OpenCreditsAndLicenses();
                 });
         }
 

@@ -12,6 +12,7 @@
         "Cosmimera.Food",
         "Cosmimera.Save",
         "Cosmimera.Capture",
+        "Cosmimera.Codex.Api",
         "Cosmimera.Lobby",
         "Cosmimera.Net",
         "Cosmimera.Bootstrap",

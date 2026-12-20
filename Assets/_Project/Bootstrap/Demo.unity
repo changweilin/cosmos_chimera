@@ -159,6 +159,12 @@ MonoBehaviour:
   _themes: {fileID: 4900000, guid: b9ac5489e3c5a5843b79c2d2ea732538, type: 3}
   _quests: {fileID: 4900000, guid: a8690181b7be0df40bc6e8e6aedc1e60, type: 3}
   _epithets: {fileID: 4900000, guid: a1131260be8b3ea4eb86194fff23f186, type: 3}
+  _achievements: {fileID: 4900000, guid: 1da3e8a9dc643504d92bfa00a055c3a3, type: 3}
+  _achievementsZhTw: {fileID: 4900000, guid: 284ecb3b1edbbc5459344deabdc72fdc, type: 3}
+  _achievementsEn: {fileID: 4900000, guid: fcb47167a8502d64ea61f2196b2d2e92, type: 3}
+  _achievementsJa: {fileID: 4900000, guid: c863005f274418a4ca11b98cb3c3b7f4, type: 3}
+  _audioManifest: {fileID: 4900000, guid: 32488a3df3070684d8604f67aae55bf8, type: 3}
+  _credits: {fileID: 4900000, guid: 2f6297e49a1e43642a8801ce05dd5e2d, type: 3}
   _language: zh-TW
   _terrainShader: {fileID: 4800000, guid: d09290f17421722418f56efbef4dbb9e, type: 3}
   _toonShader: {fileID: 4800000, guid: 839c81a2e4cc9664d8f6a223c32ac9c4, type: 3}

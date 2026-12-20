@@ -99,6 +99,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: valid decision if evaluated at least once. Side effects: none.</remarks>
         public AudioRoutingDecision LastDecision => _lastDecision;
 
+        /// <summary>Loaded runtime audio manifest metadata, or null if not supplied (P7-03 / SM-24).</summary>
+        /// <remarks>Pre: none. Post: AudioManifestRuntime or null. Side effects: none.</remarks>
+        public AudioManifestRuntime LoadedManifest { get; private set; }
+
         /// <summary>Resolved SFX table bound to this pipeline.</summary>
         /// <remarks>Pre: none. Post: SfxTable or null. Side effects: none.</remarks>
         public SfxTable SfxTable => _sfxTable;
@@ -132,10 +136,11 @@ namespace Cosmimera.Bootstrap.Demo
         /// Post: pool of 16 spatial AudioSources, UI/Voice sources, and Ambient loop sources are ready.
         /// Side effects: creates child GameObjects and sets <see cref="Instance"/>.
         /// </remarks>
-        public void Initialize(SfxTable sfxTable, BgmPlayer bgmPlayer = null, AudioMixer mixer = null)
+        public void Initialize(SfxTable sfxTable, BgmPlayer bgmPlayer = null, AudioMixer mixer = null, AudioManifestRuntime manifest = null)
         {
             _sfxTable = sfxTable;
             _bgmPlayer = bgmPlayer;
+            LoadedManifest = manifest;
             if (mixer != null)
             {
                 _mixer = mixer;

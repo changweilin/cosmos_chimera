@@ -48,7 +48,6 @@ D0 is playable end-to-end. Remaining open work:
 4. **Remaining Implementation**:
    - **P7-02 Beginner Quest**: Manual gamepad playtest and `🟨` review.
    - **World & ecology**: P3-26 weather ban table, seasonal species weights, 4 seasonal ingredients; P3-41 settlement/terrain l10n names (Drive `P3-41-SETTLEMENT-TERRAIN-L10N`); P5-10 re-emit draft-02 3-stage trial BOSS lines.
-   - **Content, MP & release**: P5-11..13 promote draft data into `Data/_catalog/`; P6-02 two-PC LAN test & P6-08 Linux headless build test; P7-05/P7-12 first CI Nightly/Release & soak threshold tuning; P7-07 Deck Verified & accessibility; P7-13 Steamworks & diagnostic bundle.
-   - **Cloud SM-01..24 runtime wiring**: Wire `AchievementEvaluator`, `DiagnosticBundleBuilder`, `SeasonEcologyRules`, and package `achievements.json`/`audio-manifest.json`.
+   - **Content, MP & release**: P5-11..13 promote draft data into `Data/_catalog/`; P6-02 two-PC LAN test & P6-08 Linux headless build test; P7-05/P7-12 first CI Nightly/Release & soak threshold tuning; P7-07 Deck Verified & accessibility; P7-13 Steamworks SDK native bindings.
 
 Keep this section future-only; rewrite or delete items once done.

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using Cosmimera.Bootstrap.Demo.UI;
 using Cosmimera.Capture;
+using Cosmimera.Codex;
 using Cosmimera.Combat;
 using Cosmimera.Core.Random;
 using Cosmimera.Crafting;
@@ -55,6 +56,12 @@ namespace Cosmimera.Bootstrap.Demo
         [SerializeField] private TextAsset _quests;
         [SerializeField] private TextAsset _epithets;
         [SerializeField] private TextAsset _eggs;
+        [SerializeField] private TextAsset _achievements;
+        [SerializeField] private TextAsset _achievementsZhTw;
+        [SerializeField] private TextAsset _achievementsEn;
+        [SerializeField] private TextAsset _achievementsJa;
+        [SerializeField] private TextAsset _audioManifest;
+        [SerializeField] private TextAsset _credits;
         [SerializeField] private string _language = "zh-TW";
         [SerializeField] private Shader _terrainShader;
         [SerializeField] private Shader _toonShader;
@@ -86,6 +93,13 @@ namespace Cosmimera.Bootstrap.Demo
         private int _weatherControlCooldownMs;
         private EnvMaterials _env;
         private EggCatalog _eggCatalog;
+        private AchievementRuntimeCatalog _achievementCatalog;
+        private AudioManifestRuntime _audioManifestRuntime;
+        private CreditsDocument _creditsDocument;
+        private readonly DiagnosticErrorRingBuffer _diagnosticErrors = new DiagnosticErrorRingBuffer(DiagnosticErrorRingBuffer.DefaultCapacity);
+        private readonly HashSet<string> _seenUnlockedAchievements = new HashSet<string>(System.StringComparer.Ordinal);
+        private AchievementEvaluationResult _lastAchievementResult;
+        private bool _diagnosticLogSubscribed;
         private readonly List<(string eggId, string speciesId)> _lastHatched = new List<(string, string)>();
         private LobbySave _save;
         private PlanetTypeDef _cradlePlanetCache;
@@ -127,6 +141,11 @@ namespace Cosmimera.Bootstrap.Demo
         internal DemoCopy LiveCopy => _copy;
         internal string LiveLanguage => _language;
         internal ConceptPortraitTable LivePortraits => _portraits;
+        internal AchievementRuntimeCatalog LiveAchievementCatalog => _achievementCatalog;
+        internal AchievementEvaluationResult LastAchievementResult => _lastAchievementResult;
+        internal AudioManifestRuntime LiveAudioManifest => _audioManifestRuntime;
+        internal CreditsDocument LiveCreditsDocument => _creditsDocument;
+        internal DiagnosticErrorRingBuffer LiveDiagnosticErrors => _diagnosticErrors;
         internal PreviewThumbnailStudio LiveThumbnails => _thumbnails ??=
             new PreviewThumbnailStudio(_toonShader, _sceneryShader, _characterModels, _portraits, _creatureModels);
         internal string SavePathForServices => _savePath;
@@ -201,7 +220,7 @@ namespace Cosmimera.Bootstrap.Demo
             var audioGo = new GameObject("AudioMixerPipeline");
             audioGo.transform.SetParent(transform, false);
             _audioPipeline = audioGo.AddComponent<AudioMixerPipeline>();
-            _audioPipeline.Initialize(_sfxTable, _bgm, _audioMixer);
+            _audioPipeline.Initialize(_sfxTable, _bgm, _audioMixer, _audioManifestRuntime);
 
             _bgm.Play(BgmResolver.Town);
             bool isSteamDeck = SteamDeckCompliance.IsSteamDeckEnvironment(
@@ -263,8 +282,10 @@ namespace Cosmimera.Bootstrap.Demo
             _weatherControlCooldownMs = BalanceIntegerGuard.ReadPositiveInteger(_balance.text,
                 "field_utilities", "weather_control_cooldown_ms");
             _env = EnvMaterials.FromJson(_envMaterials.text);
+            LoadOptionalSmRuntimeData();
             LoadUserSettingsAndActiveSlot();
             RebuildCopy();
+            EvaluateAchievements(notifyNew: false);
             if (LobbyTransactions.MigrateEcology(_save, id => _database.TryGet(id, out CreatureDef d) ? d : null,
                     _savePath, out LobbySave migrated, out System.Exception migrateError) == CommitStatus.Committed)
             {
@@ -323,6 +344,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void OnDestroy()
         {
+            UnsubscribeDiagnosticLogs();
             _overlay?.Dispose();
             _overlay = null;
             DisposeCharacterShowcase();
@@ -532,6 +554,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             _save = candidate;
             _partyMsg = string.Empty;
+            EvaluateAchievements(notifyNew: true);
             return true;
         }
 

@@ -589,6 +589,9 @@ namespace Cosmimera.Bootstrap.Demo
             _atmosphere.SetSilentCanopy(target > 0f, isCradle, immediate);
         }
 
+        private SeasonEcologyProfile _seasonEcology;
+        internal SeasonEcologyProfile ActiveSeasonEcologyForTests => _seasonEcology;
+
         private bool IsOverworldCradle =>
             !_setup.IsBeginnerQuest &&
             _setup.PlanetType != null &&
@@ -972,6 +975,7 @@ namespace Cosmimera.Bootstrap.Demo
             _toonShader = toonShader;
             _sceneryShader = scenery?.Props;
             _progression = setup.Progression;
+            _seasonEcology = SeasonEcologyRuntime.ResolveProfile(setup.Season, setup.Seed, setup.PlanetType?.Id);
             _drops = setup.Materials;
             _wildPool = wildPool;
             _partyExp = setup.PartyExp.ToArray();

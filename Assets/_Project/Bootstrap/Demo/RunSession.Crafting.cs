@@ -137,7 +137,11 @@ namespace Cosmimera.Bootstrap.Demo
                 result = _craftGathering.TryGather(node.Id, node.Source, season, _craftCatalog, _enabledUtilities,
                     _craftInventory, _craftYields);
                 ui.Message = _copy.Ui("craft.result." + result);
-                if (result == CraftResult.Success) MiningBonus(node.Id);
+                if (result == CraftResult.Success)
+                {
+                    ApplySeasonalGatherBonus(node.Source);
+                    MiningBonus(node.Id);
+                }
                 GUIUtility.ExitGUI();
             }
             if (!any) ui.Label(_copy.Ui("ui.craft.no_nodes"));
@@ -188,6 +192,27 @@ namespace Cosmimera.Bootstrap.Demo
         {
             var utilities = new HashSet<FieldUtility>(caster) { FieldUtility.DropRateUp, FieldUtility.MagnetPickupDouble };
             return utilities;
+        }
+
+        // REQ: planet-world.md#季節 (P3-26 / SM-04) — apply seasonal gatherable yield modulation deterministically.
+        private void ApplySeasonalGatherBonus(string gatherSource)
+        {
+            if (_seasonEcology == null || _craftYields.Count == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _craftYields.Count; i++)
+            {
+                CraftStack stack = _craftYields[i];
+                int adjusted = SeasonEcologyRuntime.AdjustGatherYield(
+                    stack.Quantity, _seasonEcology.Season, gatherSource, ref _materialRng);
+                int delta = adjusted - stack.Quantity;
+                if (delta > 0)
+                {
+                    _craftInventory.TryExchange(Array.Empty<CraftStack>(), new[] { new CraftStack(stack.Id, delta) });
+                }
+            }
         }
 
         // REQ: planet-world.md#礦物 (P3-27, Q-W65 暫定) — mining a mineral by hand (life skill or pickaxe) may give one

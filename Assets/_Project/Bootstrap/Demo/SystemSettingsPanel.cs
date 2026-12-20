@@ -86,7 +86,10 @@ namespace Cosmimera.Bootstrap.Demo
             bool showReturnToMainWorld = false,
             Action onReturnToMainWorld = null,
             bool showUnstuck = false,
-            Func<string> onUnstuck = null)
+            Func<string> onUnstuck = null,
+            Action onOpenAchievements = null,
+            Action onExportDiagnostics = null,
+            Action onOpenCredits = null)
         {
             ui.Heading(copy.Ui("ui.journal.tab.System"));
             DrawSectionBar(ui);
@@ -127,7 +130,7 @@ namespace Cosmimera.Bootstrap.Demo
                         ui, copy, settings,
                         onCycleLanguage, onOpenSaveSlots, onOpenTitle, onOpenDevSaves, onQuit,
                         showManualSave, onManualSave, showReturnToMainWorld, onReturnToMainWorld,
-                        showUnstuck, onUnstuck);
+                        showUnstuck, onUnstuck, onOpenAchievements, onExportDiagnostics, onOpenCredits);
                     break;
             }
         }
@@ -464,7 +467,10 @@ namespace Cosmimera.Bootstrap.Demo
             bool showReturnToMainWorld,
             Action onReturnToMainWorld,
             bool showUnstuck,
-            Func<string> onUnstuck)
+            Func<string> onUnstuck,
+            Action onOpenAchievements,
+            Action onExportDiagnostics,
+            Action onOpenCredits)
         {
             ui.Heading("語系、存檔與脫困");
             ui.BeginCard();
@@ -511,6 +517,24 @@ namespace Cosmimera.Bootstrap.Demo
             if (onOpenDevSaves != null && ui.Button("開發者測試存檔 (Dev F9)"))
             {
                 onOpenDevSaves();
+                return;
+            }
+
+            if (onOpenAchievements != null && ui.Button("成就進度"))
+            {
+                onOpenAchievements();
+                return;
+            }
+
+            if (onExportDiagnostics != null && ui.Button("匯出診斷報告（不含個資）"))
+            {
+                onExportDiagnostics();
+                return;
+            }
+
+            if (onOpenCredits != null && ui.Button("製作團隊與開源授權"))
+            {
+                onOpenCredits();
                 return;
             }
 

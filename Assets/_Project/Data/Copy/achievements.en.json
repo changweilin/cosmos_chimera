@@ -1,0 +1,182 @@
+{
+  "ach_story_first_steps": {
+    "name": "First Steps Among Stars",
+    "description": "Complete the Mother Planet beginner quest and begin your Cosmos Chimera expedition.",
+    "hidden_hint": ""
+  },
+  "ach_story_first_trial": {
+    "name": "Trial by Terrain",
+    "description": "Clear any 1 advanced terrain trial and defeat its Trial Master.",
+    "hidden_hint": ""
+  },
+  "ach_story_all_trials": {
+    "name": "Master of Ten Terrains",
+    "description": "Clear all 10 advanced terrain trials and earn every environmental mastery badge.",
+    "hidden_hint": ""
+  },
+  "ach_story_blackhole_outpost": {
+    "name": "Breach at Silent Relay",
+    "description": "Defeat Black Hole Legion leader Baiye Cang at the Silent Relay outpost.",
+    "hidden_hint": ""
+  },
+  "ach_story_four_leaders": {
+    "name": "Shattered Command",
+    "description": "Defeat all four Black Hole Legion leaders across the Mother Planet.",
+    "hidden_hint": ""
+  },
+  "ach_story_singularity_finale": {
+    "name": "Checkmate at the Singularity",
+    "description": "Defeat the unmasked Chairman Helios Nox at the Singularity Chessboard and safeguard the Mother Planet.",
+    "hidden_hint": "Advance the main story to the final battle at the Singularity Palace."
+  },
+  "ach_story_polar_awakening": {
+    "name": "Polar Awakening",
+    "description": "Awaken your first Polar Mythic beast at the Polar Light Temple or Eternal Night Sanctum.",
+    "hidden_hint": "Explore the polar ruins to trigger a Polar Mythic awakening."
+  },
+  "ach_story_ng_plus_start": {
+    "name": "Second Orbit",
+    "description": "Embark on a New Game+ loop to uncover the alternate Polar Mythic path.",
+    "hidden_hint": "Begin a New Game+ journey after completing the main story."
+  },
+  "ach_codex_creatures_10": {
+    "name": "Field Observer",
+    "description": "Record basic encyclopedia data for at least 10 creature forms in the Codex.",
+    "hidden_hint": ""
+  },
+  "ach_codex_creatures_30": {
+    "name": "Xenobiology Scholar",
+    "description": "Complete full Codex entries for at least 30 creature forms.",
+    "hidden_hint": ""
+  },
+  "ach_codex_creatures_60": {
+    "name": "Chief Codex Archivist",
+    "description": "Complete full Codex entries for at least 60 creature forms.",
+    "hidden_hint": ""
+  },
+  "ach_codex_characters_15": {
+    "name": "Chronicler of Faces",
+    "description": "Complete full Codex profiles for at least 15 characters.",
+    "hidden_hint": ""
+  },
+  "ach_codex_skills_50": {
+    "name": "Technique Savant",
+    "description": "Acquire and complete Codex entries for at least 50 skills.",
+    "hidden_hint": ""
+  },
+  "ach_capture_first": {
+    "name": "First Resonance Capture",
+    "description": "Capture your first wild creature to join your roster.",
+    "hidden_hint": ""
+  },
+  "ach_capture_25": {
+    "name": "Starlight Menagerie",
+    "description": "Capture a total of 25 creatures across your expeditions.",
+    "hidden_hint": ""
+  },
+  "ach_capture_egg_first": {
+    "name": "New Shell, New Star",
+    "description": "Successfully hatch your first creature egg.",
+    "hidden_hint": ""
+  },
+  "ach_capture_all_elements": {
+    "name": "Ten-Element Harmony",
+    "description": "Capture creatures representing all 10 elements: Metal, Wood, Water, Fire, Earth, Ice, Wind, Thunder, Light, and Shadow.",
+    "hidden_hint": ""
+  },
+  "ach_mythic_first": {
+    "name": "Pact with a Myth",
+    "description": "Capture your first Mythic beast.",
+    "hidden_hint": ""
+  },
+  "ach_mythic_four_winds": {
+    "name": "Furin Kazan Quartet",
+    "description": "Capture all four elemental Mythic beasts: Wind, Forest, Fire, and Mountain.",
+    "hidden_hint": ""
+  },
+  "ach_mythic_polar_duality": {
+    "name": "Polar Duality",
+    "description": "Capture both Polar Mythic beasts: Thunder and Shadow.",
+    "hidden_hint": "Capture both polar legends across your loops."
+  },
+  "ach_mythic_all_seven": {
+    "name": "Sovereign of the Seven Myths",
+    "description": "Capture all 7 Mythic beasts, including the Art of War sovereign.",
+    "hidden_hint": "Unite the six mythic pillars to unlock the final seventh legend."
+  },
+  "ach_combat_first_win": {
+    "name": "First Victory",
+    "description": "Win your first creature battle.",
+    "hidden_hint": ""
+  },
+  "ach_combat_50_wins": {
+    "name": "Seasoned Tactician",
+    "description": "Win a total of 50 creature battles.",
+    "hidden_hint": ""
+  },
+  "ach_combat_trainers_10": {
+    "name": "Circuit Challenger",
+    "description": "Defeat at least 10 rival trainers across expeditions and settlements.",
+    "hidden_hint": ""
+  },
+  "ach_combat_boss_no_faint": {
+    "name": "Flawless Dominance",
+    "description": "Defeat any Boss or Trial Master without a single party creature fainting.",
+    "hidden_hint": ""
+  },
+  "ach_homestead_first": {
+    "name": "Home Among the Stars",
+    "description": "Liberate and establish your first personal Homestead planet.",
+    "hidden_hint": ""
+  },
+  "ach_homestead_all_slots": {
+    "name": "Tri-Star Sanctuary",
+    "description": "Unlock all 3 Homestead planet slots.",
+    "hidden_hint": ""
+  },
+  "ach_homestead_harvest_20": {
+    "name": "Bountiful Orbit",
+    "description": "Claim production harvests from your Homestead planets 20 times.",
+    "hidden_hint": ""
+  },
+  "ach_craft_10_items": {
+    "name": "Apprentice Forger",
+    "description": "Craft at least 10 pieces of equipment or utility items.",
+    "hidden_hint": ""
+  },
+  "ach_cook_15_dishes": {
+    "name": "Starlight Chef",
+    "description": "Cook at least 15 dishes at camp.",
+    "hidden_hint": ""
+  },
+  "ach_craft_master_artisan": {
+    "name": "Master Cosmic Artisan",
+    "description": "Craft 50 items and cook 30 dishes across your journeys.",
+    "hidden_hint": ""
+  },
+  "ach_explore_utilities_5": {
+    "name": "Trailblazer",
+    "description": "Unlock at least 5 field utility skills for exploration and life activities.",
+    "hidden_hint": ""
+  },
+  "ach_explore_utilities_12": {
+    "name": "All-Terrain Pioneer",
+    "description": "Unlock at least 12 field utility skills.",
+    "hidden_hint": ""
+  },
+  "ach_explore_all_settlements": {
+    "name": "Mother Planet Cartographer",
+    "description": "Visit all 9 settlements across the Mother Planet.",
+    "hidden_hint": ""
+  },
+  "ach_mp_first_coop_win": {
+    "name": "Starbound Comrades",
+    "description": "Win your first multiplayer co-op expedition or 2v2 arena match.",
+    "hidden_hint": ""
+  },
+  "ach_mastery_platinum": {
+    "name": "Cosmos Chimera Sovereign",
+    "description": "Clear all 10 trials, finish the Singularity Finale, complete 60 creature Codex entries, and capture all 7 Mythic beasts.",
+    "hidden_hint": ""
+  }
+}
