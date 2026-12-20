@@ -859,7 +859,13 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint += half3(0.24, 0.15, 0.055) * rim;
         // Only the tangent component separates opposing slopes on a spherical horizon.
         float exposure = dot(g.normal - g.up * dot(g.normal, g.up), GetMainLight().direction);
-        paint *= lerp(1.0, half3(0.73, 0.66, 0.96), smoothstep(0.015, 0.22, -exposure));
+        // A broken amber shoulder separates the sun-facing slope from the cool slip face.
+        float turn = exposure + (n.y - 0.5) * 0.055 + broad.g * 0.012;
+        float shade = smoothstep(0.008, 0.13, -turn);
+        paint *= lerp(1.0, half3(0.62, 0.55, 0.94), shade);
+        paint += half3(0.025, 0.018, 0.052) * shade * (1.0 - face);
+        float shoulder = smoothstep(0.025, 0.085, turn) * (1.0 - smoothstep(0.09, 0.20, turn));
+        paint += half3(0.14, 0.066, 0.012) * shoulder * face;
         paint += half3(0.17, 0.085, 0.023) * smoothstep(0.025, 0.24, exposure) * (0.45 + face);
         // Local phase slips split a ripple into two, without moving the underlying dune.
         float fork = smoothstep(0.33, 0.68, n.y + broad.g * 0.26);
@@ -887,10 +893,28 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         float salt = 1.0 - smoothstep(0.006, 0.021 + edgeWidth, abs(basin - 0.34));
         salt *= near * dry * (1.0 - smoothstep(0.03, 0.09, edgeWidth)) * smoothstep(0.32, 0.6, n.y);
         paint = lerp(paint, half3(1.0, 0.81, 0.53), salt * (0.31 + _SurfaceWeather.y * 0.19));
-        float pool = 1.0 - smoothstep(-edgeWidth, edgeWidth, basin - 0.19 - _IceWeather.y * 0.15);
+        // Only exposed salt pans need the cellular pattern. Fade before the seams become subpixel.
+        float crust = (1.0 - smoothstep(0.24, 0.36, basin)) * (1.0 - smoothstep(0.018, 0.055, edgeWidth));
+        float3 saltPos = g.up * (_Radius * 1.35);
+        float footprint = length(fwidth(saltPos));
+        crust *= dry * near * (1.0 - smoothstep(0.04, 0.15, footprint));
+        UNITY_BRANCH if (crust > 0.001)
+        {
+            float crystal;
+            float gap = CosmiPebbles(saltPos, crystal);
+            float seam = 1.0 - smoothstep(0.006, 0.026 + footprint, gap);
+            float bevel = 1.0 - smoothstep(0.02, 0.085 + footprint, gap);
+            half3 plate = lerp(paint, half3(0.94, 0.76, 0.54), 0.18 + crystal * 0.22);
+            paint = lerp(paint, plate * (1.0 + bevel * 0.22 - seam * 0.53), crust);
+        }
+        float waterline = basin - 0.19 - _IceWeather.y * 0.15;
+        float pool = 1.0 - smoothstep(-edgeWidth, edgeWidth, waterline);
         damp = saturate(pan + detail * lee * 0.68);
         paint *= 1.0 - (1.0 - dry) * damp * 0.38;
         paint = lerp(paint, _ShallowWater.rgb, pool * saturate(_IceWeather.y * 3.0) * (0.29 + grazing * 0.52));
+        float glint = 1.0 - smoothstep(0.002, 0.012 + edgeWidth, abs(waterline));
+        paint += half3(0.38, 0.53, 0.58) * glint * saturate(_IceWeather.y * 4.0)
+            * near * (1.0 - smoothstep(0.02, 0.06, edgeWidth)) * smoothstep(0.36, 0.64, n.y + fleck);
         paint += half3(0.36, 0.62, 0.10) * _RadDust * (fringe + rim * 0.6) * dry;
         shelter *= (1.0 - scour * face * 0.48) * (1.0 + detail * (lee * 0.34 - lip * 0.28));
         turf = settle * (1.0 - snow);
