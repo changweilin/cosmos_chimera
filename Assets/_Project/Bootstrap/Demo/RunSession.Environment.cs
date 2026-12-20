@@ -316,9 +316,10 @@ namespace Cosmimera.Bootstrap.Demo
                 _terrainMaterial.SetVector(DuneWeatherId, new Vector4(state.WindPermille, state.SandPermille,
                     state.Exotic == WeatherKind.Tornado ? state.ExoticStrengthPermille : 0,
                     state.Exotic == WeatherKind.CrystalDust ? state.ExoticStrengthPermille : 0) * 0.001f);
-                if (_trial?.Spec.Id is "rainforest" or "volcano")
+                if (_trial?.Spec.Id is "rainforest" or "volcano" or "labyrinth")
                 {
-                    var local = _trial.Spec.Id == "volcano" ? WeatherKind.VolcanicAsh : WeatherKind.SporeHaze;
+                    var local = _trial.Spec.Id == "labyrinth" ? WeatherKind.Miasma :
+                        _trial.Spec.Id == "volcano" ? WeatherKind.VolcanicAsh : WeatherKind.SporeHaze;
                     _terrainMaterial.SetFloat(MazeExoticId, mazeState.Exotic == local
                         ? mazeState.ExoticStrengthPermille * 0.001f : 0f);
                 }
@@ -365,7 +366,8 @@ namespace Cosmimera.Bootstrap.Demo
             var localWeather = TrialInside && _trial.Spec.Id is "space" or "temple" ? _roomWeather : _weather;
             WeatherState state = localWeather.StateAt(direction, _nowMs);
             // Only maze shading samples local anomalies. Deposits, HUD and combat stay on the outdoor simulation.
-            WeatherState mazeState = (_trial?.Spec.Id is "ice_cap" or "rainforest" or "volcano") && _trial.Geometry.Contains(direction)
+            WeatherState mazeState = ((_trial?.Spec.Id is "ice_cap" or "rainforest" or "volcano") && _trial.Geometry.Contains(direction)
+                || _trial?.Spec.Id == "labyrinth" && (TrialInside || _trial.Maze && _trial.Geometry.Contains(direction)))
                 ? _roomWeather.StateAt(direction, _nowMs) : state;
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
             if (_previewClimate.HasValue)

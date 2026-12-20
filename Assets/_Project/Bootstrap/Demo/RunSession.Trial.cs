@@ -141,6 +141,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int ReefGlowId = Shader.PropertyToID("_ReefGlow");
         private static int RoomLightId(string terrain) => terrain switch
         {
+            "labyrinth" => LabyrinthLightId,
             "temple" => TempleLightId,
             "space" => SpaceLightId,
             "tower" => TowerLightId,
@@ -148,6 +149,7 @@ namespace Cosmimera.Bootstrap.Demo
             _ => throw new System.ArgumentOutOfRangeException(nameof(terrain)),
         };
 
+        private static readonly int LabyrinthLightId = Shader.PropertyToID("_LabyrinthLight");
         private static readonly int TempleLightId = Shader.PropertyToID("_TempleLight");
         private static readonly int SpaceLightId = Shader.PropertyToID("_SpaceLight");
         private static readonly int TowerLightId = Shader.PropertyToID("_TowerLight");
@@ -156,14 +158,40 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int RoomNorthId = Shader.PropertyToID("_RoomNorth");
         private static readonly int MazeExtentId = Shader.PropertyToID("_MazeExtent");
 
+        private void ConfigureRoomLight(Material material, RoomDungeon grid, PlanetFrame frame)
+        {
+            // Match RoomDungeonGeometry's tangent grid, including the half-cell shift on even axes.
+            material.SetVector(RoomEastId, new Vector4(frame.East.x, frame.East.y, frame.East.z,
+                (grid.Width + 1) % 2 * grid.CellSizeM * 0.5f));
+            material.SetVector(RoomNorthId, new Vector4(frame.North.x, frame.North.y, frame.North.z,
+                (grid.Height + 1) % 2 * grid.CellSizeM * 0.5f));
+            int lightId = RoomLightId(grid.TerrainId);
+            material.SetVector(lightId, lightId != LabLightId ? _planetSeason switch
+            {
+                Season.Spring => new Vector4(0.14f, 0.94f, 0.57f, grid.CellSizeM),
+                Season.Summer => new Vector4(0.09f, 0.64f, 1f, grid.CellSizeM),
+                Season.Autumn => new Vector4(1f, 0.34f, 0.075f, grid.CellSizeM),
+                Season.Winter => new Vector4(0.58f, 0.38f, 1f, grid.CellSizeM),
+                _ => new Vector4(1f, 0.79f, 0.32f, grid.CellSizeM),
+            } : _planetSeason switch
+            {
+                Season.Spring => new Vector4(0.14f, 1f, 0.55f, grid.CellSizeM),
+                Season.Summer => new Vector4(0.06f, 0.63f, 1f, grid.CellSizeM),
+                Season.Autumn => new Vector4(1f, 0.36f, 0.065f, grid.CellSizeM),
+                Season.Winter => new Vector4(0.67f, 0.42f, 1f, grid.CellSizeM),
+                _ => new Vector4(0.46f, 0.87f, 1f, grid.CellSizeM),
+            });
+        }
+
         private void ConfigureMazeFloor(Material material)
         {
-            if (_mazeGeometry?.Dungeon.TerrainId is not ("ice_cap" or "rainforest" or "volcano")) return;
+            if (_mazeGeometry?.Dungeon.TerrainId is not ("ice_cap" or "rainforest" or "volcano" or "labyrinth")) return;
 
             var grid = _mazeGeometry.Dungeon;
             PlanetFrame frame = PlanetFrame.FromUp(_mazeGeometry.Anchor);
             material.SetVector(RoomEastId, (Vector3)frame.East);
             material.SetVector(RoomNorthId, (Vector3)frame.North);
+            if (grid.TerrainId == "labyrinth") ConfigureRoomLight(material, grid, frame);
             float halfCell = 0.5f * grid.CellSizeM;
             float season = 1f + (int)(_planetSeason ?? Season.Summer);
             if (grid.IsCrater)
@@ -860,31 +888,10 @@ namespace Cosmimera.Bootstrap.Demo
                     _ => new Vector4(0.15f, 0.93f, 0.91f, 1f),
                 });
             }
-            if (_terrainMaterial != null && _trial.Spec.Id is "laboratory" or "tower" or "space" or "temple")
+            if (_terrainMaterial != null && _trial.Spec.Id is "laboratory" or "tower" or "space" or "temple" or "labyrinth")
             {
                 var grid = _trial.Geometry.Dungeon;
-                PlanetFrame frame = PlanetFrame.FromUp(_trial.Geometry.Anchor);
-                // Match RoomDungeonGeometry's tangent grid, including the half-cell shift on even axes.
-                _terrainMaterial.SetVector(RoomEastId, new Vector4(frame.East.x, frame.East.y, frame.East.z,
-                    (grid.Width + 1) % 2 * grid.CellSizeM * 0.5f));
-                _terrainMaterial.SetVector(RoomNorthId, new Vector4(frame.North.x, frame.North.y, frame.North.z,
-                    (grid.Height + 1) % 2 * grid.CellSizeM * 0.5f));
-                int lightId = RoomLightId(_trial.Spec.Id);
-                _terrainMaterial.SetVector(lightId, lightId != LabLightId ? _planetSeason switch
-                {
-                    Season.Spring => new Vector4(0.14f, 0.94f, 0.57f, grid.CellSizeM),
-                    Season.Summer => new Vector4(0.09f, 0.64f, 1f, grid.CellSizeM),
-                    Season.Autumn => new Vector4(1f, 0.34f, 0.075f, grid.CellSizeM),
-                    Season.Winter => new Vector4(0.58f, 0.38f, 1f, grid.CellSizeM),
-                    _ => new Vector4(1f, 0.79f, 0.32f, grid.CellSizeM),
-                } : _planetSeason switch
-                {
-                    Season.Spring => new Vector4(0.14f, 1f, 0.55f, grid.CellSizeM),
-                    Season.Summer => new Vector4(0.06f, 0.63f, 1f, grid.CellSizeM),
-                    Season.Autumn => new Vector4(1f, 0.36f, 0.065f, grid.CellSizeM),
-                    Season.Winter => new Vector4(0.67f, 0.42f, 1f, grid.CellSizeM),
-                    _ => new Vector4(0.46f, 0.87f, 1f, grid.CellSizeM),
-                });
+                ConfigureRoomLight(_terrainMaterial, grid, PlanetFrame.FromUp(_trial.Geometry.Anchor));
             }
 
             EnterDungeonMood();
@@ -1109,7 +1116,7 @@ namespace Cosmimera.Bootstrap.Demo
             SyncSilentCanopyState(immediate: false);
             if (_terrainMaterial != null && _trial.Spec.Id is "deep_sea" or "cave")
                 _terrainMaterial.SetVector(_trial.Spec.Id == "cave" ? CaveGlowId : ReefGlowId, Vector4.zero);
-            if (_terrainMaterial != null && _trial.Spec.Id is "laboratory" or "tower" or "space" or "temple")
+            if (_terrainMaterial != null && _trial.Spec.Id is "laboratory" or "tower" or "space" or "temple" or "labyrinth")
                 _terrainMaterial.SetVector(RoomLightId(_trial.Spec.Id), Vector4.zero);
             TryEmitCheckpoint(SaveCheckpointKind.OverworldAuto);
             if (_worldObjects != null)

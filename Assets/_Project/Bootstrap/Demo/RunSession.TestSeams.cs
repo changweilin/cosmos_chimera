@@ -512,13 +512,13 @@ namespace Cosmimera.Bootstrap.Demo
         internal bool TrialInsideForTests => TrialInside;
         internal bool TrialTransitPendingForTests => _trial.TransitPending;
         // The polar story encounter precedes the normal entrance interaction.
-        internal void EnterTempleForCapture()
+        internal void EnterPolarTrialForCapture()
         {
             _trial.Progress.Talk();
             EnterInterior();
         }
 
-        internal float3 TempleMasterForTests => _lobbyTrials.Find(t => t.Spec.Id == "temple").MasterDir;
+        internal float3 PolarMasterForTests(string terrain) => _lobbyTrials.Find(t => t.Spec.Id == terrain).MasterDir;
         internal float3 TrialMasterDirectionForTests => _trial.MasterDir;
         internal RoomDungeonGeometry TrialGeometryForTests => _trial.Geometry;
         internal IReadOnlyList<int> TrialInteriorUnitsForTests => new List<int>(_trial.InteriorUnits).ToArray();
@@ -672,6 +672,11 @@ namespace Cosmimera.Bootstrap.Demo
         internal Vector4 SurfaceWeatherForTests => _terrainMaterial.GetVector(SurfaceWeatherId);
         internal Vector4 CaveGlowForTests => _terrainMaterial.GetVector(CaveGlowId);
         internal Vector4 ReefGlowForTests => _terrainMaterial.GetVector(ReefGlowId);
+        internal Vector4 LabyrinthLightForTests
+        {
+            get => _terrainMaterial.GetVector(LabyrinthLightId);
+            set => _terrainMaterial.SetVector(LabyrinthLightId, value);
+        }
         internal void SetTempleForCapture(Vector4 light) => _terrainMaterial.SetVector(TempleLightId, light);
         internal Vector4 TempleLightForTests => _terrainMaterial.GetVector(TempleLightId);
         internal Vector4 SpaceLightForTests => _terrainMaterial.GetVector(SpaceLightId);

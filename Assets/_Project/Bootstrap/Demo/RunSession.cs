@@ -1677,7 +1677,7 @@ namespace Cosmimera.Bootstrap.Demo
             ConfigureCradleLandmarks(config, isLand, toonShader, scenery?.Props);
             ConfigureBeginnerVillage(toonShader);
             ConfigureTrial(wildPool, terrainMaterial, toonShader, scenery?.Props);
-            if (_trial?.Spec.Id is "space" or "temple" or "ice_cap" or "rainforest" or "volcano" || _lobbyTrials.Exists(trial => trial.Spec.Id is "space" or "temple"))
+            if (_trial?.Spec.Id is "space" or "temple" or "labyrinth" or "ice_cap" or "rainforest" or "volcano" || _lobbyTrials.Exists(trial => trial.Spec.Id is "space" or "temple" or "labyrinth"))
             {
                 // The floor samples the room's climate without changing outdoor simulation or combat.
                 _roomWeather = new WeatherService(setup.Seed, config.Radius, setup.PlanetType.Id, weatherSeason,

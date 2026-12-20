@@ -25,6 +25,7 @@ Shader "Cosmimera/ToonTerrain"
         [HideInInspector] _DuneWeather ("Wind, blowing sand, tornado, crystal dust", Vector) = (0,0,0,0)
         [HideInInspector] _CaveGlow ("Cave glow", Vector) = (0,0,0,0)
         [HideInInspector] _ReefGlow ("Deep sea bioluminescence", Vector) = (0,0,0,0)
+        [HideInInspector] _LabyrinthLight ("Eclipse tint and cell size", Vector) = (0,0,0,0)
         [HideInInspector] _TempleLight ("Sun mosaic tint and cell size", Vector) = (0,0,0,0)
         [HideInInspector] _SpaceLight ("Orbital chart tint and cell size", Vector) = (0,0,0,0)
         [HideInInspector] _TowerLight ("Tower light and cell size", Vector) = (0,0,0,0)
@@ -32,7 +33,7 @@ Shader "Cosmimera/ToonTerrain"
         [HideInInspector] _LabLight ("Laboratory light and cell size", Vector) = (0,0,0,0)
         [HideInInspector] _RoomEast ("Room grid east", Vector) = (0,0,0,0)
         [HideInInspector] _RoomNorth ("Room grid north", Vector) = (0,0,0,0)
-        [HideInInspector] _MazeExotic ("Local spores or volcanic ash", Float) = 0
+        [HideInInspector] _MazeExotic ("Local maze anomaly", Float) = 0
         [HideInInspector] _MazeExtent ("Maze size, frost, signed season", Vector) = (0,0,0,0)
         [HideInInspector] _SaltSpray ("Salt spray", Float) = 0
         [HideInInspector] _SolarFlare ("Solar flare", Float) = 0
@@ -101,6 +102,54 @@ Shader "Cosmimera/ToonTerrain"
                 float3 anchor = cross(_RoomNorth.xyz, _RoomEast.xyz);
                 float3 plane = g.up * (_Radius / max(0.001, dot(anchor, g.up)));
                 return float2(dot(plane, _RoomEast.xyz) + _RoomEast.w, dot(plane, _RoomNorth.xyz) + _RoomNorth.w);
+            }
+
+            half3 LabyrinthFloor(float3 pos, CosmiGround g, out half3 glow)
+            {
+                float2 uv = RoomUV(g);
+                float2 pixel = fwidth(uv);
+                float aa = max(0.004, 0.5*max(pixel.x,pixel.y));
+                float detail = 1.0-smoothstep(0.035,0.15,aa);
+                float cell = _LabyrinthLight.w;
+                float2 q = (frac(uv/cell+0.5)-0.5)*cell;
+                float r = length(q);
+                float2 a = abs(q);
+                float2 v = float2(max(a.x,a.y),min(a.x,a.y));
+                float grain = CosmiNoise(pos*1.7);
+                float2 tile = uv*(12.0/cell);
+                float2 edge = (frac(tile+0.5)-0.5)*cell/12.0;
+                float joint = cell/24.0-max(abs(edge.x),abs(edge.y));
+                float grade = CosmiHash(float3(floor(tile+0.5),43));
+                half3 stone = lerp(half3(0.085,0.065,0.16),half3(0.36,0.31,0.46),grade*0.45+grain*0.55);
+                stone *= 1.0-detail*(1.0-smoothstep(0.01-aa,0.045+aa,joint))*0.65;
+                stone += detail*0.11*smoothstep(0.0,0.06,joint)*(1.0-smoothstep(0.06,0.10,joint))*step(0.0,edge.x+edge.y);
+
+                // Fold into octants so the broken key pattern meets across corridor axes.
+                float oct = max(v.x,0.707107*(v.x+v.y));
+                float key = abs(v.y-1.24-0.43*smoothstep(3.1,3.55,v.x));
+                float groove = min(abs(oct-2.82),max(key,2.85-v.x));
+                float ring = abs(r-2.18);
+                float inlay = (1.0-smoothstep(0.035-aa,0.065+aa,min(groove,ring)))*detail;
+                float gem = 1.0-smoothstep(0.29-aa,0.31+aa,abs(v.x-2.48)+v.y*1.55);
+                float moon = (1.0-smoothstep(1.54-aa,1.56+aa,r))
+                    *smoothstep(1.32-aa,1.35+aa,length(q-float2(0.47,0.27)));
+                stone = lerp(stone,half3(0.055,0.04,0.115)+grain*0.06,1.0-smoothstep(2.70-aa,2.77+aa,oct));
+                stone = lerp(stone,half3(0.92,0.59,0.25),inlay);
+                half3 jewel = _LabyrinthLight.rgb;
+                stone = lerp(stone,jewel,gem+moon);
+                float pulse = 0.65+0.35*cos(3.0*r-_Time.y*1.8+grain);
+                float mist = _MazeExotic*pulse;
+                glow = jewel*(0.28*moon+0.57*gem+0.045*saturate(2.3-r))
+                    + half3(0.64,0.17,1.0)*mist*(inlay+0.32*saturate(1.0-2.0*groove)+moon*0.52);
+                float wet = saturate(_IceWeather.y+_SurfaceWeather.x);
+                stone *= 1.0-0.32*wet;
+                glow += detail*inlay*(wet*half3(0.27,0.38,0.52)+_RadDust*half3(0.62,0.81,0.11));
+                float cover = 0.58+grain+0.24*(1.0-smoothstep(0.0,0.18,joint));
+                float snow = smoothstep(0.0,0.87,_IceWeather.x*cover);
+                stone = lerp(stone,_Shore.rgb,saturate(_IceWeather.z*cover));
+                stone = lerp(stone,half3(0.13,0.12,0.16),saturate(_AshCover*cover));
+                glow *= (1.0-snow)*saturate(1.0-(_IceWeather.z+_AshCover)*cover);
+                return lerp(stone,_Snow.rgb,snow);
             }
 
             half3 TempleFloor(float3 p, CosmiGround g, out half3 glow)
@@ -424,6 +473,12 @@ Shader "Cosmimera/ToonTerrain"
 
                 float detail = 1.0 - smoothstep(18.0, 64.0, distance(pos, _WorldSpaceCameraPos));
                 float wet = saturate(_IceWeather.y + _SurfaceWeather.x);
+                UNITY_BRANCH if (_LabyrinthLight.w > 0.0)
+                {
+                    half3 stone = LabyrinthFloor(pos,g,glow);
+                    glow *= mask;
+                    return lerp(ground,stone,mask);
+                }
                 UNITY_BRANCH if (_MazeExtent.w < 0.0)
                 {
                     half3 rock = CraterFloor(uv,grain,detail,wet,glow);
@@ -504,6 +559,10 @@ Shader "Cosmimera/ToonTerrain"
                 UNITY_BRANCH if (_LabLight.w > 0.0)
                 {
                     albedo = LabFloor(i.positionWS, g, glow);
+                }
+                else if (_LabyrinthLight.w > 0.0 && _MazeExtent.x == 0.0)
+                {
+                    albedo = LabyrinthFloor(i.positionWS, g, glow);
                 }
                 else if (_TempleLight.w > 0.0)
                 {
