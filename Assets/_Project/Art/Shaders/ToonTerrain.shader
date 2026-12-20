@@ -32,7 +32,8 @@ Shader "Cosmimera/ToonTerrain"
         [HideInInspector] _LabLight ("Laboratory light and cell size", Vector) = (0,0,0,0)
         [HideInInspector] _RoomEast ("Room grid east", Vector) = (0,0,0,0)
         [HideInInspector] _RoomNorth ("Room grid north", Vector) = (0,0,0,0)
-        [HideInInspector] _IceCapExtent ("Ice maze half size", Vector) = (0,0,0,0)
+        [HideInInspector] _MazeSpores ("Local spore haze", Float) = 0
+        [HideInInspector] _MazeExtent ("Maze half size, frost, foliage", Vector) = (0,0,0,0)
         [HideInInspector] _SaltSpray ("Salt spray", Float) = 0
         [HideInInspector] _SolarFlare ("Solar flare", Float) = 0
         [HideInInspector] _RadDust ("Radiation dust", Float) = 0
@@ -362,25 +363,68 @@ Shader "Cosmimera/ToonTerrain"
                 return lerp(stone, shell, silt * 0.94) * (1.0 - salt * 0.28);
             }
 
-            half3 IceShelf(float3 pos, CosmiGround g, float3 grain, half3 ground, out half3 glow)
+            half3 MazeFloor(float3 pos, CosmiGround g, float3 grain, half3 ground, out half3 glow)
             {
                 glow = 0;
                 if (dot(g.up, cross(_RoomNorth.xyz, _RoomEast.xyz)) <= 0.1) return ground;
                 float2 uv = RoomUV(g);
-                float2 edge = abs(uv) - _IceCapExtent.xy;
+                float2 edge = abs(uv) - _MazeExtent.xy;
                 float mask = 1.0 - smoothstep(-2.0, 3.5, max(edge.x, edge.y));
                 if (mask <= 0) return ground;
+
+                float detail = 1.0 - smoothstep(18.0, 64.0, distance(pos, _WorldSpaceCameraPos));
+                float wet = saturate(_IceWeather.y + _SurfaceWeather.x);
+                UNITY_BRANCH if (_MazeExtent.w > 0.0)
+                {
+                    // Broad moss banks remain readable after individual roots and fallen leaves fade.
+                    float season = _MazeExtent.w;
+                    half3 moss = season < 1.5 ? half3(0.38,0.66,0.12) : season < 2.5 ? half3(0.10,0.44,0.16)
+                        : season < 3.5 ? half3(0.59,0.34,0.065) : half3(0.30,0.44,0.39);
+                    float patchNoise = CosmiNoise(pos*0.84+21.0);
+                    float bank = smoothstep(0.36,0.62,dot(grain,float3(0.18,0.41,0.21)) + patchNoise*0.20 - g.slope*0.16);
+                    float channel = uv.x*0.23 + grain.y*1.35 + patchNoise*0.16;
+                    float root = frac(channel + 0.5) - 0.5;
+                    float fork = saturate((CosmiNoise(pos*0.39+11.0)-0.37)*2.4);
+                    float twig = (root - fork*fork*0.28)*1.9;
+                    if (abs(twig) < abs(root)) root = twig;
+                    float bark = (1.0-smoothstep(0.009,0.045,abs(root))) * smoothstep(0.34,0.61,grain.y)*detail;
+                    half3 bed = lerp(half3(0.026,0.075,0.079),moss,bank);
+                    bed = lerp(bed,ground,0.16);
+                    bed = lerp(bed,half3(0.105,0.047,0.024) + half3(0.31,0.16,0.045)
+                        * smoothstep(-0.015,0.021,root),bark);
+
+                    // Scatter tapered leaves with a pale midrib along the banks.
+                    float2 grid = uv*1.24 + grain.xy*0.8;
+                    float2 seed = float2(CosmiHash(float3(floor(grid),5)),CosmiHash(float3(floor(grid),13)));
+                    float2 q = frac(grid) - 0.5 + (seed-0.5)*0.32;
+                    float angle = seed.x*3.14159;
+                    q = float2(q.x*cos(angle)-q.y*sin(angle),q.x*sin(angle)+q.y*cos(angle));
+                    float leaf = (1.0-smoothstep(0.088,0.129,abs(q.y)+1.96*q.x*q.x))
+                        * smoothstep(0.38,0.54,seed.y+grain.z*0.2) * detail;
+                    half3 litter = season == 3 ? half3(0.97,0.24,0.034) : lerp(moss,half3(0.98,0.70,0.19),seed.y);
+                    bed = lerp(bed,litter + 0.19*(1.0-smoothstep(0.0,0.024,abs(q.y))),leaf);
+                    float pool = (1.0-bank)*(1.0-bark)*saturate(wet-0.3*_SurfaceWeather.y);
+                    bed *= 1.0-0.27*wet;
+                    bed = lerp(bed,half3(0.085,0.29,0.32),pool);
+                    bed += half3(0.21,0.35,0.31)*pool*smoothstep(0.62,0.76,grain.z)*detail;
+                    float cover = 0.58 + grain.y + 0.28*(1.0-bank);
+                    bed = lerp(bed,_Shore.rgb,saturate(_IceWeather.z*cover));
+                    bed = lerp(bed,half3(0.135,0.118,0.145),saturate(_AshCover*cover));
+                    float snow = smoothstep(0.0,0.78,_IceWeather.x*cover);
+                    float motes = smoothstep(0.68,0.80,grain.z)*(0.55+0.45*sin(_Time.y*1.9+channel*8.0));
+                    glow = mask*(1.0-snow)*detail*(_MazeSpores*half3(0.21,0.97,0.62)*(motes+leaf*0.52)
+                        + _RadDust*half3(0.66,0.78,0.08)*bark);
+                    return lerp(ground,lerp(bed,_Snow.rgb,snow),mask);
+                }
 
                 // Two oblique fracture families share a displaced bank, with frost only on the raised lip.
                 float2 phase = float2(uv.x + 0.58*uv.y, uv.y - 0.32*uv.x) * float2(0.16,0.29)
                     + grain.xz * float2(1.3,0.06) + grain.y * 0.19;
                 float2 gap = frac(phase + 0.5) - 0.5;
                 float cut = abs(gap.x) < abs(gap.y) || grain.y < 0.47 ? gap.x : gap.y;
-                float detail = 1.0 - smoothstep(18.0, 64.0, distance(pos, _WorldSpaceCameraPos));
                 float fissure = (1.0 - smoothstep(0.008,0.042,abs(cut))) * detail;
                 float rim = (1.0 - smoothstep(0.0,0.023,abs(cut - 0.045))) * detail;
-                float wet = saturate(_IceWeather.y + _SurfaceWeather.x);
-                float frost = smoothstep(0.38,0.72, dot(grain,float3(0.64,0.29,0.07)) + g.slope*0.32 - wet*0.18 + _IceCapExtent.z);
+                float frost = smoothstep(0.38,0.72, dot(grain,float3(0.64,0.29,0.07)) + g.slope*0.32 - wet*0.18 + _MazeExtent.z);
                 half3 ice = lerp(half3(0.045,0.23,0.43), half3(0.25,0.73,0.80), smoothstep(0.18,0.54,grain.x));
                 ice = lerp(ice, _Snow.rgb, frost);
                 ice = lerp(ice, _Mid.rgb, 0.19 * (1.0 - frost));
@@ -432,8 +476,8 @@ Shader "Cosmimera/ToonTerrain"
                     albedo = CosmiBiomeColor(i.positionWS, g, i.river, grass, nNoise, fineStroke);
                     albedo = CosmiMeadowTint(albedo, i.positionWS, g, grass);
                     albedo = CosmiRiverbed(albedo, i.positionWS, g, i.river, nNoise, fineStroke);
-                    UNITY_BRANCH if (_IceCapExtent.x > 0.0)
-                        albedo = IceShelf(i.positionWS, g, nNoise, albedo, glow);
+                    UNITY_BRANCH if (_MazeExtent.x > 0.0)
+                        albedo = MazeFloor(i.positionWS, g, nNoise, albedo, glow);
                 }
 
                 n = CosmiCliffNormal(i.positionWS, n, g.up);

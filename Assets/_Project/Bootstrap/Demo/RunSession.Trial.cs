@@ -154,17 +154,18 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int LabLightId = Shader.PropertyToID("_LabLight");
         private static readonly int RoomEastId = Shader.PropertyToID("_RoomEast");
         private static readonly int RoomNorthId = Shader.PropertyToID("_RoomNorth");
-        private static readonly int IceCapExtentId = Shader.PropertyToID("_IceCapExtent");
+        private static readonly int MazeExtentId = Shader.PropertyToID("_MazeExtent");
 
-        private void ConfigureIceCap(Material material)
+        private void ConfigureMazeFloor(Material material)
         {
-            if (_mazeGeometry?.Dungeon.TerrainId != "ice_cap") return;
+            if (_mazeGeometry?.Dungeon.TerrainId is not ("ice_cap" or "rainforest")) return;
 
             var grid = _mazeGeometry.Dungeon;
             PlanetFrame frame = PlanetFrame.FromUp(_mazeGeometry.Anchor);
             material.SetVector(RoomEastId, (Vector3)frame.East);
             material.SetVector(RoomNorthId, (Vector3)frame.North);
             float halfCell = 0.5f * grid.CellSizeM;
+            float foliage = grid.TerrainId == "rainforest" ? 1f + (int)(_planetSeason ?? Season.Summer) : 0f;
             float frost = _planetSeason switch
             {
                 Season.Spring => 0.04f,
@@ -173,7 +174,7 @@ namespace Cosmimera.Bootstrap.Demo
                 Season.Winter => 0.13f,
                 _ => 0f,
             };
-            material.SetVector(IceCapExtentId, new Vector4(grid.Width * halfCell, grid.Height * halfCell, frost, 0f));
+            material.SetVector(MazeExtentId, new Vector4(grid.Width * halfCell, grid.Height * halfCell, frost, foliage));
         }
 
         private bool TrialInside => _trial != null && _trial.Inside;

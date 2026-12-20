@@ -433,10 +433,18 @@ namespace Cosmimera.Bootstrap.Tests
         [UnityTest]
         [Timeout(1800000)]
         public IEnumerator Ice_cap_follows_surface_weather()
+            => RunMazeWeather("ice_cap", "ice_crystal_planet");
+
+        [UnityTest]
+        [Timeout(1800000)]
+        public IEnumerator Rainforest_follows_surface_weather()
+            => RunMazeWeather("rainforest", "verdant_planet");
+
+        private IEnumerator RunMazeWeather(string terrain, string defaultPlanet)
         {
-            if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "ice_cap")
+            if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != terrain)
             {
-                yield return RunSurfaceTrial("ice_crystal_planet", CreatureStage.Adult, "ice_cap");
+                yield return RunSurfaceTrial(defaultPlanet, CreatureStage.Adult, terrain);
                 yield break;
             }
 
@@ -445,7 +453,7 @@ namespace Cosmimera.Bootstrap.Tests
             foreach (Season? season in Seasons.ForPlanet(0, type.Id).HasValue
                 ? System.Enum.GetValues(typeof(Season)).Cast<Season?>() : new Season?[] { null })
             {
-                yield return RunSurfaceTrial(type.Id, CreatureStage.Adult, "ice_cap", season, true);
+                yield return RunSurfaceTrial(type.Id, CreatureStage.Adult, terrain, season, true);
                 TearDown();
                 yield return null;
             }
@@ -480,14 +488,16 @@ namespace Cosmimera.Bootstrap.Tests
             float radius = DemoGame.RadiusFor(BossDraw.SizeFor(stage));
             RunSession s = null;
             const string Shaders = "Assets/_Project/Art/Shaders/";
+            bool rainforest = terrain == "rainforest";
+            bool painted = rainforest || terrain == "ice_cap";
             float3 room = default;
-            for (ulong seed = 11; seed < (terrain == "ice_cap" ? 4096UL : 41UL) && s == null; seed++)
+            for (ulong seed = 11; seed < (painted ? 4096UL : 41UL) && s == null; seed++)
             {
                 PlanetSize size = BossDraw.SizeFor(stage);
                 var elements = PlanetElementDraw.Draw(seed, size, type.ElementBias);
                 if (!DungeonEntrance.TryDraw(seed, size, elements, out var entrance) || entrance.Id != terrain) continue;
                 var session = new GameObject("RunMaze").AddComponent<RunSession>();
-                session.DryMazeFixtureForTests = terrain == "ice_cap";
+                session.DryMazeFixtureForTests = painted;
                 Debug.Log($"Configuring {terrain} {planet} {season} seed {seed}");
                 _live.Add(session.gameObject);
                 session.Configure(copy, balance, Load<InputActionAsset>("Assets/_Project/Settings/Input/InputSystem_Actions.inputactions"),
@@ -507,7 +517,7 @@ namespace Cosmimera.Bootstrap.Tests
                         Load<Shader>(Shaders + "ToonWater.shader"), Load<Shader>(Shaders + "ToonScenery.shader")) : null);
                 if (session.HasTrialForTests && session.TrialIsMazeForTests && session.TrialTerrainForTests == terrain)
                 {
-                    if (terrain == "ice_cap")
+                    if (painted)
                     {
                         var geometry = session.TrialGeometryForTests;
                         // The water renderer can occlude low rooms even on the template-free test planet.
@@ -522,7 +532,7 @@ namespace Cosmimera.Bootstrap.Tests
                             room = center;
                         }
                     }
-                    if (terrain != "ice_cap" || math.lengthsq(room) > 0f)
+                    if (!painted || math.lengthsq(room) > 0f)
                     {
                         s = session;
                         break;
@@ -533,15 +543,15 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             Assert.That(s, Is.Not.Null, terrain);
-            if (terrain == "ice_cap")
+            if (painted)
             {
                 yield return WaitUntil(() => s.StartedForTests, 60f, "landing");
                 s.SuspendCameraForTests();
                 var maze = s.TrialGeometryForTests;
-                var extent = s.IceCapExtentForTests;
+                var extent = s.MazeExtentForTests;
                 Assert.That(extent.x, Is.EqualTo(maze.Dungeon.Width * maze.Dungeon.CellSizeM * 0.5f));
                 Assert.That(extent.y, Is.EqualTo(maze.Dungeon.Height * maze.Dungeon.CellSizeM * 0.5f));
-                Debug.Log($"Ice maze ready {planet} {season}");
+                Debug.Log($"{terrain} maze ready {planet} {season}");
                 s.PlaceOnCurrentGroundForTests(room);
                 float3 toward = PlanetFrame.FromUp(room).East;
                 if (capture)
@@ -556,27 +566,34 @@ namespace Cosmimera.Bootstrap.Tests
                 yield return null;
                 var vector = new int[WeatherField.AttrCount];
                 Assert.That(s.PlanetSeason, Is.EqualTo(season));
-                string path = $"Logs/cap-{planet}-{season?.ToString() ?? "fixed"}";
+                Assert.That(extent.w, Is.EqualTo(rainforest ? 1 + (int)(season ?? Season.Summer) : 0));
+                var exotic = rainforest ? WeatherKind.SporeHaze : WeatherKind.DiamondDust;
+                bool native = !rainforest || planet == "verdant_planet";
+                float Strength() => rainforest ? s.MazeSporesForTests : s.IceWeatherForTests.w;
+                string prefix = rainforest ? "rainforest" : "cap";
+                string path = $"Logs/{prefix}-{planet}-{season?.ToString() ?? "fixed"}";
                 foreach (int level in new[] { 0, 850, 1000 })
                 {
-                    vector[(int)WeatherKind.DiamondDust] = level;
+                    if (!native && level != 0) continue;
+                    vector[(int)exotic] = level;
                     var state = WeatherDynamics.Resolve(vector);
                     s.PreviewClimateForTests(state);
-                    Assert.That(s.IceWeatherForTests.w, Is.EqualTo(state.ExoticStrengthPermille * 0.001f).Within(0.001f));
+                    Assert.That(Strength(), Is.EqualTo(state.ExoticStrengthPermille * 0.001f).Within(0.001f));
                     if (!capture) continue;
                     if (level == 0)
                     {
-                        s.IceCapExtentForTests = Vector4.zero;
+                        s.MazeExtentForTests = Vector4.zero;
                         s.CaptureGroundForTests(path + "-before.png", toward, 6f, 4f);
-                        s.IceCapExtentForTests = extent;
+                        s.MazeExtentForTests = extent;
                     }
                     s.CaptureGroundForTests($"{path}-{level}.png", toward, 6f, 4f);
                 }
                 s.PreviewClimateForTests(null);
                 if (capture)
                 {
-                    yield return LandformCaptureTests.CaptureMatrix(s, toward, path, WeatherKind.DiamondDust, true,
-                        WeatherKind.RadDust, planet == "lava_planet" ? WeatherKind.VolcanicAsh : WeatherKind.Clear);
+                    yield return LandformCaptureTests.CaptureMatrix(s, toward, path, native ? exotic : WeatherKind.RadDust, true,
+                        native ? WeatherKind.RadDust : planet == "lava_planet" ? WeatherKind.VolcanicAsh : WeatherKind.Clear,
+                        native && planet == "lava_planet" ? WeatherKind.VolcanicAsh : WeatherKind.Clear);
                     var clear = WeatherDynamics.Resolve(new int[WeatherField.AttrCount]);
                     for (int i = 0; i < 4; i++)
                     {
@@ -598,12 +615,13 @@ namespace Cosmimera.Bootstrap.Tests
                         }
                     }
                 }
-                Assert.That(s.PinRoomWeatherForTests(WeatherKind.DiamondDust), Is.EqualTo(WeatherControlResult.Applied));
+                if (!native) yield break;
+                Assert.That(s.PinRoomWeatherForTests(exotic), Is.EqualTo(WeatherControlResult.Applied));
                 s.PreviewClimateForTests(null);
-                Assert.That(s.IceWeatherForTests.w, Is.EqualTo(1f).Within(0.001f));
+                Assert.That(Strength(), Is.EqualTo(1f).Within(0.001f));
                 yield break;
             }
-            Assert.That(s.IceCapExtentForTests, Is.EqualTo(Vector4.zero));
+            Assert.That(s.MazeExtentForTests, Is.EqualTo(Vector4.zero));
             Assert.That(s.TrialTerrainForTests, Is.EqualTo("volcano"));
             Assert.That(s.TrialGeometryForTests.Dungeon.IsCrater, Is.True, "the volcano is a crater, not a maze");
             yield return WaitUntil(() => s.StartedForTests, 60f, "landing");
