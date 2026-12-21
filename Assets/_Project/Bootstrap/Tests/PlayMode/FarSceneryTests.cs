@@ -69,6 +69,49 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
+        public IEnumerator Far_tile_mask_tracks_near_models_when_the_focus_moves()
+        {
+            float3 up = new float3(1, 0, 0);
+            (FarScenery far, ScatterField field, _) = Layer(() => Planet.ToWorld(up, 0));
+            field.enabled = true;
+            var live = new List<(long key, float3 pos, ScatterShape shape, float size)>();
+            var properties = new MaterialPropertyBlock();
+            var slots = new List<Vector2>();
+            var anchors = new List<Vector3>();
+            for (int step = 0; step < 2; step++)
+            {
+                yield return Settle(far);
+                for (int f = 0; field.PendingCellCountForTests > 0 && f < 120; f++) yield return null;
+                Assert.That(field.PendingCellCountForTests, Is.Zero);
+                yield return null;
+                field.CopyLiveItemsForTests(live);
+                var near = new HashSet<Vector3>();
+                foreach (var item in live) near.Add((Vector3)item.pos);
+                int hidden = 0, visible = 0;
+                foreach (MeshFilter filter in far.GetComponentsInChildren<MeshFilter>())
+                {
+                    if (!filter.name.StartsWith("FarTile_")) continue;
+                    filter.GetComponent<MeshRenderer>().GetPropertyBlock(properties);
+                    Vector4 mask = properties.GetVector("_NearMask");
+                    filter.sharedMesh.GetUVs(1, slots);
+                    filter.sharedMesh.GetUVs(2, anchors);
+                    Assert.That(slots.Count, Is.EqualTo(anchors.Count));
+                    for (int i = 0; i < slots.Count; i++)
+                    {
+                        if (i > 0 && anchors[i] == anchors[i - 1]) continue;
+                        bool collapsed = math.frac(mask[(int)slots[i].x] * slots[i].y) >= 0.5f;
+                        Assert.That(collapsed, Is.EqualTo(near.Contains(anchors[i])));
+                        if (collapsed) hidden++;
+                        else visible++;
+                    }
+                }
+                Debug.Log($"V07 step={step} hidden={hidden} visible={visible}");
+                Assert.That(math.min(hidden, visible), Is.Positive);
+                up = math.normalize(new float3(1, 0, 0.18f));
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Tiles_around_the_focus_fill_in_a_few_per_frame_and_draw_every_far_item()
         {
             float3 up = math.normalize(new float3(1f, 0.2f, 0.1f));

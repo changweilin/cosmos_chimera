@@ -15,7 +15,8 @@ Shader "Cosmimera/ToonScenery"
         _Sway ("Wind Sway (m per m of height)", Float) = 0
         _Translucency ("Backlight Through Leaves", Range(0, 1)) = 0
         _Glow ("Self Glow", Range(0, 2)) = 0
-        _FarFade ("Far Layer Fade (m: in from, in to, out from, out to; y = 0 off)", Vector) = (0, 0, 0, 0)
+        _FarFade ("Far Layer (m: audit start, haze start, out from, out to; y = 0 off)", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _NearMask ("Near models", Vector) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -36,6 +37,7 @@ Shader "Cosmimera/ToonScenery"
             float _Translucency;
             float _Glow;
             float4 _FarFade;
+            float4 _NearMask;
         CBUFFER_END
 
         struct Attributes
@@ -51,19 +53,18 @@ Shader "Cosmimera/ToonScenery"
         float3 SceneryWorld(Attributes i)
         {
             float3 ws = TransformObjectToWorld(i.positionOS.xyz);
-            // Keep the skyline at full height during the handoff. A thin core expands inside
-            // the near crown before streaming drops it. The outer fade still sinks into the haze.
+            // A loaded near model owns the entire silhouette regardless of distance or camera angle.
             if (_FarFade.y > 0.0)
             {
                 float3 anchor = TransformObjectToWorld(i.anchor);
                 float d = distance(anchor, _CosmiFarFocus.xyz);
-                float fill = sqrt(smoothstep(_FarFade.x, _FarFade.y, d));
+                if (frac(_NearMask[(int)i.wind.x] * i.wind.y) >= 0.5) return anchor;
                 float fade = 1.0 - smoothstep(_FarFade.z, _FarFade.w, d);
-                if (fill <= 0.0 || fade <= 0.0) return anchor;
                 float3 axisUp = SafeNormalize(anchor - _CosmiPlanet.xyz);
                 float3 offset = ws - anchor;
                 float3 vertical = axisUp * dot(offset, axisUp);
-                return anchor + (vertical + (offset - vertical) * fill) * fade;
+                if (fade <= 0.0) return anchor;
+                return anchor + vertical + (offset - vertical) * fade;
             }
 
             float weight = i.wind.x * _Sway * _CosmiWind.x;

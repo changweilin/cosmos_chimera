@@ -579,6 +579,8 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Raised with a cell key when its item stops being drawn at home (destroyed or handed to physics).</summary>
         /// <remarks>Pre: none. Post: raised once per <see cref="Remove"/> / <see cref="Detach"/> call. Side effects: none.</remarks>
         internal event Action<long> ItemGone;
+        internal event Action<long, bool> NearVisibilityChanged;
+        internal bool HasNearModel(long key) => _live.TryGetValue(key, out var objects) && objects.Count != 0;
 
         /// <summary>The far-layer silhouette of canopy cell <paramref name="key"/>'s item (P1-15), if it has one.</summary>
         /// <remarks>
@@ -675,6 +677,7 @@ namespace Cosmimera.Bootstrap.Demo
             bool bare = Form(_looks[item.KindIndex], Hash(item.CellKey)).Archetype == SceneryArchetype.Snag;
             _floor.Add(key, world, item.Shape, item.SizeM, bare);
             objects.Add(root);
+            NearVisibilityChanged?.Invoke(key, true);
         }
 
         private void Build(Transform parent, in ScatterItem item, Look look)
@@ -966,6 +969,7 @@ namespace Cosmimera.Bootstrap.Demo
                     Destroy(go);
                 }
 
+                if (_live[key].Count != 0) NearVisibilityChanged?.Invoke(key, false);
                 _live.Remove(key);
                 _floor.Remove(key);
             }

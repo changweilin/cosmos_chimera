@@ -34,10 +34,10 @@
 | V02 | 建立 PC 成本基準。用 PerfProbeTests、RuntimePerformanceMonitor 量測密林、花海、暴風與高空移動 | 無 | 分開記錄冷啟動與暖機，列硬體、解析度、幀時間中位數與 p95、批次、記憶體、GC，能取得時分列 CPU / GPU（`Logs/V02/verified/v02-baseline.{md,json}` + 4 張 PNG；滑翔角色離地 14 m。RTX 3060 / 1080p Editor 相對基準；Deck 800p 實機待測） | ✅ |
 | V03 | 追查 LOD 斷層。檢查 GrassField、ScatterField、FarScenery 的距離、更新步長和載入佇列 | 無 | 步行、衝刺、滑翔往返 14 m、30 m、72–96 m 及實際外圈，逐段記錄消失、雙影、忽大忽小與遮擋位置（`Logs/V03/grounded/` 內的 `lod-audit.{md,json}`、`lod-route.csv`、6 張邊界圖與 42 張連續幀。60 Hz 模擬，單程走到外圈 260 m。近遠模型重疊、僅有遠模與碰撞體命中是排查線索，需看原圖確認穿幫） | ✅ |
 | V04 | 檢查接觸陰影生命週期。ForestFloor、ScatterFieldTests、RunSession | 無 | 追蹤移動重建、重疊樹石、砍倒、Detach、換星、停用重啟、坡地與球面接縫。無舊陰影、漂移或跨場景殘留（`Logs/V04/summary.md`、`Logs/V04/grounded/results.xml`；已補 NaN 初值防護、空值防護、`Form` 判定一致與 `OnDestroy` 釋放；接觸陰影 9 個測例全過） | ✅ |
-| V05 | 修正林地遮蔽圖的抖動與更新成本。ForestFloor、CosmiBiome.hlsl | V02、V04 | 比較 3 m 更新點與 16–24 m 淡出區，量測紋理上傳次數、耗時及邊界變化。靜止無變化時不重傳 | ⬜ |
-| V06 | 修正近距離浮草、穿坡和裸露帶。GrassField 的取樣、埋根及縮放 | V01、V03 | 以低視角跨坡、岸線、道路、岩腳與立方體面邊緣，草根貼地，路面、雪線與河床仍符合原限制 | ⬜ |
-| V07 | 修正中遠景輪廓交接。FarScenery、FarSceneryMeshes、ToonScenery.shader | V03 | 比較近遠樹冠寬高、枯樹分叉與樹種剪影。轉身和快速移動時無明顯空窗、重複樹冠或整排升降 | ⬜ |
-| V08 | 依量測降低草地頂點、過度繪製與串流尖峰。GrassField、SceneryMeshes、FarScenery | V02、V03 | 同路線列改善前後 p95、批次與 GC。固定種子核對花叢分布、近景覆蓋及遠景輪廓，避免只靠縮短視距 | ⬜ |
+| V05 | 修正林地遮蔽圖的抖動與更新成本。ForestFloor、CosmiBiome.hlsl | V02、V04 | 比較 3 m 更新點與 16–24 m 淡出區，量測紋理上傳次數、耗時及邊界變化。靜止無變化時不重傳（`Logs/V05/`、`Logs/V08/fade.csv`） | ✅ |
+| V06 | 修正近距離浮草、穿坡和裸露帶。GrassField 的取樣、埋根及縮放 | V01、V03 | 以低視角跨坡、岸線、道路、岩腳與立方體面邊緣，草根貼地，路面、雪線與河床仍符合原限制（`Logs/V07/roots-control/` 與 `veg-final/root-*.png`，跨面坡度換算待審） | 🟨 |
+| V07 | 修正中遠景輪廓交接。FarScenery、FarSceneryMeshes、ToonScenery.shader | V03 | 比較近遠樹冠寬高、枯樹分叉與樹種剪影。轉身和快速移動時無明顯空窗、重複樹冠或整排升降（`Logs/V07/veg-before/`、`veg-final/`，遮罩測例見 `Logs/veg-final.xml`） | ✅ |
+| V08 | 依量測降低草地頂點、過度繪製與串流尖峰。GrassField、SceneryMeshes、FarScenery | V02、V03 | 同路線列改善前後 p95、批次與 GC。固定種子核對花叢分布、近景覆蓋及遠景輪廓，避免只靠縮短視距（`Logs/V08/comparison.md`、`Logs/vegetation-v05-v08.html`。冷啟動尖峰待追查） | 🟦 |
 
 ## B　樹木與林下造型
 

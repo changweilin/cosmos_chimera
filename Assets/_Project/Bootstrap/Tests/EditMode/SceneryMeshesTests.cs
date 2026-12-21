@@ -74,6 +74,22 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        [TestCase(14, 0, 0xC1A5E)]
+        [TestCase(10, 7, 0xF10E)]
+        public void Short_blades_reduce_vertices_without_degenerate_faces(int blades, int flowers, int seed)
+        {
+            Mesh mesh = GrassField.BuildClumpMesh(blades, flowers, flowers == 0 ? 0.3f : 0.4f, (ulong)seed, "budget");
+            _meshes.Add(mesh);
+            int oldVertices = blades * 5;
+            for (int i = 0; i < flowers; i++) oldVertices += 6 + (4 + i % 3) * 4;
+            Debug.Log($"V08 flowers={flowers} vertices={oldVertices}->{mesh.vertexCount}");
+            Assert.That(mesh.vertexCount, Is.LessThan(oldVertices));
+            int[] t = mesh.triangles;
+            Vector3[] v = mesh.vertices;
+            for (int i = 0; i < t.Length; i += 3)
+                Assert.That(Vector3.Cross(v[t[i+1]] - v[t[i]], v[t[i+2]] - v[t[i]]).sqrMagnitude, Is.Positive);
+        }
+
         [TestCase(12, 0, true, 2)]
         [TestCase(10, 7, false, 7)]
         [TestCase(14, 0, false, 0)]

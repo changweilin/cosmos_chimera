@@ -251,6 +251,35 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
+        public IEnumerator Grass_footprints_follow_a_slope_across_a_face_seam_and_respect_clearance()
+        {
+            float3 seam = math.normalize(new float3(1, 0, 1));
+            float Height(float3 d) => 8f + 0.24f * Radius * d.y;
+            GrassField field = Grass(Height, d => math.abs(d.y * Radius) > 1f, 1f, seam);
+            yield return Settle();
+            int left = 0, right = 0;
+            float highest = float.MinValue;
+            foreach (Matrix4x4 m in field.RootsForTests())
+            {
+                float3 root = (Vector3)m.GetColumn(3);
+                float3 dir = math.normalize(root);
+                if (math.distance(dir, seam) * Radius > 12f) continue;
+                Assert.That(math.abs(dir.y * Radius), Is.GreaterThan(0.999f));
+                if (dir.x > dir.z) left++;
+                else right++;
+                for (int i = 0; i < 8; i++)
+                {
+                    math.sincos(i * math.PI / 4, out float sin, out float cos);
+                    float3 p = m.MultiplyPoint3x4(new Vector3(cos * 0.42f, 0, sin * 0.42f));
+                    highest = math.max(highest, math.length(p) - Radius - Height(math.normalize(p)));
+                }
+            }
+            Assert.That(math.min(left, right), Is.GreaterThan(100));
+            Debug.Log($"V06 seam left={left} right={right} highestRootM={highest:F4}");
+            Assert.That(highest, Is.InRange(-0.05f, 0f));
+        }
+
+        [UnityTest]
         public IEnumerator Grass_keeps_off_sea_sand_snow_cliffs_poles_and_cleared_ground()
         {
             var up = math.normalize(new float3(0.3f, 0.2f, 0.9f));

@@ -103,7 +103,36 @@ namespace Cosmimera.Bootstrap.Tests
 
         [UnityTest]
         [Timeout(900000)]
-        public IEnumerator Audit_vegetation_lod_seams_across_walk_sprint_and_glide()
+        public IEnumerator Audit_vegetation_lod_seams_across_walk_sprint_and_glide() => RunAudit(false);
+
+        [UnityTest]
+        public IEnumerator Grass_root_views_when_requested()
+        {
+            if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "1")
+                Assert.Ignore("Set COSMIMERA_CAPTURE=1 for low camera views");
+            yield return RunAudit(true);
+        }
+
+        private static IEnumerator Travel(RunSession session, float3 destination)
+        {
+            float3 cur = session.DirectionForTests(session.PlayerPositionForTests);
+            for (int h = 0; h < 8 && math.dot(cur, destination) < 0.9999f; h++)
+            {
+                float angle = math.acos(math.clamp(math.dot(cur, destination), -1f, 1f));
+                if (angle <= math.radians(40f)) cur = destination;
+                else
+                {
+                    float3 axis = math.cross(cur, destination);
+                    if (math.lengthsq(axis) < 1e-6f) axis = math.cross(cur, math.abs(cur.y) < 0.9f ? new float3(0, 1, 0) : new float3(1, 0, 0));
+                    cur = math.normalize(math.mul(quaternion.AxisAngle(math.normalize(axis), math.radians(40f)), cur));
+                }
+                session.PlaceCharacterForTests(cur);
+                yield return new WaitForFixedUpdate();
+                yield return new WaitForFixedUpdate();
+            }
+        }
+
+        private IEnumerator RunAudit(bool roots)
         {
             var db = Load<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
             var wild = new List<CreatureDef>();
@@ -150,22 +179,7 @@ namespace Cosmimera.Bootstrap.Tests
             session.SetSimulationTimeForTests(noon);
             session.PreviewClimateForTests(WeatherDynamics.Resolve(new int[WeatherField.AttrCount]), new int[4]);
 
-            float3 cur = session.DirectionForTests(session.PlayerPositionForTests);
-            for (int h = 0; h < 8 && math.dot(cur, originDir) < 0.9999f; h++)
-            {
-                float angle = math.acos(math.clamp(math.dot(cur, originDir), -1f, 1f));
-                if (angle <= math.radians(40f)) cur = originDir;
-                else
-                {
-                    float3 axis = math.cross(cur, originDir);
-                    if (math.lengthsq(axis) < 1e-6f) axis = math.cross(cur, math.abs(cur.y) < 0.9f ? new float3(0, 1, 0) : new float3(1, 0, 0));
-                    cur = math.normalize(math.mul(quaternion.AxisAngle(math.normalize(axis), math.radians(40f)), cur));
-                }
-                session.PlaceCharacterForTests(cur);
-                yield return new WaitForFixedUpdate();
-                yield return new WaitForFixedUpdate();
-            }
-
+            yield return Travel(session, originDir);
             float settle = Time.realtimeSinceStartup + 30f;
             while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < settle) yield return null;
             for (int f = 0; f < 60; f++) yield return null;
@@ -194,8 +208,71 @@ namespace Cosmimera.Bootstrap.Tests
             };
 
             float3 tangent = math.normalize(right - math.dot(right, originDir) * originDir);
-            var cellBuf = new List<(float3 centre, bool nearBuilt, bool steep, int grassCount, int nearCount)>();
+            var cellBuf = new List<(float3 centre, bool nearBuilt, int grassCount, int nearCount)>();
             var liveBuf = new List<(long key, float3 pos, ScatterShape shape, float size)>();
+            if (roots)
+            {
+                Time.captureDeltaTime = 1f / 60f;
+                scatter.CopyLiveItemsForTests(liveBuf);
+                var rock = liveBuf.Where(x => x.shape == ScatterShape.Rock)
+                    .OrderBy(x => math.distancesq(x.pos, session.PlayerPositionForTests)).First();
+                var views = new List<(string name, float3 dir, float3 across)>
+                {
+                    ("rock", session.DirectionForTests(rock.pos), tangent),
+                };
+                foreach (RunRoad road in session.RoadsForTests)
+                {
+                    int i = road.Points.Count / 2;
+                    if (road.Bridge[i] || session.SurfaceHeightForTests(road.Points[i]) < 2) continue;
+                    views.Add(("road", road.Points[i], math.normalize(math.cross(road.Points[i], road.Points[i - 1]))));
+                    break;
+                }
+                for (int i = 0; i < 2000 && views.Count < 5; i++)
+                {
+                    float3 d = math.normalize(new float3(math.cos(i * 1.4f), math.sin(i * 0.31f) * 0.45f, math.sin(i * 1.4f)));
+                    float3 east = PlanetFrame.FromUp(d).East;
+                    float h = session.SurfaceHeightForTests(d);
+                    float rise = session.SurfaceHeightForTests(math.normalize(d + east * (3f / RadiusM))) - h;
+                    if (h > 2 && h < 10 && rise > 0.52f && rise < 0.8f && !views.Any(x => x.name == "slope"))
+                        views.Add(("slope", d, east));
+                    if (h > 1.1f && h < 1.7f && rise < -0.35f && !views.Any(x => x.name == "shore"))
+                        views.Add(("shore", d, east));
+                    float3 edge = math.normalize(new float3(1f, math.sin(i * 0.41f) * 0.6f, 1f));
+                    if (session.SurfaceHeightForTests(edge) is > 2f and < 10f && !views.Any(x => x.name == "edge"))
+                        views.Add(("edge", edge, PlanetFrame.FromUp(edge).East));
+                }
+                Assert.That(views.Count, Is.EqualTo(5), string.Join(",", views.Select(x => x.name)));
+                foreach (var view in views)
+                {
+                    float3 d = view.dir;
+                    yield return Travel(session, math.normalize(d + math.cross(d, view.across) * (5f / RadiusM)));
+                    for (int f = 0; f < 80; f++) yield return null;
+                    Assert.That(session.TerrainSettledForTests, Is.True, view.name);
+                    long shotTime = noon + (views.IndexOf(view) + 1) * 10000L;
+                    session.SetSimulationTimeForTests(shotTime);
+                    session.PreviewClimateForTests(WeatherDynamics.Resolve(new int[WeatherField.AttrCount]), new int[4]);
+                    Debug.Log($"V06 {view.name} seed={seed} direction={d} across={view.across} timeMs={shotTime}");
+                    for (int k = 0; k < 3; k++)
+                    {
+                        float3 eye = math.normalize(d - view.across * ((4f - k * 0.5f) / RadiusM));
+                        session.CapturePoseForTests(Path.Combine(OutputDir(), $"root-{view.name}-{k}.png"),
+                            session.SurfacePointForTests(eye, 0.48f), session.SurfacePointForTests(d, 0.18f), d);
+                    }
+                    if (view.name is "shore" or "slope")
+                    {
+                        // Also look across the growth limit from the closest actual clump.
+                        float3 anchor = grass.RootsForTests().Select(m => math.normalize((float3)(Vector3)m.GetColumn(3)))
+                            .OrderBy(p => math.distancesq(p, d)).First();
+                        float3 side = math.cross(d, view.across);
+                        if (math.dot(side, session.DirectionForTests(session.PlayerPositionForTests) - anchor) > 0f)
+                            side = -side;
+                        float3 eye = math.normalize(anchor + side * (2f / RadiusM));
+                        session.CapturePoseForTests(Path.Combine(OutputDir(), $"limit-{view.name}.png"),
+                            session.SurfacePointForTests(eye, 0.65f), session.SurfacePointForTests(anchor, 0.23f), anchor);
+                    }
+                }
+                yield break;
+            }
             var farBuf = new List<(long key, float3 world, float scaledSize, FarShape shape)>();
             var liveMap = new Dictionary<long, (float3 pos, float size)>();
             var farMap = new Dictionary<long, (float3 world, float scaledSize)>();
@@ -264,7 +341,6 @@ namespace Cosmimera.Bootstrap.Tests
                         int missingNear = 0, nearMismatch = 0, baseMismatch = 0;
                         foreach (var c in cellBuf)
                         {
-                            if (c.steep) continue;
                             float dPlayer = math.distance(c.centre, playerPos);
                             float dCam = math.distance(c.centre, camPos);
                             float dFocus = math.distance(c.centre, grassFocus);
@@ -363,7 +439,7 @@ namespace Cosmimera.Bootstrap.Tests
             if (capture)
                 md.AppendLine($"- Shots: summer, clear, {noon} ms, 1280×720, {QualitySettings.names[QualitySettings.GetQualityLevel()]}. Names use mode-leg-step (zero based), centred on 103.5 m outbound and 148.7 m returning.");
             md.AppendLine($"- Grass: near `{audit.grassNearM} m`, outer `{audit.grassRadiusM} m`");
-            md.AppendLine($"- Scatter: `{audit.scatterRadiusM} m` · FarScenery fade-in `{audit.farFadeInStartM}–{audit.farFadeInEndM} m`, fade-out `{audit.farFadeOutStartM}–{audit.farFadeOutEndM} m` (configured radius `{audit.farConfiguredRadiusM} m`)");
+            md.AppendLine($"- Scatter: `{audit.scatterRadiusM} m` · FarScenery audit band `{audit.farFadeInStartM}–{audit.farFadeInEndM} m` (live near models mask far slots), fade-out `{audit.farFadeOutStartM}–{audit.farFadeOutEndM} m` (configured radius `{audit.farConfiguredRadiusM} m`)");
             md.AppendLine();
             md.AppendLine("| Mode | Speed (m/s) | Height (m) | Samples | Max Pend Near / Base | Peak Missing Near ≤14m | Cam/Focus Mismatch Near / Base | Scatter Backlog (max) | Far only 72–90m | Model overlap peak (dist m) | Max size difference | Spatial vs surface distance Δ max (m) | Far Backlog (max) |");
             md.AppendLine("|---|---:|---:|---:|---|---:|---|---|---:|---|---:|---:|---|");

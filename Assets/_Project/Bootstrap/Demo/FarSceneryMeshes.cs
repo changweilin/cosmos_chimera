@@ -204,8 +204,11 @@ namespace Cosmimera.Bootstrap.Demo
 
             // Chunky two-step weathered snag silhouette (paint = 0 preserves accent/wood colour).
             var snag = new Template();
-            Prism(snag, 0.09f, 0.055f, 0f, 0.58f, 0);
-            Prism(snag, 0.055f, 0.02f, 0.56f, 1f, 0);
+            Prism(snag, 0.065f, 0.038f, 0f, 0.58f, 0);
+            Prism(snag, 0.038f, 0.018f, 0.58f, 0.87f, 0);
+            Prism(snag, 0.032f, 0f, 0.39f, 0.55f, 0, new Vector3(0.24f, 0, 0.08f));
+            Prism(snag, 0.028f, 0f, 0.52f, 0.72f, 0, new Vector3(-0.19f, 0, 0.14f));
+            Prism(snag, 0.025f, 0f, 0.62f, 0.77f, 0, new Vector3(-0.03f, 0, -0.21f));
             all[(int)FarShape.Snag] = snag;
 
 
@@ -247,12 +250,29 @@ namespace Cosmimera.Bootstrap.Demo
             Prism(crystal, 0.105f, 0.165f, 0.18f, 0.70f, 85);
             Prism(crystal, 0.165f, 0f, 0.70f, 1f, 245);
             all[(int)FarShape.Crystal] = crystal;
+            // Fit the mean near-variant footprint before age and health scale both LODs.
+            FitCrown(broadleaf, 1.27f, 1f);
+            FitCrown(conifer, 1.28f, 1f);
+            FitCrown(cypress, 1.36f, 1f);
+            FitCrown(birch, 1.40f, 1f);
+            FitCrown(palm, 1f, 0.88f);
             return all;
+        }
+
+        private static void FitCrown(Template tree, float width, float height)
+        {
+            var scale = new Vector3(width, height, width);
+            var inverse = new Vector3(1f / width, 1f / height, 1f / width);
+            for (int i = 0; i < tree.Positions.Count; i++)
+            {
+                tree.Positions[i] = Vector3.Scale(tree.Positions[i], scale);
+                tree.Normals[i] = Vector3.Scale(tree.Normals[i], inverse).normalized;
+            }
         }
 
 
         // Open frustum (a cone when r1 == 0) with flat-shaded sides: a facet per side keeps the silhouette crisp.
-        private static void Prism(Template t, float r0, float r1, float y0, float y1, byte paint)
+        private static void Prism(Template t, float r0, float r1, float y0, float y1, byte paint, Vector3 offset = default)
         {
             for (int s = 0; s < Sides; s++)
             {
@@ -262,8 +282,8 @@ namespace Cosmimera.Bootstrap.Demo
                 var d1 = new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1));
                 Vector3 b0 = d0 * r0 + Vector3.up * y0;
                 Vector3 b1 = d1 * r0 + Vector3.up * y0;
-                Vector3 c0 = d0 * r1 + Vector3.up * y1;
-                Vector3 c1 = d1 * r1 + Vector3.up * y1;
+                Vector3 c0 = d0 * r1 + Vector3.up * y1 + offset;
+                Vector3 c1 = d1 * r1 + Vector3.up * y1 + offset;
                 Vector3 normal = Vector3.Cross(c0 - b0, b1 - b0).normalized;
                 int first = t.Positions.Count;
                 t.Positions.Add(b0);

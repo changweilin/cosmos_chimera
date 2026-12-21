@@ -56,12 +56,13 @@ SAMPLER(sampler_StrokeTex);
 TEXTURE2D(_CosmiForestFloor);
 SAMPLER(sampler_CosmiForestFloor);
 float4 _CosmiFloorOrigin; // xyz = tangent map centre, w = 1 + season, 0 when disabled
-float4 _CosmiFloorEast, _CosmiFloorNorth;
+float4 _CosmiFloorEast, _CosmiFloorNorth, _CosmiFloorFocus;
 
 half2 CosmiFloorMask(float3 ws)
 {
     float3 delta = ws - _CosmiFloorOrigin.xyz;
-    float d2 = dot(delta, delta);
+    float3 offset = ws - _CosmiFloorFocus.xyz;
+    float d2 = dot(offset, offset);
     if (_CosmiFloorOrigin.w < 0.5 || d2 >= 576.0) return 0;
     float2 uv = float2(dot(delta, _CosmiFloorEast.xyz), dot(delta, _CosmiFloorNorth.xyz)) + 0.5;
     return SAMPLE_TEXTURE2D_LOD(_CosmiForestFloor, sampler_CosmiForestFloor, uv, 0).rg

@@ -265,6 +265,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Observes whether terrain streaming has settled.</summary>
         /// <remarks>Pre: Configure ran. Post: current flag. Side effects: none.</remarks>
         internal bool TerrainSettledForTests => _rig.Terrain.IsSettled;
+        internal IReadOnlyList<RunRoad> RoadsForTests => _layout.Roads;
 
         /// <summary>Converts a world position to a planet direction.</summary>
         /// <remarks>Pre: Configure ran; position differs from center. Post: unit direction. Side effects: none.</remarks>

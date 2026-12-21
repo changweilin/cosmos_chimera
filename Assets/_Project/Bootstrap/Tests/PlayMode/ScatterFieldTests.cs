@@ -86,6 +86,47 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(Shader.GetGlobalVector("_CosmiFloorOrigin").w, Is.Zero);
         }
 
+        [Test]
+        public void Forest_floor_profiles_crossing_the_three_metre_boundary()
+        {
+            var floor = new ForestFloor(Season.Summer);
+            var config = new PlanetConfig(640f, float3.zero);
+            float3 focus = config.ToWorld(new float3(0, 0, 1), 4f);
+            float3 step = new float3(1, 0, 0);
+            try
+            {
+                for (int x = -5; x <= 5; x++)
+                    for (int y = -5; y <= 5; y++)
+                        floor.Add(x * 11 + y, focus + new float3(x * 4, y * 4, 0), ScatterShape.Tree, 5f, false);
+                floor.Refresh(focus, config);
+                for (int i = 0; i < 60; i++) floor.Refresh(focus, config);
+                Assert.That(floor.UploadCount, Is.EqualTo(1));
+                float3 sample = focus - step * 16f;
+                float Mask()
+                {
+                    Vector4 centre = Shader.GetGlobalVector("_CosmiFloorFocus");
+                    Assert.That(centre.w, Is.Positive);
+                    float d2 = math.distancesq(sample, new float3(centre.x, centre.y, centre.z));
+                    return SampleFloorAt(sample).g * (1f - math.smoothstep(256f, 576f, d2));
+                }
+                floor.Refresh(focus + step * 2.99f, config);
+                float before = Mask();
+                floor.Refresh(focus + step * 3.01f, config);
+                float jump = math.abs(Mask() - before);
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                for (int i = 0; i < 100; i++) floor.Refresh(focus + step * (i % 2 * 3.01f), config);
+                watch.Stop();
+                Debug.Log($"V05 idle=1 crossingDelta={jump:F5} uploads={floor.UploadCount} refreshMs={watch.Elapsed.TotalMilliseconds / 100:F4}");
+                Assert.That(floor.UploadCount, Is.EqualTo(102));
+                Assert.That(jump, Is.LessThan(0.01f));
+                floor.Add(0, focus, ScatterShape.Tree, 5f, false);
+                floor.Add(500, focus + step * 40f, ScatterShape.Tree, 5f, false);
+                floor.Refresh(focus + step * 3.01f, config);
+                Assert.That(floor.UploadCount, Is.EqualTo(102));
+            }
+            finally { floor.Release(); }
+        }
+
         private static Color SampleFloorAt(float3 worldPos)
         {
             var mask = (Texture2D)Shader.GetGlobalTexture("_CosmiForestFloor");

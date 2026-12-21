@@ -19,8 +19,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// <remarks>
     /// The canopy grid is cut into tiles of <see cref="TileCells"/>² cells; each tile near enough becomes one merged
     /// mesh of <see cref="FarSceneryMeshes"/> silhouettes with the item colours baked into vertices, so the whole
-    /// layer is a few dozen draw calls with no per-frame CPU work. Cosmimera/ToonScenery shrinks every item into its
-    /// ground point inside the near field (where the real object stands) and at the layer's outer edge.
+    /// layer is a few dozen draw calls. Each tile masks the slots occupied by live near models.
     /// It draws exactly the items the rule layer places (same seed → same skyline on every client) but is not itself
     /// part of the reproducibility contract: nothing here blocks, breaks or is hit.
     /// Pre: Configure once, main thread. Post: at most <see cref="TilesPerFrame"/> tile meshes are built per frame.
@@ -44,7 +43,7 @@ namespace Cosmimera.Bootstrap.Demo
         public const int TilesPerFrame = 2;
 
 
-        // The far core widens inside the near mesh before the six-metre refresh step can drop it.
+        // Keep the original audit band for comparisons. Its upper edge also starts the haze gradient.
         private const float FadeInEndM = ScatterField.RadiusM + 6f;
         private const float FadeInStartM = ScatterField.RadiusM - 18f;
         private const float FadeOutM = 40f;
@@ -74,6 +73,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static readonly int FarFocusId = Shader.PropertyToID("_CosmiFarFocus");
         private static readonly int FarFadeId = Shader.PropertyToID("_FarFade");
+        private static readonly int NearMaskId = Shader.PropertyToID("_NearMask");
 
 
         private sealed class Tile
@@ -81,6 +81,9 @@ namespace Cosmimera.Bootstrap.Demo
             public GameObject Go;
             public MeshFilter Filter;
             public Mesh Mesh;
+            public MeshRenderer Renderer;
+            public Vector4 NearMask;
+            public bool MaskDirty;
             public bool Built;
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
             public readonly List<(long key, float3 world, float scaledSize, FarShape shape)> ItemsForTests = new();
@@ -103,6 +106,8 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<Vector3> _normals = new List<Vector3>();
         private readonly List<Color32> _colors = new List<Color32>();
         private readonly List<Vector3> _anchors = new List<Vector3>();
+        private readonly List<Vector2> _slots = new();
+        private MaterialPropertyBlock _properties;
         private readonly List<int> _triangles = new List<int>();
         private float3 _lastFocus = new float3(float.NaN);
         private bool _configured;
@@ -154,7 +159,7 @@ namespace Cosmimera.Bootstrap.Demo
         ///      focus non-null; sceneryShader is Cosmimera/ToonScenery; radiusM finite and &gt; ScatterField.RadiusM + 46
         ///      (room for both fades).
         /// Post: Update streams tiles whose ground lies within radiusM of the focus. Side effects: allocates a Material;
-        ///       subscribes to field.ItemGone.
+        ///       subscribes to field.ItemGone and field.NearVisibilityChanged.
         /// </remarks>
         public void Configure(in PlanetConfig config, ScatterField field, ScatterPlanner planner, Func<float3> focus,
             Shader sceneryShader, float radiusM)
@@ -177,6 +182,8 @@ namespace Cosmimera.Bootstrap.Demo
             _material.enableInstancing = true;
             _material.SetVector(FarFadeId, new Vector4(FadeInStartM, FadeInEndM, radiusM - FadeOutM, radiusM));
             _field.ItemGone += OnItemGone;
+            _field.NearVisibilityChanged += SetNear;
+            _properties = new MaterialPropertyBlock();
             _configured = true;
         }
 
@@ -206,7 +213,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             // Nearest first: the tiles just past the near field are the ones on screen.
             float3 up = _config.ToDirection(focus);
-            for (int n = 0; n < TilesPerFrame && _pending.Count > 0; n++)
+            // Spread small frontier updates across frames while retaining the landing budget.
+            int budget = _pending.Count <= TilesPerFrame ? 1 : TilesPerFrame;
+            for (int n = 0; n < budget && _pending.Count > 0; n++)
             {
                 int best = 0;
                 float bestDot = -2f;
@@ -285,6 +294,9 @@ namespace Cosmimera.Bootstrap.Demo
             _normals.Clear();
             _colors.Clear();
             _anchors.Clear();
+            _slots.Clear();
+            tile.NearMask = Vector4.zero;
+            tile.MaskDirty = true;
             _triangles.Clear();
             int n = _cellsPerFace;
             int face = id / (_tilesPerFace * _tilesPerFace);
@@ -314,7 +326,7 @@ namespace Cosmimera.Bootstrap.Demo
                     uint h = HashCellKey(key);
                     float rhythmScale = SkylineRhythmScale(h);
                     bool tree = item.Shape == ScatterShape.Tree;
-                    float scaledSize = item.SizeM * (tree ? math.lerp(1f, rhythmScale, 0.3f) : rhythmScale);
+                    float scaledSize = tree ? item.SizeM : item.SizeM * rhythmScale;
                     float width = tree ? item.SizeM * ScatterField.VisualGirth(item) : scaledSize;
                     float depthBand = ((h >> 8) & 0xFFu) * (1f / 255f);
                     float altBand = math.saturate(item.AltitudeM / AltitudeHighlightSpanM);
@@ -334,6 +346,11 @@ namespace Cosmimera.Bootstrap.Demo
                     FarSceneryMeshes.Append(shape, _vertices, _normals, _colors, _anchors, _triangles,
                         new Vector3(world.x, world.y, world.z), rotation, new Vector3(width, scaledSize, width), farBody, farAccent, farTop);
                     BakeAtmosphericRidgeGradient(startVert, _vertices.Count, world, frame, scaledSize, altBand);
+                    int slot = (j - j0) * TileCells + i - i0;
+                    if (_field.HasNearModel(key)) SetBit(tile, slot, true);
+                    // Four exact 16-bit words per tile. UV1 is unused for wind on far geometry.
+                    var bit = new Vector2(slot / 16, 0.5f / (1 << (slot % 16)));
+                    for (int v = startVert; v < _vertices.Count; v++) _slots.Add(bit);
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
                     tile.ItemsForTests.Add((key, world, scaledSize, shape));
 #endif
@@ -363,6 +380,7 @@ namespace Cosmimera.Bootstrap.Demo
                 tile.Filter = tile.Go.AddComponent<MeshFilter>();
                 tile.Filter.sharedMesh = tile.Mesh;
                 MeshRenderer renderer = tile.Go.AddComponent<MeshRenderer>();
+                tile.Renderer = renderer;
                 renderer.sharedMaterial = _material;
                 // Past the shadow distance anyway; casting, receiving or probe sampling would waste GPU passes per tile.
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -390,6 +408,7 @@ namespace Cosmimera.Bootstrap.Demo
             tile.Mesh.SetVertices(_vertices);
             tile.Mesh.SetNormals(_normals);
             tile.Mesh.SetColors(_colors);
+            tile.Mesh.SetUVs(1, _slots);
             tile.Mesh.SetUVs(2, _anchors);
             tile.Mesh.SetTriangles(_triangles, 0);
             tile.Mesh.RecalculateBounds();
@@ -468,19 +487,51 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
 
-        // A destroyed or woken item must not come back as a silhouette when the player walks away from it.
-        private void OnItemGone(long key)
+        private static void SetBit(Tile tile, int slot, bool visible)
+        {
+            int word = slot / 16;
+            int bit = 1 << (slot % 16);
+            int mask = (int)tile.NearMask[word];
+            tile.NearMask[word] = visible ? mask | bit : mask & ~bit;
+            tile.MaskDirty = true;
+        }
+
+        private void LateUpdate()
+        {
+            foreach (Tile tile in _tiles.Values)
+            {
+                if (!tile.MaskDirty || tile.Renderer == null) continue;
+                tile.MaskDirty = false;
+                _properties.SetVector(NearMaskId, tile.NearMask);
+                tile.Renderer.SetPropertyBlock(tile.NearMask == Vector4.zero ? null : _properties);
+            }
+        }
+
+        private void SetNear(long key, bool visible)
+        {
+            int id = TileIndex(key, out int slot);
+            if (_tiles.TryGetValue(id, out Tile tile) && tile.Built) SetBit(tile, slot, visible);
+        }
+
+        private int TileIndex(long key, out int slot)
         {
             int n = _cellsPerFace;
+            slot = 0;
             if (key < 0 || key >= 6L * n * n)
             {
-                return; // understory cells have no silhouettes
+                return -1; // understory cells have no silhouettes
             }
 
 
             int face = (int)(key / ((long)n * n));
             int rem = (int)(key % ((long)n * n));
-            int id = (face * _tilesPerFace + rem / n / TileCells) * _tilesPerFace + rem % n / TileCells;
+            slot = rem / n % TileCells * TileCells + rem % n % TileCells;
+            return (face * _tilesPerFace + rem / n / TileCells) * _tilesPerFace + rem % n / TileCells;
+        }
+
+        private void OnItemGone(long key)
+        {
+            int id = TileIndex(key, out _);
             if (_tiles.TryGetValue(id, out Tile tile) && tile.Built)
             {
                 tile.Built = false;
@@ -509,6 +560,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (_field != null)
             {
                 _field.ItemGone -= OnItemGone;
+                _field.NearVisibilityChanged -= SetNear;
             }
 
 

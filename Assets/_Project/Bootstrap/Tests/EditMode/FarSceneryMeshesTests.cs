@@ -50,6 +50,8 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(bottom, Is.LessThanOrEqualTo(0.001f), "stands on (or in) the ground");
             Assert.That(top, Is.InRange(0.5f, 1.001f));
             Assert.That(reach, Is.InRange(0.05f, 0.55f));
+            if (shape == FarShape.Snag)
+                Assert.That(new HashSet<Vector3>(v.FindAll(p => p.x * p.x + p.z * p.z > 0.04f)).Count, Is.GreaterThanOrEqualTo(3));
             for (int k = 0; k < t.Count; k += 3)
             {
                 Assert.That(t[k], Is.InRange(0, v.Count - 1));
@@ -58,12 +60,46 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(face.magnitude, Is.GreaterThan(1e-6f), "no degenerate triangle");
                 // Unity's front face is clockwise: its normal must point away from the shape's own axis.
                 Vector3 centre = (p0 + p1 + p2) / 3f;
+                // A fork's tip is off-axis. Its two base vertices define the outward direction.
+                if (shape == FarShape.Snag && p1.x * p1.x + p1.z * p1.z > 0.04f)
+                    centre = (p0 + p2) * 0.5f;
                 Vector3 outward = new Vector3(centre.x, 0f, centre.z);
-                if (outward.magnitude > 0.02f)
+                if (outward.magnitude > 0.02f || shape == FarShape.Snag)
                 {
                     Assert.That(Vector3.Dot(face.normalized, outward.normalized), Is.GreaterThan(-0.2f), shape + " triangle " + k / 3);
                 }
             }
+        }
+
+        [TestCase(FarShape.Broadleaf)]
+        [TestCase(FarShape.Conifer)]
+        [TestCase(FarShape.Cypress)]
+        [TestCase(FarShape.Birch)]
+        [TestCase(FarShape.Palm)]
+        [TestCase(FarShape.Umbrella)]
+        [TestCase(FarShape.Snag)]
+        public void Tree_silhouette_dimensions_track_near_variants(FarShape shape)
+        {
+            var vertices = new List<Vector3>();
+            Append(shape, vertices, new List<Vector3>(), new List<Color32>(), new List<Vector3>(),
+                new List<int>(), Vector3.zero, Quaternion.identity, 1f);
+            var far = new Bounds(vertices[0], Vector3.zero);
+            foreach (Vector3 v in vertices) far.Encapsulate(v);
+            var kind = (SceneryArchetype)Enum.Parse(typeof(SceneryArchetype), shape.ToString());
+            int count = SceneryMeshes.VariantCount(kind);
+            Vector2 mean = Vector2.zero;
+            for (int i = 0; i < count; i++)
+            {
+                Mesh mesh = SceneryMeshes.Build(kind, i);
+                mesh.RecalculateBounds();
+                Bounds near = mesh.bounds;
+                UnityEngine.Object.DestroyImmediate(mesh);
+                mean += new Vector2((near.size.x + near.size.z) * 0.5f, near.max.y) / count;
+            }
+            float width = (far.size.x + far.size.z) * 0.5f;
+            Debug.Log($"V07 {shape} near={mean.x:F3}x{mean.y:F3} far={width:F3}x{far.max.y:F3}");
+            Assert.That(far.max.y / mean.y, Is.InRange(0.92f, 1.08f), shape.ToString());
+            Assert.That(width / mean.x, Is.InRange(0.85f, 1.15f), shape.ToString());
         }
 
         [Test]
@@ -87,7 +123,7 @@ namespace Cosmimera.Bootstrap.Tests
                 // Rotated 90° about Z: the tree's height now runs along −X.
                 Vector3 local = v[i] - origin;
                 Assert.That(local.x, Is.InRange(-6.01f, 0.01f));
-                Assert.That(Mathf.Abs(local.y), Is.LessThan(6f * 0.35f));
+                Assert.That(Mathf.Abs(local.y), Is.LessThan(6f * 0.45f));
                 trunk |= c[i].r > 150 && c[i].g < 80;
                 crown |= c[i].g > 0;
                 sunlit |= c[i].b > 100;

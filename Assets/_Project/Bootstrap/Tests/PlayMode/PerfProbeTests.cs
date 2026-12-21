@@ -603,6 +603,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(meadowSeed, Is.Not.EqualTo(0UL));
 
             string outDir = PerfOutputDir();
+            var frames = new StringBuilder("scenario,phase,frame,ms,grassCells,scatterPending,farPending,floorUploads\n");
             var monitorGo = new GameObject("V02PerfMonitor");
             var monitor = monitorGo.AddComponent<RuntimePerformanceMonitor>();
             monitor.ApplyPreset(PerformancePreset.Desktop60);
@@ -776,6 +777,10 @@ namespace Cosmimera.Bootstrap.Tests
 
                     IEnumerator RunPhase(string phaseName, int count, System.Action<PhaseMetrics> done)
                     {
+                        var grass = session.GetComponent<GrassField>();
+                        var scatter = session.GetComponent<ScatterField>();
+                        var far = session.GetComponent<FarScenery>();
+                        var streaming = new (int cells, int scatter, int far, int uploads)[count];
                         var frameMs = new List<float>(count);
                         var mainMs = new List<float>(count);
                         var renderMs = new List<float>(count);
@@ -794,6 +799,8 @@ namespace Cosmimera.Bootstrap.Tests
                                 if (cam != null && cam.isActiveAndEnabled) cam.Render();
                             yield return null;
                             frameMs.Add(Time.unscaledDeltaTime * 1000f);
+                            streaming[i] = (grass.BuiltCellCountForTests, scatter.PendingCellCountForTests,
+                                far.PendingTileCount, scatter.ForestFloorUploadCountForTests);
                             if (mainRec.Count > 0) mainMs.Add(mainRec.LastValue * 1e-6f);
                             if (renderRec.Count > 0) renderMs.Add(renderRec.LastValue * 1e-6f);
                             uint n = FrameTimingManager.GetLatestTimings((uint)timings.Length, timings);
@@ -814,6 +821,13 @@ namespace Cosmimera.Bootstrap.Tests
                         }
                         try
                         {
+                            // Format only after sampling. SamplePhase sorts the frame list in place.
+                            for (int i = 0; i < count; i++)
+                            {
+                                var s = streaming[i];
+                                frames.AppendLine(System.FormattableString.Invariant(
+                                    $"{spec.name},{phaseName},{i},{frameMs[i]:F3},{s.cells},{s.scatter},{s.far},{s.uploads}"));
+                            }
                             done(SamplePhase(phaseName, count, frameMs, mainMs, renderMs, gcSum, gcMax, gcRec.Count, cpuSum, gpuSum, timingCount, phaseRecorders));
                         }
                         finally
@@ -872,6 +886,7 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             File.WriteAllText(Path.Combine(outDir, "v02-baseline.json"), JsonUtility.ToJson(report, true), new UTF8Encoding(false));
+            File.WriteAllText(Path.Combine(outDir, "v08-frames.csv"), frames.ToString(), new UTF8Encoding(false));
             var md = new StringBuilder();
             md.AppendLine("# V02 PC Vegetation Performance Baseline");
             md.AppendLine();

@@ -84,7 +84,8 @@ namespace Cosmimera.Bootstrap.Demo
             public int FlowerCount;
             public int NearCount;
             public int CoverCount;
-            public bool Steep;
+            public readonly float[] Heights = new float[NearGrid * NearGrid];
+            public float3 GradientU, GradientV;
             public bool NearBuilt;
             public float3 Centre;
         }
@@ -167,21 +168,33 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 int n = 0;
                 foreach (Cell cell in _cells.Values)
-                    if (!cell.NearBuilt && !cell.Steep && InNearRing(cell)) n++;
+                    if (!cell.NearBuilt && InNearRing(cell)) n++;
                 return n;
             }
         }
 
-        internal void CopyCellCentresForTests(List<(float3 centre, bool nearBuilt, bool steep, int grassCount, int nearCount)> dst)
+        internal void CopyCellCentresForTests(List<(float3 centre, bool nearBuilt, int grassCount, int nearCount)> dst)
         {
             dst.Clear();
             foreach (Cell cell in _cells.Values)
-                dst.Add((cell.Centre, cell.NearBuilt, cell.Steep, cell.GrassCount, cell.NearCount));
+                dst.Add((cell.Centre, cell.NearBuilt, cell.GrassCount, cell.NearCount));
+        }
+
+        internal IEnumerable<Matrix4x4> RootsForTests()
+        {
+            foreach (Cell cell in _cells.Values)
+            {
+                for (int i = 0; i < cell.GrassCount; i++) yield return cell.Grass[i];
+                for (int i = 0; i < cell.FlowerCount; i++) yield return cell.Flowers[i];
+                if (!cell.NearBuilt || !InNearRing(cell)) continue;
+                for (int i = 0; i < cell.NearCount; i++) yield return cell.Near[i];
+                for (int i = 0; i < cell.CoverCount; i++) yield return cell.Near[NearPerCell - 1 - i];
+            }
         }
 #endif
-        private readonly float[] _nearAltitude = new float[NearGrid * NearGrid];
         private float3 _lastFocus = new float3(float.NaN);
         private bool _dirty;
+        private bool _pendingBuild;
         private bool _configured;
 
         /// <summary>Number of grass and flower clumps currently drawn (both rings). For tests and diagnostics.</summary>
@@ -276,10 +289,11 @@ namespace Cosmimera.Bootstrap.Demo
                 _lastFocus = focus;
                 CollectWanted(_config.ToDirection(focus));
                 DropStale();
+                _pendingBuild = true;
                 _dirty = true; // the near ring moved with the focus
             }
 
-            BuildPending();
+            if (_pendingBuild) BuildPending();
             if (_dirty)
             {
                 Rebatch();
@@ -351,10 +365,12 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        // A few cells per frame: a base cell costs ~50 ground samples and a near layer 25 plus its clear checks;
+        // A few cells per frame: the base and near layers share 25 ground samples plus boundary checks;
         // building the whole disc at once (~250 cells) would hitch on landing.
         private void BuildPending()
         {
+            // Share the frame with scatter and terrain at a moving frontier, retain fast initial fill.
+            int budget = _wanted.Count - _cells.Count > CellsPerFrame * 2 ? CellsPerFrame : 6;
             int built = 0;
             foreach (long key in _wanted)
             {
@@ -367,7 +383,7 @@ namespace Cosmimera.Bootstrap.Demo
                 BuildCell(key, cell);
                 _cells[key] = cell;
                 _dirty = true;
-                if (++built >= CellsPerFrame)
+                if (++built >= budget)
                 {
                     break;
                 }
@@ -377,7 +393,7 @@ namespace Cosmimera.Bootstrap.Demo
             foreach (KeyValuePair<long, Cell> pair in _cells)
             {
                 Cell cell = pair.Value;
-                if (cell.NearBuilt || cell.Steep || !InNearRing(cell))
+                if (cell.NearBuilt || !InNearRing(cell))
                 {
                     continue;
                 }
@@ -389,6 +405,7 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
                 }
             }
+            _pendingBuild = built == budget || near == NearCellsPerFrame;
         }
 
         private bool InNearRing(Cell cell) => math.distance(cell.Centre, _lastFocus) <= NearM + CellM;
@@ -413,20 +430,22 @@ namespace Cosmimera.Bootstrap.Demo
             cell.NearBuilt = false;
             Corner(key, out CubeFace face, out float u0, out float v0, out float span);
 
-            // One slope estimate per cell from its corners; per-clump normals would triple the ground samples.
-            float a00 = _groundAltitude(CubeSphere.FaceToDirection(face, u0, v0));
-            float a10 = _groundAltitude(CubeSphere.FaceToDirection(face, u0 + span, v0));
-            float a01 = _groundAltitude(CubeSphere.FaceToDirection(face, u0, v0 + span));
-            float a11 = _groundAltitude(CubeSphere.FaceToDirection(face, u0 + span, v0 + span));
-            cell.Centre = _config.ToWorld(CubeSphere.FaceToDirection(face, u0 + span * 0.5f, v0 + span * 0.5f),
-                (a00 + a10 + a01 + a11) * 0.25f);
-            float rise = math.max(math.max(math.abs(a10 - a00), math.abs(a01 - a00)),
-                math.max(math.abs(a11 - a10), math.abs(a11 - a01)));
-            cell.Steep = rise / CellM > MaxSlopeRise;
-            if (cell.Steep)
-            {
-                return;
-            }
+            // Both rings share one metre-scale height grid. Cube-face axes need not be orthogonal
+            // or four metres long, especially near an edge. Use their dual basis for rise per metre.
+            const int last = NearGrid - 1;
+            float3 up = CubeSphere.FaceToDirection(face, u0 + span * 0.5f, v0 + span * 0.5f);
+            for (int gy = 0; gy <= last; gy++)
+                for (int gx = 0; gx <= last; gx++)
+                    cell.Heights[gy * NearGrid + gx] =
+                        _groundAltitude(CubeSphere.FaceToDirection(face, u0 + span * gx / last, v0 + span * gy / last));
+            float height = cell.Heights[cell.Heights.Length / 2];
+            cell.Centre = _config.ToWorld(up, height);
+            float3 corner = CubeSphere.FaceToDirection(face, u0, v0);
+            float3 u = CubeSphere.FaceToDirection(face, u0 + span, v0) - corner;
+            float3 v = CubeSphere.FaceToDirection(face, u0, v0 + span) - corner;
+            float factor = last / ((_config.Radius + height) * math.dot(u, math.cross(v, up)));
+            cell.GradientU = math.cross(v, up) * factor;
+            cell.GradientV = math.cross(up, u) * factor;
 
             // A per-cell stream: the same cell regrows identically after streaming out and back in.
             var rng = new Pcg32(_seed ^ Stream, (ulong)key);
@@ -445,24 +464,15 @@ namespace Cosmimera.Bootstrap.Demo
                         continue;
                     }
 
-                    float3 dir = CubeSphere.FaceToDirection(face, u0 + span * (cx + jx) / ClumpsPerSide,
-                        v0 + span * (cy + jy) / ClumpsPerSide);
-                    if (math.abs(dir.y) > _maxLat || (_isClear != null && !_isClear(dir)))
-                    {
-                        continue;
-                    }
-
-                    float altitude = _groundAltitude(dir);
-                    if (altitude < MinAltitudeM || altitude > _maxAltitudeM)
-                    {
-                        continue;
-                    }
+                    float fx = (cx + jx) / ClumpsPerSide, fy = (cy + jy) / ClumpsPerSide;
+                    float3 dir = CubeSphere.FaceToDirection(face, u0 + span * fx, v0 + span * fy);
+                    if (!Ground(cell, dir, fx, fy, out float altitude, out float3 slope)) continue;
 
                     // PA-01 v2 (P2): Symmetric 3D spherical meadow wave (pole-safe) modulates clump height organically (+0% instances).
                     float waveA = math.sin(dir.x * 135f + math.cos(dir.z * 135f + dir.y * 95f) * 2.1f);
                     float waveB = math.cos(dir.y * 120f - dir.x * 80f + dir.z * 65f);
                     float wave = 0.86f + 0.28f * (0.5f + 0.35f * waveA + 0.15f * waveB);
-                    Matrix4x4 m = Place(dir, altitude, yaw, scale * wave);
+                    Matrix4x4 m = Place(dir, altitude, yaw, scale * wave, slope);
                     if (_meadow > 0f && floral < MeadowAt(_config, dir, _meadow) * FlowerShare)
                     {
                         cell.Flowers[cell.FlowerCount++] = m;
@@ -475,9 +485,24 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        // The near layer reads altitude from a 5 × 5 grid (1 m, the finest terrain vertex spacing) instead of one
-        // sample per clump: 25 samples rather than 256 per cell, and the bilinear surface is the one the terrain
-        // mesh draws there anyway.
+        private bool Ground(Cell cell, float3 dir, float fx, float fy, out float altitude, out float3 slope)
+        {
+            const int last = NearGrid - 1;
+            float x = fx * last, y = fy * last;
+            int ix = math.min((int)x, last - 1), iy = math.min((int)y, last - 1);
+            int p = iy * NearGrid + ix;
+            float a = cell.Heights[p], b = cell.Heights[p + 1];
+            float c = cell.Heights[p + NearGrid], d = cell.Heights[p + NearGrid + 1];
+            float tx = x - ix, ty = y - iy;
+            altitude = math.lerp(math.lerp(a, b, tx), math.lerp(c, d, tx), ty);
+            slope = cell.GradientU * math.lerp(b - a, d - c, ty) + cell.GradientV * math.lerp(c - a, d - b, tx);
+            if (math.lengthsq(slope) > MaxSlopeRise * MaxSlopeRise) return false;
+            if (math.abs(dir.y) > _maxLat || (_isClear != null && !_isClear(dir))) return false;
+            if (altitude < MinAltitudeM + 0.3f || altitude > _maxAltitudeM - 0.3f)
+                altitude = _groundAltitude(dir);
+            return altitude >= MinAltitudeM && altitude <= _maxAltitudeM;
+        }
+
         private void BuildNear(long key, Cell cell)
         {
             cell.NearBuilt = true;
@@ -485,16 +510,6 @@ namespace Cosmimera.Bootstrap.Demo
             cell.CoverCount = 0;
             Cover habitat = CoverFor(_terrainId?.Invoke(_config.ToDirection(cell.Centre)));
             Corner(key, out CubeFace face, out float u0, out float v0, out float span);
-            const int last = NearGrid - 1;
-            for (int gy = 0; gy < NearGrid; gy++)
-            {
-                for (int gx = 0; gx < NearGrid; gx++)
-                {
-                    _nearAltitude[gy * NearGrid + gx] =
-                        _groundAltitude(CubeSphere.FaceToDirection(face, u0 + span * gx / last, v0 + span * gy / last));
-                }
-            }
-
             var rng = new Pcg32(_seed ^ NearStream, (ulong)key);
             for (int cy = 0; cy < NearPerSide; cy++)
             {
@@ -512,21 +527,7 @@ namespace Cosmimera.Bootstrap.Demo
                     }
 
                     float3 dir = CubeSphere.FaceToDirection(face, u0 + span * fx, v0 + span * fy);
-                    if (math.abs(dir.y) > _maxLat || (_isClear != null && !_isClear(dir)))
-                    {
-                        continue;
-                    }
-
-                    float gxf = fx * last, gyf = fy * last;
-                    int ix = math.min((int)gxf, last - 1), iy = math.min((int)gyf, last - 1);
-                    float tx = gxf - ix, ty = gyf - iy;
-                    float altitude = math.lerp(
-                        math.lerp(_nearAltitude[iy * NearGrid + ix], _nearAltitude[iy * NearGrid + ix + 1], tx),
-                        math.lerp(_nearAltitude[(iy + 1) * NearGrid + ix], _nearAltitude[(iy + 1) * NearGrid + ix + 1], tx), ty);
-                    if (altitude < MinAltitudeM || altitude > _maxAltitudeM)
-                    {
-                        continue;
-                    }
+                    if (!Ground(cell, dir, fx, fy, out float altitude, out float3 slope)) continue;
 
                     // Replace some tall blades and fill part of the open meadow with short plants.
                     // Pack from opposite ends: at most one plant per sample, no second matrix array.
@@ -541,22 +542,27 @@ namespace Cosmimera.Bootstrap.Demo
                         if (habitat == Cover.Fern && floral < 0.21f * meadow + 0.13f * (1f - colony))
                             species = Cover.Clover;
                         cell.Species[cell.CoverCount] = species;
-                        cell.Near[NearPerCell - 1 - cell.CoverCount++] = Place(dir, altitude, yaw, scale * (1f + 0.18f * colony));
+                        cell.Near[NearPerCell - 1 - cell.CoverCount++] = Place(dir, altitude, yaw, scale * (1f + 0.18f * colony), slope);
                     }
                     else
-                        cell.Near[cell.NearCount++] = Place(dir, altitude, yaw, scale);
+                        cell.Near[cell.NearCount++] = Place(dir, altitude, yaw, scale, slope);
                 }
             }
         }
 
-        private Matrix4x4 Place(float3 dir, float altitude, float yaw, float scale)
+        private Matrix4x4 Place(float3 dir, float altitude, float yaw, float scale, float3 slope)
         {
             PlanetFrame frame = PlanetFrame.FromUp(dir);
             float3 world = _config.ToWorld(dir, altitude - 0.04f); // roots slightly buried: no gap on slopes
             // Local +Y is the planet's up at the root (LookRotation), so the yaw axis below is local, not world.
             Quaternion rotation = Quaternion.LookRotation((Vector3)frame.North, (Vector3)frame.Up) *
                                   Quaternion.AngleAxis(yaw, Vector3.up);
-            return Matrix4x4.TRS((Vector3)world, rotation, Vector3.one * scale);
+            Matrix4x4 matrix = Matrix4x4.TRS((Vector3)world, rotation, Vector3.one * scale);
+            // Shear the footprint onto the slope while stems and wind still follow radial up.
+            Vector4 vertical = matrix.GetColumn(1) / scale;
+            matrix.SetColumn(0, matrix.GetColumn(0) + vertical * Vector3.Dot((Vector3)slope, matrix.GetColumn(0)));
+            matrix.SetColumn(2, matrix.GetColumn(2) + vertical * Vector3.Dot((Vector3)slope, matrix.GetColumn(2)));
+            return matrix;
         }
 
         private void Rebatch()
@@ -804,7 +810,15 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 else
                 {
-                    Blade(vertices, uvs, marks, indices, root, side, lean, height, width, random, simpleBlades);
+                    // Retain the arched silhouette on tall blades. Short understory blades need only one triangle.
+                    bool shortBlade = !simpleBlades && height < 0.32f;
+                    if (shortBlade)
+                    {
+                        lean += root * 0.36f;
+                        width *= 1.14f;
+                        height *= 0.96f;
+                    }
+                    Blade(vertices, uvs, marks, indices, root, side, lean, height, width, random, simpleBlades || shortBlade);
                 }
             }
 
