@@ -121,7 +121,7 @@ Shader "Cosmimera/ToonScenery"
                 float tipFrac = saturate(i.wind.x - h2);
 
                 // V21: Layered sway — slow trunk bend + medium branch whip + fast leaf flutter riding on one base curve.
-                float trunkSway = sin(_Time.y * 1.15 + along * 0.18 + across * 0.11);
+                float trunkSway = CosmiCrownSway(along, across);
                 float branchWhip = sin(_Time.y * 2.35 + along * 0.42 + i.wind.x * 1.8) * tipFrac * 0.45;
                 float lean = (0.25 + trunkSway * 0.35 + branchWhip + gust * 0.9 + vortexBoost * 1.4 / max(_CosmiWind.x, 0.3)) * weight * scale;
 
@@ -205,7 +205,7 @@ Shader "Cosmimera/ToonScenery"
                 if (_FarFade.y > 0.0)
                 {
                     float range = distance(TransformObjectToWorld(i.anchor), _WorldSpaceCameraPos);
-                    float depth = smoothstep(_FarFade.y, _FarFade.w, range) * _CosmiSkyHorizon.a * saturate(_CosmiSunColor.a);
+                    float depth = smoothstep(_FarFade.y, _FarFade.w, range) * _CosmiSkyHorizon.a * saturate(_CosmiSunDisc.a);
                     o.color.rgb = lerp(o.color.rgb, _CosmiSkyHorizon.rgb, depth * 0.06);
                 }
                 return o;
@@ -213,7 +213,8 @@ Shader "Cosmimera/ToonScenery"
 
             half4 Frag(Varyings i) : SV_Target
             {
-                half coverage = AlphaClip(0.5 + LeafMargin(i.leaf), 0.5);
+                float margin = LeafMargin(i.leaf);
+                half coverage = AlphaClip(0.5 + margin, 0.5);
                 float3 n = normalize(i.normalAndY.xyz);
                 float3 view = normalize(_WorldSpaceCameraPos - i.positionWS);
                 half accentMask = saturate(1.0 - i.color.a);
@@ -258,8 +259,10 @@ Shader "Cosmimera/ToonScenery"
                 {
                     float concavity = saturate(1.0 - dot(i.color.rgb, half3(0.33, 0.34, 0.33)) * 1.12) * 0.70 + contactFade * 0.50;
                     float convexity = saturate(dot(n, up) * 0.78 + (patch - 0.36) * 0.55) * (1.0 - concavity * 0.55);
-                    float rainMask = lerp(0.55, 1.0, saturate(concavity + shelf * 0.35));
-                    float postRainMask = smoothstep(0.12, 0.62, concavity * 0.85 + accentMask * 0.55 + (1.0 - patch) * 0.42 + (1.0 - shelf) * 0.28);
+                    // A continuous film during rain breaks into pockets below exposed ridges.
+                    float rainMask = lerp(0.78, 1.0, saturate(concavity + shelf * 0.35));
+                    float pocket = concavity * 0.85 + accentMask * 0.32 + (1.0 - patch) * 0.42;
+                    float postRainMask = rainMask * smoothstep(0.14, 0.48, pocket) * (1.0 - convexity * 0.8);
                     float wetMask = lerp(postRainMask, rainMask, smoothstep(0.02, 0.16, liveRain));
                     wet = weather.y * wetMask;
                     snow = smoothstep(0.14, 0.72, weather.x * convexity);
@@ -308,7 +311,9 @@ Shader "Cosmimera/ToonScenery"
                 // V15: Foliage-only translucency & cool-interior/warm-rim split (bark and rocks stay 0% translucent).
                 if (_Translucency > 0.001)
                 {
-                    float leafEdge = saturate(accentMask * 1.65);
+                    // Follow the clipped blade silhouette. Fade fine rims before they become subpixel.
+                    float edge = (1.0 - smoothstep(0.0, 0.28, margin)) * saturate(1.0 - veinPixel * 4.0);
+                    float leafEdge = max(edge, saturate(accentMask * 1.65));
                     float canopyCore = saturate(1.0 - leafEdge * 0.9);
                     float nDotL = dot(n, light.direction);
                     float backFace = saturate(0.55 - nDotL);
@@ -317,7 +322,8 @@ Shader "Cosmimera/ToonScenery"
                     float edgeRim = fresnel * viewBack * (0.25 + 0.75 * leafEdge) * 0.45;
                     float daylight = smoothstep(0.05, 0.65, _CosmiSunDisc.a);
                     half3 transTint = lerp(half3(0.68, 0.80, 1.0), half3(1.08, 1.12, 0.60), daylight);
-                    float transMask = lerp(0.24, 1.0, light.shadowAttenuation) * cloudLight * (1.0 - snow * 0.75);
+                    float transMask = lerp(0.24, 1.0, light.shadowAttenuation) * cloudLight * (1.0 - snow * 0.75)
+                        * (1.0 + edge * 0.55 - vein * step(0.5, i.leaf.y) * 0.25);
                     float softHeadroom = saturate(1.08 - max(max(lit.r, lit.g), lit.b) * 0.72);
                     lit += albedo * light.color * transTint * ((underside + edgeRim) * _Translucency * transMask * softHeadroom);
                     // Cool interior depth vs gentle warm sunlit outer tips for readable clusters in every lighting angle.

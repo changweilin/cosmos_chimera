@@ -52,14 +52,16 @@
 
 ## C　材質、光影與空氣感
 
+種子 1、R=640 m、夏季翠綠星森林，另拍材質台與冰晶星。下列圖檔位於 `Logs/V15-V20/verified/`，與 `4ade8eba` 的對照頁為 `Logs/V15-V20/comparison.html`。V16 改用能看清樹根的鏡位，V17 風量設為 550/1000。Deck 800p 與人工選圖仍待驗證。
+
 | ID | 目標與修改入口 | 前置 | 驗收證據 | 狀態 |
 |---|---|---|---|---|
-| V15 | 葉片透光與冷暖分層。ToonScenery.shader、ToonGrass.shader，區分葉緣、葉背、冠內和厚枝 | V01、V10 | 順光、逆光、陰天、月夜同機位可辨葉簇，樹幹和岩石不透光，亮色葉片不過曝（`Logs/V09-V18/forest-v7/v15-{frontlit,backlit,overcast,moonlit}.png`、`Logs/V09-V18/volfog/`；固定鏡位，以太陽日照控制葉背冷暖，透光限制於 `_Translucency > 0.001` 與草葉尖端，並含柔和亮度上限防護；Deck 800p 與人工選圖待後續） | ✅ |
-| V16 | 接觸陰影與主光陰影融合。ForestFloor、ToonTerrain、ToonGrass、ToonScenery | V05、V15 | 樹根接地且保留暗部細節，避免雙重壓黑、岩石下漏光、影子偏移。比較不同陰影品質（`Logs/V09-V18/forest/v16-{soft,noshadow}-roots.png`、`Logs/V09-V18/season/season-summer-roots.png`；`CosmiFloorMask` 移至 `CosmiAtmosphere.hlsl` 並以 `CosmiFloorShadowBlend` 融合主光陰影與接地 AO） | ✅ |
-| V17 | 樹隙斑駁光。讓林床與草葉共用樹冠遮蔽及風相位，區分雲影和林蔭 | V15、V16 | 定鏡逆光錄影可見緩慢光斑變化。無樹、無直射光或室內不出現假斑點，移動時不黏鏡頭（`Logs/V09-V18/forest-v7/v17-dapple-00..03.png`、`Logs/V09-V18/forest-v7/v17-night-control.png`；草葉與地表共用冷色半影與暖色光斑，依樹冠開口分層，完全遮蔽時略過光斑取樣，以實際日照與即時陰影限制光斑，逐次核對天空方向，夜間核對日照低於門檻） | ✅ |
-| V18 | 林間體積光與晨霧。沿用 VolumetricAtmosphere、CosmiVolumetric.hlsl、VolumetricShafts.shader | V02、V17 | 黎明、正午、雨霧、夜間可辨前中後景。光柱不穿山、不洗白暗部，保留關閉選項與成本對照（`Logs/V09-V18/forest-v7/v18-*.png`、`Logs/V09-V18/perf-v7/v02-baseline.md`；5 點雙邊上採樣先比較原始深度，再混合光量，缺少同深度樣本時淡出。保留 `VolumetricTier.Off`，Deck 800p 待測） | ✅ |
-| V19 | 岩石、樹根、苔蘚與濕潤材質。ScatterField、ToonScenery、ToonTerrain | V09、V16 | 同一處乾燥、降雨、雨後、積雪和沙塵可辨。凹處留濕、凸面積雪，晶體和金屬維持材質差異（`Logs/V11-V26/captures/v19-{dry,rain,postrain,snow,sand}.png`；`_SurfaceKind` 區分有機／石材 `0`、晶體 `1`、金屬礦 `2`，雨後斑塊留濕凹處而凸面先乾，晶體與金屬抗黯沉並保留高光；Deck 800p 待測） | ✅ |
-| V20 | 統一星球色調與景深層次。PlanetLook、CosmiAtmosphere、FarScenery，核對霧色與遠景烘色 | V07、V18 | 晨昏、翠綠和冰晶星的天空與遠林對照。夜間不發灰，遠景不重複染霧，角色與互動標記仍醒目（`Logs/V11-V26/captures/v20-{verdant-dawn,verdant-night,ice-day}.png`；`FarScenery` 改中性明暗 `BakeNeutralRidgeValue`、`ToonScenery` 遠層霧化降至 0.06×晝光、`CosmiFogColor`／`AtmosphereDriver` 保留夜間色度不發灰；Deck 800p 待測） | ✅ |
+| V15 | 葉片透光與冷暖分層。ToonScenery.shader、ToonGrass.shader，區分葉緣、葉背、冠內和厚枝 | V01、V10 | 順光、逆光、陰天、月夜同機位可辨葉簇，樹幹和岩石不透光，亮色葉片不過曝（`v15-{frontlit,backlit,overcast,moonlit}.png`；依裁切輪廓加強薄葉緣透光，遠處淡出細節，以太陽日照控制葉背冷暖，透光限制於 `_Translucency > 0.001` 與草葉尖端，並含柔和亮度上限防護；Deck 800p 與人工選圖待後續） | ✅ |
+| V16 | 接觸陰影與主光陰影融合。ForestFloor、ToonTerrain、ToonGrass、ToonScenery | V05、V15 | 樹根接地且保留暗部細節，避免雙重壓黑、岩石下漏光、影子偏移。比較不同陰影品質（`v16-{soft,hard,noshadow}-roots.png`；`CosmiFloorMask` 移至 `CosmiAtmosphere.hlsl` 並以 `CosmiFloorShadowBlend` 融合主光陰影與接地 AO） | ✅ |
+| V17 | 樹隙斑駁光。讓林床與草葉共用樹冠遮蔽及風相位，區分雲影和林蔭 | V15、V16 | 定鏡逆光錄影可見緩慢光斑變化。無樹、無直射光或室內不出現假斑點，移動時不黏鏡頭（`v17-dapple-00..03.png`、`v17-night-control.png`；光斑與樹冠共用 `CosmiCrownSway`，無風時停止漂移。草葉與地表共用冷色半影與暖色光斑，依樹冠開口分層，完全遮蔽時略過光斑取樣，以實際日照與即時陰影限制光斑，逐次核對天空方向，夜間核對日照低於門檻） | ✅ |
+| V18 | 林間體積光與晨霧。沿用 VolumetricAtmosphere、CosmiVolumetric.hlsl、VolumetricShafts.shader | V02、V17 | 黎明、正午、雨霧、夜間可辨前中後景。光柱不穿山、不洗白暗部，保留關閉選項與成本對照（`v18-*.png`、成本基準 `Logs/V09-V18/perf-v7/v02-baseline.md`；5 點雙邊上採樣先比較原始深度，再混合光量，缺少同深度樣本時淡出。保留 `VolumetricTier.Off`，Deck 800p 待測） | ✅ |
+| V19 | 岩石、樹根、苔蘚與濕潤材質。ScatterField、ToonScenery、ToonTerrain | V09、V16 | 同一處乾燥、降雨、雨後、積雪和沙塵可辨。凹處留濕、凸面積雪，晶體和金屬維持材質差異（`v19-{dry,rain,postrain,snow,sand}.png`；`_SurfaceKind` 區分有機／石材 `0`、晶體 `1`、金屬礦 `2`，雨後濕度上限為降雨時的水膜覆蓋率，凹處留濕而凸面先乾，晶體與金屬抗黯沉並保留高光；Deck 800p 待測） | ✅ |
+| V20 | 統一星球色調與景深層次。PlanetLook、CosmiAtmosphere、FarScenery，核對霧色與遠景烘色 | V07、V18 | 晨昏、翠綠和冰晶星的天空與遠林對照。夜間不發灰，遠景不重複染霧，角色與互動標記仍醒目（`v20-{verdant-dawn,verdant-dusk,verdant-night,ice-day}.png`；固定太陽角度並核對實際天空方向，遠景與霧色的日照權重用 `_CosmiSunDisc.a` 排除月光。`FarScenery` 改中性明暗 `BakeNeutralRidgeValue`、`ToonScenery` 遠層霧化降至 0.06×晝光、`CosmiFogColor`／`AtmosphereDriver` 保留夜間色度不發灰；Deck 800p 待測） | ✅ |
 
 ## D　風場、季節與互動
 

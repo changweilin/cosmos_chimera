@@ -409,23 +409,23 @@ namespace Cosmimera.Bootstrap.Tests
                 session.CaptureLitterForTests(Path.Combine(dir, "v14-litter-closeup.png"), twig);
                 Rec("v14-litter-closeup.png");
 
-                // V20 dawn & night sky/far treeline (no grey wash)
-                simMs = NextTimeOfDay(simMs, FindSunMs(session, 10f, true));
-                session.AimGroundForTests(toward, 18f, 6f);
-                session.SetSimulationTimeForTests(simMs);
-                yield return Frames(6);
-                session.CaptureGroundForTests(Path.Combine(dir, "v20-verdant-dawn.png"), toward, 18f, 6f);
-                Rec("v20-verdant-dawn.png");
-
-                simMs = NextTimeOfDay(simMs, FindSunMs(session, -38f, false));
-                session.AimGroundForTests(toward, 18f, 6f);
-                session.SetSimulationTimeForTests(simMs);
-                yield return Frames(6);
-                session.CaptureGroundForTests(Path.Combine(dir, "v20-verdant-night.png"), toward, 18f, 6f);
-                Rec("v20-verdant-night.png");
+                // V20: vary only the sky, keeping season and simulation state intact.
+                foreach (var (label, elevation, rising) in new[] { ("dawn", 10f, true), ("dusk", 10f, false), ("night", -38f, false) })
+                {
+                    long solarMs = FindSunMs(session, elevation, rising);
+                    session.AtmosphereForTests.SolarTimeForTests = solarMs;
+                    session.AimGroundForTests(toward, 18f, 6f);
+                    yield return Frames(6);
+                    Vector3 sun = Shader.GetGlobalVector("_CosmiSunDir");
+                    Assert.That(Vector3.Dot(sun, (Vector3)SolarClock.SunDirection(solarMs)), Is.GreaterThan(0.999f));
+                    string file = $"v20-verdant-{label}.png";
+                    session.CaptureGroundForTests(Path.Combine(dir, file), toward, 18f, 6f);
+                    Rec(file);
+                }
+                session.AtmosphereForTests.SolarTimeForTests = null;
 
                 // V21 calm vs gale 2-frame sway
-                simMs = NextTimeOfDay(simMs, noonMs);
+                simMs = NextTimeOfDay(session.NowMsForTests, noonMs);
                 session.AimGroundForTests(toward, 12f, 4.2f);
                 session.SetSimulationTimeForTests(simMs);
                 var galeVec = new int[WeatherField.AttrCount];

@@ -368,22 +368,26 @@ namespace Cosmimera.Bootstrap.Tests
             Light dirLight = Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
                 .FirstOrDefault(l => l.type == LightType.Directional);
             Assert.That(dirLight, Is.Not.Null);
-            dirLight.shadows = LightShadows.Soft;
-            yield return Frames(4);
-            session.CaptureRootsForTests(Path.Combine(dir, "v16-soft"), tree.transform);
-            Record("v16-soft-roots.png");
-            dirLight.shadows = LightShadows.None;
-            yield return Frames(4);
-            session.CaptureRootsForTests(Path.Combine(dir, "v16-noshadow"), tree.transform);
-            Record("v16-noshadow-roots.png");
-            dirLight.shadows = LightShadows.Soft;
-
-            // V17: Fixed-camera dapple sequence over time (4 frames) + night control
-            yield return PinSun(morning);
             Vector3 up = tree.transform.parent.up;
             Vector3 floor = tree.transform.parent.position;
             Vector3 eye = floor + Vector3.ProjectOnPlane(fixedForward, up).normalized * 3.4f + up * 1.4f;
             Vector3 focus = floor + up * 0.3f;
+            var originalShadows = dirLight.shadows;
+            foreach (var (quality, label) in new[] { (LightShadows.Soft, "soft"), (LightShadows.Hard, "hard"), (LightShadows.None, "noshadow") })
+            {
+                dirLight.shadows = quality;
+                yield return Frames(4);
+                string file = $"v16-{label}-roots.png";
+                session.CapturePoseForTests(Path.Combine(dir, file), Vector3.Lerp(floor, eye, 0.65f) + up * 0.55f, focus, up);
+                Record(file);
+            }
+            dirLight.shadows = originalShadows;
+
+            // V17: Fixed-camera dapple sequence over time (4 frames) + night control
+            yield return PinSun(morning);
+            var breeze = new int[WeatherField.AttrCount];
+            breeze[(int)WeatherAttr.Wind] = 550;
+            session.PreviewClimateForTests(WeatherDynamics.Resolve(breeze), new int[4]);
             for (int f = 0; f < 4; f++)
             {
                 yield return new WaitForSeconds(0.55f);
@@ -398,6 +402,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(Shader.GetGlobalColor("_CosmiSunDisc").a, Is.LessThan(0.05f));
             session.CapturePoseForTests(Path.Combine(dir, "v17-night-control.png"), eye, focus, up);
             Record("v17-night-control.png");
+            session.PreviewClimateForTests(clear, new int[4]);
 
             // V18: Volumetric forest dawn / noon / rain-fog / night / Off vs Pc
             AtmosphereDriver atmo = session.AtmosphereForTests;

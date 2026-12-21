@@ -130,6 +130,11 @@ float3 CosmiWindDir(float3 up)
     return e * cos(_CosmiWind.w) + n * sin(_CosmiWind.w);
 }
 
+float CosmiCrownSway(float along, float across)
+{
+    return sin(_Time.y * 1.15 + along * 0.18 + across * 0.11);
+}
+
 // V21: Planet-anchored gust front shared by ToonScenery and ToonGrass so canopies and meadows sway in lockstep.
 float CosmiWindGust(float3 rootWS, float3 up, float3 baseWind)
 {
@@ -325,9 +330,9 @@ float CosmiCanopyDapple(float3 positionWS, float3 up, float3 sunDir, half2 floor
     float3 rel = positionWS - _CosmiPlanet.xyz;
     float3 proj = rel + sunDir * (4.5 / max(dot(up, sunDir), 0.25));
     float3 windDir = CosmiWindDir(up);
-    float windPhase = _Time.y * (0.28 + _CosmiWind.x * 0.42);
-    float sway = sin(windPhase + dot(rel, windDir) * 0.35) * (0.35 + _CosmiWind.x * 0.45);
-    float3 q = proj + windDir * (sway * 0.65 + _Time.y * 0.06 * (0.4 + _CosmiWind.x));
+    // Inverse displacement makes openings follow the crown, with no scrolling in still air.
+    float sway = CosmiCrownSway(dot(rel, windDir), dot(rel, cross(up, windDir)));
+    float3 q = proj - windDir * (sway * 0.38 * _CosmiWind.x);
 
     float n1 = CosmiNoise(q * 0.95);
     float n2 = CosmiNoise(q * 2.15 + float3(11.3, 4.7, -8.1));
@@ -468,7 +473,7 @@ half3 CosmiPointLights(half3 albedo, float3 normalWS, float3 positionWS, float4 
 // the same function at the horizon, so distant terrain dissolves into the sky with no seam.
 half3 CosmiFogColor(float3 viewDir, half3 fogColor, float3 sunDir)
 {
-    float daylight = saturate(_CosmiSunColor.a * 1.4);
+    float daylight = saturate(_CosmiSunDisc.a * 1.4);
     float toSun = pow(saturate(dot(viewDir, sunDir)), 6.0);
     // Keep sky chromaticity deep at night instead of lightening fog toward neutral grey.
     half3 baseFog = lerp(CosmiSaturate(fogColor, 1.15), fogColor, daylight);
@@ -486,7 +491,7 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
     float3 viewDir = toPoint / max(dist, 1e-4);
     half3 fogColor = CosmiFogColor(viewDir, unity_FogColor.rgb, sunDir);
     float nearClear = smoothstep(6.0, 28.0, dist);
-    float dayVis = lerp(0.32, 1.0, saturate(_CosmiSunColor.a * 1.4));
+    float dayVis = lerp(0.32, 1.0, saturate(_CosmiSunDisc.a * 1.4));
     float haze = (1.0 - exp(-dist * 0.0028)) * 0.28 * _CosmiSkyHorizon.a * nearClear * dayVis;
     color = lerp(color, fogColor, haze);
     color = CosmiVolFogApply(color, positionWS, viewDir, fogColor, sunDir);
