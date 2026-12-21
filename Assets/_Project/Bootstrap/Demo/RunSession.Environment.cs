@@ -380,8 +380,8 @@ namespace Cosmimera.Bootstrap.Demo
             float liveRain = state.RainPermille * 0.001f;
             float liveSnow = state.SnowPermille * 0.001f;
             float liveSand = state.SandPermille * 0.001f;
-            float canopyShake = cover.x > 0.15f && (_playerGust > 0.52f || state.WindPermille > 550)
-                ? math.saturate(_playerGust) : 0f;
+            float canopyShake = IsInsideAnyInterior || _playerWaterDepthM > FieldUtilityRules.DiveDepthThresholdM
+                ? 0f : LocalWeatherView.SnowShake(cover.x, _playerGust, state.WindPermille * 0.001f);
             Shader.SetGlobalVector(WeatherActiveId, new Vector4(liveRain, liveSnow, liveSand, canopyShake));
             if (_terrainMaterial != null)
             {
@@ -456,7 +456,6 @@ namespace Cosmimera.Bootstrap.Demo
             }
 #endif
             _playerWeatherState = state;
-            UpdateSurfaceWeather(_playerWeather, state, mazeState);
             bool volcanic = _setup.PlanetType.Id == "lava_planet" || _playerTerrain.Id is "volcano" or "volcano_foothills";
             // REQ: weather.md#風向 — one rule-layer wind field drives grass, trees, particles and debris together. The
             // shaders take the prevailing heading and add each vortex's swirl per vertex; particles take the local wind.
@@ -469,6 +468,7 @@ namespace Cosmimera.Bootstrap.Demo
             _vortexView?.Sync(_vortexScratch, _rig.Config, player, _groundAltitudeAt ??= BoltGround);
             float gust = IsInsideAnyInterior ? 0f : math.max(_weather.GustAt(direction, _nowMs) / 1000f, vortex * 0.8f);
             _playerGust = gust;
+            UpdateSurfaceWeather(_playerWeather, state, mazeState);
             float3 windTangent = WindField.Tangent(direction, heading);
             _playerDownwind = IsInsideAnyInterior ? float3.zero : windTangent;
             _playerWindSpeed01 = IsInsideAnyInterior ? 0f : math.saturate(math.max(state.WindPermille / 1000f, math.max(gust * 0.85f, vortex)));
@@ -484,7 +484,7 @@ namespace Cosmimera.Bootstrap.Demo
                 bool underwater = _playerWaterDepthM > FieldUtilityRules.DiveDepthThresholdM;
                 _weatherView.Apply(player, PlanetFrame.FromUp(direction), state, volcanic, windTangent,
                     gust, foliage, settlement, IsInsideAnyInterior, underwater, canopyShare, meadowShare,
-                    waterDeposit, snowDeposit, _planetSeason ?? Season.Summer, _grassBlooms);
+                    waterDeposit, snowDeposit, _planetSeason ?? Season.Summer, _grassBlooms, groundAltM - _playerAltitudeM);
             }
 
             float cloud = math.max(_baseCloud, state.CloudsPermille / 1000f);

@@ -393,6 +393,8 @@ namespace Cosmimera.Bootstrap.Tests
                 }
                 finally { ShaderUtil.allowAsyncCompilation = asyncCompilation; }
                 Rec("v13-understory-edge.png");
+                session.CaptureGroundForTests(Path.Combine(dir, "v25-season-summer.png"), toward, 16f, 5.2f);
+                Rec("v25-season-summer.png");
                 var scatter = session.GetComponent<ScatterField>();
                 Matrix4x4 twig = default;
                 float canopy = 0f;
@@ -424,7 +426,23 @@ namespace Cosmimera.Bootstrap.Tests
                 }
                 session.AtmosphereForTests.SolarTimeForTests = null;
 
-                // V21 calm vs gale 2-frame sway
+                // Keep one live tree, its shadow and the downwind meadow in the same frame.
+                var trees = new List<(long key, float3 pos, ScatterShape shape, float size)>();
+                scatter.CopyLiveItemsForTests(trees);
+                var tree = trees.Where(t => t.shape == ScatterShape.Tree)
+                    .OrderBy(t => math.distancesq(t.pos, session.PlayerPositionForTests)).First();
+                float3 normal = config.ToDirection(tree.pos);
+                float3 side = math.normalizesafe(math.cross(normal, tree.pos - session.PlayerPositionForTests),
+                    PlanetFrame.FromUp(normal).East);
+                float3 forward = math.cross(side, normal);
+                float3 cameraPos = tree.pos - forward * 5f + side * 3f + normal * 1.8f;
+                void TreeShot(string name)
+                {
+                    session.CapturePoseForTests(Path.Combine(dir, name), cameraPos, tree.pos + normal * 1.5f, normal);
+                    Rec(name);
+                }
+
+                // V21 calm vs gale
                 simMs = NextTimeOfDay(session.NowMsForTests, noonMs);
                 session.AimGroundForTests(toward, 12f, 4.2f);
                 session.SetSimulationTimeForTests(simMs);
@@ -432,8 +450,52 @@ namespace Cosmimera.Bootstrap.Tests
                 galeVec[(int)WeatherAttr.Wind] = 1000;
                 session.PreviewClimateForTests(clear, new int[4]);
                 yield return Frames(4);
-                session.CaptureSwardForTests(Path.Combine(dir, "v21-calm.png"), toward, 0.25f);
-                Rec("v21-calm.png");
+                // Clear weather still includes the planet's base wind. Isolate shader inputs for each clip.
+                var eye = math.normalize(tree.pos + side * 3f);
+                var eyeData = new Vector4[8];
+                var flowData = new Vector4[8];
+                eyeData[0] = new Vector4(eye.x, eye.y, eye.z, 3f);
+                flowData[0] = new Vector4(12f, 1f, 0.18f, (float)VortexKind.Eddy);
+                foreach (string mode in new[] { "calm", "breeze", "gust", "vortex", "reverse" })
+                {
+                    for (int frame = 0; frame < 12; frame++)
+                    {
+                        yield return null;
+                        Vector4 saved = Shader.GetGlobalVector("_CosmiWind");
+                        float count = Shader.GetGlobalFloat("_CosmiVortexCount");
+                        bool vortex = mode == "vortex";
+                        var a = vortex ? Shader.GetGlobalVectorArray("_CosmiVortexA") : null;
+                        var b = vortex ? Shader.GetGlobalVectorArray("_CosmiVortexB") : null;
+                        try
+                        {
+                            float force = mode switch
+                            {
+                                "breeze" => 0.32f,
+                                "gust" => 0.32f + 1.4f * math.sin(frame * math.PI / 11f),
+                                "reverse" => 1.2f,
+                                _ => 0f
+                            };
+                            Shader.SetGlobalVector("_CosmiWind", new Vector4(force, 0.22f * (0.5f + force), 9f,
+                                mode == "reverse" ? math.PI : 0f));
+                            Shader.SetGlobalFloat("_CosmiVortexCount", vortex ? 1f : 0f);
+                            if (vortex)
+                            {
+                                Shader.SetGlobalVectorArray("_CosmiVortexA", eyeData);
+                                Shader.SetGlobalVectorArray("_CosmiVortexB", flowData);
+                            }
+                            string file = $"v21-{mode}{(frame == 0 ? "" : "-" + frame)}.png";
+                            session.CapturePoseForTests(Path.Combine(dir, file), cameraPos, tree.pos + normal * 1.5f, normal);
+                            if (frame == 0) Rec(file);
+                        }
+                        finally
+                        {
+                            Shader.SetGlobalVector("_CosmiWind", saved);
+                            Shader.SetGlobalFloat("_CosmiVortexCount", count);
+                            if (a?.Length > 0) Shader.SetGlobalVectorArray("_CosmiVortexA", a);
+                            if (b?.Length > 0) Shader.SetGlobalVectorArray("_CosmiVortexB", b);
+                        }
+                    }
+                }
 
                 session.PreviewClimateForTests(WeatherDynamics.Resolve(galeVec), new int[4]);
                 yield return new WaitForSeconds(0.25f);
@@ -446,6 +508,10 @@ namespace Cosmimera.Bootstrap.Tests
                 Rec("v21-gale-1.png");
 
                 // V24 rain start vs post-rain deposit
+                session.PreviewClimateForTests(clear, new int[4]);
+                yield return Frames(6);
+                session.CaptureGroundForTests(Path.Combine(dir, "v24-dry.png"), toward, 12f, 4.2f);
+                Rec("v24-dry.png");
                 var rainVec = new int[WeatherField.AttrCount];
                 rainVec[(int)WeatherAttr.Rain] = 950;
                 rainVec[(int)WeatherAttr.Clouds] = 900;
@@ -460,6 +526,32 @@ namespace Cosmimera.Bootstrap.Tests
                 yield return Frames(4);
                 session.CaptureGroundForTests(Path.Combine(dir, "v24-postrain-wet.png"), toward, 12f, 4.2f);
                 Rec("v24-postrain-wet.png");
+
+                // Presentation probes only. Use the live stand and the same emitters as the event handlers.
+                session.PreviewClimateForTests(clear, new int[4]);
+                yield return Frames(12);
+                TreeShot("v22-canopy.png");
+                float3 step = (Vector3)twig.GetColumn(3);
+                float3 stepUp = config.ToDirection(step);
+                float3 stepDir = math.normalize(math.cross((float3)(Vector3)twig.GetColumn(0), stepUp));
+                void StepShot(string name)
+                {
+                    session.CapturePoseForTests(Path.Combine(dir, name), step - stepDir * 0.55f + stepUp * 1.15f,
+                        step + stepUp * 0.18f, stepUp);
+                    Rec(name);
+                }
+                StepShot("v23-before.png");
+                session.WeatherViewForTests.EmitStepLeaves(step, stepUp, stepDir, Season.Summer);
+                yield return new WaitForSeconds(0.16f);
+                StepShot("v23-step.png");
+                TreeShot("v26-before.png");
+                scatter.Remove(tree.key);
+                session.WeatherViewForTests.EmitTreeBurst(tree.pos, normal, true, Season.Summer);
+                session.FireViewForTests.Scorch(tree.pos + normal * 0.1f, normal, tree.size * 0.3f, FireKind.Crown, tree.key);
+                yield return new WaitForSeconds(0.25f);
+                Assert.That(scatter.HasNearModel(tree.key), Is.False);
+                Assert.That(scatter.TryGetFarItem(tree.key, out _, out _, out _, out _, out _), Is.False);
+                TreeShot("v26-burnt.png");
             }
 
             // V25 seasonal phenology: Spring, Autumn, Winter on exact same seed & forest spot
@@ -505,7 +597,8 @@ namespace Cosmimera.Bootstrap.Tests
             sb.AppendLine($"<h1>V11–V14, V19–V26 Proofs</h1><p>seed={seed} · R={RadiusM} m</p><div class=\"grid\">");
             foreach (string f in manifest)
                 sb.AppendLine($"<figure><a href=\"{f}\"><img src=\"{f}\" loading=\"lazy\"></a><figcaption>{f}</figcaption></figure>");
-            sb.AppendLine("</div></body></html>");
+            sb.AppendLine("</div><script>let frame=0;const clips=document.querySelectorAll('img[src^=v21]:not([src*=gale])');" +
+                "setInterval(()=>{frame=(frame+1)%12;for(const img of clips)img.src=img.parentNode.href.replace('.png',(frame?'-'+frame:'')+'.png')},125)</script></body></html>");
             File.WriteAllText(Path.Combine(dir, "index.html"), sb.ToString(), new UTF8Encoding(false));
         }
     }

@@ -50,6 +50,31 @@ namespace Cosmimera.Bootstrap.Tests
             yield return null;
         }
 
+        [UnityTest]
+        public IEnumerator V23_benders_ignore_radial_motion_reset_on_teleport_and_decay_on_exit()
+        {
+            var up = new float3(1f, 0f, 0f);
+            GrassField field = Grass(_ => 5f, null, 1f, up);
+            var actors = new List<GrassField.GrassBender>();
+            for (int i = 0; i < 9; i++)
+                actors.Add(new GrassField.GrassBender { Position = up * Radius + new float3(0f, i, 0f), RadiusM = 1f });
+            field.SetBenders(actors);
+            yield return null;
+            Assert.That(Shader.GetGlobalFloat("_CosmiBenderCount"), Is.EqualTo(8f));
+            actors[0] = new GrassField.GrassBender { Position = up * (Radius + 1f), RadiusM = 1f };
+            actors[1] = new GrassField.GrassBender { Position = up * Radius + new float3(0f, 12f, 0f), RadiusM = 1f };
+            field.SetBenders(actors);
+            yield return null;
+            Assert.That(Shader.GetGlobalVectorArray("_CosmiBenderVel")[0].x, Is.Zero);
+            Assert.That(Shader.GetGlobalVectorArray("_CosmiBenders")[1].y, Is.EqualTo(12f));
+            field.SetBenders(null);
+            yield return null;
+            Assert.That(Shader.GetGlobalVectorArray("_CosmiBenderVel")[1].w, Is.InRange(0.01f, 0.999f));
+            for (int i = 0; i < 900; i++) field.SetBenders(null);
+            yield return null;
+            Assert.That(Shader.GetGlobalFloat("_CosmiBenderCount"), Is.Zero);
+        }
+
         [Test]
         public void Volcanic_particles_persist_across_weather_and_stop_outside_the_biome()
         {

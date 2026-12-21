@@ -19,20 +19,21 @@ namespace Cosmimera.Bootstrap.Demo
 
 
         private readonly Material _material;
-        private readonly Transform _root;
+        private readonly Transform _root, _ground;
         private readonly ParticleSystem _rain, _snow, _dust, _ash, _embers;
         private readonly ParticleSystem _radDust, _sporeHaze, _saltSpray, _crystalDust, _diamondDust, _diamondPillar, _miasma, _ionStorm;
         private readonly ParticleSystem _leaves, _twigs, _wreckage;
         private readonly ParticleSystem _ambientLeaves, _ambientPetals, _rainSplashes, _canopyDrips, _snowShake;
         private readonly ParticleSystem _stepLeaves, _treeBurst;
-        private readonly Mesh _quad;
+        private readonly Mesh _quad, _leaf, _petal;
+        private bool _sheltered;
         private readonly ParticleSystem.MinMaxGradient _rainClearGradient;
         private readonly ParticleSystem.MinMaxGradient _rainMudGradient;
         private readonly ParticleSystem.MinMaxGradient _leafSummerGrad;
         private readonly ParticleSystem.MinMaxGradient _leafAutumnGrad;
         private readonly ParticleSystem.MinMaxGradient _leafSpringGrad;
         private readonly ParticleSystem.MinMaxGradient _burntGrad;
-        private Season _lastLeafSeason = Season.Summer;
+        private Season? _lastLeafSeason;
         private Color _lastPetalA = Color.clear;
         private Color _lastPetalB = Color.clear;
         private readonly AnimationCurve _streakSizeCurve;
@@ -118,6 +119,8 @@ namespace Cosmimera.Bootstrap.Demo
             _material = shader != null ? new Material(shader) : new Material(Shader.Find("Standard"));
             _root = new GameObject("Local weather").transform;
             _root.SetParent(parent, false);
+            _ground = new GameObject("Vegetation ground").transform;
+            _ground.SetParent(_root, false);
 
 
             // PA-23: Pre-baked sculpted Clash Royale size curves shared across emitters (zero runtime GC).
@@ -213,11 +216,14 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             _quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            _leaf = FoldedBlade(false);
+            _petal = FoldedBlade(true);
             // REQ: weather.md#風向 暴風碎片 — leaves, snapped twigs and, near settlements, bits of broken buildings.
             // PA-23: Sunlit emerald & warm autumn-gold leaves with cool blue-violet shadow contrast.
             _leaves = Debris("Storm leaves", new Vector3(0.17f, 0.095f, 1f), 0.38f,
                 new Color(0.42f, 0.76f, 0.24f), new Color(0.98f, 0.74f, 0.22f),
                 new Color(1.00f, 0.97f, 0.84f), new Color(0.50f, 0.60f, 0.80f));
+            _leaves.GetComponent<ParticleSystemRenderer>().mesh = _leaf;
             _twigs = Debris("Storm twigs", new Vector3(0.42f, 0.048f, 1f), 0.55f,
                 new Color(0.44f, 0.30f, 0.18f), new Color(0.64f, 0.48f, 0.30f),
                 new Color(1.00f, 0.94f, 0.84f), new Color(0.46f, 0.52f, 0.68f));
@@ -232,8 +238,12 @@ namespace Cosmimera.Bootstrap.Demo
             _burntGrad = new ParticleSystem.MinMaxGradient(new Color(0.18f, 0.14f, 0.12f), new Color(0.98f, 0.44f, 0.12f));
 
             _ambientLeaves = AmbientFloat("Ambient leaves", new Vector3(0.16f, 0.085f, 1f), 48, 4.6f, 1.4f, _leafSummerGrad);
-            _ambientPetals = AmbientFloat("Ambient petals", new Vector3(0.11f, 0.085f, 1f), 40, 3.8f, 1.1f,
+            _ambientPetals = AmbientFloat("Ambient petals", new Vector3(0.11f, 0.085f, 1f), 40, 3.8f, 0.32f,
                 new ParticleSystem.MinMaxGradient(new Color(0.98f, 0.76f, 0.86f), new Color(1.00f, 0.96f, 0.84f)));
+
+            _ambientPetals.GetComponent<ParticleSystemRenderer>().mesh = _petal;
+            SetLandingPlane(_ambientLeaves);
+            SetLandingPlane(_ambientPetals);
 
             // V24: Rain splashes on ground, post-rain canopy drips, and wind/gust snow shake puffs.
             _rainSplashes = Layer("Rain splashes", new Color(0.82f, 0.94f, 1.00f, 0.72f), 0.11f, 1.1f, 0.28f, false,
@@ -268,6 +278,45 @@ namespace Cosmimera.Bootstrap.Demo
             _treeBurst = BurstEmitter("Tree debris burst", new Vector3(0.18f, 0.095f, 1f), 48, 2.1f, 4.2f, _leafSummerGrad);
         }
 
+        // WeatherMote fades radial UVs. Keep the folded silhouette inside the opaque core.
+        private static Mesh FoldedBlade(bool petal)
+        {
+            float shoulder = petal ? 0.26f : 0.08f;
+            var mesh = new Mesh
+            {
+                name = petal ? "Cupped petal" : "Folded leaf",
+                vertices = new[]
+                {
+                    new Vector3(-0.5f, 0f, 0f), new Vector3(-0.22f, 0.31f, 0f),
+                    new Vector3(shoulder, 0.5f, 0.09f), new Vector3(0.5f, 0f, petal ? 0.18f : 0.02f),
+                    new Vector3(shoulder, -0.46f, 0.08f), new Vector3(-0.22f, -0.28f, 0f),
+                    new Vector3(0f, 0f, petal ? -0.09f : 0.16f)
+                },
+                uv = new[]
+                {
+                    new Vector2(0.18f, 0.5f), new Vector2(0.36f, 0.74f), new Vector2(0.6f, 0.76f),
+                    new Vector2(0.74f, 0.5f), new Vector2(0.6f, 0.2f), new Vector2(0.36f, 0.22f),
+                    new Vector2(0.5f, 0.5f)
+                },
+                triangles = new[] { 6, 0, 1, 6, 1, 2, 6, 2, 3, 6, 3, 4, 6, 4, 5, 6, 5, 0 }
+            };
+            mesh.UploadMeshData(true);
+            return mesh;
+        }
+
+        private void SetLandingPlane(ParticleSystem ps)
+        {
+            // Local Y follows the planet normal. No per-particle physics queries.
+            var collision = ps.collision;
+            collision.type = ParticleSystemCollisionType.Planes;
+            collision.AddPlane(_ground);
+            collision.bounce = 0.04f;
+            collision.dampen = 0.85f;
+            collision.lifetimeLoss = 0.65f;
+            collision.radiusScale = 0.2f;
+            collision.enabled = true;
+        }
+
         private ParticleSystem AmbientFloat(string name, Vector3 size, int maxParticles, float life, float speed,
             ParticleSystem.MinMaxGradient colors)
         {
@@ -278,7 +327,7 @@ namespace Cosmimera.Bootstrap.Demo
             main.startSize3D = true;
             main.startSizeX = new ParticleSystem.MinMaxCurve(size.x * 0.7f, size.x);
             main.startSizeY = new ParticleSystem.MinMaxCurve(size.y * 0.7f, size.y);
-            main.startSizeZ = 1f;
+            main.startSizeZ = size.y;
             main.startRotation3D = true;
             main.startRotationX = new ParticleSystem.MinMaxCurve(0f, 2f * Mathf.PI);
             main.startRotationY = new ParticleSystem.MinMaxCurve(0f, 2f * Mathf.PI);
@@ -297,7 +346,7 @@ namespace Cosmimera.Bootstrap.Demo
             shape.scale = new Vector3(13f, 13f, 1.2f);
             var renderer = ps.GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.Mesh;
-            renderer.mesh = _quad;
+            renderer.mesh = _leaf;
             renderer.alignment = ParticleSystemRenderSpace.Local;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
@@ -312,6 +361,7 @@ namespace Cosmimera.Bootstrap.Demo
             emission.rateOverTime = 0f;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Hemisphere;
+            shape.scale = Vector3.one;
             shape.radius = 0.45f;
             var drag = ps.limitVelocityOverLifetime;
             drag.enabled = true;
@@ -322,16 +372,16 @@ namespace Cosmimera.Bootstrap.Demo
         private ParticleSystem.MinMaxGradient LeafGradientFor(Season season) => season switch
         {
             Season.Spring => _leafSpringGrad,
-            Season.Autumn => _leafAutumnGrad,
+            Season.Autumn or Season.Winter => _leafAutumnGrad,
             _ => _leafSummerGrad,
         };
 
         /// <summary>Kicks up a tiny burst of dry forest leaves under footsteps (V23).</summary>
         internal void EmitStepLeaves(Vector3 feet, float3 up, float3 moveDir, Season season)
         {
-            if (_stepLeaves == null) return;
+            if (_sheltered || _stepLeaves == null) return;
             var main = _stepLeaves.main;
-            main.startColor = season == Season.Autumn ? _leafAutumnGrad : _leafSummerGrad;
+            main.startColor = LeafGradientFor(season);
             float3 fwd = math.normalizesafe(moveDir - up * math.dot(moveDir, up), PlanetFrame.FromUp(up).North);
             _stepLeaves.transform.SetPositionAndRotation(feet + (Vector3)(up * 0.08f),
                 Quaternion.LookRotation((Vector3)math.normalize(up * 0.85f - fwd * 0.55f), (Vector3)up));
@@ -341,10 +391,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Releases a burst of canopy leaves/embers/twigs on felling, burn-down, or wind-snap (V26).</summary>
         internal void EmitTreeBurst(Vector3 pos, float3 up, bool burnt, Season season)
         {
-            if (_treeBurst == null) return;
+            if (_sheltered || _treeBurst == null) return;
             var main = _treeBurst.main;
             main.startColor = burnt ? _burntGrad : LeafGradientFor(season);
-            _treeBurst.transform.SetPositionAndRotation(pos + (Vector3)(up * 2.0f), Quaternion.LookRotation((Vector3)up));
+            _treeBurst.transform.SetPositionAndRotation(pos + (Vector3)(up * 2.0f), Quaternion.LookRotation(up, PlanetFrame.FromUp(up).North));
             _treeBurst.Emit(burnt ? 18 : 14);
         }
 
@@ -358,7 +408,7 @@ namespace Cosmimera.Bootstrap.Demo
             main.startSize3D = true;
             main.startSizeX = new ParticleSystem.MinMaxCurve(size.x * (1f - sizeJitter), size.x);
             main.startSizeY = new ParticleSystem.MinMaxCurve(size.y * (1f - sizeJitter), size.y);
-            main.startSizeZ = 1f;
+            main.startSizeZ = size.y;
             main.startRotation3D = true;
             main.startRotationX = new ParticleSystem.MinMaxCurve(0f, 2f * Mathf.PI);
             main.startRotationY = new ParticleSystem.MinMaxCurve(0f, 2f * Mathf.PI);
@@ -390,6 +440,8 @@ namespace Cosmimera.Bootstrap.Demo
         {
             if (_root != null) Object.Destroy(_root.gameObject);
             if (_material != null) Object.Destroy(_material);
+            Object.Destroy(_leaf);
+            Object.Destroy(_petal);
         }
 
 
@@ -501,12 +553,14 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal void Apply(Vector3 position, PlanetFrame frame, in WeatherState weather, bool volcanic, float3 windTangent,
             float gust, bool foliage, bool settlement, bool indoor, bool underwater, float canopyShare, float meadowShare,
-            float waterDeposit, float snowDeposit, Season season, Color[] bloomPalette)
+            float waterDeposit, float snowDeposit, Season season, Color[] bloomPalette, float groundOffset = 0f)
         {
             // LookRotation's local +x is up × forward; forward = wind × up makes +x the downwind direction.
             _root.SetPositionAndRotation(position, Quaternion.LookRotation(math.cross(windTangent, frame.Up), frame.Up));
             // V35: Clear every weather and burst particle system immediately when indoors or underwater.
-            if (indoor || underwater)
+            _ground.localPosition = new Vector3(0f, groundOffset, 0f);
+            _sheltered = indoor || underwater;
+            if (_sheltered)
             {
                 ClearAllLayers();
                 return;
@@ -545,7 +599,7 @@ namespace Cosmimera.Bootstrap.Demo
             // grass and trees, which bend on the same rule-layer gust (weather.md#風向).
             float tear = math.saturate((wind - 0.5f) * 2f) * (0.35f + 0.65f * gust);
             float speed = 7f + 13f * wind * (0.6f + 0.4f * gust);
-            SetDebris(_leaves, foliage ? tear * 70f : tear * 12f, speed);
+            SetDebris(_leaves, foliage ? tear * 70f : 0f, speed);
             SetDebris(_twigs, foliage ? tear * 22f : 0f, speed * 0.85f);
             SetDebris(_wreckage, settlement ? tear * 26f : 0f, speed * 0.75f);
 
@@ -553,6 +607,8 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 var leafMain = _ambientLeaves.main;
                 leafMain.startColor = LeafGradientFor(season);
+                var stormMain = _leaves.main;
+                stormMain.startColor = LeafGradientFor(season);
                 _lastLeafSeason = season;
             }
 
@@ -569,18 +625,33 @@ namespace Cosmimera.Bootstrap.Demo
             float ambientLeafRate = foliage && canopyShare > 0.05f && season != Season.Winter && wind < 0.6f
                 ? math.lerp(4f, 12f, season == Season.Autumn ? 1f : 0.25f) * math.saturate(canopyShare * 2f) * ambientScale
                 : 0f;
-            Set(_ambientLeaves, ambientLeafRate, 4.2f, 0.35f + wind * 0.45f, -0.85f);
+            SetDrift(_ambientLeaves, ambientLeafRate, groundOffset + 4.2f, 0.35f + wind * 0.75f);
 
             float ambientPetalRate = meadowShare > 0.15f && season != Season.Winter && wind < 0.65f
                 ? 7f * math.saturate(meadowShare) * ambientScale
                 : 0f;
-            Set(_ambientPetals, ambientPetalRate, 0.65f, 0.45f + wind * 0.5f, -0.32f);
+            SetDrift(_ambientPetals, ambientPetalRate, groundOffset + 0.65f, 0.45f + wind * 0.85f);
 
-            Set(_rainSplashes, rain * 65f * ambientScale, 0.08f, 0.0f, 1.0f);
+            Set(_rainSplashes, rain * 65f * ambientScale, groundOffset + 0.08f, 0.0f, 1.0f);
             bool canopyWet = foliage && canopyShare > 0.05f && (rain > 0.08f || waterDeposit > 0.08f);
-            Set(_canopyDrips, canopyWet ? math.max(rain, waterDeposit) * 28f * ambientScale : 0f, 3.8f, 0.08f, -1.0f);
-            bool snowShaking = foliage && canopyShare > 0.05f && snowDeposit > 0.15f && (gust > 0.52f || wind > 0.55f);
-            Set(_snowShake, snowShaking ? math.saturate(snowDeposit) * (16f + gust * 22f) * ambientScale : 0f, 3.6f, 0.45f + wind * 0.6f, -0.95f);
+            Set(_canopyDrips, canopyWet ? math.max(rain, waterDeposit) * 28f * ambientScale : 0f, groundOffset + 3.8f, 0.08f, -1.0f);
+            float shake = foliage && canopyShare > 0.05f ? SnowShake(snowDeposit, gust, wind) : 0f;
+            SetDrift(_snowShake, math.saturate(snowDeposit) * shake * 38f * ambientScale,
+                groundOffset + 3.6f, 0.8f + wind * 1.2f);
+        }
+
+        internal static float SnowShake(float snow, float gust, float wind) =>
+            math.smoothstep(0.15f, 0.4f, snow) * math.max(math.smoothstep(0.52f, 0.85f, gust), math.smoothstep(0.55f, 1f, wind));
+
+        private static void SetDrift(ParticleSystem ps, float rate, float height, float drift)
+        {
+            // Tilting the 13 m emission box to steer the fall would spawn petals underground.
+            Set(ps, rate, height, 0f, -1f);
+            if (rate <= 0f) return;
+            var velocity = ps.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.Local;
+            velocity.x = drift;
         }
 
         private static void ClearLayer(ParticleSystem ps)

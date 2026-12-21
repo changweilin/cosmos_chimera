@@ -193,8 +193,9 @@ namespace Cosmimera.Bootstrap.Demo
                 // PA-19: Shared tapered splintered charred-trunk mesh (replaces Cylinder primitive & Collider destroy).
                 var trunk = new GameObject("CharredTrunk");
                 trunk.transform.SetParent(go.transform, false);
-                trunk.transform.localScale = new Vector3(0.22f / r, 1.3f, 0.22f / r);
-                trunk.transform.localPosition = new Vector3(0f, 1.3f, 0f);
+                float width = math.clamp(radiusM * 0.22f, 0.14f, 0.46f);
+                float height = math.clamp(radiusM * 1.25f, 0.6f, 2.6f);
+                trunk.transform.localScale = new Vector3(width / r, height, width / r);
                 trunk.AddComponent<MeshFilter>().sharedMesh = _charTrunkMesh;
                 trunk.AddComponent<MeshRenderer>().sharedMaterial = CharMaterial();
             }
@@ -208,7 +209,7 @@ namespace Cosmimera.Bootstrap.Demo
         private Material CharMaterial()
         {
             if (_char != null) return _char;
-            _char = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = new Color(0.07f, 0.06f, 0.05f) };
+            _char = PlanetLook.SceneryMaterial(Shader.Find("Cosmimera/ToonScenery"), Color.white, Color.white, 0f, 0f, 0f, 0f);
             return _char;
         }
 
@@ -469,33 +470,47 @@ namespace Cosmimera.Bootstrap.Demo
             return mesh;
         }
 
-        // PA-19: Tapered 8-sided splintered charred trunk mesh in [-1, 1] Y-space, shared across all crown-fire scars.
+        // Shared fluted roots, tapered bark and a broken lip surrounding a recessed charcoal core.
         private static Mesh CharTrunkMesh()
         {
-            const int sides = 8;
-            var verts = new Vector3[sides * 2 + 1];
+            const int sides = 12;
+            const int rings = 4;
+            int core = sides * rings;
+            var verts = new Vector3[core + 1];
             var cols = new Color[verts.Length];
-            var tris = new int[sides * 9];
-            int apex = sides * 2;
-            verts[apex] = new Vector3(0.06f, 0.96f, -0.04f);
-            cols[apex] = new Color(0.16f, 0.13f, 0.11f, 1f);
-
+            var tris = new int[sides * ((rings - 1) * 6 + 3)];
+            verts[core] = new Vector3(0f, 0.46f, 0f);
+            cols[core] = new Color(0.012f, 0.009f, 0.01f);
+            int t = 0;
             for (int i = 0; i < sides; i++)
             {
-                float a = i * 2f * Mathf.PI / sides;
-                float c = Mathf.Cos(a), s = Mathf.Sin(a);
-                // Asymmetric splintered height at the snapped crown top
-                float snapY = 0.78f + 0.18f * Mathf.Sin(a * 2f + 0.7f);
-                verts[i * 2 + 0] = new Vector3(c * 0.56f, -1f, s * 0.56f);
-                verts[i * 2 + 1] = new Vector3(c * 0.36f, snapY, s * 0.36f);
-                cols[i * 2 + 0] = new Color(0.05f, 0.045f, 0.04f, 1f);
-                cols[i * 2 + 1] = new Color(0.12f, 0.10f, 0.09f, 1f);
+                float angle = i * 2f * Mathf.PI / sides;
+                var radial = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                float flute = i % 2 == 0 ? 1f : 0f;
+                float snap = 0.68f + 0.17f * Mathf.Sin(angle * 3f + 0.7f) + 0.15f * flute;
+                int v = i * rings;
+                verts[v] = radial * (1.1f + 1.15f * flute) + new Vector3(0f, -0.08f, 0f);
+                verts[v + 1] = radial * (0.85f + 0.22f * flute) + new Vector3(0f, 0.25f, 0f);
+                verts[v + 2] = radial * 0.78f + new Vector3(0.22f, snap, -0.14f);
+                verts[v + 3] = radial * 0.46f + new Vector3(0.22f, snap - 0.06f, -0.14f);
+                cols[v] = new Color(0.034f, 0.026f, 0.024f);
+                cols[v + 1] = Color.Lerp(new Color(0.03f, 0.022f, 0.02f), new Color(0.12f, 0.09f, 0.08f), flute);
+                cols[v + 2] = new Color(0.18f, 0.12f, 0.09f);
+                cols[v + 3] = new Color(0.36f, 0.19f, 0.09f);
 
-                int next = (i + 1) % sides;
-                int t = i * 9;
-                tris[t + 0] = i * 2 + 0; tris[t + 1] = i * 2 + 1; tris[t + 2] = next * 2 + 1;
-                tris[t + 3] = i * 2 + 0; tris[t + 4] = next * 2 + 1; tris[t + 5] = next * 2 + 0;
-                tris[t + 6] = i * 2 + 1; tris[t + 7] = apex; tris[t + 8] = next * 2 + 1;
+                int next = (i + 1) % sides * rings;
+                for (int j = 0; j < rings - 1; j++)
+                {
+                    tris[t++] = v + j;
+                    tris[t++] = v + j + 1;
+                    tris[t++] = next + j + 1;
+                    tris[t++] = v + j;
+                    tris[t++] = next + j + 1;
+                    tris[t++] = next + j;
+                }
+                tris[t++] = v + rings - 1;
+                tris[t++] = core;
+                tris[t++] = next + rings - 1;
             }
 
             var mesh = new Mesh { name = "CharredTrunkMesh", vertices = verts, colors = cols, triangles = tris };

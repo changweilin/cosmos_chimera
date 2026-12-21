@@ -240,7 +240,8 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 GrassBender a = actors[i];
                 ref BenderState s = ref _benderStates[i];
-                if (!s.Active)
+                // A reused slot or teleport must not sweep a wake across unrelated vegetation.
+                if (!s.Active || math.distancesq(s.PrevPos, a.Position) > 25f)
                 {
                     s.WakePos = a.Position;
                     s.PrevPos = a.Position;
@@ -251,6 +252,8 @@ namespace Cosmimera.Bootstrap.Demo
                 else
                 {
                     float3 rawVel = (a.Position - s.PrevPos) / dt;
+                    float3 up = _config.ToDirection(a.Position);
+                    rawVel -= up * math.dot(rawVel, up);
                     float speed = math.length(rawVel);
                     float3 horizDir = speed > 0.05f ? rawVel / speed : float3.zero;
                     s.SmoothVel = math.lerp(s.SmoothVel, horizDir * math.min(speed * 0.25f, 1.5f), math.saturate(dt * 8f));

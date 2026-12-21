@@ -91,10 +91,12 @@ Shader "Cosmimera/ToonScenery"
                 return ws;
             }
 
-            float weight = i.wind.x * _Sway * _CosmiWind.x;
+            float flex = i.wind.x * _Sway;
+            float weight = flex * _CosmiWind.x;
+            bool windActive = flex > 0.0 && (_CosmiWind.x > 0.0 || _CosmiVortexCount > 0.5);
             float snowLoad = _Sway > 0.001 ? _CosmiSceneryWeather.x : 0.0;
             bool checkBounce = _Sway >= 0.09 && _CosmiBenderCount > 0.5;
-            if (weight <= 0.0 && snowLoad <= 0.01 && !checkBounce)
+            if (!windActive && snowLoad <= 0.01 && !checkBounce)
             {
                 return ws;
             }
@@ -105,7 +107,7 @@ Shader "Cosmimera/ToonScenery"
             float3 up = axis / max(scale, 1e-4);
             float3 root = TransformObjectToWorld(float3(0, 0, 0));
 
-            if (weight > 0.0)
+            if (windActive)
             {
                 float3 baseWind = CosmiWindDir(up);
                 float vortexBoost;
@@ -123,10 +125,10 @@ Shader "Cosmimera/ToonScenery"
                 // V21: Layered sway — slow trunk bend + medium branch whip + fast leaf flutter riding on one base curve.
                 float trunkSway = CosmiCrownSway(along, across);
                 float branchWhip = sin(_Time.y * 2.35 + along * 0.42 + i.wind.x * 1.8) * tipFrac * 0.45;
-                float lean = (0.25 + trunkSway * 0.35 + branchWhip + gust * 0.9 + vortexBoost * 1.4 / max(_CosmiWind.x, 0.3)) * weight * scale;
+                float lean = ((0.25 + trunkSway * 0.35 + branchWhip + gust * 0.9) * weight + vortexBoost * 1.4 * flex) * scale;
 
                 // Phase 0 marks wood (trunk, limbs): it bends with the crown base without high-frequency leaf flutter.
-                float flutter = sin(_Time.y * 4.6 + i.wind.y * 6.2832 + along * 1.7) * (0.25 + gust * 0.75) * weight * scale * 0.20
+                float flutter = sin(_Time.y * 4.6 + i.wind.y * 6.2832 + along * 1.7) * (0.25 + gust * 0.75) * max(weight, vortexBoost * flex) * scale * 0.20
                     * step(1e-4, i.wind.y);
                 ws += wind * lean + up * flutter - up * (lean * lean / max(scale, 1e-4) * 0.5);
             }
@@ -140,22 +142,24 @@ Shader "Cosmimera/ToonScenery"
             // V23: Flexible understory/shrubs part and spring back around nearby characters/creatures.
             if (checkBounce)
             {
-                int bCount = min((int)_CosmiBenderCount, 4);
+                int bCount = min((int)_CosmiBenderCount, COSMI_MAX_BENDERS);
                 float3 bounce = 0.0;
                 [loop] for (int bi = 0; bi < bCount; bi++)
                 {
                     float r = _CosmiBenders[bi].w;
                     float3 away = ws - _CosmiBenders[bi].xyz;
-                    away -= up * dot(away, up);
+                    float height = dot(away, up);
+                    away -= up * height;
                     float d = length(away);
                     if (d < r * 1.6 && r > 0.001)
                     {
-                        float push = (1.0 - smoothstep(0.15 * r, r * 1.6, d)) * (0.35 + _CosmiBenderVel[bi].w * 0.65);
+                        float push = (1.0 - smoothstep(0.15 * r, r * 1.6, d)) * _CosmiBenderVel[bi].w
+                            * (1.0 - smoothstep(r, 2.0 * r, abs(height)));
                         float3 dir = d > 1e-4 ? away / d : normalize(_CosmiBenderVel[bi].xyz + up * 1e-4);
                         bounce += dir * push * 0.35;
                     }
                 }
-                ws += bounce * (i.wind.x * scale);
+                ws += bounce * (i.wind.x * scale * rsqrt(max(1.0, dot(bounce, bounce) * 4.0)));
             }
             return ws;
         }

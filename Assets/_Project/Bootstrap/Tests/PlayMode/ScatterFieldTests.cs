@@ -918,6 +918,12 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(ambLeaves.isEmitting, Is.True);
                 Assert.That(ambPetals.isEmitting, Is.True);
                 Assert.That(drips.isEmitting, Is.False);
+                Assert.That(ambLeaves.GetComponent<ParticleSystemRenderer>().mesh,
+                    Is.Not.SameAs(ambPetals.GetComponent<ParticleSystemRenderer>().mesh));
+                Assert.That(ambPetals.collision.enabled, Is.True);
+                Assert.That(Vector3.Dot(ambPetals.transform.forward, frame.Up), Is.LessThan(-0.99f));
+                Assert.That(Vector3.Dot(ambPetals.transform.right, frame.East), Is.GreaterThan(0.99f));
+                Assert.That(ambPetals.velocityOverLifetime.x.constant, Is.Positive);
 
                 // Post-rain canopy drip & snow shake.
                 view.Apply(Vector3.zero, frame, calm, false, frame.East, 0.7f, true, false,
@@ -925,15 +931,38 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(ambLeaves.isEmitting, Is.False, "no ambient green leaves in winter");
                 Assert.That(drips.isEmitting, Is.True, "post-rain canopy drips remain active");
                 Assert.That(snowShake.isEmitting, Is.True, "gusty snow-covered canopy sheds snow puffs");
+                Assert.That(LocalWeatherView.SnowShake(0.6f, 0f, 1f), Is.Positive);
+                Assert.That(LocalWeatherView.SnowShake(0f, 1f, 1f), Is.Zero);
+                Assert.That(LocalWeatherView.SnowShake(0.6f, 0f, 0f), Is.Zero);
 
                 // Indoor clears every layer immediately.
                 view.Apply(Vector3.zero, frame, calm, false, frame.East, 0.7f, true, false,
                     true, false, 0.8f, 0.6f, 0.5f, 0.6f, Season.Autumn, null);
                 Assert.That(ambLeaves.isEmitting || ambPetals.isEmitting || drips.isEmitting || snowShake.isEmitting, Is.False);
 
+                var burst = layers.Find("Tree debris burst").GetComponent<ParticleSystem>();
+                var steps = layers.Find("Footstep leaves").GetComponent<ParticleSystem>();
+                view.EmitTreeBurst(Vector3.zero, frame.Up, true, Season.Autumn);
+                Assert.That(burst.particleCount, Is.Zero, "late destruction events must respect shelter");
+
+                var gale = new int[WeatherField.AttrCount];
+                gale[(int)WeatherAttr.Wind] = 1000;
+                view.Apply(Vector3.zero, frame, WeatherDynamics.Resolve(gale), false, frame.East, 1f, false, false,
+                    false, false, 0f, 0f, 0f, 0f, Season.Autumn, null, -2f);
+                Assert.That(layers.Find("Storm leaves").GetComponent<ParticleSystem>().isEmitting, Is.False);
+                Assert.That(ambLeaves.collision.GetPlane(0).localPosition.y, Is.EqualTo(-2f));
+                view.EmitTreeBurst(Vector3.zero, frame.Up, false, Season.Winter);
+                view.EmitStepLeaves(Vector3.zero, frame.Up, frame.East, Season.Winter);
+                Assert.That(burst.particleCount, Is.Positive);
+                Assert.That(steps.particleCount, Is.Positive);
+                Assert.That(steps.shape.scale, Is.EqualTo(Vector3.one));
+                Assert.That(burst.shape.scale, Is.EqualTo(Vector3.one));
+                Assert.That(steps.main.startColor.colorMin, Is.EqualTo(burst.main.startColor.colorMin));
+
                 // Underwater clears every layer immediately.
                 view.Apply(Vector3.zero, frame, calm, false, frame.East, 0.7f, true, false,
                     false, true, 0.8f, 0.6f, 0.5f, 0.6f, Season.Autumn, null);
+                Assert.That(burst.particleCount + steps.particleCount, Is.Zero);
                 Assert.That(ambLeaves.isEmitting || ambPetals.isEmitting || drips.isEmitting || snowShake.isEmitting, Is.False);
             }
             finally
@@ -978,6 +1007,15 @@ namespace Cosmimera.Bootstrap.Tests
                     if (t.name == "Scorch") scars++;
                 Assert.That(scars, Is.EqualTo(1), "duplicate scorch marks for the same object id must be skipped");
                 Assert.That(Shader.GetGlobalFloat("_CosmiScorchCount"), Is.EqualTo(1f));
+                var stump = root.transform.Find("Fires/Scorch/CharredTrunk");
+                Assert.That(stump.GetComponent<MeshRenderer>().sharedMaterial.shader, Is.EqualTo(Shader.Find("Cosmimera/ToonScenery")));
+                Assert.That(stump.GetComponent<Collider>(), Is.Null);
+                Assert.That(Vector3.Dot(stump.up, up), Is.GreaterThan(0.99f));
+                fireView.Sync(System.Array.Empty<FireView.Burning>(), config, PlanetFrame.FromUp(up).East, 0f, 0f, 241f);
+                yield return null;
+                Assert.That(stump == null, Is.True);
+                Assert.That(Shader.GetGlobalFloat("_CosmiScorchCount"), Is.Zero);
+                Assert.That(field.HasNearModel(treeKey), Is.False);
             }
             finally
             {

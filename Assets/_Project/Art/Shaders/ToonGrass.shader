@@ -184,10 +184,12 @@ Shader "Cosmimera/ToonGrass"
                         {
                             float r = max(_CosmiBenders[bi].w, 1e-3);
                             float3 away = root - _CosmiBenders[bi].xyz;
-                            away -= up * dot(away, up);
+                            float height = dot(away, up);
+                            away -= up * height;
                             float d = length(away);
                             if (d >= r * 1.45) continue;
-                            float p = saturate(1.0 - d / r) * (0.65 + 0.35 * saturate(_CosmiBenderVel[bi].w));
+                            float p = saturate(1.0 - d / r) * saturate(_CosmiBenderVel[bi].w)
+                                * (1.0 - smoothstep(r, 2.0 * r, abs(height)));
                             float3 dir = d > 1e-4 ? away / d : wind;
                             pushVec += dir * p * 0.42 + _CosmiBenderVel[bi].xyz * p * 0.18;
                             totalPush += p;
@@ -201,6 +203,7 @@ Shader "Cosmimera/ToonGrass"
                         pushVec = normalize(away + wind * 1e-3) * push * 0.4;
                         totalPush = push;
                     }
+                    pushVec /= max(1.0, totalPush);
                     totalPush = saturate(totalPush);
 
                     float3 lean = wind * bend + pushVec;
