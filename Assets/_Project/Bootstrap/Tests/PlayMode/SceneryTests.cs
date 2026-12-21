@@ -75,6 +75,28 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(Shader.GetGlobalFloat("_CosmiBenderCount"), Is.Zero);
         }
 
+        [TestCase("metal_planet")]
+        [TestCase("lava_planet")]
+        [TestCase("ice_crystal_planet")]
+        public void Seasonless_swards_hold_their_palette(string planet)
+        {
+            var config = new PlanetConfig(Radius, float3.zero);
+            Shader shader = Shader.Find("Cosmimera/ToonGrass");
+            Material a = PlanetLook.GrassMaterial(shader, planet, config, 30f, 30f, Season.Spring);
+            Material b = PlanetLook.GrassMaterial(shader, planet, config, 30f, 30f, Season.Winter);
+            try
+            {
+                Assert.That(a.GetColor("_Low"), Is.EqualTo(b.GetColor("_Low")));
+                Assert.That(a.GetVector("_GrassSeason"), Is.EqualTo(b.GetVector("_GrassSeason")));
+                Assert.That(a.GetColor("_HabitatLight").a, Is.InRange(0f, 0.05f));
+            }
+            finally
+            {
+                Object.Destroy(a);
+                Object.Destroy(b);
+            }
+        }
+
         [Test]
         public void Volcanic_particles_persist_across_weather_and_stop_outside_the_biome()
         {
@@ -295,12 +317,15 @@ namespace Cosmimera.Bootstrap.Tests
             GrassField meadow = Grass(_ => 5f, null, 1f, inMeadow, meadow: 1f);
             GrassField plain = Grass(_ => 5f, null, 1f, offMeadow, meadow: 1f);
             GrassField none = Grass(_ => 5f, null, 1f, inMeadow);
+            GrassField cave = Grass(_ => 5f, null, 1f, inMeadow, meadow: 1f, terrain: _ => "cavern_outer");
             for (int i = 0; i < 40; i++) yield return null; // near layer builds 4 cells a frame after the base disc
             yield return Settle();
             Assert.That(meadow.FlowerCount, Is.GreaterThan(meadow.InstanceCount / 10),
                 "about two thirds of the base clumps in a full meadow are flowers (the near ring is grass only)");
             Assert.That(plain.FlowerCount, Is.Zero, "no flowers outside the mask");
             Assert.That(none.FlowerCount, Is.Zero, "meadow strength 0: no flowers");
+            Assert.That(cave.FlowerCount, Is.Zero);
+            Assert.That(cave.CoverCount, Is.Positive);
             Assert.That(none.NearCount, Is.GreaterThan(none.InstanceCount / 2),
                 "the 14 m near ring holds most of the clumps: that is where the ×10 density goes");
         }

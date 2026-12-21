@@ -371,7 +371,15 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(shader != null && reliefM > 0f && fadeM > 0f, "shader required; relief and fade > 0");
             Palette p = PaletteFor(planetTypeId);
             var m = new Material(shader) { enableInstancing = true };
+            if (planetTypeId != null && !Seasons.ForPlanet(0, planetTypeId).HasValue) season = Season.Summer;
             Fill(m, p, config, reliefM, season);
+            m.SetColor("_HabitatLight", planetTypeId switch
+            {
+                "twilight_planet" => new Color(0.53f, 0.37f, 0.94f, 0.046f),
+                "mineral_planet" => new Color(0.93f, 0.62f, 0.23f, 0.028f),
+                "metal_planet" => new Color(0.28f, 0.79f, 0.82f, 0.019f),
+                _ => Color.clear,
+            });
             m.SetFloat("_GrassHeight", p.GrassHeight);
             m.SetVector("_GrassSeason", new Vector4(season == Season.Spring ? 1f : 0f,
                 season == Season.Summer ? 1f : 0f, season == Season.Autumn ? 1f : 0f, season == Season.Winter ? 1f : 0f));

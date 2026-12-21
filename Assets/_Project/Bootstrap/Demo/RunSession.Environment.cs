@@ -479,6 +479,7 @@ namespace Cosmimera.Bootstrap.Demo
                 bool settlement = _nearSettlement != null && _nearSettlement(direction);
                 float canopyShare = _scatterField != null ? _scatterField.CanopyDensityAt(player) : 0f;
                 float meadowShare = _grassMeadowStrength > 0f ? GrassField.MeadowAt(_rig.Config, direction, _grassMeadowStrength) : 0f;
+                if (meadowShare > 0f) meadowShare *= GrassField.FlowerExposure(_playerTerrain.Id, direction * _rig.Config.Radius);
                 float waterDeposit = _playerWeather.GroundCoverPermille(GroundDeposit.Water) * 0.001f;
                 float snowDeposit = _playerWeather.GroundCoverPermille(GroundDeposit.Snow) * 0.001f;
                 bool underwater = _playerWaterDepthM > FieldUtilityRules.DiveDepthThresholdM;

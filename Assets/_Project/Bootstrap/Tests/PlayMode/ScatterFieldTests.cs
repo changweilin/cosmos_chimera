@@ -78,6 +78,16 @@ namespace Cosmimera.Bootstrap.Tests
                 floor.Remove(2);
                 floor.Refresh(focus, config);
                 Assert.That(mask.GetPixelBilinear(0.5f, 0.5f).r, Is.Zero);
+                foreach (var shape in new[] { ScatterShape.OreVein, ScatterShape.Crystal })
+                {
+                    floor.Add(3, focus, shape, 2f, false);
+                    floor.Refresh(focus, config);
+                    Assert.That(mask.GetPixelBilinear(0.5f, 0.5f).r, Is.Positive);
+                    Assert.That(floor.SampleCanopyAt(focus), Is.Zero);
+                    floor.Remove(3);
+                    floor.Refresh(focus, config);
+                    Assert.That(mask.GetPixelBilinear(0.5f, 0.5f).r, Is.Zero);
+                }
             }
             finally
             {
@@ -730,7 +740,11 @@ namespace Cosmimera.Bootstrap.Tests
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.55f, 0.78f, 0.94f);
             camera.fieldOfView = 40f;
+#if UNITY_EDITOR
+            string dir = MeadowCaptureTests.OutputDir();
+#else
             string dir = System.IO.Path.Combine(Application.dataPath, "..", "Logs");
+#endif
             yield return null;
             for (int r = 0; r < rows.Length; r++)
             {

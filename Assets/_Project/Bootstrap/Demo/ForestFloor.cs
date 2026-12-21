@@ -55,6 +55,7 @@ namespace Cosmimera.Bootstrap.Demo
             float root = shape switch
             {
                 ScatterShape.Tree => size * 0.21f,
+                ScatterShape.OreVein or ScatterShape.Crystal => size * 0.84f,
                 ScatterShape.Rock or ScatterShape.Shrub or ScatterShape.Mushroom => size * 0.68f,
                 ScatterShape.Bamboo or ScatterShape.Cactus or ScatterShape.Spire => size * 0.32f,
                 _ => 0f,

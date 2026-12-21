@@ -68,7 +68,7 @@ namespace Cosmimera.Bootstrap.Tests
             public List<MeadowShot> shots = new List<MeadowShot>();
         }
 
-        private static string OutputDir()
+        internal static string OutputDir()
         {
             string env = System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE_DIR");
             string dir = string.IsNullOrWhiteSpace(env)

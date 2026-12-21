@@ -631,16 +631,16 @@ Shader "Cosmimera/ToonTerrain"
                 }
                 else
                 {
-                    float grass;
+                    float grass, flowers;
                     float3 nNoise, fineStroke;
-                    albedo = CosmiBiomeColor(i.positionWS, g, i.river, grass, nNoise, fineStroke);
+                    albedo = CosmiBiomeColor(i.positionWS, g, i.river, grass, nNoise, fineStroke, flowers);
                     // Carry the clumps' cool contact shadows into the midground using the sampled
                     // brush texture. Suppress litter on snow and riverbeds.
                     float turf = grass * _StrokeStrength * (1.0 - saturate(_IceWeather.x * 2.0 + i.river * 4.0));
                     float fleck = smoothstep(-0.035, 0.11, fineStroke.g * 0.72 + fineStroke.b * 0.28);
                     albedo *= 1.0 + turf * lerp(half3(-0.18, -0.12, -0.04), half3(0.16, 0.11, 0.02), fleck);
-                    albedo = CosmiMeadowTint(albedo, i.positionWS, g, grass);
                     floorMask = CosmiFloorMask(i.positionWS);
+                    albedo = CosmiMeadowTint(albedo, i.positionWS, g, flowers * (1.0 - floorMask.y));
                     float scorch = CosmiScorchMask(i.positionWS);
                     albedo = ForestLitter(albedo, i.positionWS, g.up, saturate(turf * floorMask.y * 1.5) * (1.0 - scorch),
                         length(fwidth(i.positionWS)), floorMask.x);

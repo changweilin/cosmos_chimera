@@ -52,6 +52,8 @@ namespace Cosmimera.Bootstrap.Tests
         {
             string capture = System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE");
             bool iceWeather = capture == "ice-weather";
+            bool edges = capture == "habitat-edges";
+            bool habitats = capture == "habitats" || edges;
             bool cradle = capture == "cradle";
             bool mineral = IsMineralCapture(capture);
             var (targetKind, paintId, prefix) = capture switch
@@ -86,7 +88,7 @@ namespace Cosmimera.Bootstrap.Tests
                 _ => (null, 0f, null),
             };
             bool allPlanets = targetKind != null;
-            if (capture != "1" && !iceWeather && !cradle && !mineral && !allPlanets)
+            if (capture != "1" && !habitats && !iceWeather && !cradle && !mineral && !allPlanets)
             {
                 Assert.Ignore("visual proof only: set COSMIMERA_CAPTURE=1 and run without -nographics");
             }
@@ -139,6 +141,42 @@ namespace Cosmimera.Bootstrap.Tests
                 Object.Destroy(host);
             }
             string logs = System.IO.Path.Combine(Application.dataPath, "..", "Logs");
+            if (habitats)
+            {
+                logs = MeadowCaptureTests.OutputDir();
+                targets = edges ? new[]
+                {
+                    ("verdant_planet", new[] { "grassland", "swamp" }),
+                    ("storm_planet", new[] { "mountain", "granite_domes" }),
+                    ("mineral_planet", new[] { "desert" }),
+                    ("metal_planet", new[] { "plateau" }),
+                } : new[]
+                {
+                    ("verdant_planet", new[] { "forest", "swamp" }),
+                    ("storm_planet", new[] { "mountain", "granite_domes" }),
+                    ("mineral_planet", new[] { "canyon" }),
+                    ("lava_planet", new[] { "basalt_terrace" }),
+                    ("twilight_planet", new[] { "eternal_night" }),
+                    ("metal_planet", new[] { "plateau" }),
+                    ("verdant_planet", new[] { "grassland", "ice_field" }),
+                    ("mineral_planet", new[] { "desert", "karst" }),
+                    ("ice_crystal_planet", new[] { "tundra", "glacier", "cirque", "moraine" }),
+                    ("verdant_planet", new[] { "cave" }),
+                    ("ocean_planet", new[] { "river_valley" }),
+                    ("ocean_planet", new[] { "archipelago" }),
+                    ("ice_crystal_planet", new[] { "fjord" }),
+                    ("gale_planet", new[] { "rift_valley" }),
+                    ("radiant_planet", new[] { "eternal_day" }),
+                    ("lava_planet", new[] { "volcano" }),
+                    ("twilight_planet", new[] { "slate_cliffs" }),
+                };
+                string planet = System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE_PLANET");
+                if (!string.IsNullOrEmpty(planet))
+                {
+                    targets = targets.Where(t => t.type == planet).ToArray();
+                    Assert.That(targets, Is.Not.Empty, planet);
+                }
+            }
 
             // Rebuild vegetation, snow line and weather with the same terrain and camera in each season.
             foreach ((string typeId, string[] kinds) in targets)
@@ -190,7 +228,40 @@ namespace Cosmimera.Bootstrap.Tests
                             continue;
                         }
 
-                        if (allPlanets && (kind == "river_valley" || capture == "cave-all"))
+                        if (edges)
+                        {
+                            var profile = TemplatePlanner.SurfaceProfile(t, typeId);
+                            var stampEdge = view.Stamp(i);
+                            var noise = PlanetHeight.ForPlanet(config, seed);
+                            float best = float.PositiveInfinity;
+                            float3 point = default, outward = default;
+                            for (int j = 0; j < 48; j++)
+                            {
+                                float angle = j * math.PI / 24f;
+                                float3 axis = stampEdge.Right * math.cos(angle) + stampEdge.Up * math.sin(angle);
+                                for (int k = 1; k <= 96; k++)
+                                {
+                                    float3 p = math.normalize(stampEdge.Center + axis * (stampEdge.TanHalf * k / 56f));
+                                    if (profile(p).Id == kind) continue;
+                                    float3 inside = math.normalize(p - axis * (7f / RadiusM));
+                                    if (profile(inside).Id != kind || view.IsSea(p) || view.IsSea(inside)) break;
+                                    float a = view.Apply(inside, noise.Sample(inside));
+                                    float b = view.Apply(p, noise.Sample(p));
+                                    if (math.min(a, b) > 2.5f && math.abs(a - b) < best)
+                                    {
+                                        best = math.abs(a - b);
+                                        point = p;
+                                        outward = axis;
+                                    }
+                                    break;
+                                }
+                            }
+                            Assert.That(math.isfinite(best), Is.True, kind);
+                            Debug.Log($"HABITAT {kind} / {profile(point).Id} at {point}");
+                            shots.Add((kind, point, math.normalize(math.cross(point, outward) - outward * 0.48f)));
+                            continue;
+                        }
+                        if ((allPlanets || habitats) && (kind == "river_valley" || capture == "cave-all"))
                         {
                             Assert.That(RiverbedCaptureTests.FindRiver(view, out var channel, out var along, i), Is.True, typeId);
                             shots.Add((kind, channel, along));
@@ -229,7 +300,7 @@ namespace Cosmimera.Bootstrap.Tests
                             }
                             continue;
                         }
-                        if (allPlanets && kind == "volcano")
+                        if ((allPlanets || habitats) && kind == "volcano")
                         {
                             // Look across the cone so the crater rim and the apron both break the skyline.
                             float3 flank = math.normalize(stamp.Center + stamp.Right * (stamp.TanHalf * 0.43f));
@@ -252,7 +323,7 @@ namespace Cosmimera.Bootstrap.Tests
                             }
                             continue;
                         }
-                        if (allPlanets && kind == "fjord")
+                        if ((allPlanets || habitats) && kind == "fjord")
                         {
                             // Frame a dry bank across the inlet, inside the full-weight core.
                             for (int k = 0; k < 96; k++)
@@ -276,7 +347,7 @@ namespace Cosmimera.Bootstrap.Tests
                             continue;
                         }
                         bool polarCoast = kind is "eternal_day" or "eternal_night";
-                        if (capture == "archipelago-shore" || polarCoast)
+                        if (capture == "archipelago-shore" || polarCoast || (habitats && kind == "archipelago"))
                         {
                             // Check the rendered height too: shallow bays can be dry after noise blending.
                             var noise = PlanetHeight.ForPlanet(config, seed);
@@ -327,6 +398,7 @@ namespace Cosmimera.Bootstrap.Tests
                 }
 
                 if (mineral || allPlanets) Assert.That(shots.Count, Is.EqualTo(1), typeId);
+                if (habitats) Assert.That(shots.Select(s => s.landform), Is.EquivalentTo(kinds), typeId);
                 if (iceWeather)
                 {
                     shots.RemoveAll(s => s.landform != "glacier");
@@ -412,6 +484,78 @@ namespace Cosmimera.Bootstrap.Tests
                         yield return null;
                     }
 
+                    if (habitats)
+                    {
+                        string stem = System.IO.Path.Combine(logs, $"{landform}-{typeId}-{seed}");
+                        long midday = SeasonCaptureTests.FindNoonMs(dir);
+                        if (edges)
+                        {
+                            session.PlaceCharacterForTests(dir);
+                            yield return null;
+                            float3 along = math.normalize(toward - dir * math.dot(dir, toward));
+                            float3 eye = session.SurfacePointForTests(math.normalize(dir + along * (3.5f / RadiusM)), 1.45f);
+                            float3 target = session.SurfacePointForTests(math.normalize(dir + along * (8f / RadiusM)), 0.4f);
+                            var weather = landform switch
+                            {
+                                "mountain" => WeatherAttr.Snow,
+                                "desert" => WeatherAttr.Sand,
+                                "plateau" => WeatherAttr.Fog,
+                                _ => WeatherAttr.Rain,
+                            };
+                            foreach (bool adverse in new[] { false, true })
+                            {
+                                long delta = (midday - session.NowMsForTests) % SolarClock.DayLengthMs;
+                                session.AdvanceNowMsForTests(delta < 0 ? delta + SolarClock.DayLengthMs : delta);
+                                var attrs = new int[WeatherField.AttrCount];
+                                if (adverse)
+                                {
+                                    attrs[(int)weather] = 900;
+                                    attrs[(int)WeatherAttr.Clouds] = 850;
+                                    attrs[(int)WeatherAttr.Wind] = 800;
+                                }
+                                session.PreviewClimateForTests(WeatherDynamics.Resolve(attrs), new int[4]);
+                                session.AimGroundForTests(toward, 10f, 4f);
+                                session.SyncSkyForTests();
+                                yield return new WaitForSeconds(0.5f);
+                                string label = adverse ? weather.ToString() : "clear";
+                                session.CaptureGroundForTests($"{stem}-edge-{label}.png", toward, 10f, 4f);
+                                session.CapturePoseForTests($"{stem}-edge-floor-{label}.png", eye, target, dir);
+                            }
+                            continue;
+                        }
+                        foreach (long hour in new[] { midday, midday + SolarClock.DayLengthMs / 2 })
+                        {
+                            long offset = (hour - session.NowMsForTests) % SolarClock.DayLengthMs;
+                            session.AdvanceNowMsForTests(offset < 0 ? offset + SolarClock.DayLengthMs : offset);
+                            session.PreviewClimateForTests(WeatherDynamics.Resolve(new int[WeatherField.AttrCount]), new int[4]);
+                            session.AimGroundForTests(toward, 6f, 2f);
+                            session.SyncSkyForTests();
+                            yield return null;
+                            yield return null;
+                            string light = hour == midday ? "day" : "night";
+                            session.CaptureGroundForTests($"{stem}-{light}-near.png", toward, 6f, 2f);
+                            session.CaptureGroundForTests($"{stem}-{light}-far.png", toward, 30f, 12f);
+                            session.CaptureSwardForTests($"{stem}-{light}-floor.png", toward, 0.32f);
+                            if (hour != midday) continue;
+                            var deposits = landform switch
+                            {
+                                "swamp" or "archipelago" or "river_valley" => new[] { 680, 0, 0, 0 },
+                                "mountain" => new[] { 0, 420, 0, 0 },
+                                "canyon" => new[] { 0, 0, 580, 0 },
+                                "basalt_terrace" => new[] { 0, 0, 0, 320 },
+                                _ => null,
+                            };
+                            if (deposits == null) continue;
+                            var climate = new int[WeatherField.AttrCount];
+                            if (landform == "canyon") climate[(int)WeatherAttr.Wind] = 900;
+                            if (landform == "archipelago") climate[(int)WeatherAttr.Wind] = 1000;
+                            session.PreviewClimateForTests(WeatherDynamics.Resolve(climate), deposits);
+                            yield return null;
+                            yield return null;
+                            session.CaptureSwardForTests($"{stem}-deposit.png", toward, 0.32f);
+                        }
+                        continue;
+                    }
                     if (iceWeather)
                     {
                         yield return CaptureIceWeather(session, toward, logs);

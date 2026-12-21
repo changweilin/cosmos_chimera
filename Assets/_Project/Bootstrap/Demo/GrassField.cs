@@ -4,6 +4,7 @@ using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
 using Cosmimera.Lobby;
 using Cosmimera.Planet;
+using Cosmimera.WorldGen;
 using Unity.Mathematics;
 using Unity.Profiling;
 using UnityEngine;
@@ -90,7 +91,8 @@ namespace Cosmimera.Bootstrap.Demo
             public bool Active;
         }
 
-        internal enum Cover : byte { Clover, Fern, Rush, Rosette, Fescue, ShadeBush }
+        // UV2.x -7 and -8 belong to rigid litter. Keep those slots free.
+        internal enum Cover : byte { Clover, Fern, Rush, Rosette, Fescue, ShadeBush, Thorn, Shard }
 
         internal static Cover CoverFor(string terrain) => terrain switch
         {
@@ -114,6 +116,7 @@ namespace Cosmimera.Bootstrap.Demo
             public int NearCount;
             public int CoverCount;
             public int TwigCount;
+            public int DebrisMask;
             public int MossCount;
             public readonly float[] Heights = new float[NearGrid * NearGrid];
             public float3 GradientU, GradientV;
@@ -174,9 +177,12 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Batches _grassBatches = new Batches();
         private readonly Batches _flowerBatches = new Batches();
         private readonly Batches _nearBatches = new Batches();
-        private readonly Mesh[] _coverMeshes = new Mesh[(int)Cover.ShadeBush + 1];
-        private readonly Batches[] _coverBatches = new Batches[(int)Cover.ShadeBush + 1];
+        private readonly Mesh[] _coverMeshes = new Mesh[(int)Cover.Shard + 1];
+        private readonly Batches[] _coverBatches = new Batches[(int)Cover.Shard + 1];
+        private bool _mineralFlora;
         private Mesh _litterTwigMesh;
+        private Mesh _debrisMesh;
+        private readonly Batches _debrisBatches = new Batches();
         private Mesh _rockMossMesh;
         private readonly Batches _litterTwigBatches = new Batches();
         private readonly Batches _rockMossBatches = new Batches();
@@ -372,7 +378,7 @@ namespace Cosmimera.Bootstrap.Demo
         ///      isClear may be null (nothing to avoid) and must be deterministic; density in [0, 1];
         ///      maxAltitudeM > 0 (grass stops below it: the snow line); maxLat in (0, 1] (|sin latitude| of the polar cap);
         ///      meadow in [0, 1]; blooms has exactly 4 colours when meadow > 0 (ignored otherwise).
-        ///      Optional terrainId samples four corners per near cell. Unstamped ground grows clover.
+        ///      Optional terrainId samples four corners per near cell and checks each potential flower clump.
         /// Post: Update streams cells in and out and draws them; nothing grows when density == 0; no flowers when
         ///       meadow == 0; this component owns material and destroys it with itself.
         /// Side effects: allocates the clump meshes and a copy of material for the near layer; sets the meadow globals.
@@ -395,6 +401,7 @@ namespace Cosmimera.Bootstrap.Demo
             _terrainId = terrainId;
             _focus = focus;
             _material = material;
+            _mineralFlora = material.HasProperty("_HabitatLight") && material.GetColor("_HabitatLight").a > 0f;
             _density = density;
             _maxAltitudeM = maxAltitudeM;
             _maxLat = maxLat;
@@ -409,6 +416,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _coverBatches[i] = new Batches();
             }
             _litterTwigMesh = BuildLitterTwigMesh();
+            _debrisMesh = BuildLitterTwigMesh(true);
             _rockMossMesh = BuildRockMossMesh();
             // The near layer shrinks to nothing at its own edge, so the ring boundary never shows as a line.
             _nearMaterial = new Material(material);
@@ -484,6 +492,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (_drawMicroLitter)
             {
                 _litterTwigBatches.Draw(_nearParams, _litterTwigMesh);
+                _debrisBatches.Draw(_nearParams, _debrisMesh);
                 _rockMossBatches.Draw(_nearParams, _rockMossMesh);
             }
         }
@@ -674,7 +683,8 @@ namespace Cosmimera.Bootstrap.Demo
                     float waveB = math.cos(dir.y * 120f - dir.x * 80f + dir.z * 65f);
                     float wave = 0.86f + 0.28f * (0.5f + 0.35f * waveA + 0.15f * waveB);
                     Matrix4x4 m = Place(dir, altitude, yaw, scale * wave, slope);
-                    if (_meadow > 0f && floral < MeadowAt(_config, dir, _meadow) * FlowerShare)
+                    float flowers = _meadow > 0f ? MeadowAt(_config, dir, _meadow) * FlowerShare : 0f;
+                    if (floral < flowers && floral < flowers * FlowerExposure(_terrainId?.Invoke(dir), dir * _config.Radius))
                     {
                         cell.Flowers[cell.FlowerCount++] = m;
                     }
@@ -705,21 +715,58 @@ namespace Cosmimera.Bootstrap.Demo
             return _isClear == null || _isClear(dir);
         }
 
+        private static float Glade(float3 p) => math.smoothstep(0.60f, 0.82f, Noise(p * 0.062f + 41f));
+
+        internal static float FlowerExposure(string terrain, float3 p) =>
+            FlowerExposure(terrain, terrain is "forest" or "karst" ? Glade(p) : 0f);
+
+        private static float FlowerExposure(string terrain, float glade) => terrain switch
+        {
+            "desert" or "ice_field" or "cirque" or "glacier" => 0f,
+            "cavern_outer" or "cave" or "volcano_foothills" or "basalt_terrace" => 0f,
+            "eternal_night" => 0.18f,
+            "forest" or "karst" => 0.08f + 0.92f * glade,
+            _ => 1f,
+        };
+
+        internal static Cover Accent(Cover habitat, bool mineral, float colony, float floral)
+        {
+            if (mineral && colony > 0.36f && floral < 0.16f) return Cover.Shard;
+            if (habitat == Cover.Fescue && colony > 0.48f && floral < 0.10f) return Cover.Thorn;
+            return habitat;
+        }
+
+        internal static float Colony(string terrain, float altitude, float lee, float patch) => terrain switch
+        {
+            "swamp" or "archipelago" or "fjord" => patch * (1f - math.smoothstep(1.6f, 5.5f, altitude)),
+            "river_valley" => patch,
+            "mountain" or "moraine" or "tundra" => patch * (0.42f + 0.58f * lee),
+            "canyon" or "plateau" or "rift_valley" or "eternal_day" => patch * (0.28f + 0.72f * lee),
+            "granite_domes" or "slate_cliffs" or "volcano_foothills" or "basalt_terrace"
+                => math.smoothstep(0.52f, 0.86f, patch) * (0.35f + 0.65f * lee),
+            _ => 0f,
+        };
+
         private void BuildNear(long key, Cell cell)
         {
             using var _ = BuildNearMarker.Auto();
             cell.NearBuilt = true;
+            cell.DebrisMask = 0;
             cell.NearCount = 0;
             cell.CoverCount = 0;
             cell.TwigCount = 0;
             cell.MossCount = 0;
             // V13: Sample terrain only at the 4 cell corners (4 queries/cell) to feather biome/forest edges seamlessly.
             Corner(key, out CubeFace face, out float u0, out float v0, out float span);
-            Cover c00 = CoverFor(_terrainId?.Invoke(CubeSphere.FaceToDirection(face, u0, v0)));
-            Cover c10 = CoverFor(_terrainId?.Invoke(CubeSphere.FaceToDirection(face, u0 + span, v0)));
-            Cover c01 = CoverFor(_terrainId?.Invoke(CubeSphere.FaceToDirection(face, u0, v0 + span)));
-            Cover c11 = CoverFor(_terrainId?.Invoke(CubeSphere.FaceToDirection(face, u0 + span, v0 + span)));
+            string c00 = _terrainId?.Invoke(CubeSphere.FaceToDirection(face, u0, v0));
+            string c10 = _terrainId?.Invoke(CubeSphere.FaceToDirection(face, u0 + span, v0));
+            string c01 = _terrainId?.Invoke(CubeSphere.FaceToDirection(face, u0, v0 + span));
+            string c11 = _terrainId?.Invoke(CubeSphere.FaceToDirection(face, u0 + span, v0 + span));
             bool mixedCorners = c00 != c10 || c00 != c01 || c00 != c11;
+            // Permanent growth and fallen wood follow the seed's prevailing wind, independent of stream-in time.
+            float3 centre = _config.ToDirection(cell.Centre);
+            int heading = WindField.PrevailingHeadingTenths(_seed, _config.Radius, centre, 0);
+            float3 wind = WindField.Tangent(centre, heading);
             var rng = new Pcg32(_seed ^ NearStream, (ulong)key);
             for (int cy = 0; cy < NearPerSide; cy++)
             {
@@ -739,7 +786,7 @@ namespace Cosmimera.Bootstrap.Demo
                     float3 dir = CubeSphere.FaceToDirection(face, u0 + span * fx, v0 + span * fy);
                     if (!Ground(cell, dir, fx, fy, out float altitude, out float3 slope)) continue;
 
-                    Cover habitat = c00;
+                    string terrain = c00;
                     if (mixedCorners)
                     {
                         // Smooth planet-anchored edge feathering eliminates square 4 m grid seams.
@@ -749,25 +796,39 @@ namespace Cosmimera.Bootstrap.Demo
                         float by = fy - edgeNoise * fy * (1f - fy);
                         bool east = yaw / 360f < bx;
                         bool north = keep < by * _density;
-                        habitat = north ? (east ? c11 : c01) : (east ? c10 : c00);
+                        terrain = north ? (east ? c11 : c01) : (east ? c10 : c00);
                     }
+                    Cover habitat = CoverFor(terrain);
 
                     // Replace some tall blades and fill part of the open meadow with short plants.
                     // Pack from opposite ends: at most one plant per sample, no second matrix array.
-                    float meadow = _meadow > 0f ? MeadowAt(_config, dir, _meadow) : 0f;
+                    float3 p = dir * _config.Radius;
+                    float glade = habitat == Cover.Fern ? Glade(p) : 0f;
+                    float meadow = _meadow > 0f ? MeadowAt(_config, dir, _meadow) * FlowerExposure(terrain, glade) : 0f;
                     if (floral < 0.21f * meadow) continue;
                     // V13: Continuous glade (~16 m) & colony (~6 m) noise fields mix Fern, ShadeBush, Clover & sunlit openings.
                     float colony = 0f;
-                    float glade = 0f;
                     if (habitat == Cover.Fern)
                     {
-                        glade = math.smoothstep(0.60f, 0.82f, Noise(dir * (_config.Radius * 0.062f) + 41f));
                         colony = math.smoothstep(0.30f, 0.66f, Noise(dir * (_config.Radius * 0.17f) + 17f)) * (1f - glade);
+                    }
+                    else if (habitat != Cover.Clover || _mineralFlora)
+                    {
+                        float patch = math.smoothstep(0.34f, 0.68f, Noise(p * 0.28f + 73f));
+                        float lee = math.smoothstep(-0.18f, 0.18f, -math.dot(wind, slope));
+                        colony = _mineralFlora && habitat == Cover.Clover ? patch : Colony(terrain, altitude, lee, patch);
+                        if (habitat == Cover.Rush)
+                        {
+                            if (terrain == "fjord" && altitude > 3f + patch) habitat = Cover.Rosette;
+                            else if (colony < 0.18f) habitat = Cover.Clover;
+                        }
+                        if (habitat == Cover.Rosette) scale *= 0.64f + 0.39f * lee;
+                        if (habitat == Cover.Fescue && keep > _density * (0.42f + colony * 0.58f)) continue;
                     }
                     if (floral < 0.19f + 0.41f * meadow + 0.27f * colony)
                     {
-                        Cover species = habitat;
-                        if (habitat == Cover.Fern)
+                        Cover species = Accent(habitat, _mineralFlora || terrain == "eternal_night", colony, floral);
+                        if (species == Cover.Fern)
                         {
                             if (glade > 0.35f || floral < 0.21f * meadow + 0.13f * (1f - colony))
                                 species = Cover.Clover;
@@ -794,6 +855,16 @@ namespace Cosmimera.Bootstrap.Demo
                 bool moss = (l & 1) == 1;
                 float3 dir = CubeSphere.FaceToDirection(face, u0 + span * fx, v0 + span * fy);
                 if (!Ground(cell, dir, fx, fy, out float altitude, out float3 slope)) continue;
+                string terrain = fy < 0.5f ? (fx < 0.5f ? c00 : c10) : (fx < 0.5f ? c01 : c11);
+                bool bank = terrain is "swamp" or "archipelago" or "river_valley";
+                bool dry = CoverFor(terrain) == Cover.Fescue;
+                if (!moss && (bank || dry))
+                {
+                    if (bank && altitude > 3.8f && terrain != "river_valley") continue;
+                    if (dry && math.dot(wind, slope) > 0.04f) continue;
+                    yaw = -heading * 0.1f + (yaw - 180f) * 0.17f;
+                    scale *= bank ? 1.65f : 1.16f;
+                }
                 Matrix4x4 m = Place(dir, altitude + 0.044f, yaw, scale, slope);
                 if (moss)
                 {
@@ -801,7 +872,9 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 else
                 {
-                    if (cell.TwigCount < cell.Twigs.Length) cell.Twigs[cell.TwigCount++] = m;
+                    if (bank || dry || terrain is "moraine" or "granite_domes" or "slate_cliffs")
+                        cell.DebrisMask |= 1 << cell.TwigCount;
+                    cell.Twigs[cell.TwigCount++] = m;
                 }
             }
         }
@@ -830,6 +903,7 @@ namespace Cosmimera.Bootstrap.Demo
             _nearBatches.Clear();
             foreach (Batches batch in _coverBatches) batch.Clear();
             _litterTwigBatches.Clear();
+            _debrisBatches.Clear();
             _rockMossBatches.Clear();
             CoverCount = 0;
             LitterCount = 0;
@@ -844,7 +918,11 @@ namespace Cosmimera.Bootstrap.Demo
                         _coverBatches[(int)cell.Species[k]].Add(cell.Near[NearPerCell - 1 - k]);
                     if (_drawMicroLitter)
                     {
-                        for (int k = 0; k < cell.TwigCount; k++) _litterTwigBatches.Add(cell.Twigs[k]);
+                        for (int k = 0; k < cell.TwigCount; k++)
+                        {
+                            var batch = (cell.DebrisMask & (1 << k)) != 0 ? _debrisBatches : _litterTwigBatches;
+                            batch.Add(cell.Twigs[k]);
+                        }
                         for (int k = 0; k < cell.MossCount; k++) _rockMossBatches.Add(cell.Moss[k]);
                         LitterCount += cell.TwigCount + cell.MossCount;
                     }
@@ -865,6 +943,7 @@ namespace Cosmimera.Bootstrap.Demo
             foreach (Mesh mesh in _coverMeshes)
                 if (mesh != null) Destroy(mesh);
             if (_litterTwigMesh != null) Destroy(_litterTwigMesh);
+            if (_debrisMesh != null) Destroy(_debrisMesh);
             if (_rockMossMesh != null) Destroy(_rockMossMesh);
             if (_material != null) Destroy(_material);
             if (_nearMaterial != null) Destroy(_nearMaterial);
@@ -925,7 +1004,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 vertices.Add(p);
                 uvs.Add(new Vector2(phase, math.saturate(p.y * 2f)));
-                marks.Add(new Vector2(-1f - (int)kind, light));
+                marks.Add(new Vector2((kind >= Cover.Thorn ? -3f : -1f) - (int)kind, light));
             }
 
             // Rounded leaflets with two raised lobes and a shallow notch at the outer edge.
@@ -973,7 +1052,8 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            int shoots = kind switch { Cover.Clover => 3, Cover.Fern => 2, Cover.Rosette => 9, Cover.ShadeBush => 5, _ => 11 };
+            int shoots = kind switch { Cover.Clover => 3, Cover.Fern => 2, Cover.Rosette => 9, Cover.ShadeBush => 5,
+                Cover.Thorn => 7, Cover.Shard => 6, _ => 11 };
             for (int i = 0; i < shoots; i++)
             {
                 float angle = i * 2.399963f + rng.NextFloat() * 0.32f;
@@ -981,7 +1061,22 @@ namespace Cosmimera.Bootstrap.Demo
                 var side = new Vector3(-axis.z, 0f, axis.x);
                 phase = rng.NextFloat();
                 float length = 0.76f + rng.NextFloat() * 0.44f;
-                if (kind == Cover.ShadeBush)
+                if (kind == Cover.Thorn)
+                {
+                    Vector3 fork = (axis * 0.15f + new Vector3(0, 0.14f, 0)) * length;
+                    Leaf(Vector3.zero, fork, side * 0.016f, 0.02f, 0.4f);
+                    int joint = vertices.Count - 1;
+                    for (int sign = -1; sign <= 1; sign += 2)
+                        Leaf(fork, fork + axis * 0.093f + side * (0.087f * sign) + new Vector3(0, 0.11f * length, 0),
+                            side * 0.041f, 0.034f, 0.34f, joint);
+                }
+                else if (kind == Cover.Shard)
+                {
+                    Vector3 tip = (axis * (0.06f + i * 0.036f) + new Vector3(0, 0.46f - 0.052f * i, 0)) * length;
+                    Leaf(Vector3.zero, tip, side * 0.054f, 0.012f, 0.74f);
+                    Leaf(Vector3.zero, tip, axis * 0.039f, 0.012f, 0.74f);
+                }
+                else if (kind == Cover.ShadeBush)
                 {
                     // V13: Low broad-leaved forest shade shrub with arched overlapping foliage fans.
                     float rise = 0.16f + 0.16f * (i & 1);
@@ -1036,6 +1131,12 @@ namespace Cosmimera.Bootstrap.Demo
                     Vector3 root = axis * (0.035f + phase * 0.057f);
                     Leaf(root, root + (axis * (rush ? 0.13f : 0.22f) + new Vector3(0, rush ? 0.39f : 0.17f, 0)) * length,
                         side * (rush ? 0.029f : 0.022f), rush ? 0.056f : 0.091f, 0.44f);
+                    if (rush && i % 4 == 0)
+                    {
+                        Vector3 joint = root + axis * 0.04f + new Vector3(0, 0.46f * length, 0);
+                        Leaf(root, joint, side * 0.009f, 0f, 0.5f);
+                        Leaf(joint, joint + new Vector3(0, 0.14f, 0), side * 0.026f, 0f, 0.45f, vertices.Count - 1);
+                    }
                 }
             }
 
@@ -1043,7 +1144,7 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         // V14: Lightweight rigid 3D fallen twig + curled leaf micro-litter (zero wind, zero colliders).
-        internal static Mesh BuildLitterTwigMesh()
+        internal static Mesh BuildLitterTwigMesh(bool debris = false)
         {
             var v = new List<Vector3>();
             var uv = new List<Vector2>();
@@ -1053,7 +1154,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 v.Add(p);
                 uv.Add(new Vector2(toneSeed, 0f));
-                marks.Add(new Vector2(-7f, shade));
+                marks.Add(new Vector2(debris ? -11f : -7f, shade));
             }
             // Main forked stick resting flat on ground with subtle relief camber.
             P(new Vector3(-0.18f, -0.006f, -0.02f), 0.32f, 0.15f);
@@ -1069,6 +1170,22 @@ namespace Cosmimera.Bootstrap.Demo
             P(new Vector3(0.03f, 0.018f, 0.01f), 0.62f, 0.28f);
             P(new Vector3(0.12f, 0.038f, 0.11f), 0.88f, 0.28f);
             idx.AddRange(new[] { f, f + 2, f + 1 });
+            if (debris)
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    int b = v.Count;
+                    Vector3 centre = new Vector3(i * 0.10f - 0.09f, -0.014f, i == 1 ? 0.11f : -0.08f);
+                    float r = 0.063f - i * 0.012f;
+                    P(centre - Vector3.right * r, 0.42f, 1f);
+                    P(centre + Vector3.forward * r, 0.87f, 1f);
+                    P(centre + Vector3.right * r, 0.67f, 1f);
+                    P(centre - Vector3.forward * r, 0.31f, 1f);
+                    P(centre + new Vector3(0.01f, r, 0), 1f, 1f);
+                    for (int j = 0; j < 4; j++) idx.AddRange(new[] { b + j, b + (j + 1) % 4, b + 4 });
+                }
+                return ClumpMesh("DriftAndGravel", v, uv, marks, idx);
+            }
             // Curled dry leaf resting beside the twig.
             int l = v.Count;
             P(new Vector3(-0.08f, -0.005f, 0.09f), 0.45f, 0.78f);

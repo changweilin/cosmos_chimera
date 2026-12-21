@@ -42,9 +42,12 @@ namespace Cosmimera.Bootstrap.Tests
         [TestCase("swamp", "Rush")]
         [TestCase("mountain", "Rosette")]
         [TestCase("plateau", "Fescue")]
+        [TestCase("canyon", "Thorn")]
+        [TestCase("eternal_night", "Shard")]
         public void Groundcover_has_stable_folded_leaves_with_rooted_wind_weights(string terrain, string expected)
         {
-            var kind = GrassField.CoverFor(terrain);
+            var kind = GrassField.Accent(GrassField.CoverFor(terrain), terrain == "eternal_night",
+                terrain == "plateau" ? 0f : 1f, 0.05f);
             Assert.That(kind.ToString(), Is.EqualTo(expected));
             Mesh a = GrassField.BuildCoverMesh(kind);
             Mesh b = GrassField.BuildCoverMesh(kind);
@@ -60,7 +63,10 @@ namespace Cosmimera.Bootstrap.Tests
             for (int i = 0; i < points.Length; i++)
             {
                 Assert.That(a.bounds.Contains(points[i]), Is.True);
-                Assert.That(marks[i].x, Is.EqualTo(-1f - (int)kind));
+                Assert.That(marks[i].x, Is.EqualTo(kind switch
+                {
+                    GrassField.Cover.Thorn => -9f, GrassField.Cover.Shard => -10f, _ => -1f - (int)kind,
+                }));
                 Assert.That(weights[i].y, Is.EqualTo(Mathf.Clamp01(points[i].y * 2f)));
                 rooted |= weights[i].y == 0f;
             }
@@ -71,6 +77,45 @@ namespace Cosmimera.Bootstrap.Tests
                 Vector3 p = points[triangles[k]];
                 Vector3 normal = Vector3.Cross(points[triangles[k + 1]] - p, points[triangles[k + 2]] - p);
                 Assert.That(normal.sqrMagnitude, Is.GreaterThan(1e-12f));
+            }
+        }
+
+        [Test]
+        public void Habitat_bands_respect_water_shelter_and_dark_ground()
+        {
+            foreach (string terrain in new[] { "swamp", "fjord", "archipelago" })
+            {
+                Assert.That(GrassField.Colony(terrain, 1.4f, 0f, 1f), Is.GreaterThan(0.8f));
+                Assert.That(GrassField.Colony(terrain, 6f, 0f, 1f), Is.Zero);
+            }
+            Assert.That(GrassField.Colony("river_valley", 30f, 0f, 1f), Is.Positive);
+            foreach (string terrain in new[] { "mountain", "tundra", "moraine", "canyon", "rift_valley", "plateau",
+                "eternal_day", "granite_domes", "slate_cliffs", "basalt_terrace", "volcano_foothills" })
+            {
+                float windward = GrassField.Colony(terrain, 8f, 0f, 1f);
+                Assert.That(GrassField.Colony(terrain, 8f, 1f, 1f), Is.GreaterThan(windward), terrain);
+                Assert.That(GrassField.Colony(terrain, 8f, 1f, 0f), Is.Zero, terrain);
+            }
+            foreach (string terrain in new[] { "cavern_outer", "basalt_terrace", "volcano_foothills" })
+                Assert.That(GrassField.FlowerExposure(terrain, default), Is.Zero, terrain);
+            Assert.That(GrassField.FlowerExposure("eternal_night", default), Is.InRange(0.01f, 0.3f));
+            Assert.That(GrassField.FlowerExposure("grassland", default), Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void Gravel_is_rigid_and_buried_at_each_base()
+        {
+            Mesh mesh = GrassField.BuildLitterTwigMesh(true);
+            _meshes.Add(mesh);
+            foreach (Vector2 uv in mesh.uv) Assert.That(uv.y, Is.Zero);
+            foreach (Vector2 uv in mesh.uv2) Assert.That(uv.x, Is.EqualTo(-11f));
+            Vector3[] v = mesh.vertices;
+            int[] idx = mesh.triangles;
+            for (int j = 0; j < idx.Length; j += 3)
+            {
+                Vector3 a = v[idx[j]], b = v[idx[j + 1]], c = v[idx[j + 2]];
+                Assert.That(Vector3.Cross(b - a, c - a).sqrMagnitude, Is.GreaterThan(1e-12f));
+                if (mesh.uv[idx[j]].x == 1f) Assert.That(a.y, Is.Negative);
             }
         }
 

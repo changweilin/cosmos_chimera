@@ -7,6 +7,7 @@ Shader "Cosmimera/ToonGrass"
     Properties
     {
         _GrassHeight ("Blade Height Scale", Float) = 1
+        [HideInInspector] _HabitatLight ("Habitat Light", Color) = (0,0,0,0)
         [HideInInspector] _GrassSeason ("Season", Vector) = (0, 1, 0, 0)
         _GrassFade ("Fade Distance (m)", Float) = 32
         // Biome layout shared with ToonTerrain (CosmiBiome.hlsl). Declared here, not just in the CBUFFER: a property
@@ -73,7 +74,7 @@ Shader "Cosmimera/ToonGrass"
                 half3 albedo : TEXCOORD3;
                 half3 sh : TEXCOORD4;
                 float2 fogAndTip : TEXCOORD5; // x = fog factor, y = exposed blade height for translucency
-                half2 floorMask : TEXCOORD6;  // x = contact, y = canopy drip-line
+                half3 floorMask : TEXCOORD6;  // contact, canopy drip-line, luminous tip
             };
 
             Varyings Vert(Attributes i)
@@ -113,14 +114,16 @@ Shader "Cosmimera/ToonGrass"
                 float farSmooth = smoothstep(10.0, max(_GrassFade, 14.0), dist);
                 float scorch = CosmiScorchMask(root);
                 bool isTwig = i.bloom.x < -6.5 && i.bloom.x > -7.5;
-                bool isMoss = i.bloom.x < -7.5;
-                bool isRigid = isTwig || isMoss;
+                bool isMoss = i.bloom.x < -7.5 && i.bloom.x > -8.5;
+                bool debris = i.bloom.x == -11.0;
+                bool shard = i.bloom.x == -10.0;
+                bool isRigid = isTwig || isMoss || debris;
                 bool isShadeBush = i.bloom.x < -5.5 && i.bloom.x > -6.5;
 
                 // V14: Gate 3D micro-litter twigs to canopy floor & rock/root moss tufts to contact mask, matching terrain fade.
-                if (isTwig)
+                if (isTwig || debris)
                 {
-                    float litterFade = CosmiLitterFade(dist) * smoothstep(0.10, 0.35, floorMask.y) * (1.0 - scorch);
+                    float litterFade = CosmiLitterFade(dist) * (debris ? 1.0 : smoothstep(0.10, 0.35, floorMask.y)) * (1.0 - scorch);
                     size *= litterFade * (1.0 - weather.x * 0.65);
                     if (size <= 0.001) return o;
                 }
@@ -142,6 +145,8 @@ Shader "Cosmimera/ToonGrass"
                     float shadeLove = (1.0 - step(0.5, abs(i.bloom.x + 2.0))) + (isShadeBush ? 1.0 : 0.0);
                     float clearing = smoothstep(0.06, 0.72, floorMask.x + floorMask.y * (0.19 + 0.08 * _GrassSeason.z));
                     size *= (1.0 - clearing) * (1.0 + floorMask.y * (saturate(shadeLove) * 0.54 - 0.39));
+                    // Keep the contact centre clear. Crystalline leaves stand taller on the outcrop's outer edge.
+                    if (shard) size *= 0.68 + 0.68 * smoothstep(0.01, 0.22, floorMask.x);
                     // V26: Suppress foliage cleanly inside scorched burn zones.
                     size *= 1.0 - smoothstep(0.15, 0.75, scorch);
                     if (size <= 0.001) return o;
@@ -212,7 +217,12 @@ Shader "Cosmimera/ToonGrass"
                 }
 
                 half3 albedo;
-                if (isTwig)
+                if (debris)
+                {
+                    half3 bark = lerp(half3(0.21, 0.12, 0.064), half3(0.54, 0.41, 0.26), bank);
+                    albedo = lerp(bark, _Rock.rgb, step(0.9, i.uv.x)) * (0.42 + i.bloom.y);
+                }
+                else if (isTwig)
                 {
                     half3 twigCol = lerp(half3(0.28, 0.18, 0.10), half3(0.58, 0.34, 0.11), i.uv.x);
                     twigCol = lerp(twigCol, half3(0.68, 0.22, 0.06), _GrassSeason.z * i.uv.x);
@@ -227,7 +237,9 @@ Shader "Cosmimera/ToonGrass"
                 {
                     // Preserve the planet palette under the local species tint, including on twilight worlds.
                     half3 tint = half3(0.71, 1.02, 0.74);
-                    if (isShadeBush) tint = half3(0.50, 0.84, 0.68);
+                    if (shard) tint = half3(0.69, 0.94, 1.29);
+                    else if (i.bloom.x == -9.0) tint = half3(1.24, 0.82, 0.48);
+                    else if (isShadeBush) tint = half3(0.50, 0.84, 0.68);
                     else if (i.bloom.x < -4.5) tint = half3(1.54, 0.93, 0.49);
                     else if (i.bloom.x < -3.5) tint = half3(0.84, 0.98, 1.54);
                     else if (i.bloom.x < -2.5) tint = half3(0.64, 1.12, 1.18);
@@ -235,6 +247,8 @@ Shader "Cosmimera/ToonGrass"
                     half3 leaf = lerp(_Low.rgb, _Mid.rgb, saturate(0.24 + upland * 0.62 + i.uv.x * 0.2)) * tint;
                     leaf = lerp(leaf, half3(0.48, 0.21, 0.046), _GrassSeason.z * (0.17 + 0.36 * i.uv.x));
                     albedo = leaf * (0.52 + 0.62 * i.bloom.y) + half3(0.026, 0.044, 0.02) * i.bloom.y;
+                    if (shard) albedo = lerp(albedo, _HabitatLight.rgb, step(0.001, _HabitatLight.a) * h * 0.52);
+                    if (i.bloom.x == -3.0) albedo = lerp(albedo, half3(0.43, 0.19, 0.055), smoothstep(0.80, 1.0, h));
                 }
                 else if (i.bloom.x > 1.5)
                 {
@@ -278,6 +292,7 @@ Shader "Cosmimera/ToonGrass"
 
                 float exposed = h * (0.52 + 0.48 * i.uv.x);
                 float snowCover = smoothstep(0.08, 0.65, weather.x * exposed);
+                albedo *= lerp(half3(1.04, 1.01, 0.95), half3(0.71, 0.91, 1.09), floorMask.y);
                 albedo *= 1.0 - weather.y * 0.24;
                 albedo += weather.y * gust * exposed * exposed * half3(0.17, 0.23, 0.29) * (1.0 - farSmooth);
                 albedo = lerp(albedo, _Shore.rgb, weather.z * (1.0 - weather.y) * (0.68 - 0.38 * h));
@@ -292,7 +307,7 @@ Shader "Cosmimera/ToonGrass"
                 o.albedo = albedo;
                 o.sh = SampleSH(up);
                 o.fogAndTip = float2(ComputeFogFactor(o.positionCS.z), h * (1.0 - snowCover));
-                o.floorMask = floorMask;
+                o.floorMask = half3(floorMask, shard ? h * h * (1.0 - snowCover) * (1.0 - farSmooth) : 0.0);
                 return o;
             }
 
@@ -303,7 +318,7 @@ Shader "Cosmimera/ToonGrass"
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.rootWS + up * 0.25));
                 float shadowAtten = light.shadowAttenuation;
                 // V16: Share terrain's shadow-aware contact fusion so grass bases and forest floor never double-crush.
-                half3 albedo = CosmiFloorShadowBlend(i.albedo, i.floorMask, shadowAtten);
+                half3 albedo = CosmiFloorShadowBlend(i.albedo, i.floorMask.xy, shadowAtten);
                 float lambert = saturate(dot(up, light.direction)) * shadowAtten * i.upAndCloud.w;
                 half3 lit = CosmiCel(albedo, up, up, lambert, _Bands, _Shadow.rgb, light.color, i.sh);
 
@@ -322,10 +337,11 @@ Shader "Cosmimera/ToonGrass"
                 // V17: Wind-synced canopy dappled light on grass & ferns under trees.
                 if (i.floorMask.y > 0.08)
                 {
-                    float dapple = CosmiCanopyDapple(i.positionWS, up, light.direction, i.floorMask, i.upAndCloud.w, light.shadowAttenuation);
+                    float dapple = CosmiCanopyDapple(i.positionWS, up, light.direction, i.floorMask.xy, i.upAndCloud.w, light.shadowAttenuation);
                     lit = CosmiCanopyLight(lit, albedo, light.color, dapple);
                 }
 
+                lit += _HabitatLight.rgb * (_HabitatLight.a * i.floorMask.z * (1.0 - saturate(_CosmiSunDisc.a)));
                 return half4(CosmiAtmosphere(lit, i.positionWS, i.fogAndTip.x, light.direction), 1);
             }
             ENDHLSL

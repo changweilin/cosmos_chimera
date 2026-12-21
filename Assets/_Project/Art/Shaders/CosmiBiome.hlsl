@@ -43,6 +43,7 @@ CBUFFER_START(UnityPerMaterial)
     float _WaterGlow;    // 0 = reflective water, 1 = self-lit (lava)
     float _GrassHeight;  // blade height multiplier
     float4 _GrassSeason; // spring, summer, autumn, winter
+    float4 _HabitatLight;
     float _GrassFade;    // distance (m) at which blades have shrunk to nothing
     float _StrokeStrength; // 0 = no brush texture (unset materials, tests): every stroke term below scales with it
     float _StrokeScale;    // tiles per metre of the fine stroke layer
@@ -946,6 +947,11 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         }
         paint += _Snow.rgb * _IceWeather.w * fringe * 0.44;
     }
+    if (kind == COSMI_VOLCANO || kind == COSMI_BASALT)
+    {
+        float cinder = settle * smoothstep(0.60, 0.78, patch + 0.19 * damp + 0.13 * fleck);
+        paint = lerp(paint, half3(0.16, 0.13, 0.15) * (1.0 + fine.g * 0.42), cinder * 0.64);
+    }
     if (kind < 3.5 || kind == COSMI_ETERNAL_DAY || kind == COSMI_ETERNAL_NIGHT || kind == COSMI_RIVER_VALLEY || kind == COSMI_ARCHIPELAGO || kind == COSMI_FJORD || kind == COSMI_RIFT || kind == COSMI_VOLCANO || kind == COSMI_CAVERN || kind == COSMI_BASALT || kind == COSMI_MOUNTAIN || kind == COSMI_DESERT || kind == COSMI_PLATEAU)
     {
         float ash = smoothstep(0.0, 0.82, _AshCover * shelter * settle);
@@ -956,7 +962,16 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
     c *= 1.0 - wet * half3(0.46, 0.37, 0.26);
     c += _ShallowWater.rgb * wet * grazing * grazing * (0.18 + damp * 0.24);
     c = lerp(c, _Shore.rgb, _SurfaceWeather.y * settle * (1.0 - snow) * sunlit * 0.18);
-    float drift = settle * (1.35 - patch + fleck * 0.16) * shelter;
+    // Outward normals point down the slope. Loose deposits collect on the downwind face.
+    float lee = smoothstep(-0.28, 0.28, dot(g.normal, CosmiWindDir(g.up)));
+    float drift = settle * (1.35 - patch + fleck * 0.16) * shelter * lerp(0.52, 1.48, lee);
+    if (kind == COSMI_MOUNTAIN || kind == COSMI_FJORD || kind == 5)
+    {
+        float cold = smoothstep(_SnowLine - 0.24, _SnowLine, g.height / max(_Relief, 0.01));
+        float remnant = smoothstep(0.55, 0.83, (1.0 - patch) * lee + fleck * 0.17);
+        c = lerp(c, _Snow.rgb, remnant * settle * cold * (1.0 - snow));
+        c = lerp(c, half3(0.46, 0.52, 0.18), fringe * (1.0 - snow) * (1.0 - lee) * 0.52);
+    }
     c = lerp(c, _Shore.rgb, smoothstep(0.0, 0.62, _IceWeather.z * drift) * 0.84);
     return lerp(c, _Snow.rgb * lerp(half3(0.71, 0.85, 1.0), 1.0, sunlit),
         smoothstep(0.0, 0.54, _IceWeather.x * drift));
@@ -988,7 +1003,7 @@ half3 CosmiPolarPaint(half3 c, float3 surface, CosmiGround g, float3 n, float3 f
         half3 rock = lerp(half3(0.09, 0.12, 0.18), half3(0.46, 0.35, 0.26), till);
         half3 heath = lerp(half3(0.10, 0.19, 0.17), half3(0.52, 0.23, 0.10), till);
         float drift = bank + grain * 0.13 + (flatness - 0.6) * 0.22;
-        float snow = smoothstep(0.43, 0.55, drift);
+        float snow = smoothstep(0.43, 0.55, drift + 0.19 * dot(g.normal, CosmiWindDir(g.up))) * flatness;
         paint = lerp(kind == COSMI_MORAINE ? rock : heath, powder, snow);
         paint *= 1.0 - 0.27 * (1.0 - smoothstep(0.0, 0.045, abs(drift - 0.43)));
         paint = lerp(c, paint, kind == COSMI_MORAINE ? 0.78 : 0.51);
@@ -1013,7 +1028,17 @@ half3 CosmiPolarPaint(half3 c, float3 surface, CosmiGround g, float3 n, float3 f
     return lerp(paint, powder, smoothstep(0.0, 0.60, _IceWeather.x * cover));
 }
 
-half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float grass, out float3 n, out float3 fine)
+float CosmiFlowerExposure(float kind, float3 up)
+{
+    if (kind == COSMI_CAVERN || kind == COSMI_VOLCANO || kind == COSMI_BASALT) return 0.0;
+    if (kind == COSMI_ETERNAL_NIGHT) return 0.18;
+    if (kind == 2 || kind == COSMI_KARST)
+        return 0.08 + 0.92 * smoothstep(0.60, 0.82, CosmiNoise(up * _Radius * 0.062 + 41.0));
+    return 1.0;
+}
+
+half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float grass, out float3 n, out float3 fine,
+    out float flowers)
 {
     n = CosmiGroundNoise(positionWS);
     // Fine marks (~0.5 m dabs) carry the close-up; broad ones (~2 m) stay readable at mid distance.
@@ -1242,6 +1267,9 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
         grass = 0.0;
     }
 
+    flowers = grass;
+    if (_CosmiMeadow.x > 0.0)
+        flowers *= lerp(CosmiFlowerExposure(_CosmiGeoSurface, g.up), CosmiFlowerExposure(surface.x, g.up), surface.y);
     // Sheltered marshes have a broken waterline instead of a continuous strip of surf.
     c = lerp(c, half3(1, 1, 1), CosmiFoam(positionWS, g.height, n) * (1.0 - marsh * 0.86));
     return c;
@@ -1250,7 +1278,8 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
 half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass)
 {
     float3 n, fine;
-    return CosmiBiomeColor(positionWS, g, 0, grass, n, fine);
+    float flowers;
+    return CosmiBiomeColor(positionWS, g, 0, grass, n, fine, flowers);
 }
 
 // Vertex-shader variant of CosmiBiomeColor for ToonGrass (g.normal == g.up, g.slope == 0, height >= MinAltitudeM; no fwidth).

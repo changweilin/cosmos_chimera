@@ -312,6 +312,8 @@ namespace Cosmimera.Bootstrap.Demo
                     return new Look(SceneryArchetype.SwampTree, Role.Bark, P(Tone(theme.Bark, 0.8f), theme.Bark),
                         Role.Leaf, P(Mix(theme.Leaf, 0x4A6A3A, 0.4f), Mix(theme.LeafTop, 0x9AB070, 0.4f)));
                 case "snag":
+                    if (planetTypeId == "lava_planet")
+                        return new Look(SceneryArchetype.Snag, Role.Bark, P(C(0x211D24), C(0x6D5953)));
                     return new Look(SceneryArchetype.Snag, Role.Bark, P(Mix(theme.Bark, 0x9A9488, 0.5f), theme.Bark));
                 case "log":
                     return new Look(SceneryArchetype.Log, Role.Still, P(Tone(theme.Bark, 0.9f), theme.RockTop));
@@ -320,7 +322,7 @@ namespace Cosmimera.Bootstrap.Demo
                         Role.Bloom, P(theme.Bloom, C(0xFFE070)));
                 case "giant_mushroom":
                     return new Look(SceneryArchetype.Mushroom, Role.Still, P(Mix(theme.Bark, 0xE8DCC0, 0.85f), C(0xE8DCC0)),
-                        Role.Bloom, P(theme.Cap, C(0xF8F0E0), theme.CrystalGlow * 0.5f));
+                        Role.Bloom, P(theme.Cap, C(0xF8F0E0), math.min(0.065f, theme.CrystalGlow * 0.2f)));
                 case "granite":
                     return Stones(theme, PlanetLook.StoneRgb("granite"), SceneryArchetype.Boulder, SceneryArchetype.Boulder,
                         SceneryArchetype.Tor);
