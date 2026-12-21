@@ -11,7 +11,8 @@ float4 _CosmiPlanet;      // xyz = planet centre, w = radius (0 = no planet: clo
 float4 _CosmiPoleAxis;    // xyz = spin axis (wind blows east around it)
 float4 _CosmiSkyHorizon;  // rgb = sky colour at the horizon (== fog colour), a = haze strength
 float4 _CosmiSkyZenith;   // rgb = sky colour overhead
-float4 _CosmiSunColor;    // rgb = sun tint, a = daylight 0..1
+float4 _CosmiSunColor;    // key light (may be the moon)
+float4 _CosmiSunDisc;     // rgb = sun disc tint × daylight, a = daylight
 float4 _CosmiCloud;       // x = coverage 0..1, y = shadow strength, z = drift speed, w = cloud cell size (m)
 float4 _CosmiWind;        // x = strength, y = gust speed, z = gust wavelength (m), w = heading (rad from local east toward north)
 float4 _CosmiPlayer;      // xyz = player feet, w = push radius (m); grass leans away inside it
@@ -303,14 +304,14 @@ half3 CosmiFloorShadowBlend(half3 albedo, half2 floorMask, inout float shadowAtt
 // Gated on active floor map, canopy mask, sun elevation, and clear clouds so treeless/overcast/night/indoor stay clean.
 float CosmiCanopyDapple(float3 positionWS, float3 up, float3 sunDir, half2 floorMask, float cloudLight, float shadowAtten)
 {
-    if (_CosmiFloorOrigin.w < 0.5 || floorMask.y < 0.08 || _CosmiSunColor.a < 0.05) return 0.0;
+    if (_CosmiFloorOrigin.w < 0.5 || floorMask.y < 0.08 || _CosmiSunDisc.a < 0.05) return 0.0;
     float sunGate = smoothstep(0.08, 0.28, dot(up, sunDir));
     float cloudGate = smoothstep(0.52, 0.88, cloudLight);
     if (sunGate * cloudGate <= 0.001) return 0.0;
 
     // Project along sunDir onto a virtual canopy plane anchored to the planet centre (zero camera dependence).
     float3 rel = positionWS - _CosmiPlanet.xyz;
-    float3 proj = rel - sunDir * (dot(rel, up) * 0.0 + 4.5 / max(dot(up, sunDir), 0.25));
+    float3 proj = rel + sunDir * (4.5 / max(dot(up, sunDir), 0.25));
     float3 windDir = CosmiWindDir(up);
     float windPhase = _Time.y * (0.28 + _CosmiWind.x * 0.42);
     float sway = sin(windPhase + dot(rel, windDir) * 0.35) * (0.35 + _CosmiWind.x * 0.45);
@@ -320,7 +321,7 @@ float CosmiCanopyDapple(float3 positionWS, float3 up, float3 sunDir, half2 floor
     float n2 = CosmiNoise(q * 2.15 + float3(11.3, 4.7, -8.1));
     float spots = smoothstep(0.50, 0.72, n1 * 0.62 + n2 * 0.38);
     float canopyGate = smoothstep(0.10, 0.45, floorMask.y) * (1.0 - floorMask.x * 0.75);
-    return spots * canopyGate * sunGate * cloudGate * lerp(0.60, 1.0, shadowAtten);
+    return spots * canopyGate * sunGate * cloudGate * shadowAtten;
 }
 
 // Cel ramp with a soft edge: `bands` flat steps (vision.md: 2–3 階柔和明暗) joined by a narrow smoothstep instead

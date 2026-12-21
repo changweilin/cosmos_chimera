@@ -308,7 +308,7 @@ Shader "Cosmimera/ToonGrass"
                 {
                     float3 view = normalize(_WorldSpaceCameraPos - i.positionWS);
                     float viewBack = pow(saturate(dot(view, -light.direction)), 2.8);
-                    float daylight = saturate((dot(up, light.direction) + 0.05) / 0.25);
+                    float daylight = smoothstep(0.05, 0.65, _CosmiSunDisc.a);
                     half3 transTint = lerp(half3(0.70, 0.82, 1.0), half3(1.10, 1.12, 0.62), daylight);
                     float transMask = lerp(0.22, 1.0, shadowAtten) * i.upAndCloud.w;
                     float softHeadroom = saturate(1.06 - max(max(lit.r, lit.g), lit.b) * 0.72);

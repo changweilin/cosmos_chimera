@@ -697,13 +697,18 @@ namespace Cosmimera.Bootstrap.Demo
         internal Quaternion CameraRotationForTests => _rig.Camera.transform.rotation;
         internal float CameraFovForTests => _rig.Camera.fieldOfView;
 
-        internal void CaptureBacklitTreeForTests(string path, Transform model)
+        internal void CaptureBacklitTreeForTests(string path, Transform model, Vector3? fixedForward = null)
+        {
+            PoseBacklitTreeForTests(model, fixedForward ?? SunDirectionForTests);
+            RenderCameraTo(path);
+        }
+
+        internal void PoseBacklitTreeForTests(Transform model, Vector3 sunForward)
         {
             Transform tree = model.parent;
             float size = model.localScale.y;
             Vector3 up = tree.up;
             Vector3 centre = tree.position + up * (size * 0.48f);
-            Vector3 sunForward = SunDirectionForTests;
             // Place camera on the shadow side looking through the crown toward the sun.
             Vector3 tangent = Vector3.ProjectOnPlane(sunForward, up);
             if (tangent.sqrMagnitude < 1e-4f) tangent = tree.forward;
@@ -714,7 +719,6 @@ namespace Cosmimera.Bootstrap.Demo
             float3 minEye = _rig.Config.ToWorld(eyeDir, _rig.SurfaceHeight(eyeDir) + 1.2f);
             if (math.dot((float3)eye - minEye, eyeDir) < 0f) eye = minEye;
             _rig.Camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(centre - eye, up));
-            RenderCameraTo(path);
         }
 
         internal void CapturePoseForTests(string path, Vector3 eye, Vector3 lookAt, Vector3 up)

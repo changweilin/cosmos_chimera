@@ -323,21 +323,27 @@ namespace Cosmimera.Bootstrap.Tests
                 return bestMs;
             }
 
-            void AdvanceTo(long targetMs)
+            IEnumerator PinSun(long targetMs)
             {
-                long day = SolarClock.DayLengthMs;
-                long nowMod = session.NowMsForTests % day;
-                long delta = ((targetMs % day) - nowMod + day) % day;
-                if (delta == 0) delta = day;
-                session.AdvanceNowMsForTests(delta);
+                // Keep the same season and gameplay state across lighting comparisons.
+                session.AtmosphereForTests.SolarTimeForTests = targetMs;
+                yield return null; // AtmosphereDriver publishes the pinned angle in LateUpdate.
+                Vector3 renderedSun = Shader.GetGlobalVector("_CosmiSunDir");
+                Assert.That(Vector3.Dot(renderedSun, (Vector3)SolarClock.SunDirection(targetMs)),
+                    Is.GreaterThan(0.999f), "Capture sky must follow the requested solar time");
             }
 
             // V15: Front-lit, backlit, overcast, moonlit
-            AdvanceTo(noonMs);
+            long morning = FindSunMs(22f, true);
+            Vector3 fixedForward = -(Vector3)SolarClock.SunDirection(morning);
+            session.PoseBacklitTreeForTests(tree.transform, fixedForward);
+            yield return PinSun(FindSunMs(22f, false));
             yield return Frames(5);
-            session.CaptureGroundForTests(Path.Combine(dir, "v15-frontlit.png"), toward, 14f, 6f);
+            session.CaptureBacklitTreeForTests(Path.Combine(dir, "v15-frontlit.png"), tree.transform, fixedForward);
             Record("v15-frontlit.png");
-            session.CaptureBacklitTreeForTests(Path.Combine(dir, "v15-backlit.png"), tree.transform);
+            yield return PinSun(morning);
+            yield return Frames(5);
+            session.CaptureBacklitTreeForTests(Path.Combine(dir, "v15-backlit.png"), tree.transform, fixedForward);
             Record("v15-backlit.png");
 
             var overcastAttrs = new int[WeatherField.AttrCount];
@@ -345,17 +351,17 @@ namespace Cosmimera.Bootstrap.Tests
             overcastAttrs[(int)WeatherAttr.Fog] = 350;
             session.PreviewClimateForTests(WeatherDynamics.Resolve(overcastAttrs), new int[4]);
             yield return Frames(5);
-            session.CaptureBacklitTreeForTests(Path.Combine(dir, "v15-overcast.png"), tree.transform);
+            session.CaptureBacklitTreeForTests(Path.Combine(dir, "v15-overcast.png"), tree.transform, fixedForward);
             Record("v15-overcast.png");
 
             session.PreviewClimateForTests(clear, new int[4]);
-            AdvanceTo(FindSunMs(-40f, false));
+            yield return PinSun(FindSunMs(-40f, false));
             yield return Frames(5);
-            session.CaptureBacklitTreeForTests(Path.Combine(dir, "v15-moonlit.png"), tree.transform);
+            session.CaptureBacklitTreeForTests(Path.Combine(dir, "v15-moonlit.png"), tree.transform, fixedForward);
             Record("v15-moonlit.png");
 
             // V16: Root contact shadow under Soft vs Off shadows
-            AdvanceTo(noonMs);
+            yield return PinSun(noonMs);
             Light dirLight = Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
                 .FirstOrDefault(l => l.type == LightType.Directional);
             Assert.That(dirLight, Is.Not.Null);
@@ -370,26 +376,31 @@ namespace Cosmimera.Bootstrap.Tests
             dirLight.shadows = LightShadows.Soft;
 
             // V17: Fixed-camera dapple sequence over time (4 frames) + night control
-            AdvanceTo(noonMs);
+            yield return PinSun(morning);
+            Vector3 up = tree.transform.parent.up;
+            Vector3 floor = tree.transform.parent.position;
+            Vector3 eye = floor + Vector3.ProjectOnPlane(fixedForward, up).normalized * 3.4f + up * 1.4f;
+            Vector3 focus = floor + up * 0.3f;
             for (int f = 0; f < 4; f++)
             {
                 yield return new WaitForSeconds(0.55f);
                 yield return Frames(2);
                 string file = $"v17-dapple-{f:00}.png";
-                session.CaptureSwardForTests(Path.Combine(dir, file), toward, 0.55f);
+                session.CapturePoseForTests(Path.Combine(dir, file), eye, focus, up);
                 Record(file);
             }
 
-            AdvanceTo(FindSunMs(-45f, false));
+            yield return PinSun(FindSunMs(-45f, false));
             yield return Frames(4);
-            session.CaptureSwardForTests(Path.Combine(dir, "v17-night-control.png"), toward, 0.55f);
+            Assert.That(Shader.GetGlobalColor("_CosmiSunDisc").a, Is.LessThan(0.05f));
+            session.CapturePoseForTests(Path.Combine(dir, "v17-night-control.png"), eye, focus, up);
             Record("v17-night-control.png");
 
             // V18: Volumetric forest dawn / noon / rain-fog / night / Off vs Pc
             AtmosphereDriver atmo = session.AtmosphereForTests;
             long dawnMs = FindSunMs(10f, true);
             atmo.VolumetricTier = VolumetricTier.Pc;
-            AdvanceTo(dawnMs);
+            yield return PinSun(dawnMs);
             yield return new WaitForSeconds(0.35f);
             yield return Frames(4);
             session.CaptureGroundForTests(Path.Combine(dir, "v18-dawn-pc.png"), toward, 16f, 5.5f);
@@ -401,7 +412,7 @@ namespace Cosmimera.Bootstrap.Tests
             Record("v18-dawn-off.png");
 
             atmo.VolumetricTier = VolumetricTier.Pc;
-            AdvanceTo(noonMs);
+            yield return PinSun(noonMs);
             yield return new WaitForSeconds(0.35f);
             yield return Frames(4);
             session.CaptureGroundForTests(Path.Combine(dir, "v18-noon-pc.png"), toward, 16f, 5.5f);
@@ -414,7 +425,7 @@ namespace Cosmimera.Bootstrap.Tests
             Record("v18-rainfog-pc.png");
 
             session.FogMediumForTests = null;
-            AdvanceTo(FindSunMs(-40f, false));
+            yield return PinSun(FindSunMs(-40f, false));
             yield return new WaitForSeconds(0.35f);
             yield return Frames(4);
             session.CaptureGroundForTests(Path.Combine(dir, "v18-night-pc.png"), toward, 16f, 5.5f);

@@ -73,7 +73,7 @@ Shader "Hidden/Cosmimera/VolumetricShafts"
                 float scatter = 0.0;
                 // Gentle low-altitude mist enrichment inside canopy near dawn/dusk.
                 float sunElev = _CosmiPlanet.w > 0.0 ? dot(CosmiUp(cam), sun.direction) : sun.direction.y;
-                float dawnFactor = saturate(1.0 - abs(sunElev - 0.16) / 0.28) * saturate(_CosmiSunColor.a * 2.0);
+                float dawnFactor = saturate(1.0 - abs(sunElev - 0.16) / 0.28) * saturate(_CosmiSunDisc.a * 2.0);
                 [loop] for (int i = 0; i < COSMI_MAX_SHAFT_STEPS; i++)
                 {
                     if (i >= steps) break;
@@ -96,7 +96,8 @@ Shader "Hidden/Cosmimera/VolumetricShafts"
                 // The sky dome already paints its own halo round the sun: half the air in front of it keeps the
                 // clouds readable instead of washing the whole sky out at dawn.
                 if (sky) phase *= 0.5;
-                float eyeDist = min(abs(dot(dir * dist, -UNITY_MATRIX_V[2].xyz)), maxDist);
+                // Match the composite's eye depth even where the ray march stops early.
+                float eyeDist = sky ? maxDist : min(abs(dot(ray, -UNITY_MATRIX_V[2].xyz)), maxDist);
                 return half4(scatter * phase * _CosmiVolShaft.x, eyeDist, 0, 1);
             }
             ENDHLSL
@@ -116,7 +117,7 @@ Shader "Hidden/Cosmimera/VolumetricShafts"
 
             float2 TapWeight(float2 sampleUV, float centerDepth, float invSigma, float baseWeight)
             {
-                float2 sd = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, sampleUV).rg;
+                float2 sd = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, sampleUV).rg;
                 float w = baseWeight * exp(-abs(sd.y - centerDepth) * invSigma);
                 return float2(sd.x * w, w);
             }
@@ -141,9 +142,8 @@ Shader "Hidden/Cosmimera/VolumetricShafts"
                 acc += TapWeight(uv + texel * float2(-1.0, 1.0), centerDepth, invSigma, 0.15);
                 acc += TapWeight(uv + texel * float2(1.0, -1.0), centerDepth, invSigma, 0.15);
                 acc += TapWeight(uv + texel * float2(-1.0, -1.0), centerDepth, invSigma, 0.15);
-                float s = acc.y > 1e-4
-                    ? acc.x / acc.y
-                    : SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv).r;
+                // A thin branch may have no matching tap. Fade instead of importing bright sky.
+                float s = acc.x / max(acc.y, 0.05);
 
                 // Soft cap keeps dark forest shadows crisp instead of washing out toward the sun.
                 s = 0.46 * (1.0 - exp(-s * 1.1));

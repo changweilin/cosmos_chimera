@@ -210,7 +210,10 @@ Shader "Cosmimera/ToonScenery"
                 if (_FarFade.y < 0.5 && _Translucency < 0.01 && _Sway > 0.001 && _Glow < 0.01)
                 {
                     float grain = CosmiNoise(float3(i.paint.x * 5.2, i.paint.y * 0.95, i.paint.z * 5.2));
-                    albedo *= lerp(0.90, 1.08, smoothstep(0.32, 0.68, grain));
+                    float3 fibre = i.paint.xyz * float3(19.0, 2.4, 19.0) + grain * 1.6;
+                    float detail = 1.0 - smoothstep(0.25, 0.85, length(fwidth(fibre)));
+                    float fissure = 1.0 - smoothstep(0.025, 0.10, abs(CosmiNoise(fibre) - 0.42));
+                    albedo *= lerp(0.88, 1.10, smoothstep(0.32, 0.68, grain)) * (1.0 - 0.23 * fissure * detail);
                 }
 
                 // V16: Subtle ground-contact AO at non-far bark/rock bases so roots fuse with terrain contact shadows.
@@ -286,7 +289,7 @@ Shader "Cosmimera/ToonScenery"
                     float viewBack = pow(saturate(dot(view, -light.direction)), 2.6);
                     float underside = backFace * viewBack * (0.45 + 0.55 * leafEdge) * (1.0 - canopyCore * 0.45);
                     float edgeRim = fresnel * viewBack * (0.25 + 0.75 * leafEdge) * 0.45;
-                    float daylight = saturate((dot(up, light.direction) + 0.05) / 0.25);
+                    float daylight = smoothstep(0.05, 0.65, _CosmiSunDisc.a);
                     half3 transTint = lerp(half3(0.68, 0.80, 1.0), half3(1.08, 1.12, 0.60), daylight);
                     float transMask = lerp(0.24, 1.0, light.shadowAttenuation) * cloudLight * (1.0 - snow * 0.75);
                     float softHeadroom = saturate(1.08 - max(max(lit.r, lit.g), lit.b) * 0.72);

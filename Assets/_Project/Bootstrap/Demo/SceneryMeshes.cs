@@ -1080,9 +1080,10 @@ namespace Cosmimera.Bootstrap.Demo
                         float length = lobe.Radii.x * (0.56f - u * 0.16f + Signed(ref rng) * 0.07f);
                         float heightT = math.saturate((root.y - bottomY) / heightSpan);
                         float tone = math.lerp(0.72f, 1.06f, heightT);
-                        float breadth = widthRatio * (1.44f - 0.36f * u);
+                        // Stagger paired blades so the shorter side leaves a window onto the twig.
+                        float breadth = widthRatio * (1.44f - 0.36f * u) * ((j & 1) == 0 ? 1.05f : 0.76f);
                         float pitch = y * 0.46f - u * 0.36f + Signed(ref rng) * 0.22f;
-                        float roll = Signed(ref rng) * 0.68f;
+                        float roll = Signed(ref rng) * 0.88f;
                         // Encode canopy depth in alpha (0.40 outer/upper tips -> 0.95 inner core) for LeafTop accent & translucency.
                         float depthAlpha = math.lerp(0.92f, 0.40f, math.saturate(u * 0.65f + heightT * 0.35f));
                         CrownBlade(leaves, root, bearing, length, pitch, breadth, tone, phase, roll, depthAlpha);

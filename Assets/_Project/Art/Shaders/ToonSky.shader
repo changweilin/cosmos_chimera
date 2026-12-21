@@ -24,7 +24,6 @@ Shader "Cosmimera/ToonSky"
             #include "CosmiAtmosphere.hlsl"
 
             float4 _CosmiSunDir;   // xyz = toward the sun (unit); zero outside a run → fall back to the main light
-            float4 _CosmiSunDisc;  // rgb = sun disc tint × daylight, a = daylight
             float4 _CosmiMoon;     // xyz = toward the moon (unit), w = angular radius (rad; 0 = no moon)
             float _CosmiMoonLook;  // SkyBody: 1 = cradle star, 2 = mother planet, 3 + tint = rocky moon (Q-A39)
             float4 _CosmiMoonB;    // a second rocky moon, same layout (w = 0: none)
