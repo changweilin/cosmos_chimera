@@ -175,12 +175,19 @@ namespace Cosmimera.Bootstrap.Demo
                     float d2 = dx * dx + dySq;
                     if (d2 >= radiusSq) continue;
                     float dist = math.sqrt(d2);
-                    float contact = math.saturate((rootTexels - dist) * rootScale);
-                    float canopy = math.saturate((crownTexels - dist) * crownScale);
-                    // Max keeps overlapping crowns independent of cell streaming order.
+                    // Crowns cover many more pixels than roots. Skip zero contributions without
+                    // changing the max blend or its independence from cell streaming order.
                     int p = 2 * (row + x);
-                    _pixels[p] = (byte)math.max(_pixels[p], (int)(255f * contact * contact * (3f - 2f * contact)));
-                    _pixels[p + 1] = (byte)math.max(_pixels[p + 1], (int)(255f * canopy * canopy * (3f - 2f * canopy)));
+                    if (dist < rootTexels)
+                    {
+                        float contact = math.min(1f, (rootTexels - dist) * rootScale);
+                        _pixels[p] = (byte)math.max(_pixels[p], (int)(255f * contact * contact * (3f - 2f * contact)));
+                    }
+                    if (dist < crownTexels)
+                    {
+                        float canopy = math.min(1f, (crownTexels - dist) * crownScale);
+                        _pixels[p + 1] = (byte)math.max(_pixels[p + 1], (int)(255f * canopy * canopy * (3f - 2f * canopy)));
+                    }
                 }
             }
         }

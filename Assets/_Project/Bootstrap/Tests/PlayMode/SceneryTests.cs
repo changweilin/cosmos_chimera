@@ -295,6 +295,31 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
+        public IEnumerator Glide_skips_faded_grass_and_restores_it_when_only_the_camera_descends()
+        {
+            var up = new float3(1f, 0f, 0f);
+            GrassField field = Grass(_ => 5f, null, 1f, up);
+            var camera = new GameObject("glide-camera").AddComponent<Camera>();
+            _roots.Add(camera.gameObject);
+            camera.enabled = false;
+            camera.transform.position = up * (Radius + 30f);
+            field.ViewCamera = camera;
+            yield return Settle();
+            int baseCount = field.InstanceCount;
+            Assert.That(baseCount, Is.Positive);
+            Assert.That(field.NearCount, Is.Zero);
+
+            camera.transform.position = up * (Radius + 8f);
+            yield return Settle();
+            Assert.That(field.NearCount, Is.Positive);
+            Assert.That(field.InstanceCount - field.NearCount, Is.EqualTo(baseCount));
+
+            camera.transform.position = up * (Radius + 30f);
+            yield return null;
+            Assert.That(field.InstanceCount, Is.EqualTo(baseCount));
+        }
+
+        [UnityTest]
         public IEnumerator Near_ring_is_dense_and_meadows_grow_flowers_only_inside_the_mask()
         {
             // REQ: vision.md#美術投資 第 1 項 — grass density ×10 near the player and flower meadows (P1-12).

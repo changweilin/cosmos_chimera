@@ -1142,6 +1142,8 @@ namespace Cosmimera.Bootstrap.Tests
             public float coldP95Ms;
             public float warmMedianMs;
             public float warmP95Ms;
+            public int over60FpsBudget;
+            public int warmCameraSubmissions;
             public int batches;
             public int setPass;
             public int tris;
@@ -1367,7 +1369,6 @@ namespace Cosmimera.Bootstrap.Tests
                             var coldMs = new List<float>(30);
                             for (int i = 0; i < 30; i++)
                             {
-                                foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
                                 yield return null;
                                 coldMs.Add(Time.unscaledDeltaTime * 1000f);
                             }
@@ -1376,28 +1377,46 @@ namespace Cosmimera.Bootstrap.Tests
                             // Settle & Warm 120 frames
                             float settleDeadline = Time.realtimeSinceStartup + 25f;
                             while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < settleDeadline) yield return null;
-                            for (int i = 0; i < 30; i++)
-                            {
-                                foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
-                                yield return null;
-                            }
+                            for (int i = 0; i < 30; i++) yield return null;
 
+                            // Active cameras render automatically into the target. A manual Render here
+                            // would double the GPU workload and invalidate the frame budget comparison.
+                            int submissions = 0;
+                            void CountSubmission(ScriptableRenderContext context, Camera camera)
+                            {
+                                if (camera.targetTexture == target) submissions++;
+                            }
                             using var batchRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
                             using var setPassRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
                             using var trisRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
                             using var gcRec = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", 120);
                             var warmMs = new List<float>(120);
-                            for (int i = 0; i < 120; i++)
+                            RenderPipelineManager.beginCameraRendering += CountSubmission;
+                            try
                             {
-                                if (route.glide)
+                                for (int i = 0; i < 120; i++)
                                 {
-                                    float3 gdir = math.normalize(route.dir + tangent * (i * 0.333f / RadiusM));
-                                    session.PlaceCharacterForTests(gdir, 14f);
-                                    session.AimGroundForTests(tangent, 14f, 9f);
+                                    if (route.glide)
+                                    {
+                                        float3 gdir = math.normalize(route.dir + tangent * (i * 0.333f / RadiusM));
+                                        session.PlaceCharacterForTests(gdir, 14f);
+                                        session.AimGroundForTests(tangent, 14f, 9f);
+                                    }
+                                    yield return null;
+                                    warmMs.Add(Time.unscaledDeltaTime * 1000f);
                                 }
-                                foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
-                                yield return null;
-                                warmMs.Add(Time.unscaledDeltaTime * 1000f);
+                            }
+                            finally
+                            {
+                                RenderPipelineManager.beginCameraRendering -= CountSubmission;
+                            }
+                            Assert.That(submissions, Is.EqualTo(warmMs.Count), "Expected one URP camera render per measured frame");
+                            if (route.glide)
+                            {
+                                var frames = new StringBuilder("frame,ms\n");
+                                for (int i = 0; i < warmMs.Count; i++)
+                                    frames.AppendLine(System.FormattableString.Invariant($"{i},{warmMs[i]:F4}"));
+                                File.WriteAllText(Path.Combine(outDir, $"v34-{tier.preset}-glide.csv"), frames.ToString());
                             }
                             warmMs.Sort();
                             long gcSum = 0;
@@ -1413,6 +1432,8 @@ namespace Cosmimera.Bootstrap.Tests
                                 coldP95Ms = coldMs[coldMs.Count * 95 / 100],
                                 warmMedianMs = warmMs[warmMs.Count / 2],
                                 warmP95Ms = warmMs[warmMs.Count * 95 / 100],
+                                warmCameraSubmissions = submissions,
+                                over60FpsBudget = warmMs.Count(ms => ms > 1000f / 60f),
                                 batches = batchRec.Valid ? (int)batchRec.LastValue : -1,
                                 setPass = setPassRec.Valid ? (int)setPassRec.LastValue : -1,
                                 tris = trisRec.Valid ? (int)trisRec.LastValue : -1,
@@ -1441,7 +1462,7 @@ namespace Cosmimera.Bootstrap.Tests
                                 yield return null;
                                 var sw = System.Diagnostics.Stopwatch.StartNew();
                                 bool played = vfxPlayer.TryPlay(moveId, session.PlayerPositionForTests, tangent, route.dir, CreatureSizeClass.M);
-                                foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
+                                yield return null;
                                 sw.Stop();
                                 Assert.That(played, Is.True, moveId);
                                 report.firstMoveId = moveId;
@@ -1455,7 +1476,6 @@ namespace Cosmimera.Bootstrap.Tests
                                     float3 pdir = math.normalize(route.dir + tangent * (dist / RadiusM));
                                     session.PlaceCharacterForTests(pdir, 1.0f);
                                     session.AimGroundForTests(tangent, 12f, 5f);
-                                    foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
                                     yield return null;
                                     transitCsv.AppendLine(System.FormattableString.Invariant(
                                         $"{(i < 60 ? "exit" : "enter")},{i},{Time.unscaledDeltaTime * 1000f:F3},{(grass != null ? grass.BuiltCellCountForTests : 0)},{(scatter != null ? scatter.PendingCellCountForTests : 0)},{(scatter != null ? scatter.ForestFloorUploadCountForTests : 0)}"));
@@ -1492,7 +1512,6 @@ namespace Cosmimera.Bootstrap.Tests
                                         $"isolation probe quality mismatch for {p.label}");
                                     for (int w = 0; w < 15; w++)
                                     {
-                                        foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
                                         yield return null;
                                     }
                                     var pm = new List<float>(90);
@@ -1501,7 +1520,6 @@ namespace Cosmimera.Bootstrap.Tests
                                     using var bRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
                                     for (int w = 0; w < 90; w++)
                                     {
-                                        foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
                                         yield return null;
                                         pm.Add(Time.unscaledDeltaTime * 1000f);
                                     }
@@ -1563,16 +1581,17 @@ namespace Cosmimera.Bootstrap.Tests
             File.WriteAllText(Path.Combine(outDir, "v34-forest-transit.csv"), transitCsv.ToString(), new UTF8Encoding(false));
             var md = new StringBuilder();
             md.AppendLine("# V34 Quality Tier Comparison & V10-M1 Isolation");
+            md.AppendLine("One automatic URP camera render per warm frame. First cast includes the wait for the next frame.");
             md.AppendLine();
             md.AppendLine($"- GPU: `{report.gpu}` · CPU: `{report.cpu}`");
             md.AppendLine($"- Progressive shader warmup: `{report.warmupTotalMs:F2} ms` (max step `{report.warmupMaxStepMs:F2} ms`, shaders `{report.warmedShaders}/{ShaderWarmupPolicy.CoreShaderNames.Length}`)");
             md.AppendLine($"- First move cast (`{report.firstMoveId}`): `{report.firstMoveCastMs:F2} ms`");
             md.AppendLine();
             md.AppendLine("## Tier Matrix");
-            md.AppendLine("| Tier | Res | Quality / Vol | Scenario | Cold p95 | Warm Med | Warm p95 | Batches | SetPass | Tris | Near / Litter | GC KB |");
-            md.AppendLine("|---|---|---|---|---:|---:|---:|---:|---:|---:|---|---:|");
+            md.AppendLine("| Tier | Res | Quality / Vol | Scenario | Cold p95 | Warm Med | Warm p95 | >16.67 ms / 120 | Batches | SetPass | Tris | Near / Litter | GC KB |");
+            md.AppendLine("|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|");
             foreach (var r in report.rows)
-                md.AppendLine($"| `{r.tier}` | {r.resolution} | {r.qualityLevel} / {r.volumetric} | `{r.scenario}` | {r.coldP95Ms:F2} | {r.warmMedianMs:F2} | {r.warmP95Ms:F2} | {r.batches} | {r.setPass} | {r.tris} | {r.grassNear} / {r.grassLitter} | {r.gcAllocMeanKb:F1} |");
+                md.AppendLine($"| `{r.tier}` | {r.resolution} | {r.qualityLevel} / {r.volumetric} | `{r.scenario}` | {r.coldP95Ms:F2} | {r.warmMedianMs:F2} | {r.warmP95Ms:F2} | {r.over60FpsBudget} | {r.batches} | {r.setPass} | {r.tris} | {r.grassNear} / {r.grassLitter} | {r.gcAllocMeanKb:F1} |");
             md.AppendLine();
             md.AppendLine("## V10-M1 Isolation Probe (`flower_meadow` 1920x1080)");
             md.AppendLine("| Probe | Quality / Vol | Warm Med | Warm p95 | Batches | SetPass | Tris | Near / Litter |");

@@ -93,12 +93,12 @@ V27–V32 本機對照見 `Logs/V27-32/index.html`（審查修正與無遮擋近
 
 | ID | 目標與修改入口 | 前置 | 驗收證據 | 狀態 |
 |---|---|---|---|---|
-| V33 | 路旁、聚落、遺跡與戰鬥區的背景物件。檢查 isOpenGround、建築邊界、匯入模型和程序化替代品 | V01–V32 現行版本，地形候選待審 | 徒步和戰鬥鏡頭驗證路口、門、採集點、敵人與導引可讀，無近景遮滿鏡頭或模型重疊。入口正面、戰鬥與模型對照見 `retake/v33-*.png`、`retake/v33-audit.json` | ✅ |
-| V34 | PC、Deck 與低畫質分級。RuntimePerformanceMonitor、既有品質預設、串流及材質初始化 | V02、V08，採用效果後重測 | 相同路線比較分級成本、冷啟動、首次施放與進出森林。先降非必要細節，不改世界分布或碰撞。分離 PNG 編碼與首招後量測見 `isolated/v34-tiers.md`、`isolated/v34-forest-transit.csv`。待 Steam Deck 800p 實機驗收 | 🟨 |
-| V35 | 長時間回歸。跨面、兩極、高速繞行、傳送、切星、進出室內、摧毀物件、讀檔與連線 | V03、V04、V26、V34 | 無持續記憶體成長、舊遮蔽圖、粒子殘留或失效物件。相同種子與生成版本的規則快照一致。見 `soak/v35-report.md`、`play.xml`。連線為獨立模擬測試（`edit.xml`），未做跨機長測 | ✅ |
-| V36 | 最終美術選圖與實機驗收。整理已採用項目的原圖、移動證據、測試與效能報告 | V01、V33–V35 | 同機位比較第三輪與最終版，附已知限制、未測裝置及待使用者決定的風格選項，依母項規則送審。見 `index.html`、`acceptance-report.md`、`shots/lod-audit.md`。待人工選圖、必審與 Deck 實機驗收 | 🟨 |
+| V33 | 路旁、聚落、遺跡與戰鬥區的背景物件。檢查 isOpenGround、建築邊界、匯入模型和程序化替代品 | V01–V32 現行版本，地形候選待審 | 徒步和戰鬥鏡頭驗證路口、門、採集點、敵人與導引可讀，無近景遮滿鏡頭或模型重疊。入口正面、戰鬥與模型對照見 `shots/v33-*.png`、`shots/v33-audit.json` | ✅ |
+| V34 | PC、Deck 與低畫質分級。RuntimePerformanceMonitor、既有品質預設、串流及材質初始化 | V02、V08，採用效果後重測 | 相同路線比較分級成本、冷啟動、首次施放與進出森林。先降非必要細節，不改世界分布或碰撞。每幀確認一次 URP 渲染，見 `isolated/v34-tiers.md`、`isolated/v34-forest-transit.csv`、`isolated/v34-Desktop60-glide.csv`。待 PC 1080p 滑翔穩定 60 fps 與 Steam Deck 800p 實機驗收 | 🟨 |
+| V35 | 長時間回歸。跨面、兩極、高速繞行、傳送、切星、進出室內、摧毀物件、讀檔與連線 | V03、V04、V26、V34 | 無持續記憶體成長、舊遮蔽圖、粒子殘留或失效物件。相同種子與生成版本的規則快照一致。見 `shots/v35-report.md`、`shots/results.xml`。連線為獨立模擬測試（`edit/results.xml`），未做跨機長測 | ✅ |
+| V36 | 最終美術選圖與實機驗收。整理已採用項目的原圖、移動證據、測試與效能報告 | V01、V33–V35 | 同機位比較第三輪與最終版，附已知限制、未測裝置及待使用者決定的風格選項，依母項規則送審。冬柳三變體、近遠冠幅與移動對照見 `index.html`、`acceptance-report.md`、`shots/lod-audit.md`。待人工選圖、必審與 Deck 實機驗收 | 🟨 |
 
-V33–V36 本機證據根目錄為 `Logs/V36/3ed2ed89/`。保留第三輪 `Logs/flora-round3/` 與報告列出的分次輸出後，以 `python tools/repro/vegetation_gallery.py Logs/V36/3ed2ed89` 重建選圖頁。
+V33–V36 本機證據根目錄為 `Logs/V36/willow60/`。保留 `Logs/flora-round3/`、`Logs/V11-14/captures/v11-winter-skeletons.png` 與報告列出的分次輸出，以 `python tools/repro/vegetation_gallery.py Logs/V36/willow60` 重建選圖頁。舊版 `Logs/V36/3ed2ed89/` 的 V34 重複渲染，勿直接與單次渲染比較。
 
 ## 共通驗收與重拍
 

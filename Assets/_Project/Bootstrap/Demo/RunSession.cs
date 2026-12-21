@@ -1365,6 +1365,7 @@ namespace Cosmimera.Bootstrap.Demo
                             && templates.View.River(math.normalize(d)) < 0.2f;
                     _grassMeadowStrength = PlanetLook.Meadow(setup.PlanetType.Id, season, out _grassBlooms);
                     _grassField = gameObject.AddComponent<GrassField>();
+                    _grassField.ViewCamera = _rig.Camera;
                     _grassField.Configure(config, setup.Seed, surface.GroundAltitude, isTurf,
                         PlayerPosition,
                         PlanetLook.GrassMaterial(scenery.Grass, setup.PlanetType.Id, config, relief, GrassField.RadiusM, season),

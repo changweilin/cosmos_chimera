@@ -122,6 +122,7 @@ namespace Cosmimera.Bootstrap.Demo
             public float3 GradientU, GradientV;
             public bool NearBuilt;
             public float3 Centre;
+            public float HighestRootM;
         }
 
         // Instance matrices split into RenderMeshInstanced-sized arrays; arrays are kept and reused across rebuilds.
@@ -155,6 +156,8 @@ namespace Cosmimera.Bootstrap.Demo
         private Func<float3, bool> _isClear;
         private Func<float3, string> _terrainId;
         private Func<float3> _focus;
+        internal Camera ViewCamera { private get; set; }
+        private float _viewAltitude = float.MinValue;
         private Material _material;
         private Material _nearMaterial;
         private float _density;
@@ -232,6 +235,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (_nearMaterial != null)
             {
                 _nearMaterial.SetFloat(FadeId, _nearFadeM);
+                _lastFocus = new float3(float.NaN);
             }
 
             _dirty = true;
@@ -457,11 +461,17 @@ namespace Cosmimera.Bootstrap.Demo
                 Shader.SetGlobalVectorArray(BendersId, _benderPosBuf);
                 Shader.SetGlobalVectorArray(BenderVelId, _benderVelBuf);
             }
-            if (!math.all(math.isfinite(_lastFocus)) || math.distance(focus, _lastFocus) > RefreshMoveM)
+            float altitude = ViewCamera != null ? _config.Altitude(ViewCamera.transform.position) : float.MinValue;
+            bool moved = !math.all(math.isfinite(_lastFocus)) || math.distance(focus, _lastFocus) > RefreshMoveM;
+            if (moved || math.abs(altitude - _viewAltitude) > RefreshMoveM)
             {
-                _lastFocus = focus;
-                CollectWanted(_config.ToDirection(focus));
-                DropStale();
+                _viewAltitude = altitude;
+                if (moved)
+                {
+                    _lastFocus = focus;
+                    CollectWanted(_config.ToDirection(focus));
+                    DropStale();
+                }
                 QueuePending();
                 _pendingBuild = _pendingBase.Count > 0 || _pendingNear.Count > 0;
                 _dirty = true; // the near ring moved with the focus
@@ -566,7 +576,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             using var _ = BuildPendingMarker.Auto();
             // Share the frame with scatter and terrain at a moving frontier, retain fast initial fill.
-            int budget = _pendingBase.Count > CellsPerFrame * 2 ? CellsPerFrame : 6;
+            int budget = _pendingBase.Count > CellsPerFrame * 2 ? CellsPerFrame : 3;
             int built = 0;
             _buildWatch.Restart();
             while (built < budget && _pendingBase.Count > 0)
@@ -602,7 +612,11 @@ namespace Cosmimera.Bootstrap.Demo
             _pendingBuild = _pendingBase.Count > 0 || _pendingNear.Count > 0;
         }
 
-        private bool InNearRing(Cell cell) => math.distance(cell.Centre, _lastFocus) <= _nearFadeM + CellM;
+        // ToonGrass fades by camera distance. Radial separation bounds that distance from below,
+        // even across cube faces. Keep one cell of headroom for descent and refresh latency.
+        private bool InNearRing(Cell cell) =>
+            _viewAltitude - cell.HighestRootM <= _nearFadeM + CellM &&
+            math.distance(cell.Centre, _lastFocus) <= _nearFadeM + CellM;
 
         private void Corner(long key, out CubeFace face, out float u0, out float v0, out float span)
         {
@@ -644,6 +658,8 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             float height = cell.Heights[cell.Heights.Length / 2];
             cell.Centre = _config.ToWorld(up, height);
+            // Shore/snow boundary samples can be re-evaluated outside the interpolated range.
+            cell.HighestRootM = minAlt < MinAltitudeM + 0.3f || maxAlt > _maxAltitudeM - 0.3f ? _maxAltitudeM : maxAlt;
             if (maxAlt < MinAltitudeM - 0.3f || minAlt > _maxAltitudeM + 0.3f)
             {
                 // Bilinear interpolation stays within [minAlt, maxAlt], so no base or near clump can pass the altitude gate.

@@ -22,6 +22,57 @@ namespace Cosmimera.Bootstrap.Tests
             List<int> t, Vector3 origin, Quaternion rotation, float size) =>
             FarSceneryMeshes.Append(shape, v, n, c, a, t, origin, rotation, Vector3.one * size, Color.green, Color.red, Color.blue);
 
+        [TestCase(0.41f, 0.15f, 0.35f, SceneryMeshes.WillowBoughSegments)]
+        [TestCase(0.26f, -0.38f, 0.18f, SceneryMeshes.WillowTwigSegments)]
+        public void Winter_willow_bends_gradually_over_the_crest(float reach, float lift, float rise, int segments)
+        {
+            var end = new Vector3(reach, lift, 0f);
+            Vector3 previous = Vector3.zero;
+            Vector3 incoming = Vector3.zero;
+            for (int i = 1; i <= segments; i++)
+            {
+                Vector3 current = SceneryMeshes.WillowArch(Vector3.zero, end, rise, i / (float)segments);
+                Vector3 outgoing = current - previous;
+                if (i == 1) Assert.That(outgoing.y, Is.Positive);
+                else Assert.That(Vector3.Angle(incoming, outgoing), Is.LessThan(30f));
+                incoming = outgoing;
+                previous = current;
+            }
+            Assert.That(incoming.y, Is.Negative);
+            Assert.That(Vector3.Distance(previous, end), Is.LessThan(1e-5f));
+        }
+
+        [Test]
+        public void Winter_willow_keeps_its_crest_and_hanging_tips_across_lods()
+        {
+            var far = new List<Vector3>();
+            Append(FarShape.BareWillow, far, new List<Vector3>(), new List<Color32>(), new List<Vector3>(),
+                new List<int>(), Vector3.zero, Quaternion.identity, 1f);
+            var bounds = new Bounds(Vector3.zero, Vector3.zero);
+            foreach (Vector3 p in far) bounds.Encapsulate(p);
+            bool Hanging(Vector3 p) => p.y < 0.34f && p.x * p.x + p.z * p.z > 0.30f * 0.30f;
+            Assert.That(far.Exists(Hanging));
+            for (int variant = 0; variant < 3; variant++)
+            {
+                Mesh near = SceneryMeshes.BuildBare(SceneryArchetype.Willow, variant);
+                try
+                {
+                    // Mesh.bounds includes wind padding. Compare the rest silhouettes themselves.
+                    Vector3[] vertices = near.vertices;
+                    var silhouette = new Bounds(Vector3.zero, Vector3.zero);
+                    foreach (Vector3 vertex in vertices) silhouette.Encapsulate(vertex);
+                    Assert.That(Array.Exists(vertices, Hanging));
+                    Assert.That(silhouette.max.y, Is.EqualTo(bounds.max.y).Within(0.08f));
+                    Assert.That(silhouette.size.x, Is.EqualTo(bounds.size.x).Within(0.13f));
+                    Assert.That(silhouette.size.z, Is.EqualTo(bounds.size.z).Within(0.13f));
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(near);
+                }
+            }
+        }
+
         [TestCaseSource(nameof(Shapes))]
         public void A_shape_is_a_small_unit_sized_outward_facing_mesh(FarShape shape)
         {

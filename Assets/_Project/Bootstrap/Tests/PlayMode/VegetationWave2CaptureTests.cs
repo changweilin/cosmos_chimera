@@ -217,6 +217,17 @@ namespace Cosmimera.Bootstrap.Tests
                 Rec("v11-winter-skeletons.png");
                 v11Bare.SetActive(false);
 
+                var willows = new GameObject("V36_Willows");
+                willows.transform.SetParent(stage.transform, false);
+                for (int variant = 0; variant < 3; variant++)
+                    Spawn(willows.transform, $"WinterWillow{variant}", SceneryMeshes.BuildBare(SceneryArchetype.Willow, variant),
+                        new Vector3((variant - 1) * 5.6f, 0f, 0f), 5.6f, bark, snow);
+                cam.transform.position = new Vector3(0f, 2.7f, -13.8f);
+                cam.transform.LookAt(new Vector3(0f, 2.3f, 0f));
+                Shoot(cam, Path.Combine(dir, "v36-winter-willows.png"));
+                Rec("v36-winter-willows.png");
+                willows.SetActive(false);
+
                 // V12 close-up of 4 flower shapes + calyx + seed ears
                 Shader.SetGlobalVector("_CosmiSceneryWeather", Vector4.zero);
                 Shader.SetGlobalVector("_CosmiSeason", new Vector4(1f, 0f, 0f, 0f));

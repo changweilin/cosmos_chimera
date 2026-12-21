@@ -7,7 +7,8 @@ from urllib.parse import quote
 
 
 def gallery(run):
-    shots = run / "retake"
+    retake = (run / "retake").is_dir()
+    shots = run / ("retake" if retake else "shots")
     reference = run.parent.parent / "flora-round3"
     originals = sorted(reference.glob("*.png"))
     if len(originals) != 38:
@@ -44,11 +45,21 @@ def gallery(run):
     .pair:focus-within{outline:2px solid #ffda93}
     </style><h1>COSMIMERA　植被選圖</h1>
     <p>拖曳畫面或用方向鍵移動分界。點圖下連結開啟原檔。動態物件可能有相位差。</p>"""]
-    for name in ("acceptance-report.md", "retake/v33-report.md", "isolated/v34-tiers.md",
-                 "isolated/v34-forest-transit.csv", "soak/v35-report.md", "shots/lod-audit.md",
-                 "shots/lod-route.csv", "retake/meadow-manifest.json", "retake/season-manifest.json",
-                 "edit.xml", "play.xml", "isolated.xml", "retake.xml"):
+    tests = ("edit.xml", "play.xml", "isolated.xml", "retake.xml") if retake else (
+        "edit/results.xml", "shots/results.xml", "isolated/results.xml")
+    for name in ("acceptance-report.md", f"{shots.name}/v33-report.md", "isolated/v34-tiers.md",
+                 "isolated/v34-forest-transit.csv", "soak/v35-report.md" if retake else "shots/v35-report.md",
+                 "shots/lod-audit.md", "shots/lod-route.csv", f"{shots.name}/meadow-manifest.json",
+                 f"{shots.name}/season-manifest.json", *tests):
         page.append(f'<a href="{url(run / name)}">{name}</a>　')
+    if (shots / "v36-winter-willows.png").is_file():
+        page.append("<h2>冬柳枝形與冠幅</h2>")
+        previous = run / "before/season-winter-tree.png"
+        if previous.is_file():
+            page.append(pair(previous, shots / previous.name, "冬柳近景", ("前一版", "本輪")))
+        page.append(pair(run.parent.parent / "V11-14/captures/v11-winter-skeletons.png",
+                         shots / "v11-winter-skeletons.png", "冬季骨架", ("V11", "本輪")))
+        page.append(grid([shots / "v36-winter-willows.png"]))
     page.append("<h2>01　戰鬥區與聚落</h2>")
     page.append(pair(shots / "v33-combat-zone.png", shots / "v33-combat-proc.png",
                      "樹冠剪影、敵人與礦脈辨識度", ("匯入模型", "程序化")))
@@ -70,9 +81,18 @@ def gallery(run):
             raise ValueError(f"Missing {mode} frames")
         page.append(f"<details><summary>{mode} · {len(frames)}</summary>{grid(frames)}</details>")
     page.append(grid(sorted(shots.glob("*-route-*.png"))))
-    page.append("<h2>04　相機位置對林下日照的影響</h2>")
-    for name in ("season-summer-near.png", "season-autumn-floor.png", "season-winter-tree.png"):
-        page.append(pair(run / "shots" / name, shots / name, name, ("重拍前", "重拍後")))
+    if retake:
+        page.append("<h2>04　相機位置對林下日照的影響</h2>")
+        for name in ("season-summer-near.png", "season-autumn-floor.png", "season-winter-tree.png"):
+            page.append(pair(run / "shots" / name, shots / name, name, ("重拍前", "重拍後")))
+    else:
+        page.append("<h2>04　滑翔逐幀耗時</h2>")
+        for tier in ("Desktop60", "SteamDeck800p", "LowSpec"):
+            trace = run / "isolated" / f"v34-{tier}-glide.csv"
+            with trace.open(encoding="utf-8-sig") as stream:
+                times = [float(row["ms"]) for row in csv.DictReader(stream)]
+            over = sum(t > 1000 / 60 for t in times)
+            page.append(f'<p><a href="{url(trace)}">{tier}</a>　超過 60 fps 預算 {over} / {len(times)} 幀</p>')
     page.append("<h2>05　第三輪與本輪 · 38 組</h2><p>依同名鏡位配對。第三輪缺少相機紀錄，樹木與根部依最近樹木取景。</p>")
     for original in originals:
         page.append(pair(original, shots / original.name, original.stem, ("第三輪", "本輪")))

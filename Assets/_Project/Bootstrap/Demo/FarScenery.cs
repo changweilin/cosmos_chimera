@@ -29,9 +29,9 @@ namespace Cosmimera.Bootstrap.Demo
     /// </remarks>
     public sealed class FarScenery : MonoBehaviour
     {
-        /// <summary>Canopy cells along one edge of a tile (≈ 80 m).</summary>
+        /// <summary>Canopy cells along one edge of a tile (≈ 60 m).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int TileCells = 8;
+        public const int TileCells = 6;
 
 
         /// <summary>Largest far radius (m) worth drawing: past it a tree is a few fogged pixels.</summary>
@@ -39,7 +39,7 @@ namespace Cosmimera.Bootstrap.Demo
         public const float MaxRadiusM = 260f;
 
 
-        /// <summary>Tile meshes built per frame: spreads the first fill over about half a second.</summary>
+        /// <summary>Maximum tile meshes built per frame during the initial fill.</summary>
         /// <remarks>Pre: none. Post: constant ≥ 1. Side effects: none.</remarks>
         public const int TilesPerFrame = 2;
 
@@ -91,6 +91,7 @@ namespace Cosmimera.Bootstrap.Demo
         private float _radiusM;
         private int _cellsPerFace;
         private int _tilesPerFace;
+        private float3[] _tileCentres;
         private float _tileReachM;
         private readonly Dictionary<int, Tile> _tiles = new Dictionary<int, Tile>();
         private readonly List<int> _pending = new List<int>();
@@ -169,6 +170,8 @@ namespace Cosmimera.Bootstrap.Demo
             _radiusM = radiusM;
             _cellsPerFace = planner.CellsPerFace;
             _tilesPerFace = (_cellsPerFace + TileCells - 1) / TileCells;
+            _tileCentres = new float3[6 * _tilesPerFace * _tilesPerFace];
+            for (int id = 0; id < _tileCentres.Length; id++) _tileCentres[id] = TileCentre(id);
             // Half a tile's diagonal on the ground: a face spans a quarter great circle over CellsPerFace cells, and
             // the cube-sphere warp stretches a cell by at most ~1.3 near a face centre.
             float cellM = config.Radius * math.PI * 0.5f / _cellsPerFace;
@@ -217,7 +220,7 @@ namespace Cosmimera.Bootstrap.Demo
             // Nearest first: the tiles just past the near field are the ones on screen.
             float3 up = _config.ToDirection(focus);
             // Spread small frontier updates across frames while retaining the landing budget.
-            int budget = _pending.Count <= TilesPerFrame ? 1 : TilesPerFrame;
+            int budget = _pending.Count <= 16 ? 1 : TilesPerFrame;
             _tileWatch.Restart();
             for (int n = 0; n < budget && _pending.Count > 0; n++)
             {
@@ -225,7 +228,7 @@ namespace Cosmimera.Bootstrap.Demo
                 float bestDot = -2f;
                 for (int i = 0; i < _pending.Count; i++)
                 {
-                    float d = math.dot(TileCentre(_pending[i]), up);
+                    float d = math.dot(_tileCentres[_pending[i]], up);
                     if (d > bestDot)
                     {
                         bestDot = d;
@@ -238,7 +241,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _pending[best] = _pending[_pending.Count - 1];
                 _pending.RemoveAt(_pending.Count - 1);
                 BuildTile(id);
-                if (n > 0 && _tileWatch.Elapsed.TotalMilliseconds >= 4.0)
+                if (_tileWatch.Elapsed.TotalMilliseconds >= 4.0)
                 {
                     break;
                 }
@@ -265,7 +268,7 @@ namespace Cosmimera.Bootstrap.Demo
             _stale.Clear();
             foreach (int id in _tiles.Keys)
             {
-                if (math.distance(TileCentre(id), up) > chord)
+                if (math.distance(_tileCentres[id], up) > chord)
                 {
                     _stale.Add(id);
                 }
@@ -282,7 +285,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             for (int id = 0; id < count; id++)
             {
-                if (!_tiles.ContainsKey(id) && math.distance(TileCentre(id), up) <= chord)
+                if (!_tiles.ContainsKey(id) && math.distance(_tileCentres[id], up) <= chord)
                 {
                     _tiles.Add(id, new Tile());
                     _pending.Add(id);

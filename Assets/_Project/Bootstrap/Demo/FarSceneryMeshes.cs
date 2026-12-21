@@ -299,10 +299,44 @@ namespace Cosmimera.Bootstrap.Demo
 
             var bareWillow = new Template();
             Prism(bareWillow, 0.078f, 0.054f, 0f, 0.52f, 0);
-            Prism(bareWillow, 0.034f, 0.012f, 0.48f, 0.72f, 0, new Vector3(0.32f, 0f, 0.08f));
-            Prism(bareWillow, 0.034f, 0.012f, 0.48f, 0.72f, 0, new Vector3(-0.30f, 0f, 0.12f));
-            Prism(bareWillow, 0.032f, 0.012f, 0.48f, 0.70f, 0, new Vector3(0.06f, 0f, 0.34f));
-            Prism(bareWillow, 0.032f, 0.012f, 0.48f, 0.70f, 0, new Vector3(-0.08f, 0f, -0.32f));
+            // Four double-sided profiles plus trunk fit in 58 triangles.
+            for (int i = 0; i < 4; i++)
+            {
+                float angle = i * Mathf.PI * 0.5f;
+                var ray = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                var normal = new Vector3(-ray.z, 0f, ray.x);
+                var start = new Vector3(0f, 0.36f, 0f);
+                var shoulder = ray * 0.41f + new Vector3(0f, 0.56f, 0f);
+                var tip = ray * 0.42f + new Vector3(0f, 0.16f + i * 0.04f, 0f);
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    int first = bareWillow.Positions.Count;
+                    void Ring(float t, Vector3 width)
+                    {
+                        Vector3 centre = SceneryMeshes.WillowArch(start, shoulder, 0.345f, t);
+                        bareWillow.Positions.Add(centre - width * sign);
+                        bareWillow.Positions.Add(centre + width * sign);
+                    }
+
+                    bareWillow.Positions.Add(start);
+                    Ring(0.30f, ray * 0.030f - new Vector3(0f, 0.016f, 0f));
+                    Ring(0.56f, new Vector3(0f, -0.024f, 0f));
+                    Ring(0.82f, -ray * 0.015f - new Vector3(0f, 0.012f, 0f));
+                    bareWillow.Positions.Add(tip);
+                    for (int j = first; j < first + 8; j++)
+                    {
+                        bareWillow.Normals.Add(normal * sign);
+                        bareWillow.Paint.Add(0);
+                    }
+                    // Alternate winding across the strip, tapering both ends to a single point.
+                    for (int j = 0; j < 6; j++)
+                    {
+                        bareWillow.Triangles.Add(first + j + 1 - j % 2);
+                        bareWillow.Triangles.Add(first + j + j % 2);
+                        bareWillow.Triangles.Add(first + j + 2);
+                    }
+                }
+            }
             all[(int)FarShape.BareWillow] = bareWillow;
             return all;
         }

@@ -404,6 +404,19 @@ namespace Cosmimera.Bootstrap.Demo
             data.EmitSmooth(wood, 0, null);
         }
 
+        internal const int WillowBoughSegments = 16;
+        internal const int WillowTwigSegments = 12;
+
+        // Share the arch across LODs. The horizontal reach eases into a nearly vertical tip.
+        internal static float3 WillowArch(float3 start, float3 shoulder, float rise, float t)
+        {
+            float angle = t * math.PI;
+            float reach = 0.5f * (1f - math.cos(angle)) + 0.08f * math.sin(angle);
+            float3 point = math.lerp(start, shoulder, reach);
+            point.y = math.lerp(start.y, shoulder.y, t) + rise * math.sin(angle);
+            return point;
+        }
+
         private static void BuildBareWillow(MeshData data, ref Pcg32 rng)
         {
             float3 lean = new float3(Signed(ref rng) * 0.07f, 0f, Signed(ref rng) * 0.07f);
@@ -417,24 +430,36 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 float a = turn + (b + Signed(ref rng) * 0.18f) * math.PI * 2f / boughs;
                 var dir = new float3(math.cos(a), 0f, math.sin(a));
-                float3 start = SpineAt(spine, 0.78f);
-                float3 crownArch = top + dir * 0.24f + new float3(0f, 0.26f + rng.NextFloat() * 0.05f, 0f);
-                float3 outerDroop = top + dir * 0.40f + new float3(0f, 0.06f + rng.NextFloat() * 0.05f, 0f);
-                Tube(wood, new[] { start, math.lerp(start, crownArch, 0.6f) + new float3(0f, 0.07f, 0f), crownArch, outerDroop },
-                    5, (i, _) => i == 0 ? 0.034f : i == 1 ? 0.025f : i == 2 ? 0.016f : 0.008f, BarkColor);
-                // Bare hanging winter willow whips cascading below the overarching boughs.
+                float3 start = SpineAt(spine, 0.88f);
+                float rise = 0.29f + rng.NextFloat() * 0.06f;
+                float3 shoulder = top + dir * 0.41f + new float3(0f, 0.06f + rng.NextFloat() * 0.05f, 0f);
+                var arch = new float3[WillowBoughSegments + 1];
+                for (int i = 0; i < arch.Length; i++)
+                    arch[i] = WillowArch(start, shoulder, rise, i / (float)(arch.Length - 1));
+                Tube(wood, arch, 5, (i, _) => math.lerp(0.029f, 0.006f, i / (float)(arch.Length - 1)), BarkColor);
+
+                // Split below the crest so the inner curtain has its own fork and doesn't trace the main limb.
+                float3 lateral = Across(a) * (b % 2 == 0 ? 1f : -1f);
+                float3 fork = SpineAt(arch, 0.25f);
+                float3 end = fork + lateral * 0.21f + dir * 0.15f;
+                end.y = 0.28f + 0.024f * b;
+                var twig = new float3[WillowTwigSegments + 1];
+                for (int i = 0; i < twig.Length; i++)
+                    twig[i] = WillowArch(fork, end, 0.18f, i / (float)(twig.Length - 1));
+                Tube(wood, twig, 4, (i, _) => math.lerp(0.011f, 0.0014f, i / (float)(twig.Length - 1)), BarkColor);
                 for (int w = 0; w < 2; w++)
                 {
-                    float wa = a + (w == 0 ? -0.22f : 0.22f);
-                    float3 wRoot = math.lerp(crownArch, outerDroop, 0.55f + 0.35f * w);
-                    float len = 0.28f + rng.NextFloat() * 0.20f;
+                    float3 root = w == 0 ? SpineAt(arch, 0.6875f) : arch[arch.Length - 1];
+                    float3 sweep = w == 0 ? dir * 0.04f - lateral * 0.065f : lateral * 0.022f;
+                    float len = root.y - (0.14f + rng.NextFloat() * 0.19f);
                     var whip = new[]
                     {
-                        wRoot,
-                        wRoot + new float3(math.cos(wa) * 0.025f, -len * 0.5f, math.sin(wa) * 0.025f),
-                        wRoot + new float3(math.cos(wa) * 0.015f, -len, math.sin(wa) * 0.015f),
+                        root,
+                        root + sweep * 0.8f - new float3(0f, len * 0.24f, 0f),
+                        root + sweep - new float3(0f, len * 0.60f, 0f),
+                        root + sweep * 0.9f - new float3(0f, len, 0f),
                     };
-                    Tube(wood, whip, 3, (i, _) => 0.0055f * (1f - 0.35f * i), BarkColor);
+                    Tube(wood, whip, 3, (i, _) => 0.0055f * (1f - 0.26f * i), BarkColor);
                 }
             }
 
@@ -1847,7 +1872,10 @@ namespace Cosmimera.Bootstrap.Demo
                 float tone = math.lerp(0.62f, 1f, math.saturate(p.y / (top * 0.45f)));
                 float bed = math.frac(p.y / top * 3.2f + noise.snoise(p * 2.3f + offset) * 0.25f);
                 tone *= math.lerp(0.93f, 1.05f, math.smoothstep(0.4f, 0.6f, bed));
-                part.Add(p, Tint(tone, 1f), float2.zero);
+                // A faceted rock splits each source vertex into several corners. Sample patch noise
+                // once here and carry its strength in alpha until each corner has its own normal.
+                float patch = noise.snoise(p * 2.6f + offset) * 0.5f + 0.5f;
+                part.Add(p, Tint(tone, math.smoothstep(0.3f, 0.5f, patch)), float2.zero);
             }
 
             for (int t = 0; t < ico.Triangles.Length; t += 3)
@@ -1860,12 +1888,10 @@ namespace Cosmimera.Bootstrap.Demo
                 part.FaceTone.Add(0.97f + rng.NextFloat() * 0.06f);
             }
 
-            data.EmitFaceted(part, 0, FacetCos, (p, n, c) =>
+            data.EmitFaceted(part, 0, FacetCos, static (_, n, c) =>
             {
                 // Accent (moss, snow, ash) settles in patches on faces that look up.
-                float patch = noise.snoise(p * 2.6f + offset) * 0.5f + 0.5f;
-                float settled = math.smoothstep(0.55f, 0.8f, n.y) * math.smoothstep(0.3f, 0.5f, patch);
-                c.a = 1f - settled;
+                c.a = 1f - math.smoothstep(0.55f, 0.8f, n.y) * c.a;
                 return (n, c);
             });
         }
