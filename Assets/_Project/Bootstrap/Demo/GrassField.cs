@@ -324,6 +324,16 @@ namespace Cosmimera.Bootstrap.Demo
                 dst.Add((cell.Centre, cell.NearBuilt, cell.GrassCount, cell.NearCount));
         }
 
+        internal IEnumerable<Matrix4x4> TwigsForTests()
+        {
+            if (!_drawMicroLitter) yield break;
+            foreach (Cell cell in _cells.Values)
+            {
+                if (!cell.NearBuilt || !InNearRing(cell)) continue;
+                for (int i = 0; i < cell.TwigCount; i++) yield return cell.Twigs[i];
+            }
+        }
+
         internal IEnumerable<Matrix4x4> RootsForTests()
         {
             foreach (Cell cell in _cells.Values)
@@ -359,7 +369,7 @@ namespace Cosmimera.Bootstrap.Demo
         ///      isClear may be null (nothing to avoid) and must be deterministic; density in [0, 1];
         ///      maxAltitudeM > 0 (grass stops below it: the snow line); maxLat in (0, 1] (|sin latitude| of the polar cap);
         ///      meadow in [0, 1]; blooms has exactly 4 colours when meadow > 0 (ignored otherwise).
-        ///      Optional terrainId selects near groundcover once per cell. Unstamped ground grows clover.
+        ///      Optional terrainId samples four corners per near cell. Unstamped ground grows clover.
         /// Post: Update streams cells in and out and draws them; nothing grows when density == 0; no flowers when
         ///       meadow == 0; this component owns material and destroys it with itself.
         /// Side effects: allocates the clump meshes and a copy of material for the near layer; sets the meadow globals.
@@ -731,9 +741,12 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         // Smooth planet-anchored edge feathering eliminates square 4 m grid seams.
                         float edgeNoise = (Noise(dir * (_config.Radius * 0.25f) + 9.3f) - 0.5f) * 0.65f;
-                        float bx = math.saturate(fx + edgeNoise);
-                        float by = math.saturate(fy - edgeNoise * 0.8f);
-                        habitat = by < 0.5f ? (bx < 0.5f ? c00 : c10) : (bx < 0.5f ? c01 : c11);
+                        // Pin weights at shared edges. Reuse independent uniform samples without advancing the stream.
+                        float bx = fx + edgeNoise * fx * (1f - fx);
+                        float by = fy - edgeNoise * fy * (1f - fy);
+                        bool east = yaw / 360f < bx;
+                        bool north = keep < by * _density;
+                        habitat = north ? (east ? c11 : c01) : (east ? c10 : c00);
                     }
 
                     // Replace some tall blades and fill part of the open meadow with short plants.
@@ -778,7 +791,7 @@ namespace Cosmimera.Bootstrap.Demo
                 bool moss = (l & 1) == 1;
                 float3 dir = CubeSphere.FaceToDirection(face, u0 + span * fx, v0 + span * fy);
                 if (!Ground(cell, dir, fx, fy, out float altitude, out float3 slope)) continue;
-                Matrix4x4 m = Place(dir, altitude + 0.055f, yaw, scale, slope);
+                Matrix4x4 m = Place(dir, altitude + 0.044f, yaw, scale, slope);
                 if (moss)
                 {
                     if (cell.MossCount < cell.Moss.Length) cell.Moss[cell.MossCount++] = m;
@@ -968,8 +981,9 @@ namespace Cosmimera.Bootstrap.Demo
                 if (kind == Cover.ShadeBush)
                 {
                     // V13: Low broad-leaved forest shade shrub with arched overlapping foliage fans.
-                    Vector3 tip = (axis * 0.28f + new Vector3(0f, 0.26f + 0.08f * (i & 1), 0f)) * length;
-                    Leaf(Vector3.zero, tip, side * (0.095f * length), 0.042f, 0.56f);
+                    float rise = 0.16f + 0.16f * (i & 1);
+                    Vector3 tip = (axis * (0.41f - 0.4f * rise) + new Vector3(0f, rise, 0f)) * length;
+                    Leaf(Vector3.zero, tip, side * (0.095f * length), 0.105f * length, 0.62f);
                 }
                 else if (kind == Cover.Clover)
                 {
@@ -1054,11 +1068,13 @@ namespace Cosmimera.Bootstrap.Demo
             idx.AddRange(new[] { f, f + 2, f + 1 });
             // Curled dry leaf resting beside the twig.
             int l = v.Count;
-            P(new Vector3(-0.08f, 0.004f, 0.09f), 0.45f, 0.78f);
-            P(new Vector3(0.0f, 0.032f, 0.14f), 0.96f, 0.78f);
-            P(new Vector3(-0.05f, 0.026f, 0.19f), 0.82f, 0.78f);
-            P(new Vector3(0.07f, 0.012f, 0.18f), 0.64f, 0.78f);
-            idx.AddRange(new[] { l, l + 1, l + 2, l, l + 3, l + 1 });
+            P(new Vector3(-0.08f, -0.005f, 0.09f), 0.45f, 0.78f);
+            P(new Vector3(-0.01f, 0.023f, 0.13f), 0.96f, 0.78f);
+            P(new Vector3(-0.05f, 0.009f, 0.17f), 0.82f, 0.78f);
+            P(new Vector3(0.07f, 0.034f, 0.18f), 0.64f, 0.78f);
+            P(new Vector3(0.02f, -0.003f, 0.09f), 0.38f, 0.78f);
+            idx.AddRange(new[] { l, l + 1, l + 2, l + 2, l + 1, l + 3,
+                l + 3, l + 1, l + 4, l + 4, l + 1, l });
             return ClumpMesh("LitterTwig", v, uv, marks, idx);
         }
 
@@ -1093,7 +1109,7 @@ namespace Cosmimera.Bootstrap.Demo
             return ClumpMesh("RockMoss", v, uv, marks, idx);
         }
 
-        // UV2.x labels blades (0), petals (1) and seed heads (2). All vertices on a head share
+        // UV2.x labels blades (0), ear stems (0.25), petals (1) and seed heads (2). All vertices on a head share
         // the stem tip's bend weight and phase so gusts cannot tear the joint apart.
         // Fixed stream: every clump of a kind shares this mesh.
         internal static Mesh BuildClumpMesh(int blades, int flowers, float spread, ulong state, string name,
@@ -1117,8 +1133,8 @@ namespace Cosmimera.Bootstrap.Demo
                 float random = rng.NextFloat();
                 if (simpleBlades && b < 2)
                 {
-                    Vector3 tip = Blade(vertices, uvs, marks, indices, root, side, lean, height + 0.15f, 0.009f, random);
-                    // V12: Two-tier tapered seed spikelet (7 verts, 8 tris) rooted at exact tip with shared phase.
+                    Vector3 tip = Blade(vertices, uvs, marks, indices, root, side, lean, height + 0.15f, 0.009f, random, earStem: true);
+                    // Two-tier tapered seed spikelet (7 verts, 6 tris) rooted at exact tip with shared phase.
                     int v = vertices.Count;
                     Vector3 across = new Vector3(-side.z, 0f, side.x);
                     Vector3 axis = lean * 0.42f + new Vector3(0f, 0.15f, 0f);
@@ -1242,7 +1258,7 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         private static Vector3 Blade(List<Vector3> vertices, List<Vector2> uvs, List<Vector2> marks, List<int> indices,
-            Vector3 root, Vector3 side, Vector3 lean, float height, float width, float random, bool simple = false)
+            Vector3 root, Vector3 side, Vector3 lean, float height, float width, float random, bool simple = false, bool earStem = false)
         {
             int v = vertices.Count;
             if (simple)
@@ -1275,11 +1291,13 @@ namespace Cosmimera.Bootstrap.Demo
             uvs.Add(new Vector2(random, 0.5f));
             uvs.Add(new Vector2(random, 0.5f));
             uvs.Add(new Vector2(random, 1f));
-            marks.Add(Vector2.zero);
-            marks.Add(Vector2.zero);
-            marks.Add(new Vector2(0f, -1f));
-            marks.Add(new Vector2(0f, 1f));
-            marks.Add(Vector2.zero);
+            // UV1.x = 0.25 keeps blade shading but inherits the ear's winter scale.
+            float stem = earStem ? 0.25f : 0f;
+            marks.Add(new Vector2(stem, 0f));
+            marks.Add(new Vector2(stem, 0f));
+            marks.Add(new Vector2(stem, -1f));
+            marks.Add(new Vector2(stem, 1f));
+            marks.Add(new Vector2(stem, 0f));
             indices.Add(v);
             indices.Add(v + 2);
             indices.Add(v + 1);

@@ -282,6 +282,11 @@ SAMPLER(sampler_CosmiForestFloor);
 float4 _CosmiFloorOrigin; // xyz = tangent map centre, w = 1 + season, 0 when disabled
 float4 _CosmiFloorEast, _CosmiFloorNorth, _CosmiFloorFocus;
 
+float CosmiLitterFade(float distanceM)
+{
+    return 1.0 - smoothstep(10.0, 18.0, distanceM);
+}
+
 half2 CosmiFloorMask(float3 ws)
 {
     float3 delta = ws - _CosmiFloorOrigin.xyz;

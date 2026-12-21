@@ -120,13 +120,13 @@ Shader "Cosmimera/ToonGrass"
                 // V14: Gate 3D micro-litter twigs to canopy floor & rock/root moss tufts to contact mask, matching terrain fade.
                 if (isTwig)
                 {
-                    float litterFade = smoothstep(14.0, 8.0, dist) * smoothstep(0.10, 0.35, floorMask.y) * (1.0 - scorch);
+                    float litterFade = CosmiLitterFade(dist) * smoothstep(0.10, 0.35, floorMask.y) * (1.0 - scorch);
                     size *= litterFade * (1.0 - weather.x * 0.65);
                     if (size <= 0.001) return o;
                 }
                 else if (isMoss)
                 {
-                    float mossFade = smoothstep(13.0, 7.0, dist) * smoothstep(0.16, 0.50, floorMask.x) * (1.0 - scorch);
+                    float mossFade = CosmiLitterFade(dist) * smoothstep(0.16, 0.50, floorMask.x) * (1.0 - scorch);
                     size *= mossFade;
                     if (size <= 0.001) return o;
                 }
@@ -134,7 +134,8 @@ Shader "Cosmimera/ToonGrass"
                 {
                     // Rescale the entire stem and head together. Shore reeds stand above the sward,
                     // alpine grass hugs the slope, winter keeps remnant seed stalks standing, and snow weighs tall stems.
-                    float winterScale = i.bloom.x > 1.5 ? 0.04 : -0.21;
+                    bool earOrStem = i.bloom.x > 1.5 || i.bloom.x == 0.25;
+                    float winterScale = earOrStem ? 0.04 : -0.21;
                     size *= (1.0 + bank * 0.32 - upland * 0.29 + _GrassSeason.y * 0.09 + _GrassSeason.w * winterScale)
                         * (1.0 - weather.x * 0.28 - weather.y * 0.06);
                     // Open space around trunks and favour ferns & shade bushes over sun-loving grass under the crown.
@@ -168,9 +169,9 @@ Shader "Cosmimera/ToonGrass"
                         float along = dot(rel, baseWind);
                         gust = CosmiWindGust(root, up, baseWind);
                         float sway = sin(_Time.y * 2.1 + along * 0.9 + i.uv.x * 6.28) * 0.5 + 0.5;
-                        float stemRes = i.bloom.x > 0.5 ? 1.20 : 1.0;
+                        // Equal displacement at coincident stem, calyx and head vertices.
                         bend = ((0.03 + sway * (0.04 * (1.0 - farSmooth * 0.5)) + gust * 0.20) * windAmp
-                            + vortexBoost * (0.28 + 0.10 * sway) * shelter) * stemRes;
+                            + vortexBoost * (0.28 + 0.10 * sway) * shelter);
                     }
 
                     // V23: Multi-actor parting + trailing velocity wake + damped spring rebound (fallback to _CosmiPlayer).

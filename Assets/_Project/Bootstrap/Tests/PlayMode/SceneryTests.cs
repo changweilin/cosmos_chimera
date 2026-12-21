@@ -18,7 +18,8 @@ namespace Cosmimera.Bootstrap.Tests
         private readonly List<GameObject> _roots = new List<GameObject>();
 
         private GrassField Grass(System.Func<float3, float> altitude, System.Func<float3, bool> isClear, float density,
-            float3 up, ulong seed = 12345, float meadow = 0f)
+            float3 up, ulong seed = 12345, float meadow = 0f, System.Func<float3, string> terrain = null,
+            System.Func<float3> focus = null)
         {
             var root = new GameObject("grass-test");
             _roots.Add(root);
@@ -26,9 +27,9 @@ namespace Cosmimera.Bootstrap.Tests
             Shader shader = Shader.Find("Cosmimera/ToonGrass");
             Assert.That(shader, Is.Not.Null);
             GrassField field = root.AddComponent<GrassField>();
-            field.Configure(config, seed, altitude, isClear, () => config.ToWorld(up, 0f),
+            field.Configure(config, seed, altitude, isClear, focus ?? (() => config.ToWorld(up, 0f)),
                 PlanetLook.GrassMaterial(shader, "verdant_planet", config, 30f, GrassField.RadiusM), density, 20f, 0.9f,
-                meadow, meadow > 0f ? new[] { Color.yellow, Color.white, Color.magenta, Color.blue } : null);
+                meadow, meadow > 0f ? new[] { Color.yellow, Color.white, Color.magenta, Color.blue } : null, terrain);
             return field;
         }
 
@@ -190,6 +191,35 @@ namespace Cosmimera.Bootstrap.Tests
             {
                 view.Dispose();
             }
+        }
+
+        [UnityTest]
+        public IEnumerator V13_V14_forest_edge_and_litter_rebuild_identically_after_streaming_out()
+        {
+            var start = new float3(0f, 0f, Radius);
+            float3 focus = start;
+            int queries = 0;
+            var field = Grass(_ => 5f, null, 1f, math.normalize(start), terrain: d =>
+            {
+                queries++;
+                return d.x > 0.003f ? "forest" : "plain";
+            }, focus: () => focus);
+            yield return Settle();
+            var cells = new List<(float3, bool, int, int)>();
+            field.CopyCellCentresForTests(cells);
+            Assert.That(queries, Is.Positive);
+            Assert.That(queries, Is.EqualTo(4 * cells.FindAll(c => c.Item2).Count));
+            var roots = new HashSet<Matrix4x4>(field.RootsForTests());
+            var twigs = new List<Matrix4x4>(field.TwigsForTests());
+            Assert.That(twigs, Is.Not.Empty);
+            int cover = field.CoverCount;
+            focus = new float3(Radius, 0f, 0f);
+            yield return Settle();
+            focus = start;
+            yield return Settle();
+            Assert.That(field.CoverCount, Is.EqualTo(cover));
+            Assert.That(roots.SetEquals(field.RootsForTests()), Is.True);
+            CollectionAssert.AreEquivalent(twigs, field.TwigsForTests());
         }
 
         [UnityTest]

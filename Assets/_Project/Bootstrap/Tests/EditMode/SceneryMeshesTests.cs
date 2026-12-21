@@ -100,19 +100,19 @@ namespace Cosmimera.Bootstrap.Tests
             Vector3[] points = mesh.vertices;
             Vector2[] wind = mesh.uv;
             Vector2[] marks = mesh.uv2;
-            var tips = new HashSet<(Vector3, Vector2)>();
+            var tips = new HashSet<(Vector3, Vector2, bool)>();
             var phases = new HashSet<float>();
             for (int i = 0; i < points.Length; i++)
             {
-                if (marks[i].x == 0f)
+                if (marks[i].x < 0.5f)
                 {
-                    if (wind[i].y == 1f) tips.Add((points[i], wind[i]));
+                    if (wind[i].y == 1f) tips.Add((points[i], wind[i], marks[i].x == 0.25f));
                     continue;
                 }
 
                 Assert.That(wind[i].y, Is.EqualTo(1f));
                 if (phases.Add(wind[i].x))
-                    Assert.That(tips.Contains((points[i], wind[i])), Is.True, $"detached head at {i}");
+                    Assert.That(tips.Contains((points[i], wind[i], marks[i].x > 1.5f)), Is.True, $"detached winter head at {i}");
             }
 
             Assert.That(phases.Count, Is.EqualTo(heads));

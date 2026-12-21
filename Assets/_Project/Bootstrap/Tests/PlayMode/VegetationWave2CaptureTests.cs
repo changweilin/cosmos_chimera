@@ -229,6 +229,7 @@ namespace Cosmimera.Bootstrap.Tests
                     new Vector4(0.54f, 0.42f, 0.88f, 1f),
                 });
                 var gFlowerMat = PlanetLook.GrassMaterial(grassShader, "verdant_planet", configFlat, 30f, 30f, Season.Spring);
+                gFlowerMat.SetVector("_PoleAxis", Shader.GetGlobalVector("_CosmiPoleAxis"));
                 owned.Add(gFlowerMat);
                 Mesh fMesh = GrassField.BuildClumpMesh(10, 7, 0.4f, 0xF10Eul, "v12_flower_proof");
                 Mesh eMesh = GrassField.BuildClumpMesh(12, 0, 0.42f, 0xC1A5Ful, "v12_ear_proof", simpleBlades: true);
@@ -238,19 +239,19 @@ namespace Cosmimera.Bootstrap.Tests
                 v12Grp.transform.SetParent(stage.transform, false);
                 var fGo = new GameObject("Flowers");
                 fGo.transform.SetParent(v12Grp.transform, false);
-                fGo.transform.localPosition = new Vector3(-0.35f, 0f, 0f);
+                fGo.transform.localPosition = new Vector3(-0.85f, 0f, 0f);
                 fGo.transform.localScale = Vector3.one * 2.2f;
                 fGo.AddComponent<MeshFilter>().sharedMesh = fMesh;
                 fGo.AddComponent<MeshRenderer>().sharedMaterial = gFlowerMat;
                 var eGo = new GameObject("Ears");
                 eGo.transform.SetParent(v12Grp.transform, false);
-                eGo.transform.localPosition = new Vector3(0.55f, 0f, 0f);
+                eGo.transform.localPosition = new Vector3(1.12f, 0f, 0f);
                 eGo.transform.localScale = Vector3.one * 2.2f;
                 eGo.AddComponent<MeshFilter>().sharedMesh = eMesh;
                 eGo.AddComponent<MeshRenderer>().sharedMaterial = gFlowerMat;
                 yield return Frames(2);
-                cam.transform.position = new Vector3(0.05f, 0.88f, -1.65f);
-                cam.transform.LookAt(new Vector3(0.05f, 0.65f, 0f));
+                cam.transform.position = new Vector3(0.05f, 1.72f, -3.65f);
+                cam.transform.LookAt(new Vector3(0.05f, 1.08f, 0f));
                 Shoot(cam, Path.Combine(dir, "v12-flowers-calyx-ears.png"));
                 Rec("v12-flowers-calyx-ears.png");
                 v12Grp.SetActive(false);
@@ -383,9 +384,29 @@ namespace Cosmimera.Bootstrap.Tests
                 RenderSettings.fogEndDistance = 420f;
 
                 // V13/V14 understory & micro-litter close-up
-                session.CaptureGroundForTests(Path.Combine(dir, "v13-understory-edge.png"), toward, 11f, 3.8f);
+                // A cold shader cache can leave the terrain invisible after the fixed settling frames.
+                bool asyncCompilation = ShaderUtil.allowAsyncCompilation;
+                try
+                {
+                    ShaderUtil.allowAsyncCompilation = false;
+                    session.CaptureGroundForTests(Path.Combine(dir, "v13-understory-edge.png"), toward, 11f, 3.8f);
+                }
+                finally { ShaderUtil.allowAsyncCompilation = asyncCompilation; }
                 Rec("v13-understory-edge.png");
-                session.CaptureSwardForTests(Path.Combine(dir, "v14-litter-closeup.png"), toward, 0.58f);
+                var scatter = session.GetComponent<ScatterField>();
+                Matrix4x4 twig = default;
+                float canopy = 0f;
+                foreach (var candidate in session.GetComponent<GrassField>().TwigsForTests())
+                {
+                    float3 root = (Vector3)candidate.GetColumn(3);
+                    float density = scatter.CanopyDensityAt(root);
+                    if (density <= 0.35f || math.abs(density - 0.50f) >= math.abs(canopy - 0.50f)
+                        || math.distance(root, session.PlayerPositionForTests) < 2f) continue;
+                    twig = candidate;
+                    canopy = density;
+                }
+                Assert.That(canopy, Is.GreaterThan(0.35f), "V14 needs an actual, fully visible canopy twig");
+                session.CaptureLitterForTests(Path.Combine(dir, "v14-litter-closeup.png"), twig);
                 Rec("v14-litter-closeup.png");
 
                 // V20 dawn & night sky/far treeline (no grey wash)

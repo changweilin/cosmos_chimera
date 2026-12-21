@@ -78,7 +78,7 @@ Shader "Cosmimera/ToonTerrain"
             // V14: Fade smoothly with camera distance to match the 3D micro-litter ring.
             half3 ForestLitter(half3 soil, float3 ws, float3 up, float amount, float footprint, float contact)
             {
-                float distFade = 1.0 - smoothstep(10.0, 18.0, distance(ws, _WorldSpaceCameraPos));
+                float distFade = CosmiLitterFade(distance(ws, _WorldSpaceCameraPos));
                 amount *= distFade;
                 UNITY_BRANCH if (amount < 0.015 || footprint > 0.055) return soil;
                 float3 p = ws - _PlanetCenter.xyz;

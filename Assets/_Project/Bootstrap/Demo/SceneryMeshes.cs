@@ -362,9 +362,7 @@ namespace Cosmimera.Bootstrap.Demo
                 float reach = 0.27f + rng.NextFloat() * 0.09f;
                 float3 toward = top + new float3(math.cos(a) * reach, 0.24f + rng.NextFloat() * 0.14f, math.sin(a) * reach);
                 float fork = 0.52f + 0.08f * ((b * 3) % ring);
-                Limb(wood, spine, fork, toward, 0.032f - b * 0.002f);
-                // Secondary ascending winter crown twigs for living dormant silhouette.
-                float3 mid = math.lerp(SpineAt(spine, fork), toward, 0.68f);
+                float3 mid = Limb(wood, spine, fork, toward, 0.032f - b * 0.002f);
                 Twig(wood, mid, mid + new float3(math.cos(a + 0.45f) * 0.11f, 0.14f, math.sin(a + 0.45f) * 0.11f), 0.011f);
                 Twig(wood, toward, toward + new float3(math.cos(a - 0.35f) * 0.09f, 0.13f, math.sin(a - 0.35f) * 0.09f), 0.009f);
                 float3 outward = toward - top;
@@ -395,9 +393,10 @@ namespace Cosmimera.Bootstrap.Demo
                 float rise = 0.19f + rng.NextFloat() * 0.07f;
                 // Acute upward-sweeping V-limbs unique to birch.
                 float3 tip = from + new float3(math.cos(a) * reach, rise, math.sin(a) * reach);
-                Tube(wood, new[] { from, math.lerp(from, tip, 0.55f) + new float3(0f, 0.02f, 0f), tip }, 5,
+                float3 joint = math.lerp(from, tip, 0.55f) + new float3(0f, 0.02f, 0f);
+                Tube(wood, new[] { from, joint, tip }, 5,
                     (i, _) => i == 0 ? 0.015f : i == 1 ? 0.010f : 0.005f, BirchBark);
-                Twig(wood, math.lerp(from, tip, 0.6f), tip + new float3(math.cos(a + 0.5f) * 0.06f, 0.09f, math.sin(a + 0.5f) * 0.06f), 0.005f);
+                Twig(wood, joint, tip + new float3(math.cos(a + 0.9f) * 0.06f, 0.09f, math.sin(a + 0.9f) * 0.06f), 0.005f);
             }
 
             float3 top = spine[spine.Length - 1];
@@ -902,7 +901,7 @@ namespace Cosmimera.Bootstrap.Demo
             return new Color(r, g, b, accentFree);
         }
 
-        private static void Limb(Part wood, float3[] spine, float t, float3 toward, float radius)
+        private static float3 Limb(Part wood, float3[] spine, float t, float3 toward, float radius)
         {
             float3 from = SpineAt(spine, t);
             float3 reach = toward - from;
@@ -949,6 +948,7 @@ namespace Cosmimera.Bootstrap.Demo
             Tube(wood, new[] { elbowBack, elbow, spur, spur + lateral * 0.18f + rise }, 4,
                 (i, _) => i == 0 ? radius * 0.62f : radius * (0.57f - (i - 1) * 0.19f), BarkColor);
             Twig(wood, math.lerp(fork, elbow, 0.12f), fork + reach * 0.19f - lateral * 0.32f + rise, radius * 0.34f);
+            return fork;
         }
 
         // A closed tube along `spine`, ending in a point. Sway weight grows with height² so roots stay planted.

@@ -458,6 +458,16 @@ namespace Cosmimera.Bootstrap.Demo
             RenderCameraTo(path);
         }
 
+        internal void CaptureLitterForTests(string path, Matrix4x4 twig)
+        {
+            float3 target = (Vector3)twig.GetColumn(3);
+            float3 up = _rig.Config.ToDirection(target);
+            float3 ahead = math.normalize(math.cross((float3)(Vector3)twig.GetColumn(0), up));
+            float3 eye = target + up * 0.57f - ahead * 0.34f;
+            _rig.Camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye, up));
+            RenderCameraTo(path);
+        }
+
         internal void CaptureTreeForTests(string path, Transform model)
         {
             Transform tree = model.parent;

@@ -45,10 +45,10 @@
 |---|---|---|---|---|
 | V09 | 樹皮與年齡。SceneryMeshes 的 Tube、BarkColor 及 ScatterField 的樹齡著色，增加順幹紋理、枝節和根部苔色 | V01 | 同一樹種幼株、成熟、老樹的近照可辨。轉動與風擺時紋理不游移，折枝接點不露縫（`Logs/V09-V18/forest-v7/v09-ages-*.png`；隨螢幕像素覆蓋淡出的樹皮細裂紋、枝領內埋收斂無接縫、根部苔色漸層、三段樹齡與白樺深色皮孔保留；`Broadleaf_0` 5740 verts） | ✅ |
 | V10 | 樹冠疏密與負空間。調整 EmitCrown、CrownBlade 的枝端分布、葉簇朝向和頂部外露枝條 | V01 | 正面、仰視、俯視及逆光下，樹冠有透光間隙，避免球殼、規則放射與重複片狀輪廓（`Logs/V09-V18/forest-v7/v10-{front,upward,topdown,backlit}.png`；保留細枝末端厚度，葉片與投影共用 UV3 曲線，PC 前向渲染以 AlphaToMask 平滑葉緣，圖集採用目前管線的 MSAA；`Birch_0` 4004 verts） | ✅ |
-| V11 | 樹種剪影與冬季骨架。區分柳、樺、闊葉、針葉、棕櫚和枯木的分枝與下垂方式 | V09、V10 | 同比例樹種圖板加冬季近遠景。避免所有落葉樹共用同一枯幹外觀，保持原碰撞及樹種判定（`Logs/V11-V26/captures/v11-{species-live,winter-skeletons}.png`、`v25-season-winter.png`；新增 `BuildBare` 與遠景 `BareBroadleaf`/`BareBirch`/`BareWillow`，冬季 6 槽對應原樹種並維持 `Birch`/`Snag` 近遠高比；Deck 800p 與人工選圖待後續） | ✅ |
-| V12 | 草葉、花萼與花穗細化。GrassField、ToonGrass.shader，按距離分配曲面細節和葉脈 | V02、V06 | 低機位能看到不同花型及草葉弧度，強風時花心不脫節，外圈無閃爍且頂點成本有記錄（`Logs/V11-V26/captures/v12-flowers-calyx-ears.png`、`v21-{calm,gale-0,gale-1}.png`；4 種花型＋3 萼片綠花萼緊貼花瓣無空隙、雙層 7 頂點花穗、外圈 `farSmooth` 降閃爍與冬季殘穗；`dense_forest` warm 3.77M tris vs V09–V18 3.98M；Deck 800p 待測） | ✅ |
-| V13 | 林下群落與林緣過渡。GrassField 的 CoverFor、BuildNear，混合蕨類、三葉草、耐陰矮叢與林窗 | V04、V06 | 穿越林外、樹下、空地和密林無方格邊界。同種子繞回分布一致，避免逐格增加昂貴地形查詢（`Logs/V11-V26/captures/v13-understory-edge.png`；四角 `_terrainId` 噪聲羽化林緣、新增 `ShadeBush` 混合蕨類／三葉草與林窗，`ForestFloor.SampleCanopyAt` O(1) 零 GC；Deck 800p 待測） | ✅ |
-| V14 | 近景落葉、枯枝、倒木碎屑與石縫苔。銜接 ForestLitter、ForestFloor 與近圈實例 | V05、V13 | 只在需要視差處加少量立體物件。貼地、無重影或閃面，地表與立體層淡化一致，不新增碰撞或可拾取物（`Logs/V11-V26/captures/v14-litter-closeup.png`；剛性 `LitterTwig` (`-7`) 與 `RockMoss` (`-8`) 依 `floorMask`／距離／焦痕淡出，與 `ToonTerrain` `ForestLitter` 10–18 m 同步且無風擺／無碰撞；Deck 800p 待測） | ✅ |
+| V11 | 樹種剪影與冬季骨架。區分柳、樺、闊葉、針葉、棕櫚和枯木的分枝與下垂方式 | V09、V10 | 同比例樹種圖板加冬季近遠景。避免所有落葉樹共用同一枯幹外觀，保持原碰撞及樹種判定（`Logs/V11-14/captures/v11-{species-live,winter-skeletons}.png`、`v25-season-winter.png`；冬枝接至實際分叉點，`BuildBare` 與遠景 `BareBroadleaf`/`BareBirch`/`BareWillow`，冬季 6 槽對應原樹種並維持 `Birch`/`Snag` 近遠高比；Deck 800p 與人工選圖待後續） | ✅ |
+| V12 | 草葉、花萼與花穗細化。GrassField、ToonGrass.shader，按距離分配曲面細節和葉脈 | V02、V06 | 低機位能看到不同花型及草葉弧度，強風時花心不脫節，外圈無閃爍且頂點成本有記錄（`Logs/V11-14/captures/v12-flowers-calyx-ears.png`、`v21-{calm,gale-0,gale-1}.png`；4 種花型＋3 萼片綠花萼緊貼花瓣無空隙、雙層 7 頂點花穗、外圈 `farSmooth` 降閃爍與冬季殘穗；莖與花穗共用風移和冬季縮放，基礎草叢 54 頂點、近圈每叢 42–70、花叢 190–210；Deck 800p 待測） | ✅ |
+| V13 | 林下群落與林緣過渡。GrassField 的 CoverFor、BuildNear，混合蕨類、三葉草、耐陰矮叢與林窗 | V04、V06 | 穿越林外、樹下、空地和密林無方格邊界。同種子繞回分布一致，避免逐格增加昂貴地形查詢（`Logs/V11-14/captures/v13-understory-edge.png`；每格 4 次 `_terrainId` 查詢，依四角權重混合林緣、新增 `ShadeBush` 混合蕨類／三葉草與林窗，`ForestFloor.SampleCanopyAt` O(1) 零 GC；Deck 800p 待測） | ✅ |
+| V14 | 近景落葉、枯枝、倒木碎屑與石縫苔。銜接 ForestLitter、ForestFloor 與近圈實例 | V05、V13 | 只在需要視差處加少量立體物件。貼地、無重影或閃面，地表與立體層淡化一致，不新增碰撞或可拾取物（`Logs/V11-14/captures/v14-litter-closeup.png`；剛性 `LitterTwig` (`-7`) 與 `RockMoss` (`-8`) 依 `floorMask`／距離／焦痕淡出，與 `ForestLitter` 共用 10–18 m 淡化，立體層另受 14 m 近圈限制且無風擺／無碰撞；Deck 800p 待測） | ✅ |
 
 ## C　材質、光影與空氣感
 
