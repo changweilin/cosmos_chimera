@@ -26,6 +26,14 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 FireAftermath(ev);
+                // V26: Burst matching leaves/embers on wind-gust hits or destruction of foliage.
+                if (_weatherView != null && _worldObjects.TryGet(ev.ObjectId, out DestructibleCandidate vegCand) &&
+                    (ev.Kind == ObjectEventKind.Destroyed || (ev.Reactions & ObjectReaction.Gust) != 0) &&
+                    (vegCand.Composition.Dominant.Id == "wood" || vegCand.Composition.Dominant.Id == "plant"))
+                {
+                    bool burnt = ev.Kind == ObjectEventKind.Destroyed && ev.Cause == DestroyCause.Burnt;
+                    _weatherView.EmitTreeBurst(vegCand.Center, _rig.Config.ToDirection(vegCand.Center), burnt, _planetSeason ?? Season.Summer);
+                }
                 if (ev.Kind != ObjectEventKind.Destroyed)
                 {
                     ShoveObject(ev);

@@ -15,6 +15,7 @@ namespace Cosmimera.Bootstrap.Demo
     {
         private static readonly int IceWeatherId = Shader.PropertyToID("_IceWeather");
         private static readonly int SceneryWeatherId = Shader.PropertyToID("_CosmiSceneryWeather");
+        private static readonly int WeatherActiveId = Shader.PropertyToID("_CosmiWeatherActive");
         private static readonly int MazeExoticId = Shader.PropertyToID("_MazeExotic");
         private static readonly int SurfaceWeatherId = Shader.PropertyToID("_SurfaceWeather");
         private static readonly int DuneWeatherId = Shader.PropertyToID("_DuneWeather");
@@ -196,7 +197,7 @@ namespace Cosmimera.Bootstrap.Demo
             if ((ev.Reactions & ObjectReaction.Blasted) != 0) _fireView.Blast(c.Center, up);
             if (ev.Kind != ObjectEventKind.Destroyed || ev.Cause != DestroyCause.Burnt) return;
             float ground = _surface != null ? _surface.GroundAltitude(up) : 0f;
-            _fireView.Scorch(_rig.Config.ToWorld(up, ground), up, math.max(0.4f, c.HitRadiusM), FireRules.KindOf(c.Composition));
+            _fireView.Scorch(_rig.Config.ToWorld(up, ground), up, math.max(0.4f, c.HitRadiusM), FireRules.KindOf(c.Composition), ev.ObjectId);
         }
 
         private void DrawStrikes(float3 playerDirection)
@@ -299,6 +300,70 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        // V23: Bounded multi-actor grass parting (player + follower + nearest visible creatures) and leaf-step puffs.
+        private void TickVegetationInteraction()
+        {
+            if (_rig == null || _rig.Character == null) return;
+            float3 player = PlayerPosition();
+            if (_grassField != null)
+            {
+                _bendersBuffer.Clear();
+                _bendersBuffer.Add(new GrassField.GrassBender { Position = player, RadiusM = 0.95f });
+                if (_followerViewRoot != null && _followerViewRoot.activeSelf && _bendersBuffer.Count < 8)
+                {
+                    float3 fp = _followerViewRoot.transform.position;
+                    if (math.distancesq(fp, player) <= 256f)
+                        _bendersBuffer.Add(new GrassField.GrassBender { Position = fp, RadiusM = 0.85f });
+                }
+
+                if (_encounter != null)
+                {
+                    var units = _encounter.Units;
+                    for (int i = 0; i < units.Count && _bendersBuffer.Count < 8; i++)
+                    {
+                        EncounterUnit u = units[i];
+                        if (!u.Fielded || u.IsHidden || u.Combatant.IsFainted) continue;
+                        if (math.distancesq(u.Position, player) > 256f) continue;
+                        _bendersBuffer.Add(new GrassField.GrassBender { Position = u.Position, RadiusM = math.max(0.65f, u.BodyRadiusM * 1.15f) });
+                    }
+                }
+
+                _grassField.SetBenders(_bendersBuffer);
+            }
+
+            if (_weatherView != null && _scatterField != null && !IsInsideAnyInterior && _playerWaterDepthM <= 0.05f &&
+                _rig.Character.IsGrounded)
+            {
+                if (!math.all(math.isfinite(_lastStepPos)))
+                {
+                    _lastStepPos = player;
+                }
+                else
+                {
+                    float stepDist = math.distance(player, _lastStepPos);
+                    if (stepDist > 5f)
+                    {
+                        _lastStepPos = player;
+                        _stepAccumM = 0f;
+                    }
+                    else if (stepDist > 0.02f)
+                    {
+                        _stepAccumM += stepDist;
+                        float3 moveDir = player - _lastStepPos;
+                        _lastStepPos = player;
+                        if (_stepAccumM >= 1.2f)
+                        {
+                            _stepAccumM = 0f;
+                            if (_scatterField.CanopyDensityAt(player) > 0.12f)
+                            {
+                                _weatherView.EmitStepLeaves(player, _rig.Config.ToDirection(player), moveDir, _planetSeason ?? Season.Summer);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         private void UpdateSurfaceWeather(WeatherProfile profile, WeatherState state, WeatherState mazeState)
         {
             // Instanced grass and cached prop materials follow the same deposits without per-renderer updates.
@@ -311,6 +376,13 @@ namespace Cosmimera.Bootstrap.Demo
                 math.saturate(cover.x + state.SnowPermille * 0.00018f),
                 math.saturate(cover.y + state.RainPermille * 0.00065f),
                 math.saturate(cover.z + state.SandPermille * 0.00025f), cover.w));
+            // V19/V24: Active precipitation vs lingering deposits + snow-shake gust impulse.
+            float liveRain = state.RainPermille * 0.001f;
+            float liveSnow = state.SnowPermille * 0.001f;
+            float liveSand = state.SandPermille * 0.001f;
+            float canopyShake = cover.x > 0.15f && (_playerGust > 0.52f || state.WindPermille > 550)
+                ? math.saturate(_playerGust) : 0f;
+            Shader.SetGlobalVector(WeatherActiveId, new Vector4(liveRain, liveSnow, liveSand, canopyShake));
             if (_terrainMaterial != null)
             {
                 _terrainMaterial.SetFloat(SaltSprayId, state.Exotic == WeatherKind.SaltSpray ? state.ExoticStrengthPermille * 0.001f : 0f);
@@ -405,8 +477,14 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 bool foliage = _worldObjects != null && _worldObjects.HasFoliage(direction, DebrisFoliageReachM);
                 bool settlement = _nearSettlement != null && _nearSettlement(direction);
+                float canopyShare = _scatterField != null ? _scatterField.CanopyDensityAt(player) : 0f;
+                float meadowShare = _grassMeadowStrength > 0f ? GrassField.MeadowAt(_rig.Config, direction, _grassMeadowStrength) : 0f;
+                float waterDeposit = _playerWeather.GroundCoverPermille(GroundDeposit.Water) * 0.001f;
+                float snowDeposit = _playerWeather.GroundCoverPermille(GroundDeposit.Snow) * 0.001f;
+                bool underwater = _playerWaterDepthM > FieldUtilityRules.DiveDepthThresholdM;
                 _weatherView.Apply(player, PlanetFrame.FromUp(direction), state, volcanic, windTangent,
-                    gust, foliage, settlement);
+                    gust, foliage, settlement, IsInsideAnyInterior, underwater, canopyShare, meadowShare,
+                    waterDeposit, snowDeposit, _planetSeason ?? Season.Summer, _grassBlooms);
             }
 
             float cloud = math.max(_baseCloud, state.CloudsPermille / 1000f);

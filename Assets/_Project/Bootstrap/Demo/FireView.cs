@@ -36,13 +36,19 @@ namespace Cosmimera.Bootstrap.Demo
 
         private struct Scar
         {
+            public long ObjectId;
             public GameObject Go;
+            public Vector3 Ground;
+            public float RadiusM;
             public float Until;
         }
 
         private const int MaxFires = 20;
         private const int MaxLights = 6;
+        private const int MaxScorchGlobals = 8;
         private const float ScarSeconds = 240f;
+        private static readonly int ScorchId = Shader.PropertyToID("_CosmiScorch");
+        private static readonly int ScorchCountId = Shader.PropertyToID("_CosmiScorchCount");
 
         private readonly Transform _root;
         private readonly Material _flame;
@@ -52,8 +58,11 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Mesh _charTrunkMesh;
         private readonly Slot[] _slots = new Slot[MaxFires];
         private readonly List<Scar> _scars = new List<Scar>();
+        private readonly Vector4[] _scorchBuf = new Vector4[MaxScorchGlobals];
         private readonly ParticleSystem _blast;
         private readonly ParticleSystem _blastSmoke;
+        private readonly ParticleSystem _extinguishPuff;
+        private bool _scorchDirty;
         private float _clock;
         private float _darkness;
 
@@ -73,12 +82,15 @@ namespace Cosmimera.Bootstrap.Demo
             _blast = Burst("Blast fireball", _flame, 60, new Color(1f, 0.85f, 0.45f), new Color(1f, 0.25f, 0.05f), 2.4f, 9f, 0.7f);
             _blastSmoke = Burst("Blast smoke", _smoke, 30, new Color(0.12f, 0.1f, 0.1f, 0.85f), new Color(0.2f, 0.18f, 0.17f, 0.7f),
                 3.2f, 3.5f, 5f);
+            _extinguishPuff = Burst("Extinguish steam", _smoke, 24, new Color(0.76f, 0.78f, 0.82f, 0.55f),
+                new Color(0.32f, 0.30f, 0.32f, 0.38f), 1.6f, 2.2f, 1.8f);
         }
 
         /// <summary>Releases materials and the disc mesh.</summary>
         /// <remarks>Pre: none. Post: assets destroyed. Side effects: destroys assets.</remarks>
         internal void Dispose()
         {
+            Shader.SetGlobalFloat(ScorchCountId, 0f);
             Object.Destroy(_flame);
             Object.Destroy(_smoke);
             Object.Destroy(_scorch);
@@ -120,7 +132,23 @@ namespace Cosmimera.Bootstrap.Demo
                 if (_clock < _scars[i].Until) continue;
                 Object.Destroy(_scars[i].Go);
                 _scars.RemoveAt(i);
+                _scorchDirty = true;
             }
+
+            if (_scorchDirty) PublishScorches();
+        }
+
+        private void PublishScorches()
+        {
+            _scorchDirty = false;
+            int n = math.min(_scars.Count, MaxScorchGlobals);
+            for (int i = 0; i < n; i++)
+            {
+                Scar s = _scars[_scars.Count - 1 - i];
+                _scorchBuf[i] = new Vector4(s.Ground.x, s.Ground.y, s.Ground.z, s.RadiusM);
+            }
+            Shader.SetGlobalFloat(ScorchCountId, n);
+            if (n > 0) Shader.SetGlobalVectorArray(ScorchId, _scorchBuf);
         }
 
         /// <summary>Plays a kerosene blast: a fireball and a column of black smoke.</summary>
@@ -135,9 +163,18 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Leaves scorched ground (and a charred trunk for a tree) where an object burnt down.</summary>
         /// <remarks>Pre: up unit; radiusM &gt; 0. Post: the scar fades after ScarSeconds. Side effects: GameObjects.</remarks>
-        internal void Scorch(float3 ground, float3 up, float radiusM, FireKind kind)
+        internal void Scorch(float3 ground, float3 up, float radiusM, FireKind kind, long objectId = -1)
         {
             Contract.Requires(radiusM > 0f, "radiusM must be > 0");
+            // V26: Never stack duplicate scorch scars for the same burnt object id.
+            if (objectId >= 0)
+            {
+                for (int i = 0; i < _scars.Count; i++)
+                {
+                    if (_scars[i].ObjectId == objectId) return;
+                }
+            }
+
             var go = new GameObject("Scorch");
             go.transform.SetParent(_root, false);
             go.transform.SetPositionAndRotation(ground + up * 0.04f, Quaternion.FromToRotation(Vector3.up, (Vector3)up));
@@ -158,7 +195,8 @@ namespace Cosmimera.Bootstrap.Demo
                 trunk.AddComponent<MeshRenderer>().sharedMaterial = CharMaterial();
             }
 
-            _scars.Add(new Scar { Go = go, Until = _clock + ScarSeconds });
+            _scars.Add(new Scar { ObjectId = objectId, Go = go, Ground = ground, RadiusM = r, Until = _clock + ScarSeconds });
+            PublishScorches();
         }
 
         private Material _char;
@@ -198,8 +236,19 @@ namespace Cosmimera.Bootstrap.Demo
             return null;
         }
 
-        private static void Release(Slot s)
+        private void Release(Slot s)
         {
+            // V26: Emit a light steam/smoke puff if a fire is extinguished before leaving a scar.
+            bool scarred = false;
+            for (int i = 0; i < _scars.Count; i++)
+            {
+                if (_scars[i].ObjectId == s.Id) { scarred = true; break; }
+            }
+            if (!scarred && _extinguishPuff != null)
+            {
+                _extinguishPuff.transform.SetPositionAndRotation(s.Root.transform.position, s.Root.transform.rotation);
+                _extinguishPuff.Emit(10);
+            }
             s.Id = -1;
             s.Flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             s.Smoke.Stop(true, ParticleSystemStopBehavior.StopEmitting);

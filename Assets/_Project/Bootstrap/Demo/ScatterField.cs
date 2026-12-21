@@ -28,21 +28,23 @@ namespace Cosmimera.Bootstrap.Demo
     /// </remarks>
     public sealed class ScatterField : MonoBehaviour
     {
-        internal readonly struct Palette
+        public readonly struct Palette
         {
             public readonly Color Color;  // crown, rock body, crystal, leaves or grass blades
             public readonly Color Accent; // trunk, shrub stems or canes
             public readonly Color Top;    // what settles on upward faces: sunlit leaves, moss, snow, ash; crystal tips; grass plumes
             public readonly float Glow;   // self-lit crystals
             public readonly float Sway;   // metres of lean per metre of height for parts that ride on a plant (Role.Bloom)
+            public readonly float SurfaceKind; // 0 = organic/stone, 1 = crystal, 2 = metal
 
-            public Palette(Color color, Color accent, Color top, float glow = 0f, float sway = 0f)
+            public Palette(Color color, Color accent, Color top, float glow = 0f, float sway = 0f, float surfaceKind = 0f)
             {
                 Sway = sway;
                 Color = color;
                 Accent = accent;
                 Top = top;
                 Glow = glow;
+                SurfaceKind = surfaceKind;
             }
         }
 
@@ -61,6 +63,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             /// <summary>Small bright parts that ride on a plant: blossoms, seed heads, mushroom caps.</summary>
             Bloom = 8,
+
+            /// <summary>Metallic ores and alloys: resist soggy dirt darkening and reflect base-tinted highlights.</summary>
+            Metal = 9,
         }
 
         /// <summary>Distance (m) from the focus within which every item is a full object with its collider.</summary>
@@ -195,9 +200,10 @@ namespace Cosmimera.Bootstrap.Demo
             public readonly Palette A, B;
             public readonly Palette[] VariantsB; // per-item choice for sub-mesh 1 (gem and blossom colours); null = B
             public readonly Look[] Forms; // per-item choice of the whole look (see Form); null = this look
+            public readonly bool Bare;    // V11: species-distinct winter bare skeleton (1 submesh wood)
 
             public Look(SceneryArchetype archetype, Role roleA, Palette a, Role roleB = Role.Leaf, Palette b = default,
-                Palette[] variantsB = null)
+                Palette[] variantsB = null, bool bare = false)
             {
                 Archetype = archetype;
                 RoleA = roleA;
@@ -206,6 +212,7 @@ namespace Cosmimera.Bootstrap.Demo
                 B = b;
                 VariantsB = variantsB;
                 Forms = null;
+                Bare = bare;
             }
 
             private Look(Look first, Look[] forms)
@@ -217,6 +224,7 @@ namespace Cosmimera.Bootstrap.Demo
                 B = first.B;
                 VariantsB = first.VariantsB;
                 Forms = forms;
+                Bare = first.Bare;
             }
 
             // A form listed twice is drawn twice as often.
@@ -229,7 +237,8 @@ namespace Cosmimera.Bootstrap.Demo
         private static Look Form(Look look, uint hash) =>
             look.Forms == null ? look : look.Forms[(int)((hash >> 12) % (uint)look.Forms.Length)];
 
-        private static Palette P(Color color, Color top, float glow = 0f, float sway = 0f) => new Palette(color, color, top, glow, sway);
+        private static Palette P(Color color, Color top, float glow = 0f, float sway = 0f, float surfaceKind = 0f) =>
+            new Palette(color, color, top, glow, sway, surfaceKind);
 
         private static Color Mix(Color a, int rgb, float t) => Color.Lerp(a, C(rgb), t);
 
@@ -245,9 +254,12 @@ namespace Cosmimera.Bootstrap.Demo
             return Look.OneOf(forms);
         }
 
-        private static Look Ore(Theme theme, int host, int ore, int oreTop, float glow) =>
+        private static Look Ore(Theme theme, int host, int ore, int oreTop, float glow, bool metallic = false) =>
             new Look(SceneryArchetype.Outcrop, Role.Rock, P(Mix(theme.Rock, host, 0.5f), theme.RockTop),
-                Role.Crystal, P(C(ore), C(oreTop), glow));
+                metallic ? Role.Metal : Role.Crystal, P(C(ore), C(oreTop), glow, 0f, metallic ? 2f : 1f));
+
+        private static Look BareTree(Theme theme, SceneryArchetype archetype, Color bark) =>
+            new Look(archetype, Role.Bark, P(bark, theme.RockTop), bare: true);
 
         private static Look Tree(Theme theme, SceneryArchetype archetype, Color leaf, Color top)
         {
@@ -265,9 +277,12 @@ namespace Cosmimera.Bootstrap.Demo
                 case "broadleaf":
                     if (theme.Bare)
                     {
-                        // The bare-limbed mesh is the snag's; living bark (not a snag's grey) and snow on the limbs
-                        // tell a dormant tree from a dead one.
-                        return new Look(SceneryArchetype.Snag, Role.Bark, P(theme.Bark, theme.RockTop));
+                        // V11: Keep the exact same 6-slot cadence as summer so every dormant tree matches its summer species.
+                        if (planetTypeId == "twilight_planet") return BareTree(theme, SceneryArchetype.Umbrella, theme.Bark);
+                        Look bareBroad = BareTree(theme, SceneryArchetype.Broadleaf, theme.Bark);
+                        Look bareBirch = BareTree(theme, SceneryArchetype.Birch, Mix(theme.Bark, 0xE8E4DA, 0.8f));
+                        Look bareWillow = BareTree(theme, SceneryArchetype.Willow, theme.Bark);
+                        return Look.OneOf(bareBroad, bareBroad, bareBroad, bareBirch, bareBirch, bareWillow);
                     }
 
                     // The twilight planet keeps its flat-topped silhouette: its trees are part of the planet's look.
@@ -336,14 +351,14 @@ namespace Cosmimera.Bootstrap.Demo
                 case "crystal":
                     return new Look(SceneryArchetype.CrystalCluster, Role.Crystal, P(theme.Crystal, theme.CrystalTop, theme.CrystalGlow));
                 case "ore_gold":
-                    return Ore(theme, 0xB8A890, 0xFFC830, 0xFFF2A0, 0.15f);
+                    return Ore(theme, 0xB8A890, 0xFFC830, 0xFFF2A0, 0.15f, metallic: true);
                 case "ore_silver":
-                    return Ore(theme, 0x70747C, 0xDCE4EC, 0xFFFFFF, 0.1f);
+                    return Ore(theme, 0x70747C, 0xDCE4EC, 0xFFFFFF, 0.1f, metallic: true);
                 case "ore_copper":
                     // Top = verdigris on the weathered faces.
-                    return Ore(theme, 0x8A6A5A, 0xC8703A, 0x4FB09A, 0f);
+                    return Ore(theme, 0x8A6A5A, 0xC8703A, 0x4FB09A, 0f, metallic: true);
                 case "ore_iron":
-                    return Ore(theme, 0x6A4A44, 0x8A3A2A, 0xC86A3A, 0f);
+                    return Ore(theme, 0x6A4A44, 0x8A3A2A, 0xC86A3A, 0f, metallic: true);
                 case "coal_seam":
                     return Ore(theme, 0x4A4640, 0x1C1C20, 0x3A3A44, 0f);
                 case "oil_shale":
@@ -451,10 +466,13 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly HashSet<long> _wanted = new HashSet<long>();
         private readonly List<long> _stale = new List<long>();
         private readonly Queue<long> _pending = new Queue<long>();
-        // Items handed to ObjectPhysics (woken rigidbodies): no longer streamed, never rebuilt at their home spot.
+        // Items handed to ObjectPhysics (woken rigidbodies) or explicitly removed: never rebuilt as ghosts.
         private readonly HashSet<long> _detached = new HashSet<long>();
+        private readonly HashSet<long> _removed = new HashSet<long>();
         private readonly Dictionary<(Color, Color, Role), Material> _materials = new Dictionary<(Color, Color, Role), Material>();
         private readonly Dictionary<int, Mesh> _meshes = new Dictionary<int, Mesh>();
+        private static readonly int SeasonId = Shader.PropertyToID("_CosmiSeason");
+        private bool _ownsSeasonGlobal;
         private float3 _lastFocus;
         private float _nextRefresh;
         private bool _configured;
@@ -516,10 +534,27 @@ namespace Cosmimera.Bootstrap.Demo
             _planner = planner;
             _floor?.Release();
             _floor = new ForestFloor(season);
+            _removed.Clear();
             _assetOverrides = assetOverrides;
             _regionHint = ArchitectureMeshes.PlanetStyleFor(planetTypeId, 0).Tradition.ToString();
             Theme theme = planetTypeId != null && Themes.TryGetValue(planetTypeId, out Theme t) ? t : Themes["verdant_planet"];
-            theme = theme.In(season, PlanetLook.SnowColor(planetTypeId));
+            // V25: Seasonless worlds (lava, ice crystal, metal) preserve their authored palette regardless of season argument.
+            bool hasSeasons = Seasons.ForPlanet(0, planetTypeId).HasValue;
+            if (hasSeasons)
+            {
+                theme = theme.In(season, PlanetLook.SnowColor(planetTypeId));
+                Shader.SetGlobalVector(SeasonId, new Vector4(
+                    season == Season.Spring ? 1f : 0f,
+                    season == Season.Summer ? 1f : 0f,
+                    season == Season.Autumn ? 1f : 0f,
+                    season == Season.Winter ? 1f : 0f));
+                _ownsSeasonGlobal = true;
+            }
+            else
+            {
+                Shader.SetGlobalVector(SeasonId, Vector4.zero);
+                _ownsSeasonGlobal = false;
+            }
             _looks = new Look[planner.Kinds.Count];
             _geodeKind = -1;
             for (int k = 0; k < _looks.Length; k++)
@@ -549,6 +584,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public void Remove(long key)
         {
+            _removed.Add(key);
             _floor?.Remove(key);
             ItemGone?.Invoke(key);
             if (!_live.TryGetValue(key, out List<GameObject> objects) || objects.Count == 0)
@@ -600,12 +636,15 @@ namespace Cosmimera.Bootstrap.Demo
         ///       (body = crown / rock / cap, accent = trunk or stalk, top = what settles on upward faces).
         /// Side effects: caches the cell in the planner.
         /// </remarks>
+        internal float CanopyDensityAt(float3 worldPos) => _floor != null ? _floor.SampleCanopyAt(worldPos) : 0f;
+
         internal bool TryGetFarItem(long key, out ScatterItem item, out FarShape shape, out Color body, out Color accent,
             out Color top)
         {
             shape = FarShape.None;
             body = accent = top = default;
-            if (_detached.Contains(key) || !_planner.TryGetItem(key, out item) || (_isDestroyed != null && _isDestroyed(key)))
+            if (_detached.Contains(key) || _removed.Contains(key) || !_planner.TryGetItem(key, out item) ||
+                (_isDestroyed != null && _isDestroyed(key)))
             {
                 item = default;
                 return false;
@@ -613,6 +652,21 @@ namespace Cosmimera.Bootstrap.Demo
 
             uint hash = Hash(item.CellKey);
             Look look = Form(_looks[item.KindIndex], hash);
+            if (look.Bare)
+            {
+                shape = look.Archetype switch
+                {
+                    SceneryArchetype.Birch => FarShape.BareBirch,
+                    SceneryArchetype.Willow => FarShape.BareWillow,
+                    SceneryArchetype.Broadleaf or SceneryArchetype.Umbrella => FarShape.BareBroadleaf,
+                    _ => FarShape.Snag,
+                };
+                body = look.A.Color;
+                top = look.A.Top;
+                accent = look.A.Color;
+                return true;
+            }
+
             shape = look.Archetype switch
             {
                 SceneryArchetype.Broadleaf or SceneryArchetype.Willow => FarShape.Broadleaf,
@@ -665,7 +719,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void BuildCell(long key)
         {
             using var _ = BuildCellMarker.Auto();
-            if (_detached.Contains(key) || !_planner.TryGetItem(key, out ScatterItem item) ||
+            if (_detached.Contains(key) || _removed.Contains(key) || !_planner.TryGetItem(key, out ScatterItem item) ||
                 (_isDestroyed != null && _isDestroyed(key)))
             {
                 // Share an immutable empty list so empty cells avoid heap allocations while preserving _live's test contract.
@@ -685,7 +739,8 @@ namespace Cosmimera.Bootstrap.Demo
             root.transform.rotation = Quaternion.LookRotation((Vector3)frame.North, (Vector3)frame.Up) *
                                       Quaternion.AngleAxis(item.YawDeg, Vector3.up);
             Build(root.transform, item, _looks[item.KindIndex]);
-            bool bare = Form(_looks[item.KindIndex], Hash(item.CellKey)).Archetype == SceneryArchetype.Snag;
+            Look form = Form(_looks[item.KindIndex], Hash(item.CellKey));
+            bool bare = form.Bare || form.Archetype == SceneryArchetype.Snag;
             _floor.Add(key, world, item.Shape, item.SizeM, bare);
             objects.Add(root);
             NearVisibilityChanged?.Invoke(key, true);
@@ -749,7 +804,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            Mesh mesh = MeshFor(look.Archetype, hash);
+            Mesh mesh = MeshFor(look.Archetype, hash, look.Bare);
             // Rocks keep the rule layer's size on every axis; everything that grows varies a little in girth.
             // Living trees also express age (sapling slender → ancient full) and health (ailing sparser canopy).
             float visualGirth = VisualGirth(item);
@@ -863,14 +918,14 @@ namespace Cosmimera.Bootstrap.Demo
             modelTransform.localRotation = Quaternion.Euler(tiltX, 0f, tiltZ);
         }
 
-        private Mesh MeshFor(SceneryArchetype archetype, uint hash)
+        private Mesh MeshFor(SceneryArchetype archetype, uint hash, bool bare = false)
         {
             using var _ = MeshForMarker.Auto();
             int variant = (int)(hash % (uint)SceneryMeshes.VariantCount(archetype));
-            int id = (int)archetype * 16 + variant;
+            int id = (int)archetype * 16 + variant + (bare ? 1024 : 0);
             if (!_meshes.TryGetValue(id, out Mesh mesh))
             {
-                mesh = SceneryMeshes.Build(archetype, variant);
+                mesh = bare ? SceneryMeshes.BuildBare(archetype, variant) : SceneryMeshes.Build(archetype, variant);
                 _meshes[id] = mesh;
             }
 
@@ -891,16 +946,17 @@ namespace Cosmimera.Bootstrap.Demo
                     m = role switch
                     {
                         // Bark's accent is the root-flare moss/ground tone on living trees and dark lenticel dashes on birch.
-                        Role.Bark => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.85f, TreeSway, 0f, 0f),
-                        Role.Leaf => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.85f, TreeSway, 0.55f, 0f),
-                        Role.Rock => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.8f, 0f, 0f, 0f),
-                        Role.Cane => PlanetLook.SceneryMaterial(_sceneryShader, color, Tone(color, 0.6f), 0.7f, CaneSway, 0.2f, 0f),
+                        Role.Bark => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.85f, TreeSway, 0f, 0f, 0f),
+                        Role.Leaf => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.85f, TreeSway, 0.55f, 0f, 0f),
+                        Role.Rock => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.8f, 0f, 0f, 0f, 0f),
+                        Role.Cane => PlanetLook.SceneryMaterial(_sceneryShader, color, Tone(color, 0.6f), 0.7f, CaneSway, 0.2f, 0f, 0f),
                         // Accent = the dry tone the blade tips fade to.
-                        Role.Blade => PlanetLook.SceneryMaterial(_sceneryShader, color, Color.Lerp(color, kind.Top, 0.6f), 0.8f, GrassSway, 0.6f, 0f),
-                        Role.Plume => PlanetLook.SceneryMaterial(_sceneryShader, color, Color.white, 0.5f, GrassSway, 0.8f, 0f),
-                        Role.Still => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.8f, 0f, 0.15f, 0f),
-                        Role.Bloom => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.9f, kind.Sway, 0.5f, kind.Glow),
-                        _ => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.7f, 0f, 0f, kind.Glow),
+                        Role.Blade => PlanetLook.SceneryMaterial(_sceneryShader, color, Color.Lerp(color, kind.Top, 0.6f), 0.8f, GrassSway, 0.6f, 0f, 0f),
+                        Role.Plume => PlanetLook.SceneryMaterial(_sceneryShader, color, Color.white, 0.5f, GrassSway, 0.8f, 0f, 0f),
+                        Role.Still => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.8f, 0f, 0.15f, 0f, 0f),
+                        Role.Bloom => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.9f, kind.Sway, 0.5f, kind.Glow, 0f),
+                        Role.Metal => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.4f, 0f, 0f, kind.Glow, 2f),
+                        _ => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.7f, 0f, 0f, kind.Glow, 1f),
                     };
                 }
 
@@ -1042,6 +1098,11 @@ namespace Cosmimera.Bootstrap.Demo
         private void OnDestroy()
         {
             _floor?.Release();
+            if (_ownsSeasonGlobal)
+            {
+                Shader.SetGlobalVector(SeasonId, Vector4.zero);
+                _ownsSeasonGlobal = false;
+            }
             foreach (Material m in _materials.Values)
             {
                 if (m != null)

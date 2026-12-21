@@ -26,6 +26,9 @@ namespace Cosmimera.Bootstrap.Demo
         Cypress = 9,
         Birch = 10,
         Palm = 11,
+        BareBroadleaf = 12,
+        BareBirch = 13,
+        BareWillow = 14,
     }
 
 
@@ -141,7 +144,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static Template[] BuildTemplates()
         {
-            var all = new Template[(int)FarShape.Palm + 1];
+            var all = new Template[(int)FarShape.BareWillow + 1];
 
             var cypress = new Template();
             Prism(cypress, 0.046f, 0.032f, 0f, 0.32f, 0);
@@ -256,6 +259,30 @@ namespace Cosmimera.Bootstrap.Demo
             FitCrown(cypress, 1.36f, 1f);
             FitCrown(birch, 1.40f, 1f);
             FitCrown(palm, 1f, 0.88f);
+
+            // V11: Species-distinct bare winter skeletons (paint = 0 preserves bark color per species).
+            var bareBroadleaf = new Template();
+            Prism(bareBroadleaf, 0.072f, 0.046f, 0f, 0.56f, 0);
+            Prism(bareBroadleaf, 0.040f, 0.012f, 0.48f, 0.94f, 0, new Vector3(0.28f, 0f, 0.14f));
+            Prism(bareBroadleaf, 0.038f, 0.012f, 0.52f, 0.96f, 0, new Vector3(-0.26f, 0f, 0.16f));
+            Prism(bareBroadleaf, 0.036f, 0.012f, 0.46f, 0.90f, 0, new Vector3(0.08f, 0f, -0.30f));
+            Prism(bareBroadleaf, 0.034f, 0.010f, 0.54f, 0.98f, 0, new Vector3(-0.18f, 0f, -0.22f));
+            all[(int)FarShape.BareBroadleaf] = bareBroadleaf;
+
+            var bareBirch = new Template();
+            Prism(bareBirch, 0.044f, 0.020f, 0f, 0.96f, 0);
+            Prism(bareBirch, 0.022f, 0.008f, 0.46f, 0.86f, 0, new Vector3(0.14f, 0f, 0.05f));
+            Prism(bareBirch, 0.020f, 0.008f, 0.54f, 0.92f, 0, new Vector3(-0.12f, 0f, 0.08f));
+            Prism(bareBirch, 0.018f, 0.006f, 0.62f, 0.94f, 0, new Vector3(-0.02f, 0f, -0.13f));
+            all[(int)FarShape.BareBirch] = bareBirch;
+
+            var bareWillow = new Template();
+            Prism(bareWillow, 0.078f, 0.054f, 0f, 0.52f, 0);
+            Prism(bareWillow, 0.034f, 0.012f, 0.48f, 0.72f, 0, new Vector3(0.32f, 0f, 0.08f));
+            Prism(bareWillow, 0.034f, 0.012f, 0.48f, 0.72f, 0, new Vector3(-0.30f, 0f, 0.12f));
+            Prism(bareWillow, 0.032f, 0.012f, 0.48f, 0.70f, 0, new Vector3(0.06f, 0f, 0.34f));
+            Prism(bareWillow, 0.032f, 0.012f, 0.48f, 0.70f, 0, new Vector3(-0.08f, 0f, -0.32f));
+            all[(int)FarShape.BareWillow] = bareWillow;
             return all;
         }
 

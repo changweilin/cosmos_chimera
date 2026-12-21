@@ -15,6 +15,7 @@ Shader "Cosmimera/ToonScenery"
         _Sway ("Wind Sway (m per m of height)", Float) = 0
         _Translucency ("Backlight Through Leaves", Range(0, 1)) = 0
         _Glow ("Self Glow", Range(0, 2)) = 0
+        _SurfaceKind ("Surface Kind (0=organic, 1=crystal, 2=metal)", Float) = 0
         _FarFade ("Far Layer (m: audit start, haze start, out from, out to; y = 0 off)", Vector) = (0, 0, 0, 0)
     }
 
@@ -35,6 +36,7 @@ Shader "Cosmimera/ToonScenery"
             float _Sway;
             float _Translucency;
             float _Glow;
+            float _SurfaceKind;
             float4 _FarFade;
         CBUFFER_END
 
@@ -68,8 +70,16 @@ Shader "Cosmimera/ToonScenery"
                 return anchor + vertical + (offset - vertical) * fade;
             }
 
+            // V21: Keep roots strictly locked so trunks/shadows never drift from contact points.
+            if (i.positionOS.y <= 0.01)
+            {
+                return ws;
+            }
+
             float weight = i.wind.x * _Sway * _CosmiWind.x;
-            if (weight <= 0.0)
+            float snowLoad = _Sway > 0.001 ? _CosmiSceneryWeather.x : 0.0;
+            bool checkBounce = _Sway >= 0.09 && _CosmiBenderCount > 0.5;
+            if (weight <= 0.0 && snowLoad <= 0.01 && !checkBounce)
             {
                 return ws;
             }
@@ -79,25 +89,59 @@ Shader "Cosmimera/ToonScenery"
             float scale = length(axis);
             float3 up = axis / max(scale, 1e-4);
             float3 root = TransformObjectToWorld(float3(0, 0, 0));
-            float3 baseWind = CosmiWindDir(up);
-            float vortexBoost;
-            float3 wind = CosmiWindAt(up, baseWind, vortexBoost);
 
-            // The same gust field as ToonGrass: a front that flattens the meadow reaches the tree above it together.
-            float along = dot(root, baseWind);
-            float across = dot(root, cross(up, baseWind));
-            float wave = max(_CosmiWind.z, 1.0);
-            float gust = CosmiNoise(float3(along / wave - _Time.y * _CosmiWind.y, across / (wave * 1.7), 0.5));
-            gust = smoothstep(0.35, 0.8, gust);
-            float sway = sin(_Time.y * 1.3 + along * 0.21 + across * 0.13);
-            float lean = (0.25 + sway * 0.35 + gust * 0.9 + vortexBoost * 1.4 / max(_CosmiWind.x, 0.3)) * weight * scale;
+            if (weight > 0.0)
+            {
+                float3 baseWind = CosmiWindDir(up);
+                float vortexBoost;
+                float3 wind = CosmiWindAt(up, baseWind, vortexBoost);
 
-            // Leaves shiver faster than the crown leans; the phase varies between blades.
-            // Phase 0 marks wood (trunk, limbs): it leans with the crown but must not swell along its normals.
-            float flutter = sin(_Time.y * 4.3 + i.wind.y * 6.2832 + along * 1.7) * (0.25 + gust * 0.75) * weight * scale * 0.22
-                * step(1e-4, i.wind.y);
-            // Both sides of a folded leaf must move together despite opposite lighting normals.
-            ws += wind * lean + up * flutter - up * (lean * lean / max(scale, 1e-4) * 0.5);
+                // Shared planet-anchored gust field with ToonGrass so canopies and meadows ride the same fronts.
+                float3 rel = root - _CosmiPlanet.xyz;
+                float along = dot(rel, baseWind);
+                float across = dot(rel, cross(up, baseWind));
+                float gust = CosmiWindGust(root, up, baseWind);
+                float hNorm = saturate(i.positionOS.y);
+                float h2 = hNorm * hNorm;
+                float tipFrac = saturate(i.wind.x - h2);
+
+                // V21: Layered sway — slow trunk bend + medium branch whip + fast leaf flutter riding on one base curve.
+                float trunkSway = sin(_Time.y * 1.15 + along * 0.18 + across * 0.11);
+                float branchWhip = sin(_Time.y * 2.35 + along * 0.42 + i.wind.x * 1.8) * tipFrac * 0.45;
+                float lean = (0.25 + trunkSway * 0.35 + branchWhip + gust * 0.9 + vortexBoost * 1.4 / max(_CosmiWind.x, 0.3)) * weight * scale;
+
+                // Phase 0 marks wood (trunk, limbs): it bends with the crown base without high-frequency leaf flutter.
+                float flutter = sin(_Time.y * 4.6 + i.wind.y * 6.2832 + along * 1.7) * (0.25 + gust * 0.75) * weight * scale * 0.20
+                    * step(1e-4, i.wind.y);
+                ws += wind * lean + up * flutter - up * (lean * lean / max(scale, 1e-4) * 0.5);
+            }
+
+            // V24: Snow load droops branches gently downward; gusts/shake release part of the weight.
+            if (snowLoad > 0.01)
+            {
+                ws -= up * (snowLoad * i.wind.x * scale * 0.13 * (1.0 - _CosmiWeatherActive.w * 0.35));
+            }
+
+            // V23: Flexible understory/shrubs part and spring back around nearby characters/creatures.
+            if (checkBounce)
+            {
+                int bCount = min((int)_CosmiBenderCount, 4);
+                float3 bounce = 0.0;
+                [loop] for (int bi = 0; bi < bCount; bi++)
+                {
+                    float r = _CosmiBenders[bi].w;
+                    float3 away = ws - _CosmiBenders[bi].xyz;
+                    away -= up * dot(away, up);
+                    float d = length(away);
+                    if (d < r * 1.6 && r > 0.001)
+                    {
+                        float push = (1.0 - smoothstep(0.15 * r, r * 1.6, d)) * (0.35 + _CosmiBenderVel[bi].w * 0.65);
+                        float3 dir = d > 1e-4 ? away / d : normalize(_CosmiBenderVel[bi].xyz + up * 1e-4);
+                        bounce += dir * push * 0.35;
+                    }
+                }
+                ws += bounce * (i.wind.x * scale);
+            }
             return ws;
         }
         ENDHLSL
@@ -138,13 +182,13 @@ Shader "Cosmimera/ToonScenery"
                 o.paint = float4(i.positionOS.xyz * scale + TransformObjectToWorld(float3(0, 0, 0)) * 0.37,
                     ComputeFogFactor(o.positionCS.z));
                 o.color = i.color;
-                // Merged tiles span several depth bands. Use each tree's anchor, not the tile
-                // pivot, to narrow the value range toward the outer edge of the visible forest.
+                // V20: Avoid double-fogging far silhouettes into _CosmiSkyHorizon (CosmiAtmosphere handles fog once).
+                // Apply only a gentle daylight-scaled value compression toward the horizon.
                 if (_FarFade.y > 0.0)
                 {
                     float range = distance(TransformObjectToWorld(i.anchor), _WorldSpaceCameraPos);
-                    float depth = smoothstep(_FarFade.y, _FarFade.w, range) * _CosmiSkyHorizon.a;
-                    o.color.rgb = lerp(o.color.rgb, _CosmiSkyHorizon.rgb, depth * 0.16);
+                    float depth = smoothstep(_FarFade.y, _FarFade.w, range) * _CosmiSkyHorizon.a * saturate(_CosmiSunColor.a);
+                    o.color.rgb = lerp(o.color.rgb, _CosmiSkyHorizon.rgb, depth * 0.06);
                 }
                 return o;
             }
@@ -169,23 +213,60 @@ Shader "Cosmimera/ToonScenery"
                     albedo *= lerp(0.90, 1.08, smoothstep(0.32, 0.68, grain));
                 }
 
-                // Use the planet normal even on merged far meshes. Break the snowline at brush
-                // boundaries so snow rests on crown lobes and ledges, leaving bark and walls exposed.
-                float4 weather = _CosmiSceneryWeather;
-                float3 up = SafeNormalize(i.positionWS - _CosmiPlanet.xyz);
-                float shelf = saturate(dot(n, up) + (patch - 0.5) * 0.68);
-                float snow = smoothstep(0.12, 0.72, weather.x * shelf);
-                float wet = weather.y * (1.0 - snow);
-                albedo *= 1.0 - wet * (0.31 - 0.14 * shelf);
-                albedo = lerp(albedo, half3(0.68, 0.44, 0.21), weather.z * shelf * (1.0 - wet) * 0.76);
-                albedo = lerp(albedo, half3(0.74, 0.86, 0.98) * (0.86 + 0.24 * patch), snow);
-
                 // V16: Subtle ground-contact AO at non-far bark/rock bases so roots fuse with terrain contact shadows.
                 float contactFade = 0.0;
                 if (_FarFade.y < 0.5 && _Translucency < 0.01 && i.normalAndY.w < 0.28)
                 {
                     contactFade = (1.0 - smoothstep(0.0, 0.28, max(i.normalAndY.w, 0.0))) * CosmiFloorMask(i.positionWS).x;
                     albedo *= 1.0 - contactFade * 0.28;
+                }
+
+                // V19 & V24: Differentiate organic/stone, crystal, and metal surfaces under dry, rain, post-rain, snow, and sand.
+                float4 weather = _CosmiSceneryWeather;
+                float liveRain = _CosmiWeatherActive.x;
+                float3 up = SafeNormalize(i.positionWS - _CosmiPlanet.xyz);
+                float shelf = saturate(dot(n, up) + (patch - 0.5) * 0.68);
+                float wet = 0.0;
+                float snow = 0.0;
+                if (_SurfaceKind < 0.5)
+                {
+                    float concavity = saturate(1.0 - dot(i.color.rgb, half3(0.33, 0.34, 0.33)) * 1.12) * 0.70 + contactFade * 0.50;
+                    float convexity = saturate(dot(n, up) * 0.78 + (patch - 0.36) * 0.55) * (1.0 - concavity * 0.55);
+                    float rainMask = lerp(0.55, 1.0, saturate(concavity + shelf * 0.35));
+                    float postRainMask = smoothstep(0.12, 0.62, concavity * 0.85 + accentMask * 0.55 + (1.0 - patch) * 0.42 + (1.0 - shelf) * 0.28);
+                    float wetMask = lerp(postRainMask, rainMask, smoothstep(0.02, 0.16, liveRain));
+                    wet = weather.y * wetMask;
+                    snow = smoothstep(0.14, 0.72, weather.x * convexity);
+                    wet *= 1.0 - snow;
+
+                    albedo *= 1.0 - wet * (0.36 - 0.14 * shelf);
+                    float windward = saturate(dot(n, -CosmiWindDir(up)));
+                    float sandMask = saturate(shelf * 0.75 + windward * 0.45) * weather.z * (1.0 - wet) * (1.0 - snow);
+                    albedo = lerp(albedo, half3(0.68, 0.44, 0.21), sandMask * 0.76);
+                    albedo = lerp(albedo, half3(0.74, 0.86, 0.98) * (0.86 + 0.24 * patch), snow);
+
+                    // V25: Subtle muted autumn berry/fruit leaf flecks (flat, non-glowing so never confused with pickups).
+                    if (_Translucency > 0.01 && _CosmiSeason.z > 0.5 && _FarFade.y < 0.5)
+                    {
+                        float fleck = smoothstep(0.78, 0.86, CosmiNoise(i.paint.xyz * 9.5 + 3.1)) * accentMask * (1.0 - snow);
+                        albedo = lerp(albedo, half3(0.72, 0.24, 0.14), fleck * 0.55);
+                    }
+                }
+                else if (_SurfaceKind < 1.5)
+                {
+                    // Crystal: stays bright and faceted in rain, light snow dusting on flat ledges only.
+                    snow = smoothstep(0.28, 0.80, weather.x * shelf * 0.45);
+                    wet = weather.y * (1.0 - snow) * 0.08;
+                    albedo *= 1.0 - wet;
+                    albedo = lerp(albedo, half3(0.78, 0.90, 0.99), snow * 0.65);
+                }
+                else
+                {
+                    // Metal / metallic ore: resists soggy darkening and green moss; boosts specular sheen when wet.
+                    snow = smoothstep(0.22, 0.78, weather.x * shelf * 0.65);
+                    wet = weather.y * (1.0 - snow) * 0.14;
+                    albedo = _BaseColor.rgb * i.color.rgb * (1.0 - wet * 0.25);
+                    albedo = lerp(albedo, half3(0.76, 0.86, 0.96), snow * 0.55);
                 }
 
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
@@ -215,10 +296,24 @@ Shader "Cosmimera/ToonScenery"
                     lit = lerp(lit, lit * tempShift, 0.55 * (1.0 - snow));
                 }
 
-                float glint = smoothstep(0.93, 0.995, dot(n, SafeNormalize(view + light.direction)));
+                float nDotH = saturate(dot(n, SafeNormalize(view + light.direction)));
+                float glint = smoothstep(0.93, 0.995, nDotH);
                 float sparkle = weather.w * smoothstep(0.69, 0.81, patch) * shelf;
-                lit += light.color * light.shadowAttenuation * cloudLight *
-                    (wet * (glint * 0.43 + fresnel * fresnel * shelf * 0.11) + sparkle * half3(0.48, 0.72, 1.0));
+                if (_SurfaceKind >= 1.5)
+                {
+                    float metalSpec = pow(nDotH, 24.0) * (0.75 + weather.y * 0.35);
+                    lit += albedo * light.color * light.shadowAttenuation * cloudLight * (metalSpec + fresnel * fresnel * 0.35);
+                }
+                else if (_SurfaceKind >= 0.5)
+                {
+                    float facetSpec = pow(nDotH, 48.0);
+                    lit += light.color * light.shadowAttenuation * cloudLight * (facetSpec * 0.90 + sparkle * half3(0.48, 0.72, 1.0));
+                }
+                else
+                {
+                    lit += light.color * light.shadowAttenuation * cloudLight *
+                        (wet * (glint * 0.48 + fresnel * fresnel * shelf * 0.16) + sparkle * half3(0.48, 0.72, 1.0));
+                }
                 float rim = smoothstep(0.62, 0.78, fresnel) * saturate(dot(n, light.direction) + 0.3);
                 lit += _CosmiSkyHorizon.rgb * (rim * 0.18 * CosmiRimGain() * _CosmiSkyHorizon.a);
 

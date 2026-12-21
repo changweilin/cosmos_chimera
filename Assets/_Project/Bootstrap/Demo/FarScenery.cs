@@ -51,19 +51,10 @@ namespace Cosmimera.Bootstrap.Demo
         private const float RefreshMoveM = 10f;
 
 
-        // PA-24: Clash Royale / Supercell stylized atmospheric perspective baked into vertex colours (zero extra shader pass / VRAM).
-        // Cool blue-purple distant mountain/canopy silhouettes paired with warm golden sunlit ridge highlights.
-        private static readonly Color DistantCoolSilhouette = new Color(0.46f, 0.54f, 0.78f);
-        private static readonly Color SunlitRidgeGold = new Color(1.00f, 0.87f, 0.62f);
-        private const float AerialBodyBlendBase = 0.18f;
-        private const float AerialBodyBlendSpan = 0.10f;
-        private const float AerialAccentBlendBase = 0.12f;
-        private const float AerialAccentBlendSpan = 0.08f;
-        private const float SunlitTopBlendBase = 0.14f;
-        private const float SunlitTopBlendSpan = 0.10f;
-        private const float VertexCoolBaseMax = 0.24f;
-        private const float VertexWarmRidgeMax = 0.26f;
-        private const float AltitudeHighlightSpanM = 36f;
+        // V20: Neutral value-only shading anchors so far silhouettes inherit live sky/fog from CosmiAtmosphere
+        // across day, dusk, night, and every planet palette without hardcoded blue/gold daytime tinting.
+        private const float VertexBaseGroundFactor = 0.88f;
+        private const float VertexRidgeLiftFactor = 1.06f;
 
 
         // PA-24: Uniform 3-tier skyline cadence (Hero Peak / Mid Ridge / Low Companion) preserving flat ratio fidelity.
@@ -327,6 +318,12 @@ namespace Cosmimera.Bootstrap.Demo
                     if (!_field.TryGetFarItem(key, out ScatterItem item, out FarShape shape, out Color body, out Color accent,
                             out Color top))
                     {
+                        // V26: Clear the mask slot only after rebuilding the tile without the destroyed item (zero ghost flash).
+                        if (_maskPixels[key] != 0)
+                        {
+                            _maskPixels[key] = 0;
+                            _maskDirty = true;
+                        }
                         continue;
                     }
 
@@ -338,30 +335,18 @@ namespace Cosmimera.Bootstrap.Demo
                                           Quaternion.AngleAxis(item.YawDeg, Vector3.up);
 
 
-                    // PA-24: Deterministic high-low staggered skyline rhythm (uniform scale) + atmospheric depth band.
+                    // PA-24: Deterministic high-low staggered skyline rhythm (uniform scale).
                     uint h = HashCellKey(key);
                     float rhythmScale = SkylineRhythmScale(h);
                     bool tree = item.Shape == ScatterShape.Tree;
                     float scaledSize = tree ? item.SizeM : item.SizeM * rhythmScale;
                     float width = tree ? item.SizeM * ScatterField.VisualGirth(item) : scaledSize;
-                    float depthBand = ((h >> 8) & 0xFFu) * (1f / 255f);
-                    float altBand = math.saturate(item.AltitudeM / AltitudeHighlightSpanM);
 
-
-                    float bodyCool = AerialBodyBlendBase + depthBand * AerialBodyBlendSpan;
-                    float accentCool = AerialAccentBlendBase + depthBand * AerialAccentBlendSpan;
-                    float topWarm = SunlitTopBlendBase + altBand * SunlitTopBlendSpan;
-
-
-                    Color farBody = Color.Lerp(body, DistantCoolSilhouette, bodyCool);
-                    Color farAccent = Color.Lerp(accent, DistantCoolSilhouette, accentCool);
-                    Color farTop = Color.Lerp(top, SunlitRidgeGold, topWarm);
-
-
+                    // V20: Keep authored planet palette colours intact so CosmiAtmosphere applies unified live sky fog.
                     int startVert = _vertices.Count;
                     FarSceneryMeshes.Append(shape, _vertices, _normals, _colors, _anchors, _triangles,
-                        new Vector3(world.x, world.y, world.z), rotation, new Vector3(width, scaledSize, width), farBody, farAccent, farTop);
-                    BakeAtmosphericRidgeGradient(startVert, _vertices.Count, world, frame, scaledSize, altBand);
+                        new Vector3(world.x, world.y, world.z), rotation, new Vector3(width, scaledSize, width), body, accent, top);
+                    BakeNeutralRidgeValue(startVert, _vertices.Count, world, frame, scaledSize);
                     var maskUv = new Vector2((i + 0.5f) / n, (face * n + j + 0.5f) / (6f * n));
                     for (int v = startVert; v < _vertices.Count; v++) _slots.Add(maskUv);
                     if (_field.HasNearModel(key) && _maskPixels[key] == 0)
@@ -472,34 +457,18 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
 
-        // PA-24: Bakes a painterly two-tone aerial gradient directly into existing Color32 vertex colours:
-        // cool blue-purple mist anchoring the lower silhouette base and warm golden sunlit highlights on upper ridges.
-        private void BakeAtmosphericRidgeGradient(int startVert, int endVert, float3 worldRoot, in PlanetFrame frame,
-            float scaledSize, float altBand)
+        // V20: Neutral vertical value grounding (no hardcoded daytime blue/gold bake) so night and alien skies stay true.
+        private void BakeNeutralRidgeValue(int startVert, int endVert, float3 worldRoot, in PlanetFrame frame, float scaledSize)
         {
-            float3 east = math.normalizesafe(math.cross(frame.Up, frame.North), new float3(1f, 0f, 0f));
-            float3 sunDir = math.normalize(frame.Up * 0.62f + frame.North * 0.48f + east * 0.62f);
             float invHeight = 1f / math.max(0.25f, scaledSize * 1.15f);
-            float warmBoost = 0.85f + altBand * 0.15f;
-
-
             for (int v = startVert; v < endVert; v++)
             {
                 Vector3 pos = _vertices[v];
-                Vector3 nrm = _normals[v];
                 float localH = math.dot(new float3(pos.x, pos.y, pos.z) - worldRoot, frame.Up);
                 float h01 = math.saturate(localH * invHeight);
-                float sunDot = math.saturate(math.dot(new float3(nrm.x, nrm.y, nrm.z), sunDir));
-
-
-                float baseMask = (1f - h01) * (1f - h01) * (0.55f + 0.45f * (1f - sunDot));
-                float ridgeMask = h01 * h01 * (0.35f + 0.65f * sunDot) * warmBoost;
-
-
+                float val = math.lerp(VertexBaseGroundFactor, VertexRidgeLiftFactor, h01);
                 Color c = _colors[v];
-                Color shaded = Color.Lerp(c, DistantCoolSilhouette, baseMask * VertexCoolBaseMax);
-                shaded = Color.Lerp(shaded, SunlitRidgeGold, ridgeMask * VertexWarmRidgeMax);
-                shaded.a = c.a;
+                Color shaded = new Color(Mathf.Clamp01(c.r * val), Mathf.Clamp01(c.g * val), Mathf.Clamp01(c.b * val), c.a);
                 _colors[v] = (Color32)shaded;
             }
         }
@@ -552,9 +521,10 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void OnItemGone(long key)
         {
-            if (_maskPixels != null && key >= 0 && key < _maskPixels.Length && _maskPixels[key] != 0)
+            // V26: Keep the slot masked while its tile rebuilds so destroyed trees never flash back for a frame.
+            if (_maskPixels != null && key >= 0 && key < _maskPixels.Length && _maskPixels[key] == 0)
             {
-                _maskPixels[key] = 0;
+                _maskPixels[key] = 255;
                 _maskDirty = true;
             }
 
@@ -562,7 +532,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (_tiles.TryGetValue(id, out Tile tile) && tile.Built)
             {
                 tile.Built = false;
-                _pending.Add(id);
+                if (!_pending.Contains(id)) _pending.Add(id);
             }
         }
 

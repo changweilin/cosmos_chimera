@@ -45,10 +45,10 @@
 |---|---|---|---|---|
 | V09 | 樹皮與年齡。SceneryMeshes 的 Tube、BarkColor 及 ScatterField 的樹齡著色，增加順幹紋理、枝節和根部苔色 | V01 | 同一樹種幼株、成熟、老樹的近照可辨。轉動與風擺時紋理不游移，折枝接點不露縫（`Logs/V09-V18/forest/v09-ages-*.png`；垂直樹皮溝紋、枝領內埋收斂無接縫、根部苔色漸層、三段樹齡與白樺深色皮孔保留；`Broadleaf_0` 4108 verts） | ✅ |
 | V10 | 樹冠疏密與負空間。調整 EmitCrown、CrownBlade 的枝端分布、葉簇朝向和頂部外露枝條 | V01 | 正面、仰視、俯視及逆光下，樹冠有透光間隙，避免球殼、規則放射與重複片狀輪廓（`Logs/V09-V18/forest/v10-{front,upward,topdown,backlit}.png`；移除白樺內部球核與小冠球體，增加 ~20% 負空間缺口與頂部外露細枝，`CrownBlade` 支援 roll 滾轉與 alpha 深度編碼；`Birch_0` 2876 verts） | ✅ |
-| V11 | 樹種剪影與冬季骨架。區分柳、樺、闊葉、針葉、棕櫚和枯木的分枝與下垂方式 | V09、V10 | 同比例樹種圖板加冬季近遠景。避免所有落葉樹共用同一枯幹外觀，保持原碰撞及樹種判定 | ⬜ |
-| V12 | 草葉、花萼與花穗細化。GrassField、ToonGrass.shader，按距離分配曲面細節和葉脈 | V02、V06 | 低機位能看到不同花型及草葉弧度，強風時花心不脫節，外圈無閃爍且頂點成本有記錄 | ⬜ |
-| V13 | 林下群落與林緣過渡。GrassField 的 CoverFor、BuildNear，混合蕨類、三葉草、耐陰矮叢與林窗 | V04、V06 | 穿越林外、樹下、空地和密林無方格邊界。同種子繞回分布一致，避免逐格增加昂貴地形查詢 | ⬜ |
-| V14 | 近景落葉、枯枝、倒木碎屑與石縫苔。銜接 ForestLitter、ForestFloor 與近圈實例 | V05、V13 | 只在需要視差處加少量立體物件。貼地、無重影或閃面，地表與立體層淡化一致，不新增碰撞或可拾取物 | ⬜ |
+| V11 | 樹種剪影與冬季骨架。區分柳、樺、闊葉、針葉、棕櫚和枯木的分枝與下垂方式 | V09、V10 | 同比例樹種圖板加冬季近遠景。避免所有落葉樹共用同一枯幹外觀，保持原碰撞及樹種判定（`Logs/V11-V26/captures/v11-{species-live,winter-skeletons}.png`、`v25-season-winter.png`；新增 `BuildBare` 與遠景 `BareBroadleaf`/`BareBirch`/`BareWillow`，冬季 6 槽對應原樹種並維持 `Birch`/`Snag` 近遠高比；Deck 800p 與人工選圖待後續） | ✅ |
+| V12 | 草葉、花萼與花穗細化。GrassField、ToonGrass.shader，按距離分配曲面細節和葉脈 | V02、V06 | 低機位能看到不同花型及草葉弧度，強風時花心不脫節，外圈無閃爍且頂點成本有記錄（`Logs/V11-V26/captures/v12-flowers-calyx-ears.png`、`v21-{calm,gale-0,gale-1}.png`；4 種花型＋3 萼片綠花萼緊貼花瓣無空隙、雙層 7 頂點花穗、外圈 `farSmooth` 降閃爍與冬季殘穗；`dense_forest` warm 3.77M tris vs V09–V18 3.98M；Deck 800p 待測） | ✅ |
+| V13 | 林下群落與林緣過渡。GrassField 的 CoverFor、BuildNear，混合蕨類、三葉草、耐陰矮叢與林窗 | V04、V06 | 穿越林外、樹下、空地和密林無方格邊界。同種子繞回分布一致，避免逐格增加昂貴地形查詢（`Logs/V11-V26/captures/v13-understory-edge.png`；四角 `_terrainId` 噪聲羽化林緣、新增 `ShadeBush` 混合蕨類／三葉草與林窗，`ForestFloor.SampleCanopyAt` O(1) 零 GC；Deck 800p 待測） | ✅ |
+| V14 | 近景落葉、枯枝、倒木碎屑與石縫苔。銜接 ForestLitter、ForestFloor 與近圈實例 | V05、V13 | 只在需要視差處加少量立體物件。貼地、無重影或閃面，地表與立體層淡化一致，不新增碰撞或可拾取物（`Logs/V11-V26/captures/v14-litter-closeup.png`；剛性 `LitterTwig` (`-7`) 與 `RockMoss` (`-8`) 依 `floorMask`／距離／焦痕淡出，與 `ToonTerrain` `ForestLitter` 10–18 m 同步且無風擺／無碰撞；Deck 800p 待測） | ✅ |
 
 ## C　材質、光影與空氣感
 
@@ -58,19 +58,19 @@
 | V16 | 接觸陰影與主光陰影融合。ForestFloor、ToonTerrain、ToonGrass、ToonScenery | V05、V15 | 樹根接地且保留暗部細節，避免雙重壓黑、岩石下漏光、影子偏移。比較不同陰影品質（`Logs/V09-V18/forest/v16-{soft,noshadow}-roots.png`、`Logs/V09-V18/season/season-summer-roots.png`；`CosmiFloorMask` 移至 `CosmiAtmosphere.hlsl` 並以 `CosmiFloorShadowBlend` 融合主光陰影與接地 AO） | ✅ |
 | V17 | 樹隙斑駁光。讓林床與草葉共用樹冠遮蔽及風相位，區分雲影和林蔭 | V15、V16 | 定鏡逆光錄影可見緩慢光斑變化。無樹、無直射光或室內不出現假斑點，移動時不黏鏡頭（`Logs/V09-V18/forest/v17-dapple-00..03.png`、`Logs/V09-V18/volfog/volfog-verdant-night.png`；`CosmiCanopyDapple` 錨定星球並受雲影、太陽仰角與室外 `floorMask` 閘門限制。`v17-night-control.png` 受測試時鐘混用影響，改以 `volfog-verdant-night.png` 與 `v15-moonlit.png` 核對夜間無假斑點） | ✅ |
 | V18 | 林間體積光與晨霧。沿用 VolumetricAtmosphere、CosmiVolumetric.hlsl、VolumetricShafts.shader | V02、V17 | 黎明、正午、雨霧、夜間可辨前中後景。光柱不穿山、不洗白暗部，保留關閉選項與成本對照（`Logs/V09-V18/volfog/volfog-verdant-{dawn,dawn-tier-off,day,fog-dawn,rain-day,night}.png`、`Logs/V09-V18/perf/v02-baseline.md`；改用 `R16G16_SFloat` 與深度雙邊 5-tap 上採樣消除邊緣穿透，加入近景清晰度淡入並保留 `VolumetricTier.Off`；PC warm p95 與 V08 持平或更佳，Deck 800p 待測） | ✅ |
-| V19 | 岩石、樹根、苔蘚與濕潤材質。ScatterField、ToonScenery、ToonTerrain | V09、V16 | 同一處乾燥、降雨、雨後、積雪和沙塵可辨。凹處留濕、凸面積雪，晶體和金屬維持材質差異 | ⬜ |
-| V20 | 統一星球色調與景深層次。PlanetLook、CosmiAtmosphere、FarScenery，核對霧色與遠景烘色 | V07、V18 | 晨昏、翠綠和冰晶星的天空與遠林對照。夜間不發灰，遠景不重複染霧，角色與互動標記仍醒目 | ⬜ |
+| V19 | 岩石、樹根、苔蘚與濕潤材質。ScatterField、ToonScenery、ToonTerrain | V09、V16 | 同一處乾燥、降雨、雨後、積雪和沙塵可辨。凹處留濕、凸面積雪，晶體和金屬維持材質差異（`Logs/V11-V26/captures/v19-{dry,rain,postrain,snow,sand}.png`；`_SurfaceKind` 區分有機／石材 `0`、晶體 `1`、金屬礦 `2`，雨後斑塊留濕凹處而凸面先乾，晶體與金屬抗黯沉並保留高光；Deck 800p 待測） | ✅ |
+| V20 | 統一星球色調與景深層次。PlanetLook、CosmiAtmosphere、FarScenery，核對霧色與遠景烘色 | V07、V18 | 晨昏、翠綠和冰晶星的天空與遠林對照。夜間不發灰，遠景不重複染霧，角色與互動標記仍醒目（`Logs/V11-V26/captures/v20-{verdant-dawn,verdant-night,ice-day}.png`；`FarScenery` 改中性明暗 `BakeNeutralRidgeValue`、`ToonScenery` 遠層霧化降至 0.06×晝光、`CosmiFogColor`／`AtmosphereDriver` 保留夜間色度不發灰；Deck 800p 待測） | ✅ |
 
 ## D　風場、季節與互動
 
 | ID | 目標與修改入口 | 前置 | 驗收證據 | 狀態 |
 |---|---|---|---|---|
-| V21 | 分層風擺。共用 CosmiAtmosphere 的風場，區分樹幹、枝梢、葉片、花穗及背風草 | V10、V12 | 無風、微風、陣風、渦旋和反向風錄影。枝葉不脫節、根部不移動，投影和本體同步，檢查極區及面接縫 | ⬜ |
-| V22 | 日常飄葉與花瓣。擴充 LocalWeatherView 的風暴碎屑，從適合的冠層或花海生成 | V14、V21 | 區分日常與暴風，展示飄落、翻轉、落地衰減及回收。避免室內、水下、荒地憑空飄葉，與靜態落葉不重複堆積 | ⬜ |
-| V23 | 角色與宙獸撥草、枝葉回彈、踩葉。GrassField、ToonGrass、現有角色視覺入口 | V08、V21 | 步行、奔跑、多人同畫面及離場時自然回彈。限制影響源與更新成本，不改碰撞、潛行或同步資料 | ⬜ |
-| V24 | 雨滴、枝頭滴水、雪壓、抖雪和風沙附著。RunSession.Environment、LocalWeatherView、ToonScenery | V19、V21 | 天氣開始、穩定與停止各留證據。沿用實際沉積量，觀察消融和乾燥，切換星球後清空效果 | ⬜ |
-| V25 | 季節物候。PlanetLook、ScatterField、GrassField，補春芽、夏葉、秋果色與冬季殘穗 | V11、V12 | 同種子四季重建比較，常綠與落葉樹差異明確。無季節星球維持設定，不讓裝飾果實誤導採集 | ⬜ |
-| V26 | 火災、砍伐與風災後的視覺一致性。FireView、ScatterField、FarScenery、ForestFloor | V04、V14、V22 | 既有事件觸發後，焦痕、落葉、近遠景及陰影狀態一致。離開再返回、滅火與重載不出現幽靈樹，不改火勢規則 | ⬜ |
+| V21 | 分層風擺。共用 CosmiAtmosphere 的風場，區分樹幹、枝梢、葉片、花穗及背風草 | V10、V12 | 無風、微風、陣風、渦旋和反向風錄影。枝葉不脫節、根部不移動，投影和本體同步，檢查極區及面接縫（`Logs/V11-V26/captures/v21-{calm,gale-0,gale-1}.png`；共用 `CosmiWindGust`、極區平滑 `CosmiWindDir`、鎖根 `y <= 0` 與背風 `shelter`；`ScatterFieldTests` / `WindFieldTests` 全過；Deck 800p 待測） | ✅ |
+| V22 | 日常飄葉與花瓣。擴充 LocalWeatherView 的風暴碎屑，從適合的冠層或花海生成 | V14、V21 | 區分日常與暴風，展示飄落、翻轉、落地衰減及回收。避免室內、水下、荒地憑空飄葉，與靜態落葉不重複堆積（`Logs/V11-V26/playmode.xml` `V22_V24_*` 驗證室內／水下即時清空與冠層／花海閘門；`LocalWeatherView` 擴充 `_ambientLeaves`/`_ambientPetals` 與 `_treeBurst`；Deck 800p 與人工選圖待後續） | ✅ |
+| V23 | 角色與宙獸撥草、枝葉回彈、踩葉。GrassField、ToonGrass、現有角色視覺入口 | V08、V21 | 步行、奔跑、多人同畫面及離場時自然回彈。限制影響源與更新成本，不改碰撞、潛行或同步資料（`Logs/V11-V26/perf/v02-baseline.md`；`GrassField.SetBenders` 最多 8 影響源＋阻尼回彈發布至 `_CosmiBenders`/`_CosmiBenderVel`，林地步行每 1.2 m 觸發 `_stepLeaves`，不改碰撞／潛行；Deck 800p 待測） | ✅ |
+| V24 | 雨滴、枝頭滴水、雪壓、抖雪和風沙附著。RunSession.Environment、LocalWeatherView、ToonScenery | V19、V21 | 天氣開始、穩定與停止各留證據。沿用實際沉積量，觀察消融和乾燥，切換星球後清空效果（`Logs/V11-V26/captures/v24-{rain-active,postrain-wet}.png`、`v19-{rain,postrain,snow,sand}.png`；`_rainSplashes`/`_canopyDrips`/`_snowShake` 依實際沉積與 `_CosmiWeatherActive` 驅動，切星／室內／水下歸零；Deck 800p 待測） | ✅ |
+| V25 | 季節物候。PlanetLook、ScatterField、GrassField，補春芽、夏葉、秋果色與冬季殘穗 | V11、V12 | 同種子四季重建比較，常綠與落葉樹差異明確。無季節星球維持設定，不讓裝飾果實誤導採集（`Logs/V11-V26/captures/v25-season-{spring,autumn,winter}.png`、`v13-understory-edge.png`；`_CosmiSeason` 僅對有季節星球發布，秋葉平光暗紅果斑不發光，冬季落葉樹換骨架並保留殘穗；`V11_V25_*` 全過；Deck 800p 待測） | ✅ |
+| V26 | 火災、砍伐與風災後的視覺一致性。FireView、ScatterField、FarScenery、ForestFloor | V04、V14、V22 | 既有事件觸發後，焦痕、落葉、近遠景及陰影狀態一致。離開再返回、滅火與重載不出現幽靈樹，不改火勢規則（`Logs/V11-V26/playmode.xml` `V26_removed_tree_stays_gone_without_isDestroyed_and_scorch_deduplicates`；`ScatterField._removed` 防幽靈樹、`FarScenery` 維持 `255` 遮罩至重建完成、`FireView` 焦痕依 `objectId` 去重並同步 `_CosmiScorch[8]` 壓制草葉與立體落葉；Deck 800p 待測） | ✅ |
 
 ## E　地形與背景物件
 

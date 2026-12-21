@@ -538,11 +538,12 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Unoutlined toon material for a scenery prop built by <see cref="SceneryMeshes"/>.</summary>
         /// <remarks>
-        /// Pre: shader (Cosmimera/ToonScenery) non-null; accentStrength and translucency in [0, 1]; swayM and glow ≥ 0.
+        /// Pre: shader (Cosmimera/ToonScenery) non-null; accentStrength and translucency in [0, 1]; swayM and glow ≥ 0;
+        ///      surfaceKind is 0 (organic/stone), 1 (crystal), or 2 (metal).
         /// Post: new material; accent is the colour the mesh's accent mask blends toward. Side effects: allocates a Material.
         /// </remarks>
         public static Material SceneryMaterial(Shader shader, Color color, Color accent, float accentStrength, float swayM,
-            float translucency, float glow)
+            float translucency, float glow, float surfaceKind = 0f)
         {
             Contract.Requires(shader != null, "shader required");
             Contract.Requires(accentStrength >= 0f && accentStrength <= 1f && translucency >= 0f && translucency <= 1f &&
@@ -555,6 +556,7 @@ namespace Cosmimera.Bootstrap.Demo
             m.SetFloat("_Sway", swayM);
             m.SetFloat("_Translucency", translucency);
             m.SetFloat("_Glow", glow);
+            m.SetFloat("_SurfaceKind", surfaceKind);
             // PA-16-06: Zero-VRAM reuse of resident 256² StrokeTexture (G-channel streaks + R-channel dabs)
             // on non-glowing architectural wood/stone and gear metal to break smooth vertex-colour plastic feel.
             if (glow <= 0f)
@@ -1046,8 +1048,13 @@ namespace Cosmimera.Bootstrap.Demo
             float day = math.saturate((e + 0.05f) / 0.3f);
             // The horizon is paler than the sky overhead (more air along the line of sight); fog takes the horizon
             // colour so the far terrain fades into the sky dome without an edge.
+            // V20: Preserve planet chromaticity at dusk/night so distant horizons stay rich indigo/violet/cyan, never flat grey.
+            float nightFactor = 1f - day;
             Color horizon = Color.Lerp(sky, Color.white, 0.06f * day);
-            var zenith = new Color(sky.r * 0.24f, sky.g * 0.48f, sky.b * 0.96f);
+            var zenith = new Color(
+                sky.r * Mathf.Lerp(0.24f, 0.42f, nightFactor),
+                sky.g * Mathf.Lerp(0.48f, 0.56f, nightFactor),
+                sky.b * Mathf.Lerp(0.96f, 1.08f, nightFactor));
             Color sunTint = Color.Lerp(new Color(1f, 0.56f, 0.3f), new Color(1f, 0.96f, 0.88f), math.saturate((e - 0.05f) / 0.4f));
             // A storm sky is slate, not just cloudy: dimming everything makes the lightning flash read as a flash.
             float dim = 1f - 0.55f * _stormDark;

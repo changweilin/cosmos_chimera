@@ -16,6 +16,15 @@ float4 _CosmiCloud;       // x = coverage 0..1, y = shadow strength, z = drift s
 float4 _CosmiWind;        // x = strength, y = gust speed, z = gust wavelength (m), w = heading (rad from local east toward north)
 float4 _CosmiPlayer;      // xyz = player feet, w = push radius (m); grass leans away inside it
 float4 _CosmiSceneryWeather; // snow, wetness, windblown sand, diamond dust
+float4 _CosmiWeatherActive;  // liveRain, liveSnow, liveSand, canopyShake
+float4 _CosmiSeason;         // spring, summer, autumn, winter
+#define COSMI_MAX_BENDERS 8
+float4 _CosmiBenders[COSMI_MAX_BENDERS];    // xyz = smoothed feet/wake world pos, w = push radius (m)
+float4 _CosmiBenderVel[COSMI_MAX_BENDERS];  // xyz = smoothed horizontal motion/push vector, w = spring bend strength
+float _CosmiBenderCount;
+#define COSMI_MAX_SCORCH 8
+float4 _CosmiScorch[COSMI_MAX_SCORCH];      // xyz = scorch center WS, w = scorch radius (m)
+float _CosmiScorchCount;
 float4 _CosmiFarFocus;    // xyz = centre of the near scatter field (FarScenery): far silhouettes shrink away inside it
 // P1-13 wind sea (Bootstrap/Demo/SeaWaves): four Gerstner swells whose phases the CPU keeps continuous as the wind
 // turns. Unset (all zero) = flat water.
@@ -104,15 +113,51 @@ float3 CosmiUp(float3 positionWS)
 }
 
 // Unit tangent the wind blows along at a point whose up is given: the rule-layer heading (weather.md#風向) measured
-// from local east (PlanetFrame.East = up × pole) toward north, so it matches WorldGen.WindField.Tangent. Degenerate
-// within a few metres of the poles, where the fallback axis keeps it finite (the blades there just sway another way).
+// from local east (PlanetFrame.East = up × pole) toward north, so it matches WorldGen.WindField.Tangent.
+// Blends smoothly across the poles so blades and trees never snap 180° when crossing the spin axis.
 float3 CosmiWindDir(float3 up)
 {
-    float3 e = cross(up, _CosmiPoleAxis.xyz);
-    float l = dot(e, e);
-    e = l > 1e-4 ? e * rsqrt(l) : normalize(cross(up, float3(1, 0, 0)));
+    float3 ePole = cross(up, _CosmiPoleAxis.xyz);
+    float lPole = length(ePole);
+    float3 eFallback = cross(up, float3(1, 0, 0));
+    float lFallback = length(eFallback);
+    eFallback = lFallback > 1e-4 ? eFallback / lFallback : normalize(cross(up, float3(0, 0, 1)));
+    float3 eNorm = lPole > 1e-4 ? ePole / lPole : eFallback;
+    float w = smoothstep(1e-4, 0.04, lPole);
+    float3 e = normalize(lerp(eFallback, eNorm, w));
     float3 n = cross(e, up);
     return e * cos(_CosmiWind.w) + n * sin(_CosmiWind.w);
+}
+
+// V21: Planet-anchored gust front shared by ToonScenery and ToonGrass so canopies and meadows sway in lockstep.
+float CosmiWindGust(float3 rootWS, float3 up, float3 baseWind)
+{
+    float3 rel = rootWS - _CosmiPlanet.xyz;
+    float along = dot(rel, baseWind);
+    float across = dot(rel, cross(up, baseWind));
+    float wave = max(_CosmiWind.z, 1.0);
+    float gust = CosmiNoise(float3(along / wave - _Time.y * _CosmiWind.y, across / (wave * 1.7), 0.5));
+    return smoothstep(0.35, 0.80, gust);
+}
+
+// V26: Maximum scorch-zone mask at a world position (0 outside all live scars, 1 inside a burnt core).
+float CosmiScorchMask(float3 positionWS)
+{
+    if (_CosmiScorchCount < 0.5)
+    {
+        return 0.0;
+    }
+
+    int count = min((int)_CosmiScorchCount, COSMI_MAX_SCORCH);
+    float mask = 0.0;
+    [loop] for (int i = 0; i < count; i++)
+    {
+        float r = _CosmiScorch[i].w;
+        if (r <= 0.001) continue;
+        float d = distance(positionWS, _CosmiScorch[i].xyz);
+        mask = max(mask, 1.0 - smoothstep(r * 0.55, r * 1.15, d));
+    }
+    return mask;
 }
 
 // Swirl of every vortex at `up`, a world tangent in peak units. Mirrors WorldGen.WindField.Swirl (Rankine core,
@@ -400,21 +445,26 @@ half3 CosmiPointLights(half3 albedo, float3 normalWS, float3 positionWS, float4 
 // the same function at the horizon, so distant terrain dissolves into the sky with no seam.
 half3 CosmiFogColor(float3 viewDir, half3 fogColor, float3 sunDir)
 {
+    float daylight = saturate(_CosmiSunColor.a * 1.4);
     float toSun = pow(saturate(dot(viewDir, sunDir)), 6.0);
-    return lerp(fogColor, fogColor * 0.6 + _CosmiSunColor.rgb * 0.5, toSun * 0.3 * _CosmiSkyHorizon.a);
+    // Keep sky chromaticity deep at night instead of lightening fog toward neutral grey.
+    half3 baseFog = lerp(CosmiSaturate(fogColor, 1.15), fogColor, daylight);
+    return lerp(baseFog, baseFog * 0.6 + _CosmiSunColor.rgb * 0.5, toSun * 0.3 * _CosmiSkyHorizon.a * daylight);
 }
 
 #include "CosmiVolumetric.hlsl"
 
-// Aerial perspective, the height fog (P1-14) and then the scene's linear fog. The exponential term tints from the first metre (layered depth,
-// BotW-style空氣透視); the linear term (RenderSettings, tuned to the horizon by AtmosphereDriver) hides the far LOD.
+// Aerial perspective, the height fog (P1-14) and then the scene's linear fog. The exponential term tints with a near
+// clarity ramp so foreground characters and markers stay crisp, and attenuates wash at night to avoid muddy grey silhouettes.
 half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 sunDir)
 {
     float3 toPoint = positionWS - _WorldSpaceCameraPos;
     float dist = length(toPoint);
     float3 viewDir = toPoint / max(dist, 1e-4);
     half3 fogColor = CosmiFogColor(viewDir, unity_FogColor.rgb, sunDir);
-    float haze = (1.0 - exp(-dist * 0.0028)) * 0.28 * _CosmiSkyHorizon.a;
+    float nearClear = smoothstep(6.0, 28.0, dist);
+    float dayVis = lerp(0.32, 1.0, saturate(_CosmiSunColor.a * 1.4));
+    float haze = (1.0 - exp(-dist * 0.0028)) * 0.28 * _CosmiSkyHorizon.a * nearClear * dayVis;
     color = lerp(color, fogColor, haze);
     color = CosmiVolFogApply(color, positionWS, viewDir, fogColor, sunDir);
 #if defined(FOG_LINEAR) || defined(FOG_EXP) || defined(FOG_EXP2)

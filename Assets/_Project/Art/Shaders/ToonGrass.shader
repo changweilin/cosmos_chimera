@@ -110,50 +110,121 @@ Shader "Cosmimera/ToonGrass"
                 float upland = smoothstep(0.32, 0.72, altitude / max(_Relief, 0.01));
                 float4 weather = _CosmiSceneryWeather;
                 half2 floorMask = CosmiFloorMask(root);
-                // Rescale the entire stem and head together. Shore reeds stand above the sward,
-                // alpine grass hugs the slope and snow weighs down the tallest stems first.
-                size *= (1.0 + bank * 0.32 - upland * 0.29 + _GrassSeason.y * 0.09 - _GrassSeason.w * 0.21)
-                    * (1.0 - weather.x * 0.28 - weather.y * 0.06);
-                float h = i.uv.y;
-                // Open space around trunks and favour ferns over sun-loving grass under the crown.
-                float fern = 1.0 - step(0.5, abs(i.bloom.x + 2.0));
-                float clearing = smoothstep(0.06, 0.72, floorMask.x + floorMask.y * (0.19 + 0.08 * _GrassSeason.z));
-                size *= (1.0 - clearing) * (1.0 + floorMask.y * (fern * 0.54 - 0.39));
-                if (size <= 0.001) return o;
+                float farSmooth = smoothstep(10.0, max(_GrassFade, 14.0), dist);
+                float scorch = CosmiScorchMask(root);
+                bool isTwig = i.bloom.x < -6.5 && i.bloom.x > -7.5;
+                bool isMoss = i.bloom.x < -7.5;
+                bool isRigid = isTwig || isMoss;
+                bool isShadeBush = i.bloom.x < -5.5 && i.bloom.x > -6.5;
+
+                // V14: Gate 3D micro-litter twigs to canopy floor & rock/root moss tufts to contact mask, matching terrain fade.
+                if (isTwig)
+                {
+                    float litterFade = smoothstep(14.0, 8.0, dist) * smoothstep(0.10, 0.35, floorMask.y) * (1.0 - scorch);
+                    size *= litterFade * (1.0 - weather.x * 0.65);
+                    if (size <= 0.001) return o;
+                }
+                else if (isMoss)
+                {
+                    float mossFade = smoothstep(13.0, 7.0, dist) * smoothstep(0.16, 0.50, floorMask.x) * (1.0 - scorch);
+                    size *= mossFade;
+                    if (size <= 0.001) return o;
+                }
+                else
+                {
+                    // Rescale the entire stem and head together. Shore reeds stand above the sward,
+                    // alpine grass hugs the slope, winter keeps remnant seed stalks standing, and snow weighs tall stems.
+                    float winterScale = i.bloom.x > 1.5 ? 0.04 : -0.21;
+                    size *= (1.0 + bank * 0.32 - upland * 0.29 + _GrassSeason.y * 0.09 + _GrassSeason.w * winterScale)
+                        * (1.0 - weather.x * 0.28 - weather.y * 0.06);
+                    // Open space around trunks and favour ferns & shade bushes over sun-loving grass under the crown.
+                    float shadeLove = (1.0 - step(0.5, abs(i.bloom.x + 2.0))) + (isShadeBush ? 1.0 : 0.0);
+                    float clearing = smoothstep(0.06, 0.72, floorMask.x + floorMask.y * (0.19 + 0.08 * _GrassSeason.z));
+                    size *= (1.0 - clearing) * (1.0 + floorMask.y * (saturate(shadeLove) * 0.54 - 0.39));
+                    // V26: Suppress foliage cleanly inside scorched burn zones.
+                    size *= 1.0 - smoothstep(0.15, 0.75, scorch);
+                    if (size <= 0.001) return o;
+                }
+
+                float h = isRigid ? 0.0 : i.uv.y;
                 float3 local = i.positionOS.xyz;
                 local.y *= size;
                 float3 ws = TransformObjectToWorld(local);
 
-                // Wind: a slow sway every blade has, plus gust fronts that travel downwind across the field (the
-                // light bands that roll over a meadow). Bend grows with h² so roots stay planted.
-                // Gust fronts travel along the base wind; the blade itself leans along the local wind, which
-                // vortices turn and strengthen (CosmiWindAt).
-                float3 baseWind = CosmiWindDir(up);
-                float vortexBoost;
-                float3 wind = CosmiWindAt(up, baseWind, vortexBoost);
-                float along = dot(root, baseWind);
-                float across = dot(root, cross(up, baseWind));
-                float wave = max(_CosmiWind.z, 1.0);
-                float gust = CosmiNoise(float3(along / wave - _Time.y * _CosmiWind.y, across / (wave * 1.7), 0.5));
-                gust = smoothstep(0.35, 0.8, gust);
-                float sway = sin(_Time.y * 2.1 + along * 0.9 + i.uv.x * 6.28) * 0.5 + 0.5;
-                float bend = (0.03 + sway * 0.04 + gust * 0.2) * _CosmiWind.x + vortexBoost * (0.28 + 0.1 * sway);
+                float gust = 0.0;
+                if (!isRigid)
+                {
+                    // Wind: a slow sway every blade has, plus shared gust fronts travelling downwind across the field.
+                    // Leeward shelter under trunks/rocks/canopies keeps understory calmer than open meadows.
+                    float3 baseWind = CosmiWindDir(up);
+                    float vortexBoost;
+                    float3 wind = CosmiWindAt(up, baseWind, vortexBoost);
+                    float shelter = 1.0 - saturate(floorMask.x * 0.65 + floorMask.y * 0.35);
+                    float windAmp = max(_CosmiWind.x, 0.0) * shelter;
+                    float bend = 0.0;
+                    if (windAmp > 0.001 || vortexBoost > 0.001)
+                    {
+                        float3 rel = root - _PlanetCenter.xyz;
+                        float along = dot(rel, baseWind);
+                        gust = CosmiWindGust(root, up, baseWind);
+                        float sway = sin(_Time.y * 2.1 + along * 0.9 + i.uv.x * 6.28) * 0.5 + 0.5;
+                        float stemRes = i.bloom.x > 0.5 ? 1.20 : 1.0;
+                        bend = ((0.03 + sway * (0.04 * (1.0 - farSmooth * 0.5)) + gust * 0.20) * windAmp
+                            + vortexBoost * (0.28 + 0.10 * sway) * shelter) * stemRes;
+                    }
 
-                // The player parts the grass: blades inside the push radius lean away and lie lower.
-                float3 away = root - _CosmiPlayer.xyz;
-                away -= up * dot(away, up);
-                float push = saturate(1.0 - length(away) / max(_CosmiPlayer.w, 1e-3));
-                float3 lean = wind * bend + normalize(away + wind * 1e-3) * push * 0.4;
+                    // V23: Multi-actor parting + trailing velocity wake + damped spring rebound (fallback to _CosmiPlayer).
+                    float3 pushVec = 0.0;
+                    float totalPush = 0.0;
+                    if (_CosmiBenderCount > 0.5)
+                    {
+                        int bCount = min((int)_CosmiBenderCount, COSMI_MAX_BENDERS);
+                        [loop] for (int bi = 0; bi < bCount; bi++)
+                        {
+                            float r = max(_CosmiBenders[bi].w, 1e-3);
+                            float3 away = root - _CosmiBenders[bi].xyz;
+                            away -= up * dot(away, up);
+                            float d = length(away);
+                            if (d >= r * 1.45) continue;
+                            float p = saturate(1.0 - d / r) * (0.65 + 0.35 * saturate(_CosmiBenderVel[bi].w));
+                            float3 dir = d > 1e-4 ? away / d : wind;
+                            pushVec += dir * p * 0.42 + _CosmiBenderVel[bi].xyz * p * 0.18;
+                            totalPush += p;
+                        }
+                    }
+                    else
+                    {
+                        float3 away = root - _CosmiPlayer.xyz;
+                        away -= up * dot(away, up);
+                        float push = saturate(1.0 - length(away) / max(_CosmiPlayer.w, 1e-3));
+                        pushVec = normalize(away + wind * 1e-3) * push * 0.4;
+                        totalPush = push;
+                    }
+                    totalPush = saturate(totalPush);
 
-                float h2 = h * h * size;
-                ws += lean * h2 - up * (dot(lean, lean) * h2 * 0.45 + push * h2 * 0.25);
+                    float3 lean = wind * bend + pushVec;
+                    float h2 = h * h * size;
+                    ws += lean * h2 - up * (dot(lean, lean) * h2 * 0.45 + totalPush * h2 * 0.25);
+                }
 
                 half3 albedo;
-                if (i.bloom.x < -0.5)
+                if (isTwig)
+                {
+                    half3 twigCol = lerp(half3(0.28, 0.18, 0.10), half3(0.58, 0.34, 0.11), i.uv.x);
+                    twigCol = lerp(twigCol, half3(0.68, 0.22, 0.06), _GrassSeason.z * i.uv.x);
+                    albedo = twigCol * (0.72 + 0.38 * i.bloom.y);
+                }
+                else if (isMoss)
+                {
+                    half3 mossCol = lerp(_Low.rgb, _Mid.rgb, 0.55) * half3(0.70, 1.05, 0.72);
+                    albedo = mossCol * (0.68 + 0.42 * i.bloom.y);
+                }
+                else if (i.bloom.x < -0.5)
                 {
                     // Preserve the planet palette under the local species tint, including on twilight worlds.
                     half3 tint = half3(0.71, 1.02, 0.74);
-                    if (i.bloom.x < -4.5) tint = half3(1.54, 0.93, 0.49);
+                    if (isShadeBush) tint = half3(0.50, 0.84, 0.68);
+                    else if (i.bloom.x < -4.5) tint = half3(1.54, 0.93, 0.49);
                     else if (i.bloom.x < -3.5) tint = half3(0.84, 0.98, 1.54);
                     else if (i.bloom.x < -2.5) tint = half3(0.64, 1.12, 1.18);
                     else if (i.bloom.x < -1.5) tint = half3(0.57, 0.91, 0.79);
@@ -166,12 +237,22 @@ Shader "Cosmimera/ToonGrass"
                     half3 seed = lerp(_Mid.rgb, half3(0.91, 0.59, 0.17),
                         dot(_GrassSeason, float4(0.15, 0.44, 0.86, 0.38)));
                     seed = lerp(seed, half3(0.45, 0.21, 0.09), bank * 0.7);
+                    // V25: Winter remnant seed heads turn pale frosted straw.
+                    seed = lerp(seed, half3(0.80, 0.74, 0.60), _GrassSeason.w * 0.55);
                     albedo = lerp(seed, _Snow.rgb, 0.36 * i.bloom.y + 0.26 * _GrassSeason.w);
                 }
                 else if (i.bloom.x > 0.5)
                 {
-                    half3 petal = CosmiBloomColor(up, i.uv.x) * lerp(0.92, 1.08, frac(i.uv.x * 7.3));
-                    albedo = lerp(petal * (0.91 - i.bloom.y * 0.58), half3(0.94, 0.43, 0.04), i.bloom.y * i.bloom.y);
+                    if (i.bloom.y < -0.1)
+                    {
+                        // V12: Green sepal calyx seamlessly joined to the flower stem.
+                        albedo = lerp(_Mid.rgb, _Low.rgb, 0.45) * half3(0.84, 1.04, 0.76);
+                    }
+                    else
+                    {
+                        half3 petal = CosmiBloomColor(up, i.uv.x) * lerp(0.92, 1.08, frac(i.uv.x * 7.3));
+                        albedo = lerp(petal * (0.91 - i.bloom.y * 0.58), half3(0.94, 0.43, 0.04), i.bloom.y * i.bloom.y);
+                    }
                 }
                 else
                 {
@@ -183,17 +264,21 @@ Shader "Cosmimera/ToonGrass"
                     tipColor = lerp(tipColor, half3(0.76, 0.38, 0.09), upland * 0.22 + _GrassSeason.z * i.uv.x * 0.48);
                     tipColor += half3(0.026, 0.045, 0.018) * _GrassSeason.x * i.uv.x;
                     albedo = lerp(ground * half3(0.68, 0.77, 0.92), tipColor, h);
-                    albedo *= 1.0 + i.bloom.y * 0.15;
-                    albedo += gust * _CosmiWind.x * h * 0.07; // gust fronts flash the pale underside
+                    // V12: Attenuate midrib vein contrast smoothly in the outer ring to eliminate shimmer.
+                    albedo *= 1.0 + i.bloom.y * 0.15 * (1.0 - farSmooth * 0.85);
+                    albedo += gust * _CosmiWind.x * h * 0.07 * (1.0 - farSmooth * 0.6); // gust fronts flash the pale underside
                 }
+
+                // V26: Char surviving rim blades around burn scars toward dark ash.
+                albedo = lerp(albedo, half3(0.12, 0.09, 0.07), scorch * 0.85);
 
                 float exposed = h * (0.52 + 0.48 * i.uv.x);
                 float snowCover = smoothstep(0.08, 0.65, weather.x * exposed);
                 albedo *= 1.0 - weather.y * 0.24;
-                albedo += weather.y * gust * exposed * exposed * half3(0.17, 0.23, 0.29);
+                albedo += weather.y * gust * exposed * exposed * half3(0.17, 0.23, 0.29) * (1.0 - farSmooth);
                 albedo = lerp(albedo, _Shore.rgb, weather.z * (1.0 - weather.y) * (0.68 - 0.38 * h));
                 albedo = lerp(albedo, _Snow.rgb, snowCover);
-                albedo += weather.w * step(0.89, i.uv.x) * h * half3(0.32, 0.56, 0.72);
+                albedo += weather.w * step(0.89, i.uv.x) * h * half3(0.32, 0.56, 0.72) * (1.0 - farSmooth);
                 // V15: Subtle cool-root / warm-tip value split for readable swards across overcast & backlit angles.
                 albedo *= lerp(half3(0.95, 0.99, 1.04), half3(1.04, 1.02, 0.95), h * (1.0 - snowCover));
                 o.positionWS = ws;

@@ -75,8 +75,11 @@ Shader "Cosmimera/ToonTerrain"
 
             // Stamp curled leaves and forked sticks directly on the slope. Only the density mask
             // follows the player. The pattern itself is fixed to the planet and never floats on hills.
-            half3 ForestLitter(half3 soil, float3 ws, float3 up, float amount, float footprint)
+            // V14: Fade smoothly with camera distance to match the 3D micro-litter ring.
+            half3 ForestLitter(half3 soil, float3 ws, float3 up, float amount, float footprint, float contact)
             {
+                float distFade = 1.0 - smoothstep(10.0, 18.0, distance(ws, _WorldSpaceCameraPos));
+                amount *= distFade;
                 UNITY_BRANCH if (amount < 0.015 || footprint > 0.055) return soil;
                 float3 p = ws - _PlanetCenter.xyz;
                 float3 a = abs(up);
@@ -103,8 +106,15 @@ Shader "Cosmimera/ToonTerrain"
                 float stick = step(value, 0.105 + winter * 0.1);
                 float edge = lerp(leaf, min(twig, spur), stick);
                 float alpha = (1.0 - smoothstep(-aa, aa, edge)) * step(value, density);
-                return lerp(soil, lerp(pigment, half3(0.115, 0.061, 0.031), stick),
+                soil = lerp(soil, lerp(pigment, half3(0.115, 0.061, 0.031), stick),
                     alpha * amount * (1.0 - smoothstep(0.015, 0.055, footprint)));
+                // Subtle moss mottling hugging tree roots and rock feet.
+                if (contact > 0.08)
+                {
+                    float mossPatch = smoothstep(0.45, 0.72, CosmiNoise(ws * 4.5 + 3.7)) * smoothstep(0.08, 0.45, contact);
+                    soil = lerp(soil, soil * half3(0.68, 1.05, 0.62), mossPatch * 0.42 * distFade);
+                }
+                return soil;
             }
 
             // uv.x = river mask (Planet ChunkVertex.River); meshes without UV0 read 0.
@@ -631,8 +641,27 @@ Shader "Cosmimera/ToonTerrain"
                     albedo *= 1.0 + turf * lerp(half3(-0.18, -0.12, -0.04), half3(0.16, 0.11, 0.02), fleck);
                     albedo = CosmiMeadowTint(albedo, i.positionWS, g, grass);
                     floorMask = CosmiFloorMask(i.positionWS);
-                    albedo = ForestLitter(albedo, i.positionWS, g.up, saturate(turf * floorMask.y * 1.5),
-                        length(fwidth(i.positionWS)));
+                    float scorch = CosmiScorchMask(i.positionWS);
+                    albedo = ForestLitter(albedo, i.positionWS, g.up, saturate(turf * floorMask.y * 1.5) * (1.0 - scorch),
+                        length(fwidth(i.positionWS)), floorMask.x);
+                    // V19: Outdoor concave wetness (trapped in hollows/root pockets post-rain) vs convex dry/snow ridges.
+                    if (_FrozenGround < 0.5 && (_CosmiSceneryWeather.x > 0.01 || _CosmiSceneryWeather.y > 0.01))
+                    {
+                        float flat = 1.0 - smoothstep(0.12, 0.42, g.slope);
+                        float hollow = saturate((0.55 - nNoise.y) * 1.8 + floorMask.x * 0.65);
+                        float liveRain = _CosmiWeatherActive.x;
+                        float postWet = lerp(smoothstep(0.18, 0.72, hollow), lerp(0.55, 1.0, hollow), smoothstep(0.02, 0.16, liveRain));
+                        float wetTerrain = _CosmiSceneryWeather.y * flat * postWet * (1.0 - _CosmiSceneryWeather.x * 0.75);
+                        albedo *= 1.0 - wetTerrain * 0.24;
+                        float convex = saturate((nNoise.y - 0.35) * 1.6) * (1.0 - hollow * 0.5);
+                        float ridgeSnow = smoothstep(0.18, 0.78, _CosmiSceneryWeather.x * flat * convex);
+                        albedo = lerp(albedo, _Snow.rgb, ridgeSnow * 0.45);
+                    }
+                    // V26: Blend fire scorch discs seamlessly into darkened ash soil.
+                    if (scorch > 0.001)
+                    {
+                        albedo = lerp(albedo, half3(0.09, 0.075, 0.065), scorch * 0.85);
+                    }
                     albedo = CosmiRiverbed(albedo, i.positionWS, g, i.river, nNoise, fineStroke);
                     UNITY_BRANCH if (_MazeExtent.x > 0.0)
                         albedo = MazeFloor(i.positionWS, g, nNoise, albedo, glow);

@@ -310,6 +310,158 @@ namespace Cosmimera.Bootstrap.Demo
             return data.ToMesh("Scenery_" + archetype + "_" + variant);
         }
 
+        /// <summary>Builds a species-distinct bare winter skeleton (1 sub-mesh wood) for deciduous trees (V11).</summary>
+        /// <remarks>
+        /// Pre: 0 &lt;= variant &lt; VariantCount(archetype) (or clamped modulo VariantCount); main thread.
+        /// Post: 1-submesh wood skeleton with distinct branching per species (Broadleaf wide-forked, Birch slender pale V-forks,
+        ///       Willow overarching weeping whips, Umbrella tall flat-forked); falls back to Snag for other archetypes.
+        ///       Same arguments always produce identical vertices; skirt below y = 0; roots locked (wind weight 0).
+        /// Side effects: allocates a Mesh the caller owns (and must destroy).
+        /// </remarks>
+        public static Mesh BuildBare(SceneryArchetype archetype, int variant)
+        {
+            int count = VariantCount(archetype);
+            Contract.Requires(variant >= 0 && variant < count, "variant out of range");
+            var rng = new Pcg32(Salt ^ ((ulong)archetype << 32) ^ 0xBA2E0001ul, (ulong)variant);
+            MeshData data = s_buildData;
+            data.Clear();
+            switch (archetype)
+            {
+                case SceneryArchetype.Broadleaf:
+                    BuildBareBroadleaf(data, ref rng);
+                    break;
+                case SceneryArchetype.Birch:
+                    BuildBareBirch(data, ref rng);
+                    break;
+                case SceneryArchetype.Willow:
+                    BuildBareWillow(data, ref rng);
+                    break;
+                case SceneryArchetype.Umbrella:
+                    BuildBareUmbrella(data, ref rng);
+                    break;
+                default:
+                    BuildSnag(data, ref rng);
+                    break;
+            }
+
+            return data.ToMesh("Scenery_Bare_" + archetype + "_" + variant);
+        }
+
+        private static void BuildBareBroadleaf(MeshData data, ref Pcg32 rng)
+        {
+            float3 lean = new float3(Signed(ref rng) * 0.06f, 0f, Signed(ref rng) * 0.06f);
+            float3[] spine = TrunkSpine(lean, 0.56f, ref rng);
+            float3 top = spine[spine.Length - 1];
+            var wood = new Part();
+            Tube(wood, spine, 7, (i, k) => TrunkRadius(0.062f, i / (float)(spine.Length - 1), k), BarkColor);
+            int ring = 4 + (int)rng.NextUInt(2);
+            float turn = rng.NextFloat() * math.PI * 2f;
+            for (int b = 0; b < ring; b++)
+            {
+                float a = turn + (b + Signed(ref rng) * 0.22f) * math.PI * 2f / ring;
+                float reach = 0.27f + rng.NextFloat() * 0.09f;
+                float3 toward = top + new float3(math.cos(a) * reach, 0.24f + rng.NextFloat() * 0.14f, math.sin(a) * reach);
+                float fork = 0.52f + 0.08f * ((b * 3) % ring);
+                Limb(wood, spine, fork, toward, 0.032f - b * 0.002f);
+                // Secondary ascending winter crown twigs for living dormant silhouette.
+                float3 mid = math.lerp(SpineAt(spine, fork), toward, 0.68f);
+                Twig(wood, mid, mid + new float3(math.cos(a + 0.45f) * 0.11f, 0.14f, math.sin(a + 0.45f) * 0.11f), 0.011f);
+                Twig(wood, toward, toward + new float3(math.cos(a - 0.35f) * 0.09f, 0.13f, math.sin(a - 0.35f) * 0.09f), 0.009f);
+                float3 outward = toward - top;
+                outward.y = 0f;
+                Tube(wood, new[] { SpineAt(spine, 0.28f), spine[0] + outward * 0.35f + new float3(0f, 0.08f, 0f),
+                    spine[0] + outward * 0.72f }, 5, (i, _) => 0.040f - 0.014f * i, BarkColor);
+            }
+
+            // Central leader fork reaches full broadleaf height.
+            Twig(wood, top - new float3(0f, 0.04f, 0f), top + new float3(Signed(ref rng) * 0.06f, 0.42f, Signed(ref rng) * 0.06f), 0.020f);
+            data.EmitSmooth(wood, 0, null);
+        }
+
+        private static void BuildBareBirch(MeshData data, ref Pcg32 rng)
+        {
+            float3 lean = new float3(Signed(ref rng) * 0.08f, 0f, Signed(ref rng) * 0.08f);
+            float3[] spine = Resample(TrunkSpine(lean, 0.92f, ref rng), 16);
+            var wood = new Part();
+            Tube(wood, spine, 7, (i, k) => TrunkRadius(0.036f, i / (float)(spine.Length - 1), k), BirchBark);
+            float turn = rng.NextFloat() * math.PI * 2f;
+            int tiers = 5 + (int)rng.NextUInt(2);
+            for (int b = 0; b < tiers; b++)
+            {
+                float a = turn + b * GoldenAngle;
+                float fork = 0.42f + b * 0.085f;
+                float3 from = SpineAt(spine, fork);
+                float reach = 0.13f + rng.NextFloat() * 0.05f;
+                float rise = 0.19f + rng.NextFloat() * 0.07f;
+                // Acute upward-sweeping V-limbs unique to birch.
+                float3 tip = from + new float3(math.cos(a) * reach, rise, math.sin(a) * reach);
+                Tube(wood, new[] { from, math.lerp(from, tip, 0.55f) + new float3(0f, 0.02f, 0f), tip }, 5,
+                    (i, _) => i == 0 ? 0.015f : i == 1 ? 0.010f : 0.005f, BirchBark);
+                Twig(wood, math.lerp(from, tip, 0.6f), tip + new float3(math.cos(a + 0.5f) * 0.06f, 0.09f, math.sin(a + 0.5f) * 0.06f), 0.005f);
+            }
+
+            float3 top = spine[spine.Length - 1];
+            Twig(wood, top - new float3(0f, 0.05f, 0f), top + new float3(Signed(ref rng) * 0.03f, 0.10f, Signed(ref rng) * 0.03f), 0.009f);
+            data.EmitSmooth(wood, 0, null);
+        }
+
+        private static void BuildBareWillow(MeshData data, ref Pcg32 rng)
+        {
+            float3 lean = new float3(Signed(ref rng) * 0.07f, 0f, Signed(ref rng) * 0.07f);
+            float3[] spine = TrunkSpine(lean, 0.48f, ref rng);
+            float3 top = spine[spine.Length - 1];
+            var wood = new Part();
+            Tube(wood, spine, 8, (i, k) => TrunkRadius(0.072f, i / (float)(spine.Length - 1), k), BarkColor);
+            int boughs = 6 + (int)rng.NextUInt(2);
+            float turn = rng.NextFloat() * math.PI * 2f;
+            for (int b = 0; b < boughs; b++)
+            {
+                float a = turn + (b + Signed(ref rng) * 0.18f) * math.PI * 2f / boughs;
+                var dir = new float3(math.cos(a), 0f, math.sin(a));
+                float3 start = SpineAt(spine, 0.78f);
+                float3 crownArch = top + dir * 0.24f + new float3(0f, 0.26f + rng.NextFloat() * 0.05f, 0f);
+                float3 outerDroop = top + dir * 0.40f + new float3(0f, 0.06f + rng.NextFloat() * 0.05f, 0f);
+                Tube(wood, new[] { start, math.lerp(start, crownArch, 0.6f) + new float3(0f, 0.07f, 0f), crownArch, outerDroop },
+                    5, (i, _) => i == 0 ? 0.034f : i == 1 ? 0.025f : i == 2 ? 0.016f : 0.008f, BarkColor);
+                // Bare hanging winter willow whips cascading below the overarching boughs.
+                for (int w = 0; w < 2; w++)
+                {
+                    float wa = a + (w == 0 ? -0.22f : 0.22f);
+                    float3 wRoot = math.lerp(crownArch, outerDroop, 0.55f + 0.35f * w);
+                    float len = 0.28f + rng.NextFloat() * 0.20f;
+                    var whip = new[]
+                    {
+                        wRoot,
+                        wRoot + new float3(math.cos(wa) * 0.025f, -len * 0.5f, math.sin(wa) * 0.025f),
+                        wRoot + new float3(math.cos(wa) * 0.015f, -len, math.sin(wa) * 0.015f),
+                    };
+                    Tube(wood, whip, 3, (i, _) => 0.0055f * (1f - 0.35f * i), BarkColor);
+                }
+            }
+
+            data.EmitSmooth(wood, 0, null);
+        }
+
+        private static void BuildBareUmbrella(MeshData data, ref Pcg32 rng)
+        {
+            float3 lean = new float3(Signed(ref rng) * 0.1f, 0f, Signed(ref rng) * 0.1f);
+            float3[] spine = TrunkSpine(lean, 0.72f, ref rng);
+            float3 top = spine[spine.Length - 1];
+            var wood = new Part();
+            Tube(wood, spine, 7, (i, k) => TrunkRadius(0.05f, i / (float)(spine.Length - 1), k), BarkColor);
+            int ring = 5 + (int)rng.NextUInt(2);
+            float turn = rng.NextFloat() * math.PI * 2f;
+            for (int b = 0; b < ring; b++)
+            {
+                float a = turn + (b + Signed(ref rng) * 0.2f) * math.PI * 2f / ring;
+                float reach = 0.28f + rng.NextFloat() * 0.08f;
+                float3 toward = top + new float3(math.cos(a) * reach, 0.12f + rng.NextFloat() * 0.06f, math.sin(a) * reach);
+                Limb(wood, spine, 0.58f + 0.06f * (b % 3), toward, 0.024f);
+            }
+
+            data.EmitSmooth(wood, 0, null);
+        }
+
         // ---- trees ---------------------------------------------------------------------------------------------
 
         private static void BuildBroadleaf(MeshData data, ref Pcg32 rng)
@@ -504,17 +656,18 @@ namespace Cosmimera.Bootstrap.Demo
             // Finer rings than other trunks: the dark bands are vertex colours and need rows to sit on.
             float3[] spine = Resample(TrunkSpine(lean, 0.82f, ref rng), 16);
             float3 top = spine[spine.Length - 1];
-            var lobes = new List<Lobe> { new Lobe(top + new float3(0f, -0.04f, 0f), new float3(0.16f, 0.24f, 0.16f), 2) };
+            var lobes = new List<Lobe> { new Lobe(top + new float3(0f, -0.02f, 0f), new float3(0.14f, 0.22f, 0.14f), 2) };
             float turn = rng.NextFloat() * math.PI * 2f;
             int tiers = 3 + (int)rng.NextUInt(2);
             var forks = new float[tiers];
             for (int i = 0; i < tiers; i++)
             {
                 float a = turn + i * GoldenAngle;
-                forks[i] = 0.5f + i * 0.1f;
-                float r = 0.11f + rng.NextFloat() * 0.04f;
-                lobes.Add(new Lobe(SpineAt(spine, forks[i] + 0.06f) + new float3(math.cos(a) * 0.11f, 0.02f, math.sin(a) * 0.11f),
-                    new float3(r, r * 0.85f, r), 2));
+                forks[i] = 0.44f + i * 0.11f;
+                float r = 0.10f + rng.NextFloat() * 0.035f;
+                // Sharper upward V-fork silhouette distinguishing birch from rounded broadleaf.
+                lobes.Add(new Lobe(SpineAt(spine, forks[i] + 0.12f) + new float3(math.cos(a) * 0.095f, 0.06f, math.sin(a) * 0.095f),
+                    new float3(r, r * 0.90f, r), 2));
             }
 
             var wood = new Part();
@@ -555,36 +708,36 @@ namespace Cosmimera.Bootstrap.Demo
             float3 lean = new float3(Signed(ref rng) * 0.08f, 0f, Signed(ref rng) * 0.08f);
             float3[] spine = TrunkSpine(lean, 0.5f, ref rng);
             float3 top = spine[spine.Length - 1];
-            var lobes = new List<Lobe> { new Lobe(top + new float3(0f, 0.2f, 0f), new float3(0.26f, 0.15f, 0.26f), 2) };
+            var lobes = new List<Lobe> { new Lobe(top + new float3(0f, 0.2f, 0f), new float3(0.30f, 0.15f, 0.30f), 2) };
             int ring = 5 + (int)rng.NextUInt(2);
             float turn = rng.NextFloat() * math.PI * 2f;
             for (int i = 0; i < ring; i++)
             {
                 float a = turn + (i + Signed(ref rng) * 0.2f) * math.PI * 2f / ring;
-                float r = 0.14f + rng.NextFloat() * 0.04f;
-                lobes.Add(new Lobe(top + new float3(math.cos(a) * 0.25f, 0.1f + rng.NextFloat() * 0.06f, math.sin(a) * 0.25f),
-                    new float3(r, r * 0.6f, r), 2));
+                float r = 0.15f + rng.NextFloat() * 0.04f;
+                lobes.Add(new Lobe(top + new float3(math.cos(a) * 0.28f, 0.08f + rng.NextFloat() * 0.06f, math.sin(a) * 0.28f),
+                    new float3(r, r * 0.56f, r), 2));
             }
 
             var wood = new Part();
             Tube(wood, spine, 8, (i, k) => TrunkRadius(0.075f, i / (float)(spine.Length - 1), k), BarkColor);
             for (int b = 1; b < lobes.Count; b++)
             {
-                Limb(wood, spine, 0.8f, lobes[b].Centre, 0.032f);
+                Limb(wood, spine, 0.78f, lobes[b].Centre, 0.032f);
             }
 
             data.EmitSmooth(wood, 0, null);
-            EmitCrown(data, lobes, 0.5f, 0.86f, 0.1f, ref rng);
+            EmitCrown(data, lobes, 0.48f, 0.86f, 0.1f, ref rng);
 
-            // Strands hang from the rim of the dome; Wind's radial term makes them sway more than the dome itself.
+            // Strands hang from the wide overarching dome down toward y ~ 0.14; Wind's radial term makes them sway gracefully.
             var strands = new Part();
-            int count = 30 + (int)rng.NextUInt(8);
+            int count = 34 + (int)rng.NextUInt(8);
             for (int s = 0; s < count; s++)
             {
                 float a = turn + s * GoldenAngle;
-                float rim = 0.2f + rng.NextFloat() * 0.17f;
-                float3 root = top + new float3(math.cos(a) * rim, 0.1f + rng.NextFloat() * 0.06f, math.sin(a) * rim);
-                float length = 0.32f + rng.NextFloat() * 0.26f;
+                float rim = 0.22f + rng.NextFloat() * 0.18f;
+                float3 root = top + new float3(math.cos(a) * rim, 0.09f + rng.NextFloat() * 0.06f, math.sin(a) * rim);
+                float length = 0.36f + rng.NextFloat() * 0.24f;
                 var outward = new float3(math.cos(a), 0f, math.sin(a));
                 var hang = new float3[5];
                 for (int i = 0; i < hang.Length; i++)
@@ -825,7 +978,7 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     float a = k * math.PI * 2f / sides;
                     float3 p = spine[i] + (side * math.cos(a) + forward * math.sin(a)) * radius(i, k);
-                    part.Add(p, color(p, k), new float2(WoodSway(p.y) * sway, 0f));
+                    part.Add(p, color(p, k), new float2(WoodSway(p.y, math.length(p.xz)) * sway, 0f));
                 }
             }
 
@@ -843,7 +996,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             float3 last = spine[spine.Length - 1];
             float3 tipDir = math.normalize(last - spine[spine.Length - 2]);
-            int tip = part.Add(last + tipDir * 0.02f, color(last, 0), new float2(WoodSway(last.y) * sway, 0f));
+            int tip = part.Add(last + tipDir * 0.02f, color(last, 0), new float2(WoodSway(last.y, math.length(last.xz)) * sway, 0f));
             int ring = first + (spine.Length - 1) * sides;
             for (int k = 0; k < sides; k++)
             {
@@ -851,10 +1004,12 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private static float WoodSway(float y) => math.saturate(y) * math.saturate(y);
+        // V21: Strictly lock roots at y <= 0; twigs and leaves share the same base bend weight so junctions never detach.
+        private static float WoodSway(float y, float radial = 0f) =>
+            y <= 0f ? 0f : math.saturate(y) * math.saturate(y) + 0.28f * radial * math.saturate(y);
 
         private static float2 Wind(float y, float radial, float phase) =>
-            new float2(math.saturate(y) * math.saturate(y) + 0.6f * radial, phase);
+            new float2(y <= 0f ? 0f : math.saturate(y) * math.saturate(y) + 0.6f * radial * math.saturate(y), phase);
 
         // Sample the crown envelope in equal-area bands with deliberate gap windows so sky and inner branches read
         // through negative space instead of solid spherical shells.
@@ -1763,18 +1918,23 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static void BuildSnag(MeshData data, ref Pcg32 rng)
         {
-            float3 lean = new float3(Signed(ref rng) * 0.12f, 0f, Signed(ref rng) * 0.12f);
-            float3[] spine = TrunkSpine(lean, 0.72f + rng.NextFloat() * 0.22f, ref rng);
+            // Clearly dead/snapped: jagged broken top and angular dead stubs without living twig sprays.
+            float3 lean = new float3(Signed(ref rng) * 0.14f, 0f, Signed(ref rng) * 0.14f);
+            float3[] spine = TrunkSpine(lean, 0.78f + rng.NextFloat() * 0.22f, ref rng);
             var wood = new Part();
-            Tube(wood, spine, 7, (i, k) => TrunkRadius(0.06f, i / (float)(spine.Length - 1), k), BarkColor);
-            int limbs = 2 + (int)rng.NextUInt(3);
-            for (int b = 0; b < limbs; b++)
+            Tube(wood, spine, 7, (i, k) => TrunkRadius(0.062f, i / (float)(spine.Length - 1), k)
+                * (i == spine.Length - 1 ? 0.45f : 1f), BarkColor);
+            int stubs = 2 + (int)rng.NextUInt(2);
+            float turn = rng.NextFloat() * math.PI * 2f;
+            for (int b = 0; b < stubs; b++)
             {
-                float t = 0.42f + rng.NextFloat() * 0.45f;
-                float a = rng.NextFloat() * math.PI * 2f;
-                float reach = 0.16f + rng.NextFloat() * 0.16f;
+                float t = 0.36f + rng.NextFloat() * 0.44f;
+                float a = turn + b * (2.1f + rng.NextFloat() * 0.5f);
+                float reach = 0.14f + rng.NextFloat() * 0.12f;
                 float3 from = SpineAt(spine, t);
-                Limb(wood, spine, t, from + new float3(math.cos(a) * reach, 0.04f + rng.NextFloat() * 0.14f, math.sin(a) * reach), 0.024f);
+                float3 elbow = from + new float3(math.cos(a) * reach * 0.55f, 0.02f, math.sin(a) * reach * 0.55f);
+                float3 tip = from + new float3(math.cos(a) * reach, 0.08f + rng.NextFloat() * 0.08f, math.sin(a) * reach);
+                Tube(wood, new[] { from, elbow, tip }, 4, (i, _) => i == 0 ? 0.024f : i == 1 ? 0.017f : 0.008f, BarkColor);
             }
 
             data.EmitSmooth(wood, 0, null);

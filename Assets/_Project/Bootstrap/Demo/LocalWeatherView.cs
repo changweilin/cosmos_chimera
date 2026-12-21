@@ -23,9 +23,18 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly ParticleSystem _rain, _snow, _dust, _ash, _embers;
         private readonly ParticleSystem _radDust, _sporeHaze, _saltSpray, _crystalDust, _diamondDust, _diamondPillar, _miasma, _ionStorm;
         private readonly ParticleSystem _leaves, _twigs, _wreckage;
+        private readonly ParticleSystem _ambientLeaves, _ambientPetals, _rainSplashes, _canopyDrips, _snowShake;
+        private readonly ParticleSystem _stepLeaves, _treeBurst;
         private readonly Mesh _quad;
         private readonly ParticleSystem.MinMaxGradient _rainClearGradient;
         private readonly ParticleSystem.MinMaxGradient _rainMudGradient;
+        private readonly ParticleSystem.MinMaxGradient _leafSummerGrad;
+        private readonly ParticleSystem.MinMaxGradient _leafAutumnGrad;
+        private readonly ParticleSystem.MinMaxGradient _leafSpringGrad;
+        private readonly ParticleSystem.MinMaxGradient _burntGrad;
+        private Season _lastLeafSeason = Season.Summer;
+        private Color _lastPetalA = Color.clear;
+        private Color _lastPetalB = Color.clear;
         private readonly AnimationCurve _streakSizeCurve;
         private readonly AnimationCurve _sparkleSizeCurve;
         private readonly AnimationCurve _puffSizeCurve;
@@ -148,6 +157,128 @@ namespace Cosmimera.Bootstrap.Demo
             _wreckage = Debris("Storm wreckage", new Vector3(0.38f, 0.2f, 1f), 0.65f,
                 new Color(0.62f, 0.46f, 0.30f), new Color(0.70f, 0.74f, 0.80f),
                 new Color(1.00f, 0.96f, 0.88f), new Color(0.46f, 0.54f, 0.70f));
+
+            // V22: Calm ambient falling leaves & drifting flower petals (strictly gated outdoors above ground/water).
+            _leafSpringGrad = new ParticleSystem.MinMaxGradient(new Color(0.56f, 0.84f, 0.30f), new Color(0.88f, 0.92f, 0.48f));
+            _leafSummerGrad = new ParticleSystem.MinMaxGradient(new Color(0.36f, 0.70f, 0.24f), new Color(0.62f, 0.84f, 0.34f));
+            _leafAutumnGrad = new ParticleSystem.MinMaxGradient(new Color(0.88f, 0.38f, 0.14f), new Color(0.98f, 0.74f, 0.22f));
+            _burntGrad = new ParticleSystem.MinMaxGradient(new Color(0.18f, 0.14f, 0.12f), new Color(0.98f, 0.44f, 0.12f));
+
+            _ambientLeaves = AmbientFloat("Ambient leaves", new Vector3(0.16f, 0.085f, 1f), 48, 4.6f, 1.4f, _leafSummerGrad);
+            _ambientPetals = AmbientFloat("Ambient petals", new Vector3(0.11f, 0.085f, 1f), 40, 3.8f, 1.1f,
+                new ParticleSystem.MinMaxGradient(new Color(0.98f, 0.76f, 0.86f), new Color(1.00f, 0.96f, 0.84f)));
+
+            // V24: Rain splashes on ground, post-rain canopy drips, and wind/gust snow shake puffs.
+            _rainSplashes = Layer("Rain splashes", new Color(0.82f, 0.94f, 1.00f, 0.72f), 0.11f, 1.1f, 0.28f, false,
+                new Color(1f, 1f, 1f), new Color(0.76f, 0.92f, 1f), new Color(0.54f, 0.76f, 0.98f), SizeProfile.Sparkle);
+            {
+                var main = _rainSplashes.main;
+                main.maxParticles = 70;
+                var shape = _rainSplashes.shape;
+                shape.scale = new Vector3(14f, 14f, 0.15f);
+            }
+
+            _canopyDrips = Layer("Canopy drips", new Color(0.78f, 0.92f, 1.00f, 0.80f), 0.055f, 4.8f, 0.95f, true,
+                new Color(1f, 1f, 1f), new Color(0.74f, 0.90f, 1f), new Color(0.46f, 0.72f, 0.98f), SizeProfile.Streak);
+            {
+                var main = _canopyDrips.main;
+                main.maxParticles = 45;
+                var shape = _canopyDrips.shape;
+                shape.scale = new Vector3(12f, 12f, 0.6f);
+            }
+
+            _snowShake = Layer("Canopy snow shake", new Color(0.94f, 0.98f, 1.00f, 0.86f), 0.22f, 2.1f, 1.8f, false,
+                new Color(1f, 1f, 1f), new Color(0.88f, 0.95f, 1f), new Color(0.62f, 0.82f, 0.98f), SizeProfile.Puff, tumbleSpeed: 1.5f);
+            {
+                var main = _snowShake.main;
+                main.maxParticles = 48;
+                var shape = _snowShake.shape;
+                shape.scale = new Vector3(12f, 12f, 0.8f);
+            }
+
+            // V23 & V26: One-shot pooled burst layers for footsteps on forest litter and felling/burn/wind tree bursts.
+            _stepLeaves = BurstEmitter("Footstep leaves", new Vector3(0.12f, 0.07f, 1f), 24, 1.1f, 1.8f, _leafAutumnGrad);
+            _treeBurst = BurstEmitter("Tree debris burst", new Vector3(0.18f, 0.095f, 1f), 48, 2.1f, 4.2f, _leafSummerGrad);
+        }
+
+        private ParticleSystem AmbientFloat(string name, Vector3 size, int maxParticles, float life, float speed,
+            ParticleSystem.MinMaxGradient colors)
+        {
+            ParticleSystem ps = Layer(name, Color.white, 1f, speed, life, false, Color.white, Color.white, Color.white, SizeProfile.Debris);
+            var main = ps.main;
+            main.maxParticles = maxParticles;
+            main.startColor = colors;
+            main.startSize3D = true;
+            main.startSizeX = new ParticleSystem.MinMaxCurve(size.x * 0.7f, size.x);
+            main.startSizeY = new ParticleSystem.MinMaxCurve(size.y * 0.7f, size.y);
+            main.startSizeZ = 1f;
+            main.startRotation3D = true;
+            main.startRotationX = new ParticleSystem.MinMaxCurve(0f, 2f * Mathf.PI);
+            main.startRotationY = new ParticleSystem.MinMaxCurve(0f, 2f * Mathf.PI);
+            main.startRotationZ = new ParticleSystem.MinMaxCurve(0f, 2f * Mathf.PI);
+            var spin = ps.rotationOverLifetime;
+            spin.enabled = true;
+            spin.separateAxes = true;
+            spin.x = new ParticleSystem.MinMaxCurve(-3.5f, 3.5f);
+            spin.y = new ParticleSystem.MinMaxCurve(-2.5f, 2.5f);
+            spin.z = new ParticleSystem.MinMaxCurve(-4.2f, 4.2f);
+            var turbulence = ps.noise;
+            turbulence.enabled = true;
+            turbulence.strength = 0.85f;
+            turbulence.frequency = 0.55f;
+            var shape = ps.shape;
+            shape.scale = new Vector3(13f, 13f, 1.2f);
+            var renderer = ps.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Mesh;
+            renderer.mesh = _quad;
+            renderer.alignment = ParticleSystemRenderSpace.Local;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            return ps;
+        }
+
+        private ParticleSystem BurstEmitter(string name, Vector3 size, int maxParticles, float life, float speed,
+            ParticleSystem.MinMaxGradient colors)
+        {
+            ParticleSystem ps = AmbientFloat(name, size, maxParticles, life, speed, colors);
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Hemisphere;
+            shape.radius = 0.45f;
+            var drag = ps.limitVelocityOverLifetime;
+            drag.enabled = true;
+            drag.drag = 2.2f;
+            return ps;
+        }
+
+        private ParticleSystem.MinMaxGradient LeafGradientFor(Season season) => season switch
+        {
+            Season.Spring => _leafSpringGrad,
+            Season.Autumn => _leafAutumnGrad,
+            _ => _leafSummerGrad,
+        };
+
+        /// <summary>Kicks up a tiny burst of dry forest leaves under footsteps (V23).</summary>
+        internal void EmitStepLeaves(Vector3 feet, float3 up, float3 moveDir, Season season)
+        {
+            if (_stepLeaves == null) return;
+            var main = _stepLeaves.main;
+            main.startColor = season == Season.Autumn ? _leafAutumnGrad : _leafSummerGrad;
+            float3 fwd = math.normalizesafe(moveDir - up * math.dot(moveDir, up), PlanetFrame.FromUp(up).North);
+            _stepLeaves.transform.SetPositionAndRotation(feet + (Vector3)(up * 0.08f),
+                Quaternion.LookRotation((Vector3)math.normalize(up * 0.85f - fwd * 0.55f), (Vector3)up));
+            _stepLeaves.Emit(4);
+        }
+
+        /// <summary>Releases a burst of canopy leaves/embers/twigs on felling, burn-down, or wind-snap (V26).</summary>
+        internal void EmitTreeBurst(Vector3 pos, float3 up, bool burnt, Season season)
+        {
+            if (_treeBurst == null) return;
+            var main = _treeBurst.main;
+            main.startColor = burnt ? _burntGrad : LeafGradientFor(season);
+            _treeBurst.transform.SetPositionAndRotation(pos + (Vector3)(up * 2.0f), Quaternion.LookRotation((Vector3)up));
+            _treeBurst.Emit(burnt ? 18 : 14);
         }
 
 
@@ -296,6 +427,15 @@ namespace Cosmimera.Bootstrap.Demo
         internal void Apply(Vector3 position, PlanetFrame frame, in WeatherState weather, bool volcanic, float3 windTangent,
             float gust, bool foliage, bool settlement)
         {
+            Apply(position, frame, weather, volcanic, windTangent, gust, foliage, settlement,
+                indoor: false, underwater: false, canopyShare: 0f, meadowShare: 0f, waterDeposit: 0f, snowDeposit: 0f,
+                season: Season.Summer, bloomPalette: null);
+        }
+
+        internal void Apply(Vector3 position, PlanetFrame frame, in WeatherState weather, bool volcanic, float3 windTangent,
+            float gust, bool foliage, bool settlement, bool indoor, bool underwater, float canopyShare, float meadowShare,
+            float waterDeposit, float snowDeposit, Season season, Color[] bloomPalette)
+        {
             // LookRotation's local +x is up × forward; forward = wind × up makes +x the downwind direction.
             _root.SetPositionAndRotation(position, Quaternion.LookRotation(math.cross(windTangent, frame.Up), frame.Up));
             // REQ: weather.md#生效 — particle density follows effective strength, not a single dominant label.
@@ -335,6 +475,57 @@ namespace Cosmimera.Bootstrap.Demo
             SetDebris(_leaves, foliage ? tear * 70f : tear * 12f, speed);
             SetDebris(_twigs, foliage ? tear * 22f : 0f, speed * 0.85f);
             SetDebris(_wreckage, settlement ? tear * 26f : 0f, speed * 0.75f);
+
+            // V22 & V24: Clear ambient/drip/splash/snow-shake immediately when indoors or underwater.
+            if (indoor || underwater)
+            {
+                ClearLayer(_ambientLeaves);
+                ClearLayer(_ambientPetals);
+                ClearLayer(_rainSplashes);
+                ClearLayer(_canopyDrips);
+                ClearLayer(_snowShake);
+                return;
+            }
+
+            if (season != _lastLeafSeason)
+            {
+                var leafMain = _ambientLeaves.main;
+                leafMain.startColor = LeafGradientFor(season);
+                _lastLeafSeason = season;
+            }
+
+            if (bloomPalette != null && bloomPalette.Length >= 2 &&
+                (bloomPalette[0] != _lastPetalA || bloomPalette[1] != _lastPetalB))
+            {
+                _lastPetalA = bloomPalette[0];
+                _lastPetalB = bloomPalette[1];
+                var petalMain = _ambientPetals.main;
+                petalMain.startColor = new ParticleSystem.MinMaxGradient(_lastPetalA, _lastPetalB);
+            }
+
+            float ambientLeafRate = foliage && canopyShare > 0.05f && season != Season.Winter && wind < 0.6f
+                ? math.lerp(4f, 12f, season == Season.Autumn ? 1f : 0.25f) * math.saturate(canopyShare * 2f)
+                : 0f;
+            Set(_ambientLeaves, ambientLeafRate, 4.2f, 0.35f + wind * 0.45f, -0.85f);
+
+            float ambientPetalRate = meadowShare > 0.15f && season != Season.Winter && wind < 0.65f
+                ? 7f * math.saturate(meadowShare)
+                : 0f;
+            Set(_ambientPetals, ambientPetalRate, 0.65f, 0.45f + wind * 0.5f, -0.32f);
+
+            Set(_rainSplashes, rain * 65f, 0.08f, 0.0f, 1.0f);
+            bool canopyWet = foliage && canopyShare > 0.05f && (rain > 0.08f || waterDeposit > 0.08f);
+            Set(_canopyDrips, canopyWet ? math.max(rain, waterDeposit) * 28f : 0f, 3.8f, 0.08f, -1.0f);
+            bool snowShaking = foliage && canopyShare > 0.05f && snowDeposit > 0.15f && (gust > 0.52f || wind > 0.55f);
+            Set(_snowShake, snowShaking ? math.saturate(snowDeposit) * (16f + gust * 22f) : 0f, 3.6f, 0.45f + wind * 0.6f, -0.95f);
+        }
+
+        private static void ClearLayer(ParticleSystem ps)
+        {
+            if (ps != null && (ps.isEmitting || ps.particleCount > 0))
+            {
+                ps.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
         }
 
 

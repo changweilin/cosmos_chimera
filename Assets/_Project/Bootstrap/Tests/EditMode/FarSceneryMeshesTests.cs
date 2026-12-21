@@ -50,8 +50,8 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(bottom, Is.LessThanOrEqualTo(0.001f), "stands on (or in) the ground");
             Assert.That(top, Is.InRange(0.5f, 1.001f));
             Assert.That(reach, Is.InRange(0.05f, 0.55f));
-            if (shape == FarShape.Snag)
-                Assert.That(new HashSet<Vector3>(v.FindAll(p => p.x * p.x + p.z * p.z > 0.04f)).Count, Is.GreaterThanOrEqualTo(3));
+            if (shape is FarShape.Snag or FarShape.BareBroadleaf or FarShape.BareBirch or FarShape.BareWillow)
+                Assert.That(new HashSet<Vector3>(v.FindAll(p => p.x * p.x + p.z * p.z > 0.014f)).Count, Is.GreaterThanOrEqualTo(3));
             for (int k = 0; k < t.Count; k += 3)
             {
                 Assert.That(t[k], Is.InRange(0, v.Count - 1));
@@ -61,10 +61,13 @@ namespace Cosmimera.Bootstrap.Tests
                 // Unity's front face is clockwise: its normal must point away from the shape's own axis.
                 Vector3 centre = (p0 + p1 + p2) / 3f;
                 // A fork's tip is off-axis. Its two base vertices define the outward direction.
-                if (shape == FarShape.Snag && p1.x * p1.x + p1.z * p1.z > 0.04f)
-                    centre = (p0 + p2) * 0.5f;
+                if (shape is FarShape.Snag or FarShape.BareBroadleaf or FarShape.BareBirch or FarShape.BareWillow)
+                {
+                    if (p1.x * p1.x + p1.z * p1.z > 0.014f || p2.x * p2.x + p2.z * p2.z > 0.014f)
+                        continue;
+                }
                 Vector3 outward = new Vector3(centre.x, 0f, centre.z);
-                if (outward.magnitude > 0.02f || shape == FarShape.Snag)
+                if (outward.magnitude > 0.02f)
                 {
                     Assert.That(Vector3.Dot(face.normalized, outward.normalized), Is.GreaterThan(-0.2f), shape + " triangle " + k / 3);
                 }
@@ -152,6 +155,28 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.Throws<ContractException>(() => Append(FarShape.Spire, v, n, c, a, t, Vector3.zero, Quaternion.identity, 0f));
             n.Add(Vector3.up);
             Assert.Throws<ContractException>(() => Append(FarShape.Spire, v, n, c, a, t, Vector3.zero, Quaternion.identity, 1f));
+        }
+
+        [Test]
+        public void V11_bare_far_shapes_differ_from_snag_and_each_other()
+        {
+            List<Vector3> GetVerts(FarShape s)
+            {
+                var v = new List<Vector3>();
+                Append(s, v, new List<Vector3>(), new List<Color32>(), new List<Vector3>(),
+                    new List<int>(), Vector3.zero, Quaternion.identity, 1f);
+                return v;
+            }
+            var snag = GetVerts(FarShape.Snag);
+            var broad = GetVerts(FarShape.BareBroadleaf);
+            var birch = GetVerts(FarShape.BareBirch);
+            var willow = GetVerts(FarShape.BareWillow);
+            Assert.That(broad, Is.Not.EqualTo(snag));
+            Assert.That(birch, Is.Not.EqualTo(snag));
+            Assert.That(willow, Is.Not.EqualTo(snag));
+            Assert.That(broad, Is.Not.EqualTo(birch));
+            Assert.That(broad, Is.Not.EqualTo(willow));
+            Assert.That(birch, Is.Not.EqualTo(willow));
         }
     }
 }

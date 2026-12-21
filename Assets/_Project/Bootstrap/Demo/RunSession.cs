@@ -695,6 +695,12 @@ namespace Cosmimera.Bootstrap.Demo
         private TrainerView _trainerView;
         private IReadOnlyList<CreatureDef> _wildPool;
         private ScatterField _scatterField;
+        private GrassField _grassField;
+        private float _grassMeadowStrength;
+        private Color[] _grassBlooms;
+        private readonly List<GrassField.GrassBender> _bendersBuffer = new List<GrassField.GrassBender>(8);
+        private float3 _lastStepPos = new float3(float.NaN);
+        private float _stepAccumM;
         private ObjectPhysics _objectPhysics;
         private EnvMaterials _envMaterials;
         private PlayerVitals _vitals;
@@ -1350,11 +1356,13 @@ namespace Cosmimera.Bootstrap.Demo
                         ? isOpenGround
                         : d => isOpenGround(d) && _terrainAt(d).Id is not ("ice_field" or "glacier" or "cirque" or "desert")
                             && templates.View.River(math.normalize(d)) < 0.2f;
-                    gameObject.AddComponent<GrassField>().Configure(config, setup.Seed, surface.GroundAltitude, isTurf,
+                    _grassMeadowStrength = PlanetLook.Meadow(setup.PlanetType.Id, season, out _grassBlooms);
+                    _grassField = gameObject.AddComponent<GrassField>();
+                    _grassField.Configure(config, setup.Seed, surface.GroundAltitude, isTurf,
                         PlayerPosition,
                         PlanetLook.GrassMaterial(scenery.Grass, setup.PlanetType.Id, config, relief, GrassField.RadiusM, season),
                         grassDensity, relief * math.max(0.05f, snowLine - 0.08f), math.clamp(polarLat - 0.03f, 0.05f, 1f),
-                        PlanetLook.Meadow(setup.PlanetType.Id, season, out Color[] blooms), blooms, d => _terrainAt(d).Id);
+                        _grassMeadowStrength, _grassBlooms, d => _terrainAt(d).Id);
                 }
             }
             if (starShader != null)
@@ -1737,6 +1745,7 @@ namespace Cosmimera.Bootstrap.Demo
             TickLightning(Time.deltaTime);
             TickSea(Time.deltaTime);
             TickDive(Time.deltaTime);
+            TickVegetationInteraction();
             _accumulator += Time.deltaTime * 1000f;
             int steps = 0;
             while (_accumulator >= TickMs && steps++ < 5)
@@ -4016,6 +4025,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void OnDestroy()
         {
             Shader.SetGlobalVector(SceneryWeatherId, Vector4.zero);
+            Shader.SetGlobalVector(WeatherActiveId, Vector4.zero);
             DisposeMultiplayerRoom();
             _weatherView?.Dispose();
             _vortexView?.Dispose();

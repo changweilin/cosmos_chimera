@@ -35,6 +35,19 @@ namespace Cosmimera.Bootstrap.Demo
         internal int UploadCount { get; private set; }
         internal Texture2D TextureForTests => _texture;
 
+        // V22/V23/V24: O(1) CPU canopy drip-line lookup from the cached RG buffer (zero GPU readback, zero GC).
+        internal float SampleCanopyAt(float3 worldPos)
+        {
+            if (!math.all(math.isfinite(_centre))) return 0f;
+            float3 delta = worldPos - _centre;
+            float u = math.dot(delta, _frame.East) / Width + 0.5f;
+            float v = math.dot(delta, _frame.North) / Width + 0.5f;
+            if (u < 0f || u >= 1f || v < 0f || v >= 1f) return 0f;
+            int x = math.clamp((int)(u * Resolution), 0, Resolution - 1);
+            int y = math.clamp((int)(v * Resolution), 0, Resolution - 1);
+            return _pixels[2 * (y * Resolution + x) + 1] / 255f;
+        }
+
         internal ForestFloor(Season season) => _season = season;
 
         internal void Add(long key, float3 point, ScatterShape shape, float size, bool bare)

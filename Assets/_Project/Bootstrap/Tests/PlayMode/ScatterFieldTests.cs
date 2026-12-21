@@ -844,5 +844,146 @@ namespace Cosmimera.Bootstrap.Tests
 
             return string.Join(";", values);
         }
+
+        [UnityTest]
+        public IEnumerator V11_V25_winter_keeps_species_distinct_and_seasonless_planets_unchanged()
+        {
+            float3 up = math.normalize(new float3(0f, 1f, 0.2f));
+            var config = new PlanetConfig(640f, float3.zero);
+            Shader scenery = Shader.Find("Cosmimera/ToonScenery");
+            var planner = new ScatterPlanner(config, 12345, "verdant_planet", _ => 0f, null, null,
+                _ => 0.8f, (d, roll) => ScatterBiomes.BiomeOf("forest"));
+            var root = new GameObject("v11-winter-forest");
+            _roots.Add(root);
+            ScatterField winter = root.AddComponent<ScatterField>();
+            winter.enabled = false;
+            winter.Configure(config, planner, "verdant_planet", () => config.ToWorld(up, 0f),
+                Shader.Find("Cosmimera/ToonOutlined"), null, scenery, Season.Winter);
+            Call(winter, "Refresh", config.ToWorld(up, 0f));
+            yield return null;
+
+            var bareNames = new HashSet<string>();
+            foreach (var pair in Get<Dictionary<long, List<GameObject>>>(winter, "_live"))
+            {
+                foreach (GameObject go in pair.Value)
+                {
+                    if (go.name != "Scatter_Tree") continue;
+                    Mesh m = go.GetComponentInChildren<MeshFilter>().sharedMesh;
+                    if (m.name.StartsWith("Scenery_Bare_")) bareNames.Add(m.name.Split('_')[2]);
+                }
+            }
+            Assert.That(bareNames.Count, Is.GreaterThanOrEqualTo(2), "winter forest must show distinct bare species skeletons");
+
+            // Seasonless planet (metal_planet) must keep identical materials across Spring and Winter.
+            var matSets = new List<HashSet<Color>>();
+            foreach (Season s in new[] { Season.Spring, Season.Winter })
+            {
+                var r2 = new GameObject("v25-metal-" + s);
+                _roots.Add(r2);
+                ScatterField sf = r2.AddComponent<ScatterField>();
+                sf.enabled = false;
+                sf.Configure(config, 42, "metal_planet", _ => 0f, null, () => config.ToWorld(up, 0f),
+                    Shader.Find("Cosmimera/ToonOutlined"), null, scenery, s);
+                Call(sf, "Refresh", config.ToWorld(up, 0f));
+                yield return null;
+                var cols = new HashSet<Color>();
+                foreach (var pair in Get<Dictionary<long, List<GameObject>>>(sf, "_live"))
+                    foreach (GameObject go in pair.Value)
+                        foreach (Material m in go.GetComponentInChildren<MeshRenderer>().sharedMaterials)
+                            cols.Add(m.GetColor("_BaseColor"));
+                matSets.Add(cols);
+            }
+            Assert.That(matSets[0].SetEquals(matSets[1]), Is.True, "seasonless metal_planet must ignore season shifts");
+        }
+
+        [Test]
+        public void V22_V24_ambient_leaves_petals_drips_and_snow_shake_gate_cleanly()
+        {
+            var root = new GameObject("v22-v24-weather");
+            _roots.Add(root);
+            var view = new LocalWeatherView(root.transform);
+            try
+            {
+                var frame = PlanetFrame.FromUp(new float3(0f, 1f, 0f));
+                WeatherState calm = WeatherDynamics.Resolve(new int[WeatherField.AttrCount]);
+                Transform layers = root.transform.Find("Local weather");
+                var ambLeaves = layers.Find("Ambient leaves").GetComponent<ParticleSystem>();
+                var ambPetals = layers.Find("Ambient petals").GetComponent<ParticleSystem>();
+                var drips = layers.Find("Canopy drips").GetComponent<ParticleSystem>();
+                var snowShake = layers.Find("Canopy snow shake").GetComponent<ParticleSystem>();
+
+                // Calm autumn forest with canopy & meadow: ambient leaves and petals emit.
+                view.Apply(Vector3.zero, frame, calm, false, frame.East, 0.1f, true, false,
+                    false, false, 0.8f, 0.6f, 0f, 0f, Season.Autumn, null);
+                Assert.That(ambLeaves.isEmitting, Is.True);
+                Assert.That(ambPetals.isEmitting, Is.True);
+                Assert.That(drips.isEmitting, Is.False);
+
+                // Post-rain canopy drip & snow shake.
+                view.Apply(Vector3.zero, frame, calm, false, frame.East, 0.7f, true, false,
+                    false, false, 0.8f, 0f, 0.5f, 0.6f, Season.Winter, null);
+                Assert.That(ambLeaves.isEmitting, Is.False, "no ambient green leaves in winter");
+                Assert.That(drips.isEmitting, Is.True, "post-rain canopy drips remain active");
+                Assert.That(snowShake.isEmitting, Is.True, "gusty snow-covered canopy sheds snow puffs");
+
+                // Indoor clears every layer immediately.
+                view.Apply(Vector3.zero, frame, calm, false, frame.East, 0.7f, true, false,
+                    true, false, 0.8f, 0.6f, 0.5f, 0.6f, Season.Autumn, null);
+                Assert.That(ambLeaves.isEmitting || ambPetals.isEmitting || drips.isEmitting || snowShake.isEmitting, Is.False);
+
+                // Underwater clears every layer immediately.
+                view.Apply(Vector3.zero, frame, calm, false, frame.East, 0.7f, true, false,
+                    false, true, 0.8f, 0.6f, 0.5f, 0.6f, Season.Autumn, null);
+                Assert.That(ambLeaves.isEmitting || ambPetals.isEmitting || drips.isEmitting || snowShake.isEmitting, Is.False);
+            }
+            finally
+            {
+                view.Dispose();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator V26_removed_tree_stays_gone_without_isDestroyed_and_scorch_deduplicates()
+        {
+            float3 up = math.normalize(new float3(0f, 1f, 0.2f));
+            var config = new PlanetConfig(640f, float3.zero);
+            var root = new GameObject("v26-ghost-test");
+            _roots.Add(root);
+            ScatterField field = root.AddComponent<ScatterField>();
+            field.enabled = false;
+            field.Configure(config, 12345, "verdant_planet", _ => 0f, null, () => config.ToWorld(up, 0f),
+                Shader.Find("Cosmimera/ToonOutlined"), null, Shader.Find("Cosmimera/ToonScenery"));
+            Call(field, "Refresh", config.ToWorld(up, 0f));
+            yield return null;
+
+            long treeKey = -1;
+            foreach (var pair in Get<Dictionary<long, List<GameObject>>>(field, "_live"))
+            {
+                if (pair.Value.Count > 0 && pair.Value[0].name == "Scatter_Tree") { treeKey = pair.Key; break; }
+            }
+            Assert.That(treeKey, Is.GreaterThanOrEqualTo(0));
+            field.Remove(treeKey);
+            Call(field, "Refresh", config.ToWorld(-up, 0f));
+            Call(field, "Refresh", config.ToWorld(up, 0f));
+            Assert.That(field.HasNearModel(treeKey), Is.False, "removed tree must never respawn as a ghost");
+            Assert.That(field.TryGetFarItem(treeKey, out _, out _, out _, out _, out _), Is.False);
+
+            var fireView = new FireView(root.transform);
+            try
+            {
+                fireView.Scorch(config.ToWorld(up, 0f), up, 1.5f, Cosmimera.Combat.FireKind.Crown, treeKey);
+                fireView.Scorch(config.ToWorld(up, 0f), up, 1.5f, Cosmimera.Combat.FireKind.Crown, treeKey);
+                int scars = 0;
+                foreach (Transform t in root.transform.Find("Fires"))
+                    if (t.name == "Scorch") scars++;
+                Assert.That(scars, Is.EqualTo(1), "duplicate scorch marks for the same object id must be skipped");
+                Assert.That(Shader.GetGlobalFloat("_CosmiScorchCount"), Is.EqualTo(1f));
+            }
+            finally
+            {
+                fireView.Dispose();
+            }
+            Assert.That(Shader.GetGlobalFloat("_CosmiScorchCount"), Is.Zero);
+        }
     }
 }

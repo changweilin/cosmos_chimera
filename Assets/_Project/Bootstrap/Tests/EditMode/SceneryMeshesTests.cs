@@ -275,5 +275,81 @@ namespace Cosmimera.Bootstrap.Tests
             Debug.Log($"V09/V10 {archetype}_0 verts={verts.Length} woodTris={woodTris.Length / 3} leafTris={leafTris.Length / 3} " +
                       $"leafA=[{minLeafAlpha:F2},{maxLeafAlpha:F2}]");
         }
+
+        [TestCase(SceneryArchetype.Broadleaf)]
+        [TestCase(SceneryArchetype.Birch)]
+        [TestCase(SceneryArchetype.Willow)]
+        [TestCase(SceneryArchetype.Umbrella)]
+        public void V11_V21_bare_winter_skeletons_are_distinct_rooted_and_single_submesh(SceneryArchetype archetype)
+        {
+            Mesh bare = SceneryMeshes.BuildBare(archetype, 0);
+            Mesh snag = SceneryMeshes.Build(SceneryArchetype.Snag, 0);
+            _meshes.Add(bare);
+            _meshes.Add(snag);
+            Assert.That(bare.subMeshCount, Is.EqualTo(1));
+            Assert.That(bare.vertexCount, Is.GreaterThan(0).And.LessThan(65536));
+            Assert.That(bare.vertices, Is.Not.EqualTo(snag.vertices), $"{archetype} bare must differ from dead snag");
+
+            var wind = new List<Vector2>();
+            bare.GetUVs(1, wind);
+            Vector3[] verts = bare.vertices;
+            float minY = float.MaxValue, maxY = float.MinValue;
+            for (int i = 0; i < verts.Length; i++)
+            {
+                if (verts[i].y <= 0f) Assert.That(wind[i].x, Is.EqualTo(0f), $"{archetype} root vertex must stay locked");
+                minY = Mathf.Min(minY, verts[i].y);
+                maxY = Mathf.Max(maxY, verts[i].y);
+            }
+            Assert.That(minY, Is.LessThan(0f));
+            Assert.That(maxY, Is.InRange(0.72f, 1.15f));
+        }
+
+        [Test]
+        public void V12_flowers_include_green_calyx_and_two_tier_seed_ears()
+        {
+            Mesh flower = GrassField.BuildClumpMesh(10, 7, 0.4f, 0xF10Eul, "v12_flower");
+            Mesh grass = GrassField.BuildClumpMesh(12, 0, 0.42f, 0xC1A5Ful, "v12_grass", simpleBlades: true);
+            _meshes.Add(flower);
+            _meshes.Add(grass);
+
+            var marks = new List<Vector2>();
+            flower.GetUVs(1, marks);
+            int calyxVerts = 0;
+            foreach (Vector2 m in marks)
+                if (m.x > 0.5f && m.x < 1.5f && m.y < -0.1f) calyxVerts++;
+            Assert.That(calyxVerts, Is.EqualTo(7 * 4), "each of the 7 flowers carries a 4-vertex 3-sepal calyx");
+
+            grass.GetUVs(1, marks);
+            int earVerts = 0;
+            foreach (Vector2 m in marks)
+                if (m.x > 1.5f) earVerts++;
+            Assert.That(earVerts, Is.EqualTo(2 * 7), "each of the 2 seed ears is a 7-vertex 2-tier spikelet");
+        }
+
+        [Test]
+        public void V13_V14_shade_bush_and_micro_litter_meshes_meet_contracts()
+        {
+            Mesh bush = GrassField.BuildCoverMesh(GrassField.Cover.ShadeBush);
+            Mesh twig = GrassField.BuildLitterTwigMesh();
+            Mesh moss = GrassField.BuildRockMossMesh();
+            _meshes.Add(bush);
+            _meshes.Add(twig);
+            _meshes.Add(moss);
+
+            Assert.That(bush.vertexCount, Is.InRange(1, 100));
+            Assert.That(twig.vertexCount, Is.InRange(1, 32));
+            Assert.That(moss.vertexCount, Is.InRange(1, 32));
+
+            var marks = new List<Vector2>();
+            twig.GetUVs(1, marks);
+            Assert.That(marks[0].x, Is.EqualTo(-7f));
+            moss.GetUVs(1, marks);
+            Assert.That(marks[0].x, Is.EqualTo(-8f));
+            var uvs = new List<Vector2>();
+            twig.GetUVs(0, uvs);
+            foreach (Vector2 u in uvs) Assert.That(u.y, Is.Zero, "micro-litter twigs are rigid");
+            moss.GetUVs(0, uvs);
+            foreach (Vector2 u in uvs) Assert.That(u.y, Is.Zero, "rock moss tufts are rigid");
+        }
     }
 }
