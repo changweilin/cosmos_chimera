@@ -836,6 +836,10 @@ namespace Cosmimera.Bootstrap.Demo
             _medium = medium;
         }
 
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        internal FogMedium FogMediumForTests => _medium;
+#endif
+
         /// <summary>Sets the body drawn in this planet's sky and lighting its nights (Q-V17).</summary>
         /// <remarks>
         /// REQ: docs/design/weather.md#月亮. Pre: Configure has run; fixedDirection unit when body is MotherPlanet.

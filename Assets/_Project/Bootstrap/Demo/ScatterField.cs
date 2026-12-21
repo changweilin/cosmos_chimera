@@ -749,6 +749,17 @@ namespace Cosmimera.Bootstrap.Demo
             NearVisibilityChanged?.Invoke(key, true);
         }
 
+        /// <summary>Maximum horizontal footprint radius (m) allowed for an imported GLB override matching <paramref name="shape"/>.</summary>
+        /// <remarks>Pre: size &gt; 0. Post: finite positive bound proportional to procedural silhouettes. Side effects: none.</remarks>
+        internal static float MaxOverrideRadiusM(ScatterShape shape, float size) => shape switch
+        {
+            ScatterShape.Tree => size * 0.62f,
+            ScatterShape.Rock or ScatterShape.OreVein => size * 0.60f,
+            ScatterShape.Shrub or ScatterShape.Bamboo => size * 0.65f,
+            ScatterShape.Spire or ScatterShape.Crystal => size * 0.45f,
+            _ => size * 0.70f,
+        };
+
         private void Build(Transform parent, in ScatterItem item, Look look)
         {
             float size = item.SizeM;
@@ -802,7 +813,8 @@ namespace Cosmimera.Bootstrap.Demo
                     AssetOverrideTable.AnyHint, 0, hash, out AssetOverrideEntry ov) &&
                 ov.prefab != null)
             {
-                GameObject model = AssetOverrideTable.InstantiateVisual(ov, parent, "Model", size);
+                GameObject model = AssetOverrideTable.InstantiateVisual(ov, parent, "Model", size,
+                    MaxOverrideRadiusM(item.Shape, size));
                 ApplyDeterministicTilt(parent, model.transform);
                 return;
             }

@@ -91,10 +91,25 @@ namespace Cosmimera.Bootstrap.Demo
             _activePreset = preset;
             _activeBudget = SteamDeckCompliance.BudgetFor(preset);
             Application.targetFrameRate = _activeBudget.TargetFps;
+            string targetQuality = preset == PerformancePreset.Desktop60 ? "PC" : "SteamDeck";
+            string[] names = QualitySettings.names;
+            for (int i = 0; i < names.Length; i++)
+            {
+                if (string.Equals(names[i], targetQuality, StringComparison.Ordinal))
+                {
+                    if (QualitySettings.GetQualityLevel() != i)
+                    {
+                        QualitySettings.SetQualityLevel(i, applyExpensiveChanges: true);
+                    }
+                    break;
+                }
+            }
+
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
             {
                 urp.renderScale = _activeBudget.RenderScale;
                 urp.shadowDistance = _activeBudget.ShadowDistanceM;
+                urp.maxAdditionalLightsCount = _activeBudget.MaxAdditionalLights;
             }
         }
 

@@ -4,10 +4,11 @@
 
 | 來源 | ID | 嚴重度 | 內容 |
 |---|---|---|---|
-| 植被 V06（GrassField.cs） | V06-M1 | med | BuildCell() 僅重設 GrassCount／FlowerCount／NearCount，未重設 CoverCount／TwigCount／MossCount；當 _pool 回收的格重用於海面／雪線格並命中高度早退（cell.NearBuilt = true; return;）時，Rebatch() 於 InNearRing 內會重送舊格殘留的 Cover／Twigs／Moss 矩陣並污染 CoverCount／LitterCount／RootsForTests()（V08 早退與 V14 碎屑引入）。修復方式：BuildCell() 開頭補歸零三計數器並加回歸測試。 |
+| 植被 V06（GrassField.cs） | V06-M1 | closed (2026-12-21, V35) | 已於 `GrassField.BuildCell()` 開頭補齊 `CoverCount = 0; TwigCount = 0; MossCount = 0;`，並由 `VegetationV35LongRunTests.V35_cross_face_poles_orbit_teleport_and_recycled_cells` 回歸驗證水下早退回收格零殘留。 |
 | 植被 V06（GrassField.cs / SceneryTests.cs） | V06-L1～L3 | low | (L1) BuildCell() 以 (u0, v0) 單邊弦向量建雙對偶基而非格中心弦向量，R=320 三面角點最差坡度誤差 1.27% vs 0.67%（根部誤差 3.1 vs 2.3 mm，仍在 40 mm 埋根內）；(L2) SceneryTests.Grass_footprints_follow_a_slope_across_a_face_seam_and_respect_clearance 僅測正交 PosX/PosZ 縫上的平行坡 d.y，未覆蓋 PosX↔PosY 軸互換縫與 120° 三面角點斜坡；(L3) BuildCell() 未對 (_config.Radius + height) * dot(u, cross(v, up)) <= 0 做 Release 防護，異常高度函式可致 NaN 坡度繞過 MaxSlopeRise² 比較。 |
-| 植被 V10／V17 | V10-M1 | med | PC 單樣本 warm p95 暴風林從 24.53 降到 21.78–22.34 ms，但花海從 21.23 增至 23.03–23.58 ms（`Logs/V09-V18/perf-v6/`、`perf-v7/`、`perf-v7-repeat/`）。V34 以 PC 4× MSAA 與 Deck 實機分別量測草地、枝葉裁切和陰影成本，排查花海退化。 |
-| 植被 PlayMode | V01–V04-M1 | med | Unity 關閉時回報 Persistent 配置未釋放。V01 修改前後各 64 筆，V03 8 筆，V04 4 筆。見 `Logs/V01/04d1789c-recheck/run.log` 與 `Logs/V0{1,3,4}/grounded/run.log`。需開啟原生配置堆疊並逐場次比對，確認來源及是否隨換星累積。 |
+| 植被 V10／V17／V34 | V10-M1 | med | PC 單樣本 warm p95 暴風林從 24.53 降到 21.78–22.34 ms，但花海曾從 21.23 增至 23.03–23.58 ms。V34 隔離量測（`Logs/V34/final/v34-tiers.md`）發現 `ProjectSettings/QualitySettings.asset` 將 `SteamDeck` 品質排除於 `Standalone` 之外（`excludedTargetPlatforms: [Standalone]`），導致 Editor 上 `SetQualityLevel(0)` 無法切至 1× MSAA，且 `ApplyPreset` 會設定 `targetFrameRate`（60/40/30）限制量測上限；需移除排除項並於未鎖幀條件與 Deck 實機重測 4× vs 1× MSAA。 |
+| 植被 PlayMode | V01–V04-M1 | med | Unity 關閉時回報 Persistent 配置未釋放（V01 64 筆、V03 8 筆、V04 4 筆）。V35 4 循環跨星回歸（`Logs/V35/final/v35-samples.csv`）確認 runtime native leak logs `0`、mesh `8`/tex `292`/mat `124` 恆定、`allocSlope -0.03 MB/cycle`，且含 10+ 場次之關閉殘留僅 12 筆，未隨切星累積；仍待開啟 Stack Trace 追查來源。 |
+| `RunSession.Checkpoint.cs` / `PlayerCameraRig.cs` | V35-CP-1 | med | `ApplyResumeCheckpointIfAny` 呼叫 `SphericalCharacter.Teleport` 時未重設 `PlayerCameraRig._orbit`，當讀檔點與落地點夾角 >90° 時會觸發 `ViewOrbit.Advance` `ContractException: up moved more than 90° in one step`（由 V35 回歸測出，屬 PlayerCameraRig 範圍）。 |
 | `docs/decisions/ADR-0007-generation-reproducibility.md` | Q-T12-R1 | med | 聚落選址（地塊遷移、工廠、`FindFlatAnchor`、大廳星球）依浮點坡度門檻，跨後端可能翻轉（Q-T12 定案 D：ADR 例外）；P6 握手比對 `SettlementPlanner.Hash`，不一致時改用主機下發的版面 |
 | `P0-07a` | P0-07a-G3 | low | `DungeonPlannerTests` 洪水測試以 `gateBoundSq` 跳過 `locksClosed` 查詢、耦合 `WallView` 單一門栓實作 |
 | `P3-21 / P3-27` | P3-21-O2～O4／P3-27-O1 | low | 訓練家／生成點／區域牆不避作物田；煙草／樟樹田收成列只回 NoPool；收成紀錄只存本機（P6）；額外原礦依收成順序挑 |

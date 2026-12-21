@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
+using Cosmimera.Lobby;
 using Cosmimera.Planet;
 using Unity.Mathematics;
 using Unity.Profiling;
@@ -183,8 +184,52 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Vector4[] _benderPosBuf = new Vector4[MaxBenders];
         private readonly Vector4[] _benderVelBuf = new Vector4[MaxBenders];
         private int _benderCount;
+        private float _nearFadeM = NearM;
+        private int _nearBladeStride = 1;
+        private bool _drawMicroLitter = true;
+        private PerformancePreset _preset = PerformancePreset.Desktop60;
         internal int CoverCount { get; private set; }
         internal int LitterCount { get; private set; }
+
+        /// <summary>Currently active presentation-only performance preset (V34).</summary>
+        /// <remarks>Pre: none. Post: matches last ApplyPerformancePreset call (default Desktop60). Side effects: none.</remarks>
+        public PerformancePreset ActivePreset => _preset;
+
+        /// <summary>Adjusts presentation-only near fade, blade stride, and micro-litter without altering cell/rule distribution (V34).</summary>
+        /// <remarks>
+        /// Pre: preset defined.
+        /// Post: updates near ring fade, stride and micro-litter toggle; _cells, cell keys, MeadowAt and _isClear untouched.
+        /// Side effects: updates _nearMaterial _GrassFade when configured and marks batches dirty.
+        /// </remarks>
+        public void ApplyPerformancePreset(PerformancePreset preset)
+        {
+            _preset = preset;
+            switch (preset)
+            {
+                case PerformancePreset.SteamDeck800p:
+                    _nearFadeM = 11.5f;
+                    _nearBladeStride = 1;
+                    _drawMicroLitter = false;
+                    break;
+                case PerformancePreset.LowSpec:
+                    _nearFadeM = 9f;
+                    _nearBladeStride = 2;
+                    _drawMicroLitter = false;
+                    break;
+                default:
+                    _nearFadeM = NearM;
+                    _nearBladeStride = 1;
+                    _drawMicroLitter = true;
+                    break;
+            }
+
+            if (_nearMaterial != null)
+            {
+                _nearMaterial.SetFloat(FadeId, _nearFadeM);
+            }
+
+            _dirty = true;
+        }
 
         /// <summary>Updates the bounded list of actors (player, follower, creatures) that part grass with damped rebound (V23).</summary>
         internal void SetBenders(IReadOnlyList<GrassBender> actors)
@@ -354,7 +399,7 @@ namespace Cosmimera.Bootstrap.Demo
             _rockMossMesh = BuildRockMossMesh();
             // The near layer shrinks to nothing at its own edge, so the ring boundary never shows as a line.
             _nearMaterial = new Material(material);
-            _nearMaterial.SetFloat(FadeId, NearM);
+            _nearMaterial.SetFloat(FadeId, _nearFadeM);
             _renderParams = new RenderParams(material)
             {
                 shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off,
@@ -423,8 +468,11 @@ namespace Cosmimera.Bootstrap.Demo
             _nearBatches.Draw(_nearParams, _nearMesh);
             for (int i = 0; i < _coverMeshes.Length; i++)
                 _coverBatches[i].Draw(_nearParams, _coverMeshes[i]);
-            _litterTwigBatches.Draw(_nearParams, _litterTwigMesh);
-            _rockMossBatches.Draw(_nearParams, _rockMossMesh);
+            if (_drawMicroLitter)
+            {
+                _litterTwigBatches.Draw(_nearParams, _litterTwigMesh);
+                _rockMossBatches.Draw(_nearParams, _rockMossMesh);
+            }
         }
 
         // Samples the tangent plane at half-cell spacing and keeps the grid cell under each sample: every cell that
@@ -532,7 +580,7 @@ namespace Cosmimera.Bootstrap.Demo
             _pendingBuild = _pendingBase.Count > 0 || _pendingNear.Count > 0;
         }
 
-        private bool InNearRing(Cell cell) => math.distance(cell.Centre, _lastFocus) <= NearM + CellM;
+        private bool InNearRing(Cell cell) => math.distance(cell.Centre, _lastFocus) <= _nearFadeM + CellM;
 
         private void Corner(long key, out CubeFace face, out float u0, out float v0, out float span)
         {
@@ -552,6 +600,9 @@ namespace Cosmimera.Bootstrap.Demo
             cell.GrassCount = 0;
             cell.FlowerCount = 0;
             cell.NearCount = 0;
+            cell.CoverCount = 0;
+            cell.TwigCount = 0;
+            cell.MossCount = 0;
             cell.NearBuilt = false;
             Corner(key, out CubeFace face, out float u0, out float v0, out float span);
 
@@ -772,13 +823,16 @@ namespace Cosmimera.Bootstrap.Demo
                 for (int k = 0; k < cell.FlowerCount; k++) _flowerBatches.Add(cell.Flowers[k]);
                 if (cell.NearBuilt && InNearRing(cell))
                 {
-                    for (int k = 0; k < cell.NearCount; k++) _nearBatches.Add(cell.Near[k]);
+                    for (int k = 0; k < cell.NearCount; k += _nearBladeStride) _nearBatches.Add(cell.Near[k]);
                     for (int k = 0; k < cell.CoverCount; k++)
                         _coverBatches[(int)cell.Species[k]].Add(cell.Near[NearPerCell - 1 - k]);
-                    for (int k = 0; k < cell.TwigCount; k++) _litterTwigBatches.Add(cell.Twigs[k]);
-                    for (int k = 0; k < cell.MossCount; k++) _rockMossBatches.Add(cell.Moss[k]);
+                    if (_drawMicroLitter)
+                    {
+                        for (int k = 0; k < cell.TwigCount; k++) _litterTwigBatches.Add(cell.Twigs[k]);
+                        for (int k = 0; k < cell.MossCount; k++) _rockMossBatches.Add(cell.Moss[k]);
+                        LitterCount += cell.TwigCount + cell.MossCount;
+                    }
                     CoverCount += cell.CoverCount;
-                    LitterCount += cell.TwigCount + cell.MossCount;
                 }
             }
 

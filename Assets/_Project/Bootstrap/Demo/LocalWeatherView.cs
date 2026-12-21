@@ -42,6 +42,73 @@ namespace Cosmimera.Bootstrap.Demo
         private bool _rainStateInitialized;
         private bool _wasMudRain;
 
+        /// <summary>Presentation-only multiplier [0, 1] for ambient leaves, petals, splashes, drips, and snow-shake (V34).</summary>
+        internal float AmbientParticleScale { get; set; } = 1f;
+
+        private void ClearAllLayers()
+        {
+            ClearLayer(_rain);
+            ClearLayer(_snow);
+            ClearLayer(_dust);
+            ClearLayer(_ash);
+            ClearLayer(_embers);
+            ClearLayer(_radDust);
+            ClearLayer(_sporeHaze);
+            ClearLayer(_saltSpray);
+            ClearLayer(_crystalDust);
+            ClearLayer(_diamondDust);
+            ClearLayer(_diamondPillar);
+            ClearLayer(_miasma);
+            ClearLayer(_ionStorm);
+            ClearLayer(_leaves);
+            ClearLayer(_twigs);
+            ClearLayer(_wreckage);
+            ClearLayer(_ambientLeaves);
+            ClearLayer(_ambientPetals);
+            ClearLayer(_rainSplashes);
+            ClearLayer(_canopyDrips);
+            ClearLayer(_snowShake);
+            ClearLayer(_stepLeaves);
+            ClearLayer(_treeBurst);
+        }
+
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        internal int ActiveParticleCountForTests()
+        {
+            int count = 0;
+            ParticleSystem[] all =
+            {
+                _rain, _snow, _dust, _ash, _embers,
+                _radDust, _sporeHaze, _saltSpray, _crystalDust, _diamondDust, _diamondPillar, _miasma, _ionStorm,
+                _leaves, _twigs, _wreckage,
+                _ambientLeaves, _ambientPetals, _rainSplashes, _canopyDrips, _snowShake,
+                _stepLeaves, _treeBurst,
+            };
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i] != null) count += all[i].particleCount;
+            }
+            return count;
+        }
+
+        internal bool AnyEmittingForTests()
+        {
+            ParticleSystem[] all =
+            {
+                _rain, _snow, _dust, _ash, _embers,
+                _radDust, _sporeHaze, _saltSpray, _crystalDust, _diamondDust, _diamondPillar, _miasma, _ionStorm,
+                _leaves, _twigs, _wreckage,
+                _ambientLeaves, _ambientPetals, _rainSplashes, _canopyDrips, _snowShake,
+                _stepLeaves, _treeBurst,
+            };
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i] != null && all[i].isEmitting) return true;
+            }
+            return false;
+        }
+#endif
+
 
         internal LocalWeatherView(Transform parent)
         {
@@ -438,6 +505,12 @@ namespace Cosmimera.Bootstrap.Demo
         {
             // LookRotation's local +x is up × forward; forward = wind × up makes +x the downwind direction.
             _root.SetPositionAndRotation(position, Quaternion.LookRotation(math.cross(windTangent, frame.Up), frame.Up));
+            // V35: Clear every weather and burst particle system immediately when indoors or underwater.
+            if (indoor || underwater)
+            {
+                ClearAllLayers();
+                return;
+            }
             // REQ: weather.md#生效 — particle density follows effective strength, not a single dominant label.
             float rain = weather.RainPermille / 1000f, snow = weather.SnowPermille / 1000f, sand = weather.SandPermille / 1000f;
             float thunder = weather.ThunderPermille / 1000f, wind = weather.WindPermille / 1000f, ash = weather.AshPermille / 1000f;
@@ -476,17 +549,6 @@ namespace Cosmimera.Bootstrap.Demo
             SetDebris(_twigs, foliage ? tear * 22f : 0f, speed * 0.85f);
             SetDebris(_wreckage, settlement ? tear * 26f : 0f, speed * 0.75f);
 
-            // V22 & V24: Clear ambient/drip/splash/snow-shake immediately when indoors or underwater.
-            if (indoor || underwater)
-            {
-                ClearLayer(_ambientLeaves);
-                ClearLayer(_ambientPetals);
-                ClearLayer(_rainSplashes);
-                ClearLayer(_canopyDrips);
-                ClearLayer(_snowShake);
-                return;
-            }
-
             if (season != _lastLeafSeason)
             {
                 var leafMain = _ambientLeaves.main;
@@ -503,21 +565,22 @@ namespace Cosmimera.Bootstrap.Demo
                 petalMain.startColor = new ParticleSystem.MinMaxGradient(_lastPetalA, _lastPetalB);
             }
 
+            float ambientScale = math.saturate(AmbientParticleScale);
             float ambientLeafRate = foliage && canopyShare > 0.05f && season != Season.Winter && wind < 0.6f
-                ? math.lerp(4f, 12f, season == Season.Autumn ? 1f : 0.25f) * math.saturate(canopyShare * 2f)
+                ? math.lerp(4f, 12f, season == Season.Autumn ? 1f : 0.25f) * math.saturate(canopyShare * 2f) * ambientScale
                 : 0f;
             Set(_ambientLeaves, ambientLeafRate, 4.2f, 0.35f + wind * 0.45f, -0.85f);
 
             float ambientPetalRate = meadowShare > 0.15f && season != Season.Winter && wind < 0.65f
-                ? 7f * math.saturate(meadowShare)
+                ? 7f * math.saturate(meadowShare) * ambientScale
                 : 0f;
             Set(_ambientPetals, ambientPetalRate, 0.65f, 0.45f + wind * 0.5f, -0.32f);
 
-            Set(_rainSplashes, rain * 65f, 0.08f, 0.0f, 1.0f);
+            Set(_rainSplashes, rain * 65f * ambientScale, 0.08f, 0.0f, 1.0f);
             bool canopyWet = foliage && canopyShare > 0.05f && (rain > 0.08f || waterDeposit > 0.08f);
-            Set(_canopyDrips, canopyWet ? math.max(rain, waterDeposit) * 28f : 0f, 3.8f, 0.08f, -1.0f);
+            Set(_canopyDrips, canopyWet ? math.max(rain, waterDeposit) * 28f * ambientScale : 0f, 3.8f, 0.08f, -1.0f);
             bool snowShaking = foliage && canopyShare > 0.05f && snowDeposit > 0.15f && (gust > 0.52f || wind > 0.55f);
-            Set(_snowShake, snowShaking ? math.saturate(snowDeposit) * (16f + gust * 22f) : 0f, 3.6f, 0.45f + wind * 0.6f, -0.95f);
+            Set(_snowShake, snowShaking ? math.saturate(snowDeposit) * (16f + gust * 22f) * ambientScale : 0f, 3.6f, 0.45f + wind * 0.6f, -0.95f);
         }
 
         private static void ClearLayer(ParticleSystem ps)

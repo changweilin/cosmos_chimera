@@ -322,6 +322,20 @@ namespace Cosmimera.Bootstrap.Demo
             _rig.Character.transform.position = at;
         }
 
+        /// <summary>Teleports the character and resets motor orientation state so large cross-face/pole/antipodal jumps are valid (V35).</summary>
+        /// <remarks>Pre: landed run, unit direction, non-negative finite height. Post: motor up reset cleanly. Side effects: moves character body/transform.</remarks>
+        internal void TeleportCharacterForTests(float3 direction, float above = 1f)
+        {
+            Contract.Requires(_started && math.abs(math.lengthsq(direction) - 1f) < 1e-4f, "landed run and unit direction required");
+            Contract.Requires(math.isfinite(above) && above >= 0f, "non-negative finite height required");
+            if (!enabled)
+            {
+                _rig.Character.SetTraversalEnvelope(TraversalEnvelope.Default);
+            }
+
+            _rig.Character.Teleport(SurfacePointForTests(direction, above));
+        }
+
         /// <summary>Disables camera continuity checks before a staged cross-planet teleport.</summary>
         /// <remarks>Pre: the run landed. Post: camera rig disabled. Side effects: disables camera updates.</remarks>
         internal void SuspendCameraForTests() => _rig.CameraRig.enabled = false;
@@ -898,6 +912,54 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Active BotW ice bridge count in Encounter (P2-22).</summary>
         /// <remarks>Pre: Configure ran. Post: &gt;= 0. Side effects: none.</remarks>
         internal int ActiveIceBridgeCountForTests => _encounter != null ? _encounter.ActiveIceBridges.Count : 0;
+
+        /// <summary>Layout of roads, settlements, buildings and walls for this run (V33).</summary>
+        internal RunLayout LayoutForTests => _layout;
+
+        /// <summary>Layout clearance helper for this run (V33).</summary>
+        internal LayoutClearance ClearanceForTests => _clearance;
+
+        /// <summary>Live weather particle view for this run (V34/V35).</summary>
+        internal LocalWeatherView WeatherViewForTests => _weatherView;
+
+        /// <summary>Live fire and scorch view for this run (V35).</summary>
+        internal FireView FireViewForTests => _fireView;
+
+        /// <summary>Live destructible world objects index for this run (V35).</summary>
+        internal WorldObjects WorldObjectsForTests => _worldObjects;
+
+        /// <summary>Live object destruction state table for this run (V35).</summary>
+        internal DestructibleTable ObjectTableForTests => _objectTable;
+
+        /// <summary>Live settlement view for this run (V33).</summary>
+        internal SettlementView SettlementViewForTests => _settlementView;
+
+        /// <summary>Live field specimen view for this run (V33).</summary>
+        internal FieldSpecimenView FieldViewForTests => _fieldView;
+
+        /// <summary>Toggles indoor state in PlayMode tests without building a full trial dungeon (V35).</summary>
+        internal void SetInteriorStateForTests(bool indoor)
+        {
+            _forcedIndoorForTests = indoor;
+            if (_grassField != null) _grassField.enabled = !indoor;
+            if (_scatterField != null) _scatterField.enabled = !indoor;
+            var far = GetComponent<FarScenery>();
+            if (far != null) far.enabled = !indoor;
+            if (_worldObjects != null) _worldObjects.InsideDungeon = indoor;
+            if (_rig != null && _rig.Character != null)
+            {
+                UpdateEnvironment(PlayerPosition());
+            }
+        }
+
+        /// <summary>Forces one immediate UpdateEnvironment tick at the current player position (V35).</summary>
+        internal void UpdateEnvironmentForTests()
+        {
+            if (_rig != null && _rig.Character != null)
+            {
+                UpdateEnvironment(PlayerPosition());
+            }
+        }
 
         internal int CaptureSamplesForTests { get; set; } = 1;
 

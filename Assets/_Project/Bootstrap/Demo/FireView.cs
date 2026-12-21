@@ -66,6 +66,10 @@ namespace Cosmimera.Bootstrap.Demo
         private float _clock;
         private float _darkness;
 
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        internal int ScarCountForTests => _scars.Count;
+#endif
+
         /// <summary>Creates the pools under <paramref name="parent"/>.</summary>
         /// <remarks>Pre: parent non-null. Post: nothing drawn. Side effects: GameObjects, materials, one mesh.</remarks>
         internal FireView(Transform parent)

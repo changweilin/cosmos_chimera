@@ -36,7 +36,7 @@ P1 and P2 can run in parallel (separate features).
 ## Now
 D0 is playable end-to-end. Remaining open work:
 
-- **Vegetation follow-up** — [第三輪後的植被與背景美術任務](phase-1-vegetation.md)。V05–V26 已完成（V06 跨面坡度審查通過）。下一步為分區地形組 V27–V32 與整合驗收 V33–V36。Deck 800p 與人工選圖待測。
+- **Vegetation follow-up** — [第三輪後的植被與背景美術任務](phase-1-vegetation.md)。V05–V26、V33、V35 已完成；V34（`Logs/V34/final/`）、V36（`Logs/V36/comparison-gallery.html`）待 Deck 800p 實機、人工選圖與審查。V27–V32 分區地形組尚未採用。
 
 1. **Manual Playtest (`Bootstrap/Demo.unity`, see `../demo-runbook.md`)**:
    - World & visuals: 10 planet types x 15 eras, seasons/snowlines, geology & 12 landforms, `SettlementPlanner` v12 roads, R=1280 load, far scenery, props/mining/pickups.

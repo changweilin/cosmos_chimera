@@ -499,12 +499,46 @@ namespace Cosmimera.Bootstrap.Demo
                 });
         }
 
+        internal void ApplyPerformancePreset(PerformancePreset preset)
+        {
+            _grassField?.ApplyPerformancePreset(preset);
+            if (_atmosphere != null)
+            {
+                _atmosphere.VolumetricTier = preset switch
+                {
+                    PerformancePreset.Desktop60 => VolumetricTier.Pc,
+                    PerformancePreset.SteamDeck800p => VolumetricTier.Deck,
+                    _ => VolumetricTier.Off,
+                };
+            }
+
+            if (_rig?.Camera != null)
+            {
+                var camData = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(_rig.Camera);
+                if (camData != null)
+                {
+                    camData.antialiasing = CameraAntialiasing.For(preset == PerformancePreset.Desktop60 ? "PC" : "SteamDeck");
+                }
+            }
+
+            if (_weatherView != null)
+            {
+                _weatherView.AmbientParticleScale = preset switch
+                {
+                    PerformancePreset.Desktop60 => 1f,
+                    PerformancePreset.SteamDeck800p => 0.55f,
+                    _ => 0.25f,
+                };
+            }
+        }
+
         internal void ApplyUserSettings(UserSettings settings)
         {
             if (settings == null) return;
             SystemSettingsApplier.ApplyCamera(settings, _rig?.CameraRig, _rig?.Camera);
             SystemSettingsApplier.ApplyAccessibility(settings, _hitFeel, _feedback);
             SystemSettingsApplier.ApplyAudioBuses(settings, BgmPlayer.Instance, _feedback, _dungeonAudio);
+            ApplyPerformancePreset(settings.PerformancePreset);
             _proHudMode = settings.ProHudEnabled;
             _hud?.SetProHud(_proHudMode);
             if (_inputHints != null)

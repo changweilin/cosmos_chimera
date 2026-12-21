@@ -566,7 +566,14 @@ namespace Cosmimera.Bootstrap.Demo
         private const float FleeSpeedMps = 10f;
         private const float FleeFadeSec = 0.5f;
 
-        private bool IsInsideAnyInterior => TrialInside || TunnelInside || SingularityDomeInside || StrongholdInside;
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        private bool _forcedIndoorForTests;
+#endif
+        private bool IsInsideAnyInterior => TrialInside || TunnelInside || SingularityDomeInside || StrongholdInside
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            || _forcedIndoorForTests
+#endif
+            ;
 
         internal float SilentCanopyTargetForTests => _atmosphere != null ? _atmosphere.SilentCanopyTarget : 0f;
         internal float SilentCanopyStrengthForTests => _atmosphere != null ? _atmosphere.SilentCanopyStrength : 0f;
@@ -1456,6 +1463,10 @@ namespace Cosmimera.Bootstrap.Demo
             ConfigureTunnels(config, isLand, _terrainMaterial, toonShader);
             ConfigureSingularityDome(config, isLand, _terrainMaterial, toonShader, scenery?.Props);
             ConfigureStoryStrongholds(config, isLand, _terrainMaterial, toonShader, scenery?.Props);
+            if (setup.Services?.Settings != null)
+            {
+                ApplyPerformancePreset(setup.Services.Settings.PerformancePreset);
+            }
             SyncSilentCanopyState(immediate: true);
 
             if (_rig != null && _rig.Character != null)

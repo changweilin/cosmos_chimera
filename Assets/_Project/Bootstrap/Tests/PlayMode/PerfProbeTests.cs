@@ -982,6 +982,583 @@ namespace Cosmimera.Bootstrap.Tests
             }
             File.WriteAllText(Path.Combine(outDir, "v02-baseline.md"), md.ToString(), new UTF8Encoding(false));
         }
+
+        [UnityTest]
+        [Timeout(600000)]
+        public IEnumerator V34_quality_tier_switching_preserves_world_distribution_and_colliders()
+        {
+            const string Shaders = "Assets/_Project/Art/Shaders/";
+            const float RadiusM = 320f;
+            var db = Load<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
+            var wild = new List<CreatureDef>();
+            var party = new List<CreatureDef>();
+            PlanetTypeDef type = null;
+            foreach (GameDef d in db.All)
+            {
+                if (d is CreatureDef c) (c.LineId.StartsWith("starter_") ? party : wild).Add(c);
+                else if (d is PlanetTypeDef t && t.Id == "verdant_planet") type = t;
+            }
+            party.RemoveAll(c => c.Stage != CreatureStage.Adult);
+            string balanceJson = Load<TextAsset>(Copy + "balance.json").text;
+            Progression progression = Progression.FromJson(balanceJson);
+            var copy = new DemoCopy("zh-TW", Load<TextAsset>(Copy + "strings.json").text, Load<TextAsset>(Copy + "names.json").text,
+                Load<TextAsset>(Copy + "affixes.json").text, Load<TextAsset>(Copy + "region-themes.json").text,
+                Load<TextAsset>(Copy + "quest-templates.json").text, Load<TextAsset>(Copy + "boss-epithets.json").text);
+
+            int prevQuality = QualitySettings.GetQualityLevel();
+            var prevUrp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            var urpSnapshot = new Dictionary<UniversalRenderPipelineAsset, (float scale, float shadow, int lights)>();
+            if (prevUrp != null) urpSnapshot[prevUrp] = (prevUrp.renderScale, prevUrp.shadowDistance, prevUrp.maxAdditionalLightsCount);
+
+            var monGo = new GameObject("V34SwitchMon");
+            var mon = monGo.AddComponent<RuntimePerformanceMonitor>();
+            var session = new GameObject("RunV34_Switch").AddComponent<RunSession>();
+            try
+            {
+                session.Configure(copy, CombatBalance.FromJson(balanceJson),
+                    Load<InputActionAsset>("Assets/_Project/Settings/Input/InputSystem_Actions.inputactions"),
+                    Load<Material>("Assets/_Project/Bootstrap/SandboxTerrain.mat"),
+                    new RunSetup
+                    {
+                        PlanetType = type, Seed = 2026UL, Season = Season.Summer, Radius = RadiusM, BossStage = CreatureStage.Juvenile,
+                        Party = party, PartyIds = Enumerable.Range(1, party.Count).ToList(),
+                        PartyExp = Enumerable.Repeat(progression.XpThreshold(progression.StarterLevel), party.Count).ToList(),
+                        Progression = progression, Materials = MaterialDrops.FromJson(balanceJson),
+                        EnvMaterials = EnvMaterials.FromJson(Load<TextAsset>(Copy + "env-materials.json").text),
+                    }, wild, _ => { }, Load<Shader>(Shaders + "ToonTerrain.shader"),
+                    Load<Shader>(Shaders + "ToonOutlined.shader"), Load<Shader>(Shaders + "Stars.shader"),
+                    new SceneryShaders(Load<Shader>(Shaders + "ToonSky.shader"), Load<Shader>(Shaders + "ToonGrass.shader"),
+                        Load<Shader>(Shaders + "ToonWater.shader"), Load<Shader>(Shaders + "ToonScenery.shader")));
+
+                float deadline = Time.realtimeSinceStartup + 60f;
+                while (!session.StartedForTests && Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.That(session.StartedForTests, Is.True);
+                for (int f = 0; f < 40; f++) yield return null;
+
+                GrassField grass = session.GetComponent<GrassField>();
+                ScatterField scatter = session.GetComponent<ScatterField>();
+                AtmosphereDriver atmo = session.AtmosphereForTests;
+                LocalWeatherView weather = session.WeatherViewForTests;
+
+                void SnapshotUrp()
+                {
+                    if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset cur && !urpSnapshot.ContainsKey(cur))
+                        urpSnapshot[cur] = (cur.renderScale, cur.shadowDistance, cur.maxAdditionalLightsCount);
+                }
+
+                // Desktop60 baseline
+                mon.ApplyPreset(PerformancePreset.Desktop60);
+                SnapshotUrp();
+                session.ApplyPerformancePreset(PerformancePreset.Desktop60);
+                yield return null;
+                yield return null;
+                int baseScatter = scatter.LiveCount;
+                var baseItems = new List<(long key, float3 pos, ScatterShape shape, float size)>();
+                scatter.CopyLiveItemsForTests(baseItems);
+                int baseGrassCells = grass != null ? grass.BuiltCellCountForTests : 0;
+                int baseFlowers = grass != null ? grass.FlowerCount : 0;
+                int pcLitter = grass != null ? grass.LitterCount : 0;
+                int pcNear = grass != null ? grass.NearCount : 0;
+                Assert.That(atmo.VolumetricTier, Is.EqualTo(VolumetricTier.Pc));
+                Assert.That(weather.AmbientParticleScale, Is.EqualTo(1f).Within(1e-3f));
+
+                // SteamDeck800p
+                mon.ApplyPreset(PerformancePreset.SteamDeck800p);
+                SnapshotUrp();
+                session.ApplyPerformancePreset(PerformancePreset.SteamDeck800p);
+                yield return null;
+                yield return null;
+                var deckItems = new List<(long key, float3 pos, ScatterShape shape, float size)>();
+                scatter.CopyLiveItemsForTests(deckItems);
+                Assert.That(scatter.LiveCount, Is.EqualTo(baseScatter), "SteamDeck800p altered scatter distribution");
+                Assert.That(deckItems.Select(x => x.key).OrderBy(x => x), Is.EqualTo(baseItems.Select(x => x.key).OrderBy(x => x)));
+                if (grass != null)
+                {
+                    Assert.That(grass.BuiltCellCountForTests, Is.EqualTo(baseGrassCells));
+                    Assert.That(grass.FlowerCount, Is.EqualTo(baseFlowers));
+                    Assert.That(grass.LitterCount, Is.EqualTo(0), "SteamDeck800p should hide 3D micro-litter");
+                }
+                Assert.That(atmo.VolumetricTier, Is.EqualTo(VolumetricTier.Deck));
+                Assert.That(weather.AmbientParticleScale, Is.LessThan(1f));
+
+                // LowSpec
+                mon.ApplyPreset(PerformancePreset.LowSpec);
+                SnapshotUrp();
+                session.ApplyPerformancePreset(PerformancePreset.LowSpec);
+                yield return null;
+                yield return null;
+                Assert.That(scatter.LiveCount, Is.EqualTo(baseScatter), "LowSpec altered scatter distribution");
+                if (grass != null)
+                {
+                    Assert.That(grass.BuiltCellCountForTests, Is.EqualTo(baseGrassCells));
+                    Assert.That(grass.FlowerCount, Is.EqualTo(baseFlowers));
+                    Assert.That(grass.LitterCount, Is.EqualTo(0));
+                    Assert.That(grass.NearCount, Is.LessThanOrEqualTo(pcNear));
+                }
+                Assert.That(atmo.VolumetricTier, Is.EqualTo(VolumetricTier.Off));
+                Assert.That(weather.AmbientParticleScale, Is.LessThan(0.55f));
+
+                // Restore Desktop60
+                mon.ApplyPreset(PerformancePreset.Desktop60);
+                session.ApplyPerformancePreset(PerformancePreset.Desktop60);
+                yield return null;
+                if (grass != null) Assert.That(grass.LitterCount, Is.EqualTo(pcLitter));
+            }
+            finally
+            {
+                Object.Destroy(session.gameObject);
+                Object.Destroy(monGo);
+                if (QualitySettings.GetQualityLevel() != prevQuality)
+                    QualitySettings.SetQualityLevel(prevQuality, applyExpensiveChanges: true);
+                foreach (var kv in urpSnapshot)
+                {
+                    if (kv.Key == null) continue;
+                    kv.Key.renderScale = kv.Value.scale;
+                    kv.Key.shadowDistance = kv.Value.shadow;
+                    kv.Key.maxAdditionalLightsCount = kv.Value.lights;
+                }
+            }
+        }
+
+        [System.Serializable]
+        private sealed class V34TierRow
+        {
+            public string tier;
+            public string resolution;
+            public string qualityLevel;
+            public string volumetric;
+            public string scenario;
+            public float coldP95Ms;
+            public float warmMedianMs;
+            public float warmP95Ms;
+            public int batches;
+            public int setPass;
+            public int tris;
+            public int grassNear;
+            public int grassLitter;
+            public float gcAllocMeanKb;
+        }
+
+        [System.Serializable]
+        private sealed class V34Report
+        {
+            public string gpu;
+            public string cpu;
+            public double warmupTotalMs;
+            public double warmupMaxStepMs;
+            public int warmedShaders;
+            public float firstMoveCastMs;
+            public string firstMoveId;
+            public List<V34TierRow> rows = new List<V34TierRow>();
+            public List<V34TierRow> v10m1Isolation = new List<V34TierRow>();
+        }
+
+        [UnityTest]
+        [Timeout(1800000)]
+        public IEnumerator Measure_vegetation_quality_tiers_when_requested()
+        {
+            if (System.Environment.GetEnvironmentVariable("COSMIMERA_PERF") != "1")
+                Assert.Ignore("measurement only: set COSMIMERA_PERF=1 and run without -nographics");
+
+            const string Shaders = "Assets/_Project/Art/Shaders/";
+            const float RadiusM = 640f;
+            const CreatureStage Stage = CreatureStage.Adult;
+
+            var db = Load<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
+            var wild = new List<CreatureDef>();
+            var party = new List<CreatureDef>();
+            PlanetTypeDef type = null;
+            foreach (GameDef d in db.All)
+            {
+                if (d is CreatureDef c) (c.LineId.StartsWith("starter_") ? party : wild).Add(c);
+                else if (d is PlanetTypeDef t && t.Id == "verdant_planet") type = t;
+            }
+            party.RemoveAll(c => c.Stage != CreatureStage.Adult);
+            string balanceJson = Load<TextAsset>(Copy + "balance.json").text;
+            Progression progression = Progression.FromJson(balanceJson);
+            var copy = new DemoCopy("zh-TW", Load<TextAsset>(Copy + "strings.json").text, Load<TextAsset>(Copy + "names.json").text,
+                Load<TextAsset>(Copy + "affixes.json").text, Load<TextAsset>(Copy + "region-themes.json").text,
+                Load<TextAsset>(Copy + "quest-templates.json").text, Load<TextAsset>(Copy + "boss-epithets.json").text);
+            var config = new PlanetConfig(RadiusM, float3.zero);
+
+            ulong forestSeed = 0;
+            float3 forestDir = default, forestRight = default;
+            for (ulong s = 1; s <= 80 && forestSeed == 0; s++)
+            {
+                using PlanetTemplates t = TemplatePlanner.Build(config, s, type.TerrainTags, BossDraw.SizeFor(Stage));
+                for (int i = 0; i < t.StampIds.Count; i++)
+                {
+                    TemplateStamp st = t.View.Stamp(i);
+                    if (LandformSynth.KindOf(t.StampIds[i]) == "forest" && math.abs(st.Center.y) < 0.5f && !t.View.IsSea(st.Center))
+                    {
+                        forestSeed = s; forestDir = st.Center; forestRight = st.Right; break;
+                    }
+                }
+            }
+            ulong meadowSeed = 0;
+            float3 meadowDir = default, meadowRight = default;
+            for (ulong s = 1; s <= 60 && meadowSeed == 0; s++)
+            {
+                using PlanetTemplates t = TemplatePlanner.Build(config, s, type.TerrainTags, BossDraw.SizeFor(Stage));
+                for (int i = 0; i < t.View.Count && meadowSeed == 0; i++)
+                {
+                    TemplateStamp st = t.View.Stamp(i);
+                    for (int gy = -12; gy <= 12 && meadowSeed == 0; gy += 2)
+                    {
+                        for (int gx = -12; gx <= 12 && meadowSeed == 0; gx += 2)
+                        {
+                            float3 d = math.normalize(st.Center + (st.Right * gx + st.Up * gy) * (st.TanHalf * 0.55f / 12f));
+                            if (t.View.IsSea(d) || t.View.River(d) > 0f || t.View.Apply(d, 0f) < 3f) continue;
+                            if (GrassField.MeadowAt(config, d, 1f) > 0.9f)
+                            {
+                                meadowSeed = s; meadowDir = d; meadowRight = st.Right;
+                            }
+                        }
+                    }
+                }
+            }
+
+            string outDir = PerfOutputDir();
+            var report = new V34Report
+            {
+                gpu = SystemInfo.graphicsDeviceName,
+                cpu = SystemInfo.processorType,
+            };
+
+            // 1. Progressive shader warmup measurement.
+            var variants = AssetDatabase.LoadAssetAtPath<ShaderVariantCollection>(
+                "Assets/_Project/Bootstrap/Demo/CosmimeraCoreShaders.shadervariants");
+            var streaming = new AssetStreamingRuntime(PerformancePreset.Desktop60, variants);
+            int guard = 0;
+            while (!streaming.WarmupComplete && guard++ < 60)
+            {
+                streaming.StepShaderWarmup(4f);
+                yield return null;
+            }
+            report.warmupTotalMs = streaming.WarmupElapsedMs;
+            report.warmupMaxStepMs = streaming.MaxWarmupStepMs;
+            report.warmedShaders = streaming.WarmedShaderCount;
+
+            int prevQuality = QualitySettings.GetQualityLevel();
+            var urpSnapshot = new Dictionary<UniversalRenderPipelineAsset, (float scale, float shadow, int lights)>();
+            void SnapshotUrp()
+            {
+                if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset cur && !urpSnapshot.ContainsKey(cur))
+                    urpSnapshot[cur] = (cur.renderScale, cur.shadowDistance, cur.maxAdditionalLightsCount);
+            }
+            SnapshotUrp();
+
+            var monGo = new GameObject("V34PerfMon");
+            var mon = monGo.AddComponent<RuntimePerformanceMonitor>();
+            var transitCsv = new StringBuilder("phase,frame,ms,grassCells,scatterPending,floorUploads\n");
+            var vfxHost = new GameObject("V34FirstCastVfx");
+            var vfxTable = AssetDatabase.LoadAssetAtPath<MoveVfxTable>("Assets/_Project/Bootstrap/Demo/MoveVfxTable.asset");
+            var vfxPlayer = new MoveVfxPlayer(vfxHost.transform, vfxTable);
+
+            try
+            {
+                (PerformancePreset preset, int w, int h)[] tiers =
+                {
+                    (PerformancePreset.Desktop60, 1920, 1080),
+                    (PerformancePreset.SteamDeck800p, 1280, 800),
+                    (PerformancePreset.LowSpec, 1280, 720),
+                };
+
+                (string name, ulong seed, Season season, float3 dir, float3 right, bool storm, bool glide)[] routes =
+                {
+                    ("dense_forest", forestSeed, Season.Summer, forestDir, forestRight, false, false),
+                    ("flower_meadow", meadowSeed, Season.Spring, meadowDir, meadowRight, false, false),
+                    ("storm_forest", forestSeed, Season.Autumn, forestDir, forestRight, true, false),
+                    ("high_altitude_glide", forestSeed, Season.Summer, forestDir, forestRight, false, true),
+                };
+
+                bool firstCastMeasured = false;
+                foreach (var tier in tiers)
+                {
+                    mon.ApplyPreset(tier.preset);
+                    SnapshotUrp();
+                    var target = new RenderTexture(tier.w, tier.h, 24) { name = $"V34Target_{tier.preset}" };
+                    try
+                    {
+                        foreach (var route in routes)
+                        {
+                            var session = new GameObject($"RunV34_{tier.preset}_{route.name}").AddComponent<RunSession>();
+                            session.Configure(copy, CombatBalance.FromJson(balanceJson),
+                                Load<InputActionAsset>("Assets/_Project/Settings/Input/InputSystem_Actions.inputactions"),
+                                Load<Material>("Assets/_Project/Bootstrap/SandboxTerrain.mat"),
+                                new RunSetup
+                                {
+                                    PlanetType = type, Seed = route.seed, Season = route.season, Radius = RadiusM, BossStage = Stage,
+                                    Party = party, PartyIds = Enumerable.Range(1, party.Count).ToList(),
+                                    PartyExp = Enumerable.Repeat(progression.XpThreshold(progression.StarterLevel), party.Count).ToList(),
+                                    Progression = progression, Materials = MaterialDrops.FromJson(balanceJson),
+                                    EnvMaterials = EnvMaterials.FromJson(Load<TextAsset>(Copy + "env-materials.json").text),
+                                }, wild, _ => { }, Load<Shader>(Shaders + "ToonTerrain.shader"),
+                                Load<Shader>(Shaders + "ToonOutlined.shader"), Load<Shader>(Shaders + "Stars.shader"),
+                                new SceneryShaders(Load<Shader>(Shaders + "ToonSky.shader"), Load<Shader>(Shaders + "ToonGrass.shader"),
+                                    Load<Shader>(Shaders + "ToonWater.shader"), Load<Shader>(Shaders + "ToonScenery.shader")));
+
+                            float deadline = Time.realtimeSinceStartup + 60f;
+                            while (!session.StartedForTests && Time.realtimeSinceStartup < deadline) yield return null;
+                            Assert.That(session.StartedForTests, Is.True);
+                            session.ApplyPerformancePreset(tier.preset);
+                            session.SuspendCameraForTests();
+
+                            float3 cur = session.DirectionForTests(session.PlayerPositionForTests);
+                            for (int h = 0; h < 8 && math.dot(cur, route.dir) < 0.9999f; h++)
+                            {
+                                float angle = math.acos(math.clamp(math.dot(cur, route.dir), -1f, 1f));
+                                if (angle <= math.radians(40f)) cur = route.dir;
+                                else
+                                {
+                                    float3 axis = math.cross(cur, route.dir);
+                                    if (math.lengthsq(axis) < 1e-6f) axis = math.cross(cur, math.abs(cur.y) < 0.9f ? new float3(0, 1, 0) : new float3(1, 0, 0));
+                                    cur = math.normalize(math.mul(quaternion.AxisAngle(math.normalize(axis), math.radians(40f)), cur));
+                                }
+                                session.PlaceCharacterForTests(cur);
+                                yield return new WaitForFixedUpdate();
+                                yield return new WaitForFixedUpdate();
+                            }
+
+                            if (route.storm)
+                            {
+                                var vals = new int[WeatherField.AttrCount];
+                                vals[(int)WeatherAttr.Wind] = 1000;
+                                vals[(int)WeatherAttr.Rain] = 900;
+                                vals[(int)WeatherAttr.Clouds] = 1000;
+                                session.PreviewClimateForTests(WeatherDynamics.Resolve(vals), new[] { 420, 0, 0, 0 });
+                                session.SummonForCapture(WeatherKind.Thunderstorm);
+                            }
+                            else
+                            {
+                                session.PreviewClimateForTests(WeatherDynamics.Resolve(new int[WeatherField.AttrCount]), new int[4]);
+                            }
+
+                            float3 tangent = math.normalize(route.right - math.dot(route.right, route.dir) * route.dir);
+                            session.SetSimulationTimeForTests(FindNoonMsForV02(route.dir));
+                            if (route.glide) { session.PlaceCharacterForTests(route.dir, 14f); session.AimGroundForTests(tangent, 14f, 9f); }
+                            else session.AimGroundForTests(tangent, 12f, 5f);
+
+                            Camera[] cameras = Camera.allCameras;
+                            var prev = new RenderTexture[cameras.Length];
+                            for (int c = 0; c < cameras.Length; c++)
+                            {
+                                prev[c] = cameras[c].targetTexture;
+                                cameras[c].targetTexture = target;
+                            }
+
+                            // Cold 30 frames
+                            var coldMs = new List<float>(30);
+                            for (int i = 0; i < 30; i++)
+                            {
+                                foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
+                                yield return null;
+                                coldMs.Add(Time.unscaledDeltaTime * 1000f);
+                            }
+                            coldMs.Sort();
+
+                            // Settle & Warm 120 frames
+                            float settleDeadline = Time.realtimeSinceStartup + 25f;
+                            while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < settleDeadline) yield return null;
+                            for (int i = 0; i < 30; i++)
+                            {
+                                foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
+                                yield return null;
+                            }
+
+                            using var batchRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
+                            using var setPassRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
+                            using var trisRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+                            using var gcRec = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", 120);
+                            var warmMs = new List<float>(120);
+                            for (int i = 0; i < 120; i++)
+                            {
+                                if (route.glide)
+                                {
+                                    float3 gdir = math.normalize(route.dir + tangent * (i * 0.333f / RadiusM));
+                                    session.PlaceCharacterForTests(gdir, 14f);
+                                    session.AimGroundForTests(tangent, 14f, 9f);
+                                }
+                                foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
+                                yield return null;
+                                warmMs.Add(Time.unscaledDeltaTime * 1000f);
+                            }
+                            warmMs.Sort();
+                            long gcSum = 0;
+                            for (int i = 0; i < gcRec.Count; i++) gcSum += gcRec.GetSample(i).Value;
+                            var grass = session.GetComponent<GrassField>();
+                            report.rows.Add(new V34TierRow
+                            {
+                                tier = tier.preset.ToString(),
+                                resolution = $"{tier.w}x{tier.h}",
+                                qualityLevel = QualitySettings.names[QualitySettings.GetQualityLevel()],
+                                volumetric = session.AtmosphereForTests.VolumetricTier.ToString(),
+                                scenario = route.name,
+                                coldP95Ms = coldMs[coldMs.Count * 95 / 100],
+                                warmMedianMs = warmMs[warmMs.Count / 2],
+                                warmP95Ms = warmMs[warmMs.Count * 95 / 100],
+                                batches = batchRec.Valid ? (int)batchRec.LastValue : -1,
+                                setPass = setPassRec.Valid ? (int)setPassRec.LastValue : -1,
+                                tris = trisRec.Valid ? (int)trisRec.LastValue : -1,
+                                grassNear = grass != null ? grass.NearCount : 0,
+                                grassLitter = grass != null ? grass.LitterCount : 0,
+                                gcAllocMeanKb = gcRec.Count > 0 ? (float)(gcSum / (double)gcRec.Count / 1e3) : 0f,
+                            });
+
+                            if (route.name == "dense_forest" || route.name == "flower_meadow")
+                            {
+                                RenderTexture.active = target;
+                                var shot = new Texture2D(tier.w, tier.h, TextureFormat.RGB24, false);
+                                shot.ReadPixels(new Rect(0, 0, tier.w, tier.h), 0, 0);
+                                RenderTexture.active = null;
+                                File.WriteAllBytes(Path.Combine(outDir, $"v34-{tier.preset}-{route.name}.png"), shot.EncodeToPNG());
+                                Object.Destroy(shot);
+                            }
+
+                            // First move cast & forest entry/exit transit once on Desktop60 dense_forest.
+                            if (!firstCastMeasured && tier.preset == PerformancePreset.Desktop60 && route.name == "dense_forest")
+                            {
+                                firstCastMeasured = true;
+                                string moveId = vfxTable != null && vfxTable.Entries.Count > 0 ? vfxTable.Entries[0].moveId : "";
+                                var sw = System.Diagnostics.Stopwatch.StartNew();
+                                if (!string.IsNullOrEmpty(moveId))
+                                {
+                                    vfxPlayer.TryPlay(moveId, session.PlayerPositionForTests, tangent, route.dir, CreatureSizeClass.M);
+                                }
+                                foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
+                                sw.Stop();
+                                report.firstMoveId = moveId;
+                                report.firstMoveCastMs = (float)sw.Elapsed.TotalMilliseconds;
+
+                                var scatter = session.GetComponent<ScatterField>();
+                                for (int i = 0; i < 120; i++)
+                                {
+                                    float dist = i < 60 ? i * 0.8f : (120 - i) * 0.8f;
+                                    float3 pdir = math.normalize(route.dir + tangent * (dist / RadiusM));
+                                    session.PlaceCharacterForTests(pdir, 1.0f);
+                                    session.AimGroundForTests(tangent, 12f, 5f);
+                                    foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
+                                    yield return null;
+                                    transitCsv.AppendLine(System.FormattableString.Invariant(
+                                        $"{(i < 60 ? "exit" : "enter")},{i},{Time.unscaledDeltaTime * 1000f:F3},{(grass != null ? grass.BuiltCellCountForTests : 0)},{(scatter != null ? scatter.PendingCellCountForTests : 0)},{(scatter != null ? scatter.ForestFloorUploadCountForTests : 0)}"));
+                                }
+                            }
+
+                            // V10-M1 isolation probe on flower_meadow at 1080p under Desktop60.
+                            if (tier.preset == PerformancePreset.Desktop60 && route.name == "flower_meadow")
+                            {
+                                (string label, string quality, float shadow, PerformancePreset gPreset)[] probes =
+                                {
+                                    ("pc_4x_msaa_shadow80", "PC", 80f, PerformancePreset.Desktop60),
+                                    ("pc_4x_msaa_shadow32", "PC", 32f, PerformancePreset.Desktop60),
+                                    ("pc_4x_msaa_low_stride", "PC", 80f, PerformancePreset.LowSpec),
+                                    ("pc_1x_msaa_scale1", "SteamDeck", 80f, PerformancePreset.Desktop60),
+                                };
+                                foreach (var p in probes)
+                                {
+                                    string[] qNames = QualitySettings.names;
+                                    for (int qi = 0; qi < qNames.Length; qi++)
+                                    {
+                                        if (qNames[qi] == p.quality && QualitySettings.GetQualityLevel() != qi)
+                                            QualitySettings.SetQualityLevel(qi, applyExpensiveChanges: true);
+                                    }
+                                    SnapshotUrp();
+                                    if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset activeUrp)
+                                    {
+                                        activeUrp.renderScale = 1f;
+                                        activeUrp.shadowDistance = p.shadow;
+                                    }
+                                    session.ApplyPerformancePreset(p.gPreset);
+                                    for (int w = 0; w < 15; w++)
+                                    {
+                                        foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
+                                        yield return null;
+                                    }
+                                    var pm = new List<float>(90);
+                                    using var tRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+                                    using var sRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
+                                    using var bRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
+                                    for (int w = 0; w < 90; w++)
+                                    {
+                                        foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
+                                        yield return null;
+                                        pm.Add(Time.unscaledDeltaTime * 1000f);
+                                    }
+                                    pm.Sort();
+                                    report.v10m1Isolation.Add(new V34TierRow
+                                    {
+                                        tier = p.label,
+                                        resolution = "1920x1080",
+                                        qualityLevel = QualitySettings.names[QualitySettings.GetQualityLevel()],
+                                        volumetric = session.AtmosphereForTests.VolumetricTier.ToString(),
+                                        scenario = "flower_meadow",
+                                        warmMedianMs = pm[pm.Count / 2],
+                                        warmP95Ms = pm[pm.Count * 95 / 100],
+                                        batches = bRec.Valid ? (int)bRec.LastValue : -1,
+                                        setPass = sRec.Valid ? (int)sRec.LastValue : -1,
+                                        tris = tRec.Valid ? (int)tRec.LastValue : -1,
+                                        grassNear = grass != null ? grass.NearCount : 0,
+                                        grassLitter = grass != null ? grass.LitterCount : 0,
+                                    });
+                                }
+                                mon.ApplyPreset(PerformancePreset.Desktop60);
+                                session.ApplyPerformancePreset(PerformancePreset.Desktop60);
+                            }
+
+                            for (int c = 0; c < cameras.Length; c++)
+                                if (cameras[c] != null) cameras[c].targetTexture = prev[c];
+                            session.PreviewClimateForTests(null);
+                            Object.Destroy(session.gameObject);
+                            yield return null;
+                            yield return null;
+                        }
+                    }
+                    finally
+                    {
+                        target.Release();
+                        Object.Destroy(target);
+                    }
+                }
+            }
+            finally
+            {
+                vfxPlayer.Dispose();
+                Object.Destroy(vfxHost);
+                Object.Destroy(monGo);
+                if (QualitySettings.GetQualityLevel() != prevQuality)
+                    QualitySettings.SetQualityLevel(prevQuality, applyExpensiveChanges: true);
+                foreach (var kv in urpSnapshot)
+                {
+                    if (kv.Key == null) continue;
+                    kv.Key.renderScale = kv.Value.scale;
+                    kv.Key.shadowDistance = kv.Value.shadow;
+                    kv.Key.maxAdditionalLightsCount = kv.Value.lights;
+                }
+            }
+
+            File.WriteAllText(Path.Combine(outDir, "v34-tiers.json"), JsonUtility.ToJson(report, true), new UTF8Encoding(false));
+            File.WriteAllText(Path.Combine(outDir, "v34-forest-transit.csv"), transitCsv.ToString(), new UTF8Encoding(false));
+            var md = new StringBuilder();
+            md.AppendLine("# V34 Quality Tier Comparison & V10-M1 Isolation");
+            md.AppendLine();
+            md.AppendLine($"- GPU: `{report.gpu}` · CPU: `{report.cpu}`");
+            md.AppendLine($"- Progressive shader warmup: `{report.warmupTotalMs:F2} ms` (max step `{report.warmupMaxStepMs:F2} ms`, shaders `{report.warmedShaders}/{ShaderWarmupPolicy.CoreShaderNames.Length}`)");
+            md.AppendLine($"- First move cast (`{report.firstMoveId}`): `{report.firstMoveCastMs:F2} ms`");
+            md.AppendLine();
+            md.AppendLine("## Tier Matrix");
+            md.AppendLine("| Tier | Res | Quality / Vol | Scenario | Cold p95 | Warm Med | Warm p95 | Batches | SetPass | Tris | Near / Litter | GC KB |");
+            md.AppendLine("|---|---|---|---|---:|---:|---:|---:|---:|---:|---|---:|");
+            foreach (var r in report.rows)
+                md.AppendLine($"| `{r.tier}` | {r.resolution} | {r.qualityLevel} / {r.volumetric} | `{r.scenario}` | {r.coldP95Ms:F2} | {r.warmMedianMs:F2} | {r.warmP95Ms:F2} | {r.batches} | {r.setPass} | {r.tris} | {r.grassNear} / {r.grassLitter} | {r.gcAllocMeanKb:F1} |");
+            md.AppendLine();
+            md.AppendLine("## V10-M1 Isolation Probe (`flower_meadow` 1920x1080)");
+            md.AppendLine("| Probe | Quality / Vol | Warm Med | Warm p95 | Batches | SetPass | Tris | Near / Litter |");
+            md.AppendLine("|---|---|---:|---:|---:|---:|---:|---|");
+            foreach (var r in report.v10m1Isolation)
+                md.AppendLine($"| `{r.tier}` | {r.qualityLevel} / {r.volumetric} | {r.warmMedianMs:F2} | {r.warmP95Ms:F2} | {r.batches} | {r.setPass} | {r.tris} | {r.grassNear} / {r.grassLitter} |");
+            File.WriteAllText(Path.Combine(outDir, "v34-tiers.md"), md.ToString(), new UTF8Encoding(false));
+        }
     }
 }
 #endif
+
