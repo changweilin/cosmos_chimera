@@ -1006,6 +1006,7 @@ namespace Cosmimera.Bootstrap.Tests
                 Load<TextAsset>(Copy + "quest-templates.json").text, Load<TextAsset>(Copy + "boss-epithets.json").text);
 
             int prevQuality = QualitySettings.GetQualityLevel();
+            int prevTargetFps = Application.targetFrameRate;
             var prevUrp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             var urpSnapshot = new Dictionary<UniversalRenderPipelineAsset, (float scale, float shadow, int lights)>();
             if (prevUrp != null) urpSnapshot[prevUrp] = (prevUrp.renderScale, prevUrp.shadowDistance, prevUrp.maxAdditionalLightsCount);
@@ -1110,6 +1111,7 @@ namespace Cosmimera.Bootstrap.Tests
                 Object.Destroy(monGo);
                 if (QualitySettings.GetQualityLevel() != prevQuality)
                     QualitySettings.SetQualityLevel(prevQuality, applyExpensiveChanges: true);
+                Application.targetFrameRate = prevTargetFps;
                 foreach (var kv in urpSnapshot)
                 {
                     if (kv.Key == null) continue;
@@ -1240,6 +1242,7 @@ namespace Cosmimera.Bootstrap.Tests
             report.warmedShaders = streaming.WarmedShaderCount;
 
             int prevQuality = QualitySettings.GetQualityLevel();
+            int prevTargetFps = Application.targetFrameRate;
             var urpSnapshot = new Dictionary<UniversalRenderPipelineAsset, (float scale, float shadow, int lights)>();
             void SnapshotUrp()
             {
@@ -1276,6 +1279,10 @@ namespace Cosmimera.Bootstrap.Tests
                 foreach (var tier in tiers)
                 {
                     mon.ApplyPreset(tier.preset);
+                    string expectedQuality = tier.preset == PerformancePreset.Desktop60 ? "PC" : "SteamDeck";
+                    Assert.That(QualitySettings.names[QualitySettings.GetQualityLevel()], Is.EqualTo(expectedQuality),
+                        $"quality level failed to switch for {tier.preset}");
+                    Application.targetFrameRate = -1;
                     SnapshotUrp();
                     var target = new RenderTexture(tier.w, tier.h, 24) { name = $"V34Target_{tier.preset}" };
                     try
@@ -1469,6 +1476,9 @@ namespace Cosmimera.Bootstrap.Tests
                                         activeUrp.shadowDistance = p.shadow;
                                     }
                                     session.ApplyPerformancePreset(p.gPreset);
+                                    Application.targetFrameRate = -1;
+                                    Assert.That(QualitySettings.names[QualitySettings.GetQualityLevel()], Is.EqualTo(p.quality),
+                                        $"isolation probe quality mismatch for {p.label}");
                                     for (int w = 0; w < 15; w++)
                                     {
                                         foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
@@ -1502,6 +1512,7 @@ namespace Cosmimera.Bootstrap.Tests
                                     });
                                 }
                                 mon.ApplyPreset(PerformancePreset.Desktop60);
+                                Application.targetFrameRate = -1;
                                 session.ApplyPerformancePreset(PerformancePreset.Desktop60);
                             }
 
@@ -1527,6 +1538,7 @@ namespace Cosmimera.Bootstrap.Tests
                 Object.Destroy(monGo);
                 if (QualitySettings.GetQualityLevel() != prevQuality)
                     QualitySettings.SetQualityLevel(prevQuality, applyExpensiveChanges: true);
+                Application.targetFrameRate = prevTargetFps;
                 foreach (var kv in urpSnapshot)
                 {
                     if (kv.Key == null) continue;

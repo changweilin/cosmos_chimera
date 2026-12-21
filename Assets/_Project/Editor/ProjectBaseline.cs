@@ -108,8 +108,8 @@ namespace Cosmimera.EditorTools
                 return;
             }
 
-            SetLevel(levels.GetArrayElementAtIndex(0), "SteamDeck", deck);
-            SetLevel(levels.GetArrayElementAtIndex(1), "PC", pc);
+            SetLevel(levels.GetArrayElementAtIndex(0), "SteamDeck", deck, allowStandalone: true);
+            SetLevel(levels.GetArrayElementAtIndex(1), "PC", pc, allowStandalone: false);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -125,10 +125,20 @@ namespace Cosmimera.EditorTools
             EditorUtility.SetDirty(asset);
         }
 
-        private static void SetLevel(SerializedProperty level, string name, RenderPipelineAsset pipeline)
+        private static void SetLevel(SerializedProperty level, string name, RenderPipelineAsset pipeline, bool allowStandalone)
         {
             level.FindPropertyRelative("name").stringValue = name;
             level.FindPropertyRelative("customRenderPipeline").objectReferenceValue = pipeline;
+            if (!allowStandalone) return;
+            SerializedProperty excluded = level.FindPropertyRelative("excludedTargetPlatforms");
+            if (excluded == null || !excluded.isArray) return;
+            for (int i = excluded.arraySize - 1; i >= 0; i--)
+            {
+                if (excluded.GetArrayElementAtIndex(i).stringValue == "Standalone")
+                {
+                    excluded.DeleteArrayElementAtIndex(i);
+                }
+            }
         }
 
         private static void ConfigurePlayer()
