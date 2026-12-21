@@ -1123,7 +1123,9 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static void Twig(Part wood, float3 start, float3 end, float radius)
         {
-            Tube(wood, new[] { start, end }, 3, (i, _) => radius * (i == 0 ? 1f : 0.35f), BarkColor);
+            // Narrow shoots vanish between samples when their tapered ends turn edge-on.
+            float tip = math.min(radius * 0.72f, math.max(radius * 0.35f, 0.0024f));
+            Tube(wood, new[] { start, end }, 3, (i, _) => i == 0 ? radius : tip, BarkColor);
         }
 
         // Rounded shoulders and tapered tips share the same silhouette in the colour and shadow passes.

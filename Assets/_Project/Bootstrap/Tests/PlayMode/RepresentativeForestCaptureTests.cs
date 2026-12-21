@@ -26,6 +26,8 @@ namespace Cosmimera.Bootstrap.Tests
         private const string Copy = "Assets/_Project/Data/Copy/";
         private const string Shaders = "Assets/_Project/Art/Shaders/";
         private const float RadiusM = 640f;
+        private static int Samples => UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline
+            is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset pipeline ? pipeline.msaaSampleCount : 1;
         private const CreatureStage Stage = CreatureStage.Adult;
 
         private static T Load<T>(string path) where T : Object
@@ -48,7 +50,7 @@ namespace Cosmimera.Bootstrap.Tests
         private static void Shoot(Camera cam, string path)
         {
             const int w = 1280, h = 720;
-            var rt = new RenderTexture(w, h, 24);
+            var rt = new RenderTexture(w, h, 24) { antiAliasing = Samples };
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
             RenderTexture prevRt = cam.targetTexture;
             RenderTexture prevActive = RenderTexture.active;
@@ -286,6 +288,7 @@ namespace Cosmimera.Bootstrap.Tests
                 if (b.GetType().Name == "CinemachineBrain") b.enabled = false;
             }
 
+            session.CaptureSamplesForTests = Samples;
             long noonMs = SeasonCaptureTests.FindNoonMs(forestDir);
             WeatherState clear = WeatherDynamics.Resolve(new int[WeatherField.AttrCount]);
             session.SetSimulationTimeForTests(noonMs);
@@ -434,7 +437,7 @@ namespace Cosmimera.Bootstrap.Tests
             var sb = new StringBuilder();
             sb.AppendLine("<!doctype html><html lang=\"zh-Hant\"><head><meta charset=\"utf-8\"><title>V09-V18 Forest Proof</title>");
             sb.AppendLine("<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:20px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}figure{margin:0;background:#1c1c1e;border:1px solid #333;border-radius:8px;padding:8px}img{width:100%;border-radius:4px}figcaption{font-size:12px;margin-top:6px}</style></head><body>");
-            sb.AppendLine($"<h1>V09–V18 Representative Forest Proofs</h1><p>seed={seed} · verdant_planet · R={RadiusM} m</p><div class=\"grid\">");
+            sb.AppendLine($"<h1>V09–V18 Representative Forest Proofs</h1><p>seed={seed} · verdant_planet · R={RadiusM} m · MSAA {Samples}×</p><div class=\"grid\">");
             foreach (string file in manifest)
                 sb.AppendLine($"<figure><a href=\"{file}\"><img src=\"{file}\" loading=\"lazy\"></a><figcaption>{file}</figcaption></figure>");
             sb.AppendLine("</div></body></html>");

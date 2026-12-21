@@ -899,9 +899,11 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: Configure ran. Post: &gt;= 0. Side effects: none.</remarks>
         internal int ActiveIceBridgeCountForTests => _encounter != null ? _encounter.ActiveIceBridges.Count : 0;
 
+        internal int CaptureSamplesForTests { get; set; } = 1;
+
         private void RenderCameraTo(string path)
         {
-            var rt = new RenderTexture(1280, 720, 24);
+            var rt = new RenderTexture(1280, 720, 24) { antiAliasing = CaptureSamplesForTests };
             var texture = new Texture2D(1280, 720, TextureFormat.RGB24, false);
             RenderTexture previous = RenderTexture.active;
             try

@@ -137,7 +137,13 @@ float CosmiWindGust(float3 rootWS, float3 up, float3 baseWind)
     float along = dot(rel, baseWind);
     float across = dot(rel, cross(up, baseWind));
     float wave = max(_CosmiWind.z, 1.0);
-    float gust = CosmiNoise(float3(along / wave - _Time.y * _CosmiWind.y, across / (wave * 1.7), 0.5));
+    // The gust field only varies along two axes. Match the variance of the former two averaged slices.
+    float2 p = float2(along / wave - _Time.y * _CosmiWind.y, across / (wave * 1.7));
+    float3 cell = float3(floor(p), 0.0);
+    float2 f = smoothstep(0.0, 1.0, frac(p));
+    float a = lerp(CosmiHash(cell), CosmiHash(cell + float3(1, 0, 0)), f.x);
+    float b = lerp(CosmiHash(cell + float3(0, 1, 0)), CosmiHash(cell + float3(1, 1, 0)), f.x);
+    float gust = 0.5 + (lerp(a, b, f.y) - 0.5) * 0.7071;
     return smoothstep(0.35, 0.80, gust);
 }
 
@@ -305,7 +311,7 @@ half3 CosmiFloorShadowBlend(half3 albedo, half2 floorMask, inout float shadowAtt
 // Gated on active floor map, canopy mask, sun elevation, and clear clouds so treeless/overcast/night/indoor stay clean.
 float CosmiCanopyDapple(float3 positionWS, float3 up, float3 sunDir, half2 floorMask, float cloudLight, float shadowAtten)
 {
-    if (_CosmiFloorOrigin.w < 0.5 || floorMask.y < 0.08 || _CosmiSunDisc.a < 0.05) return 0.0;
+    if (_CosmiFloorOrigin.w < 0.5 || floorMask.y < 0.08 || _CosmiSunDisc.a < 0.05 || shadowAtten <= 0.0) return 0.0;
     float sunGate = smoothstep(0.08, 0.28, dot(up, sunDir));
     float cloudGate = smoothstep(0.52, 0.88, cloudLight);
     if (sunGate * cloudGate <= 0.001) return 0.0;
@@ -321,17 +327,17 @@ float CosmiCanopyDapple(float3 positionWS, float3 up, float3 sunDir, half2 floor
     float n1 = CosmiNoise(q * 0.95);
     float n2 = CosmiNoise(q * 2.15 + float3(11.3, 4.7, -8.1));
     // Broad openings carry smaller, sharper pools of direct sun. Keep the penumbra cool.
-    float opening = smoothstep(0.32, 0.68, n1);
-    float spots = opening * smoothstep(0.38, 0.65, n2 + (opening - 0.5) * 0.24);
+    float opening = smoothstep(0.29, 0.70, n1);
+    float spots = opening * smoothstep(0.34, 0.64, n2 + (opening - 0.5) * 0.30);
     float canopyGate = smoothstep(0.10, 0.45, floorMask.y) * (1.0 - floorMask.x * 0.75);
-    return (spots - 0.16) * canopyGate * sunGate * cloudGate * shadowAtten;
+    return (spots - 0.24 * (1.0 - opening)) * canopyGate * sunGate * cloudGate * shadowAtten;
 }
 
 half3 CosmiCanopyLight(half3 lit, half3 albedo, half3 lightColor, float dapple)
 {
     half3 shade = lit * half3(1.0, 0.80, 0.42) * min(dapple, 0.0);
     half headroom = saturate(1.15 - max(lit.r, max(lit.g, lit.b)));
-    half3 sun = albedo * lightColor * half3(1.18, 1.04, 0.65) * (max(dapple, 0.0) * 0.82 * headroom);
+    half3 sun = albedo * lightColor * half3(1.18, 1.04, 0.65) * (max(dapple, 0.0) * headroom);
     return lit + shade + sun;
 }
 

@@ -669,7 +669,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             shape = look.Archetype switch
             {
-                SceneryArchetype.Broadleaf or SceneryArchetype.Willow => FarShape.Broadleaf,
+                SceneryArchetype.Broadleaf => FarShape.Broadleaf,
+                SceneryArchetype.Willow => FarShape.Willow,
                 SceneryArchetype.Birch => FarShape.Birch,
                 SceneryArchetype.SwampTree or SceneryArchetype.Mangrove => FarShape.Broadleaf,
                 SceneryArchetype.Conifer => FarShape.Conifer,
@@ -693,13 +694,15 @@ namespace Cosmimera.Bootstrap.Demo
 
             // Two-part looks (trunk + crown, stalk + cap) carry the body in part B, exactly as Build picks it.
             bool twoPart = shape is FarShape.Broadleaf or FarShape.Conifer or FarShape.Umbrella or FarShape.Mushroom
-                or FarShape.Cypress or FarShape.Birch or FarShape.Palm;
+                or FarShape.Cypress or FarShape.Birch or FarShape.Palm or FarShape.Willow;
             if (twoPart)
             {
                 Palette second = look.VariantsB != null ? look.VariantsB[(int)((hash >> 4) % (uint)look.VariantsB.Length)] : look.B;
+                if (item.Shape == ScatterShape.Tree && look.RoleB == Role.Leaf) second = Ailing(second, item.Health);
                 body = second.Color;
                 top = second.Top;
-                accent = look.A.Color;
+                accent = item.Shape == ScatterShape.Tree && look.RoleA == Role.Bark && item.Health > 0
+                    ? AgedBark(look.A, item.Age).Color : look.A.Color;
             }
             else
             {

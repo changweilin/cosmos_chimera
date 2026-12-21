@@ -24,6 +24,7 @@ Shader "Cosmimera/ToonScenery"
         Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
 
         HLSLINCLUDE
+        #define _ALPHATEST_ON 1
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "CosmiAtmosphere.hlsl"
@@ -59,12 +60,11 @@ Shader "Cosmimera/ToonScenery"
             return _Translucency > 0.001 && _FarFade.y < 0.5 && i.leaf.y >= 1.0 ? i.leaf : 0.0;
         }
 
-        void ClipLeaf(float2 leaf)
+        float LeafMargin(float2 leaf)
         {
-            if (leaf.y < 0.5) return;
             float t = leaf.y - 1.0;
             float width = 4.0 * t * (1.0 - t) * (1.14 - 0.28 * t);
-            clip(width - abs(leaf.x));
+            return leaf.y < 0.5 ? 1.0 : width - abs(leaf.x);
         }
 
         // World position after wind. Shared by the lit and shadow passes so a swaying crown and its shadow move as one.
@@ -165,6 +165,7 @@ Shader "Cosmimera/ToonScenery"
         {
             Name "SceneryForward"
             Tags { "LightMode" = "UniversalForward" }
+            AlphaToMask On
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -212,7 +213,7 @@ Shader "Cosmimera/ToonScenery"
 
             half4 Frag(Varyings i) : SV_Target
             {
-                ClipLeaf(i.leaf);
+                half coverage = AlphaClip(0.5 + LeafMargin(i.leaf), 0.5);
                 float3 n = normalize(i.normalAndY.xyz);
                 float3 view = normalize(_WorldSpaceCameraPos - i.positionWS);
                 half accentMask = saturate(1.0 - i.color.a);
@@ -265,9 +266,12 @@ Shader "Cosmimera/ToonScenery"
                     wet *= 1.0 - snow;
 
                     albedo *= 1.0 - wet * (0.36 - 0.14 * shelf);
-                    float windward = saturate(dot(n, -CosmiWindDir(up)));
-                    float sandMask = saturate(shelf * 0.75 + windward * 0.45) * weather.z * (1.0 - wet) * (1.0 - snow);
-                    albedo = lerp(albedo, half3(0.68, 0.44, 0.21), sandMask * 0.76);
+                    if (weather.z > 0.0)
+                    {
+                        float windward = saturate(dot(n, -CosmiWindDir(up)));
+                        float sandMask = saturate(shelf * 0.75 + windward * 0.45) * weather.z * (1.0 - wet) * (1.0 - snow);
+                        albedo = lerp(albedo, half3(0.68, 0.44, 0.21), sandMask * 0.76);
+                    }
                     albedo = lerp(albedo, half3(0.74, 0.86, 0.98) * (0.86 + 0.24 * patch), snow);
 
                     // V25: Subtle muted autumn berry/fruit leaf flecks (flat, non-glowing so never confused with pickups).
@@ -349,7 +353,7 @@ Shader "Cosmimera/ToonScenery"
                     lit += albedo * (_Glow * (0.3 + fresnel * fresnel * 0.9));
                 }
 
-                return half4(CosmiAtmosphere(lit, i.positionWS, i.paint.w, light.direction), 1);
+                return half4(CosmiAtmosphere(lit, i.positionWS, i.paint.w, light.direction), IsAlphaToMaskAvailable() ? coverage : 1);
             }
             ENDHLSL
         }
@@ -400,7 +404,7 @@ Shader "Cosmimera/ToonScenery"
 
             half4 Frag(ShadowVaryings i) : SV_Target
             {
-                ClipLeaf(i.leaf);
+                clip(LeafMargin(i.leaf));
                 return 0;
             }
             ENDHLSL

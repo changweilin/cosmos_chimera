@@ -29,6 +29,7 @@ namespace Cosmimera.Bootstrap.Demo
         BareBroadleaf = 12,
         BareBirch = 13,
         BareWillow = 14,
+        Willow = 15,
     }
 
 
@@ -144,7 +145,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static Template[] BuildTemplates()
         {
-            var all = new Template[(int)FarShape.BareWillow + 1];
+            var all = new Template[(int)FarShape.Willow + 1];
 
             var cypress = new Template();
             Prism(cypress, 0.046f, 0.032f, 0f, 0.32f, 0);
@@ -195,6 +196,26 @@ namespace Cosmimera.Bootstrap.Demo
             Ellipsoid(broadleaf, 0.68f, 0.33f, 0.26f, 0.33f, 0.09f);
             Prism(broadleaf, 0.20f, 0f, 0.88f, 1f, 210);
             all[(int)FarShape.Broadleaf] = broadleaf;
+
+            // A low dome and uneven pendants keep a willow recognisable at the near/far handoff.
+            var willow = new Template();
+            Prism(willow, 0.079f, 0.05f, 0f, 0.59f, 0);
+            Ellipsoid(willow, 0.68f, 0.44f, 0.24f, 0.44f);
+            for (int i = 0; i < 8; i++)
+            {
+                float angle = i * (Mathf.PI / 4f);
+                var ray = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                var side = new Vector3(-ray.z, 0f, ray.x);
+                Vector3 shoulder = ray * 0.401f + new Vector3(0f, 0.70f, 0f);
+                int first = willow.Positions.Count;
+                willow.Positions.Add(shoulder - side * 0.116f);
+                willow.Positions.Add(shoulder + side * 0.116f);
+                willow.Positions.Add(ray * 0.45f + new Vector3(0f, 0.14f + 0.12f * (i % 3), 0f));
+                willow.Triangles.AddRange(new[] { first, first + 1, first + 2 });
+                willow.Normals.AddRange(new[] { ray, ray, ray });
+                willow.Paint.AddRange(new byte[] { 87, 68, 24 });
+            }
+            all[(int)FarShape.Willow] = willow;
 
 
             // Sturdy trunk + wide terraced umbrella crown + crisp sunlit top ridge cap.
@@ -257,7 +278,7 @@ namespace Cosmimera.Bootstrap.Demo
             FitCrown(broadleaf, 1.27f, 1f);
             FitCrown(conifer, 1.28f, 1f);
             FitCrown(cypress, 1.36f, 1f);
-            FitCrown(birch, 1.40f, 1f);
+            FitCrown(birch, 1.24f, 1f);
             FitCrown(palm, 1f, 0.88f);
 
             // V11: Species-distinct bare winter skeletons (paint = 0 preserves bark color per species).

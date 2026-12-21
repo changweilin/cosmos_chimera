@@ -362,7 +362,7 @@ namespace Cosmimera.Bootstrap.Tests
                         farMap.Clear();
                         foreach (var l in liveBuf) if (l.shape == ScatterShape.Tree) liveMap[l.key] = (l.pos, l.size);
                         foreach (var fItem in farBuf)
-                            if (fItem.shape is FarShape.Broadleaf or FarShape.Birch or FarShape.Conifer or FarShape.Cypress or FarShape.Palm or FarShape.Umbrella or FarShape.Snag)
+                            if (fItem.shape is FarShape.Broadleaf or FarShape.Willow or FarShape.Birch or FarShape.Conifer or FarShape.Cypress or FarShape.Palm or FarShape.Umbrella or FarShape.Snag)
                                 farMap[fItem.key] = (fItem.world, fItem.scaledSize);
 
                         int overlap = 0, beyond = 0, outer = 0;

@@ -75,6 +75,7 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [TestCase(FarShape.Broadleaf)]
+        [TestCase(FarShape.Willow)]
         [TestCase(FarShape.Conifer)]
         [TestCase(FarShape.Cypress)]
         [TestCase(FarShape.Birch)]
