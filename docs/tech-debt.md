@@ -4,6 +4,8 @@
 
 | 來源 | ID | 嚴重度 | 內容 |
 |---|---|---|---|
+| 植被 V06（GrassField.cs） | V06-M1 | med | BuildCell() 僅重設 GrassCount／FlowerCount／NearCount，未重設 CoverCount／TwigCount／MossCount；當 _pool 回收的格重用於海面／雪線格並命中高度早退（cell.NearBuilt = true; return;）時，Rebatch() 於 InNearRing 內會重送舊格殘留的 Cover／Twigs／Moss 矩陣並污染 CoverCount／LitterCount／RootsForTests()（V08 早退與 V14 碎屑引入）。修復方式：BuildCell() 開頭補歸零三計數器並加回歸測試。 |
+| 植被 V06（GrassField.cs / SceneryTests.cs） | V06-L1～L3 | low | (L1) BuildCell() 以 (u0, v0) 單邊弦向量建雙對偶基而非格中心弦向量，R=320 三面角點最差坡度誤差 1.27% vs 0.67%（根部誤差 3.1 vs 2.3 mm，仍在 40 mm 埋根內）；(L2) SceneryTests.Grass_footprints_follow_a_slope_across_a_face_seam_and_respect_clearance 僅測正交 PosX/PosZ 縫上的平行坡 d.y，未覆蓋 PosX↔PosY 軸互換縫與 120° 三面角點斜坡；(L3) BuildCell() 未對 (_config.Radius + height) * dot(u, cross(v, up)) <= 0 做 Release 防護，異常高度函式可致 NaN 坡度繞過 MaxSlopeRise² 比較。 |
 | 植被 V10／V17 | V10-M1 | med | PC 單樣本 warm p95 暴風林從 24.53 降到 21.78–22.34 ms，但花海從 21.23 增至 23.03–23.58 ms（`Logs/V09-V18/perf-v6/`、`perf-v7/`、`perf-v7-repeat/`）。V34 以 PC 4× MSAA 與 Deck 實機分別量測草地、枝葉裁切和陰影成本，排查花海退化。 |
 | 植被 PlayMode | V01–V04-M1 | med | Unity 關閉時回報 Persistent 配置未釋放。V01 修改前後各 64 筆，V03 8 筆，V04 4 筆。見 `Logs/V01/04d1789c-recheck/run.log` 與 `Logs/V0{1,3,4}/grounded/run.log`。需開啟原生配置堆疊並逐場次比對，確認來源及是否隨換星累積。 |
 | `docs/decisions/ADR-0007-generation-reproducibility.md` | Q-T12-R1 | med | 聚落選址（地塊遷移、工廠、`FindFlatAnchor`、大廳星球）依浮點坡度門檻，跨後端可能翻轉（Q-T12 定案 D：ADR 例外）；P6 握手比對 `SettlementPlanner.Hash`，不一致時改用主機下發的版面 |
