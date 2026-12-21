@@ -1056,6 +1056,17 @@ namespace Cosmimera.Bootstrap.Tests
                 int baseScatter = scatter.LiveCount;
                 var baseItems = new List<(long key, float3 pos, ScatterShape shape, float size)>();
                 scatter.CopyLiveItemsForTests(baseItems);
+                var blocks = scatter.GetComponentsInChildren<Collider>();
+                Assert.That(blocks, Is.Not.Empty);
+                void AssertWorldUnchanged(PerformancePreset preset)
+                {
+                    var items = new List<(long key, float3 pos, ScatterShape shape, float size)>();
+                    scatter.CopyLiveItemsForTests(items);
+                    Assert.That(scatter.LiveCount, Is.EqualTo(baseScatter), $"{preset} altered scatter count");
+                    Assert.That(items.OrderBy(x => x.key), Is.EqualTo(baseItems.OrderBy(x => x.key)), $"{preset} altered scatter");
+                    Assert.That(scatter.GetComponentsInChildren<Collider>(), Is.EquivalentTo(blocks), $"{preset} replaced colliders");
+                    Assert.That(blocks.All(c => c.enabled), Is.True, $"{preset} disabled colliders");
+                }
                 int baseGrassCells = grass != null ? grass.BuiltCellCountForTests : 0;
                 int baseFlowers = grass != null ? grass.FlowerCount : 0;
                 int pcLitter = grass != null ? grass.LitterCount : 0;
@@ -1069,10 +1080,7 @@ namespace Cosmimera.Bootstrap.Tests
                 session.ApplyPerformancePreset(PerformancePreset.SteamDeck800p);
                 yield return null;
                 yield return null;
-                var deckItems = new List<(long key, float3 pos, ScatterShape shape, float size)>();
-                scatter.CopyLiveItemsForTests(deckItems);
-                Assert.That(scatter.LiveCount, Is.EqualTo(baseScatter), "SteamDeck800p altered scatter distribution");
-                Assert.That(deckItems.Select(x => x.key).OrderBy(x => x), Is.EqualTo(baseItems.Select(x => x.key).OrderBy(x => x)));
+                AssertWorldUnchanged(PerformancePreset.SteamDeck800p);
                 if (grass != null)
                 {
                     Assert.That(grass.BuiltCellCountForTests, Is.EqualTo(baseGrassCells));
@@ -1088,7 +1096,7 @@ namespace Cosmimera.Bootstrap.Tests
                 session.ApplyPerformancePreset(PerformancePreset.LowSpec);
                 yield return null;
                 yield return null;
-                Assert.That(scatter.LiveCount, Is.EqualTo(baseScatter), "LowSpec altered scatter distribution");
+                AssertWorldUnchanged(PerformancePreset.LowSpec);
                 if (grass != null)
                 {
                     Assert.That(grass.BuiltCellCountForTests, Is.EqualTo(baseGrassCells));
@@ -1103,6 +1111,7 @@ namespace Cosmimera.Bootstrap.Tests
                 mon.ApplyPreset(PerformancePreset.Desktop60);
                 session.ApplyPerformancePreset(PerformancePreset.Desktop60);
                 yield return null;
+                AssertWorldUnchanged(PerformancePreset.Desktop60);
                 if (grass != null) Assert.That(grass.LitterCount, Is.EqualTo(pcLitter));
             }
             finally
@@ -1427,15 +1436,17 @@ namespace Cosmimera.Bootstrap.Tests
                             {
                                 firstCastMeasured = true;
                                 string moveId = vfxTable != null && vfxTable.Entries.Count > 0 ? vfxTable.Entries[0].moveId : "";
+                                Assert.That(moveId, Is.Not.Null.And.Not.Empty);
+                                // Keep synchronous PNG readback and encoding out of the first transit frame.
+                                yield return null;
                                 var sw = System.Diagnostics.Stopwatch.StartNew();
-                                if (!string.IsNullOrEmpty(moveId))
-                                {
-                                    vfxPlayer.TryPlay(moveId, session.PlayerPositionForTests, tangent, route.dir, CreatureSizeClass.M);
-                                }
+                                bool played = vfxPlayer.TryPlay(moveId, session.PlayerPositionForTests, tangent, route.dir, CreatureSizeClass.M);
                                 foreach (Camera cam in cameras) if (cam != null && cam.isActiveAndEnabled) cam.Render();
                                 sw.Stop();
+                                Assert.That(played, Is.True, moveId);
                                 report.firstMoveId = moveId;
                                 report.firstMoveCastMs = (float)sw.Elapsed.TotalMilliseconds;
+                                yield return null;
 
                                 var scatter = session.GetComponent<ScatterField>();
                                 for (int i = 0; i < 120; i++)

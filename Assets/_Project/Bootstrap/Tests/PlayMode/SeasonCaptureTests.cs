@@ -151,6 +151,8 @@ namespace Cosmimera.Bootstrap.Tests
             float deadline = Time.realtimeSinceStartup + 30f;
             for (int f = 0; f < 10; f++) yield return null;
             while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < deadline) yield return null;
+            // AtmosphereDriver samples camera-local up in LateUpdate, even with Cinemachine suspended.
+            session.AimGroundForTests(PlanetFrame.FromUp(target).North, 5f, 2f);
             for (int f = 0; f < extraFrames; f++) yield return null;
             // Streaming waits consume a variable number of physics and simulation ticks.
             session.PlaceCharacterForTests(target, 0f);

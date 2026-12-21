@@ -276,25 +276,15 @@ namespace Cosmimera.Bootstrap.Tests
                 FireView fire = session.FireViewForTests;
                 var liveItems = new List<(long key, float3 pos, ScatterShape shape, float size)>();
                 scatter.CopyLiveItemsForTests(liveItems);
-                long removedKey = -1;
-                float3 removedDir = session.LandingDirectionForTests;
-                for (int i = 0; i < liveItems.Count; i++)
-                {
-                    if (liveItems[i].shape == ScatterShape.Tree || liveItems[i].shape == ScatterShape.Rock)
-                    {
-                        removedKey = liveItems[i].key;
-                        removedDir = math.normalize(liveItems[i].pos);
-                        scatter.Remove(removedKey);
-                        if (fire != null)
-                        {
-                            fire.Scorch(liveItems[i].pos, removedDir, 1.2f, FireKind.Crown, removedKey);
-                            fire.Scorch(liveItems[i].pos, removedDir, 1.2f, FireKind.Crown, removedKey);
-                            Assert.That(fire.ScarCountForTests, Is.EqualTo(1), "scorch scar must deduplicate by objectId");
-                        }
-                        break;
-                    }
-                }
-
+                int index = liveItems.FindIndex(it => it.shape == ScatterShape.Tree || it.shape == ScatterShape.Rock);
+                Assert.That(index, Is.Not.Negative, "No destructible tree or rock at landing");
+                var removed = liveItems[index];
+                float3 removedDir = math.normalize(removed.pos);
+                scatter.Remove(removed.key);
+                Assert.That(fire, Is.Not.Null);
+                fire.Scorch(removed.pos, removedDir, 1.2f, FireKind.Crown, removed.key);
+                fire.Scorch(removed.pos, removedDir, 1.2f, FireKind.Crown, removed.key);
+                Assert.That(fire.ScarCountForTests, Is.EqualTo(1), "scorch scar must deduplicate by objectId");
                 // Enter interior: floor mask cleared, all weather particles cleared, fog density 0.
                 session.SetInteriorStateForTests(true);
                 yield return null;
@@ -314,12 +304,9 @@ namespace Cosmimera.Bootstrap.Tests
                 for (int f = 0; f < 10; f++) yield return null;
 
                 Assert.That(Shader.GetGlobalTexture("_CosmiForestFloor"), Is.Not.Null, "ForestFloor failed to restore outdoors");
-                if (removedKey >= 0)
-                {
-                    scatter.CopyLiveItemsForTests(liveItems);
-                    bool resurrected = liveItems.Any(it => it.key == removedKey);
-                    Assert.That(resurrected, Is.False, "removed scatter item reappeared after leaving and returning");
-                }
+                scatter.CopyLiveItemsForTests(liveItems);
+                Assert.That(liveItems, Is.Not.Empty);
+                Assert.That(liveItems.Any(it => it.key == removed.key), Is.False, "removed scatter item reappeared");
             }
             finally
             {
@@ -365,7 +352,7 @@ namespace Cosmimera.Bootstrap.Tests
                 for (int cycle = 0; cycle < planetOrder.Length; cycle++)
                 {
                     nativeLeaksThisCycle = 0;
-                    PlanetTypeDef pt = planets.FirstOrDefault(p => p.Id == planetOrder[cycle]) ?? planets[cycle % planets.Count];
+                    PlanetTypeDef pt = planets.Single(p => p.Id == planetOrder[cycle]);
                     ulong seed = 91000UL + (ulong)cycle * 17UL;
 
                     RunSession s = SpawnRun($"RunV35_Cycle_{cycle}", pt, seed, null, null, copy, balanceJson, progression,
@@ -470,9 +457,7 @@ namespace Cosmimera.Bootstrap.Tests
                 File.WriteAllText(Path.Combine(outDir, "v35-report.md"), md.ToString(), new UTF8Encoding(false));
 
                 // Assert zero unbounded resource growth (note: V01-V04-M1 persistent Unity shutdown logs are tracked in tech-debt.md).
-                Assert.That(verdict.MeshSlopePerCycle, Is.LessThanOrEqualTo(SoakThresholds.ShortSmokeDefault.MaxMeshGrowthPerCycle));
-                Assert.That(verdict.TextureSlopePerCycle, Is.LessThanOrEqualTo(SoakThresholds.ShortSmokeDefault.MaxTextureGrowthPerCycle));
-                Assert.That(verdict.PeakToBaselineRatio, Is.LessThanOrEqualTo(SoakThresholds.ShortSmokeDefault.MaxPeakToBaselineRatio));
+                Assert.That(verdict.Passed, Is.True, string.Join("; ", verdict.FailureReasons));
             }
             finally
             {

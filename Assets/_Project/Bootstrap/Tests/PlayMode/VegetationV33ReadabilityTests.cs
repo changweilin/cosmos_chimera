@@ -56,6 +56,7 @@ namespace Cosmimera.Bootstrap.Tests
             public bool glbOverridesActive;
             public int liveScatterAudited;
             public int grassRootsAudited;
+            public int modelsAudited;
             public int roadViolations;
             public int buildingViolations;
             public int wallViolations;
@@ -216,6 +217,7 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             RunSession session = CreateSession("RunV33_Glb", overrides);
+            float3 combatDir = default;
             try
             {
                 float deadline = Time.realtimeSinceStartup + 60f;
@@ -259,8 +261,10 @@ namespace Cosmimera.Bootstrap.Tests
                     if (inhabited.BuildingCount > 0 && inhabited.FirstBuilding < layout.Buildings.Count)
                     {
                         RunBuilding b = layout.Buildings[inhabited.FirstBuilding];
-                        gateDir = math.normalize(b.Direction + b.Facing * (b.DepthM * 0.5f + 5f) / RadiusM);
-                        stops.Add(("settlement-gate", gateDir, b.Facing, 10f, 4.8f, "v33-settlement-gate.png"));
+                        float3 side = math.normalize(math.cross(b.Direction, b.Facing));
+                        gateDir = math.normalize(b.Direction + (b.Facing * (b.DepthM * 0.5f + 5f) + side * 2f) / RadiusM);
+                        // AimGround places the camera behind the subject. Approach from outside the door.
+                        stops.Add(("settlement-gate", gateDir, -b.Facing, 6f, 2.4f, "v33-settlement-gate.png"));
                     }
                     else
                     {
@@ -278,7 +282,6 @@ namespace Cosmimera.Bootstrap.Tests
 
                 // Wild combat spawn POI.
                 IReadOnlyList<RunSpawn> spawns = session.SpawnsForTests;
-                float3 combatDir = session.LandingDirectionForTests;
                 for (int i = 0; i < spawns.Count; i++)
                 {
                     if (spawns[i].Role == SpawnRole.Normal)
@@ -287,6 +290,7 @@ namespace Cosmimera.Bootstrap.Tests
                         break;
                     }
                 }
+                Assert.That(math.lengthsq(combatDir), Is.Positive, "Missing normal combat spawn");
                 stops.Add(("combat-zone", combatDir, PlanetFrame.FromUp(combatDir).East, 11f, 4.5f, "v33-combat-zone.png"));
 
                 // Gathering / guidance pickup POI.
@@ -344,6 +348,7 @@ namespace Cosmimera.Bootstrap.Tests
                             Renderer[] rs = model.GetComponentsInChildren<Renderer>(true);
                             if (rs.Length > 0)
                             {
+                                report.modelsAudited++;
                                 Bounds b = rs[0].bounds;
                                 for (int r = 1; r < rs.Length; r++) b.Encapsulate(rs[r].bounds);
                                 // Soft upper sanity bound against runaway unscaled GLBs (largest scatter trees ~14m).
@@ -381,6 +386,8 @@ namespace Cosmimera.Bootstrap.Tests
                     if (capture)
                     {
                         session.CaptureGroundForTests(Path.Combine(outDir, stop.png), stop.fwd, stop.dist, stop.height);
+                        if (stop.label == "combat-zone")
+                            session.CaptureFightForTests(Path.Combine(outDir, "v33-fight.png"));
                     }
                 }
 
@@ -388,6 +395,8 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     yield return HopTo(session, overrideShotDir);
                     session.SetSimulationTimeForTests(NextNoonMs(session, overrideShotDir));
+                    session.AimGroundForTests(overrideShotFwd, 14f, 6f);
+                    yield return null;
                     session.CaptureGroundForTests(Path.Combine(outDir, "v33-override-glb.png"), overrideShotFwd, 14f, 6f);
                 }
             }
@@ -422,7 +431,15 @@ namespace Cosmimera.Bootstrap.Tests
                 procSession.SetSimulationTimeForTests(NextNoonMs(procSession, procDir));
                 if (capture)
                 {
+                    procSession.AimGroundForTests(procFwd, 14f, 6f);
+                    yield return null;
                     procSession.CaptureGroundForTests(Path.Combine(outDir, "v33-override-proc.png"), procFwd, 14f, 6f);
+                    yield return HopTo(procSession, combatDir);
+                    procSession.SetSimulationTimeForTests(NextNoonMs(procSession, combatDir));
+                    procSession.AimGroundForTests(PlanetFrame.FromUp(combatDir).East, 11f, 4.5f);
+                    yield return null;
+                    procSession.CaptureGroundForTests(Path.Combine(outDir, "v33-combat-proc.png"),
+                        PlanetFrame.FromUp(combatDir).East, 11f, 4.5f);
                 }
             }
             finally
@@ -453,6 +470,10 @@ namespace Cosmimera.Bootstrap.Tests
             }
             File.WriteAllText(Path.Combine(outDir, "v33-report.md"), md.ToString(), new UTF8Encoding(false));
 
+            Assert.That(report.liveScatterAudited, Is.Positive);
+            Assert.That(report.grassRootsAudited, Is.Positive);
+            Assert.That(report.modelsAudited, Is.Positive);
+            Assert.That(report.sightlineBlocks, Is.Zero, string.Join("; ", report.notes));
             Assert.That(report.roadViolations, Is.EqualTo(0), "scatter/grass entered road");
             Assert.That(report.buildingViolations, Is.EqualTo(0), "scatter/grass entered building");
             Assert.That(report.wallViolations, Is.EqualTo(0), "scatter/grass entered wall");

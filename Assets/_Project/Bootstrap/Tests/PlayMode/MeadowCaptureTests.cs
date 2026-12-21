@@ -215,6 +215,7 @@ namespace Cosmimera.Bootstrap.Tests
                 deadline = Time.realtimeSinceStartup + 30f;
                 for (int f = 0; f < 20; f++) yield return null;
                 while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < deadline) yield return null;
+                session.AimGroundForTests(along, 5f, 1.6f);
                 for (int f = 0; f < 60; f++) yield return null;
 
                 void AlignShot(float3 direction)
