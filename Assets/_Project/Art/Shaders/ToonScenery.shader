@@ -119,7 +119,7 @@ Shader "Cosmimera/ToonScenery"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
-                float3 normalWS : TEXCOORD0;
+                float4 normalAndY : TEXCOORD0; // xyz = world normal, w = object-space Y (contact AO anchor)
                 float3 positionWS : TEXCOORD1;
                 float4 paint : TEXCOORD2; // xyz = object-space position in metres (pattern anchor), w = fog factor
                 half4 color : COLOR;
@@ -131,7 +131,7 @@ Shader "Cosmimera/ToonScenery"
                 float3 ws = SceneryWorld(i);
                 o.positionWS = ws;
                 o.positionCS = TransformWorldToHClip(ws);
-                o.normalWS = TransformObjectToWorldNormal(i.normalOS);
+                o.normalAndY = float4(TransformObjectToWorldNormal(i.normalOS), i.positionOS.y);
                 // Anchored to the object, not the world: brush patches must not swim across a swaying crown or a
                 // tumbling boulder.
                 float scale = length(mul((float3x3)UNITY_MATRIX_M, float3(0, 1, 0)));
@@ -151,15 +151,23 @@ Shader "Cosmimera/ToonScenery"
 
             half4 Frag(Varyings i) : SV_Target
             {
-                float3 n = normalize(i.normalWS);
+                float3 n = normalize(i.normalAndY.xyz);
                 float3 view = normalize(_WorldSpaceCameraPos - i.positionWS);
+                half accentMask = saturate(1.0 - i.color.a);
 
                 half3 albedo = _BaseColor.rgb;
-                albedo = lerp(albedo, _Accent.rgb, saturate(1.0 - i.color.a) * _Accent.a);
+                albedo = lerp(albedo, _Accent.rgb, accentMask * _Accent.a);
                 albedo *= i.color.rgb;
                 // Two flat brush tones (the terrain's own painterly patches, CosmiBiome.hlsl) instead of a gradient.
                 float patch = CosmiNoise(i.paint.xyz * 1.9) * 0.7 + CosmiNoise(i.paint.xyz * 6.1 + 5.0) * 0.3;
                 albedo *= lerp(0.93, 1.06, smoothstep(0.42, 0.58, patch));
+
+                // V09: Vertical object-space bark grain so trunk striations never swim during rotation or wind sway.
+                if (_FarFade.y < 0.5 && _Translucency < 0.01 && _Sway > 0.001 && _Glow < 0.01)
+                {
+                    float grain = CosmiNoise(float3(i.paint.x * 5.2, i.paint.y * 0.95, i.paint.z * 5.2));
+                    albedo *= lerp(0.90, 1.08, smoothstep(0.32, 0.68, grain));
+                }
 
                 // Use the planet normal even on merged far meshes. Break the snowline at brush
                 // boundaries so snow rests on crown lobes and ledges, leaving bark and walls exposed.
@@ -172,19 +180,41 @@ Shader "Cosmimera/ToonScenery"
                 albedo = lerp(albedo, half3(0.68, 0.44, 0.21), weather.z * shelf * (1.0 - wet) * 0.76);
                 albedo = lerp(albedo, half3(0.74, 0.86, 0.98) * (0.86 + 0.24 * patch), snow);
 
+                // V16: Subtle ground-contact AO at non-far bark/rock bases so roots fuse with terrain contact shadows.
+                float contactFade = 0.0;
+                if (_FarFade.y < 0.5 && _Translucency < 0.01 && i.normalAndY.w < 0.28)
+                {
+                    contactFade = (1.0 - smoothstep(0.0, 0.28, max(i.normalAndY.w, 0.0))) * CosmiFloorMask(i.positionWS).x;
+                    albedo *= 1.0 - contactFade * 0.28;
+                }
+
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 float cloudLight = CosmiCloudLight(i.positionWS);
                 half3 lit = CosmiToonLit(albedo, n, i.positionWS, light.color, light.direction, light.shadowAttenuation,
                     cloudLight, _Shadow.rgb, _Bands, SampleSH(n));
 
-                // Sun through the crown: leaves facing away from the light still glow when seen against it.
+                float fresnel = 1.0 - saturate(dot(n, view));
+
+                // V15: Foliage-only translucency & cool-interior/warm-rim split (bark and rocks stay 0% translucent).
                 if (_Translucency > 0.001)
                 {
-                    float through = pow(saturate(dot(view, -light.direction)), 3.0) * saturate(0.6 - dot(n, light.direction));
-                    lit += albedo * light.color * half3(1.05, 1.1, 0.6) * (through * _Translucency * cloudLight);
+                    float leafEdge = saturate(accentMask * 1.65);
+                    float canopyCore = saturate(1.0 - leafEdge * 0.9);
+                    float nDotL = dot(n, light.direction);
+                    float backFace = saturate(0.55 - nDotL);
+                    float viewBack = pow(saturate(dot(view, -light.direction)), 2.6);
+                    float underside = backFace * viewBack * (0.45 + 0.55 * leafEdge) * (1.0 - canopyCore * 0.45);
+                    float edgeRim = fresnel * viewBack * (0.25 + 0.75 * leafEdge) * 0.45;
+                    float daylight = saturate((dot(up, light.direction) + 0.05) / 0.25);
+                    half3 transTint = lerp(half3(0.68, 0.80, 1.0), half3(1.08, 1.12, 0.60), daylight);
+                    float transMask = lerp(0.24, 1.0, light.shadowAttenuation) * cloudLight * (1.0 - snow * 0.75);
+                    float softHeadroom = saturate(1.08 - max(max(lit.r, lit.g), lit.b) * 0.72);
+                    lit += albedo * light.color * transTint * ((underside + edgeRim) * _Translucency * transMask * softHeadroom);
+                    // Cool interior depth vs gentle warm sunlit outer tips for readable clusters in every lighting angle.
+                    half3 tempShift = lerp(half3(0.95, 0.99, 1.05), half3(1.04, 1.02, 0.95), leafEdge * saturate(nDotL + 0.35));
+                    lit = lerp(lit, lit * tempShift, 0.55 * (1.0 - snow));
                 }
 
-                float fresnel = 1.0 - saturate(dot(n, view));
                 float glint = smoothstep(0.93, 0.995, dot(n, SafeNormalize(view + light.direction)));
                 float sparkle = weather.w * smoothstep(0.69, 0.81, patch) * shelf;
                 lit += light.color * light.shadowAttenuation * cloudLight *

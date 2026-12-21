@@ -590,6 +590,7 @@ Shader "Cosmimera/ToonTerrain"
                 float3 n = normalize(i.normalWS);
                 CosmiGround g = CosmiGroundAt(i.positionWS, n);
                 half3 albedo, glow = 0;
+                half2 floorMask = 0;
                 UNITY_BRANCH if (_LabLight.w > 0.0)
                 {
                     albedo = LabFloor(i.positionWS, g, glow);
@@ -629,10 +630,9 @@ Shader "Cosmimera/ToonTerrain"
                     float fleck = smoothstep(-0.035, 0.11, fineStroke.g * 0.72 + fineStroke.b * 0.28);
                     albedo *= 1.0 + turf * lerp(half3(-0.18, -0.12, -0.04), half3(0.16, 0.11, 0.02), fleck);
                     albedo = CosmiMeadowTint(albedo, i.positionWS, g, grass);
-                    half2 floorMask = CosmiFloorMask(i.positionWS);
+                    floorMask = CosmiFloorMask(i.positionWS);
                     albedo = ForestLitter(albedo, i.positionWS, g.up, saturate(turf * floorMask.y * 1.5),
                         length(fwidth(i.positionWS)));
-                    albedo *= (1.0 - 0.61 * floorMask.x) * lerp(1.0, half3(0.61, 0.74, 0.83), floorMask.y);
                     albedo = CosmiRiverbed(albedo, i.positionWS, g, i.river, nNoise, fineStroke);
                     UNITY_BRANCH if (_MazeExtent.x > 0.0)
                         albedo = MazeFloor(i.positionWS, g, nNoise, albedo, glow);
@@ -640,10 +640,20 @@ Shader "Cosmimera/ToonTerrain"
 
                 n = CosmiCliffNormal(i.positionWS, n, g.up);
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                float shadowAtten = light.shadowAttenuation;
+                // V16: Outdoor-only fusion of contact occlusion with URP main-light shadows (indoor floors have floorMask == 0).
+                albedo = CosmiFloorShadowBlend(albedo, floorMask, shadowAtten);
+                float cloudLight = CosmiCloudLight(i.positionWS);
                 // Hemisphere ambient: faces turned to the sky take the zenith colour, undersides the ground bounce.
                 half3 ambient = SampleSH(n) * lerp(0.75, 1.25, saturate(dot(n, g.up)));
-                half3 lit = CosmiToon(albedo, n, i.positionWS, light.color, light.direction, light.shadowAttenuation,
-                    _Shadow.rgb, _Bands, ambient);
+                half3 lit = CosmiToonLit(albedo, n, i.positionWS, light.color, light.direction, shadowAtten,
+                    cloudLight, _Shadow.rgb, _Bands, ambient);
+                // V17: Wind-synced canopy dappled light on outdoor forest floor only.
+                if (floorMask.y > 0.08)
+                {
+                    float dapple = CosmiCanopyDapple(i.positionWS, g.up, light.direction, floorMask, cloudLight, light.shadowAttenuation);
+                    lit += albedo * light.color * half3(1.12, 1.06, 0.78) * (dapple * 0.38);
+                }
                 lit += CosmiPointLights(albedo, n, i.positionWS, i.positionCS);
                 return half4(CosmiAtmosphere(lit + glow, i.positionWS, i.fog, light.direction), 1);
             }

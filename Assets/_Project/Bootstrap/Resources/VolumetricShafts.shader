@@ -71,13 +71,24 @@ Shader "Hidden/Cosmimera/VolumetricShafts"
                 float jitter = InterleavedGradientNoise(input.positionCS.xy, 0);
                 float transmittance = 1.0;
                 float scatter = 0.0;
+                // Gentle low-altitude mist enrichment inside canopy near dawn/dusk.
+                float sunElev = _CosmiPlanet.w > 0.0 ? dot(CosmiUp(cam), sun.direction) : sun.direction.y;
+                float dawnFactor = saturate(1.0 - abs(sunElev - 0.16) / 0.28) * saturate(_CosmiSunColor.a * 2.0);
                 [loop] for (int i = 0; i < COSMI_MAX_SHAFT_STEPS; i++)
                 {
                     if (i >= steps) break;
-                    float3 p = cam + dir * ((i + jitter) * stepLen);
+                    float sampleDist = (i + jitter) * stepLen;
+                    float3 p = cam + dir * sampleDist;
                     float sigma = CosmiVolDensity(p);
+                    if (dawnFactor > 0.01 && _CosmiFloorOrigin.w > 0.5)
+                    {
+                        float canopy = CosmiFloorMask(p).y;
+                        float lowAlt = exp(-max(CosmiVolAltitude(p), 0.0) / 14.0);
+                        sigma *= 1.0 + canopy * lowAlt * dawnFactor * 0.65;
+                    }
+                    float nearAtten = smoothstep(2.0, 9.5, sampleDist);
                     float lit = MainLightRealtimeShadow(TransformWorldToShadowCoord(p)) * CosmiCloudLight(p);
-                    scatter += transmittance * sigma * stepLen * lit;
+                    scatter += transmittance * sigma * stepLen * lit * nearAtten;
                     transmittance *= exp(-sigma * stepLen);
                 }
 
@@ -85,7 +96,8 @@ Shader "Hidden/Cosmimera/VolumetricShafts"
                 // The sky dome already paints its own halo round the sun: half the air in front of it keeps the
                 // clouds readable instead of washing the whole sky out at dawn.
                 if (sky) phase *= 0.5;
-                return half4(scatter * phase * _CosmiVolShaft.x, 0, 0, 1);
+                float eyeDist = min(abs(dot(dir * dist, -UNITY_MATRIX_V[2].xyz)), maxDist);
+                return half4(scatter * phase * _CosmiVolShaft.x, eyeDist, 0, 1);
             }
             ENDHLSL
         }
@@ -97,23 +109,44 @@ Shader "Hidden/Cosmimera/VolumetricShafts"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "../../Art/Shaders/CosmiAtmosphere.hlsl"
 
             float4 _ShaftTexel; // xy = 1 / size of the march texture (Blitter does not set _BlitTexture_TexelSize)
+
+            float2 TapWeight(float2 sampleUV, float centerDepth, float invSigma, float baseWeight)
+            {
+                float2 sd = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, sampleUV).rg;
+                float w = baseWeight * exp(-abs(sd.y - centerDepth) * invSigma);
+                return float2(sd.x * w, w);
+            }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 float2 uv = input.texcoord;
                 float2 texel = _ShaftTexel.xy;
-                // Five-tap tent over the low-resolution march: hides its jitter and its blocky upsample.
-                float s = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv).r * 0.4;
-                s += SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv + texel * float2(1.0, 1.0)).r * 0.15;
-                s += SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv + texel * float2(-1.0, 1.0)).r * 0.15;
-                s += SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv + texel * float2(1.0, -1.0)).r * 0.15;
-                s += SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv + texel * float2(-1.0, -1.0)).r * 0.15;
-                // Soft cap: looking into the sun through dense fog the integral runs away and whites out the frame;
-                // the shafts stay below the sun's own colour so what is behind them still reads.
-                s = 0.6 * (1.0 - exp(-s));
+                float raw = SampleSceneDepth(uv);
+            #if UNITY_REVERSED_Z
+                bool sky = raw <= 1e-6;
+            #else
+                bool sky = raw >= 1.0 - 1e-6;
+            #endif
+                float maxDist = max(_CosmiVolShaft.y, 1.0);
+                float centerDepth = sky ? maxDist : min(LinearEyeDepth(raw, _ZBufferParams), maxDist);
+                float invSigma = 1.0 / max(centerDepth * 0.12, 1.5);
+
+                // Depth-aware bilateral 5-tap upsample prevents shafts from bleeding across ridges & tree silhouettes.
+                float2 acc = TapWeight(uv, centerDepth, invSigma, 0.40);
+                acc += TapWeight(uv + texel * float2(1.0, 1.0), centerDepth, invSigma, 0.15);
+                acc += TapWeight(uv + texel * float2(-1.0, 1.0), centerDepth, invSigma, 0.15);
+                acc += TapWeight(uv + texel * float2(1.0, -1.0), centerDepth, invSigma, 0.15);
+                acc += TapWeight(uv + texel * float2(-1.0, -1.0), centerDepth, invSigma, 0.15);
+                float s = acc.y > 1e-4
+                    ? acc.x / acc.y
+                    : SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv).r;
+
+                // Soft cap keeps dark forest shadows crisp instead of washing out toward the sun.
+                s = 0.46 * (1.0 - exp(-s * 1.1));
                 float bands = _CosmiVolShaft.w;
                 if (bands > 0.5)
                 {

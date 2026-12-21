@@ -342,7 +342,8 @@ namespace Cosmimera.Bootstrap.Demo
                 Limb(wood, spine, fork, lobes[1 + b].Centre, 0.034f - b * 0.002f);
                 float3 outward = lobes[1 + b].Centre - top;
                 outward.y = 0f;
-                Tube(wood, new[] { SpineAt(spine, 0.26f), spine[0] + outward * 0.48f + new float3(0, 0.084f, 0),
+                // Start inside the trunk spine so buttress roots never detach at the ground flare.
+                Tube(wood, new[] { SpineAt(spine, 0.28f), spine[0] + outward * 0.46f + new float3(0, 0.088f, 0),
                     spine[0] + outward * 1.13f }, 5, (i, _) => 0.044f - 0.016f * i, BarkColor);
             }
 
@@ -524,7 +525,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             data.EmitSmooth(wood, 0, null);
-            EmitCrown(data, lobes, 0.38f, 1.06f, 0.2f, ref rng);
+            EmitCrown(data, lobes, 0.38f, 1.06f, 0.2f, ref rng, includeCore: false);
         }
 
         // Chalk-white bark: the material colour is pale, and these tones lay the dark lenticel dashes and the
@@ -731,34 +732,70 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static Color BarkColor(float3 p, int side)
         {
-            // Contact darkening at the ground, then lighter/darker ridges running up the trunk.
-            float tone = math.lerp(0.66f, 1f, math.saturate(p.y / 0.2f)) * (1f + 0.07f * math.sin(side * 2.1f + p.y * 9f));
-            // Accent (moss / ground colour) creeps up the root flare so the trunk grows out of the ground.
-            return Tint(tone, math.saturate(0.35f + p.y / 0.16f));
+            // Vertical furrows + secondary ridge noise, darkened at the root contact and slightly near limb-fork bands.
+            float h = math.saturate(p.y);
+            float furrow = 0.065f * math.sin(side * 2.1f + p.y * 4.0f) + 0.035f * math.sin(side * 5.0f - p.y * 11.0f);
+            float forkBand = 1f - 0.09f * math.exp(-math.pow((h - 0.48f) * 9.5f, 2f))
+                                - 0.06f * math.exp(-math.pow((h - 0.68f) * 10.5f, 2f));
+            float baseShade = math.lerp(0.62f, 1.0f, math.saturate((p.y + 0.02f) / 0.22f));
+            float tone = baseShade * forkBand * (1f + furrow);
+            // Slight warm/cool split between ridge crests and shaded furrows so bark is never pure greyscale.
+            float warm = math.saturate(0.5f + furrow * 5f);
+            float r = tone * math.lerp(0.94f, 1.06f, warm);
+            float g = tone * math.lerp(0.95f, 1.01f, warm);
+            float b = tone * math.lerp(1.06f, 0.90f, warm);
+            // Root-flare moss/ground accent creeps higher on damp buttress pockets (lower alpha = more _Accent).
+            float accentFree = math.saturate(0.14f + (p.y + 0.02f) / 0.24f + 0.08f * math.sin(side * 2.7f + p.y * 6f));
+            return new Color(r, g, b, accentFree);
         }
 
         private static void Limb(Part wood, float3[] spine, float t, float3 toward, float radius)
         {
             float3 from = SpineAt(spine, t);
             float3 reach = toward - from;
+            float3 horiz = new float3(reach.x, 0f, reach.z);
+            float3 horizDir = math.normalizesafe(horiz, new float3(1f, 0f, 0f));
             float3 side = new float3(-reach.z, 0, reach.x);
             float bend = math.sin(t * 19f + toward.x * 12f + toward.z * 7f);
+            float3 collar = from + horizDir * math.min(radius * 0.85f, math.length(horiz) * 0.14f);
             float3 elbow = from + reach * 0.43f + side * (0.19f * bend);
             elbow.y -= math.min(0.042f, math.length(side) * 0.22f);
             float3 fork = from + reach * 0.71f + side * (0.08f * bend);
+            // Embed limb start slightly inside the trunk spine and flare a branch collar at the exit to prevent seams.
             var limb = new[]
             {
-                from - new float3(0f, 0.02f, 0f),
-                elbow, fork, toward,
+                from - horizDir * (radius * 0.5f) - new float3(0f, 0.015f, 0f),
+                collar,
+                elbow,
+                fork,
+                toward,
             };
-            Tube(wood, limb, 5, (i, _) => radius * (1.12f - i * 0.29f), BarkColor);
-            // Both forks start on a parent ring so the same height-based wind holds the junction together.
+            Tube(wood, limb, 5, (i, _) => i switch
+            {
+                0 => radius * 0.78f,
+                1 => radius * 1.00f,
+                2 => radius * 0.80f,
+                3 => radius * 0.54f,
+                _ => radius * 0.28f,
+            }, (p, k) =>
+            {
+                Color c = BarkColor(p, k);
+                // Slightly darken bark at the trunk-limb collar crease for natural knot definition.
+                float seam = math.saturate(math.length(p - from) / math.max(radius * 2.4f, 0.04f));
+                float knot = math.lerp(0.76f, 1.0f, seam);
+                c.r *= knot;
+                c.g *= knot;
+                c.b *= knot;
+                return c;
+            });
+            // Both forks start slightly inside their parent segment so height-based wind holds the junction together.
             float3 lateral = side * (bend < 0f ? -1f : 1f);
             float3 spur = elbow + reach * 0.23f + lateral * 0.36f;
             float3 rise = new float3(0f, 0.054f, 0f);
-            Tube(wood, new[] { elbow, spur, spur + lateral * 0.18f + rise }, 4,
-                (i, _) => radius * (0.57f - i * 0.22f), BarkColor);
-            Twig(wood, fork, fork + reach * 0.19f - lateral * 0.32f + rise, radius * 0.34f);
+            float3 elbowBack = math.lerp(elbow, collar, 0.14f);
+            Tube(wood, new[] { elbowBack, elbow, spur, spur + lateral * 0.18f + rise }, 4,
+                (i, _) => i == 0 ? radius * 0.62f : radius * (0.57f - (i - 1) * 0.19f), BarkColor);
+            Twig(wood, math.lerp(fork, elbow, 0.12f), fork + reach * 0.19f - lateral * 0.32f + rise, radius * 0.34f);
         }
 
         // A closed tube along `spine`, ending in a point. Sway weight grows with height² so roots stay planted.
@@ -819,45 +856,86 @@ namespace Cosmimera.Bootstrap.Demo
         private static float2 Wind(float y, float radial, float phase) =>
             new float2(math.saturate(y) * math.saturate(y) + 0.6f * radial, phase);
 
-        // Sample the crown envelope in equal-area bands so no pole gathers a tuft of overlapping blades.
+        // Sample the crown envelope in equal-area bands with deliberate gap windows so sky and inner branches read
+        // through negative space instead of solid spherical shells.
         private static void EmitCrown(MeshData data, List<Lobe> lobes, float bottomY, float topY,
-            float bump, ref Pcg32 rng, float widthRatio = 0.31f)
+            float bump, ref Pcg32 rng, float widthRatio = 0.31f, bool includeCore = true)
         {
             var leaves = new Part();
             var twigs = new Part();
             float3 fork = lobes[0].Centre - new float3(0f, lobes[0].Radii.y * 0.56f, 0f);
-            foreach (Lobe lobe in lobes)
+            float heightSpan = math.max(topY - bottomY, 0.01f);
+            for (int li = 0; li < lobes.Count; li++)
             {
+                Lobe lobe = lobes[li];
                 Twig(twigs, fork, lobe.Centre, lobe.Radii.x * 0.047f);
                 float turn = rng.NextFloat() * math.PI * 2f;
-                // A shaded inner mass holds the silhouette when individual leaves become
-                // subpixel. Keep the outer shoots open to backlight, especially on birches.
-                Blob(leaves, lobe.Centre, lobe.Radii * new float3(0.71f, 0.58f, 0.71f), 0,
-                    d => Tint(0.78f + d.y * 0.17f, 0.92f - d.y * 0.08f), turn / (2f * math.PI));
+                // Keep only a compact, recessed inner core on broad lobes (omitted on birches & small lobes)
+                // so airy silhouettes never show a solid dark low-poly ball on the trunk.
+                if (includeCore && lobe.Detail >= 2 && lobe.Radii.x >= 0.22f)
+                {
+                    float3 coreCentre = lobe.Centre - new float3(0f, lobe.Radii.y * 0.12f, 0f);
+                    Blob(leaves, coreCentre, lobe.Radii * new float3(0.36f, 0.28f, 0.36f), 0,
+                        d => new Color(0.68f + d.y * 0.12f, 0.72f + d.y * 0.12f, 0.78f + d.y * 0.08f, 0.95f),
+                        turn / (2f * math.PI));
+                }
+
                 int shoots = lobe.Detail * 7;
+                int exposedBudget = lobe.Detail >= 2 ? (li == 0 ? 3 : 2) : 1;
+                int exposedUsed = 0;
+                float gapAngle = turn + rng.NextFloat() * math.PI * 2f;
                 for (int i = 0; i < shoots; i++)
                 {
                     float y = 1f - 2f * (i + 0.5f) / shoots;
-                    float a = turn + GoldenAngle * i + Signed(ref rng) * 0.18f;
+                    float a = turn + GoldenAngle * i + Signed(ref rng) * 0.22f;
+                    // Low-frequency angular/vertical gap mask skips ~20% of slots to break radial spokes.
+                    float gapWave = math.sin(a * 2f - gapAngle) * 0.65f + math.cos(y * 3.1f + gapAngle * 0.7f) * 0.35f;
+                    if (gapWave < -0.56f)
+                    {
+                        continue;
+                    }
+
                     float r = math.sqrt(1f - y * y);
-                    float3 shell = new float3(r * math.cos(a), y < 0f ? y * 0.65f : y, r * math.sin(a));
-                    float3 shoot = lobe.Radii * shell * (0.91f + bump * Signed(ref rng));
-                    Twig(twigs, lobe.Centre, lobe.Centre + shoot, lobe.Radii.x * 0.024f);
+                    float3 shell = new float3(r * math.cos(a), y < 0f ? y * 0.62f : y, r * math.sin(a));
+                    // Irregular reach (0.74..1.14) clusters shoots into organic branch-tip tufts.
+                    float tuftBias = 0.94f + 0.20f * math.clamp(gapWave, -1f, 1f) + bump * 0.65f * Signed(ref rng);
+                    float reachScale = math.clamp(tuftBias, 0.74f, 1.14f);
+                    float3 shoot = lobe.Radii * shell * reachScale;
+
+                    bool protrude = exposedUsed < exposedBudget && y > 0.22f && reachScale > 0.96f;
+                    if (protrude)
+                    {
+                        exposedUsed++;
+                        Twig(twigs, lobe.Centre, lobe.Centre + shoot * 1.06f, lobe.Radii.x * 0.022f);
+                    }
+                    else
+                    {
+                        Twig(twigs, lobe.Centre, lobe.Centre + shoot * 0.96f, lobe.Radii.x * 0.024f);
+                    }
+
                     float phase = rng.NextFloat();
+                    // Cluster 6 blades toward the branch tip (0.42..1.00) with varied pitch and roll.
                     for (int j = 0; j < 6; j++)
                     {
-                        float u = 0.20f + j * 0.15f;
+                        float jt = j / 5f;
+                        float u = math.lerp(0.42f, 1.00f, jt * jt * 0.35f + jt * 0.65f) + Signed(ref rng) * 0.03f;
+                        u = math.clamp(u, 0.36f, protrude ? 0.90f : 1.02f);
                         float3 root = lobe.Centre + shoot * u;
-                        float bearing = a + ((j & 1) == 0 ? 1f : -1f) * (0.88f - 0.38f * u);
-                        float length = lobe.Radii.x * (0.58f - u * 0.19f + Signed(ref rng) * 0.06f);
-                        float tone = math.lerp(0.72f, 1.05f, math.saturate((root.y - bottomY) / (topY - bottomY)));
-                        float breadth = widthRatio * (1.46f - 0.4f * u);
-                        CrownBlade(leaves, root, bearing, length, y * 0.44f - u * 0.38f, breadth, tone, phase);
+                        float bearing = a + ((j & 1) == 0 ? 1f : -1f) * (0.94f - 0.36f * u) + Signed(ref rng) * 0.24f;
+                        float length = lobe.Radii.x * (0.56f - u * 0.16f + Signed(ref rng) * 0.07f);
+                        float heightT = math.saturate((root.y - bottomY) / heightSpan);
+                        float tone = math.lerp(0.72f, 1.06f, heightT);
+                        float breadth = widthRatio * (1.44f - 0.36f * u);
+                        float pitch = y * 0.46f - u * 0.36f + Signed(ref rng) * 0.22f;
+                        float roll = Signed(ref rng) * 0.68f;
+                        // Encode canopy depth in alpha (0.40 outer/upper tips -> 0.95 inner core) for LeafTop accent & translucency.
+                        float depthAlpha = math.lerp(0.92f, 0.40f, math.saturate(u * 0.65f + heightT * 0.35f));
+                        CrownBlade(leaves, root, bearing, length, pitch, breadth, tone, phase, roll, depthAlpha);
                     }
                 }
             }
             data.EmitSmooth(twigs, 0, null);
-            // PA-01 v2 (P0): Spherical canopy normal transfer + Japanese cool/warm cel AO (+0% verts/GPU).
+            // PA-01 v2 (P0): Spherical canopy normal transfer + cool/warm cel AO; softened to 0.62 so clusters keep crisp cel planes.
             data.EmitSmooth(leaves, 1, (p, n, c) =>
             {
                 float3 canopyOut = new float3(0f, 1f, 0f);
@@ -873,16 +951,16 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
 
-                float3 blendedNormal = math.normalizesafe(math.lerp(n, canopyOut, 0.72f), canopyOut);
+                float3 blendedNormal = math.normalizesafe(math.lerp(n, canopyOut, 0.62f), canopyOut);
                 float rim = math.smoothstep(0.25f, 1.05f, bestNormDist);
                 float sunUp = math.smoothstep(-0.25f, 0.85f, blendedNormal.y);
                 float ao = math.lerp(0.72f, 1.07f, rim);
-                // Cool sky-tinted core shadow + gentle warm sunlit outer rim (Japanese cel shading).
                 float coolW = 1f - rim;
                 float warmW = rim * sunUp;
                 c.r = math.min(c.r * ao * (1f - coolW * 0.08f + warmW * 0.04f), 1.25f);
                 c.g = math.min(c.g * ao * (1f - coolW * 0.02f + warmW * 0.02f), 1.25f);
                 c.b = math.min(c.b * ao * (1f + coolW * 0.07f - warmW * 0.04f), 1.25f);
+                c.a = math.clamp(math.min(c.a, math.lerp(0.95f, 0.40f, rim * 0.7f + sunUp * 0.3f)), 0.40f, 0.95f);
                 return (blendedNormal, c);
             });
         }
@@ -895,22 +973,35 @@ namespace Cosmimera.Bootstrap.Demo
         // PA-05-02 (P1): Streamlined 8-vertex (4 per side, 4 tris) diamond leaf cluster (-20% verts, -50% tris vs 10v/8t)
         // while preserving back-face culling, silhouette, camber lift and UV1 wind sway.
         private static void CrownBlade(Part part, float3 root, float angle, float length, float droop,
-            float widthRatio, float tone, float phase)
+            float widthRatio, float tone, float phase, float roll = 0f, float depthAlpha = -1f)
         {
             float3 axis = new float3(math.cos(angle), droop, math.sin(angle)) * length;
             float3 middle = root + axis * 0.44f;
-            float3 wide = Across(angle) * (length * widthRatio);
-            float3 fold = new float3(0f, length * 0.11f, 0f);
+            float3 wideBase = Across(angle);
+            float3 upBase = new float3(0f, 1f, 0f);
+            if (math.abs(roll) > 1e-4f)
+            {
+                float3 axisDir = math.normalizesafe(axis, new float3(1f, 0f, 0f));
+                quaternion qRoll = quaternion.AxisAngle(axisDir, roll);
+                wideBase = math.mul(qRoll, wideBase);
+                upBase = math.mul(qRoll, upBase);
+            }
+
+            float3 wide = wideBase * (length * widthRatio);
+            float3 fold = upBase * (length * 0.11f);
             float3 camber = fold * 0.45f;
             float2 wind = Wind(root.y, math.length(root.xz), phase);
             float2 tipWind = Wind(root.y + axis.y, math.length(root.xz), phase);
+            float stemA = depthAlpha >= 0f ? math.clamp(depthAlpha + 0.16f, 0.40f, 0.95f) : 1f;
+            float midA = depthAlpha >= 0f ? math.clamp(depthAlpha + 0.04f, 0.40f, 0.95f) : 0.84f;
+            float tipA = depthAlpha >= 0f ? math.clamp(depthAlpha - 0.10f, 0.40f, 0.95f) : 0.62f;
             for (int face = 0; face < 2; face++)
             {
                 float3 inside = middle + fold * (face == 0 ? -3f : 3f);
-                int stem = part.Add(root, Tint(tone * 0.85f, 1f), wind);
-                int left = part.Add(middle - wide + camber, Tint(tone * 1.02f, 0.84f), wind);
-                int right = part.Add(middle + wide + camber, Tint(tone * 1.02f, 0.84f), wind);
-                int tip = part.Add(root + axis, Tint(tone * 1.05f, 0.62f), tipWind);
+                int stem = part.Add(root, Tint(tone * 0.85f, stemA), wind);
+                int left = part.Add(middle - wide + camber, Tint(tone * 1.02f, midA), wind);
+                int right = part.Add(middle + wide + camber, Tint(tone * 1.02f, midA), wind);
+                int tip = part.Add(root + axis, Tint(tone * 1.05f, tipA), tipWind);
                 part.Tri(stem, left, right, inside);
                 part.Tri(tip, right, left, inside);
             }

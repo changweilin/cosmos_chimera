@@ -249,8 +249,13 @@ namespace Cosmimera.Bootstrap.Demo
             new Look(SceneryArchetype.Outcrop, Role.Rock, P(Mix(theme.Rock, host, 0.5f), theme.RockTop),
                 Role.Crystal, P(C(ore), C(oreTop), glow));
 
-        private static Look Tree(Theme theme, SceneryArchetype archetype, Color leaf, Color top) =>
-            new Look(archetype, Role.Bark, P(theme.Bark, theme.Bark), Role.Leaf, P(leaf, top));
+        private static Look Tree(Theme theme, SceneryArchetype archetype, Color leaf, Color top)
+        {
+            Color rootAccent = theme.Bare
+                ? theme.RockTop
+                : Color.Lerp(Tone(theme.Bark, 0.72f), Tone(theme.Leaf, 0.78f), 0.50f);
+            return new Look(archetype, Role.Bark, P(theme.Bark, rootAccent), Role.Leaf, P(leaf, top));
+        }
 
         // Species ids are ScatterBiomes' catalog. An unknown id (a species added there but not here) fails loudly.
         private static Look LookFor(string speciesId, Theme theme, string planetTypeId)
@@ -768,20 +773,23 @@ namespace Cosmimera.Bootstrap.Demo
             Model(parent, mesh, scale, first, MaterialFor(second.Color, look.RoleB, second));
         }
 
-        // REQ: docs/design/planet-world.md#自然生物 — tree age shifts bark tone (sapling lighter, ancient weathered) in
-        // three discrete steps so materials stay cached per colour.
+        // REQ: docs/design/planet-world.md#自然生物 — tree age shifts bark tone and root moss (sapling lighter/cleaner,
+        // ancient darker/mossy) in three discrete steps so materials stay cached per colour.
         internal static Palette AgedBark(Palette bark, int age)
         {
             if (age < 350)
             {
                 Color young = C(0x9C8462);
-                return new Palette(Color.Lerp(bark.Color, young, 0.22f), bark.Accent, Color.Lerp(bark.Top, young, 0.18f),
+                Color youngTop = Color.Lerp(bark.Top, young, 0.55f);
+                return new Palette(Color.Lerp(bark.Color, young, 0.22f), bark.Accent, youngTop,
                     bark.Glow, bark.Sway);
             }
             if (age >= 700)
             {
                 Color weathered = C(0x433B34);
-                return new Palette(Color.Lerp(bark.Color, weathered, 0.24f), bark.Accent, Color.Lerp(bark.Top, weathered, 0.20f),
+                bool paleBirch = bark.Color.r > 0.65f && bark.Color.g > 0.65f && bark.Color.b > 0.60f;
+                Color oldTop = paleBirch ? Color.Lerp(bark.Top, weathered, 0.45f) : Color.Lerp(bark.Top, C(0x3E5A2C), 0.55f);
+                return new Palette(Color.Lerp(bark.Color, weathered, 0.24f), bark.Accent, oldTop,
                     bark.Glow, bark.Sway);
             }
             return bark;
@@ -882,8 +890,8 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     m = role switch
                     {
-                        // Bark's accent is the ground-hugging tone at the root flare; a darker bark reads as damp wood.
-                        Role.Bark => PlanetLook.SceneryMaterial(_sceneryShader, color, Tone(color, 0.72f), 0.8f, TreeSway, 0f, 0f),
+                        // Bark's accent is the root-flare moss/ground tone on living trees and dark lenticel dashes on birch.
+                        Role.Bark => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.85f, TreeSway, 0f, 0f),
                         Role.Leaf => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.85f, TreeSway, 0.55f, 0f),
                         Role.Rock => PlanetLook.SceneryMaterial(_sceneryShader, color, kind.Top, 0.8f, 0f, 0f, 0f),
                         Role.Cane => PlanetLook.SceneryMaterial(_sceneryShader, color, Tone(color, 0.6f), 0.7f, CaneSway, 0.2f, 0f),

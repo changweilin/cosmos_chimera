@@ -72,7 +72,8 @@ Shader "Cosmimera/ToonGrass"
                 float4 upAndCloud : TEXCOORD2; // xyz = up, w = cloudLight
                 half3 albedo : TEXCOORD3;
                 half3 sh : TEXCOORD4;
-                float fog : TEXCOORD5;
+                float2 fogAndTip : TEXCOORD5; // x = fog factor, y = exposed blade height for translucency
+                half2 floorMask : TEXCOORD6;  // x = contact, y = canopy drip-line
             };
 
             Varyings Vert(Attributes i)
@@ -187,19 +188,22 @@ Shader "Cosmimera/ToonGrass"
                 }
 
                 float exposed = h * (0.52 + 0.48 * i.uv.x);
+                float snowCover = smoothstep(0.08, 0.65, weather.x * exposed);
                 albedo *= 1.0 - weather.y * 0.24;
                 albedo += weather.y * gust * exposed * exposed * half3(0.17, 0.23, 0.29);
                 albedo = lerp(albedo, _Shore.rgb, weather.z * (1.0 - weather.y) * (0.68 - 0.38 * h));
-                albedo = lerp(albedo, _Snow.rgb, smoothstep(0.08, 0.65, weather.x * exposed));
+                albedo = lerp(albedo, _Snow.rgb, snowCover);
                 albedo += weather.w * step(0.89, i.uv.x) * h * half3(0.32, 0.56, 0.72);
+                // V15: Subtle cool-root / warm-tip value split for readable swards across overcast & backlit angles.
+                albedo *= lerp(half3(0.95, 0.99, 1.04), half3(1.04, 1.02, 0.95), h * (1.0 - snowCover));
                 o.positionWS = ws;
                 o.rootWS = root;
                 o.positionCS = TransformWorldToHClip(ws);
                 o.upAndCloud = float4(up, CosmiCloudLight(root));
-                o.albedo = albedo * (1.0 - floorMask.x * (0.48 - 0.23 * h))
-                    * lerp(1.0, half3(0.65, 0.79, 0.86), floorMask.y);
+                o.albedo = albedo;
                 o.sh = SampleSH(up);
-                o.fog = ComputeFogFactor(o.positionCS.z);
+                o.fogAndTip = float2(ComputeFogFactor(o.positionCS.z), h * (1.0 - snowCover));
+                o.floorMask = floorMask;
                 return o;
             }
 
@@ -208,9 +212,32 @@ Shader "Cosmimera/ToonGrass"
                 float3 up = i.upAndCloud.xyz;
                 // Shadow lookup from blade height, not the buried root (which the ground itself would shadow).
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.rootWS + up * 0.25));
-                float lambert = saturate(dot(up, light.direction)) * light.shadowAttenuation * i.upAndCloud.w;
-                half3 lit = CosmiCel(i.albedo, up, up, lambert, _Bands, _Shadow.rgb, light.color, i.sh);
-                return half4(CosmiAtmosphere(lit, i.positionWS, i.fog, light.direction), 1);
+                float shadowAtten = light.shadowAttenuation;
+                // V16: Share terrain's shadow-aware contact fusion so grass bases and forest floor never double-crush.
+                half3 albedo = CosmiFloorShadowBlend(i.albedo, i.floorMask, shadowAtten);
+                float lambert = saturate(dot(up, light.direction)) * shadowAtten * i.upAndCloud.w;
+                half3 lit = CosmiCel(albedo, up, up, lambert, _Bands, _Shadow.rgb, light.color, i.sh);
+
+                // V15: Backlit blade translucency (warm in daylight, cool in moonlight, zero under snow).
+                if (i.fogAndTip.y > 0.01)
+                {
+                    float3 view = normalize(_WorldSpaceCameraPos - i.positionWS);
+                    float viewBack = pow(saturate(dot(view, -light.direction)), 2.8);
+                    float daylight = saturate((dot(up, light.direction) + 0.05) / 0.25);
+                    half3 transTint = lerp(half3(0.70, 0.82, 1.0), half3(1.10, 1.12, 0.62), daylight);
+                    float transMask = lerp(0.22, 1.0, shadowAtten) * i.upAndCloud.w;
+                    float softHeadroom = saturate(1.06 - max(max(lit.r, lit.g), lit.b) * 0.72);
+                    lit += albedo * light.color * transTint * (viewBack * i.fogAndTip.y * 0.48 * transMask * softHeadroom);
+                }
+
+                // V17: Wind-synced canopy dappled light on grass & ferns under trees.
+                float dapple = CosmiCanopyDapple(i.positionWS, up, light.direction, i.floorMask, i.upAndCloud.w, light.shadowAttenuation);
+                if (dapple > 0.001)
+                {
+                    lit += albedo * light.color * half3(1.12, 1.06, 0.78) * (dapple * 0.36);
+                }
+
+                return half4(CosmiAtmosphere(lit, i.positionWS, i.fogAndTip.x, light.direction), 1);
             }
             ENDHLSL
         }

@@ -63,7 +63,11 @@ namespace Cosmimera.Bootstrap.Tests
                 Load<TextAsset>(Copy + "affixes.json").text, Load<TextAsset>(Copy + "region-themes.json").text,
                 Load<TextAsset>(Copy + "quest-templates.json").text, Load<TextAsset>(Copy + "boss-epithets.json").text);
             var config = new PlanetConfig(RadiusM, float3.zero);
-            string logs = System.IO.Path.Combine(Application.dataPath, "..", "Logs");
+            string envDir = System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE_DIR");
+            string logs = string.IsNullOrWhiteSpace(envDir)
+                ? System.IO.Path.Combine(Application.dataPath, "..", "Logs")
+                : System.IO.Path.IsPathRooted(envDir) ? envDir : System.IO.Path.Combine(Application.dataPath, "..", envDir);
+            System.IO.Directory.CreateDirectory(logs);
 
             foreach (string typeId in new[] { "verdant_planet", "mineral_planet", "ice_crystal_planet" })
             {

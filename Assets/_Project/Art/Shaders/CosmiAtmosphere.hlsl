@@ -223,6 +223,61 @@ float CosmiCloudLight(float3 positionWS)
     return 1.0 - CosmiCloudDensity(CosmiUp(positionWS)) * _CosmiCloud.y;
 }
 
+// Local forest-floor tangent map shared by terrain, grass, scenery props, and volumetric mist.
+// R = contact occlusion (roots/rocks), G = canopy drip-line mask.
+TEXTURE2D(_CosmiForestFloor);
+SAMPLER(sampler_CosmiForestFloor);
+float4 _CosmiFloorOrigin; // xyz = tangent map centre, w = 1 + season, 0 when disabled
+float4 _CosmiFloorEast, _CosmiFloorNorth, _CosmiFloorFocus;
+
+half2 CosmiFloorMask(float3 ws)
+{
+    float3 delta = ws - _CosmiFloorOrigin.xyz;
+    float3 offset = ws - _CosmiFloorFocus.xyz;
+    float d2 = dot(offset, offset);
+    if (_CosmiFloorOrigin.w < 0.5 || d2 >= 576.0) return 0;
+    float2 uv = float2(dot(delta, _CosmiFloorEast.xyz), dot(delta, _CosmiFloorNorth.xyz)) + 0.5;
+    return SAMPLE_TEXTURE2D_LOD(_CosmiForestFloor, sampler_CosmiForestFloor, uv, 0).rg
+        * (1.0 - smoothstep(256.0, 576.0, d2));
+}
+
+// V16: Fuse contact occlusion with URP main-light shadows so roots/rocks stay grounded without shadow-bias leaks
+// or double-crushing already shadowed litter/moss to black.
+half3 CosmiFloorShadowBlend(half3 albedo, half2 floorMask, inout float shadowAtten)
+{
+    if (floorMask.x <= 0.001 && floorMask.y <= 0.001) return albedo;
+    float lit = shadowAtten;
+    // Seal direct-light bias leaks tight against roots/rocks without crushing ambient detail.
+    shadowAtten *= 1.0 - floorMask.x * 0.56;
+    half contactAo = 1.0 - floorMask.x * lerp(0.22, 0.36, lit);
+    half3 canopyTint = lerp(half3(1.0, 1.0, 1.0), half3(0.76, 0.85, 0.93), floorMask.y * lerp(0.50, 0.85, lit));
+    return albedo * contactAo * canopyTint;
+}
+
+// V17: Planet-anchored, wind-synced dappled sunlight through tree canopies.
+// Gated on active floor map, canopy mask, sun elevation, and clear clouds so treeless/overcast/night/indoor stay clean.
+float CosmiCanopyDapple(float3 positionWS, float3 up, float3 sunDir, half2 floorMask, float cloudLight, float shadowAtten)
+{
+    if (_CosmiFloorOrigin.w < 0.5 || floorMask.y < 0.08 || _CosmiSunColor.a < 0.05) return 0.0;
+    float sunGate = smoothstep(0.08, 0.28, dot(up, sunDir));
+    float cloudGate = smoothstep(0.52, 0.88, cloudLight);
+    if (sunGate * cloudGate <= 0.001) return 0.0;
+
+    // Project along sunDir onto a virtual canopy plane anchored to the planet centre (zero camera dependence).
+    float3 rel = positionWS - _CosmiPlanet.xyz;
+    float3 proj = rel - sunDir * (dot(rel, up) * 0.0 + 4.5 / max(dot(up, sunDir), 0.25));
+    float3 windDir = CosmiWindDir(up);
+    float windPhase = _Time.y * (0.28 + _CosmiWind.x * 0.42);
+    float sway = sin(windPhase + dot(rel, windDir) * 0.35) * (0.35 + _CosmiWind.x * 0.45);
+    float3 q = proj + windDir * (sway * 0.65 + _Time.y * 0.06 * (0.4 + _CosmiWind.x));
+
+    float n1 = CosmiNoise(q * 0.95);
+    float n2 = CosmiNoise(q * 2.15 + float3(11.3, 4.7, -8.1));
+    float spots = smoothstep(0.50, 0.72, n1 * 0.62 + n2 * 0.38);
+    float canopyGate = smoothstep(0.10, 0.45, floorMask.y) * (1.0 - floorMask.x * 0.75);
+    return spots * canopyGate * sunGate * cloudGate * lerp(0.60, 1.0, shadowAtten);
+}
+
 // Cel ramp with a soft edge: `bands` flat steps (vision.md: 2–3 階柔和明暗) joined by a narrow smoothstep instead
 // of a hard floor(), which aliased into crawling stair-steps on low-poly terrain.
 float CosmiRamp(float light, float bands)

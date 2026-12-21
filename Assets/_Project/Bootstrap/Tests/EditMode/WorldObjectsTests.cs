@@ -629,6 +629,14 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(midBark.Color, Is.EqualTo(baseBark.Color));
             Assert.That(youngBark.Color.r, Is.GreaterThan(baseBark.Color.r), "sapling bark is lighter/warmer");
             Assert.That(oldBark.Color.r, Is.LessThan(baseBark.Color.r), "ancient bark is darker/weathered");
+            Assert.That(youngBark.Top.r, Is.GreaterThan(baseBark.Top.r), "sapling root accent shifts warmer/cleaner");
+            Assert.That(oldBark.Top.g - oldBark.Top.r, Is.GreaterThan(baseBark.Top.g - baseBark.Top.r),
+                "ancient living bark shifts root accent toward moss green");
+
+            var birchBark = new ScatterField.Palette(new UnityEngine.Color(0.85f, 0.84f, 0.80f),
+                UnityEngine.Color.black, new UnityEngine.Color(0.32f, 0.25f, 0.18f), 0f, 0f);
+            ScatterField.Palette oldBirch = ScatterField.AgedBark(birchBark, 900);
+            Assert.That(oldBirch.Top.g, Is.LessThan(birchBark.Top.g), "pale birch ages toward darker weathered lenticels, not green moss");
 
             var baseLeaf = new ScatterField.Palette(new UnityEngine.Color(0.22f, 0.56f, 0.25f),
                 UnityEngine.Color.black, new UnityEngine.Color(0.30f, 0.65f, 0.30f), 0f, 0.5f);

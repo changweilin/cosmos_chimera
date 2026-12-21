@@ -227,5 +227,53 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.Throws<ContractException>(() =>
                 SceneryMeshes.Build(SceneryArchetype.Boulder, SceneryMeshes.VariantCount(SceneryArchetype.Boulder)));
         }
+
+        [TestCase(SceneryArchetype.Broadleaf)]
+        [TestCase(SceneryArchetype.Birch)]
+        public void V09_V10_tree_bark_shows_root_moss_gradient_and_crown_depth_alpha(SceneryArchetype archetype)
+        {
+            Mesh mesh = Build(archetype, 0);
+            Vector3[] verts = mesh.vertices;
+            Color[] colors = mesh.colors;
+            int[] woodTris = mesh.GetTriangles(0);
+            int[] leafTris = mesh.GetTriangles(1);
+
+            float rootAlphaSum = 0f;
+            int rootAlphaCount = 0;
+            float upperAlphaSum = 0f;
+            int upperAlphaCount = 0;
+            foreach (int idx in woodTris)
+            {
+                float y = verts[idx].y;
+                if (y <= 0.10f)
+                {
+                    rootAlphaSum += colors[idx].a;
+                    rootAlphaCount++;
+                }
+                else if (y >= 0.35f && y <= 0.65f)
+                {
+                    upperAlphaSum += colors[idx].a;
+                    upperAlphaCount++;
+                }
+            }
+
+            Assert.That(rootAlphaCount, Is.GreaterThan(0));
+            Assert.That(upperAlphaCount, Is.GreaterThan(0));
+            Assert.That(rootAlphaSum / rootAlphaCount, Is.LessThan(upperAlphaSum / upperAlphaCount),
+                "root flare should carry stronger accent mask (moss / lenticel transition) than upper trunk");
+
+            float minLeafAlpha = 1f, maxLeafAlpha = 0f;
+            foreach (int idx in leafTris)
+            {
+                float a = colors[idx].a;
+                if (a < minLeafAlpha) minLeafAlpha = a;
+                if (a > maxLeafAlpha) maxLeafAlpha = a;
+            }
+
+            Assert.That(minLeafAlpha, Is.LessThan(0.65f), "outer/upper crown tips encode lower alpha for translucency & accent");
+            Assert.That(maxLeafAlpha, Is.GreaterThan(0.75f), "inner crown encodes higher alpha for core depth");
+            Debug.Log($"V09/V10 {archetype}_0 verts={verts.Length} woodTris={woodTris.Length / 3} leafTris={leafTris.Length / 3} " +
+                      $"leafA=[{minLeafAlpha:F2},{maxLeafAlpha:F2}]");
+        }
     }
 }

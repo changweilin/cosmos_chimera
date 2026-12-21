@@ -63,9 +63,14 @@ half3 CosmiVolFogApply(half3 color, float3 positionWS, float3 viewDir, half3 fog
         return color;
     }
 
-    float transmittance = exp(-CosmiVolOpticalDepth(_WorldSpaceCameraPos, positionWS));
+    float dist = length(positionWS - _WorldSpaceCameraPos);
+    float heavy = saturate((_CosmiVolFog.x - 0.004) / 0.025);
+    // V18: Near-field clarity ramp keeps foreground trunks and characters crisp against mid/far misty layers.
+    float nearFade = smoothstep(lerp(4.0, 1.5, heavy), lerp(20.0, 9.0, heavy), dist);
+    float transmittance = exp(-CosmiVolOpticalDepth(_WorldSpaceCameraPos, positionWS) * nearFade);
     half3 medium = lerp(fogColor, _CosmiVolTint.rgb, _CosmiVolTint.a);
-    medium += _CosmiSunColor.rgb * (CosmiPhase(dot(viewDir, sunDir), _CosmiVolFog.w) * 0.12 * _CosmiVolFog.z);
+    // Gate analytic sun-glow by daylight so night shadows stay clean and deep.
+    medium += _CosmiSunColor.rgb * (CosmiPhase(dot(viewDir, sunDir), _CosmiVolFog.w) * 0.12 * _CosmiVolFog.z * saturate(_CosmiSunColor.a));
     return lerp(medium, color, transmittance);
 }
 

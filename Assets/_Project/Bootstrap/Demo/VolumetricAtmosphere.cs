@@ -468,7 +468,8 @@ namespace Cosmimera.Bootstrap.Demo
                 desc.height = math.max(1, desc.height / Downsample);
                 desc.depthStencilFormat = GraphicsFormat.None;
                 desc.msaaSamples = 1;
-                desc.graphicsFormat = GraphicsFormat.R16_SFloat;
+                // R = scatter, G = linear eye depth for bilateral upsampling (prevents shafts piercing silhouettes).
+                desc.graphicsFormat = GraphicsFormat.R16G16_SFloat;
                 TextureHandle march = UniversalRenderer.CreateRenderGraphTexture(renderGraph, desc, "_CosmiShafts", false,
                     FilterMode.Bilinear);
                 _material.SetVector(ShaftTexelId, new Vector4(1f / desc.width, 1f / desc.height, 0f, 0f));
@@ -492,6 +493,7 @@ namespace Cosmimera.Bootstrap.Demo
                     data.Material = _material;
                     data.Source = march;
                     builder.UseTexture(march);
+                    builder.UseTexture(resources.cameraDepthTexture);
                     builder.SetRenderAttachment(resources.activeColorTexture, 0, AccessFlags.ReadWrite);
                     builder.SetRenderFunc(static (CompositeData d, RasterGraphContext ctx) =>
                         Blitter.BlitTexture(ctx.cmd, d.Source, IdentityScaleBias, d.Material, 1));
