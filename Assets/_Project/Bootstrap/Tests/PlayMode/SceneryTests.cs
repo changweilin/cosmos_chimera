@@ -82,18 +82,27 @@ namespace Cosmimera.Bootstrap.Tests
         {
             var config = new PlanetConfig(Radius, float3.zero);
             Shader shader = Shader.Find("Cosmimera/ToonGrass");
+            Shader terrainShader = Shader.Find("Cosmimera/ToonTerrain");
             Material a = PlanetLook.GrassMaterial(shader, planet, config, 30f, 30f, Season.Spring);
             Material b = PlanetLook.GrassMaterial(shader, planet, config, 30f, 30f, Season.Winter);
+            Material ta = PlanetLook.TerrainMaterial(terrainShader, planet, config, 30f, Season.Spring);
+            Material tb = PlanetLook.TerrainMaterial(terrainShader, planet, config, 30f, Season.Winter);
             try
             {
                 Assert.That(a.GetColor("_Low"), Is.EqualTo(b.GetColor("_Low")));
                 Assert.That(a.GetVector("_GrassSeason"), Is.EqualTo(b.GetVector("_GrassSeason")));
                 Assert.That(a.GetColor("_HabitatLight").a, Is.InRange(0f, 0.05f));
+                Assert.That(ta.GetColor("_Low"), Is.EqualTo(tb.GetColor("_Low")));
+                Assert.That(ta.GetColor("_Mid"), Is.EqualTo(tb.GetColor("_Mid")));
+                Assert.That(PlanetLook.Meadow(planet, Season.Spring, out _),
+                    Is.EqualTo(PlanetLook.Meadow(planet, Season.Winter, out _)));
             }
             finally
             {
                 Object.Destroy(a);
                 Object.Destroy(b);
+                Object.Destroy(ta);
+                Object.Destroy(tb);
             }
         }
 

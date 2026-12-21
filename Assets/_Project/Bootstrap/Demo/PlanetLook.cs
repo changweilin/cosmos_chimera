@@ -118,13 +118,14 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Toon terrain material for a planet type.</summary>
         /// <remarks>
         /// Pre: shader non-null; reliefM > 0. Post: material with that type's palette (verdant when unknown), its turf
-        ///      tones shifted for season (Summer = as authored).
+        ///      tones shifted for season (Summer = as authored; seasonless planets always clamp to Summer).
         /// Side effects: allocates a Material.
         /// </remarks>
         public static Material TerrainMaterial(Shader shader, string planetTypeId, in PlanetConfig config, float reliefM,
             Season season = Season.Summer)
         {
             Contract.Requires(shader != null && reliefM > 0f, "shader required; relief > 0");
+            if (planetTypeId != null && !Seasons.ForPlanet(0, planetTypeId).HasValue) season = Season.Summer;
             var m = new Material(shader);
             Fill(m, PaletteFor(planetTypeId), config, reliefM, season);
             m.SetFloat("_FrozenGround", planetTypeId == "ice_crystal_planet" ? 1f : 0f);
@@ -134,12 +135,13 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Flower meadow strength and colours of a planet type in a season (P1-12, vision.md#美術投資 花海).</summary>
         /// <remarks>
         /// Pre: none (unknown ids read as verdant).
-        /// Post: strength in [0, 1]: the planet's own in spring, ×0.75 summer, ×0.3 autumn, 0 in winter; blooms has
-        ///       4 colours when strength &gt; 0, otherwise null.
+        /// Post: strength in [0, 1]: the planet's own in spring, ×0.75 summer, ×0.3 autumn, 0 in winter (seasonless
+        ///       planets always clamp to Summer); blooms has 4 colours when strength &gt; 0, otherwise null.
         /// Side effects: none (blooms is a fresh copy).
         /// </remarks>
         public static float Meadow(string planetTypeId, Season season, out Color[] blooms)
         {
+            if (planetTypeId != null && !Seasons.ForPlanet(0, planetTypeId).HasValue) season = Season.Summer;
             Palette p = PaletteFor(planetTypeId);
             float share = season switch { Season.Spring => 1f, Season.Summer => 0.75f, Season.Autumn => 0.3f, _ => 0f };
             float strength = p.Meadow * share;

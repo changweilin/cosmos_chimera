@@ -78,7 +78,7 @@
 
 各組沿用現有地形 ID、散佈遮罩與季節規則。先查 [地表圖集](terrain-art.md) 和 ScatterBiomes，再決定補足哪些局部造型。每組至少保留代表地形、相鄰地形交界及一種不利天氣的對照。
 
-V27–V32 本機對照見 `Logs/V27-32/index.html`。重拍時依下方共通流程設定獨立的 `COSMIMERA_CAPTURE_DIR`，以 `LandformCaptureTests` 執行兩次 PlayMode。將 `COSMIMERA_CAPTURE` 設為 `habitats` 拍攝日夜、遠近與地表，再設為 `habitat-edges` 拍攝交界晴天與不利天氣。檔名包含地形、星球與種子。
+V27–V32 本機對照見 `Logs/V27-32/index.html`（審查修正與無遮擋近景重拍於 `rev2-borders/`、`rev2-habitats/`）。重拍時依下方共通流程設定獨立的 `COSMIMERA_CAPTURE_DIR`，以 `LandformCaptureTests` 執行兩次 PlayMode。將 `COSMIMERA_CAPTURE` 設為 `habitats` 拍攝日夜、遠近與地表，再設為 `habitat-edges` 拍攝交界晴天與不利天氣。檔名包含地形、星球與種子。
 
 | ID | 目標與修改入口 | 前置 | 驗收證據 | 狀態 |
 |---|---|---|---|---|

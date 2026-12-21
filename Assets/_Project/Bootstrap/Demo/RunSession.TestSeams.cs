@@ -971,6 +971,28 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        /// <summary>Toggles visibility of the player capsule and encounter creature views for unobstructed ground close-ups.</summary>
+        /// <remarks>Pre: Configure ran. Post: matching Renderer.enabled states set to <paramref name="visible"/>. Side effects: renderer visibility only.</remarks>
+        internal void SetCaptureActorsVisibleForTests(bool visible)
+        {
+            if (_rig?.Character != null)
+            {
+                foreach (Renderer r in _rig.Character.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r != null) r.enabled = visible;
+                }
+            }
+
+            foreach (ICreatureView view in _views.Values)
+            {
+                if (view?.Root == null) continue;
+                foreach (Renderer r in view.Root.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r != null) r.enabled = visible;
+                }
+            }
+        }
+
         internal int CaptureSamplesForTests { get; set; } = 1;
 
         private void RenderCameraTo(string path)

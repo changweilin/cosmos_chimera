@@ -89,14 +89,15 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(GrassField.Colony(terrain, 6f, 0f, 1f), Is.Zero);
             }
             Assert.That(GrassField.Colony("river_valley", 30f, 0f, 1f), Is.Positive);
+            Assert.That(GrassField.CoverFor("volcano"), Is.EqualTo(GrassField.Cover.Fescue));
             foreach (string terrain in new[] { "mountain", "tundra", "moraine", "canyon", "rift_valley", "plateau",
-                "eternal_day", "granite_domes", "slate_cliffs", "basalt_terrace", "volcano_foothills" })
+                "eternal_day", "granite_domes", "slate_cliffs", "basalt_terrace", "volcano", "volcano_foothills" })
             {
                 float windward = GrassField.Colony(terrain, 8f, 0f, 1f);
                 Assert.That(GrassField.Colony(terrain, 8f, 1f, 1f), Is.GreaterThan(windward), terrain);
                 Assert.That(GrassField.Colony(terrain, 8f, 1f, 0f), Is.Zero, terrain);
             }
-            foreach (string terrain in new[] { "cavern_outer", "basalt_terrace", "volcano_foothills" })
+            foreach (string terrain in new[] { "cavern_outer", "basalt_terrace", "volcano", "volcano_foothills" })
                 Assert.That(GrassField.FlowerExposure(terrain, default), Is.Zero, terrain);
             Assert.That(GrassField.FlowerExposure("eternal_night", default), Is.InRange(0.01f, 0.3f));
             Assert.That(GrassField.FlowerExposure("grassland", default), Is.EqualTo(1f));
@@ -110,6 +111,16 @@ namespace Cosmimera.Bootstrap.Tests
             foreach (Vector2 uv in mesh.uv) Assert.That(uv.y, Is.Zero);
             foreach (Vector2 uv in mesh.uv2) Assert.That(uv.x, Is.EqualTo(-11f));
             Vector3[] v = mesh.vertices;
+            int endCount = 0;
+            foreach (Vector3 p in v)
+            {
+                if (Mathf.Abs(p.x) > 0.17f)
+                {
+                    Assert.That(p.y, Is.Negative, $"driftwood stick endpoint not buried: {p}");
+                    endCount++;
+                }
+            }
+            Assert.That(endCount, Is.EqualTo(4));
             int[] idx = mesh.triangles;
             for (int j = 0; j < idx.Length; j += 3)
             {

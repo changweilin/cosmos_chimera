@@ -99,7 +99,7 @@ namespace Cosmimera.Bootstrap.Demo
             "forest" or "karst" or "cavern_outer" or "eternal_night" => Cover.Fern,
             "river_valley" or "swamp" or "archipelago" or "fjord" => Cover.Rush,
             "mountain" or "tundra" or "moraine" or "granite_domes" or "slate_cliffs" => Cover.Rosette,
-            "plateau" or "canyon" or "rift_valley" or "volcano_foothills" or "basalt_terrace" or "eternal_day" => Cover.Fescue,
+            "plateau" or "canyon" or "rift_valley" or "volcano" or "volcano_foothills" or "basalt_terrace" or "eternal_day" => Cover.Fescue,
             _ => Cover.Clover,
         };
 
@@ -723,7 +723,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static float FlowerExposure(string terrain, float glade) => terrain switch
         {
             "desert" or "ice_field" or "cirque" or "glacier" => 0f,
-            "cavern_outer" or "cave" or "volcano_foothills" or "basalt_terrace" => 0f,
+            "cavern_outer" or "cave" or "volcano" or "volcano_foothills" or "basalt_terrace" => 0f,
             "eternal_night" => 0.18f,
             "forest" or "karst" => 0.08f + 0.92f * glade,
             _ => 1f,
@@ -742,7 +742,7 @@ namespace Cosmimera.Bootstrap.Demo
             "river_valley" => patch,
             "mountain" or "moraine" or "tundra" => patch * (0.42f + 0.58f * lee),
             "canyon" or "plateau" or "rift_valley" or "eternal_day" => patch * (0.28f + 0.72f * lee),
-            "granite_domes" or "slate_cliffs" or "volcano_foothills" or "basalt_terrace"
+            "granite_domes" or "slate_cliffs" or "volcano" or "volcano_foothills" or "basalt_terrace"
                 => math.smoothstep(0.52f, 0.86f, patch) * (0.35f + 0.65f * lee),
             _ => 0f,
         };
@@ -865,15 +865,16 @@ namespace Cosmimera.Bootstrap.Demo
                     yaw = -heading * 0.1f + (yaw - 180f) * 0.17f;
                     scale *= bank ? 1.65f : 1.16f;
                 }
-                Matrix4x4 m = Place(dir, altitude + 0.044f, yaw, scale, slope);
+                bool isDebris = !moss && (bank || dry || terrain is "moraine" or "granite_domes" or "slate_cliffs");
+                float lift = isDebris ? 0.036f : 0.044f;
+                Matrix4x4 m = Place(dir, altitude + lift, yaw, scale, slope);
                 if (moss)
                 {
                     if (cell.MossCount < cell.Moss.Length) cell.Moss[cell.MossCount++] = m;
                 }
-                else
+                else if (cell.TwigCount < cell.Twigs.Length)
                 {
-                    if (bank || dry || terrain is "moraine" or "granite_domes" or "slate_cliffs")
-                        cell.DebrisMask |= 1 << cell.TwigCount;
+                    if (isDebris) cell.DebrisMask |= 1 << cell.TwigCount;
                     cell.Twigs[cell.TwigCount++] = m;
                 }
             }
@@ -1157,25 +1158,27 @@ namespace Cosmimera.Bootstrap.Demo
                 marks.Add(new Vector2(debris ? -11f : -7f, shade));
             }
             // Main forked stick resting flat on ground with subtle relief camber.
-            P(new Vector3(-0.18f, -0.006f, -0.02f), 0.32f, 0.15f);
-            P(new Vector3(-0.18f, -0.006f, 0.02f), 0.32f, 0.15f);
-            P(new Vector3(0.02f, 0.024f, -0.015f), 0.78f, 0.15f);
-            P(new Vector3(0.02f, 0.024f, 0.015f), 0.78f, 0.15f);
-            P(new Vector3(0.19f, 0.004f, -0.008f), 0.55f, 0.15f);
-            P(new Vector3(0.19f, 0.004f, 0.008f), 0.55f, 0.15f);
+            float endY = debris ? -0.016f : -0.006f;
+            float midY = debris ? 0.018f : 0.024f;
+            P(new Vector3(-0.18f, endY, -0.02f), 0.32f, 0.15f);
+            P(new Vector3(-0.18f, endY, 0.02f), 0.32f, 0.15f);
+            P(new Vector3(0.02f, midY, -0.015f), 0.78f, 0.15f);
+            P(new Vector3(0.02f, midY, 0.015f), 0.78f, 0.15f);
+            P(new Vector3(0.19f, debris ? endY : 0.004f, -0.008f), 0.55f, 0.15f);
+            P(new Vector3(0.19f, debris ? endY : 0.004f, 0.008f), 0.55f, 0.15f);
             idx.AddRange(new[] { 0, 2, 1, 1, 2, 3, 2, 4, 3, 3, 4, 5 });
             // Side twig fork.
             int f = v.Count;
-            P(new Vector3(0.0f, 0.018f, 0.0f), 0.62f, 0.28f);
-            P(new Vector3(0.03f, 0.018f, 0.01f), 0.62f, 0.28f);
-            P(new Vector3(0.12f, 0.038f, 0.11f), 0.88f, 0.28f);
+            P(new Vector3(0.0f, debris ? 0.012f : 0.018f, 0.0f), 0.62f, 0.28f);
+            P(new Vector3(0.03f, debris ? 0.012f : 0.018f, 0.01f), 0.62f, 0.28f);
+            P(new Vector3(0.12f, debris ? 0.026f : 0.038f, 0.11f), 0.88f, 0.28f);
             idx.AddRange(new[] { f, f + 2, f + 1 });
             if (debris)
             {
                 for (int i = 0; i < 3; i++)
                 {
                     int b = v.Count;
-                    Vector3 centre = new Vector3(i * 0.10f - 0.09f, -0.014f, i == 1 ? 0.11f : -0.08f);
+                    Vector3 centre = new Vector3(i * 0.10f - 0.09f, -0.022f, i == 1 ? 0.11f : -0.08f);
                     float r = 0.063f - i * 0.012f;
                     P(centre - Vector3.right * r, 0.42f, 1f);
                     P(centre + Vector3.forward * r, 0.87f, 1f);

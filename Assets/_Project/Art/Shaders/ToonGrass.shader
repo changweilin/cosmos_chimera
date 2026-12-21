@@ -115,8 +115,8 @@ Shader "Cosmimera/ToonGrass"
                 float scorch = CosmiScorchMask(root);
                 bool isTwig = i.bloom.x < -6.5 && i.bloom.x > -7.5;
                 bool isMoss = i.bloom.x < -7.5 && i.bloom.x > -8.5;
-                bool debris = i.bloom.x == -11.0;
-                bool shard = i.bloom.x == -10.0;
+                bool debris = abs(i.bloom.x + 11.0) < 0.5;
+                bool shard = abs(i.bloom.x + 10.0) < 0.5;
                 bool isRigid = isTwig || isMoss || debris;
                 bool isShadeBush = i.bloom.x < -5.5 && i.bloom.x > -6.5;
 
@@ -238,7 +238,7 @@ Shader "Cosmimera/ToonGrass"
                     // Preserve the planet palette under the local species tint, including on twilight worlds.
                     half3 tint = half3(0.71, 1.02, 0.74);
                     if (shard) tint = half3(0.69, 0.94, 1.29);
-                    else if (i.bloom.x == -9.0) tint = half3(1.24, 0.82, 0.48);
+                    else if (abs(i.bloom.x + 9.0) < 0.5) tint = half3(1.24, 0.82, 0.48);
                     else if (isShadeBush) tint = half3(0.50, 0.84, 0.68);
                     else if (i.bloom.x < -4.5) tint = half3(1.54, 0.93, 0.49);
                     else if (i.bloom.x < -3.5) tint = half3(0.84, 0.98, 1.54);
@@ -248,7 +248,7 @@ Shader "Cosmimera/ToonGrass"
                     leaf = lerp(leaf, half3(0.48, 0.21, 0.046), _GrassSeason.z * (0.17 + 0.36 * i.uv.x));
                     albedo = leaf * (0.52 + 0.62 * i.bloom.y) + half3(0.026, 0.044, 0.02) * i.bloom.y;
                     if (shard) albedo = lerp(albedo, _HabitatLight.rgb, step(0.001, _HabitatLight.a) * h * 0.52);
-                    if (i.bloom.x == -3.0) albedo = lerp(albedo, half3(0.43, 0.19, 0.055), smoothstep(0.80, 1.0, h));
+                    if (abs(i.bloom.x + 3.0) < 0.5) albedo = lerp(albedo, half3(0.43, 0.19, 0.055), smoothstep(0.80, 1.0, h));
                 }
                 else if (i.bloom.x > 1.5)
                 {

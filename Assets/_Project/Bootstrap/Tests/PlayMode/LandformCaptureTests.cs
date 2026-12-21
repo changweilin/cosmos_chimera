@@ -46,6 +46,164 @@ namespace Cosmimera.Bootstrap.Tests
 
         private static bool IsMineralCapture(string kind) => kind is "desert" or "canyon" or "karst" or "granite_domes" or "slate_cliffs";
 
+        private static bool IsBlockingCollider(Collider c)
+        {
+            if (c == null || c.isTrigger) return false;
+            string n = c.gameObject.name;
+            if (n == "Chunk" || n == "Terrain" || n.StartsWith("IceBridge_")) return false;
+            if (c.GetComponentInParent<PlanetTerrain>() != null) return false;
+            return true;
+        }
+
+        private static bool IsNearRoadOrBridge(RunSession session, float3 dir, float clearanceM)
+        {
+            RunLayout layout = session.LayoutForTests;
+            if (layout?.Roads == null) return false;
+            float r = session.RadiusForTests;
+            for (int ri = 0; ri < layout.Roads.Count; ri++)
+            {
+                RunRoad road = layout.Roads[ri];
+                if (road?.Points == null || road.Points.Count < 2) continue;
+                float pad = road.WidthM * 0.5f + clearanceM;
+                for (int pi = 0; pi < road.Points.Count - 1; pi++)
+                {
+                    float3 a = road.Points[pi];
+                    float3 b = road.Points[pi + 1];
+                    float3 ab = b - a;
+                    float lenSq = math.lengthsq(ab);
+                    float t = lenSq > 1e-8f ? math.saturate(math.dot(dir - a, ab) / lenSq) : 0f;
+                    float3 closest = math.normalize(a + ab * t);
+                    if (math.distance(closest, dir) * r < pad) return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsFloorPoseClear(RunSession session, Vector3 eye, Vector3 target, out float minClearanceM)
+        {
+            minClearanceM = float.PositiveInfinity;
+            float3 eyeDir = session.DirectionForTests(eye);
+            float3 targetDir = session.DirectionForTests(target);
+            float minSea = PlanetLook.SeaLevelM + 0.15f;
+            if (session.SurfaceHeightForTests(eyeDir) < minSea || session.SurfaceHeightForTests(targetDir) < minSea)
+            {
+                minClearanceM = 0f;
+                return false;
+            }
+
+            if (IsNearRoadOrBridge(session, eyeDir, 1.5f) || IsNearRoadOrBridge(session, targetDir, 1.5f))
+            {
+                minClearanceM = 0f;
+                return false;
+            }
+
+            Collider[] overlaps = Physics.OverlapSphere(eye, 0.55f);
+            for (int i = 0; i < overlaps.Length; i++)
+            {
+                if (!IsBlockingCollider(overlaps[i])) continue;
+                minClearanceM = 0f;
+                return false;
+            }
+
+            Vector3 delta = target - eye;
+            float dist = delta.magnitude;
+            if (dist < 1e-3f) return true;
+            Vector3 fwd = delta / dist;
+            RaycastHit[] hits = Physics.SphereCastAll(eye, 0.32f, fwd, dist * 0.9f);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                if (!IsBlockingCollider(hits[i].collider)) continue;
+                if (hits[i].distance < minClearanceM) minClearanceM = hits[i].distance;
+            }
+
+            return !float.IsFinite(minClearanceM);
+        }
+
+        private static bool TryPickClearFloorPose(RunSession session, float3 originDir, float3 preferredForward,
+            float eyeOffsetM, float eyeHeightM, float lookAheadM, float targetHeightM,
+            float[] lateralShiftsM, float[] azimuthDegs, out Vector3 eye, out Vector3 target, out Vector3 up,
+            bool requireDry = true)
+        {
+            float3 baseUp = originDir;
+            float3 baseFwd = math.normalize(preferredForward - baseUp * math.dot(preferredForward, baseUp));
+            float3 baseRight = math.normalize(math.cross(baseUp, baseFwd));
+            float bestClearance = -1f;
+            eye = default;
+            target = default;
+            up = baseUp;
+
+            for (int ai = 0; ai < azimuthDegs.Length; ai++)
+            {
+                float rad = math.radians(azimuthDegs[ai]);
+                float3 fwd = math.normalize(baseFwd * math.cos(rad) + baseRight * math.sin(rad));
+                float3 right = math.normalize(math.cross(baseUp, fwd));
+                for (int li = 0; li < lateralShiftsM.Length; li++)
+                {
+                    float shift = lateralShiftsM[li];
+                    float3 anchor = math.normalize(originDir + right * (shift / RadiusM));
+                    float3 localFwd = math.normalize(fwd - anchor * math.dot(fwd, anchor));
+                    float3 eyeDir = math.normalize(anchor + localFwd * (eyeOffsetM / RadiusM));
+                    float3 targetDir = math.normalize(anchor + localFwd * (lookAheadM / RadiusM));
+                    Vector3 candEye = session.SurfacePointForTests(eyeDir, eyeHeightM);
+                    Vector3 candTarget = session.SurfacePointForTests(targetDir, targetHeightM);
+                    float clearance;
+                    bool clear = requireDry
+                        ? IsFloorPoseClear(session, candEye, candTarget, out clearance)
+                        : IsFloorPoseClearIgnoreWater(session, candEye, candTarget, out clearance);
+                    if (clear)
+                    {
+                        eye = candEye;
+                        target = candTarget;
+                        up = anchor;
+                        return true;
+                    }
+
+                    if (clearance > bestClearance)
+                    {
+                        bestClearance = clearance;
+                        eye = candEye;
+                        target = candTarget;
+                        up = anchor;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static bool IsFloorPoseClearIgnoreWater(RunSession session, Vector3 eye, Vector3 target, out float minClearanceM)
+        {
+            minClearanceM = float.PositiveInfinity;
+            float3 eyeDir = session.DirectionForTests(eye);
+            float3 targetDir = session.DirectionForTests(target);
+            if (IsNearRoadOrBridge(session, eyeDir, 1.5f) || IsNearRoadOrBridge(session, targetDir, 1.5f))
+            {
+                minClearanceM = 0f;
+                return false;
+            }
+
+            Collider[] overlaps = Physics.OverlapSphere(eye, 0.55f);
+            for (int i = 0; i < overlaps.Length; i++)
+            {
+                if (!IsBlockingCollider(overlaps[i])) continue;
+                minClearanceM = 0f;
+                return false;
+            }
+
+            Vector3 delta = target - eye;
+            float dist = delta.magnitude;
+            if (dist < 1e-3f) return true;
+            Vector3 fwd = delta / dist;
+            RaycastHit[] hits = Physics.SphereCastAll(eye, 0.32f, fwd, dist * 0.9f);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                if (!IsBlockingCollider(hits[i].collider)) continue;
+                if (hits[i].distance < minClearanceM) minClearanceM = hits[i].distance;
+            }
+
+            return !float.IsFinite(minClearanceM);
+        }
+
         [UnityTest]
         [Timeout(1800000)]
         public IEnumerator Capture_each_new_landform_when_requested()
@@ -493,8 +651,12 @@ namespace Cosmimera.Bootstrap.Tests
                             session.PlaceCharacterForTests(dir);
                             yield return null;
                             float3 along = math.normalize(toward - dir * math.dot(dir, toward));
-                            float3 eye = session.SurfacePointForTests(math.normalize(dir + along * (3.5f / RadiusM)), 1.45f);
-                            float3 target = session.SurfacePointForTests(math.normalize(dir + along * (8f / RadiusM)), 0.4f);
+                            bool clear = TryPickClearFloorPose(session, dir, along,
+                                3.5f, 1.45f, 8f, 0.4f,
+                                new[] { 0f, 2f, -2f, 4f, -4f, 6f, -6f, 8f, -8f },
+                                new[] { 0f, 15f, -15f, 30f, -30f },
+                                out Vector3 eye, out Vector3 target, out Vector3 poseUp);
+                            Assert.That(clear, Is.True, $"no clear edge floor pose for {landform} on {typeId}");
                             var weather = landform switch
                             {
                                 "mountain" => WeatherAttr.Snow,
@@ -519,10 +681,32 @@ namespace Cosmimera.Bootstrap.Tests
                                 yield return new WaitForSeconds(0.5f);
                                 string label = adverse ? weather.ToString() : "clear";
                                 session.CaptureGroundForTests($"{stem}-edge-{label}.png", toward, 10f, 4f);
-                                session.CapturePoseForTests($"{stem}-edge-floor-{label}.png", eye, target, dir);
+                                session.SetCaptureActorsVisibleForTests(false);
+                                try
+                                {
+                                    session.CapturePoseForTests($"{stem}-edge-floor-{label}.png", eye, target, poseUp);
+                                }
+                                finally
+                                {
+                                    session.SetCaptureActorsVisibleForTests(true);
+                                }
                             }
                             continue;
                         }
+                        bool floorClear = TryPickClearFloorPose(session, dir, toward,
+                            1.5f, 0.75f, 4.0f, 0.05f,
+                            new[] { 0f, 2f, -2f, 4f, -4f, 6f, -6f, 8f, -8f },
+                            new[] { 0f, 25f, -25f, 50f, -50f, 85f, -85f, 120f, -120f, 155f, -155f, 180f },
+                            out Vector3 floorEye, out Vector3 floorTarget, out Vector3 floorUp);
+                        if (!floorClear)
+                        {
+                            floorClear = TryPickClearFloorPose(session, dir, toward,
+                                1.5f, 0.75f, 4.0f, 0.05f,
+                                new[] { 0f, 2f, -2f, 4f, -4f, 6f, -6f, 8f, -8f },
+                                new[] { 0f, 25f, -25f, 50f, -50f, 85f, -85f, 120f, -120f, 155f, -155f, 180f },
+                                out floorEye, out floorTarget, out floorUp, requireDry: false);
+                        }
+                        Assert.That(floorClear, Is.True, $"no clear floor pose for {landform} on {typeId}");
                         foreach (long hour in new[] { midday, midday + SolarClock.DayLengthMs / 2 })
                         {
                             long offset = (hour - session.NowMsForTests) % SolarClock.DayLengthMs;
@@ -535,7 +719,15 @@ namespace Cosmimera.Bootstrap.Tests
                             string light = hour == midday ? "day" : "night";
                             session.CaptureGroundForTests($"{stem}-{light}-near.png", toward, 6f, 2f);
                             session.CaptureGroundForTests($"{stem}-{light}-far.png", toward, 30f, 12f);
-                            session.CaptureSwardForTests($"{stem}-{light}-floor.png", toward, 0.32f);
+                            session.SetCaptureActorsVisibleForTests(false);
+                            try
+                            {
+                                session.CapturePoseForTests($"{stem}-{light}-floor.png", floorEye, floorTarget, floorUp);
+                            }
+                            finally
+                            {
+                                session.SetCaptureActorsVisibleForTests(true);
+                            }
                             if (hour != midday) continue;
                             var deposits = landform switch
                             {
@@ -552,7 +744,15 @@ namespace Cosmimera.Bootstrap.Tests
                             session.PreviewClimateForTests(WeatherDynamics.Resolve(climate), deposits);
                             yield return null;
                             yield return null;
-                            session.CaptureSwardForTests($"{stem}-deposit.png", toward, 0.32f);
+                            session.SetCaptureActorsVisibleForTests(false);
+                            try
+                            {
+                                session.CapturePoseForTests($"{stem}-deposit.png", floorEye, floorTarget, floorUp);
+                            }
+                            finally
+                            {
+                                session.SetCaptureActorsVisibleForTests(true);
+                            }
                         }
                         continue;
                     }
