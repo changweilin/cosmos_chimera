@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Cosmimera.Planet;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Demo
@@ -19,12 +20,16 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int Origin = Shader.PropertyToID("_CosmiFloorOrigin");
         private static readonly int East = Shader.PropertyToID("_CosmiFloorEast");
         private static readonly int North = Shader.PropertyToID("_CosmiFloorNorth");
+        private static readonly ProfilerMarker RefreshMarker = new ProfilerMarker("ForestFloor.Refresh");
         private readonly Dictionary<long, (float3 point, float root, float crown)> _stands = new();
+        private readonly List<(float3 point, float root, float crown)> _pendingAdded = new();
         private readonly byte[] _pixels = new byte[Resolution * Resolution * 2];
         private readonly Season _season;
         private Texture2D _texture;
+        private PlanetFrame _frame;
         private float3 _centre = new float3(float.NaN);
         private bool _dirty = true;
+        private bool _fullRebuild = true;
 
         internal int StandCount => _stands.Count;
         internal int UploadCount { get; private set; }
@@ -48,10 +53,20 @@ namespace Cosmimera.Bootstrap.Demo
             if (_stands.TryGetValue(key, out var old))
             {
                 if (old.point.Equals(point) && old.root == root && old.crown == crown) return;
-                _dirty |= InRange(old.point, old.root, old.crown);
+                if (InRange(old.point, old.root, old.crown) || InRange(point, root, crown))
+                {
+                    _fullRebuild = true;
+                    _dirty = true;
+                }
+                _stands[key] = (point, root, crown);
+                return;
             }
             _stands[key] = (point, root, crown);
-            _dirty |= InRange(point, root, crown);
+            if (InRange(point, root, crown))
+            {
+                if (!_fullRebuild) _pendingAdded.Add((point, root, crown));
+                _dirty = true;
+            }
         }
 
         private bool InRange(float3 point, float root, float crown)
@@ -63,22 +78,52 @@ namespace Cosmimera.Bootstrap.Demo
         internal void Remove(long key)
         {
             if (_stands.Remove(key, out var stand) && InRange(stand.point, stand.root, stand.crown))
+            {
+                _fullRebuild = true;
                 _dirty = true;
+            }
         }
 
         internal void Refresh(float3 focus, in PlanetConfig config)
         {
+            using var _ = RefreshMarker.Auto();
             Shader.SetGlobalVector(Focus, new Vector4(focus.x, focus.y, focus.z, 1f));
-            if (!math.all(math.isfinite(_centre)) || math.distancesq(_centre, focus) >= 9f) _centre = focus;
+            if (!math.all(math.isfinite(_centre)) || math.distancesq(_centre, focus) >= 9f)
+            {
+                _centre = focus;
+                _fullRebuild = true;
+                _dirty = true;
+            }
+            else if (_texture == null)
+            {
+                _fullRebuild = true;
+            }
             else if (!_dirty) return;
             _dirty = false;
-            PlanetFrame frame = PlanetFrame.FromUp(config.ToDirection(_centre));
-            Array.Clear(_pixels, 0, _pixels.Length);
-            foreach (var stand in _stands.Values)
+            if (_fullRebuild)
             {
-                if (!InRange(stand.point, stand.root, stand.crown)) continue;
-                float3 delta = stand.point - _centre;
-                Stamp(new float2(math.dot(delta, frame.East), math.dot(delta, frame.North)), stand.root, stand.crown);
+                _frame = PlanetFrame.FromUp(config.ToDirection(_centre));
+                Array.Clear(_pixels, 0, _pixels.Length);
+                foreach (var stand in _stands.Values)
+                {
+                    if (!InRange(stand.point, stand.root, stand.crown)) continue;
+                    float3 delta = stand.point - _centre;
+                    Stamp(new float2(math.dot(delta, _frame.East), math.dot(delta, _frame.North)), stand.root, stand.crown);
+                }
+                _pendingAdded.Clear();
+                _fullRebuild = false;
+            }
+            else if (_pendingAdded.Count > 0)
+            {
+                // Stamp uses math.max, so newly added stands merge identically onto the cached pixel buffer.
+                for (int i = 0; i < _pendingAdded.Count; i++)
+                {
+                    var stand = _pendingAdded[i];
+                    if (!InRange(stand.point, stand.root, stand.crown)) continue;
+                    float3 delta = stand.point - _centre;
+                    Stamp(new float2(math.dot(delta, _frame.East), math.dot(delta, _frame.North)), stand.root, stand.crown);
+                }
+                _pendingAdded.Clear();
             }
 
             if (_texture == null)
@@ -89,31 +134,37 @@ namespace Cosmimera.Bootstrap.Demo
             UploadCount++;
             Shader.SetGlobalTexture(Map, _texture);
             Shader.SetGlobalVector(Origin, new Vector4(_centre.x, _centre.y, _centre.z, 1f + (int)_season));
-            Shader.SetGlobalVector(East, (Vector3)(frame.East / Width));
-            Shader.SetGlobalVector(North, (Vector3)(frame.North / Width));
+            Shader.SetGlobalVector(East, (Vector3)(_frame.East / Width));
+            Shader.SetGlobalVector(North, (Vector3)(_frame.North / Width));
         }
 
         private void Stamp(float2 offset, float root, float crown)
         {
             const float texels = Resolution / Width;
             float2 centre = offset * texels + (Resolution - 1) * 0.5f;
-            float radius = math.max(root, crown) * texels;
-            float rootScale = 1f / (root * texels * 0.83f);
-            float crownScale = crown > 0f ? 1f / (crown * texels * 0.66f) : 0f;
+            float rootTexels = root * texels;
+            float crownTexels = crown * texels;
+            float radius = math.max(rootTexels, crownTexels);
+            float radiusSq = radius * radius;
+            float rootScale = 1f / (rootTexels * 0.83f);
+            float crownScale = crown > 0f ? 1f / (crownTexels * 0.66f) : 0f;
             int2 lo = math.max(0, (int2)math.floor(centre - radius));
             int2 hi = math.min(Resolution - 1, (int2)math.ceil(centre + radius));
             for (int y = lo.y; y <= hi.y; y++)
             {
+                float dy = centre.y - y;
+                float dySq = dy * dy;
+                int row = y * Resolution;
                 for (int x = lo.x; x <= hi.x; x++)
                 {
-                    float dx = centre.x - x, dy = centre.y - y;
-                    float d2 = dx * dx + dy * dy;
-                    if (d2 >= radius * radius) continue;
+                    float dx = centre.x - x;
+                    float d2 = dx * dx + dySq;
+                    if (d2 >= radiusSq) continue;
                     float dist = math.sqrt(d2);
-                    float contact = math.saturate((root * texels - dist) * rootScale);
-                    float canopy = math.saturate((crown * texels - dist) * crownScale);
+                    float contact = math.saturate((rootTexels - dist) * rootScale);
+                    float canopy = math.saturate((crownTexels - dist) * crownScale);
                     // Max keeps overlapping crowns independent of cell streaming order.
-                    int p = 2 * (y * Resolution + x);
+                    int p = 2 * (row + x);
                     _pixels[p] = (byte)math.max(_pixels[p], (int)(255f * contact * contact * (3f - 2f * contact)));
                     _pixels[p + 1] = (byte)math.max(_pixels[p + 1], (int)(255f * canopy * canopy * (3f - 2f * canopy)));
                 }
@@ -122,6 +173,8 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal void Release()
         {
+            _pendingAdded.Clear();
+            _fullRebuild = true;
             if (_texture == null) return;
             if (Shader.GetGlobalTexture(Map) == _texture)
             {

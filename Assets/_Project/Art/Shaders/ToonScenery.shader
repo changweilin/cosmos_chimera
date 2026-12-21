@@ -16,7 +16,6 @@ Shader "Cosmimera/ToonScenery"
         _Translucency ("Backlight Through Leaves", Range(0, 1)) = 0
         _Glow ("Self Glow", Range(0, 2)) = 0
         _FarFade ("Far Layer (m: audit start, haze start, out from, out to; y = 0 off)", Vector) = (0, 0, 0, 0)
-        [HideInInspector] _NearMask ("Near models", Vector) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -37,8 +36,10 @@ Shader "Cosmimera/ToonScenery"
             float _Translucency;
             float _Glow;
             float4 _FarFade;
-            float4 _NearMask;
         CBUFFER_END
+
+        TEXTURE2D(_CosmiFarMask);
+        SAMPLER(sampler_CosmiFarMask);
 
         struct Attributes
         {
@@ -58,7 +59,7 @@ Shader "Cosmimera/ToonScenery"
             {
                 float3 anchor = TransformObjectToWorld(i.anchor);
                 float d = distance(anchor, _CosmiFarFocus.xyz);
-                if (frac(_NearMask[(int)i.wind.x] * i.wind.y) >= 0.5) return anchor;
+                if (_CosmiFarFocus.w > 0.5 && SAMPLE_TEXTURE2D_LOD(_CosmiFarMask, sampler_CosmiFarMask, i.wind, 0).r > 0.5) return anchor;
                 float fade = 1.0 - smoothstep(_FarFade.z, _FarFade.w, d);
                 float3 axisUp = SafeNormalize(anchor - _CosmiPlanet.xyz);
                 float3 offset = ws - anchor;

@@ -4,6 +4,7 @@ using Cosmimera.Core.Contracts;
 using Cosmimera.Planet;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -73,7 +74,10 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static readonly int FarFocusId = Shader.PropertyToID("_CosmiFarFocus");
         private static readonly int FarFadeId = Shader.PropertyToID("_FarFade");
-        private static readonly int NearMaskId = Shader.PropertyToID("_NearMask");
+        private static readonly int FarMaskId = Shader.PropertyToID("_CosmiFarMask");
+        private static readonly ProfilerMarker UpdateMarker = new ProfilerMarker("FarScenery.Update");
+        private static readonly ProfilerMarker BuildTileMarker = new ProfilerMarker("FarScenery.BuildTile");
+        private static readonly ProfilerMarker LateUpdateMarker = new ProfilerMarker("FarScenery.LateUpdate");
 
 
         private sealed class Tile
@@ -82,8 +86,6 @@ namespace Cosmimera.Bootstrap.Demo
             public MeshFilter Filter;
             public Mesh Mesh;
             public MeshRenderer Renderer;
-            public Vector4 NearMask;
-            public bool MaskDirty;
             public bool Built;
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
             public readonly List<(long key, float3 world, float scaledSize, FarShape shape)> ItemsForTests = new();
@@ -107,8 +109,11 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<Color32> _colors = new List<Color32>();
         private readonly List<Vector3> _anchors = new List<Vector3>();
         private readonly List<Vector2> _slots = new();
-        private MaterialPropertyBlock _properties;
         private readonly List<int> _triangles = new List<int>();
+        private readonly System.Diagnostics.Stopwatch _tileWatch = new System.Diagnostics.Stopwatch();
+        private byte[] _maskPixels;
+        private Texture2D _maskTex;
+        private bool _maskDirty;
         private float3 _lastFocus = new float3(float.NaN);
         private bool _configured;
 
@@ -181,15 +186,22 @@ namespace Cosmimera.Bootstrap.Demo
             _material = PlanetLook.SceneryMaterial(sceneryShader, Color.white, Color.white, 0f, 0f, 0f, 0f);
             _material.enableInstancing = true;
             _material.SetVector(FarFadeId, new Vector4(FadeInStartM, FadeInEndM, radiusM - FadeOutM, radiusM));
+            _maskPixels = new byte[6 * _cellsPerFace * _cellsPerFace];
+            _maskTex = new Texture2D(_cellsPerFace, 6 * _cellsPerFace, TextureFormat.R8, false, true)
+                { name = "FarSceneryMask", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
+            _maskTex.SetPixelData(_maskPixels, 0);
+            _maskTex.Apply(false, false);
+            Shader.SetGlobalTexture(FarMaskId, _maskTex);
+            _maskDirty = false;
             _field.ItemGone += OnItemGone;
             _field.NearVisibilityChanged += SetNear;
-            _properties = new MaterialPropertyBlock();
             _configured = true;
         }
 
 
         private void Update()
         {
+            using var _ = UpdateMarker.Auto();
             if (!_configured)
             {
                 return;
@@ -197,7 +209,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             float3 focus = _focus();
-            Shader.SetGlobalVector(FarFocusId, new Vector4(focus.x, focus.y, focus.z, 0f));
+            Shader.SetGlobalVector(FarFocusId, new Vector4(focus.x, focus.y, focus.z, 1f));
             if (!math.all(math.isfinite(_lastFocus)) || math.distance(focus, _lastFocus) > RefreshMoveM)
             {
                 _lastFocus = focus;
@@ -215,6 +227,7 @@ namespace Cosmimera.Bootstrap.Demo
             float3 up = _config.ToDirection(focus);
             // Spread small frontier updates across frames while retaining the landing budget.
             int budget = _pending.Count <= TilesPerFrame ? 1 : TilesPerFrame;
+            _tileWatch.Restart();
             for (int n = 0; n < budget && _pending.Count > 0; n++)
             {
                 int best = 0;
@@ -234,6 +247,10 @@ namespace Cosmimera.Bootstrap.Demo
                 _pending[best] = _pending[_pending.Count - 1];
                 _pending.RemoveAt(_pending.Count - 1);
                 BuildTile(id);
+                if (n > 0 && _tileWatch.Elapsed.TotalMilliseconds >= 4.0)
+                {
+                    break;
+                }
             }
         }
 
@@ -285,6 +302,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void BuildTile(int id)
         {
+            using var _ = BuildTileMarker.Auto();
             Tile tile = _tiles[id];
             tile.Built = true;
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
@@ -295,8 +313,6 @@ namespace Cosmimera.Bootstrap.Demo
             _colors.Clear();
             _anchors.Clear();
             _slots.Clear();
-            tile.NearMask = Vector4.zero;
-            tile.MaskDirty = true;
             _triangles.Clear();
             int n = _cellsPerFace;
             int face = id / (_tilesPerFace * _tilesPerFace);
@@ -346,11 +362,13 @@ namespace Cosmimera.Bootstrap.Demo
                     FarSceneryMeshes.Append(shape, _vertices, _normals, _colors, _anchors, _triangles,
                         new Vector3(world.x, world.y, world.z), rotation, new Vector3(width, scaledSize, width), farBody, farAccent, farTop);
                     BakeAtmosphericRidgeGradient(startVert, _vertices.Count, world, frame, scaledSize, altBand);
-                    int slot = (j - j0) * TileCells + i - i0;
-                    if (_field.HasNearModel(key)) SetBit(tile, slot, true);
-                    // Four exact 16-bit words per tile. UV1 is unused for wind on far geometry.
-                    var bit = new Vector2(slot / 16, 0.5f / (1 << (slot % 16)));
-                    for (int v = startVert; v < _vertices.Count; v++) _slots.Add(bit);
+                    var maskUv = new Vector2((i + 0.5f) / n, (face * n + j + 0.5f) / (6f * n));
+                    for (int v = startVert; v < _vertices.Count; v++) _slots.Add(maskUv);
+                    if (_field.HasNearModel(key) && _maskPixels[key] == 0)
+                    {
+                        _maskPixels[key] = 255;
+                        _maskDirty = true;
+                    }
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
                     tile.ItemsForTests.Add((key, world, scaledSize, shape));
 #endif
@@ -487,30 +505,33 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
 
-        private static void SetBit(Tile tile, int slot, bool visible)
-        {
-            int word = slot / 16;
-            int bit = 1 << (slot % 16);
-            int mask = (int)tile.NearMask[word];
-            tile.NearMask[word] = visible ? mask | bit : mask & ~bit;
-            tile.MaskDirty = true;
-        }
-
         private void LateUpdate()
         {
-            foreach (Tile tile in _tiles.Values)
+            using var _ = LateUpdateMarker.Auto();
+            if (!_maskDirty || _maskTex == null)
             {
-                if (!tile.MaskDirty || tile.Renderer == null) continue;
-                tile.MaskDirty = false;
-                _properties.SetVector(NearMaskId, tile.NearMask);
-                tile.Renderer.SetPropertyBlock(tile.NearMask == Vector4.zero ? null : _properties);
+                return;
             }
+
+            _maskDirty = false;
+            _maskTex.SetPixelData(_maskPixels, 0);
+            _maskTex.Apply(false, false);
+            Shader.SetGlobalTexture(FarMaskId, _maskTex);
         }
 
         private void SetNear(long key, bool visible)
         {
-            int id = TileIndex(key, out int slot);
-            if (_tiles.TryGetValue(id, out Tile tile) && tile.Built) SetBit(tile, slot, visible);
+            if (_maskPixels == null || key < 0 || key >= _maskPixels.Length)
+            {
+                return;
+            }
+
+            byte val = visible ? (byte)255 : (byte)0;
+            if (_maskPixels[key] != val)
+            {
+                _maskPixels[key] = val;
+                _maskDirty = true;
+            }
         }
 
         private int TileIndex(long key, out int slot)
@@ -531,6 +552,12 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void OnItemGone(long key)
         {
+            if (_maskPixels != null && key >= 0 && key < _maskPixels.Length && _maskPixels[key] != 0)
+            {
+                _maskPixels[key] = 0;
+                _maskDirty = true;
+            }
+
             int id = TileIndex(key, out _);
             if (_tiles.TryGetValue(id, out Tile tile) && tile.Built)
             {
@@ -574,6 +601,18 @@ namespace Cosmimera.Bootstrap.Demo
             if (_material != null)
             {
                 Destroy(_material);
+            }
+
+
+            if (_maskTex != null)
+            {
+                if (Shader.GetGlobalTexture(FarMaskId) == _maskTex)
+                {
+                    Shader.SetGlobalTexture(FarMaskId, null);
+                }
+
+                Destroy(_maskTex);
+                _maskTex = null;
             }
 
 

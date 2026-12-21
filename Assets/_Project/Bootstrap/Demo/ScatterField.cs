@@ -5,6 +5,7 @@ using Cosmimera.GameData;
 using Cosmimera.Planet;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Demo
@@ -76,6 +77,10 @@ namespace Cosmimera.Bootstrap.Demo
         // Thin stems travel further than a trunk: a 2 m tussock's plumes swing ~0.3 m.
         private const float CaneSway = 0.1f;
         private const float GrassSway = 0.16f;
+        private static readonly ProfilerMarker DrainPendingMarker = new ProfilerMarker("ScatterField.DrainPending");
+        private static readonly ProfilerMarker BuildCellMarker = new ProfilerMarker("ScatterField.BuildCell");
+        private static readonly ProfilerMarker MeshForMarker = new ProfilerMarker("ScatterField.MeshFor");
+        private static readonly ProfilerMarker LateUpdateMarker = new ProfilerMarker("ScatterField.LateUpdate");
 
         // REQ: planet-world.md#散佈 (Q-W15) — what a planet type contributes: colours only. Species, sizes and
         // substances come from the rule layer (ScatterBiomes).
@@ -654,6 +659,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         private void BuildCell(long key)
         {
+            using var _ = BuildCellMarker.Auto();
             if (_detached.Contains(key) || !_planner.TryGetItem(key, out ScatterItem item) ||
                 (_isDestroyed != null && _isDestroyed(key)))
             {
@@ -851,6 +857,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private Mesh MeshFor(SceneryArchetype archetype, uint hash)
         {
+            using var _ = MeshForMarker.Auto();
             int variant = (int)(hash % (uint)SceneryMeshes.VariantCount(archetype));
             int id = (int)archetype * 16 + variant;
             if (!_meshes.TryGetValue(id, out Mesh mesh))
@@ -943,6 +950,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void LateUpdate()
         {
+            using var _ = LateUpdateMarker.Auto();
             if (_configured) _floor.Refresh(_focus(), _config);
         }
 
@@ -986,7 +994,9 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void DrainPending()
         {
+            using var _ = DrainPendingMarker.Auto();
             int built = 0;
+            int meshesBefore = _meshes.Count;
             while (built < BuildCellsPerFrame && _pending.Count > 0)
             {
                 long key = _pending.Dequeue();
@@ -997,6 +1007,11 @@ namespace Cosmimera.Bootstrap.Demo
 
                 BuildCell(key);
                 built++;
+                // Cap cold-start mesh synthesis to at most one new procedural mesh per frame to avoid multi-mesh hitches.
+                if (_meshes.Count > meshesBefore)
+                {
+                    break;
+                }
             }
         }
 

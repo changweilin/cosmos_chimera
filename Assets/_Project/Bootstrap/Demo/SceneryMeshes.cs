@@ -190,11 +190,14 @@ namespace Cosmimera.Bootstrap.Demo
         ///       carry no wind sway. The same arguments always give the same vertices; bounds include the wind sway.
         /// Side effects: allocates a Mesh the caller owns (and must destroy).
         /// </remarks>
+        private static readonly MeshData s_buildData = new MeshData();
+
         public static Mesh Build(SceneryArchetype archetype, int variant)
         {
             Contract.Requires(variant >= 0 && variant < VariantCount(archetype), "variant out of range");
             var rng = new Pcg32(Salt ^ ((ulong)archetype << 32), (ulong)variant);
-            var data = new MeshData();
+            MeshData data = s_buildData;
+            data.Clear();
             switch (archetype)
             {
                 case SceneryArchetype.Broadleaf:
@@ -2244,6 +2247,27 @@ namespace Cosmimera.Bootstrap.Demo
                 for (int i = 0; i < _triangles.Length; i++)
                 {
                     _triangles[i] = new List<int>();
+                }
+            }
+
+            public void Clear()
+            {
+                if (_positions.Capacity > WeldScratchKeep * 4)
+                {
+                    _positions.TrimExcess();
+                    _normals.TrimExcess();
+                    _colors.TrimExcess();
+                    _wind.TrimExcess();
+                }
+
+                _positions.Clear();
+                _normals.Clear();
+                _colors.Clear();
+                _wind.Clear();
+                for (int i = 0; i < _triangles.Length; i++)
+                {
+                    if (_triangles[i].Capacity > WeldScratchKeep * 8) _triangles[i].TrimExcess();
+                    _triangles[i].Clear();
                 }
             }
 

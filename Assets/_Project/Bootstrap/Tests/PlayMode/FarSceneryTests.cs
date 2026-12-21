@@ -75,7 +75,6 @@ namespace Cosmimera.Bootstrap.Tests
             (FarScenery far, ScatterField field, _) = Layer(() => Planet.ToWorld(up, 0));
             field.enabled = true;
             var live = new List<(long key, float3 pos, ScatterShape shape, float size)>();
-            var properties = new MaterialPropertyBlock();
             var slots = new List<Vector2>();
             var anchors = new List<Vector3>();
             for (int step = 0; step < 2; step++)
@@ -87,20 +86,30 @@ namespace Cosmimera.Bootstrap.Tests
                 field.CopyLiveItemsForTests(live);
                 var near = new HashSet<Vector3>();
                 foreach (var item in live) near.Add((Vector3)item.pos);
+                Assert.That(Shader.GetGlobalVector("_CosmiFarFocus").w, Is.GreaterThan(0.5f));
+                var maskTex = (Texture2D)Shader.GetGlobalTexture("_CosmiFarMask");
+                Assert.That(maskTex, Is.Not.Null);
+                Material sharedMat = null;
                 int hidden = 0, visible = 0;
                 foreach (MeshFilter filter in far.GetComponentsInChildren<MeshFilter>())
                 {
                     if (!filter.name.StartsWith("FarTile_")) continue;
-                    filter.GetComponent<MeshRenderer>().GetPropertyBlock(properties);
-                    Vector4 mask = properties.GetVector("_NearMask");
+                    MeshRenderer tileRenderer = filter.GetComponent<MeshRenderer>();
+                    Assert.That(tileRenderer.HasPropertyBlock(), Is.False, "FarTile must stay SRP-Batcher compatible (no MaterialPropertyBlock)");
+                    if (sharedMat == null) sharedMat = tileRenderer.sharedMaterial;
+                    else Assert.That(tileRenderer.sharedMaterial, Is.SameAs(sharedMat), "all FarTiles must share one Material");
                     filter.sharedMesh.GetUVs(1, slots);
                     filter.sharedMesh.GetUVs(2, anchors);
                     Assert.That(slots.Count, Is.EqualTo(anchors.Count));
                     for (int i = 0; i < slots.Count; i++)
                     {
                         if (i > 0 && anchors[i] == anchors[i - 1]) continue;
-                        bool collapsed = math.frac(mask[(int)slots[i].x] * slots[i].y) >= 0.5f;
-                        Assert.That(collapsed, Is.EqualTo(near.Contains(anchors[i])));
+                        int px = Mathf.Clamp(Mathf.FloorToInt(slots[i].x * maskTex.width), 0, maskTex.width - 1);
+                        int py = Mathf.Clamp(Mathf.FloorToInt(slots[i].y * maskTex.height), 0, maskTex.height - 1);
+                        float point = maskTex.GetPixel(px, py).r;
+                        bool collapsed = point > 0.5f;
+                        Assert.That(collapsed, Is.EqualTo(near.Contains(anchors[i])),
+                            $"step={step} anchor={anchors[i]} uv={slots[i]} px=({px},{py}) point={point:F3} near={near.Contains(anchors[i])}");
                         if (collapsed) hidden++;
                         else visible++;
                     }

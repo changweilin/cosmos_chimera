@@ -4,6 +4,7 @@ using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
 using Cosmimera.Planet;
 using Unity.Mathematics;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Demo
@@ -62,6 +63,10 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int MeadowId = Shader.PropertyToID("_CosmiMeadow");
         private static readonly int BloomId = Shader.PropertyToID("_CosmiBloom");
         private static readonly int FadeId = Shader.PropertyToID("_GrassFade");
+        private static readonly ProfilerMarker BuildPendingMarker = new ProfilerMarker("GrassField.BuildPending");
+        private static readonly ProfilerMarker BuildCellMarker = new ProfilerMarker("GrassField.BuildCell");
+        private static readonly ProfilerMarker BuildNearMarker = new ProfilerMarker("GrassField.BuildNear");
+        private static readonly ProfilerMarker RebatchMarker = new ProfilerMarker("GrassField.Rebatch");
 
         internal enum Cover : byte { Clover, Fern, Rush, Rosette, Fescue }
 
@@ -135,8 +140,11 @@ namespace Cosmimera.Bootstrap.Demo
         private RenderParams _nearParams;
         private readonly Dictionary<long, Cell> _cells = new Dictionary<long, Cell>();
         private readonly HashSet<long> _wanted = new HashSet<long>();
+        private readonly List<long> _pendingBase = new List<long>();
+        private readonly List<long> _pendingNear = new List<long>();
         private readonly List<long> _scratch = new List<long>();
         private readonly Stack<Cell> _pool = new Stack<Cell>();
+        private readonly System.Diagnostics.Stopwatch _buildWatch = new System.Diagnostics.Stopwatch();
         private readonly Batches _grassBatches = new Batches();
         private readonly Batches _flowerBatches = new Batches();
         private readonly Batches _nearBatches = new Batches();
@@ -289,7 +297,8 @@ namespace Cosmimera.Bootstrap.Demo
                 _lastFocus = focus;
                 CollectWanted(_config.ToDirection(focus));
                 DropStale();
-                _pendingBuild = true;
+                QueuePending();
+                _pendingBuild = _pendingBase.Count > 0 || _pendingNear.Count > 0;
                 _dirty = true; // the near ring moved with the focus
             }
 
@@ -365,47 +374,61 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        private void QueuePending()
+        {
+            _pendingBase.Clear();
+            foreach (long key in _wanted)
+            {
+                if (!_cells.ContainsKey(key)) _pendingBase.Add(key);
+            }
+
+            _pendingNear.Clear();
+            foreach (KeyValuePair<long, Cell> pair in _cells)
+            {
+                if (!pair.Value.NearBuilt && InNearRing(pair.Value)) _pendingNear.Add(pair.Key);
+            }
+        }
+
         // A few cells per frame: the base and near layers share 25 ground samples plus boundary checks;
         // building the whole disc at once (~250 cells) would hitch on landing.
         private void BuildPending()
         {
+            using var _ = BuildPendingMarker.Auto();
             // Share the frame with scatter and terrain at a moving frontier, retain fast initial fill.
-            int budget = _wanted.Count - _cells.Count > CellsPerFrame * 2 ? CellsPerFrame : 6;
+            int budget = _pendingBase.Count > CellsPerFrame * 2 ? CellsPerFrame : 6;
             int built = 0;
-            foreach (long key in _wanted)
+            _buildWatch.Restart();
+            while (built < budget && _pendingBase.Count > 0)
             {
-                if (_cells.ContainsKey(key))
-                {
-                    continue;
-                }
+                int lastIdx = _pendingBase.Count - 1;
+                long key = _pendingBase[lastIdx];
+                _pendingBase.RemoveAt(lastIdx);
+                if (_cells.ContainsKey(key) || !_wanted.Contains(key)) continue;
 
                 Cell cell = _pool.Count > 0 ? _pool.Pop() : new Cell();
                 BuildCell(key, cell);
                 _cells[key] = cell;
+                if (!cell.NearBuilt && InNearRing(cell)) _pendingNear.Add(key);
                 _dirty = true;
-                if (++built >= budget)
-                {
-                    break;
-                }
+                built++;
+                if (built >= 3 && _buildWatch.Elapsed.TotalMilliseconds >= 4.0) break;
             }
 
             int near = 0;
-            foreach (KeyValuePair<long, Cell> pair in _cells)
+            while (near < NearCellsPerFrame && _pendingNear.Count > 0)
             {
-                Cell cell = pair.Value;
-                if (cell.NearBuilt || !InNearRing(cell))
-                {
-                    continue;
-                }
+                int lastIdx = _pendingNear.Count - 1;
+                long key = _pendingNear[lastIdx];
+                _pendingNear.RemoveAt(lastIdx);
+                if (!_cells.TryGetValue(key, out Cell cell) || cell.NearBuilt || !InNearRing(cell)) continue;
 
-                BuildNear(pair.Key, cell);
+                BuildNear(key, cell);
                 _dirty = true;
-                if (++near >= NearCellsPerFrame)
-                {
-                    break;
-                }
+                near++;
+                if (near >= 2 && _buildWatch.Elapsed.TotalMilliseconds >= 7.0) break;
             }
-            _pendingBuild = built == budget || near == NearCellsPerFrame;
+
+            _pendingBuild = _pendingBase.Count > 0 || _pendingNear.Count > 0;
         }
 
         private bool InNearRing(Cell cell) => math.distance(cell.Centre, _lastFocus) <= NearM + CellM;
@@ -424,6 +447,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void BuildCell(long key, Cell cell)
         {
+            using var _ = BuildCellMarker.Auto();
             cell.GrassCount = 0;
             cell.FlowerCount = 0;
             cell.NearCount = 0;
@@ -434,12 +458,24 @@ namespace Cosmimera.Bootstrap.Demo
             // or four metres long, especially near an edge. Use their dual basis for rise per metre.
             const int last = NearGrid - 1;
             float3 up = CubeSphere.FaceToDirection(face, u0 + span * 0.5f, v0 + span * 0.5f);
+            float minAlt = float.MaxValue;
+            float maxAlt = float.MinValue;
             for (int gy = 0; gy <= last; gy++)
                 for (int gx = 0; gx <= last; gx++)
-                    cell.Heights[gy * NearGrid + gx] =
-                        _groundAltitude(CubeSphere.FaceToDirection(face, u0 + span * gx / last, v0 + span * gy / last));
+                {
+                    float h = _groundAltitude(CubeSphere.FaceToDirection(face, u0 + span * gx / last, v0 + span * gy / last));
+                    cell.Heights[gy * NearGrid + gx] = h;
+                    if (h < minAlt) minAlt = h;
+                    if (h > maxAlt) maxAlt = h;
+                }
             float height = cell.Heights[cell.Heights.Length / 2];
             cell.Centre = _config.ToWorld(up, height);
+            if (maxAlt < MinAltitudeM - 0.3f || minAlt > _maxAltitudeM + 0.3f)
+            {
+                // Bilinear interpolation stays within [minAlt, maxAlt], so no base or near clump can pass the altitude gate.
+                cell.NearBuilt = true;
+                return;
+            }
             float3 corner = CubeSphere.FaceToDirection(face, u0, v0);
             float3 u = CubeSphere.FaceToDirection(face, u0 + span, v0) - corner;
             float3 v = CubeSphere.FaceToDirection(face, u0, v0 + span) - corner;
@@ -497,14 +533,16 @@ namespace Cosmimera.Bootstrap.Demo
             altitude = math.lerp(math.lerp(a, b, tx), math.lerp(c, d, tx), ty);
             slope = cell.GradientU * math.lerp(b - a, d - c, ty) + cell.GradientV * math.lerp(c - a, d - b, tx);
             if (math.lengthsq(slope) > MaxSlopeRise * MaxSlopeRise) return false;
-            if (math.abs(dir.y) > _maxLat || (_isClear != null && !_isClear(dir))) return false;
+            if (math.abs(dir.y) > _maxLat) return false;
             if (altitude < MinAltitudeM + 0.3f || altitude > _maxAltitudeM - 0.3f)
                 altitude = _groundAltitude(dir);
-            return altitude >= MinAltitudeM && altitude <= _maxAltitudeM;
+            if (altitude < MinAltitudeM || altitude > _maxAltitudeM) return false;
+            return _isClear == null || _isClear(dir);
         }
 
         private void BuildNear(long key, Cell cell)
         {
+            using var _ = BuildNearMarker.Auto();
             cell.NearBuilt = true;
             cell.NearCount = 0;
             cell.CoverCount = 0;
@@ -567,6 +605,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void Rebatch()
         {
+            using var _ = RebatchMarker.Auto();
             _dirty = false;
             _grassBatches.Clear();
             _flowerBatches.Clear();

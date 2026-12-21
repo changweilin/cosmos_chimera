@@ -37,7 +37,7 @@
 | V05 | 修正林地遮蔽圖的抖動與更新成本。ForestFloor、CosmiBiome.hlsl | V02、V04 | 比較 3 m 更新點與 16–24 m 淡出區，量測紋理上傳次數、耗時及邊界變化。靜止無變化時不重傳（`Logs/V05/`、`Logs/V08/fade.csv`） | ✅ |
 | V06 | 修正近距離浮草、穿坡和裸露帶。GrassField 的取樣、埋根及縮放 | V01、V03 | 以低視角跨坡、岸線、道路、岩腳與立方體面邊緣，草根貼地，路面、雪線與河床仍符合原限制（`Logs/V07/roots-control/` 與 `veg-final/root-*.png`，跨面坡度換算待審） | 🟨 |
 | V07 | 修正中遠景輪廓交接。FarScenery、FarSceneryMeshes、ToonScenery.shader | V03 | 比較近遠樹冠寬高、枯樹分叉與樹種剪影。轉身和快速移動時無明顯空窗、重複樹冠或整排升降（`Logs/V07/veg-before/`、`veg-final/`，遮罩測例見 `Logs/veg-final.xml`） | ✅ |
-| V08 | 依量測降低草地頂點、過度繪製與串流尖峰。GrassField、SceneryMeshes、FarScenery | V02、V03 | 同路線列改善前後 p95、批次與 GC。固定種子核對花叢分布、近景覆蓋及遠景輪廓，避免只靠縮短視距（`Logs/V08/comparison.md`、`Logs/vegetation-v05-v08.html`。冷啟動尖峰待追查） | 🟦 |
+| V08 | 依量測降低草地頂點、過度繪製與串流尖峰。GrassField、SceneryMeshes、FarScenery | V02、V03 | 同路線列改善前後 p95、批次與 GC。固定種子核對花叢分布、近景覆蓋及遠景輪廓，避免只靠縮短視距（`Logs/V08/comparison.md`、`Logs/V08/after-v08/`、`Logs/V08/after-lod/`；改用單一材質 `_CosmiFarMask` R8 消除 SetPass 迴歸，冷啟動 p95 -18%～-42%／GC max -71%～-81%，9,938 樣本無缺格。Deck 800p 與 GPU 像素重繪率待測） | ✅ |
 
 ## B　樹木與林下造型
 

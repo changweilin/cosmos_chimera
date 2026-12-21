@@ -238,6 +238,51 @@ namespace Cosmimera.Bootstrap.Tests
             return report.ToString();
         }
 
+        // Loads a cold-phase profiler binary log and breaks down frame 0, frame 1, and the slowest frame >= 2.
+        private static string ColdSpikeBreakdown(string rawPath)
+        {
+            var report = new StringBuilder();
+            if (!File.Exists(rawPath)) return $"no profiler log at {rawPath}\n";
+            if (!UnityEditorInternal.ProfilerDriver.LoadProfile(rawPath, false)) return $"could not load {rawPath}\n";
+            int first = UnityEditorInternal.ProfilerDriver.firstFrameIndex;
+            int last = UnityEditorInternal.ProfilerDriver.lastFrameIndex;
+            var frameMs = new List<(int frame, float ms)>();
+            for (int f = first; f <= last; f++)
+            {
+                using (var view = UnityEditorInternal.ProfilerDriver.GetHierarchyFrameDataView(f, 0,
+                           UnityEditor.Profiling.HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName,
+                           UnityEditor.Profiling.HierarchyFrameDataView.columnTotalTime, false))
+                {
+                    if (!view.valid) continue;
+                    frameMs.Add((f, view.frameTimeMs));
+                }
+            }
+
+            report.AppendLine($"frames {first}..{last}; top 6: "
+                + string.Join(", ", frameMs.OrderByDescending(x => x.ms).Take(6).Select(x => $"f{x.frame - first}({x.frame})={x.ms:F1}ms")));
+            if (frameMs.Count > 0)
+            {
+                var f0 = frameMs[0];
+                report.AppendLine($"-- cold frame 0 (profiler {f0.frame}): {f0.ms:F1} ms");
+                Breakdown(report, f0.frame, f0.ms);
+            }
+            if (frameMs.Count > 1)
+            {
+                var f1 = frameMs[1];
+                report.AppendLine($"-- cold frame 1 (profiler {f1.frame}): {f1.ms:F1} ms");
+                Breakdown(report, f1.frame, f1.ms);
+            }
+            if (frameMs.Count > 2)
+            {
+                var stream = frameMs.Skip(2).OrderByDescending(x => x.ms).First();
+                report.AppendLine($"-- slowest cold streaming frame >=2 (f{stream.frame - first}, profiler {stream.frame}): {stream.ms:F1} ms");
+                Breakdown(report, stream.frame, stream.ms);
+            }
+
+            UnityEditorInternal.ProfilerDriver.ClearAllFrames();
+            return report.ToString();
+        }
+
         // Markers taking ≥ 2 % of the frame or allocating ≥ 64 KB, indented by depth.
         private static void Breakdown(StringBuilder report, int frame, float frameMs)
         {
@@ -604,6 +649,7 @@ namespace Cosmimera.Bootstrap.Tests
 
             string outDir = PerfOutputDir();
             var frames = new StringBuilder("scenario,phase,frame,ms,grassCells,scatterPending,farPending,floorUploads\n");
+            var coldSpikes = new StringBuilder();
             var monitorGo = new GameObject("V02PerfMonitor");
             var monitor = monitorGo.AddComponent<RuntimePerformanceMonitor>();
             monitor.ApplyPreset(PerformancePreset.Desktop60);
@@ -784,6 +830,16 @@ namespace Cosmimera.Bootstrap.Tests
                         var frameMs = new List<float>(count);
                         var mainMs = new List<float>(count);
                         var renderMs = new List<float>(count);
+                        bool captureColdProfile = phaseName == "cold";
+                        string rawPath = captureColdProfile
+                            ? Path.Combine(outDir, $"_tmp-v08-cold-{spec.name}.raw")
+                            : null;
+                        if (captureColdProfile)
+                        {
+                            Profiler.logFile = Path.ChangeExtension(rawPath, null);
+                            Profiler.enableBinaryLog = true;
+                            Profiler.enabled = true;
+                        }
                         var phaseRecorders = Counters.Select(c => ProfilerRecorder.StartNew(c.category, c.counter)).ToArray();
                         using var mainRec = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread", count);
                         using var renderRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Render Thread", count);
@@ -791,25 +847,44 @@ namespace Cosmimera.Bootstrap.Tests
                         float cpuSum = 0f, gpuSum = 0f;
                         int timingCount = 0;
                         monitor.ResetCounters();
-                        for (int i = 0; i < count; i++)
+                        try
                         {
-                            if (spec.glide) StageGlide(i + 1);
-                            FrameTimingManager.CaptureFrameTimings();
-                            foreach (Camera cam in cameras)
-                                if (cam != null && cam.isActiveAndEnabled) cam.Render();
-                            yield return null;
-                            frameMs.Add(Time.unscaledDeltaTime * 1000f);
-                            streaming[i] = (grass.BuiltCellCountForTests, scatter.PendingCellCountForTests,
-                                far.PendingTileCount, scatter.ForestFloorUploadCountForTests);
-                            if (mainRec.Count > 0) mainMs.Add(mainRec.LastValue * 1e-6f);
-                            if (renderRec.Count > 0) renderMs.Add(renderRec.LastValue * 1e-6f);
-                            uint n = FrameTimingManager.GetLatestTimings((uint)timings.Length, timings);
-                            if (n > 0)
+                            for (int i = 0; i < count; i++)
                             {
-                                cpuSum += (float)timings[0].cpuFrameTime;
-                                gpuSum += (float)timings[0].gpuFrameTime;
-                                timingCount++;
+                                if (spec.glide) StageGlide(i + 1);
+                                FrameTimingManager.CaptureFrameTimings();
+                                foreach (Camera cam in cameras)
+                                    if (cam != null && cam.isActiveAndEnabled) cam.Render();
+                                yield return null;
+                                frameMs.Add(Time.unscaledDeltaTime * 1000f);
+                                streaming[i] = (grass.BuiltCellCountForTests, scatter.PendingCellCountForTests,
+                                    far.PendingTileCount, scatter.ForestFloorUploadCountForTests);
+                                if (mainRec.Count > 0) mainMs.Add(mainRec.LastValue * 1e-6f);
+                                if (renderRec.Count > 0) renderMs.Add(renderRec.LastValue * 1e-6f);
+                                uint n = FrameTimingManager.GetLatestTimings((uint)timings.Length, timings);
+                                if (n > 0)
+                                {
+                                    cpuSum += (float)timings[0].cpuFrameTime;
+                                    gpuSum += (float)timings[0].gpuFrameTime;
+                                    timingCount++;
+                                }
                             }
+                        }
+                        finally
+                        {
+                            if (captureColdProfile)
+                            {
+                                Profiler.enabled = false;
+                                Profiler.enableBinaryLog = false;
+                                Profiler.logFile = "";
+                            }
+                        }
+
+                        if (captureColdProfile)
+                        {
+                            coldSpikes.AppendLine($"=== {spec.name} (seed {spec.seed}, {spec.season}) ===");
+                            coldSpikes.Append(ColdSpikeBreakdown(rawPath));
+                            if (File.Exists(rawPath)) File.Delete(rawPath);
                         }
 
                         long gcSum = 0, gcMax = 0;
@@ -887,6 +962,7 @@ namespace Cosmimera.Bootstrap.Tests
 
             File.WriteAllText(Path.Combine(outDir, "v02-baseline.json"), JsonUtility.ToJson(report, true), new UTF8Encoding(false));
             File.WriteAllText(Path.Combine(outDir, "v08-frames.csv"), frames.ToString(), new UTF8Encoding(false));
+            File.WriteAllText(Path.Combine(outDir, "v08-cold-spikes.txt"), coldSpikes.ToString(), new UTF8Encoding(false));
             var md = new StringBuilder();
             md.AppendLine("# V02 PC Vegetation Performance Baseline");
             md.AppendLine();
