@@ -296,7 +296,8 @@ half3 CosmiFloorShadowBlend(half3 albedo, half2 floorMask, inout float shadowAtt
     // Seal direct-light bias leaks tight against roots/rocks without crushing ambient detail.
     shadowAtten *= 1.0 - floorMask.x * 0.56;
     half contactAo = 1.0 - floorMask.x * lerp(0.22, 0.36, lit);
-    half3 canopyTint = lerp(half3(1.0, 1.0, 1.0), half3(0.76, 0.85, 0.93), floorMask.y * lerp(0.50, 0.85, lit));
+    half canopy = smoothstep(0.04, 0.85, floorMask.y);
+    half3 canopyTint = lerp(half3(1.0, 1.0, 1.0), half3(0.63, 0.78, 0.94), canopy * lerp(0.48, 0.88, lit));
     return albedo * contactAo * canopyTint;
 }
 
@@ -319,9 +320,19 @@ float CosmiCanopyDapple(float3 positionWS, float3 up, float3 sunDir, half2 floor
 
     float n1 = CosmiNoise(q * 0.95);
     float n2 = CosmiNoise(q * 2.15 + float3(11.3, 4.7, -8.1));
-    float spots = smoothstep(0.50, 0.72, n1 * 0.62 + n2 * 0.38);
+    // Broad openings carry smaller, sharper pools of direct sun. Keep the penumbra cool.
+    float opening = smoothstep(0.32, 0.68, n1);
+    float spots = opening * smoothstep(0.38, 0.65, n2 + (opening - 0.5) * 0.24);
     float canopyGate = smoothstep(0.10, 0.45, floorMask.y) * (1.0 - floorMask.x * 0.75);
-    return spots * canopyGate * sunGate * cloudGate * shadowAtten;
+    return (spots - 0.16) * canopyGate * sunGate * cloudGate * shadowAtten;
+}
+
+half3 CosmiCanopyLight(half3 lit, half3 albedo, half3 lightColor, float dapple)
+{
+    half3 shade = lit * half3(1.0, 0.80, 0.42) * min(dapple, 0.0);
+    half headroom = saturate(1.15 - max(lit.r, max(lit.g, lit.b)));
+    half3 sun = albedo * lightColor * half3(1.18, 1.04, 0.65) * (max(dapple, 0.0) * 0.82 * headroom);
+    return lit + shade + sun;
 }
 
 // Cel ramp with a soft edge: `bands` flat steps (vision.md: 2–3 階柔和明暗) joined by a narrow smoothstep instead

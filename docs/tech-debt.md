@@ -4,6 +4,7 @@
 
 | 來源 | ID | 嚴重度 | 內容 |
 |---|---|---|---|
+| 植被 V10／V17 | V10-M1 | med | PC 暴風林 warm p95 從 21.98 增至 24.53 ms，密林從 21.68 增至 22.00 ms（`Logs/V09-V18/perf-v3/`、`perf-v6/`）。V34 重測 PC 與 Deck，分別量測葉面幾何、曲線裁切和陰影成本，確認中距離簡化能否保留輪廓。 |
 | 植被 PlayMode | V01–V04-M1 | med | Unity 關閉時回報 Persistent 配置未釋放。V01 修改前後各 64 筆，V03 8 筆，V04 4 筆。見 `Logs/V01/04d1789c-recheck/run.log` 與 `Logs/V0{1,3,4}/grounded/run.log`。需開啟原生配置堆疊並逐場次比對，確認來源及是否隨換星累積。 |
 | `docs/decisions/ADR-0007-generation-reproducibility.md` | Q-T12-R1 | med | 聚落選址（地塊遷移、工廠、`FindFlatAnchor`、大廳星球）依浮點坡度門檻，跨後端可能翻轉（Q-T12 定案 D：ADR 例外）；P6 握手比對 `SettlementPlanner.Hash`，不一致時改用主機下發的版面 |
 | `P0-07a` | P0-07a-G3 | low | `DungeonPlannerTests` 洪水測試以 `gateBoundSq` 跳過 `locksClosed` 查詢、耦合 `WallView` 單一門栓實作 |

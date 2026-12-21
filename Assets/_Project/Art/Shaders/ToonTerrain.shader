@@ -681,7 +681,7 @@ Shader "Cosmimera/ToonTerrain"
                 if (floorMask.y > 0.08)
                 {
                     float dapple = CosmiCanopyDapple(i.positionWS, g.up, light.direction, floorMask, cloudLight, light.shadowAttenuation);
-                    lit += albedo * light.color * half3(1.12, 1.06, 0.78) * (dapple * 0.38);
+                    lit = CosmiCanopyLight(lit, albedo, light.color, dapple);
                 }
                 lit += CosmiPointLights(albedo, n, i.positionWS, i.positionCS);
                 return half4(CosmiAtmosphere(lit + glow, i.positionWS, i.fog, light.direction), 1);

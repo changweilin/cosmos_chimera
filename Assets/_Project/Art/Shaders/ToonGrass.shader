@@ -316,10 +316,10 @@ Shader "Cosmimera/ToonGrass"
                 }
 
                 // V17: Wind-synced canopy dappled light on grass & ferns under trees.
-                float dapple = CosmiCanopyDapple(i.positionWS, up, light.direction, i.floorMask, i.upAndCloud.w, light.shadowAttenuation);
-                if (dapple > 0.001)
+                if (i.floorMask.y > 0.08)
                 {
-                    lit += albedo * light.color * half3(1.12, 1.06, 0.78) * (dapple * 0.36);
+                    float dapple = CosmiCanopyDapple(i.positionWS, up, light.direction, i.floorMask, i.upAndCloud.w, light.shadowAttenuation);
+                    lit = CosmiCanopyLight(lit, albedo, light.color, dapple);
                 }
 
                 return half4(CosmiAtmosphere(lit, i.positionWS, i.fogAndTip.x, light.direction), 1);

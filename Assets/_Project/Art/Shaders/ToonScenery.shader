@@ -50,7 +50,22 @@ Shader "Cosmimera/ToonScenery"
             half4 color : COLOR;
             float2 wind : TEXCOORD1;
             float3 anchor : TEXCOORD2; // far layer only: the item's ground point, in object space
+            float2 leaf : TEXCOORD3; // lateral offset, 1 + distance along blade. Zero outside crown blades.
         };
+
+        float2 LeafCoordinates(Attributes i)
+        {
+            // Unity may bind UV0 to missing channels on primitives. Only crown materials carry the profile.
+            return _Translucency > 0.001 && _FarFade.y < 0.5 && i.leaf.y >= 1.0 ? i.leaf : 0.0;
+        }
+
+        void ClipLeaf(float2 leaf)
+        {
+            if (leaf.y < 0.5) return;
+            float t = leaf.y - 1.0;
+            float width = 4.0 * t * (1.0 - t) * (1.14 - 0.28 * t);
+            clip(width - abs(leaf.x));
+        }
 
         // World position after wind. Shared by the lit and shadow passes so a swaying crown and its shadow move as one.
         float3 SceneryWorld(Attributes i)
@@ -166,12 +181,14 @@ Shader "Cosmimera/ToonScenery"
                 float4 normalAndY : TEXCOORD0; // xyz = world normal, w = object-space Y (contact AO anchor)
                 float3 positionWS : TEXCOORD1;
                 float4 paint : TEXCOORD2; // xyz = object-space position in metres (pattern anchor), w = fog factor
+                float2 leaf : TEXCOORD3;
                 half4 color : COLOR;
             };
 
             Varyings Vert(Attributes i)
             {
                 Varyings o;
+                o.leaf = LeafCoordinates(i);
                 float3 ws = SceneryWorld(i);
                 o.positionWS = ws;
                 o.positionCS = TransformWorldToHClip(ws);
@@ -195,6 +212,7 @@ Shader "Cosmimera/ToonScenery"
 
             half4 Frag(Varyings i) : SV_Target
             {
+                ClipLeaf(i.leaf);
                 float3 n = normalize(i.normalAndY.xyz);
                 float3 view = normalize(_WorldSpaceCameraPos - i.positionWS);
                 half accentMask = saturate(1.0 - i.color.a);
@@ -202,6 +220,10 @@ Shader "Cosmimera/ToonScenery"
                 half3 albedo = _BaseColor.rgb;
                 albedo = lerp(albedo, _Accent.rgb, accentMask * _Accent.a);
                 albedo *= i.color.rgb;
+                // Soften the central vein below pixel size to avoid flicker in distant crowns.
+                float veinPixel = max(fwidth(i.leaf.x), 0.001);
+                float vein = 1.0 - smoothstep(0.0, 0.045 + veinPixel, abs(i.leaf.x));
+                albedo *= 1.0 + half3(0.21, 0.15, 0.045) * vein * saturate(1.0 - veinPixel * 5.0) * step(0.5, i.leaf.y);
                 // Two flat brush tones (the terrain's own painterly patches, CosmiBiome.hlsl) instead of a gradient.
                 float patch = CosmiNoise(i.paint.xyz * 1.9) * 0.7 + CosmiNoise(i.paint.xyz * 6.1 + 5.0) * 0.3;
                 albedo *= lerp(0.93, 1.06, smoothstep(0.42, 0.58, patch));
@@ -349,8 +371,16 @@ Shader "Cosmimera/ToonScenery"
             float3 _LightDirection;
             float3 _LightPosition;
 
-            float4 Vert(Attributes i) : SV_POSITION
+            struct ShadowVaryings
             {
+                float4 positionCS : SV_POSITION;
+                float2 leaf : TEXCOORD0;
+            };
+
+            ShadowVaryings Vert(Attributes i)
+            {
+                ShadowVaryings o;
+                o.leaf = LeafCoordinates(i);
                 float3 ws = SceneryWorld(i);
                 float3 n = TransformObjectToWorldNormal(i.normalOS);
             #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
@@ -364,10 +394,15 @@ Shader "Cosmimera/ToonScenery"
             #else
                 cs.z = max(cs.z, UNITY_NEAR_CLIP_VALUE);
             #endif
-                return cs;
+                o.positionCS = cs;
+                return o;
             }
 
-            half4 Frag() : SV_Target { return 0; }
+            half4 Frag(ShadowVaryings i) : SV_Target
+            {
+                ClipLeaf(i.leaf);
+                return 0;
+            }
             ENDHLSL
         }
     }

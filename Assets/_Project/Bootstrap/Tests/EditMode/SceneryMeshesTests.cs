@@ -230,6 +230,27 @@ namespace Cosmimera.Bootstrap.Tests
 
         [TestCase(SceneryArchetype.Broadleaf)]
         [TestCase(SceneryArchetype.Birch)]
+        [TestCase(SceneryArchetype.Willow)]
+        public void Leaf_outline_coordinates_survive_welding_without_clipping_wood(SceneryArchetype archetype)
+        {
+            Mesh mesh = Build(archetype, 0);
+            Vector2[] leaf = mesh.uv4;
+            Assert.That(leaf.Length, Is.EqualTo(mesh.vertexCount));
+            foreach (int v in mesh.GetTriangles(0)) Assert.That(leaf[v], Is.EqualTo(Vector2.zero));
+            int[] triangles = mesh.GetTriangles(1);
+            int blades = 0;
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                bool clipped = leaf[triangles[i]].y >= 1f;
+                for (int k = 1; k < 3; k++)
+                    Assert.That(leaf[triangles[i + k]].y >= 1f, Is.EqualTo(clipped));
+                if (clipped) blades++;
+            }
+            Assert.That(blades, Is.Positive);
+        }
+
+        [TestCase(SceneryArchetype.Broadleaf)]
+        [TestCase(SceneryArchetype.Birch)]
         public void V09_V10_tree_bark_shows_root_moss_gradient_and_crown_depth_alpha(SceneryArchetype archetype)
         {
             Mesh mesh = Build(archetype, 0);

@@ -1126,39 +1126,50 @@ namespace Cosmimera.Bootstrap.Demo
             Tube(wood, new[] { start, end }, 3, (i, _) => radius * (i == 0 ? 1f : 0.35f), BarkColor);
         }
 
-        // PA-05-02 (P1): Streamlined 8-vertex (4 per side, 4 tris) diamond leaf cluster (-20% verts, -50% tris vs 10v/8t)
-        // while preserving back-face culling, silhouette, camber lift and UV1 wind sway.
+        // Rounded shoulders and tapered tips share the same silhouette in the colour and shadow passes.
         private static void CrownBlade(Part part, float3 root, float angle, float length, float droop,
             float widthRatio, float tone, float phase, float roll = 0f, float depthAlpha = -1f)
         {
             float3 axis = new float3(math.cos(angle), droop, math.sin(angle)) * length;
-            float3 middle = root + axis * 0.44f;
             float3 wideBase = Across(angle);
-            float3 upBase = new float3(0f, 1f, 0f);
             if (math.abs(roll) > 1e-4f)
             {
                 float3 axisDir = math.normalizesafe(axis, new float3(1f, 0f, 0f));
                 quaternion qRoll = quaternion.AxisAngle(axisDir, roll);
                 wideBase = math.mul(qRoll, wideBase);
-                upBase = math.mul(qRoll, upBase);
             }
 
-            float3 wide = wideBase * (length * widthRatio);
-            float3 fold = upBase * (length * 0.11f);
-            float3 camber = fold * 0.45f;
+            float3 normal = math.normalize(math.cross(wideBase, axis));
+            float curl = math.sin(angle * 3f + phase * 6.28f);
+            float3 wide = wideBase * (length * widthRatio * 0.81f);
+            float3 camber = normal * (length * (0.085f + 0.035f * curl)) + wide * (0.18f * curl);
             float2 wind = Wind(root.y, math.length(root.xz), phase);
-            float2 tipWind = Wind(root.y + axis.y, math.length(root.xz), phase);
+            float2 tipWind = Wind(root.y + axis.y, math.length((root + axis).xz), phase);
             float stemA = depthAlpha >= 0f ? math.clamp(depthAlpha + 0.16f, 0.40f, 0.95f) : 1f;
             float midA = depthAlpha >= 0f ? math.clamp(depthAlpha + 0.04f, 0.40f, 0.95f) : 0.84f;
             float tipA = depthAlpha >= 0f ? math.clamp(depthAlpha - 0.10f, 0.40f, 0.95f) : 0.62f;
             for (int face = 0; face < 2; face++)
             {
-                float3 inside = middle + fold * (face == 0 ? -3f : 3f);
-                int stem = part.Add(root, Tint(tone * 0.85f, stemA), wind);
-                int left = part.Add(middle - wide + camber, Tint(tone * 1.02f, midA), wind);
-                int right = part.Add(middle + wide + camber, Tint(tone * 1.02f, midA), wind);
-                int tip = part.Add(root + axis, Tint(tone * 1.05f, tipA), tipWind);
-                part.Tri(stem, left, right, inside);
+                float3 inside = root + axis * 0.5f + normal * (face == 0 ? -length : length);
+                int left = part.Add(root, Tint(tone * 0.85f, stemA), wind, new float2(0f, 1f));
+                int right = left;
+                // Two strips bound the parabolic outline evaluated in ToonScenery.
+                for (int row = 0; row < 2; row++)
+                {
+                    float t = row == 0 ? 0.22f : 0.71f;
+                    float3 centre = root + axis * t + camber * (4f * t * (1f - t));
+                    float radius = row == 0 ? 1.12f : 1.05f;
+                    float3 span = wide * radius;
+                    float2 sway = math.lerp(wind, tipWind, t);
+                    float shade = tone * (0.92f + 0.16f * t);
+                    int a = part.Add(centre - span, Tint(shade * (1f - 0.06f * curl), midA), sway, new float2(-radius, 1f + t));
+                    int b = part.Add(centre + span, Tint(shade * (1f + 0.06f * curl), midA), sway, new float2(radius, 1f + t));
+                    part.Tri(left, a, b, inside);
+                    if (row > 0) part.Tri(left, b, right, inside);
+                    left = a;
+                    right = b;
+                }
+                int tip = part.Add(root + axis, Tint(tone * 1.05f, tipA), tipWind, new float2(0f, 2f));
                 part.Tri(tip, right, left, inside);
             }
         }
@@ -2442,8 +2453,13 @@ namespace Cosmimera.Bootstrap.Demo
             public readonly List<int> T = new List<int>();
             public readonly List<float> FaceTone = new List<float>(); // per triangle; empty = 1
 
-            public int Add(float3 position, Color color, float2 wind)
+            private List<float2> _leaf;
+            internal float2 Leaf(int index) => _leaf == null ? default : _leaf[index];
+
+            public int Add(float3 position, Color color, float2 wind, float2 leaf = default)
             {
+                if (_leaf == null && leaf.y > 0f) _leaf = new List<float2>(new float2[P.Count]);
+                _leaf?.Add(leaf);
                 P.Add(position);
                 C.Add(color);
                 W.Add(wind);
@@ -2487,6 +2503,7 @@ namespace Cosmimera.Bootstrap.Demo
             private readonly List<Vector3> _normals = new List<Vector3>();
             private readonly List<Color> _colors = new List<Color>();
             private readonly List<Vector2> _wind = new List<Vector2>();
+            private List<Vector2> _leaf;
             private readonly List<int>[] _triangles;
             private readonly int _fixedSubMeshes;
 
@@ -2516,6 +2533,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _normals.Clear();
                 _colors.Clear();
                 _wind.Clear();
+                _leaf = null;
                 for (int i = 0; i < _triangles.Length; i++)
                 {
                     if (_triangles[i].Capacity > WeldScratchKeep * 8) _triangles[i].TrimExcess();
@@ -2538,7 +2556,7 @@ namespace Cosmimera.Bootstrap.Demo
                 int first = _positions.Count;
                 for (int i = 0; i < part.P.Count; i++)
                 {
-                    Push(part.P[i], math.normalizesafe(normals[i], new float3(0f, 1f, 0f)), part.C[i], part.W[i], finish);
+                    Push(part.P[i], math.normalizesafe(normals[i], new float3(0f, 1f, 0f)), part.C[i], part.W[i], part.Leaf(i), finish);
                 }
 
                 foreach (int index in part.T)
@@ -2670,7 +2688,7 @@ namespace Cosmimera.Bootstrap.Demo
                         c.g = math.min(c.g * scale, 1.29f);
                         c.b = math.min(c.b * scale, 1.29f);
                         _triangles[subMesh].Add(_positions.Count);
-                        Push(part.P[v], math.normalizesafe(sum, flat), c, part.W[v], finish);
+                        Push(part.P[v], math.normalizesafe(sum, flat), c, part.W[v], part.Leaf(v), finish);
                     }
                 }
 
@@ -2690,8 +2708,10 @@ namespace Cosmimera.Bootstrap.Demo
             private static float3 FaceNormal(Part part, int t) =>
                 math.cross(part.P[part.T[t + 1]] - part.P[part.T[t]], part.P[part.T[t + 2]] - part.P[part.T[t]]);
 
-            private void Push(float3 position, float3 normal, Color color, float2 wind, Finish finish)
+            private void Push(float3 position, float3 normal, Color color, float2 wind, float2 leaf, Finish finish)
             {
+                if (_leaf == null && leaf.y > 0f) _leaf = new List<Vector2>(new Vector2[_positions.Count]);
+                _leaf?.Add(leaf);
                 if (finish != null)
                 {
                     (normal, color) = finish(position, normal, color);
@@ -2719,6 +2739,7 @@ namespace Cosmimera.Bootstrap.Demo
                 mesh.SetNormals(_normals);
                 mesh.SetColors(_colors);
                 mesh.SetUVs(1, _wind);
+                if (_leaf != null) mesh.SetUVs(3, _leaf);
                 mesh.subMeshCount = _fixedSubMeshes > 0 ? _fixedSubMeshes : _triangles[1].Count > 0 ? 2 : 1;
                 for (int s = 0; s < mesh.subMeshCount; s++)
                 {
@@ -2764,7 +2785,7 @@ namespace Cosmimera.Bootstrap.Demo
                 int count = 0;
                 for (int v = 0; v < n; v++)
                 {
-                    var key = new WeldKey(_positions[v], _normals[v], _colors[v], _wind[v]);
+                    var key = new WeldKey(_positions[v], _normals[v], _colors[v], _wind[v], _leaf?[v] ?? default);
                     if (!seen.TryGetValue(key, out int kept))
                     {
                         kept = count++;
@@ -2773,6 +2794,7 @@ namespace Cosmimera.Bootstrap.Demo
                         _normals[kept] = _normals[v];
                         _colors[kept] = _colors[v];
                         _wind[kept] = _wind[v];
+                        if (_leaf != null) _leaf[kept] = _leaf[v];
                     }
 
                     remap[v] = kept;
@@ -2786,6 +2808,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _normals.RemoveRange(count, n - count);
                 _colors.RemoveRange(count, n - count);
                 _wind.RemoveRange(count, n - count);
+                _leaf?.RemoveRange(count, n - count);
                 foreach (List<int> list in _triangles)
                 {
                     for (int i = 0; i < list.Count; i++) list[i] = remap[list[i]];
@@ -2799,8 +2822,11 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 private readonly int _p0, _p1, _p2, _n0, _n1, _n2, _c0, _c1, _c2, _c3, _w0, _w1;
 
-                public WeldKey(Vector3 p, Vector3 n, Color c, Vector2 w)
+                private readonly Vector2 _leaf;
+
+                public WeldKey(Vector3 p, Vector3 n, Color c, Vector2 w, Vector2 leaf)
                 {
+                    _leaf = leaf;
                     _p0 = BitConverter.SingleToInt32Bits(p.x);
                     _p1 = BitConverter.SingleToInt32Bits(p.y);
                     _p2 = BitConverter.SingleToInt32Bits(p.z);
@@ -2816,7 +2842,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 public bool Equals(WeldKey o) =>
-                    _p0 == o._p0 && _p1 == o._p1 && _p2 == o._p2 && _n0 == o._n0 && _n1 == o._n1 && _n2 == o._n2
+                    _leaf.Equals(o._leaf) && _p0 == o._p0 && _p1 == o._p1 && _p2 == o._p2 && _n0 == o._n0 && _n1 == o._n1 && _n2 == o._n2
                     && _c0 == o._c0 && _c1 == o._c1 && _c2 == o._c2 && _c3 == o._c3 && _w0 == o._w0 && _w1 == o._w1;
 
                 public override bool Equals(object obj) => obj is WeldKey k && Equals(k);
@@ -2836,7 +2862,8 @@ namespace Cosmimera.Bootstrap.Demo
                         h = h * 31 + _c2;
                         h = h * 31 + _c3;
                         h = h * 31 + _w0;
-                        return h * 31 + _w1;
+                        h = h * 31 + _w1;
+                        return h * 31 + _leaf.GetHashCode();
                     }
                 }
             }
