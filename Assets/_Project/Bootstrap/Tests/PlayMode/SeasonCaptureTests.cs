@@ -77,7 +77,7 @@ namespace Cosmimera.Bootstrap.Tests
             return dir;
         }
 
-        private static long FindNoonMs(float3 dir)
+        internal static long FindNoonMs(float3 dir)
         {
             long bestMs = 0;
             int bestElev = int.MinValue;
@@ -99,7 +99,7 @@ namespace Cosmimera.Bootstrap.Tests
         private static float[] Arr(float3 v) => new[] { v.x, v.y, v.z };
         private static float[] Arr(Quaternion q) => new[] { q.x, q.y, q.z, q.w };
 
-        private static bool FindForestStamp(PlanetConfig config, PlanetTypeDef type, out ulong seed, out float3 dir,
+        internal static bool FindForestStamp(PlanetConfig config, PlanetTypeDef type, out ulong seed, out float3 dir,
             out float3 toward, out float tanHalf)
         {
             seed = 0;
@@ -152,6 +152,8 @@ namespace Cosmimera.Bootstrap.Tests
             for (int f = 0; f < 10; f++) yield return null;
             while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < deadline) yield return null;
             for (int f = 0; f < extraFrames; f++) yield return null;
+            // Streaming waits consume a variable number of physics and simulation ticks.
+            session.PlaceCharacterForTests(target, 0f);
         }
 
         private static void WriteHtmlIndex(string dir, CaptureManifest manifest)
@@ -263,8 +265,8 @@ namespace Cosmimera.Bootstrap.Tests
                         file = file,
                         season = season.ToString(),
                         label = label,
-                        weather = "Clear",
-                        simTimeMs = simTimeMs,
+                        weather = session.CaptureWeatherForTests.BaseKind.ToString(),
+                        simTimeMs = session.NowMsForTests,
                         playerPos = Arr(session.PlayerPositionForTests),
                         cameraPos = Arr(session.CameraPositionForTests),
                         cameraRot = Arr(session.CameraRotationForTests),
@@ -289,6 +291,7 @@ namespace Cosmimera.Bootstrap.Tests
                     .First();
                 session.CaptureTreeForTests(Path.Combine(logs, name), tree.transform);
                 Record(name + "-tree.png", "tree", tree.transform.parent);
+                session.CaptureRootsForTests(Path.Combine(logs, name), tree.transform);
                 Record(name + "-roots.png", "roots", tree.transform.parent);
                 session.CaptureBacklitTreeForTests(Path.Combine(logs, name + "-backlit.png"), tree.transform);
                 Record(name + "-backlit.png", "backlit", tree.transform.parent);

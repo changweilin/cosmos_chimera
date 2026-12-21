@@ -4,6 +4,7 @@
 
 | 來源 | ID | 嚴重度 | 內容 |
 |---|---|---|---|
+| 植被 PlayMode | V01–V04-M1 | med | Unity 關閉時回報 Persistent 配置未釋放。V01 修改前後各 64 筆，V03 8 筆，V04 4 筆。見 `Logs/V01/04d1789c-recheck/run.log` 與 `Logs/V0{1,3,4}/grounded/run.log`。需開啟原生配置堆疊並逐場次比對，確認來源及是否隨換星累積。 |
 | `docs/decisions/ADR-0007-generation-reproducibility.md` | Q-T12-R1 | med | 聚落選址（地塊遷移、工廠、`FindFlatAnchor`、大廳星球）依浮點坡度門檻，跨後端可能翻轉（Q-T12 定案 D：ADR 例外）；P6 握手比對 `SettlementPlanner.Hash`，不一致時改用主機下發的版面 |
 | `P0-07a` | P0-07a-G3 | low | `DungeonPlannerTests` 洪水測試以 `gateBoundSq` 跳過 `locksClosed` 查詢、耦合 `WallView` 單一門栓實作 |
 | `P3-21 / P3-27` | P3-21-O2～O4／P3-27-O1 | low | 訓練家／生成點／區域牆不避作物田；煙草／樟樹田收成列只回 NoPool；收成紀錄只存本機（P6）；額外原礦依收成順序挑 |

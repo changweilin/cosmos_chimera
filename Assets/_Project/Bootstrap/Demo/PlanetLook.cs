@@ -632,6 +632,9 @@ namespace Cosmimera.Bootstrap.Demo
         private Color _night;
         private float _dayLengthS;
         private long _simMs;
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        internal long? SolarTimeForTests { get; set; }
+#endif
         private float _sinceSimS;
         private float _cloudCover = 0.42f;
         private float _wind = 1f;
@@ -1019,6 +1022,9 @@ namespace Cosmimera.Bootstrap.Demo
             // so day phases in the rules match what is on screen. Frame time only interpolates between 50 ms ticks.
             _sinceSimS = math.min(_sinceSimS + Time.deltaTime, 0.1f);
             double turns = (_simMs + _sinceSimS * 1000.0) / (_dayLengthS * 1000.0);
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            if (SolarTimeForTests.HasValue) turns = SolarTimeForTests.Value / (_dayLengthS * 1000.0);
+#endif
             float angle = (float)((turns - math.floor(turns)) * 2.0 * math.PI_DBL);
             var toSun = new float3(math.cos(angle), 0f, math.sin(angle));
             _sun.transform.rotation = Quaternion.LookRotation(-(Vector3)toSun, (Vector3)_poleAxis);

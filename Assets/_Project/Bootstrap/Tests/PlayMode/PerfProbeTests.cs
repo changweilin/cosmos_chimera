@@ -622,7 +622,7 @@ namespace Cosmimera.Bootstrap.Tests
                 preset = monitor.ActivePreset.ToString(),
                 renderScale = urp != null ? urp.renderScale : 1f,
                 shadowDistanceM = urp != null ? urp.shadowDistance : 0f,
-                note = "Editor GPU batchmode relative baseline on local PC; Steam Deck 800p hardware not yet measured.",
+                note = "Editor GPU batchmode on local PC. Cold = first 30 probe frames after landing. Warm = 180 frames after settling. Glide = 14 m above terrain, 0.333 m/frame. Steam Deck 800p unmeasured.",
             };
 
             (string name, ulong seed, Season season, float3 dir, float3 right, bool storm, bool glide)[] specs =
@@ -694,8 +694,14 @@ namespace Cosmimera.Bootstrap.Tests
                     float3 tangent = math.normalize(spec.right - math.dot(spec.right, spec.dir) * spec.dir);
                     long noonMs = FindNoonMsForV02(spec.dir);
                     session.SetSimulationTimeForTests(noonMs);
-                    if (!spec.glide) session.AimGroundForTests(tangent, 12f, 5f);
-                    else session.AimGroundForTests(tangent, 14f, 22f);
+                    void StageGlide(int frame)
+                    {
+                        float3 gdir = math.normalize(spec.dir + tangent * (frame * 0.333f / RadiusM));
+                        session.PlaceCharacterForTests(gdir, 14f);
+                        session.AimGroundForTests(tangent, 14f, 9f);
+                    }
+                    if (spec.glide) StageGlide(0);
+                    else session.AimGroundForTests(tangent, 12f, 5f);
 
                     Camera[] cameras = Camera.allCameras;
                     var prev = new RenderTexture[cameras.Length];
@@ -779,17 +785,10 @@ namespace Cosmimera.Bootstrap.Tests
                         using var gcRec = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", count);
                         float cpuSum = 0f, gpuSum = 0f;
                         int timingCount = 0;
-                        float glideArc = 0f;
                         monitor.ResetCounters();
                         for (int i = 0; i < count; i++)
                         {
-                            if (spec.glide)
-                            {
-                                glideArc += 0.333f / RadiusM;
-                                float3 gdir = math.normalize(spec.dir + tangent * glideArc);
-                                session.PlaceCharacterForTests(gdir);
-                                session.AimGroundForTests(tangent, 14f, 22f);
-                            }
+                            if (spec.glide) StageGlide(i + 1);
                             FrameTimingManager.CaptureFrameTimings();
                             foreach (Camera cam in cameras)
                                 if (cam != null && cam.isActiveAndEnabled) cam.Render();
@@ -826,10 +825,12 @@ namespace Cosmimera.Bootstrap.Tests
                     PhaseMetrics cold = null, warm = null;
                     yield return RunPhase("cold", 30, m => cold = m);
 
+                    if (spec.glide) StageGlide(0);
                     float settleDeadline = Time.realtimeSinceStartup + 30f;
                     while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < settleDeadline) yield return null;
                     for (int f = 0; f < 60; f++)
                     {
+                        if (spec.glide) StageGlide(0);
                         foreach (Camera cam in cameras)
                             if (cam != null && cam.isActiveAndEnabled) cam.Render();
                         yield return null;

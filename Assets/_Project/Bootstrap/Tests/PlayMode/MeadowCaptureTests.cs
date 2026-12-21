@@ -35,6 +35,8 @@ namespace Cosmimera.Bootstrap.Tests
             public string file;
             public string planetType;
             public string label;
+            public string weather;
+            public long simTimeMs;
             public float[] playerPos;
             public float[] cameraPos;
             public float[] cameraRot;
@@ -215,8 +217,13 @@ namespace Cosmimera.Bootstrap.Tests
                 while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < deadline) yield return null;
                 for (int f = 0; f < 60; f++) yield return null;
 
-                RenderSettings.fogStartDistance = 120f;
-                RenderSettings.fogEndDistance = 700f;
+                void AlignShot(float3 direction)
+                {
+                    session.PlaceCharacterForTests(direction, 0f);
+                    RenderSettings.fogStartDistance = 120f;
+                    RenderSettings.fogEndDistance = 700f;
+                }
+                AlignShot(spot);
                 string name = "meadow-" + typeId.Replace("_planet", "");
                 GrassField grass = session.GetComponent<GrassField>();
                 Debug.Log($"MEADOW {typeId} clumps={grass.InstanceCount} near={grass.NearCount} flowers={grass.FlowerCount} cover={grass.CoverCount}");
@@ -240,6 +247,8 @@ namespace Cosmimera.Bootstrap.Tests
                         file = file,
                         planetType = typeId,
                         label = label,
+                        weather = session.CaptureWeatherForTests.BaseKind.ToString(),
+                        simTimeMs = session.NowMsForTests,
                         playerPos = Arr(session.PlayerPositionForTests),
                         cameraPos = Arr(session.CameraPositionForTests),
                         cameraRot = Arr(session.CameraRotationForTests),
@@ -263,6 +272,7 @@ namespace Cosmimera.Bootstrap.Tests
                     session.PreviewClimateForTests(WeatherDynamics.Resolve(values), deposits);
                     yield return null;
                     yield return null;
+                    AlignShot(spot);
                     var weather = Shader.GetGlobalVector("_CosmiSceneryWeather");
                     Assert.That(weather.x, Is.GreaterThanOrEqualTo(deposits[1] * 0.001f));
                     Assert.That(weather.y, Is.GreaterThanOrEqualTo(deposits[0] * 0.001f));
@@ -279,6 +289,7 @@ namespace Cosmimera.Bootstrap.Tests
                             yield return null;
                             yield return null;
                             string coverFile = $"cover-{kind}.png";
+                            AlignShot(spot);
                             session.CaptureSwardForTests(Path.Combine(logs, coverFile), along, 0.88f);
                             Record(coverFile, coverFile);
                         }
@@ -298,8 +309,7 @@ namespace Cosmimera.Bootstrap.Tests
                         session.PlaceCharacterForTests(wp);
                         yield return new WaitForFixedUpdate();
                         for (int f = 0; f < 15; f++) yield return null;
-                        RenderSettings.fogStartDistance = 120f;
-                        RenderSettings.fogEndDistance = 700f;
+                        AlignShot(wp);
                         string routeFile = $"{name}-route-{i:00}.png";
                         session.CaptureGroundForTests(Path.Combine(logs, routeFile), tangent, 7f, 2.4f);
                         Record(routeFile, $"route-{i:00}");

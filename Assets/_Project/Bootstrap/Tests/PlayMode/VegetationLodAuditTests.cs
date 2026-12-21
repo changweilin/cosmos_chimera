@@ -27,6 +27,20 @@ namespace Cosmimera.Bootstrap.Tests
         private const string Shaders = "Assets/_Project/Art/Shaders/";
         private const float RadiusM = 640f;
         private const CreatureStage Stage = CreatureStage.Adult;
+        private float _previousDelta;
+        private RunSession _session;
+
+        [SetUp]
+        public void SaveClock() => _previousDelta = Time.captureDeltaTime;
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            Time.captureDeltaTime = _previousDelta;
+            if (_session != null) Object.Destroy(_session.gameObject);
+            yield return null;
+            yield return null;
+        }
 
         [System.Serializable]
         private sealed class ModeReport
@@ -50,6 +64,7 @@ namespace Cosmimera.Bootstrap.Tests
             public float maxChordVsArcDeltaM;
             public int maxPendingFarTiles;
             public int farBacklogSamples;
+            public int peakOuterFadeTrees;
         }
 
         [System.Serializable]
@@ -108,23 +123,10 @@ namespace Cosmimera.Bootstrap.Tests
                 Load<TextAsset>(Copy + "quest-templates.json").text, Load<TextAsset>(Copy + "boss-epithets.json").text);
             var config = new PlanetConfig(RadiusM, float3.zero);
 
-            ulong seed = 0;
-            float3 originDir = default, right = default;
-            for (ulong s = 1; s <= 80 && seed == 0; s++)
-            {
-                using PlanetTemplates t = TemplatePlanner.Build(config, s, type.TerrainTags, BossDraw.SizeFor(Stage));
-                for (int i = 0; i < t.StampIds.Count; i++)
-                {
-                    TemplateStamp st = t.View.Stamp(i);
-                    if (LandformSynth.KindOf(t.StampIds[i]) == "forest" && math.abs(st.Center.y) < 0.5f && !t.View.IsSea(st.Center))
-                    {
-                        seed = s; originDir = st.Center; right = st.Right; break;
-                    }
-                }
-            }
-            Assert.That(seed, Is.Not.EqualTo(0UL), "no forest stamp found in seeds 1..80");
+            Assert.That(SeasonCaptureTests.FindForestStamp(config, type, out ulong seed, out float3 originDir,
+                out float3 right, out _), Is.True, "no forest stamp found in seeds 1..80");
 
-            var session = new GameObject("RunV03Audit").AddComponent<RunSession>();
+            var session = _session = new GameObject("RunV03Audit").AddComponent<RunSession>();
             session.Configure(copy, CombatBalance.FromJson(balanceJson),
                 Load<InputActionAsset>("Assets/_Project/Settings/Input/InputSystem_Actions.inputactions"),
                 Load<Material>("Assets/_Project/Bootstrap/SandboxTerrain.mat"),
@@ -144,6 +146,9 @@ namespace Cosmimera.Bootstrap.Tests
             while (!session.StartedForTests && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.That(session.StartedForTests, Is.True);
             session.SuspendCameraForTests();
+            long noon = SeasonCaptureTests.FindNoonMs(originDir);
+            session.SetSimulationTimeForTests(noon);
+            session.PreviewClimateForTests(WeatherDynamics.Resolve(new int[WeatherField.AttrCount]), new int[4]);
 
             float3 cur = session.DirectionForTests(session.PlayerPositionForTests);
             for (int h = 0; h < 8 && math.dot(cur, originDir) < 0.9999f; h++)
@@ -197,13 +202,19 @@ namespace Cosmimera.Bootstrap.Tests
 
             (string name, float speed, float height)[] modes =
             {
-                ("walk", 5.5f, 1.0f),
-                ("sprint", 11.0f, 1.0f),
+                ("walk", 5.5f, 0f),
+                ("sprint", 11.0f, 0f),
                 ("glide", 22.0f, 14.0f),
             };
 
-            const float travelM = 160f;
+            float travelM = farFade.w;
             const float dt = 1f / 60f;
+            Time.captureDeltaTime = dt;
+            var trace = new StringBuilder();
+            trace.AppendLine("mode,leg,metres,missingNear,nearMismatch,baseMismatch,scatterQueue,farQueue,farOnly72To90,overlap72To96,overlapBeyond96,maxSizeDelta,outerFadeTrees,viewBlocker,hitDistance");
+            int focusId = Shader.PropertyToID("_CosmiFarFocus");
+            bool capture = System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") == "1";
+            string outDir = OutputDir();
 
             foreach (var mode in modes)
             {
@@ -214,22 +225,33 @@ namespace Cosmimera.Bootstrap.Tests
                     heightAboveGroundM = mode.height,
                     overlapMinDistM = float.MaxValue,
                 };
-                int stepsPerLeg = math.max(12, Mathf.CeilToInt(travelM / (mode.speed * dt) / 4f));
+                int stepsPerLeg = Mathf.CeilToInt(travelM / (mode.speed * dt));
                 float stepM = travelM / stepsPerLeg;
                 for (int leg = 0; leg < 2; leg++)
                 {
+                    // Seed 1 trace: camera blocker outbound, far-only tree on return. Replay at all three speeds.
+                    float marker = leg == 0 ? 103.5f : 148.7f;
+                    int crossing = Mathf.RoundToInt((leg == 0 ? marker : travelM - marker) / stepM);
                     for (int s = 0; s <= stepsPerLeg; s++)
                     {
                         float distAlong = leg == 0 ? s * stepM : (stepsPerLeg - s) * stepM;
-                        float3 dir = math.normalize(originDir + tangent * (distAlong / RadiusM));
-                        session.PlaceCharacterForTests(dir);
+                        math.sincos(distAlong / config.Radius, out float sin, out float cos);
+                        float3 dir = originDir * cos + tangent * sin;
+                        session.PlaceCharacterForTests(dir, mode.height);
+                        session.AimGroundForTests(leg == 0 ? tangent : -tangent, 6f, 3f);
                         yield return null;
                         rep.samples++;
 
                         float3 playerPos = session.PlayerPositionForTests;
-                        float3 camPos = session.SurfacePointForTests(dir, mode.height + 3f) - tangent * 6f;
+                        float3 camPos = session.CameraPositionForTests;
+                        if (capture && math.abs(s - crossing) <= 3)
+                        {
+                            session.CapturePoseForTests(Path.Combine(outDir, $"{mode.name}-{leg}-{s:D4}.png"),
+                                camPos, camPos + (float3)session.CameraForwardForTests, dir);
+                        }
                         float3 grassFocus = grass.LastFocusForTests;
-                        float3 farFocus = far.LastFocusForTests;
+                        // The shader follows the player every frame, even between tile refreshes.
+                        float3 farFocus = (Vector3)Shader.GetGlobalVector(focusId);
 
                         rep.maxPendingNearCells = math.max(rep.maxPendingNearCells, grass.PendingNearCellCountForTests);
                         rep.maxPendingBaseCells = math.max(rep.maxPendingBaseCells, grass.PendingBaseCellCountForTests);
@@ -267,23 +289,25 @@ namespace Cosmimera.Bootstrap.Tests
                             if (fItem.shape is FarShape.Broadleaf or FarShape.Birch or FarShape.Conifer or FarShape.Cypress or FarShape.Palm or FarShape.Umbrella or FarShape.Snag)
                                 farMap[fItem.key] = (fItem.world, fItem.scaledSize);
 
-                        int overlap = 0;
+                        int overlap = 0, beyond = 0, outer = 0;
+                        float sizeDelta = 0f;
                         foreach (var kv in liveMap)
                         {
-                            float dFar = math.distance(kv.Value.pos, farFocus);
                             if (farMap.TryGetValue(kv.Key, out var fi))
                             {
-                                if (dFar > farFade.x)
+                                float dFar = math.distance(fi.world, farFocus);
+                                if (dFar > farFade.x && dFar < farFade.w)
                                 {
                                     overlap++;
+                                    if (dFar >= farFade.y) beyond++;
                                     rep.overlapMinDistM = math.min(rep.overlapMinDistM, dFar);
                                     rep.overlapMaxDistM = math.max(rep.overlapMaxDistM, dFar);
                                     float mismatch = math.abs(fi.scaledSize - kv.Value.size) / math.max(0.1f, kv.Value.size);
-                                    rep.maxHeightRatioMismatch = math.max(rep.maxHeightRatioMismatch, mismatch);
+                                    sizeDelta = math.max(sizeDelta, mismatch);
                                 }
                             }
                             float arc = math.acos(math.clamp(math.dot(session.DirectionForTests(kv.Value.pos), dir), -1f, 1f)) * RadiusM;
-                            float chord = math.distance(kv.Value.pos, session.SurfacePointForTests(dir, mode.height));
+                            float chord = math.distance(kv.Value.pos, playerPos);
                             rep.maxChordVsArcDeltaM = math.max(rep.maxChordVsArcDeltaM, math.abs(chord - arc));
                         }
 
@@ -291,24 +315,34 @@ namespace Cosmimera.Bootstrap.Tests
                         foreach (var kv in farMap)
                         {
                             float d = math.distance(kv.Value.world, farFocus);
+                            if (d >= farFade.z && d < farFade.w) outer++;
                             if (d >= farFade.x && d <= ScatterField.RadiusM && !liveMap.ContainsKey(kv.Key)) gap++;
                         }
 
+                        rep.maxHeightRatioMismatch = math.max(rep.maxHeightRatioMismatch, sizeDelta);
+                        rep.peakOuterFadeTrees = math.max(rep.peakOuterFadeTrees, outer);
                         rep.peakDoubleRenderOverlap = math.max(rep.peakDoubleRenderOverlap, overlap);
                         rep.peakHandoffGap72To90m = math.max(rep.peakHandoffGap72To90m, gap);
+                        // Stop short of the avatar. Colliders indicate possible obstruction, not pixel coverage.
+                        string blocker = Physics.Raycast(camPos, playerPos - camPos, out RaycastHit hit,
+                            math.distance(camPos, playerPos) - 1f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                            ? hit.collider.GetType().Name : "";
+                        trace.AppendLine(System.FormattableString.Invariant(
+                            $"{mode.name},{leg},{distAlong:F3},{missingNear},{nearMismatch},{baseMismatch},{scatter.PendingCellCountForTests},{far.PendingTileCount},{gap},{overlap - beyond},{beyond},{sizeDelta:F5},{outer},{blocker},{hit.distance:F3}"));
                     }
                 }
 
-                if (rep.overlapMinDistM == float.MaxValue) rep.overlapMinDistM = 0f;
+                Assert.That(rep.peakOuterFadeTrees, Is.Positive, "Route did not reach the outer tree fade");
                 audit.modes.Add(rep);
             }
 
-            string outDir = OutputDir();
-            if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") == "1")
+            File.WriteAllText(Path.Combine(outDir, "lod-route.csv"), trace.ToString(), new UTF8Encoding(false));
+            if (capture)
             {
                 session.PlaceCharacterForTests(originDir);
                 for (int f = 0; f < 40; f++) yield return null;
                 while (!session.TerrainSettledForTests) yield return null;
+                session.PlaceCharacterForTests(originDir, 0f);
                 RenderSettings.fogStartDistance = 120f;
                 RenderSettings.fogEndDistance = 700f;
                 float3 player = session.PlayerPositionForTests;
@@ -323,22 +357,21 @@ namespace Cosmimera.Bootstrap.Tests
             File.WriteAllText(Path.Combine(outDir, "lod-audit.json"), JsonUtility.ToJson(audit, true), new UTF8Encoding(false));
             var md = new StringBuilder();
             md.AppendLine("# V03 Vegetation LOD Seam Audit");
+            md.AppendLine($"\nSee lod-route.csv for each simulated 60 Hz step (0 outbound, 1 return, {travelM} m per leg). Overlap and far-only counts describe model residency within shader range, not confirmed visual artifacts. View blockers are camera-to-player collider hits.");
             md.AppendLine();
             md.AppendLine($"- Planet: `{audit.planetType}` · seed=`{audit.seed}` · R=`{audit.radiusM} m`");
+            if (capture)
+                md.AppendLine($"- Shots: summer, clear, {noon} ms, 1280×720, {QualitySettings.names[QualitySettings.GetQualityLevel()]}. Names use mode-leg-step (zero based), centred on 103.5 m outbound and 148.7 m returning.");
             md.AppendLine($"- Grass: near `{audit.grassNearM} m`, outer `{audit.grassRadiusM} m`");
             md.AppendLine($"- Scatter: `{audit.scatterRadiusM} m` · FarScenery fade-in `{audit.farFadeInStartM}–{audit.farFadeInEndM} m`, fade-out `{audit.farFadeOutStartM}–{audit.farFadeOutEndM} m` (configured radius `{audit.farConfiguredRadiusM} m`)");
             md.AppendLine();
-            md.AppendLine("| Mode | Speed (m/s) | Height (m) | Samples | Max Pend Near / Base | Peak Missing Near ≤14m | Cam/Focus Mismatch Near / Base | Scatter Backlog (max) | Handoff Gap 72–90m | Double-Render Peak (dist m) | Max Height Ratio Mismatch | Glide Chord−Arc Max (m) | Far Backlog (max) |");
+            md.AppendLine("| Mode | Speed (m/s) | Height (m) | Samples | Max Pend Near / Base | Peak Missing Near ≤14m | Cam/Focus Mismatch Near / Base | Scatter Backlog (max) | Far only 72–90m | Model overlap peak (dist m) | Max size difference | Spatial vs surface distance Δ max (m) | Far Backlog (max) |");
             md.AppendLine("|---|---:|---:|---:|---|---:|---|---|---:|---|---:|---:|---|");
             foreach (var m in audit.modes)
             {
                 md.AppendLine($"| `{m.mode}` | {m.speedMps:F1} | {m.heightAboveGroundM:F1} | {m.samples} | {m.maxPendingNearCells} / {m.maxPendingBaseCells} | {m.peakMissingNearWithin14m} | {m.peakNearCameraFocusMismatch} / {m.peakBaseCameraFocusMismatch} | {m.scatterBacklogSamples} ({m.maxScatterPendingCells}) | {m.peakHandoffGap72To90m} | {m.peakDoubleRenderOverlap} ({m.overlapMinDistM:F1}–{m.overlapMaxDistM:F1}) | {m.maxHeightRatioMismatch:P1} | {m.maxChordVsArcDeltaM:F2} | {m.farBacklogSamples} ({m.maxPendingFarTiles}) |");
             }
             File.WriteAllText(Path.Combine(outDir, "lod-audit.md"), md.ToString(), new UTF8Encoding(false));
-
-            Object.Destroy(session.gameObject);
-            yield return null;
-            yield return null;
         }
     }
 }

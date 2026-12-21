@@ -299,22 +299,23 @@ namespace Cosmimera.Bootstrap.Demo
         internal float3 SurfacePointForTests(float3 direction, float above) =>
             _rig.Config.ToWorld(direction, _rig.SurfaceHeight(direction) + above);
 
-        /// <summary>Places the character one metre above the rendered ground, at rest.</summary>
+        /// <summary>Places the character at rest above the rendered ground.</summary>
         /// <remarks>
         /// Unlike MovePlayerForTests (bare height field), this follows template terrain, so a staged walk over landform
         /// stamps never starts inside the ground; velocity is cleared so a frame-by-frame walk does not build up fall speed.
-        /// Pre: the run landed; direction unit. Post: body and transform agree; body velocity zero. Side effects: player position.
+        /// Pre: the run landed; direction unit; above non-negative and finite. Post: body and transform agree; body velocity zero. Side effects: player position.
         /// </remarks>
-        internal void PlaceCharacterForTests(float3 direction)
+        internal void PlaceCharacterForTests(float3 direction, float above = 1f)
         {
             Contract.Requires(_started && math.abs(math.lengthsq(direction) - 1f) < 1e-4f, "landed run and unit direction required");
+            Contract.Requires(math.isfinite(above) && above >= 0f, "non-negative finite height required");
             if (!enabled)
             {
                 _rig.Character.SetTraversalEnvelope(TraversalEnvelope.Default);
             }
 
             var body = _rig.Character.GetComponent<Rigidbody>();
-            Vector3 at = SurfacePointForTests(direction, 1f);
+            Vector3 at = SurfacePointForTests(direction, above);
             body.linearVelocity = Vector3.zero;
             body.position = at;
             _rig.Character.transform.position = at;
@@ -450,10 +451,15 @@ namespace Cosmimera.Bootstrap.Demo
             Vector3 eye = centre - tree.forward * (size * 1.14f) - tree.up * (size * 0.16f);
             _rig.Camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(centre - eye, tree.up));
             RenderCameraTo(path + "-tree.png");
+        }
 
+        internal void CaptureRootsForTests(string path, Transform model)
+        {
+            Transform tree = model.parent;
+            float size = model.localScale.y;
             // Look at the exposed ground immediately outside the trunk, independent of player heading.
             Vector3 target = tree.position - tree.forward * (0.35f + size * 0.085f) + tree.up * 0.1f;
-            eye = target + tree.up * 1.24f - tree.forward * 0.74f;
+            Vector3 eye = target + tree.up * 1.24f - tree.forward * 0.74f;
             _rig.Camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye, tree.up));
             RenderCameraTo(path + "-roots.png");
         }
@@ -675,12 +681,13 @@ namespace Cosmimera.Bootstrap.Demo
             _nowMs += deltaMs;
         }
 
-        /// <summary>Pins the simulation clock and immediately updates sky and lighting (V01 reproducible captures).</summary>
-        /// <remarks>Pre: the run landed; nowMs >= 0. Post: _nowMs == nowMs and sky reflects local time. Side effects: _nowMs, camera brain disabled, sky/sun.</remarks>
+        /// <summary>Starts a capture at a fixed solar angle while gameplay ticks continue forward.</summary>
+        /// <remarks>Pre: landed, nowMs at or after current time. Post: next LateUpdate uses the pinned sun. Side effects: clock, camera brain, sky.</remarks>
         internal void SetSimulationTimeForTests(long nowMs)
         {
-            Contract.Requires(_started && nowMs >= 0, "landed run and nowMs >= 0 required");
+            Contract.Requires(_started && nowMs >= _nowMs, "landed run and non-decreasing time required");
             _nowMs = nowMs;
+            _atmosphere.SolarTimeForTests = nowMs;
             SyncSkyForTests();
         }
 
