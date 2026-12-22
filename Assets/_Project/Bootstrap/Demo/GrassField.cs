@@ -698,7 +698,7 @@ namespace Cosmimera.Bootstrap.Demo
                     float waveA = math.sin(dir.x * 135f + math.cos(dir.z * 135f + dir.y * 95f) * 2.1f);
                     float waveB = math.cos(dir.y * 120f - dir.x * 80f + dir.z * 65f);
                     float wave = 0.86f + 0.28f * (0.5f + 0.35f * waveA + 0.15f * waveB);
-                    Matrix4x4 m = Place(dir, altitude, yaw, scale * wave, slope);
+                    Matrix4x4 m = Place(dir, altitude, yaw, scale * wave * SlopeCoverScale(dir * _config.Radius, slope), slope);
                     float flowers = _meadow > 0f ? MeadowAt(_config, dir, _meadow) * FlowerShare : 0f;
                     if (floral < flowers && floral < flowers * FlowerExposure(_terrainId?.Invoke(dir), dir * _config.Radius))
                     {
@@ -814,6 +814,7 @@ namespace Cosmimera.Bootstrap.Demo
                         bool north = keep < by * _density;
                         terrain = north ? (east ? c11 : c01) : (east ? c10 : c00);
                     }
+                    scale *= SlopeCoverScale(dir * _config.Radius, slope);
                     Cover habitat = CoverFor(terrain);
 
                     // Replace some tall blades and fill part of the open meadow with short plants.
@@ -894,6 +895,18 @@ namespace Cosmimera.Bootstrap.Demo
                     cell.Twigs[cell.TwigCount++] = m;
                 }
             }
+        }
+
+        // Match the radial channels in CosmiBiome. Thin both clump layers toward the slope cutoff,
+        // retaining taller sheltered patches without resampling cells or changing the litter footprint.
+        internal static float SlopeCoverScale(float3 plan, float3 slope)
+        {
+            float riseSq = math.lengthsq(slope);
+            const float onsetSq = 0.15f * 0.15f;
+            if (riseSq <= onsetSq) return 1f;
+            float exposure = math.smoothstep(onsetSq, MaxSlopeRise * MaxSlopeRise, riseSq);
+            float rib = Noise(plan * 0.084f + 13f);
+            return 1f - exposure * math.lerp(0.16f, 0.54f, math.smoothstep(0.26f, 0.58f, rib));
         }
 
         private Matrix4x4 Place(float3 dir, float altitude, float yaw, float scale, float3 slope)

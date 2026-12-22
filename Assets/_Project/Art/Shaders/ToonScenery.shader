@@ -291,7 +291,11 @@ Shader "Cosmimera/ToonScenery"
                 float vein = 1.0 - smoothstep(0.0, 0.045 + veinPixel, abs(i.leaf.x));
                 albedo *= 1.0 + half3(0.21, 0.15, 0.045) * vein * saturate(1.0 - veinPixel * 5.0) * step(0.5, i.leaf.y);
                 // Two flat brush tones (the terrain's own painterly patches, CosmiBiome.hlsl) instead of a gradient.
-                float patch = CosmiNoise(i.paint.xyz * 1.9) * 0.7 + CosmiNoise(i.paint.xyz * 6.1 + 5.0) * 0.3;
+                // Far meshes already carry per-crown colour. Keep their silhouettes quiet and skip
+                // both sub-metre noise fields on the entire far material.
+                float patch = 0.5;
+                UNITY_BRANCH if (_FarFade.y < 0.5)
+                    patch = CosmiNoise(i.paint.xyz * 1.9) * 0.7 + CosmiNoise(i.paint.xyz * 6.1 + 5.0) * 0.3;
                 albedo *= lerp(0.93, 1.06, smoothstep(0.42, 0.58, patch));
 
                 // V09: Vertical object-space bark grain so trunk striations never swim during rotation or wind sway.

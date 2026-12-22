@@ -4,6 +4,7 @@
 
 | 來源 | ID | 嚴重度 | 內容 |
 |---|---|---|---|
+| 山壁截圖（CliffCaptureTests.cs） | P1-18-M1 | med | 晨昏星 seed 2 首輪近景曾只畫出植被與角色，山壁和地面消失。同版重跑正常。需確認地形區塊與著色器就緒時序，補首幀可見性檢查。 |
 | 植被 V06（GrassField.cs） | V06-M1 | closed (2026-12-21, V35) | 已於 `GrassField.BuildCell()` 開頭補齊 `CoverCount = 0; TwigCount = 0; MossCount = 0;`，並由 `VegetationV35LongRunTests.V35_cross_face_poles_orbit_teleport_and_recycled_cells` 回歸驗證水下早退回收格零殘留。 |
 | 植被 V06（GrassField.cs / SceneryTests.cs） | V06-L1～L3 | low | (L1) BuildCell() 以 (u0, v0) 單邊弦向量建雙對偶基而非格中心弦向量，R=320 三面角點最差坡度誤差 1.27% vs 0.67%（根部誤差 3.1 vs 2.3 mm，仍在 40 mm 埋根內）；(L2) SceneryTests.Grass_footprints_follow_a_slope_across_a_face_seam_and_respect_clearance 僅測正交 PosX/PosZ 縫上的平行坡 d.y，未覆蓋 PosX↔PosY 軸互換縫與 120° 三面角點斜坡；(L3) BuildCell() 未對 (_config.Radius + height) * dot(u, cross(v, up)) <= 0 做 Release 防護，異常高度函式可致 NaN 坡度繞過 MaxSlopeRise² 比較。 |
 | 植被 V10／V17／V34 | V10-M1 | med | 已移除 `ProjectSettings/QualitySettings.asset` 與 `ProjectBaseline.cs` 中 `SteamDeck` 品質的 `Standalone` 排除項，並於 `PerfProbeTests` 未鎖幀（`targetFrameRate = -1`）重測（`Logs/V34/post-v27-32/v34-tiers.md`）。`flower_meadow` 1080p 隔離結果：`PC` 4× MSAA med `7.53 ms`／p95 `15.78 ms`／batches `1274`／SetPass `82` vs `SteamDeck` 1× MSAA med `6.59 ms`／p95 `13.87 ms`／batches `1132`／SetPass `68`（-0.94 ms med／-1.91 ms p95／-142 batches／-14 SetPass）。仍待 Steam Deck 800p 實機驗證。 |

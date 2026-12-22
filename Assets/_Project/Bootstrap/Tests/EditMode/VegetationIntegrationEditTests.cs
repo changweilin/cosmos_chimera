@@ -22,6 +22,26 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void Slope_cover_tapers_toward_rock_but_keeps_sheltered_patches()
+        {
+            float min = 1f, max = 0f;
+            for (int i = 0; i < 32; i++)
+            {
+                float3 plan = math.normalize(new float3(i - 16, 64, 0)) * 640f;
+                Assert.That(GrassField.SlopeCoverScale(plan, float3.zero), Is.EqualTo(1f));
+                float mid = GrassField.SlopeCoverScale(plan, new float3(0, 0, 0.22f));
+                float edge = GrassField.SlopeCoverScale(plan, new float3(0, 0, -0.3f));
+                Assert.That(edge, Is.GreaterThan(0f).And.LessThan(mid));
+                Assert.That(mid, Is.LessThan(1f));
+                Assert.That(edge, Is.EqualTo(GrassField.SlopeCoverScale(plan, new float3(0, 0, 0.3f))));
+                min = math.min(min, edge);
+                max = math.max(max, edge);
+            }
+
+            Assert.That(max - min, Is.GreaterThan(0.15f));
+        }
+
+        [Test]
         public void MaxOverrideRadiusM_is_finite_positive_and_proportional_for_every_shape()
         {
             const float size = 6f;

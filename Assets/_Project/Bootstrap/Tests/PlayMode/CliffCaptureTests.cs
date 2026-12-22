@@ -139,6 +139,10 @@ namespace Cosmimera.Bootstrap.Tests
                 string name = "cliff-" + typeId.Replace("_planet", "");
                 session.CaptureGroundForTests(System.IO.Path.Combine(logs, name + "-near.png"), uphill, 7f, 2.5f);
                 session.CaptureGroundForTests(System.IO.Path.Combine(logs, name + "-far.png"), uphill, 30f, 10f);
+                float3 eye = (float3)session.PlayerPositionForTests + foot * 24f;
+                float3 downhill = math.normalize(foot * math.dot(uphill, foot) - uphill);
+                session.CapturePoseForTests(System.IO.Path.Combine(logs, name + "-vista.png"),
+                    eye, eye + downhill - foot * 0.23f, foot);
                 shotsTaken++;
                 Object.Destroy(session.gameObject);
                 yield return null;

@@ -493,6 +493,14 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
     float nearClear = smoothstep(6.0, 28.0, dist);
     float dayVis = lerp(0.32, 1.0, saturate(_CosmiSunDisc.a * 1.4));
     float haze = (1.0 - exp(-dist * 0.0028)) * 0.28 * _CosmiSkyHorizon.a * nearClear * dayVis;
+    // Separate low valleys sooner than summits. Squared radial distances avoid a second length
+    // and keep terrain, tree silhouettes and water on the same curve across the near/far swap.
+    float3 radial = positionWS - _CosmiPlanet.xyz;
+    float radius = _CosmiPlanet.w;
+    float lowland = 1.0 - smoothstep(0.0, 64.0 * radius + 1024.0, dot(radial, radial) - radius * radius);
+    float depth = smoothstep(38.0, 155.0, dist) * (0.04 + 0.12 * lowland);
+    depth *= step(1.0, radius) * (1.0 - _CosmiUnderwater.x) * dayVis * _CosmiSkyHorizon.a;
+    haze += (1.0 - haze) * depth;
     color = lerp(color, fogColor, haze);
     color = CosmiVolFogApply(color, positionWS, viewDir, fogColor, sunDir);
 #if defined(FOG_LINEAR) || defined(FOG_EXP) || defined(FOG_EXP2)
