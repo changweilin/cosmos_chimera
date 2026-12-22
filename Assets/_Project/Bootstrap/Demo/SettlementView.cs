@@ -543,8 +543,8 @@ namespace Cosmimera.Bootstrap.Demo
         private void BuildBridge(Transform road, float3 origin, float halfWidthM, List<float3> centres, float3[] sides,
             List<bool> bridges, float[] decks, float[] floors)
         {
-            var stone = new ArchitectureMeshes.Geo();
-            var glow = new ArchitectureMeshes.Geo();
+            // Split at complete spans so an ocean crossing doesn't submit its entire length to every shadow cascade.
+            const int sectionRows = 12 * PierEvery;
             int rows = centres.Count;
             int start = -1;
             for (int r = 0; r <= rows; r++)
@@ -556,30 +556,30 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 else if (!on && start >= 0)
                 {
-                    if (r - start >= 2)
+                    for (int first = start; first < r - 1; first += sectionRows)
                     {
-                        BridgeRun(stone, glow, origin, halfWidthM, centres, sides, decks, floors, start, r - 1);
+                        var stone = new ArchitectureMeshes.Geo();
+                        var glow = new ArchitectureMeshes.Geo();
+                        int last = math.min(first + sectionRows, r - 1);
+                        BridgeRun(stone, glow, origin, halfWidthM, centres, sides, decks, floors, first, last, last == r - 1);
+                        EmitBridgeSection(road, centres[0], stone, glow);
                     }
 
 
                     start = -1;
                 }
             }
+        }
 
-
-            if (stone.Part.T.Count == 0)
-            {
-                return;
-            }
-
-
+        private void EmitBridgeSection(Transform road, float3 up, ArchitectureMeshes.Geo stone, ArchitectureMeshes.Geo glow)
+        {
             var data = new SceneryMeshes.MeshData(2);
             data.Reserve(stone.Part.T.Count + glow.Part.T.Count);
             data.EmitFaceted(stone.Part, 0, 0.8f, null);
             data.EmitFaceted(glow.Part, 1, 0.8f, null);
             Mesh mesh = data.ToMesh("Bridge");
             // PA-23: Warm sunlit coping & top highlights vs. cool indigo-violet waterline/under-arch AO.
-            ApplyBridgeMiniatureContrast(mesh, centres[0]);
+            ApplyBridgeMiniatureContrast(mesh, up);
             if (Application.isPlaying
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
                 && !KeepMeshReadableForTests
@@ -614,8 +614,10 @@ namespace Cosmimera.Bootstrap.Demo
 
 
         private void BridgeRun(ArchitectureMeshes.Geo stone, ArchitectureMeshes.Geo glow, float3 origin, float halfWidthM,
-            List<float3> centres, float3[] sides, float[] decks, float[] floors, int first, int last)
+            List<float3> centres, float3[] sides, float[] decks, float[] floors, int first, int last, bool finalSection)
         {
+            // Shared edge vertices belong to both sections, posts and piers only to the following one.
+            int lastPost = finalSection ? last : last - 1;
             float3 At(int r, float lateralM, float alt) =>
                 _config.ToWorld(math.normalize(centres[r] + sides[r] * (lateralM / _config.Radius)), alt) - origin;
 
@@ -685,7 +687,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
 
-                for (int r = first; r <= last; r++)
+                for (int r = first; r <= lastPost; r++)
                 {
                     if ((r - first) % LampEvery != 0)
                     {
@@ -708,7 +710,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
 
-            for (int r = first; r <= last; r += PierEvery)
+            for (int r = first; r <= lastPost; r += PierEvery)
             {
                 float top = decks[r] - 0.45f, bottom = floors[r] - 1f;
                 if (top - bottom < 1.2f)

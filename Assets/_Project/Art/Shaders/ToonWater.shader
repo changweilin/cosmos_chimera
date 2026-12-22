@@ -70,6 +70,8 @@ Shader "Cosmimera/ToonWater"
                 float3 restWS : TEXCOORD2; // undisplaced point: the wave field is evaluated here, as on the CPU
                 float waveFade : TEXCOORD3;
                 float marsh : TEXCOORD4;
+                float4 waveNormalHeight : TEXCOORD5;
+                float swell : TEXCOORD6;
             };
 
             Varyings Vert(Attributes i)
@@ -91,6 +93,8 @@ Shader "Cosmimera/ToonWater"
                 float3 surface;
                 CosmiBedrock(dir, 0.5, snowLine, surface);
                 o.marsh = CosmiMarsh(surface.xy);
+                o.waveNormalHeight = float4(dir, 0.0);
+                o.swell = 0.0;
                 // Rings coarsen with distance (WaterSurface.RingGrowth): past ~150 m a vertex is wider than a swell,
                 // so displacing there would alias into jagged spikes. Lava never takes the wind sea.
                 o.waveFade = (1.0 - smoothstep(60.0, 150.0, i.uv.x)) * (1.0 - _WaterGlow);
@@ -98,7 +102,9 @@ Shader "Cosmimera/ToonWater"
                 {
                     float3 offset, n;
                     float swell;
-                    CosmiWaves(o.restWS, dir, offset, n, swell);
+                    float height = CosmiWaves(o.restWS, dir, offset, n, swell);
+                    o.waveNormalHeight = float4(lerp(dir, n, o.waveFade), height * o.waveFade);
+                    o.swell = swell;
                     o.positionWS = o.restWS + offset * o.waveFade;
                 }
                 else
@@ -125,15 +131,10 @@ Shader "Cosmimera/ToonWater"
 
                 float3 up = normalize(p - _PlanetCenter.xyz);
                 float3 view = normalize(_WorldSpaceCameraPos - i.positionWS);
-                float h = 0.0;
-                float3 waveN = up;
-                float swell = 0.0;
-                if (i.waveFade > 0.001)
-                {
-                    float3 offset, rawN;
-                    h = CosmiWaves(p, up, offset, rawN, swell) * i.waveFade;
-                    waveN = normalize(lerp(up, rawN, i.waveFade));
-                }
+                // Interpolate the same swell that displaced the rings. Keep fine ripples per pixel.
+                float h = i.waveNormalHeight.w;
+                float3 waveN = normalize(i.waveNormalHeight.xyz);
+                float swell = i.swell;
 
                 // Two drifting noise layers stand in for a ripple normal map on top of the swells.
                 float3 ripple = float3(CosmiNoise(p * 0.55 + float3(t * 0.31, 0, t * 0.17)),

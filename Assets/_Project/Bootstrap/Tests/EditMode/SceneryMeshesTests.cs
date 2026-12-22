@@ -12,6 +12,23 @@ namespace Cosmimera.Bootstrap.Tests
     {
         private readonly List<Mesh> _meshes = new List<Mesh>();
 
+        [Test]
+        public void Formations_repeat_and_retain_distinct_profiles()
+        {
+            foreach (SceneryMeshes.Formation kind in Enum.GetValues(typeof(SceneryMeshes.Formation)))
+            {
+                Mesh mesh = SceneryMeshes.BuildFormation(kind, 42);
+                _meshes.Add(mesh);
+                Mesh copy = SceneryMeshes.BuildFormation(kind, 42);
+                _meshes.Add(copy);
+                CollectionAssert.AreEqual(mesh.vertices, copy.vertices);
+                CollectionAssert.AreEqual(mesh.triangles, copy.triangles);
+                Assert.That(mesh.bounds.min.y, Is.LessThan(0f));
+                Assert.That(mesh.bounds.max.y, Is.GreaterThan(kind == SceneryMeshes.Formation.Range ? 20f : 7f));
+                Assert.That(mesh.bounds.size.x, Is.GreaterThan(12f));
+            }
+        }
+
         private static IEnumerable<TestCaseData> Every()
         {
             foreach (SceneryArchetype archetype in Enum.GetValues(typeof(SceneryArchetype)))

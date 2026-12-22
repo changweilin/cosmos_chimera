@@ -15,6 +15,36 @@ namespace Cosmimera.Bootstrap.Tests.PlayMode
     public sealed class CharacterModelRigTests
     {
         [UnityTest]
+        public IEnumerator PlanetRig_keeps_camera_in_front_of_a_cliff()
+        {
+            var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var cliff = new GameObject("Cliff");
+            PlanetRig rig = null;
+            try
+            {
+                var config = new PlanetConfig(320f, float3.zero);
+                var up = new float3(1f, 0f, 0f);
+                rig = PlanetRig.Build(config, new PlanetHeight(42u, 4f, 0.02f, 3), up, mat);
+                for (int i = 0; i < 5; i++) yield return null;
+                Vector3 eye = rig.Character.transform.position + (Vector3)up * 1.6f;
+                Vector3 arm = rig.Camera.transform.position - eye;
+                Assert.That(arm.magnitude, Is.GreaterThan(3f));
+                cliff.transform.SetPositionAndRotation(eye + arm * 0.6f, Quaternion.LookRotation(arm, up));
+                cliff.AddComponent<BoxCollider>().size = new Vector3(8f, 8f, 0.4f);
+                Physics.SyncTransforms();
+                for (int i = 0; i < 3; i++) yield return null;
+                float distance = Vector3.Dot(rig.Camera.transform.position - eye, arm.normalized);
+                Assert.That(distance, Is.InRange(0.5f, arm.magnitude * 0.6f - 0.2f));
+            }
+            finally
+            {
+                rig?.Dispose();
+                Object.Destroy(cliff);
+                Object.Destroy(mat);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator PlanetRig_Build_with_character_prefab_attaches_driver_and_strips_visual_colliders()
         {
             var prefab = new GameObject("MockProvisionalChar");

@@ -17,6 +17,28 @@ namespace Cosmimera.Bootstrap.Tests
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         private const string GrassRoot = "Scatter_TallGrass";
 
+        [Test]
+        public void Arch_collision_leaves_a_walkable_opening_under_solid_stone()
+        {
+            var go = new GameObject("Arch");
+            Mesh mesh = SceneryMeshes.BuildFormation(SceneryMeshes.Formation.Arch, 42);
+            try
+            {
+                MeshCollider rock = go.AddComponent<MeshCollider>();
+                rock.sharedMesh = mesh;
+                for (int x = -1; x <= 1; x++)
+                {
+                    Assert.IsFalse(rock.Raycast(new Ray(new Vector3(x, 2f, -10f), Vector3.forward), out _, 20f));
+                    Assert.IsTrue(rock.Raycast(new Ray(new Vector3(x, 2f, 0f), Vector3.up), out _, 10f));
+                }
+            }
+            finally
+            {
+                Object.Destroy(go);
+                Object.Destroy(mesh);
+            }
+        }
+
         // REQ: destructibles.md#碰撞 — grass, ferns, reeds and flower patches never block (ScatterItem.Blocks).
         private static bool IsSoft(string rootName) =>
             rootName == GrassRoot || rootName == "Scatter_Fern" || rootName == "Scatter_Reed" || rootName == "Scatter_Flowers";

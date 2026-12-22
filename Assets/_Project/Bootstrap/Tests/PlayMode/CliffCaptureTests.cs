@@ -107,6 +107,23 @@ namespace Cosmimera.Bootstrap.Tests
                 while (!session.StartedForTests && Time.realtimeSinceStartup < deadline) yield return null;
                 Assert.That(session.StartedForTests, Is.True);
                 session.SuspendCameraForTests();
+                bool formations = System.Environment.GetEnvironmentVariable("COSMIMERA_BEDROCK") == "1";
+                float3 formationCentre = default;
+                if (formations)
+                {
+                    var terrain = Object.FindFirstObjectByType<PlanetTerrain>();
+                    Transform target = terrain.transform.Find("Bedrock_" + (typeId == "mineral_planet" ? "Arch" :
+                        typeId == "twilight_planet" ? "Shelf" : "Range"));
+                    if (target == null)
+                    {
+                        Object.Destroy(session.gameObject);
+                        yield return null;
+                        continue;
+                    }
+                    formationCentre = target.position;
+                    uphill = target.forward;
+                    foot = math.normalize(formationCentre - uphill * 14f);
+                }
 
                 // Short hops: the motor allows less than 90° of travel per physics step.
                 float3 cur = session.DirectionForTests(session.PlayerPositionForTests);
@@ -134,6 +151,19 @@ namespace Cosmimera.Bootstrap.Tests
                 while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < deadline) yield return null;
                 for (int f = 0; f < 60; f++) yield return null;
 
+                if (formations)
+                {
+                    float distance = typeId == "storm_planet" ? 85f : 32f;
+                    float3 centre = formationCentre;
+                    session.CapturePoseForTests(System.IO.Path.Combine(logs, "bedrock-" + typeId + ".png"),
+                        centre - uphill * distance + foot * 4f + math.cross(foot, uphill) * 7f,
+                        centre + foot * distance * 0.15f, foot);
+                    shotsTaken++;
+                    Object.Destroy(session.gameObject);
+                    yield return null;
+                    yield return null;
+                    continue;
+                }
                 RenderSettings.fogStartDistance = 120f;
                 RenderSettings.fogEndDistance = 700f;
                 string name = "cliff-" + typeId.Replace("_planet", "");

@@ -1702,6 +1702,86 @@ namespace Cosmimera.Bootstrap.Demo
 
         // ---- rocks ---------------------------------------------------------------------------------------------
 
+        internal enum Formation { Arch, Shelf, Range }
+
+        internal static Mesh BuildFormation(Formation kind, ulong seed)
+        {
+            var data = new MeshData();
+            var rng = new Pcg32(seed ^ Salt, (ulong)kind);
+            float lean = Signed(ref rng) * 0.16f;
+            void Block(float3 centre, float3 radii, float tilt, float beds)
+            {
+                Rock(data, centre, radii, quaternion.RotateZ(tilt), 3, 6, ref rng, 0.85f, beds, 0, radialCuts: true);
+            }
+
+            switch (kind)
+            {
+                case Formation.Arch:
+                    // Sweep one closed section around the void so collision has no seams across the soffit.
+                    var part = new Part();
+                    const int sides = 9;
+                    float3 previous = default;
+                    for (int k = 0; k <= 14; k++)
+                    {
+                        float angle = math.clamp(k - 1, 0, 12) * (math.PI / 12f);
+                        float3 outward = new float3(math.cos(angle), math.sin(angle), 0f);
+                        float3 centre = outward * 6f + new float3(0f, k == 0 || k == 14 ? -6f : 2f, 0f);
+                        centre.x += lean * centre.y;
+                        centre.z = 0.65f * math.sin(angle * 2f);
+                        float width = 3.1f - 1.6f * outward.y + 0.25f * outward.x;
+                        int start = k * sides;
+                        for (int j = 0; j < sides; j++)
+                        {
+                            float a = j * (2f * math.PI / sides);
+                            float3 radial = outward * math.cos(a) + new float3(0f, 0f, 1.3f * math.sin(a));
+                            part.Add(centre + radial * width * (1f + 0.14f * Signed(ref rng)),
+                                Tint(0.72f + 0.28f * math.saturate(radial.y + 0.35f), 1f), float2.zero);
+                        }
+                        for (int j = 0; j < sides; j++)
+                        {
+                            int u = start + j, v = start + (j + 1) % sides;
+                            if (k > 0)
+                            {
+                                float3 inside = (previous + centre) * 0.5f;
+                                part.Tri(u - sides, v - sides, u, inside);
+                                part.Tri(v - sides, v, u, inside);
+                            }
+                            if ((k == 0 || k == 14) && j > 0 && j < sides - 1)
+                                part.Tri(start, u, v, centre + new float3(0f, 1f, 0f));
+                        }
+                        previous = centre;
+                    }
+                    data.EmitFaceted(part, 0, FacetCos, static (_, n, c) =>
+                    {
+                        c.a = 1f - math.smoothstep(0.55f, 0.9f, n.y);
+                        return (n, c);
+                    });
+                    Block(new float3(-7f, 1f, 1f), new float3(3f, 6f, 4f), -0.2f, 1.3f);
+                    Block(new float3(6.7f, 3f, 0f), new float3(3.6f, 8f, 4.6f), -0.17f, 1.4f);
+                    Block(new float3(4f, 8.2f, 0f), new float3(6f, 1.9f, 3.6f), -0.09f, 0.9f);
+                    Block(new float3(-6f, 6.1f, -0.3f), new float3(3.8f, 1.5f, 3f), 0.21f, 0.6f);
+                    break;
+                case Formation.Shelf:
+                    Block(new float3(-3f, 2f, 0f), new float3(5f, 12f, 6f), lean, 2f);
+                    Block(new float3(0f, 8f, 0f), new float3(10f, 3f, 6f), lean, 0.9f);
+                    Block(new float3(-2f, 11f, 0f), new float3(7f, 2f, 5f), lean, 0.7f);
+                    break;
+                case Formation.Range:
+                    // Offset the secondary ridge in depth and leave a saddle before the last tooth.
+                    Block(new float3(-3f, 9f, 0f), new float3(8f, 24f, 7f), lean, 3f);
+                    Block(new float3(-10f, 4f, 3f), new float3(6f, 15f, 5f), -0.23f, 2f);
+                    Block(new float3(3f, 6f, -4f), new float3(5f, 18f, 5f), 0.14f, 3f);
+                    Block(new float3(11f, 2f, -2f), new float3(5f, 12f, 6f), lean, 2f);
+                    Block(new float3(2f, 0f, 5f), new float3(9f, 9f, 5f), -0.45f, 1.5f);
+                    Block(new float3(-13f, 6f, -3f), new float3(3.6f, 19f, 4f), 0.11f, 2.1f);
+                    Block(new float3(12f, 6f, 2f), new float3(4f, 16f, 4f), -0.14f, 2.3f);
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(kind));
+            }
+            return data.ToMesh(kind.ToString(), false);
+        }
+
         private static void BuildBoulder(MeshData data, ref Pcg32 rng, int variant)
         {
             // One variant stands taller than it is wide; the rest lie low (ScatterItem's collider is a low ellipsoid).
@@ -1814,7 +1894,7 @@ namespace Cosmimera.Bootstrap.Demo
         // bedM > 0 steps the sides into strata of that thickness; flutes > 0 runs that many grooves down from the crest.
         // The shape is built in the rock's own axes and turned by `rotation` before it is placed.
         private static void Rock(MeshData data, float3 centre, float3 radii, quaternion rotation, int detail, int cuts,
-            ref Pcg32 rng, float upBias, float bedM, int flutes)
+            ref Pcg32 rng, float upBias, float bedM, int flutes, bool radialCuts = false)
         {
             Ico ico = Ico.Get(detail);
             var local = new float3[ico.Vertices.Length];
@@ -1857,7 +1937,9 @@ namespace Cosmimera.Bootstrap.Demo
                     float over = math.dot(local[i], dir) - keep;
                     if (over > 0f)
                     {
-                        local[i] -= dir * over;
+                        // On elongated formations orthogonal projection folds steep faces over adjacent beds.
+                        if (radialCuts) local[i] *= keep / (keep + over);
+                        else local[i] -= dir * over;
                     }
                 }
             }

@@ -1443,6 +1443,8 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     // REQ: vision.md#美術投資 第 5 項 (P1-15) — tree and rock silhouettes past the near field. Ends
                     // inside the linear fog so the outer edge fades instead of ending on a line.
+                    if (templates != null && !setup.IsLobbyPlanet && !setup.IsBeginnerQuest)
+                        PlaceFormations(config, templates, setup, scenery.Props, landingAt, clearance, isLand, isOpenGround);
                     gameObject.AddComponent<FarScenery>().Configure(config, _scatterField, scatter, PlayerPosition,
                         scenery.Props, math.min(FarScenery.MaxRadiusM, RenderSettings.fogEndDistance * 0.85f));
                 }
@@ -4034,8 +4036,83 @@ namespace Cosmimera.Bootstrap.Demo
                 _setup?.CreatureModels);
         }
 
+        private readonly List<Mesh> _formationMeshes = new();
+        private Material _formationMaterial;
+
+        private void PlaceFormations(PlanetConfig config, PlanetTemplates templates, RunSetup setup, Shader shader,
+            float3 landing, LayoutClearance clearance, Func<float3, bool> dry, Func<float3, bool> open)
+        {
+            float scale = config.Radius / 640f;
+            var occupied = new List<float3> { landing };
+            var view = templates.View;
+            for (int i = 0; i < view.Count; i++)
+            for (int slot = 0; slot < 3; slot++)
+            {
+                string id = LandformSynth.KindOf(templates.StampIds[i]);
+                if (id is not ("mountain" or "karst" or "slate_cliffs" or "granite_domes" or "basalt_terrace" or "canyon" or "plateau" or "cave" or "eternal_day" or "rift_valley"))
+                    continue;
+
+                TemplateStamp stamp = view.Stamp(i);
+                ulong stream = (ulong)(3 * i + slot);
+                var rng = new Pcg32(setup.Seed ^ 0xC11FFUL, stream);
+                var kind = slot == 1 ? SceneryMeshes.Formation.Range :
+                    slot == 2 ? SceneryMeshes.Formation.Shelf :
+                    id is "mountain" or "granite_domes" ? SceneryMeshes.Formation.Range :
+                    id is "karst" or "canyon" or "cave" ? SceneryMeshes.Formation.Arch : SceneryMeshes.Formation.Shelf;
+                bool ridge = kind == SceneryMeshes.Formation.Range;
+                float margin = (ridge ? 19f : 13f) * scale;
+                float best = float.NegativeInfinity;
+                float3 anchor = default, forward = default;
+                for (int j = 0; j < 16; j++)
+                {
+                    float3 d = math.normalize(stamp.Center + stamp.TanHalf * 0.6f *
+                        (stamp.Right * (2f * rng.NextFloat() - 1f) + stamp.Up * (2f * rng.NextFloat() - 1f)));
+                    if (!dry(d) || !open(d) || clearance.IsOnRoad(d, margin) || clearance.IsInsideSettlement(d, margin)) continue;
+                    bool clear = true;
+                    foreach (float3 other in occupied)
+                        if (math.distance(other, d) * config.Radius < 42f * scale) clear = false;
+                    if (!clear) continue;
+
+                    float3 right = math.normalize(math.cross(stamp.Up, d));
+                    float3 front = math.cross(right, d);
+                    float h = _surface.GroundAltitude(d);
+                    float relief = 0f;
+                    for (int k = 0; k < 8; k++)
+                    {
+                        float angle = k * (math.PI / 4f);
+                        float3 edge = math.normalize(d + (right * math.cos(angle) + front * math.sin(angle)) * margin / config.Radius);
+                        if (!dry(edge) || !open(edge)) { clear = false; break; }
+                        relief = math.max(relief, math.abs(_surface.GroundAltitude(edge) - h));
+                    }
+                    // Seek high ridges, but keep the arch feet buried and its opening exposed.
+                    float score = ridge ? h : h * 0.2f - relief;
+                    if (!clear || relief > (ridge ? 7f : 3f) * scale || score <= best) continue;
+                    best = score;
+                    anchor = d;
+                    forward = front;
+                }
+                if (best == float.NegativeInfinity) continue;
+                occupied.Add(anchor);
+                if (_formationMaterial == null)
+                    _formationMaterial = PlanetLook.SceneryMaterial(shader, PlanetLook.RoadColor(setup.PlanetType.Id, true),
+                        PlanetLook.GroundColor(setup.PlanetType.Id), 0.7f, 0f, 0f, 0f);
+                Mesh mesh = SceneryMeshes.BuildFormation(kind, setup.Seed ^ stream);
+                _formationMeshes.Add(mesh);
+                var go = new GameObject("Bedrock_" + kind);
+                go.transform.SetParent(_rig.Terrain.transform, false);
+                go.transform.SetPositionAndRotation(config.Center + anchor * (config.Radius + _surface.GroundAltitude(anchor)),
+                    Quaternion.LookRotation(forward, anchor));
+                go.transform.localScale = Vector3.one * scale;
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterial = _formationMaterial;
+                go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            }
+        }
+
         private void OnDestroy()
         {
+            foreach (Mesh mesh in _formationMeshes) Destroy(mesh);
+            if (_formationMaterial != null) Destroy(_formationMaterial);
             Shader.SetGlobalVector(SceneryWeatherId, Vector4.zero);
             Shader.SetGlobalVector(WeatherActiveId, Vector4.zero);
             DisposeMultiplayerRoom();

@@ -334,6 +334,13 @@ namespace Cosmimera.Bootstrap.Tests
                 }
 
                 if (bridge == null) continue; // a single wet vertex is too short to span
+                foreach (Transform section in view.Roads[i].transform)
+                {
+                    if (section.name != "Bridge") continue;
+                    Mesh sectionMesh = section.GetComponent<MeshFilter>().sharedMesh;
+                    Assert.That(sectionMesh.bounds.size.magnitude, Is.LessThan(150f),
+                        "long sea crossings need independently cullable sections");
+                }
                 bridges++;
                 Assert.That(bridge.GetComponentInChildren<Collider>(), Is.Null, "the terrain stays the only walking surface");
                 Mesh mesh = bridge.GetComponent<MeshFilter>().sharedMesh;

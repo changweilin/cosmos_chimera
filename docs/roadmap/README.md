@@ -39,6 +39,7 @@ D0 is playable end-to-end. Remaining open work:
 - **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。待人工選圖（V27–V32 `Logs/V27-32/index.html`、V36 冬柳 `Logs/V36/willow60/index.html`）、必審、PC 1080p 滑翔穩定 60 fps 與 Steam Deck 800p 30／40 fps 實機驗收。
 
 1. **Manual Playtest (`Bootstrap/Demo.unity`, see `../demo-runbook.md`)**:
+   - P1-13/18 · Compare ocean GPU frame time at fixed camera and wind, review `Logs/bedrock-*.png`, and check twilight cliff traversal for terrain loss with third-person camera collision enabled.
    - World & visuals: 10 planet types x 15 eras, seasons/snowlines, geology & 12 landforms, `SettlementPlanner` v12 roads, R=1280 load, far scenery, props/mining/pickups.
    - Weather & hazards: weather cycling/lightning, bush stealth, wind vortices/fire spread, sea waves, seismic/geothermal features, underwater diving/oxygen/combat, moons.
    - Settlements & life: walls/gates, factories, NPCs/props, vehicles, wild ecology.

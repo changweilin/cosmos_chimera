@@ -98,7 +98,7 @@ namespace Cosmimera.Bootstrap
         {
             var terrain = new GameObject("Planet").AddComponent<PlanetTerrain>();
 
-            var body = new GameObject("Player");
+            var body = new GameObject("Player") { tag = "Player" };
             var capsule = body.AddComponent<CapsuleCollider>();
             capsule.height = 1.8f;
             capsule.radius = 0.35f;
@@ -163,6 +163,11 @@ namespace Cosmimera.Bootstrap
             var follow = third.gameObject.AddComponent<CinemachineThirdPersonFollow>();
             follow.ShoulderOffset = new Vector3(0.4f, 0.2f, 0f);
             follow.CameraDistance = 4f;
+            // A camera behind a one-sided cliff sees straight through the planet.
+            follow.AvoidObstacles.Enabled = true;
+            follow.AvoidObstacles.IgnoreTag = body.tag;
+            follow.AvoidObstacles.CameraRadius = 0.25f;
+            follow.AvoidObstacles.DampingIntoCollision = 0f;
             follow.Damping = new Vector3(0.1f, 0.3f, 0.3f);
             var first = new GameObject("CM FirstPerson").AddComponent<CinemachineCamera>();
             first.gameObject.AddComponent<CinemachineHardLockToTarget>();

@@ -837,7 +837,7 @@ namespace Cosmimera.Bootstrap.Demo
             Material first = MaterialFor(firstPalette.Color, look.RoleA, firstPalette, finish);
             if (mesh.subMeshCount < 2)
             {
-                Model(parent, mesh, scale, first);
+                Model(parent, mesh, scale, item.Shape, first);
                 return;
             }
 
@@ -845,7 +845,7 @@ namespace Cosmimera.Bootstrap.Demo
                 : item.KindIndex == _geodeKind && _gemElementOf != null ? look.VariantsB[(int)_gemElementOf(item.CellKey)]
                 : look.VariantsB[(int)((hash >> 4) % (uint)look.VariantsB.Length)];
             if (item.Shape == ScatterShape.Tree && look.RoleB == Role.Leaf) second = Ailing(second, item.Health);
-            Model(parent, mesh, scale, first, MaterialFor(second.Color, look.RoleB, second));
+            Model(parent, mesh, scale, item.Shape, first, MaterialFor(second.Color, look.RoleB, second));
         }
 
         // REQ: docs/design/planet-world.md#自然生物 — tree age shifts bark tone and root moss (sapling lighter/cleaner,
@@ -913,14 +913,18 @@ namespace Cosmimera.Bootstrap.Demo
             return go.AddComponent<T>();
         }
 
-        private static void Model(Transform parent, Mesh mesh, Vector3 scale, params Material[] materials)
+        private static void Model(Transform parent, Mesh mesh, Vector3 scale, ScatterShape shape, params Material[] materials)
         {
             var go = new GameObject("Model");
             go.transform.SetParent(parent, false);
             ApplyDeterministicTilt(parent, go.transform);
             go.transform.localScale = scale;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterials = materials;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = materials;
+            // Match GrassField's shadow budget for small ground cover.
+            if (shape is ScatterShape.Flowers or ScatterShape.TallGrass)
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         private static void ApplyDeterministicTilt(Transform parent, Transform modelTransform)
