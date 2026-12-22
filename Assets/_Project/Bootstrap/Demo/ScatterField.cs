@@ -471,7 +471,7 @@ namespace Cosmimera.Bootstrap.Demo
         // Items handed to ObjectPhysics (woken rigidbodies) or explicitly removed: never rebuilt as ghosts.
         private readonly HashSet<long> _detached = new HashSet<long>();
         private readonly HashSet<long> _removed = new HashSet<long>();
-        private readonly Dictionary<(Color, Color, Role), Material> _materials = new Dictionary<(Color, Color, Role), Material>();
+        private readonly Dictionary<(Color, Color, Role, StoneFinish), Material> _materials = new();
         private readonly Dictionary<int, Mesh> _meshes = new Dictionary<int, Mesh>();
         private static readonly int SeasonId = Shader.PropertyToID("_CosmiSeason");
         private bool _ownsSeasonGlobal;
@@ -810,7 +810,10 @@ namespace Cosmimera.Bootstrap.Demo
                 // REQ: destructibles.md#碰撞 — grass, ferns, reeds and flowers never block (ScatterItem.Blocks).
             }
 
-            if (_assetOverrides != null &&
+            // Keep both imported silhouettes and local bedrock finishes in a stand, stable across cell reloads.
+            StoneFinish finish = look.RoleA == Role.Rock ? FinishFor(_planner.Kinds[item.KindIndex].Id) : StoneFinish.None;
+            bool useImported = finish == StoneFinish.None || (hash & 0x80000000u) == 0;
+            if (useImported && _assetOverrides != null &&
                 _assetOverrides.TryResolveVariant(AssetDomain.FloraRocks, look.Archetype.ToString(), _regionHint,
                     AssetOverrideTable.AnyHint, 0, hash, out AssetOverrideEntry ov) &&
                 ov.prefab != null)
@@ -831,7 +834,7 @@ namespace Cosmimera.Bootstrap.Demo
             Palette firstPalette = item.Shape == ScatterShape.Tree && look.RoleA == Role.Bark && item.Health > 0
                 ? AgedBark(look.A, item.Age)
                 : look.A;
-            Material first = MaterialFor(firstPalette.Color, look.RoleA, firstPalette);
+            Material first = MaterialFor(firstPalette.Color, look.RoleA, firstPalette, finish);
             if (mesh.subMeshCount < 2)
             {
                 Model(parent, mesh, scale, first);
@@ -949,9 +952,26 @@ namespace Cosmimera.Bootstrap.Demo
             return mesh;
         }
 
-        private Material MaterialFor(Color color, Role role, Palette kind)
+        // Match _StoneFinish in ToonScenery. Several lithologies share the same boulder mesh.
+        private enum StoneFinish { None, Limestone, Basalt, Granite, Slate, Sandstone, Marble, Reef, Moraine }
+
+        private static StoneFinish FinishFor(string species) => species switch
         {
-            if (!_materials.TryGetValue((color, kind.Top, role), out Material m))
+            "limestone" or "stone_spire" => StoneFinish.Limestone,
+            "basalt" or "basalt_column" => StoneFinish.Basalt,
+            "granite" or "granite_tor" => StoneFinish.Granite,
+            "slate" => StoneFinish.Slate,
+            "sandstone" => StoneFinish.Sandstone,
+            "marble" => StoneFinish.Marble,
+            "reef_rock" => StoneFinish.Reef,
+            "moraine" => StoneFinish.Moraine,
+            _ => StoneFinish.None,
+        };
+
+        private Material MaterialFor(Color color, Role role, Palette kind, StoneFinish finish = StoneFinish.None)
+        {
+            var key = (color, kind.Top, role, finish);
+            if (!_materials.TryGetValue(key, out Material m))
             {
                 if (_sceneryShader == null)
                 {
@@ -977,9 +997,12 @@ namespace Cosmimera.Bootstrap.Demo
                     };
                 }
 
+                if (finish != StoneFinish.None && _sceneryShader != null)
+                    m.SetFloat("_StoneFinish", (float)finish);
+
                 // PA-05-06 (P2): Guarantee GPU Instancing across all cached scatter materials.
                 m.enableInstancing = true;
-                _materials[(color, kind.Top, role)] = m;
+                _materials[key] = m;
             }
 
             return m;

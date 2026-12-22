@@ -2257,14 +2257,19 @@ namespace Cosmimera.Bootstrap.Demo
                     ? 0.84f + rng.NextFloat() * 0.16f
                     : math.max(0.18f, math.lerp(0.8f, 0.3f, math.length(cell) / (spacing * 1.8f)) + Signed(ref rng) * 0.14f);
                 int first = part.P.Count;
-                for (int ring = 0; ring < 3; ring++)
+                // Split the weathered rim from the cap so cover stays on the upper surface.
+                int chip = (int)rng.NextUInt(sides);
+                float tilt = Signed(ref rng) * 0.022f;
+                for (int ring = 0; ring < 4; ring++)
                 {
                     for (int k = 0; k < sides; k++)
                     {
                         float a = turn + math.PI / 6f + k * math.PI * 2f / sides;
-                        float3 p = foot + new float3(math.cos(a) * radius, ring == 0 ? -0.12f : height, math.sin(a) * radius);
-                        // Ring 2 repeats the top ring for the cap: accent (moss, snow, ash) settles on the flat tops.
-                        part.Add(p, Tint(ring == 0 ? 0.6f : 1f, ring == 2 ? 0.25f : 1f), float2.zero);
+                        float edge = height + tilt * math.cos(a);
+                        float y = ring == 0 ? -0.12f : ring == 1 ? edge - (k == chip ? 0.058f : 0.018f) : edge;
+                        float rimRadius = radius * (ring < 2 ? 0.98f : k == chip ? 0.62f : 0.88f);
+                        float3 p = foot + new float3(math.cos(a) * rimRadius, y, math.sin(a) * rimRadius);
+                        part.Add(p, Tint(ring == 0 ? 0.6f : 1f, ring == 3 ? 0.25f : 1f), float2.zero);
                     }
                 }
 
@@ -2278,7 +2283,12 @@ namespace Cosmimera.Bootstrap.Demo
                     part.FaceTone.Add(tone);
                     part.Tri(first + next, first + sides + next, first + sides + k, inside);
                     part.FaceTone.Add(tone);
-                    part.Tri(first + 2 * sides + k, first + 2 * sides + next, hub, inside);
+                    int rim = first + sides;
+                    part.Tri(rim + k, rim + next, rim + sides + k, inside);
+                    part.FaceTone.Add(tone * 1.14f);
+                    part.Tri(rim + next, rim + sides + next, rim + sides + k, inside);
+                    part.FaceTone.Add(tone * 1.14f);
+                    part.Tri(first + 3 * sides + k, first + 3 * sides + next, hub, inside);
                     part.FaceTone.Add(1.08f);
                 }
             }

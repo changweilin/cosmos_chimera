@@ -30,6 +30,44 @@ namespace Cosmimera.Bootstrap.Tests
             return mesh;
         }
 
+        [Test]
+        public void Basalt_has_a_chipped_cap_and_exposed_bevels()
+        {
+            for (int v = 0; v < SceneryMeshes.VariantCount(SceneryArchetype.Columns); v++)
+            {
+                Mesh mesh = Build(SceneryArchetype.Columns, v);
+                Vector3[] points = mesh.vertices;
+                Color[] colors = mesh.colors;
+                var cap = new HashSet<Vector3>();
+                var rim = new HashSet<Vector3>();
+                for (int i = 0; i < points.Length; i++)
+                {
+                    // Isolate the tallest prism above the surrounding steps, excluding its centre fan.
+                    Vector3 p = points[i];
+                    float radialSq = p.x * p.x + p.z * p.z;
+                    if (p.y < 0.7f || radialSq < 0.001f || radialSq > 0.0073f) continue;
+                    if (colors[i].a < 0.5f) cap.Add(p);
+                    else rim.Add(p);
+                }
+
+                Assert.That(cap.Count, Is.EqualTo(6));
+                Assert.That(cap.IsSubsetOf(rim), Is.True, "cover and bare rim meet without cracks");
+                float min = float.MaxValue, max = 0f;
+                float low = float.MaxValue, high = 0f;
+                foreach (Vector3 p in cap)
+                {
+                    float radius = new Vector2(p.x, p.z).magnitude;
+                    min = Mathf.Min(min, radius);
+                    max = Mathf.Max(max, radius);
+                    low = Mathf.Min(low, p.y);
+                    high = Mathf.Max(high, p.y);
+                }
+
+                Assert.That(min, Is.LessThan(max * 0.85f), "one corner has broken back");
+                Assert.That(high - low, Is.GreaterThan(0.00001f), "cap dips across the prism");
+            }
+        }
+
         [TearDown]
         public void TearDown()
         {

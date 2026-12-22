@@ -30,7 +30,7 @@ Docs: `../design/planet-world.md`, `../architecture/planet-tech.md`
 | P3-21 | Crop fields (12 crops, grass stealth / orchard fruit) | Dry, non-overlapping plots; snapshot | ✅ |
 | P3-22 | Geothermal features (7 kinds) + seismic eruption schedule (`Logs/quake-*.png`, 4 captured) | Rule tests per feature; deterministic positions & timing | 🟨 |
 | P3-23 | Seabed features (5 kinds) + underwater diving/oxygen/combat (`underwater.md`; `Logs/dive-*.png`, 3 captured) | Rule tests and PlayMode verification | 🟨 |
-| P3-24 | Geological variants (4 bedrocks + `LandformSynth` v2 karst/basalt/granite/slate; `Logs/geology-*.png`, 8 captured). Pending: visual pick | Recognizable bedrocks; v1 12 landforms bit-identical | 🟨 |
+| P3-24 | Geological variants (4 bedrocks + `LandformSynth` v2 karst/basalt/granite/slate, 8 stone finishes, chipped basalt columns). Pending visual pick from `Logs/geology-*.png` and `Logs/stone-*.png` | Recognizable bedrocks and weathering at landscape and prop scale, v1 12 landforms bit-identical | 🟨 |
 | P3-25 | Landform-driven scatter density and species tables (`ScatterBiomes`, `GeneratorVersion` 4) | Species restricted to table; consistent forest type; deterministic | ✅ |
 | P3-26 | Seasons (visuals, winter snow movement mods, weather ban table in `WeatherField` v3, seasonal species weights in `RunPlanner`, 4 seasonal ingredients/foods in `FoodCatalog` + `strings.json`, HUD/journal done; `Logs/season-*.png` captured) | Consistent season per seed; distinct visuals (`Logs/season-*.png`); identical collisions (mandatory review) | 🟨 |
 | P3-27 | Minerals & mining (10 element jewels, geode pools, earth/metal move bonus) | Gems drop matching jewels; mining vs normal bonus verified | ✅ |

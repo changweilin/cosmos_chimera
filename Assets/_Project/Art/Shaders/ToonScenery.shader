@@ -16,6 +16,7 @@ Shader "Cosmimera/ToonScenery"
         _Translucency ("Backlight Through Leaves", Range(0, 1)) = 0
         _Glow ("Self Glow", Range(0, 2)) = 0
         _SurfaceKind ("Surface Kind (0=organic, 1=crystal, 2=metal)", Float) = 0
+        _StoneFinish ("Stone Finish", Float) = 0
         _FarFade ("Far Layer (m: audit start, haze start, out from, out to; y = 0 off)", Vector) = (0, 0, 0, 0)
     }
 
@@ -38,6 +39,7 @@ Shader "Cosmimera/ToonScenery"
             float _Translucency;
             float _Glow;
             float _SurfaceKind;
+            float _StoneFinish;
             float4 _FarFade;
         CBUFFER_END
 
@@ -180,6 +182,64 @@ Shader "Cosmimera/ToonScenery"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 
+            // ScatterField.StoneFinish. Return recesses for the rain film, before snow and sand cover them.
+            float WeatherStone(inout half3 color, float3 p, float patch, float shelf)
+            {
+                float3 frequency = float3(6, 1, 6); // limestone runoff
+                if (_StoneFinish == 2) frequency = float3(4, 0.65, 4); // basalt joints
+                if (_StoneFinish == 3) frequency = 15; // granite grains
+                if (_StoneFinish == 4) frequency = float3(1.4, 12, 2); // slate cleavage
+                if (_StoneFinish == 5) frequency = float3(0.7, 4, 0.7); // sandstone beds
+                if (_StoneFinish == 6) frequency = float3(2, 3, 2); // marble veins
+                if (_StoneFinish == 7) frequency = 8; // reef cavities
+                if (_StoneFinish == 8) frequency = float3(0.75, 17, 5); // glacial scratches
+
+                if (_StoneFinish == 4) p.y += p.x * 0.42 - p.z * 0.28;
+                float3 q = p * frequency;
+                float detail = 1.0 - smoothstep(0.14, 0.55, length(fwidth(q)));
+                float grain = CosmiNoise(q + patch * 0.65);
+                float seam = 1.0 - smoothstep(0.015, 0.072, abs(grain - 0.48));
+                float pit = 1.0 - smoothstep(0.24, 0.39, grain);
+                float recess = pit;
+                half3 tint = 1.0;
+                if (_StoneFinish <= 2)
+                {
+                    float flank = 1.0 - shelf;
+                    recess = (_StoneFinish == 1 ? pit : seam) * flank;
+                    tint += (_StoneFinish == 1 ? half3(0.14,0.12,0.06) : half3(0.04,0.09,0.18))
+                        * smoothstep(0.55,0.72,grain) * flank;
+                }
+                else if (_StoneFinish == 3)
+                {
+                    tint += half3(0.46,0.32,0.24) * smoothstep(0.61,0.73,grain);
+                }
+                else if (_StoneFinish <= 5)
+                {
+                    float phase = q.y + grain * 0.38 + patch * 0.55;
+                    if (_StoneFinish == 4) phase += 0.25 * sin(q.y * 2.5);
+                    float bed = abs(frac(phase) - 0.5);
+                    recess = 1.0 - smoothstep(0.025,0.12,bed);
+                    tint += (_StoneFinish == 4 ? half3(0.10,0.19,0.25) : half3(0.25,0.08,-0.06))
+                        * smoothstep(0.16,0.34,bed);
+                }
+                else if (_StoneFinish == 6)
+                {
+                    recess = 0;
+                    tint -= half3(0.38,0.30,0.23) * seam * smoothstep(0.28,0.64,patch);
+                }
+                else if (_StoneFinish == 7)
+                {
+                    tint += half3(0.05,0.28,0.19) * smoothstep(0.49,0.68,grain);
+                }
+                else
+                {
+                    recess = seam * shelf;
+                    tint += 0.22 * smoothstep(0.55,0.64,grain) * shelf;
+                }
+                color *= lerp(1.0, tint * (1.0 - 0.36 * recess), detail);
+                return recess * detail;
+            }
+
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
@@ -266,6 +326,8 @@ Shader "Cosmimera/ToonScenery"
                     // A continuous film during rain breaks into pockets below exposed ridges.
                     float rainMask = lerp(0.78, 1.0, saturate(concavity + shelf * 0.35));
                     float pocket = concavity * 0.85 + accentMask * 0.32 + (1.0 - patch) * 0.42;
+                    UNITY_BRANCH if (_StoneFinish > 0 && _FarFade.y < 0.5)
+                        pocket += WeatherStone(albedo, i.paint.xyz, patch, shelf) * 0.52;
                     float postRainMask = rainMask * smoothstep(0.14, 0.48, pocket) * (1.0 - convexity * 0.8);
                     float wetMask = lerp(postRainMask, rainMask, smoothstep(0.02, 0.16, liveRain));
                     wet = weather.y * wetMask;

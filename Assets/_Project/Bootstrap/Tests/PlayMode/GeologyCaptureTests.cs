@@ -113,6 +113,7 @@ namespace Cosmimera.Bootstrap.Tests
 
             Assert.That(session.StartedForTests, Is.True);
             session.SuspendCameraForTests();
+            var finishes = new HashSet<int>();
             foreach ((Geology geology, string landform, float3 dir, float3 toward) in shots)
             {
                 // The motor's contract allows less than 90° of travel per physics step: cross the planet in short hops.
@@ -145,10 +146,25 @@ namespace Cosmimera.Bootstrap.Tests
                 string logs = System.IO.Path.Combine(Application.dataPath, "..", "Logs");
                 session.CaptureGroundForTests(System.IO.Path.Combine(logs, $"geology-{geology}-{landform}-near.png"), toward, 14f, 7f);
                 session.CaptureGroundForTests(System.IO.Path.Combine(logs, $"geology-{geology}-{landform}-far.png"), -toward, 45f, 30f);
+
+                // Frame real scatter at a consistent apparent size so grain and weathering are legible.
+                foreach (MeshRenderer renderer in session.GetComponentsInChildren<MeshRenderer>())
+                {
+                    Material material = renderer.sharedMaterial;
+                    if (!material || !material.HasProperty("_StoneFinish")) continue;
+                    int finish = (int)material.GetFloat("_StoneFinish");
+                    if (finish == 0 || !finishes.Add(finish)) continue;
+                    Transform model = renderer.transform;
+                    Vector3 focus = renderer.bounds.center;
+                    Vector3 eye = focus + (model.forward * 0.83f + model.up * 0.32f) * renderer.bounds.size.magnitude;
+                    session.CapturePoseForTests(System.IO.Path.Combine(logs, $"stone-{finish}-{landform}.png"),
+                        eye, focus, model.up);
+                }
             }
 
             Object.Destroy(session.gameObject);
             yield return null;
+            Assert.That(finishes.Count, Is.GreaterThanOrEqualTo(3), "distinct stone finishes in the seeded landscape");
         }
 
         internal static RunSession OpenPlanet(PlanetTypeDef type, ulong seed, float radius, CreatureStage stage,
