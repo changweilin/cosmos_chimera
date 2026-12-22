@@ -18,7 +18,7 @@ namespace Cosmimera.Planet
     ///       build batch is in flight and the previous complete set is still shown (never a partial set → no holes).
     /// Side effects: owns chunk GameObjects (children), meshes, native buffers and worker jobs.
     /// Frame model: quadtree diff → one batch of Burst jobs → next frame(s): apply the whole batch atomically.
-    /// Colliders: baked off-thread (Physics.BakeMesh) for leaves whose bounds are within ColliderRange.
+    /// Colliders: publish nearby camera collision with the mesh. Bake the rest within ColliderRange off-thread.
     /// REQ: docs/roadmap/phase-1.md#P1-03 (主執行緒每幀 &lt; 2 ms；碰撞只存在 ~128 m 內)
     /// </remarks>
     public sealed class PlanetTerrain : MonoBehaviour
@@ -267,7 +267,9 @@ namespace Cosmimera.Planet
             if (!_building)
             {
                 Vector3 viewerPos = _viewer.position;
-                if (!_hasTreeViewerPos || viewerPos != _lastTreeViewerPos)
+                // Accumulate sub-step movement against the last LOD evaluation, not the last frame.
+                // Collider range still follows the exact viewer below.
+                if (!_hasTreeViewerPos || (viewerPos - _lastTreeViewerPos).sqrMagnitude >= 0.25f * 0.25f)
                 {
                     _lastTreeViewerPos = viewerPos;
                     _hasTreeViewerPos = true;
@@ -552,6 +554,17 @@ namespace Cosmimera.Planet
         }
 
 
+        private static void AttachCollider(Chunk chunk)
+        {
+            // FENCE: enable before assigning. On pooled leaves (Unity 6000.3.28f1) sharedMesh assigned to a disabled
+            // MeshCollider can read back null with no error, leaving an enabled collider with no shape — the player
+            // falls through a leaf marked ready. · Swap the two lines back and run PlanetTerrainTests(320) walking:
+            // CountEmptyColliders > 0 within ~100 frames. · RunSessionAsteroidTests (Q-D1-R3), 2026-11-12.
+            chunk.Collider.enabled = true;
+            chunk.Collider.sharedMesh = chunk.Mesh;
+            chunk.ColliderReady = true;
+        }
+
         private void UpdateColliders()
         {
             if (_baking && _bakeHandle.IsCompleted)
@@ -574,10 +587,14 @@ namespace Cosmimera.Planet
             {
                 Chunk chunk = pair.Value;
                 float3 nearest = math.clamp(viewer, chunk.BoundsMin, chunk.BoundsMax);
-                bool inRange = math.distancesq(viewer, nearest) <= rangeSq;
+                float distanceSq = math.distancesq(viewer, nearest);
+                bool inRange = distanceSq <= rangeSq;
                 if (inRange && !chunk.ColliderReady && canBake)
                 {
-                    _bakeChunks.Add(chunk);
+                    // A newly visible one-sided slope must block the camera before the next
+                    // physics step. Cover the 8 m extended boom plus pivot and cast radius.
+                    if (distanceSq <= 11f * 11f) AttachCollider(chunk);
+                    else _bakeChunks.Add(chunk);
                 }
                 else if (!inRange && chunk.ColliderReady)
                 {
@@ -620,13 +637,7 @@ namespace Cosmimera.Planet
                 // Skip leaves removed while baking; assigning sharedMesh reuses the baked data (no main-thread cook).
                 if (_shown.TryGetValue(chunk.Id.Key, out Chunk current) && ReferenceEquals(current, chunk))
                 {
-                    // FENCE: enable before assigning. On pooled leaves (Unity 6000.3.28f1) sharedMesh assigned to a disabled
-                    // MeshCollider can read back null with no error, leaving an enabled collider with no shape — the player
-                    // falls through a leaf marked ready. · Swap the two lines back and run PlanetTerrainTests(320) walking:
-                    // CountEmptyColliders > 0 within ~100 frames. · RunSessionAsteroidTests (Q-D1-R3), 2026-11-12.
-                    chunk.Collider.enabled = true;
-                    chunk.Collider.sharedMesh = chunk.Mesh;
-                    chunk.ColliderReady = true;
+                    AttachCollider(chunk);
                 }
             }
 

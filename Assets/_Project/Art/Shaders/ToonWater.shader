@@ -60,6 +60,16 @@ Shader "Cosmimera/ToonWater"
             // camera). A shader cannot tell an unbound _CameraOpaqueTexture from a real one, and the stale copy of the
             // previous camera would refract the wrong picture, so the switch comes from the CPU.
             float _CosmiRefract;
+            TEXTURE3D(_WaterNoise);
+            SAMPLER(sampler_WaterNoise);
+
+            // Hardware trilinear interpolation replaces eight lattice hashes per sample.
+            float WaterNoise(float3 p)
+            {
+                float3 f = frac(p);
+                float3 uv = (floor(p) + f * f * (3.0 - 2.0 * f) + 0.5) / 64.0;
+                return SAMPLE_TEXTURE3D_LOD(_WaterNoise, sampler_WaterNoise, uv, 0).r;
+            }
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; }; // uv = (distance m, bearing rad)
             struct Varyings
@@ -72,6 +82,7 @@ Shader "Cosmimera/ToonWater"
                 float marsh : TEXCOORD4;
                 float4 waveNormalHeight : TEXCOORD5;
                 float swell : TEXCOORD6;
+                half cloudLight : TEXCOORD7;
             };
 
             Varyings Vert(Attributes i)
@@ -112,6 +123,7 @@ Shader "Cosmimera/ToonWater"
                     o.positionWS = o.restWS;
                 }
                 o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.cloudLight = CosmiCloudLight(o.positionWS);
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
@@ -137,15 +149,15 @@ Shader "Cosmimera/ToonWater"
                 float swell = i.swell;
 
                 // Two drifting noise layers stand in for a ripple normal map on top of the swells.
-                float3 ripple = float3(CosmiNoise(p * 0.55 + float3(t * 0.31, 0, t * 0.17)),
-                                       CosmiNoise(p * 0.55 + float3(11.0, t * 0.23, 5.0)),
-                                       CosmiNoise(p * 0.55 + float3(3.0, 7.0, -t * 0.27))) - 0.5;
+                float3 ripple = float3(WaterNoise(p * 0.55 + float3(t * 0.31, 0, t * 0.17)),
+                                       WaterNoise(p * 0.55 + float3(11.0, t * 0.23, 5.0)),
+                                       WaterNoise(p * 0.55 + float3(3.0, 7.0, -t * 0.27))) - 0.5;
                 float sea = _CosmiSea.x;
                 float3 n = normalize(waveN + (ripple - waveN * dot(ripple, waveN)) * (0.22 + 0.25 * sea));
 
                 float ndv = saturate(dot(n, view));
                 float fresnel = pow(1.0 - ndv, 4.0);
-                float ramp = CosmiRamp(saturate(dot(n, light.direction)) * CosmiCloudLight(i.positionWS) + 0.2, 3.0);
+                float ramp = CosmiRamp(saturate(dot(n, light.direction)) * i.cloudLight + 0.2, 3.0);
 
                 half3 sky = lerp(_CosmiSkyZenith.rgb, _CosmiSkyHorizon.rgb, pow(1.0 - ndv, 2.0));
                 half3 body = _WaterTint.rgb * lerp(_Shadow.rgb * 0.7, light.color, ramp);
@@ -155,7 +167,7 @@ Shader "Cosmimera/ToonWater"
                 half3 col = lerp(body, sky, fresnel * 0.75 * _CosmiSkyHorizon.a);
 
                 // Flat cel wave crests, and hard-edged sun glitter along the reflection.
-                float crest = CosmiNoise(p * 0.35 + float3(t * 0.2, t * 0.11, 0.0));
+                float crest = WaterNoise(p * 0.35 + float3(t * 0.2, t * 0.11, 0.0));
                 col += smoothstep(0.66, 0.69, crest) * 0.09 * ramp;
                 float spec = pow(saturate(dot(n, normalize(light.direction + view))), 260.0);
                 col += step(0.45, spec) * light.color * ramp * 0.8;
@@ -169,14 +181,14 @@ Shader "Cosmimera/ToonWater"
                 float across = dot(rel, cross(up, downwind));
                 bool needWhitecaps = i.waveFade > 0.001 && sea > 0.35;
                 float lace = (needWhitecaps || _Foam > 0.001)
-                    ? CosmiNoise(float3(along * 0.18, across * 0.7, 0.3))
+                    ? WaterNoise(float3(along * 0.18, across * 0.7, 0.3))
                     : 0.5;
                 float h01 = saturate(h / max(_CosmiSea.w, 0.05) * 0.5 + 0.5);
                 float caps = needWhitecaps
                     ? smoothstep(0.35, 0.6, sea) * smoothstep(0.7, 0.75, h01 + (lace - 0.5) * 0.45 + _CosmiSea.y * 0.08)
                     : 0.0;
                 float lanes = (i.waveFade > 0.001 && sea > 0.55)
-                    ? smoothstep(0.55, 0.9, sea) * smoothstep(0.72, 0.76, CosmiNoise(float3(along * 0.05, across * 0.55, 7.0)))
+                    ? smoothstep(0.55, 0.9, sea) * smoothstep(0.72, 0.76, WaterNoise(float3(along * 0.05, across * 0.55, 7.0)))
                     : 0.0;
                 float foam = saturate(caps + lanes * 0.55) * i.waveFade;
 

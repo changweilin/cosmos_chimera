@@ -1,4 +1,5 @@
 using Cosmimera.Core.Contracts;
+using Cosmimera.Core.Random;
 using Cosmimera.Planet;
 using Unity.Mathematics;
 using UnityEngine;
@@ -68,6 +69,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private GameObject _root;
         private Mesh _mesh;
+        private Texture3D _noise;
         private Material _material;
 
 
@@ -96,6 +98,19 @@ namespace Cosmimera.Bootstrap.Demo
             _root.AddComponent<MeshFilter>().sharedMesh = _mesh;
             var r = _root.AddComponent<MeshRenderer>();
             r.sharedMaterial = material;
+            // One 256 KiB lattice per ocean. Keep it on the renderer across water palette swaps.
+            const int side = 64;
+            _noise = new Texture3D(side, side, side, TextureFormat.R8, false)
+            {
+                name = "WaterNoise", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear
+            };
+            var rng = new Pcg32(0x57415645UL, 1);
+            var pixels = _noise.GetPixelData<byte>(0);
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = (byte)(rng.NextUInt() >> 24);
+            _noise.Apply(false, true);
+            var properties = new MaterialPropertyBlock();
+            properties.SetTexture("_WaterNoise", _noise);
+            r.SetPropertyBlock(properties);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
             // PA-07-01: Trim probe & motion-vector overhead on the shader-placed ocean sheet.
@@ -160,6 +175,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             Destroy(_mesh);
+            Destroy(_noise);
             Destroy(_material);
         }
 

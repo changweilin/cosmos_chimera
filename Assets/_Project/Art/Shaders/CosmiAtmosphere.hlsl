@@ -498,7 +498,10 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
     float3 radial = positionWS - _CosmiPlanet.xyz;
     float radius = _CosmiPlanet.w;
     float lowland = 1.0 - smoothstep(0.0, 64.0 * radius + 1024.0, dot(radial, radial) - radius * radius);
-    float depth = smoothstep(38.0, 155.0, dist) * (0.04 + 0.12 * lowland);
+    // A low saddle loses contrast before the ridge above it. Fade the entire
+    // silhouette on the next horizon so distant peaks don't read as one wall.
+    float depth = smoothstep(32.0, 135.0, dist) * (0.035 + 0.18 * lowland)
+                + smoothstep(100.0, 260.0, dist) * 0.16;
     depth *= step(1.0, radius) * (1.0 - _CosmiUnderwater.x) * dayVis * _CosmiSkyHorizon.a;
     haze += (1.0 - haze) * depth;
     color = lerp(color, fogColor, haze);

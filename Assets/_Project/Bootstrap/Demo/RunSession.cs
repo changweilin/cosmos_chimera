@@ -4045,17 +4045,22 @@ namespace Cosmimera.Bootstrap.Demo
             float scale = config.Radius / 640f;
             var occupied = new List<float3> { landing };
             var view = templates.View;
+            // Reserve all original sites first. Flanking ridges may use only the remaining clear ground.
+            var crests = new float3[view.Count];
+            for (int pass = 0; pass < 2; pass++)
             for (int i = 0; i < view.Count; i++)
-            for (int slot = 0; slot < 3; slot++)
+            for (int slot = pass == 0 ? 0 : 3; slot < (pass == 0 ? 3 : 5); slot++)
             {
+                bool flank = pass == 1;
+                if (flank && math.lengthsq(crests[i]) == 0f) continue;
                 string id = LandformSynth.KindOf(templates.StampIds[i]);
                 if (id is not ("mountain" or "karst" or "slate_cliffs" or "granite_domes" or "basalt_terrace" or "canyon" or "plateau" or "cave" or "eternal_day" or "rift_valley"))
                     continue;
 
                 TemplateStamp stamp = view.Stamp(i);
-                ulong stream = (ulong)(3 * i + slot);
+                ulong stream = flank ? (ulong)(3 * view.Count + 2 * i + slot - 3) : (ulong)(3 * i + slot);
                 var rng = new Pcg32(setup.Seed ^ 0xC11FFUL, stream);
-                var kind = slot == 1 ? SceneryMeshes.Formation.Range :
+                var kind = flank || slot == 1 ? SceneryMeshes.Formation.Range :
                     slot == 2 ? SceneryMeshes.Formation.Shelf :
                     id is "mountain" or "granite_domes" ? SceneryMeshes.Formation.Range :
                     id is "karst" or "canyon" or "cave" ? SceneryMeshes.Formation.Arch : SceneryMeshes.Formation.Shelf;
@@ -4067,6 +4072,14 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     float3 d = math.normalize(stamp.Center + stamp.TanHalf * 0.6f *
                         (stamp.Right * (2f * rng.NextFloat() - 1f) + stamp.Up * (2f * rng.NextFloat() - 1f)));
+                    if (flank)
+                    {
+                        // Stagger the two shoulders in depth and leave a valley between silhouettes.
+                        float side = slot == 3 ? -1f : 1f;
+                        float run = 33f + rng.NextFloat() * 28f;
+                        float depth = (slot == 3 ? 32f : 72f) + rng.NextFloat() * 28f;
+                        d = math.normalize(crests[i] + (stamp.Right * side * run - stamp.Up * depth) * scale / config.Radius);
+                    }
                     if (!dry(d) || !open(d) || clearance.IsOnRoad(d, margin) || clearance.IsInsideSettlement(d, margin)) continue;
                     bool clear = true;
                     foreach (float3 other in occupied)
@@ -4092,15 +4105,25 @@ namespace Cosmimera.Bootstrap.Demo
                     forward = front;
                 }
                 if (best == float.NegativeInfinity) continue;
+                if (ridge && !flank && math.lengthsq(crests[i]) == 0f) crests[i] = anchor;
                 occupied.Add(anchor);
                 if (_formationMaterial == null)
                     _formationMaterial = PlanetLook.SceneryMaterial(shader, PlanetLook.RoadColor(setup.PlanetType.Id, true),
                         PlanetLook.GroundColor(setup.PlanetType.Id), 0.7f, 0f, 0f, 0f);
-                Mesh mesh = SceneryMeshes.BuildFormation(kind, setup.Seed ^ stream);
+                float radius = config.Radius;
+                float baseRadius = radius + _surface.GroundAltitude(anchor);
+                float3 lateral = math.cross(anchor, forward);
+                float Ground(float x, float z)
+                {
+                    float3 dir = math.normalize(anchor * baseRadius + (lateral * x + forward * z) * scale);
+                    return ((radius + _surface.GroundAltitude(dir)) * math.dot(dir, anchor) - baseRadius) / scale;
+                }
+                Mesh mesh = SceneryMeshes.BuildFormation(kind, setup.Seed ^ stream, Ground,
+                    flank ? (slot == 3 ? 0.65f : 1.28f) : 1f);
                 _formationMeshes.Add(mesh);
                 var go = new GameObject("Bedrock_" + kind);
                 go.transform.SetParent(_rig.Terrain.transform, false);
-                go.transform.SetPositionAndRotation(config.Center + anchor * (config.Radius + _surface.GroundAltitude(anchor)),
+                go.transform.SetPositionAndRotation(config.Center + anchor * baseRadius,
                     Quaternion.LookRotation(forward, anchor));
                 go.transform.localScale = Vector3.one * scale;
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;

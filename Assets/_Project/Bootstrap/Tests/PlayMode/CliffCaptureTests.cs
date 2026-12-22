@@ -7,6 +7,7 @@ using Cosmimera.Combat;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
 using Cosmimera.Planet;
+using Cosmimera.Player;
 using Cosmimera.WorldGen;
 using NUnit.Framework;
 using Unity.Mathematics;
@@ -36,9 +37,14 @@ namespace Cosmimera.Bootstrap.Tests
 
         [UnityTest]
         [Timeout(900000)]
-        public IEnumerator Capture_cliff_faces_when_requested()
+        public IEnumerator Capture_cliff_faces_when_requested() => TraverseCliff(true);
+
+        [UnityTest]
+        public IEnumerator Twilight_orbit_stays_above_rendered_cliff_during_LOD_changes() => TraverseCliff(false);
+
+        private static IEnumerator TraverseCliff(bool capture)
         {
-            if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "1")
+            if (capture && System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "1")
             {
                 Assert.Ignore("visual proof only: set COSMIMERA_CAPTURE=1 and run without -nographics");
             }
@@ -71,8 +77,9 @@ namespace Cosmimera.Bootstrap.Tests
 
             foreach (string typeId in PlanetTypes)
             {
+                if (!capture && typeId != "twilight_planet") continue;
                 PlanetTypeDef type = types[typeId];
-                                ulong seed = 0;
+                ulong seed = 0;
                 float3 foot = default, uphill = default;
                 for (ulong s = 1; s <= 60 && seed == 0; s++)
                 {
@@ -106,8 +113,27 @@ namespace Cosmimera.Bootstrap.Tests
                 float deadline = Time.realtimeSinceStartup + 60f;
                 while (!session.StartedForTests && Time.realtimeSinceStartup < deadline) yield return null;
                 Assert.That(session.StartedForTests, Is.True);
-                session.SuspendCameraForTests();
-                bool formations = System.Environment.GetEnvironmentVariable("COSMIMERA_BEDROCK") == "1";
+                if (capture)
+                {
+                    session.SuspendCameraForTests();
+                    // Batch mode otherwise submits no landing frame at all. Exercise the same
+                    // URP camera and vertex layouts as gameplay before crossing the planet.
+                    var camera = Camera.main;
+                    var previous = camera.targetTexture;
+                    var preview = RenderTexture.GetTemporary(320, 180, 24);
+                    try
+                    {
+                        camera.targetTexture = preview;
+                        yield return null;
+                        while (ShaderUtil.anythingCompiling) yield return null;
+                    }
+                    finally
+                    {
+                        camera.targetTexture = previous;
+                        RenderTexture.ReleaseTemporary(preview);
+                    }
+                }
+                bool formations = capture && System.Environment.GetEnvironmentVariable("COSMIMERA_BEDROCK") == "1";
                 float3 formationCentre = default;
                 if (formations)
                 {
@@ -151,15 +177,60 @@ namespace Cosmimera.Bootstrap.Tests
                 while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < deadline) yield return null;
                 for (int f = 0; f < 60; f++) yield return null;
 
+                if (!capture)
+                {
+                    try
+                    {
+                        var rig = Object.FindFirstObjectByType<PlayerCameraRig>();
+                        var terrain = Object.FindFirstObjectByType<PlanetTerrain>();
+                        Assert.That(session.TerrainSettledForTests, Is.True);
+                        for (int i = 0; i < 180; i++)
+                        {
+                            float3 dir = math.normalize(foot + uphill * (Mathf.PingPong(i * 0.25f, 22f) / RadiusM));
+                            session.PlaceCharacterForTests(dir);
+                            rig.AddLook(new Vector2(48f, 0f), Vector2.zero, 1f / 60f);
+                            yield return null;
+                            Vector3 cameraEye = session.CameraPositionForTests;
+                            Vector3 up = cameraEye.normalized;
+                            var hits = Physics.RaycastAll(cameraEye + up * 80f, -up, 160f);
+                            var ground = hits.FirstOrDefault(h => h.transform.parent == terrain.transform &&
+                                !h.transform.name.StartsWith("Bedrock_"));
+                            Assert.That(ground.collider, Is.Not.Null, $"missing terrain at frame {i}");
+                            Assert.That(ground.transform.GetComponent<MeshRenderer>().enabled, Is.True);
+                            Assert.That(ground.distance, Is.GreaterThan(80f), $"camera below cliff at frame {i}");
+                        }
+                    }
+                    finally
+                    {
+                        Object.Destroy(session.gameObject);
+                    }
+                    yield return null;
+                    yield break;
+                }
                 if (formations)
                 {
-                    float distance = typeId == "storm_planet" ? 85f : 32f;
+                    bool range = typeId is "storm_planet" or "verdant_planet";
+                    float distance = range ? 78f : 32f;
                     float3 centre = formationCentre;
-                    session.CapturePoseForTests(System.IO.Path.Combine(logs, "bedrock-" + typeId + ".png"),
-                        centre - uphill * distance + foot * 4f + math.cross(foot, uphill) * 7f,
-                        centre + foot * distance * 0.15f, foot);
-                    shotsTaken++;
-                    Object.Destroy(session.gameObject);
+                    float3 viewpoint = centre - uphill * distance + foot * (range ? 12f : 4f) +
+                        math.cross(foot, uphill) * (range ? 21f : 7f);
+                    float3 radial = config.ToDirection(viewpoint);
+                    float clearance = config.Altitude(viewpoint) - session.SurfaceHeightForTests(radial);
+                    Debug.Log($"BEDROCK {typeId} eye clearance {clearance:F2} m");
+                    viewpoint += radial * math.max(0f, 1.2f - clearance);
+                    float3 look = centre + foot * distance * 0.15f + math.cross(foot, uphill) * (range ? 8f : 0f);
+                    string path = System.IO.Path.Combine(logs, "bedrock-" + typeId + ".png");
+                    try
+                    {
+                        session.CapturePoseForTests(path, viewpoint, look, foot);
+                        if (typeId == "twilight_planet")
+                            AssertTerrainVisible(session, path, viewpoint, look, foot);
+                        shotsTaken++;
+                    }
+                    finally
+                    {
+                        Object.Destroy(session.gameObject);
+                    }
                     yield return null;
                     yield return null;
                     continue;
@@ -180,6 +251,36 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             Assert.That(shotsTaken, Is.GreaterThan(0), "no planet type had a cliff within the searched seeds");
+        }
+
+        // Live colliders and renderer flags alone cannot catch an absent forward pass.
+        private static void AssertTerrainVisible(RunSession session, string path, float3 eye, float3 look, float3 up)
+        {
+            var terrain = Object.FindFirstObjectByType<PlanetTerrain>();
+            var chunks = terrain.GetComponentsInChildren<MeshRenderer>()
+                .Where(r => r.sharedMaterial.shader.name == "Cosmimera/ToonTerrain" && !r.forceRenderingOff).ToArray();
+            Assert.That(chunks.Length, Is.EqualTo(terrain.ShownCount));
+            var image = new Texture2D(2, 2);
+            try
+            {
+                Assert.That(image.LoadImage(System.IO.File.ReadAllBytes(path)), Is.True);
+                var visible = image.GetPixels32();
+                foreach (var chunk in chunks) chunk.forceRenderingOff = true;
+                string control = System.IO.Path.ChangeExtension(path, "hidden.png");
+                session.CapturePoseForTests(control, eye, look, up);
+                Assert.That(image.LoadImage(System.IO.File.ReadAllBytes(control)), Is.True);
+                var hidden = image.GetPixels32();
+                int changed = 0;
+                for (int i = 0; i < visible.Length; i++)
+                    if (math.abs(visible[i].g - hidden[i].g) > 12) changed++;
+                Debug.Log($"Twilight terrain contribution {changed}/{visible.Length} pixels");
+                Assert.That(changed, Is.GreaterThan(visible.Length / 20), "ground missing from the first rendered frame");
+            }
+            finally
+            {
+                foreach (var chunk in chunks) chunk.forceRenderingOff = false;
+                Object.Destroy(image);
+            }
         }
 
         // A point ~10 m out from the foot of the steepest face (rise/run >= 1.2) in a stamp's full-weight core, and the

@@ -93,7 +93,11 @@ namespace Cosmimera.Bootstrap.Tests
                     Progression = progression, Materials = MaterialDrops.FromJson(Load<TextAsset>(Copy + "balance.json").text),
                     EnvMaterials = EnvMaterials.FromJson(Load<TextAsset>(Copy + "env-materials.json").text),
                 }, wild, _ => { }, Load<Shader>("Assets/_Project/Art/Shaders/ToonTerrain.shader"),
-                Load<Shader>("Assets/_Project/Art/Shaders/ToonOutlined.shader"), Load<Shader>("Assets/_Project/Art/Shaders/Stars.shader"));
+                Load<Shader>("Assets/_Project/Art/Shaders/ToonOutlined.shader"), Load<Shader>("Assets/_Project/Art/Shaders/Stars.shader"),
+                new SceneryShaders(Load<Shader>("Assets/_Project/Art/Shaders/ToonSky.shader"),
+                    Load<Shader>("Assets/_Project/Art/Shaders/ToonGrass.shader"),
+                    Load<Shader>("Assets/_Project/Art/Shaders/ToonWater.shader"),
+                    Load<Shader>("Assets/_Project/Art/Shaders/ToonScenery.shader")));
 
             string rendered;
             float started = Time.realtimeSinceStartup;
@@ -106,6 +110,7 @@ namespace Cosmimera.Bootstrap.Tests
             // counters miss the real cost. Render the run's cameras into an offscreen 1080p target every sampled frame.
             var target = new RenderTexture(1920, 1080, 24) { name = "PerfProbeTarget" };
             Camera[] cameras = Camera.allCameras;
+            Assert.That(cameras.Length, Is.EqualTo(1), "landed benchmark requires an isolated game camera");
             var previous = new RenderTexture[cameras.Length];
             for (int c = 0; c < cameras.Length; c++)
             {
@@ -113,6 +118,40 @@ namespace Cosmimera.Bootstrap.Tests
                 cameras[c].targetTexture = target;
             }
 
+            SeaWaves waves = null;
+            if (planet == "ocean_planet")
+            {
+                session.SyncSkyForTests();
+                float3 up = session.DirectionForTests(session.PlayerPositionForTests);
+                var frame = PlanetFrame.FromUp(up);
+                float3 shore = default;
+                for (int m = 8; m <= 160 && math.lengthsq(shore) == 0f; m += 4)
+                for (int j = 0; j < 32; j++)
+                {
+                    float a = j * math.PI / 16f;
+                    float3 d = math.normalize(up + (frame.North * math.cos(a) + frame.East * math.sin(a)) * (m / 640f));
+                    if (session.SurfaceHeightForTests(d) >= PlanetLook.SeaLevelM - 2f) continue;
+                    shore = d;
+                    break;
+                }
+                Assert.That(math.lengthsq(shore), Is.GreaterThan(0.9f));
+                float3 ahead = math.normalize(shore * math.dot(shore, up) - up);
+                float3 point = shore * (640f + PlanetLook.SeaLevelM);
+                cameras[0].transform.SetPositionAndRotation(point + shore * 5f, Quaternion.LookRotation(ahead - shore * 0.38f, shore));
+                waves = new SeaWaves();
+                waves.Step(point, shore, ahead, 0.6f, 0f, 0f);
+                if (System.Environment.GetEnvironmentVariable("COSMIMERA_HIDE_WATER") == "1")
+                    GameObject.Find("Water").GetComponent<MeshRenderer>().enabled = false;
+            }
+            // A target texture schedules an automatic URP render even in batch mode.
+            for (int i = 0; i < 90; i++) yield return null;
+            int submissions = 0;
+            void CountSubmission(ScriptableRenderContext context, Camera cam)
+            {
+                if (cam.targetTexture != target) return;
+                waves?.Publish(0f);
+                submissions++;
+            }
             var gcAlloc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", SampleFrames);
             var frames = new List<float>(SampleFrames);
             // Profile the sampled frames to a binary log so the slowest one can be broken down by marker afterwards.
@@ -121,21 +160,23 @@ namespace Cosmimera.Bootstrap.Tests
             Profiler.logFile = Path.ChangeExtension(rawPath, null);
             Profiler.enableBinaryLog = true;
             Profiler.enabled = true;
-            for (int i = 0; i < SampleFrames; i++)
+            RenderPipelineManager.beginCameraRendering += CountSubmission;
+            try
             {
-                foreach (Camera cam in cameras)
+                for (int i = 0; i < SampleFrames; i++)
                 {
-                    if (cam != null && cam.isActiveAndEnabled) cam.Render();
+                    yield return null;
+                    frames.Add(Time.unscaledDeltaTime * 1000f);
                 }
-
-                yield return null;
-                frames.Add(Time.unscaledDeltaTime * 1000f);
             }
-
-            Profiler.enabled = false;
-            Profiler.enableBinaryLog = false;
-            Profiler.logFile = "";
-            rendered = $"cameras rendered {cameras.Length} into 1920x1080";
+            finally
+            {
+                RenderPipelineManager.beginCameraRendering -= CountSubmission;
+                Profiler.enabled = false;
+                Profiler.enableBinaryLog = false;
+                Profiler.logFile = "";
+            }
+            rendered = $"{submissions} submissions into 1920x1080 · {1000f * SampleFrames / frames.Sum():F2} fps";
             long allocated = 0, allocMax = 0;
             for (int i = 0; i < gcAlloc.Count; i++)
             {
@@ -195,6 +236,7 @@ namespace Cosmimera.Bootstrap.Tests
             target.Release();
             Object.Destroy(target);
             Object.Destroy(session.gameObject);
+            Assert.That(submissions, Is.EqualTo(SampleFrames * cameras.Length));
         }
 
         // Loads the profiler log of the sampled frames and lists, for the slowest main-thread frame, every marker taking

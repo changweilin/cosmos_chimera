@@ -29,6 +29,26 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        [Test]
+        public void Talus_tracks_local_ground_without_lifting_the_ridge()
+        {
+            var flat = SceneryMeshes.BuildFormation(SceneryMeshes.Formation.Range, 42);
+            var slope = SceneryMeshes.BuildFormation(SceneryMeshes.Formation.Range, 42, (x, z) => x * 0.2f);
+            _meshes.Add(flat);
+            _meshes.Add(slope);
+            Assert.That(slope.bounds.max.y, Is.EqualTo(flat.bounds.max.y));
+            var a = flat.vertices;
+            var b = slope.vertices;
+            Assert.That(a.Length, Is.EqualTo(b.Length));
+            bool raised = false, lowered = false;
+            for (int i = 0; i < a.Length; i++)
+            {
+                raised |= b[i].y > a[i].y + 1f;
+                lowered |= b[i].y < a[i].y - 1f;
+            }
+            Assert.That(raised && lowered, Is.True);
+        }
+
         private static IEnumerable<TestCaseData> Every()
         {
             foreach (SceneryArchetype archetype in Enum.GetValues(typeof(SceneryArchetype)))

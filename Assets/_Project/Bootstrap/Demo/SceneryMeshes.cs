@@ -1704,13 +1704,19 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal enum Formation { Arch, Shelf, Range }
 
-        internal static Mesh BuildFormation(Formation kind, ulong seed)
+        internal static Mesh BuildFormation(Formation kind, ulong seed, Func<float, float, float> ground = null,
+            float ridgeHeight = 1f)
         {
             var data = new MeshData();
             var rng = new Pcg32(seed ^ Salt, (ulong)kind);
             float lean = Signed(ref rng) * 0.16f;
             void Block(float3 centre, float3 radii, float tilt, float beds)
             {
+                if (kind == Formation.Range)
+                {
+                    centre.y *= ridgeHeight;
+                    radii.y *= ridgeHeight;
+                }
                 Rock(data, centre, radii, quaternion.RotateZ(tilt), 3, 6, ref rng, 0.85f, beds, 0, radialCuts: true);
             }
 
@@ -1774,10 +1780,39 @@ namespace Cosmimera.Bootstrap.Demo
                     Block(new float3(11f, 2f, -2f), new float3(5f, 12f, 6f), lean, 2f);
                     Block(new float3(2f, 0f, 5f), new float3(9f, 9f, 5f), -0.45f, 1.5f);
                     Block(new float3(-13f, 6f, -3f), new float3(3.6f, 19f, 4f), 0.11f, 2.1f);
-                    Block(new float3(12f, 6f, 2f), new float3(4f, 16f, 4f), -0.14f, 2.3f);
+                    // Recede behind the saddle. Vary the skyline without moving the footprint.
+                    Block(new float3(9f, 7f, 7f), new float3(4f, 15f + 4f * Signed(ref rng), 4f), -0.14f, 2.3f);
+                    Block(new float3(-6f, 4f, -7f), new float3(6f, 11f, 4f), 0.32f, 1.7f);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(kind));
+            }
+            // Short, broken fans at the foot of each rib. Sample each stone on the actual slope
+            // and keep the arch passage and the shelf's sheltered side open.
+            void Fan(float x, float z, float spread)
+            {
+                for (int j = 0; j < 4; j++)
+                {
+                    float size = 1f - j * 0.24f;
+                    float px = x + spread * j + Signed(ref rng) * 0.55f;
+                    float pz = z + math.sign(z) * j * 1.25f;
+                    float y = ground?.Invoke(px, pz) ?? 0f;
+                    Rock(data, new float3(px, y, pz), new float3(3.1f, 2.1f, 2.6f) * size,
+                        quaternion.RotateZ(-spread * 0.24f), j == 0 ? 2 : 1, 4, ref rng, 0.6f, size * 0.6f, 0);
+                }
+            }
+            if (kind == Formation.Range)
+            {
+                Fan(-10f, -6f, -0.9f);
+                Fan(4f, -7f, 1.3f);
+                Fan(-4f, 6f, -1.1f);
+                Fan(11f, 7f, 0.5f);
+            }
+            else
+            {
+                Fan(-6f, -3.5f, -0.75f);
+                Fan(-5f, 4f, -0.9f);
+                if (kind == Formation.Arch) Fan(7f, -3f, 0.6f);
             }
             return data.ToMesh(kind.ToString(), false);
         }

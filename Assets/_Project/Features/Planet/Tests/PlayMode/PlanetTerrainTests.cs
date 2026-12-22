@@ -84,6 +84,19 @@ namespace Cosmimera.Planet.Tests
         }
 
         [UnityTest]
+        public IEnumerator First_visible_mesh_has_camera_collision_before_background_bakes_finish()
+        {
+            float3 direction = math.normalize(new float3(0.3f, 0.9f, -0.2f));
+            PlaceViewer(direction);
+            _terrain.Configure(_config, _height, _viewer, null);
+            float deadline = Time.realtimeSinceStartup + 30f;
+            while (_terrain.ShownCount == 0 && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(_terrain.ShownCount, Is.Positive);
+            Assert.That(Physics.Raycast(_viewer.position, -(Vector3)direction, 5f), Is.True,
+                "camera sphere casts cannot see the newly published terrain");
+        }
+
+        [UnityTest]
         public IEnumerator Walking_keeps_main_thread_under_budget_and_colliders_in_range()
         {
             float3 start = math.normalize(new float3(1f, 1f, 1f)); // a cube corner: worst case for cross-face LOD
