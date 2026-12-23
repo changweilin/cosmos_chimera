@@ -1478,6 +1478,7 @@ namespace Cosmimera.Bootstrap.Demo
             _encounter.RelocateParty(destination);
             Vector3 position = _rig.Config.ToWorld(destination, altitudeM);
             _rig.Character.Teleport(position);
+            _rig.CameraRig.ResetOrbit();
             _command = new AiCommand(AiCommandKind.Follow, CombatAi.NoTarget);
             _lockedTarget = -1;
             _lockedObjectId = -1;

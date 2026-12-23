@@ -390,15 +390,14 @@ namespace Cosmimera.Bootstrap.Tests
                 SoakVerdict verdict = tracker.Evaluate(SoakThresholds.ShortSmokeDefault);
                 File.WriteAllText(Path.Combine(outDir, "v35-samples.csv"), tracker.ToCsv(), new UTF8Encoding(false));
 
-                // Save / Load checkpoint round-trip across a fresh RunSession (within 25 deg of landing to respect ViewOrbit's <=90 deg step contract; >90 deg resume logged in tech-debt.md).
+                // Save / Load checkpoint round-trip across a fresh RunSession with antipodal resume (regression for V35-CP-1: >90 deg from landing).
                 PlanetTypeDef verdant = planets.First(p => p.Id == "verdant_planet");
                 var cpConfig = new PlanetConfig(RadiusM, float3.zero);
                 var cpVocab = new RunPlanVocabulary(new[] { "ruins", "forest" }, new[] { "affix_pack" }, new[] { "chain_a" });
                 RunPlan cpPlan = RunPlanner.Generate(cpConfig, 555123UL, verdant, CreatureStage.Juvenile, wild, cpVocab, null,
                     DungeonPlanner.SpawnBorderClearanceRad(cpConfig));
                 float3 landing = cpPlan.LandingDirection;
-                PlanetFrame landingFrame = PlanetFrame.FromUp(landing);
-                float3 targetDir = math.normalize(landing + landingFrame.East * 0.25f);
+                float3 targetDir = -landing;
                 var cp = new RunCheckpointSave(SaveWorldKind.RandomPlanet, SaveCheckpointKind.RandomPreSurfaceBoss,
                     555123UL, verdant.Id, PlanetSize.Asteroid, CreatureStage.Juvenile,
                     targetDir.x, targetDir.y, targetDir.z,

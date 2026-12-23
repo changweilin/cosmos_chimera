@@ -621,7 +621,13 @@ namespace Cosmimera.Bootstrap.Demo
                 TunnelInstance t = _tunnels[i];
                 if (t.SurfacePortalARoot != null) Destroy(t.SurfacePortalARoot);
                 if (t.SurfacePortalBRoot != null) Destroy(t.SurfacePortalBRoot);
-                if (t.InteriorRoot != null) Destroy(t.InteriorRoot);
+                if (t.InteriorRoot != null)
+                {
+                    // Immediate so its OnDestroy completes any mesh jobs reading t.Walls before freeing buffers.
+                    DestroyImmediate(t.InteriorRoot);
+                }
+                t.Walls?.Dispose();
+                t.Walls = null;
                 for (int o = 0; o < t.Owned.Count; o++)
                 {
                     if (t.Owned[o] != null) Destroy(t.Owned[o]);

@@ -908,7 +908,11 @@ namespace Cosmimera.Bootstrap.Demo
         {
             if (_domeSilhouetteRoot != null) Destroy(_domeSilhouetteRoot);
             if (_domePortalRoot != null) Destroy(_domePortalRoot);
-            if (_domeInteriorRoot != null) Destroy(_domeInteriorRoot);
+            if (_domeInteriorRoot != null)
+            {
+                // Immediate so its OnDestroy completes any mesh jobs reading _domeWalls before freeing buffers.
+                DestroyImmediate(_domeInteriorRoot);
+            }
             for (int i = 0; i < _domeOwned.Count; i++)
             {
                 if (_domeOwned[i] != null) Destroy(_domeOwned[i]);
@@ -927,6 +931,7 @@ namespace Cosmimera.Bootstrap.Demo
             _domeStage2Barrier = null;
             _domeSpec = null;
             _domeGeometry = null;
+            _domeWalls?.Dispose();
             _domeWalls = null;
             _domeInside = false;
             _domeTransitPending = false;

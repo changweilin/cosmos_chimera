@@ -1076,7 +1076,13 @@ namespace Cosmimera.Bootstrap.Demo
                 if (rt != null)
                 {
                     if (rt.PortalRoot != null) Destroy(rt.PortalRoot);
-                    if (rt.InteriorRoot != null) Destroy(rt.InteriorRoot);
+                    if (rt.InteriorRoot != null)
+                    {
+                        // Immediate so its OnDestroy completes any mesh jobs reading rt.Walls before freeing buffers.
+                        DestroyImmediate(rt.InteriorRoot);
+                    }
+                    rt.Walls?.Dispose();
+                    rt.Walls = null;
                     _strongholds[i] = null;
                 }
             }

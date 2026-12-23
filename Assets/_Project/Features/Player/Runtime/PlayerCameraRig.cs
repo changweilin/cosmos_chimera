@@ -227,6 +227,28 @@ namespace Cosmimera.Player
             _eyeHeight = eyeHeight > 0f ? eyeHeight : _defaultEyeHeight;
         }
 
+        /// <summary>Re-initializes the orbit to the target's current local planet frame and forward heading.</summary>
+        /// <remarks>
+        /// Pre: Configure called; target non-null, finite and away from planet center within MaxTargetComponent.
+        /// Post: pending look cleared; orbit heading aligned with target forward (tangent part) and brain world up
+        ///       matches the target's local planet up without triggering the single-step 90° guard.
+        /// Side effects: updates orbit, clears pending look, and writes pivot and world-up transforms via LateUpdate.
+        /// </remarks>
+        public void ResetOrbit()
+        {
+            Contract.Requires(_configured, "Configure has not been called");
+            Contract.Requires(_target != null, "target is required");
+            float3 offset = (float3)_target.position - _planet.Center;
+            Contract.Requires(math.all(math.isfinite(offset)) && math.cmax(math.abs(offset)) > 1e-3f,
+                "target must be finite and away from the planet centre");
+            Contract.Requires(math.cmax(math.abs((float3)_target.position)) <= MaxTargetComponent,
+                "target position exceeds MaxTargetComponent");
+            float3 up = PlanetFrame.At(_planet, _target.position).Up;
+            _orbit = ViewOrbit.Create(up, SphericalMotor.TangentOr(_target.forward, up, PlanetFrame.FromUp(up).North));
+            _pendingLook = float2.zero;
+            LateUpdate();
+        }
+
         /// <summary>Switches between third and first person.</summary>
         /// <remarks>Pre: Configure called. Post: IsFirstPerson toggled; exactly one camera has the higher priority. Side effects: priorities.</remarks>
         public void ToggleView()

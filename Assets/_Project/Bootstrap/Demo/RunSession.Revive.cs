@@ -33,6 +33,7 @@ namespace Cosmimera.Bootstrap.Demo
         internal void TeleportPlayerForTests(float3 direction)
         {
             _rig.Character.Teleport(_rig.Config.ToWorld(direction, _surface.GroundAltitude(direction) + 1f));
+            _rig.CameraRig.ResetOrbit();
         }
 
         internal ReviveResult TryUseReviveConsumableForTests(int unitId, out string message) =>

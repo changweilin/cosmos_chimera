@@ -116,6 +116,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 float3 dir = math.normalizesafe(new float3(cp.PlayerDirX, cp.PlayerDirY, cp.PlayerDirZ), new float3(0f, 1f, 0f));
                 _rig.Character.Teleport(_rig.Config.ToWorld(dir, _surface.GroundAltitude(dir) + 1f));
+                _rig.CameraRig.ResetOrbit();
             }
 
             if (_bqTracker != null && cp.WorldKind == SaveWorldKind.CradlePlanet &&

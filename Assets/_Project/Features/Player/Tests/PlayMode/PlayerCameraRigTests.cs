@@ -105,5 +105,35 @@ namespace Cosmimera.Player.Tests
                 Assert.AreEqual(1f, math.dot((float3)_brain.DefaultWorldUp, LocalUp), 1e-5f, $"step {i}");
             }
         }
+
+        [Test]
+        public void ResetOrbit_before_configure_throws_ContractException()
+        {
+            var go = new GameObject("UnconfiguredRig");
+            try
+            {
+                var rig = go.AddComponent<PlayerCameraRig>();
+                Assert.Throws<Cosmimera.Core.Contracts.ContractException>(() => rig.ResetOrbit());
+            }
+            finally
+            {
+                Object.Destroy(go);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ResetOrbit_realigns_world_up_and_heading_after_antipodal_teleport()
+        {
+            float3 anti = -LocalUp;
+            float3 expectedHeading = PlanetFrame.FromUp(anti).East;
+            _target.SetPositionAndRotation(_config.ToWorld(anti, 0f), quaternion.LookRotationSafe(expectedHeading, anti));
+            _rig.AddLook(new Vector2(25f, 15f), Vector2.zero, 1f / 60f);
+
+            _rig.ResetOrbit();
+            yield return null;
+
+            Assert.AreEqual(1f, math.dot((float3)_rig.WorldUpReference.up, anti), 1e-5f);
+            Assert.AreEqual(1f, math.dot((float3)_rig.Heading, expectedHeading), 1e-5f);
+        }
     }
 }
