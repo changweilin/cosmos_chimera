@@ -96,7 +96,7 @@ namespace Cosmimera.WorldGen
             Site site = Refresh(direction, timeMs);
             DayPhase phase = SolarClock.PhaseAt(direction, timeMs, site.Where.TerrainId);
             int p = (int)phase;
-            if (site.ProfileMs[p] != timeMs)
+            if (site.ProfileMs[p] < 0)
             {
                 site.Profiles[p] = WeatherDynamics.Compose(site.State, phase, site.Where.Indoor, site.Cover);
                 site.ProfileMs[p] = timeMs;
@@ -256,14 +256,35 @@ namespace Cosmimera.WorldGen
                 Array.Clear(site.Deposit, 0, DepositCount);
             }
 
-            Integrate(site, timeMs, overrides);
+            bool firstEval = site.VectorMs < 0;
+            bool coverChanged = Integrate(site, timeMs, overrides);
             WeatherField.Evaluate(site.Where, timeMs, overrides, site.Vector);
-            site.State = WeatherDynamics.Resolve(site.Vector);
+            WeatherState nextState = WeatherDynamics.Resolve(site.Vector);
+            bool stateChanged = firstEval || !StateEquals(site.State, nextState);
+            site.State = nextState;
             site.VectorMs = timeMs;
             site.OverrideCount = overrides.Count;
-            for (int i = 0; i < site.ProfileMs.Length; i++) site.ProfileMs[i] = -1;
+            if (stateChanged || coverChanged)
+            {
+                for (int i = 0; i < site.ProfileMs.Length; i++) site.ProfileMs[i] = -1;
+            }
             return site;
         }
+
+        private static bool StateEquals(in WeatherState a, in WeatherState b) =>
+            a.BaseKind == b.BaseKind &&
+            a.BaseStrengthPermille == b.BaseStrengthPermille &&
+            a.Exotic == b.Exotic &&
+            a.ExoticStrengthPermille == b.ExoticStrengthPermille &&
+            a.Overcast == b.Overcast &&
+            a.RainPermille == b.RainPermille &&
+            a.SnowPermille == b.SnowPermille &&
+            a.SandPermille == b.SandPermille &&
+            a.FogPermille == b.FogPermille &&
+            a.ThunderPermille == b.ThunderPermille &&
+            a.WindPermille == b.WindPermille &&
+            a.AshPermille == b.AshPermille &&
+            a.CloudsPermille == b.CloudsPermille;
 
         private static long OldestChange(IReadOnlyList<WeatherOverride> overrides, int seen)
         {
@@ -274,14 +295,16 @@ namespace Cosmimera.WorldGen
 
         // REQ: weather.md#地表累積 — 1 s fixed steps in integer permille from t = 0, so a late joiner reproduces the
         // host's deposits exactly instead of receiving them over the network.
-        private void Integrate(Site site, long timeMs, IReadOnlyList<WeatherOverride> overrides)
+        private bool Integrate(Site site, long timeMs, IReadOnlyList<WeatherOverride> overrides)
         {
-            if (site.Where.Indoor) return;
+            if (site.Where.Indoor) return false;
+            bool coverChanged = false;
             long target = timeMs / 1000;
             if (target < site.IntegratedS)
             {
                 Array.Clear(site.Deposit, 0, DepositCount);
                 site.IntegratedS = 0;
+                coverChanged = true;
             }
 
             for (long s = site.IntegratedS + 1; s <= target; s++)
@@ -300,8 +323,15 @@ namespace Cosmimera.WorldGen
             site.IntegratedS = math.max(site.IntegratedS, target);
             for (int i = 0; i < DepositCount; i++)
             {
-                site.Cover[i] = math.max(0, (site.Deposit[i] - CoverDelayPermille) * 1000 / (1000 - CoverDelayPermille));
+                int nextCover = math.max(0, (site.Deposit[i] - CoverDelayPermille) * 1000 / (1000 - CoverDelayPermille));
+                if (site.Cover[i] != nextCover)
+                {
+                    site.Cover[i] = nextCover;
+                    coverChanged = true;
+                }
             }
+
+            return coverChanged;
         }
 
         private static void Step(int[] deposit, int index, int input, int clearSpeedPermille, int capacity = -1)

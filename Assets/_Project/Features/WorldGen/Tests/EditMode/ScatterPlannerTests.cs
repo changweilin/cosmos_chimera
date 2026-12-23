@@ -476,6 +476,89 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         [Test]
+        public void IsBlocked_matches_query_and_honors_destroyed_filter()
+        {
+            ScatterPlanner cold = Planner();
+            ScatterPlanner warm = Planner();
+            float3 sampleCenter = math.normalize(new float3(1, 1, 1));
+            var items = new List<ScatterItem>();
+            cold.Query(sampleCenter, 60f, items);
+            Assert.That(items.Count, Is.GreaterThan(0));
+
+            ScatterItem? blocking = null;
+            ScatterItem? nonBlocking = null;
+            foreach (ScatterItem it in items)
+            {
+                if (it.Blocks && blocking == null) blocking = it;
+                if (!it.Blocks && nonBlocking == null) nonBlocking = it;
+            }
+
+            Assert.That(blocking.HasValue, Is.True, "expected at least one blocking item");
+            ScatterItem blocker = blocking.Value;
+            Assert.That(warm.IsBlocked(blocker.Direction, 0.25f), Is.True, "cold hit");
+            Assert.That(warm.IsBlocked(blocker.Direction, 0.25f), Is.True, "warm hit");
+            Assert.That(cold.IsBlocked(blocker.Direction, 0.25f, key => key == blocker.CellKey),
+                Is.EqualTo(QueryBlocked(cold, blocker.Direction, 0.25f, key => key == blocker.CellKey)));
+
+            // Destroy every item that overlaps blocker's position: IsBlocked must report false.
+            var allNear = new List<ScatterItem>();
+            cold.Query(blocker.Direction, 0.25f + cold.MaxBlockRadiusM, allNear);
+            var destroyed = new HashSet<long>();
+            foreach (ScatterItem it in allNear) destroyed.Add(it.CellKey);
+            Assert.That(cold.IsBlocked(blocker.Direction, 0.25f, destroyed.Contains), Is.False);
+            Assert.That(warm.IsBlocked(blocker.Direction, 0.25f, destroyed.Contains), Is.False);
+
+            if (nonBlocking.HasValue)
+            {
+                float3 nb = nonBlocking.Value.Direction;
+                Assert.That(cold.IsBlocked(nb, 0.05f), Is.EqualTo(QueryBlocked(cold, nb, 0.05f, null)));
+            }
+
+            float3[] probes =
+            {
+                math.normalize(new float3(1f, 1f, 0f)),
+                math.normalize(new float3(1f, 1f, 1f)),
+                math.normalize(new float3(0f, 1f, 0f)),
+                math.normalize(new float3(-0.7f, 0.2f, 0.6f)),
+            };
+            foreach (float3 dir in probes)
+            {
+                for (int step = 0; step < 6; step++)
+                {
+                    float3 probe = math.normalize(dir + new float3(step * 0.013f, -step * 0.007f, step * 0.005f));
+                    foreach (float clr in new[] { 0f, 0.35f, 1.5f })
+                    {
+                        bool expected = QueryBlocked(cold, probe, clr, null);
+                        Assert.That(cold.IsBlocked(probe, clr), Is.EqualTo(expected), $"cold {probe} clr={clr}");
+                        Assert.That(warm.IsBlocked(probe, clr), Is.EqualTo(expected), $"warm {probe} clr={clr}");
+                    }
+                }
+            }
+
+            Assert.Throws<ContractException>(() => cold.IsBlocked(float3.zero, 0.5f));
+            Assert.Throws<ContractException>(() => cold.IsBlocked(new float3(float.NaN, 1f, 0f), 0.5f));
+            Assert.Throws<ContractException>(() => cold.IsBlocked(new float3(0f, 1f, 0f), -0.1f));
+            Assert.Throws<ContractException>(() => cold.IsBlocked(new float3(0f, 1f, 0f), float.PositiveInfinity));
+        }
+
+        private static bool QueryBlocked(ScatterPlanner p, float3 direction, float clearanceM, System.Func<long, bool> isDestroyed)
+        {
+            float3 up = math.normalize(direction);
+            var near = new List<ScatterItem>();
+            p.Query(up, clearanceM + p.MaxBlockRadiusM, near);
+            foreach (ScatterItem it in near)
+            {
+                if (it.Blocks && math.distance(up, it.Direction) * Planet.Radius <= it.BlockRadiusM + clearanceM &&
+                    (isDestroyed == null || !isDestroyed(it.CellKey)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        [Test]
         public void Contract_violations_throw()
         {
             Assert.Throws<ContractException>(() => new ScatterPlanner(default, 1, null, Hills, null, null));

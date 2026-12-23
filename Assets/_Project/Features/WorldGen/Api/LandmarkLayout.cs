@@ -186,10 +186,17 @@ namespace Cosmimera.WorldGen
                 "direction must be finite and non-zero");
             Contract.Requires(math.isfinite(clearanceM) && clearanceM >= 0f, "clearanceM must be finite and >= 0");
             float3 p = math.normalize(direction);
+            float invRadius = 1f / _radius;
             for (int i = 0; i < _landmarks.Length; i++)
             {
                 RunLandmark l = _landmarks[i];
-                if (l.Solid && math.distance(p, l.Direction) * _radius <= l.FootprintRadiusM + clearanceM)
+                if (!l.Solid)
+                {
+                    continue;
+                }
+
+                float r = (l.FootprintRadiusM + clearanceM) * invRadius;
+                if (math.distancesq(p, l.Direction) <= r * r)
                 {
                     return true;
                 }

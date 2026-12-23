@@ -549,10 +549,11 @@ namespace Cosmimera.WorldGen
             }
 
             float marginChord = 2.01f * marginM;
+            float invRadius = 1f / _radius;
             if (filterSettlement >= 0)
             {
-                if (math.distance(p, _settlementCenters[filterSettlement]) * _radius >
-                    _settlementBuildingReachM[filterSettlement] + marginChord)
+                float reach = (_settlementBuildingReachM[filterSettlement] + marginChord) * invRadius;
+                if (math.distancesq(p, _settlementCenters[filterSettlement]) > reach * reach)
                 {
                     return false;
                 }
@@ -585,7 +586,8 @@ namespace Cosmimera.WorldGen
                 }
 
                 // Bounding chord cap around all buildings in s: avoids scanning distant towns across the globe.
-                if (math.distance(p, _settlementCenters[s]) * _radius > _settlementBuildingReachM[s] + marginChord)
+                float reach = (_settlementBuildingReachM[s] + marginChord) * invRadius;
+                if (math.distancesq(p, _settlementCenters[s]) > reach * reach)
                 {
                     continue;
                 }

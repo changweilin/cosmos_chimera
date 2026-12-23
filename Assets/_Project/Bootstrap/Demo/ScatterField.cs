@@ -77,6 +77,10 @@ namespace Cosmimera.Bootstrap.Demo
         private const float RefreshMoveM = 6f;
         private const float RefreshSeconds = 0.5f;
         private const int BuildCellsPerFrame = 24;
+        private const double DrainBudgetMs = 1.5;
+        private readonly System.Diagnostics.Stopwatch _drainWatch = new System.Diagnostics.Stopwatch();
+        private bool _staleDestroyedThisFrame;
+        private bool _synthesizedMeshThisFrame;
         // Metres of lean per metre of height in a full gust: a 6 m tree's crown travels ~0.4 m.
         private const float TreeSway = 0.06f;
         // Thin stems travel further than a trunk: a 2 m tussock's plumes swing ~0.3 m.
@@ -1046,6 +1050,8 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            _staleDestroyedThisFrame = false;
+            _synthesizedMeshThisFrame = false;
             bool moved = !math.all(math.isfinite(_lastFocus)) || math.distance(focus, _lastFocus) > RefreshMoveM;
             if (moved)
             {
@@ -1059,7 +1065,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void LateUpdate()
         {
             using var _ = LateUpdateMarker.Auto();
-            if (_configured) _floor.Refresh(_focus(), _config);
+            if (_configured && !_synthesizedMeshThisFrame) _floor.Refresh(_focus(), _config);
         }
 
         private void OnDisable() => _floor?.Release();
@@ -1085,7 +1091,11 @@ namespace Cosmimera.Bootstrap.Demo
                     Destroy(go);
                 }
 
-                if (_live[key].Count != 0) NearVisibilityChanged?.Invoke(key, false);
+                if (_live[key].Count != 0)
+                {
+                    _staleDestroyedThisFrame = true;
+                    NearVisibilityChanged?.Invoke(key, false);
+                }
                 _live.Remove(key);
                 _floor.Remove(key);
             }
@@ -1103,8 +1113,14 @@ namespace Cosmimera.Bootstrap.Demo
         private void DrainPending()
         {
             using var _ = DrainPendingMarker.Auto();
+            if (_staleDestroyedThisFrame || _pending.Count == 0)
+            {
+                return;
+            }
+
             int built = 0;
             int meshesBefore = _meshes.Count;
+            _drainWatch.Restart();
             while (built < BuildCellsPerFrame && _pending.Count > 0)
             {
                 long key = _pending.Dequeue();
@@ -1117,6 +1133,12 @@ namespace Cosmimera.Bootstrap.Demo
                 built++;
                 // Cap cold-start mesh synthesis to at most one new procedural mesh per frame to avoid multi-mesh hitches.
                 if (_meshes.Count > meshesBefore)
+                {
+                    _synthesizedMeshThisFrame = true;
+                    break;
+                }
+
+                if (_drainWatch.Elapsed.TotalMilliseconds >= DrainBudgetMs)
                 {
                     break;
                 }

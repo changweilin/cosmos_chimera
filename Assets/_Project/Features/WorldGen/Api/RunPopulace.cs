@@ -520,6 +520,8 @@ namespace Cosmimera.WorldGen
         private readonly float3[] _currentDirections;
         private readonly float3[] _currentFacings;
         private readonly ResidentWander[] _wander;
+        private readonly float3[] _settlementAnchors;
+        private readonly float[] _settlementMaxReach;
         private long _lastStepMs = long.MinValue;
         private RunProps _props;
 
@@ -537,6 +539,8 @@ namespace Cosmimera.WorldGen
             _currentDirections = new float3[residents.Length];
             _currentFacings = new float3[residents.Length];
             _wander = new ResidentWander[residents.Length];
+            _settlementAnchors = new float3[settlements.Length];
+            _settlementMaxReach = new float[settlements.Length];
             for (int i = 0; i < residents.Length; i++)
             {
                 _currentDirections[i] = residents[i].Direction;
@@ -548,6 +552,35 @@ namespace Cosmimera.WorldGen
                     SlideSide = 1,
                     Rng = new Pcg32(residents[i].Seed, 'W'),
                 };
+            }
+
+            RebuildSettlementBounds();
+        }
+
+        private void RebuildSettlementBounds()
+        {
+            for (int s = 0; s < Settlements.Count; s++)
+            {
+                SettlementPopulace sp = Settlements[s];
+                int count = sp.ResidentCount;
+                if (count <= 0)
+                {
+                    _settlementAnchors[s] = float3.zero;
+                    _settlementMaxReach[s] = -1f;
+                    continue;
+                }
+
+                int first = sp.FirstResident;
+                float3 anchor = _currentDirections[first];
+                float maxDistSq = 0f;
+                for (int i = first + 1; i < first + count; i++)
+                {
+                    float dSq = math.distancesq(anchor, _currentDirections[i]);
+                    if (dSq > maxDistSq) maxDistSq = dSq;
+                }
+
+                _settlementAnchors[s] = anchor;
+                _settlementMaxReach[s] = math.sqrt(maxDistSq) + 1e-5f;
             }
         }
 
@@ -622,6 +655,7 @@ namespace Cosmimera.WorldGen
                 StepResident(i, nowMs, dtMs);
             }
 
+            RebuildSettlementBounds();
             StepVersion++;
         }
 
@@ -640,11 +674,28 @@ namespace Cosmimera.WorldGen
             float3 d = math.normalize(direction);
             float reach = (clearanceM + PopulacePlanner.BodyRadiusM) / _radius;
             float reachSq = reach * reach;
-            for (int i = 0; i < _residents.Length; i++)
+            for (int s = 0; s < Settlements.Count; s++)
             {
-                if (math.distancesq(_currentDirections[i], d) < reachSq)
+                float maxReach = _settlementMaxReach[s];
+                if (maxReach < 0f)
                 {
-                    return true;
+                    continue;
+                }
+
+                float bound = maxReach + reach;
+                if (math.distancesq(_settlementAnchors[s], d) > bound * bound)
+                {
+                    continue;
+                }
+
+                SettlementPopulace sp = Settlements[s];
+                int end = sp.FirstResident + sp.ResidentCount;
+                for (int i = sp.FirstResident; i < end; i++)
+                {
+                    if (math.distancesq(_currentDirections[i], d) < reachSq)
+                    {
+                        return true;
+                    }
                 }
             }
 

@@ -1432,6 +1432,18 @@ namespace Cosmimera.Bootstrap.Tests
                             using var setPassRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
                             using var trisRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
                             using var gcRec = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", 120);
+                            using var scatterDrainRec = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "ScatterField.DrainPending");
+                            using var scatterLateRec = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "ScatterField.LateUpdate");
+                            using var floorRefreshRec = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "ForestFloor.Refresh");
+                            using var grassBuildRec = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "GrassField.BuildPending");
+                            using var grassRebatchRec = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "GrassField.Rebatch");
+                            using var farUpdateRec = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "FarScenery.Update");
+                            using var farTileRec = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "FarScenery.BuildTile");
+                            using var meshForRec = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "ScatterField.MeshFor");
+                            PlanetTerrain planetTerrain = route.glide ? Object.FindFirstObjectByType<PlanetTerrain>() : null;
+                            var glideDiag = route.glide
+                                ? new StringBuilder("frame,ms,scatterDrainMs,scatterLateMs,floorRefreshMs,grassBuildMs,grassRebatchMs,farUpdateMs,farTileMs,meshForMs,terrainMs,gcKb\n")
+                                : null;
                             var warmMs = new List<float>(120);
                             RenderPipelineManager.beginCameraRendering += CountSubmission;
                             try
@@ -1445,7 +1457,16 @@ namespace Cosmimera.Bootstrap.Tests
                                         session.AimGroundForTests(tangent, 14f, 9f);
                                     }
                                     yield return null;
-                                    warmMs.Add(Time.unscaledDeltaTime * 1000f);
+                                    float frameMs = Time.unscaledDeltaTime * 1000f;
+                                    warmMs.Add(frameMs);
+                                    if (glideDiag != null)
+                                    {
+                                        static double RecMs(ProfilerRecorder r) => r.Valid ? r.LastValue / 1e6 : -1.0;
+                                        double gcFrameKb = gcRec.Valid ? gcRec.LastValue / 1e3 : -1.0;
+                                        double terrainMs = planetTerrain != null ? planetTerrain.LastFrameMs : -1.0;
+                                        glideDiag.AppendLine(System.FormattableString.Invariant(
+                                            $"{i},{frameMs:F4},{RecMs(scatterDrainRec):F3},{RecMs(scatterLateRec):F3},{RecMs(floorRefreshRec):F3},{RecMs(grassBuildRec):F3},{RecMs(grassRebatchRec):F3},{RecMs(farUpdateRec):F3},{RecMs(farTileRec):F3},{RecMs(meshForRec):F3},{terrainMs:F3},{gcFrameKb:F1}"));
+                                    }
                                 }
                             }
                             finally
@@ -1453,12 +1474,9 @@ namespace Cosmimera.Bootstrap.Tests
                                 RenderPipelineManager.beginCameraRendering -= CountSubmission;
                             }
                             Assert.That(submissions, Is.EqualTo(warmMs.Count), "Expected one URP camera render per measured frame");
-                            if (route.glide)
+                            if (glideDiag != null)
                             {
-                                var frames = new StringBuilder("frame,ms\n");
-                                for (int i = 0; i < warmMs.Count; i++)
-                                    frames.AppendLine(System.FormattableString.Invariant($"{i},{warmMs[i]:F4}"));
-                                File.WriteAllText(Path.Combine(outDir, $"v34-{tier.preset}-glide.csv"), frames.ToString());
+                                File.WriteAllText(Path.Combine(outDir, $"v34-{tier.preset}-glide.csv"), glideDiag.ToString());
                             }
                             warmMs.Sort();
                             long gcSum = 0;

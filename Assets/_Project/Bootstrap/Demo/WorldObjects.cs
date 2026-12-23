@@ -303,9 +303,16 @@ namespace Cosmimera.Bootstrap.Demo
 
         private bool IsBlockedByProps(PropGroup group, float3 up, float clearanceM, bool interior)
         {
+            float invRadius = 1f / _planet.Radius;
             for (int c = 0; c < group.ReachM.Length; c++)
             {
-                if (group.ReachM[c] < 0f || math.distance(up, group.Anchor[c]) * _planet.Radius > group.ReachM[c] + clearanceM)
+                if (group.ReachM[c] < 0f)
+                {
+                    continue;
+                }
+
+                float bound = (group.ReachM[c] + clearanceM) * invRadius;
+                if (math.distancesq(up, group.Anchor[c]) > bound * bound)
                 {
                     continue;
                 }
@@ -313,11 +320,14 @@ namespace Cosmimera.Bootstrap.Demo
                 for (int i = group.ClusterStart[c]; i < group.ClusterStart[c + 1]; i++)
                 {
                     PropBody p = group.Bodies[i];
-                    if (p.Interior == interior && Solid(group, i) &&
-                        math.distance(up, p.Direction) * _planet.Radius <= p.RadiusM + clearanceM &&
-                        !_table.IsDestroyed(group.IdBase + i))
+                    if (p.Interior == interior && Solid(group, i))
                     {
-                        return true;
+                        float r = (p.RadiusM + clearanceM) * invRadius;
+                        if (math.distancesq(up, p.Direction) <= r * r &&
+                            !_table.IsDestroyed(group.IdBase + i))
+                        {
+                            return true;
+                        }
                     }
                 }
             }
@@ -325,17 +335,36 @@ namespace Cosmimera.Bootstrap.Demo
             return false;
         }
 
+        private const float FieldGridCellM = 24f;
         private IReadOnlyList<FieldSpecimen> _field = Array.Empty<FieldSpecimen>();
         private Composition[] _fieldComposition = Array.Empty<Composition>();
+        private readonly Dictionary<int3, List<int>> _fieldGrid = new Dictionary<int3, List<int>>();
+        private float _fieldMaxRadiusM;
 
         internal void AttachField(IReadOnlyList<FieldSpecimen> field)
         {
             _field = field;
-            foreach (var item in field) MaxHitRadiusM = math.max(MaxHitRadiusM, item.Radius);
+            _fieldGrid.Clear();
+            _fieldMaxRadiusM = 0f;
+            float cellScale = _planet.Radius / FieldGridCellM;
             _fieldComposition = new Composition[field.Count];
             for (int i = 0; i < field.Count; i++)
             {
                 var item = field[i];
+                MaxHitRadiusM = math.max(MaxHitRadiusM, item.Radius);
+                if (item.Solid)
+                {
+                    _fieldMaxRadiusM = math.max(_fieldMaxRadiusM, item.Radius);
+                    int3 cell = (int3)math.floor(item.Direction * cellScale);
+                    if (!_fieldGrid.TryGetValue(cell, out List<int> bucket))
+                    {
+                        bucket = new List<int>(4);
+                        _fieldGrid[cell] = bucket;
+                    }
+
+                    bucket.Add(i);
+                }
+
                 string material = item.Animal ? "fiber" : item.Form == FieldForm.SteamCar || item.Form == FieldForm.MineCart ? "metal" : "wood";
                 if (!_env.TryGetSubstance(material, out Substance sub)) throw new InvalidOperationException("Missing field substance " + material);
                 _fieldComposition[i] = Composition.Of(sub);
@@ -372,6 +401,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Func<float3, float> _groundAltitude;
         private readonly EnvMaterials _env;
         private readonly DestructibleTable _table;
+        private readonly Func<long, bool> _isTableDestroyed;
         private readonly Composition[] _kindComposition;
         private readonly bool[] _kindMineral;
         private readonly int _geodeKind;
@@ -406,6 +436,7 @@ namespace Cosmimera.Bootstrap.Demo
             _clearance = clearance;
             _env = env;
             _table = table;
+            _isTableDestroyed = _table.IsDestroyed;
             _kindComposition = new Composition[scatter.Kinds.Count];
             _kindMineral = new bool[scatter.Kinds.Count];
             _geodeKind = -1;
@@ -854,27 +885,51 @@ namespace Cosmimera.Bootstrap.Demo
                 return true;
             }
 
-            for (int i = 0; i < _field.Count; i++)
+            float invRadius = 1f / _planet.Radius;
+            if (_fieldGrid.Count > 0)
             {
-                var item = _field[i];
-                if (item.Solid && math.distance(up, item.Direction) * _planet.Radius <= clearanceM + item.Radius &&
-                    !_table.IsDestroyed(FieldIdBase + i)) return true;
-            }
-            _items.Clear();
-            _scatter.Query(up, clearanceM + _scatter.MaxBlockRadiusM, _items);
-            foreach (ScatterItem it in _items)
-            {
-                if (it.Blocks && math.distance(up, it.Direction) * _planet.Radius <= it.BlockRadiusM + clearanceM &&
-                    !_table.IsDestroyed(it.CellKey))
+                float cellScale = _planet.Radius / FieldGridCellM;
+                float searchR = (clearanceM + _fieldMaxRadiusM) * invRadius + 1e-5f;
+                int3 lo = (int3)math.floor((up - searchR) * cellScale);
+                int3 hi = (int3)math.floor((up + searchR) * cellScale);
+                for (int z = lo.z; z <= hi.z; z++)
                 {
-                    return true;
+                    for (int y = lo.y; y <= hi.y; y++)
+                    {
+                        for (int x = lo.x; x <= hi.x; x++)
+                        {
+                            if (!_fieldGrid.TryGetValue(new int3(x, y, z), out List<int> bucket))
+                            {
+                                continue;
+                            }
+
+                            for (int b = 0; b < bucket.Count; b++)
+                            {
+                                int i = bucket[b];
+                                var item = _field[i];
+                                float r = (clearanceM + item.Radius) * invRadius;
+                                if (math.distancesq(up, item.Direction) <= r * r &&
+                                    !_table.IsDestroyed(FieldIdBase + i))
+                                {
+                                    return true;
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
+            if (_scatter.IsBlocked(up, clearanceM, _isTableDestroyed))
+            {
+                return true;
+            }
+
+            float treasureR = (TreasureHitRadiusM + clearanceM) * invRadius;
+            float treasureRSq = treasureR * treasureR;
             for (int i = 0; i < _treasureRegions.Count; i++)
             {
                 int r = _treasureRegions[i];
-                if (math.distance(up, _plan.Regions[r].Center) * _planet.Radius <= TreasureHitRadiusM + clearanceM &&
+                if (math.distancesq(up, _plan.Regions[r].Center) <= treasureRSq &&
                     !_table.IsDestroyed(TreasureIdBase + r))
                 {
                     return true;
@@ -887,16 +942,22 @@ namespace Cosmimera.Bootstrap.Demo
         private bool IsBlockedByOrchard(float3 up, float clearanceM)
         {
             if (InsideDungeon) return false;
+            float invRadius = 1f / _planet.Radius;
             for (int c = 0; c < _crops.ReachM.Length; c++)
             {
-                if (_crops.ReachM[c] < 0f ||
-                    math.distance(up, _crops.Anchor[c]) * _planet.Radius > _crops.ReachM[c] + clearanceM)
+                if (_crops.ReachM[c] < 0f)
+                    continue;
+                float bound = (_crops.ReachM[c] + clearanceM) * invRadius;
+                if (math.distancesq(up, _crops.Anchor[c]) > bound * bound)
                     continue;
                 for (int i = _crops.ClusterStart[c]; i < _crops.ClusterStart[c + 1]; i++)
                 {
-                    if (_cropBlocks[i] &&
-                        math.distance(up, _crops.Bodies[i].Direction) * _planet.Radius <= _crops.Bodies[i].RadiusM + clearanceM &&
-                        !_table.IsDestroyed(CropIdBase + i)) return true;
+                    if (_cropBlocks[i])
+                    {
+                        float r = (_crops.Bodies[i].RadiusM + clearanceM) * invRadius;
+                        if (math.distancesq(up, _crops.Bodies[i].Direction) <= r * r &&
+                            !_table.IsDestroyed(CropIdBase + i)) return true;
+                    }
                 }
             }
 

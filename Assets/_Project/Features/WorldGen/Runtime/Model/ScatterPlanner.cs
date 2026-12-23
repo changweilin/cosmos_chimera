@@ -378,6 +378,7 @@ namespace Cosmimera.WorldGen
         private readonly Func<float3, uint, int> _biomeAt;
         private readonly Func<float3, uint, Geology> _geologyAt;
         private readonly float _maxCanopyBlockRadiusM;
+        private readonly float _maxBlockRadiusM;
         private readonly long _canopyKeys;
 
         /// <summary>Creates the planner with the default obstacle density.</summary>
@@ -410,11 +411,15 @@ namespace Cosmimera.WorldGen
             _canopyKinds = ScatterBiomes.CanopySpeciesCount;
             // Between landform stamps (and without a biome map) the planet type's own surface landform grows.
             _baseBiome = ScatterBiomes.BiomeOf(TerrainProfiles.ForPlanetType(planetTypeId ?? DefaultType).Id);
-            for (int k = 0; k < _canopyKinds; k++)
+            for (int k = 0; k < _kinds.Length; k++)
             {
                 ScatterKind kind = _kinds[k];
-                _maxCanopyBlockRadiusM = math.max(_maxCanopyBlockRadiusM,
-                    new ScatterItem(0, 0, kind.Shape, default, 0f, kind.MaxSizeM, 0f, kind.SubstanceId).BlockRadiusM);
+                float blockR = new ScatterItem(0, 0, kind.Shape, default, 0f, kind.MaxSizeM, 0f, kind.SubstanceId).BlockRadiusM;
+                _maxBlockRadiusM = math.max(_maxBlockRadiusM, blockR);
+                if (k < _canopyKinds)
+                {
+                    _maxCanopyBlockRadiusM = math.max(_maxCanopyBlockRadiusM, blockR);
+                }
             }
 
             // One face spans a quarter of a great circle (π/2 · R); cells are CellM wide at the face centre.
@@ -505,19 +510,7 @@ namespace Cosmimera.WorldGen
 
         /// <summary>Largest <see cref="ScatterItem.BlockRadiusM"/> any kind can produce (m).</summary>
         /// <remarks>Pre: none. Post: &gt; 0. Side effects: none.</remarks>
-        public float MaxBlockRadiusM
-        {
-            get
-            {
-                float r = 0f;
-                foreach (ScatterKind k in _kinds)
-                {
-                    r = math.max(r, new ScatterItem(0, 0, k.Shape, default, 0f, k.MaxSizeM, 0f, k.SubstanceId).BlockRadiusM);
-                }
-
-                return r;
-            }
-        }
+        public float MaxBlockRadiusM => _maxBlockRadiusM;
 
         /// <summary>The item in cell <paramref name="key"/>, if any.</summary>
         /// <remarks>
@@ -599,6 +592,92 @@ namespace Cosmimera.WorldGen
             }
         }
 
+        /// <summary>Whether any blocking scatter item overlaps a body of radius <paramref name="clearanceM"/> at <paramref name="direction"/>.</summary>
+        /// <remarks>
+        /// Pre: direction finite and non-zero (normalized here); clearanceM finite and &gt;= 0; isDestroyed may be null.
+        /// Post: matches checking <see cref="Query"/> with radius clearanceM + <see cref="MaxBlockRadiusM"/> for any item
+        ///       with <see cref="ScatterItem.Blocks"/> true, distance &lt;= BlockRadiusM + clearanceM, and not destroyed.
+        /// Side effects: caches evaluated cells.
+        /// </remarks>
+        public bool IsBlocked(float3 direction, float clearanceM, Func<long, bool> isDestroyed = null)
+        {
+            Contract.Requires(math.all(math.isfinite(direction)) && math.lengthsq(direction) > 0f,
+                "direction must be finite and non-zero");
+            Contract.Requires(math.isfinite(clearanceM) && clearanceM >= 0f, "clearanceM must be finite and >= 0");
+            float3 up = math.normalize(direction);
+            float invRadius = 1f / _config.Radius;
+            return IsBlockedLayer(up, clearanceM, invRadius, CellsPerFace, 0L, isDestroyed) ||
+                   IsBlockedLayer(up, clearanceM, invRadius, UnderstoryCellsPerFace, _canopyKeys, isDestroyed);
+        }
+
+        private bool IsBlockedLayer(float3 up, float clearanceM, float invRadius, int n, long keyBase,
+            Func<long, bool> isDestroyed)
+        {
+            float searchRadiusM = clearanceM + _maxBlockRadiusM;
+            float angle = math.min(math.PI, searchRadiusM * invRadius + math.PI / (2f * n));
+            float chord = 2f * math.sin(angle * 0.5f) + 1e-6f;
+            float chordSq = chord * chord;
+            for (int f = 0; f < CubeSphere.FaceCount; f++)
+            {
+                var face = (CubeFace)f;
+                float normal = math.dot(up, (float3)CubeSphere.Normal(face));
+                float lo = math.max(math.rsqrt(3f), normal - chord);
+                float hi = math.min(1f, normal + chord);
+                if (lo > hi)
+                {
+                    continue;
+                }
+
+                CellRange(math.dot(up, (float3)CubeSphere.AxisU(face)), chord, lo, hi, n, out int iMin, out int iMax);
+                CellRange(math.dot(up, (float3)CubeSphere.AxisV(face)), chord, lo, hi, n, out int jMin, out int jMax);
+                long faceBase = keyBase + (long)f * n * n;
+                for (int j = jMin; j <= jMax; j++)
+                {
+                    long rowBase = faceBase + (long)j * n;
+                    for (int i = iMin; i <= iMax; i++)
+                    {
+                        long key = rowBase + i;
+                        ScatterItem item;
+                        if (_items.TryGetValue(key, out item))
+                        {
+                            // Warm path skips FaceToDirection/tan; exact item distance check is strictly tighter than the cap.
+                            if (item.Blocks)
+                            {
+                                float r = (item.BlockRadiusM + clearanceM) * invRadius;
+                                if (math.distancesq(up, item.Direction) <= r * r &&
+                                    (isDestroyed == null || !isDestroyed(item.CellKey)))
+                                {
+                                    return true;
+                                }
+                            }
+
+                            continue;
+                        }
+
+                        if (_empty.Contains(key))
+                        {
+                            continue;
+                        }
+
+                        float3 centre = CubeSphere.FaceToDirection(face, -1f + 2f * (i + 0.5f) / n,
+                            -1f + 2f * (j + 0.5f) / n);
+                        if (math.distancesq(up, centre) <= chordSq &&
+                            TryGetItem(key, out item) && item.Blocks)
+                        {
+                            float r = (item.BlockRadiusM + clearanceM) * invRadius;
+                            if (math.distancesq(up, item.Direction) <= r * r &&
+                                (isDestroyed == null || !isDestroyed(item.CellKey)))
+                            {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Appends items whose ground point lies within <paramref name="radiusM"/> (straight line, on the sphere) of <paramref name="direction"/>.</summary>
         /// <remarks>
         /// Pre: direction finite and non-zero (normalized here); radiusM finite and ≥ 0; into non-null.
@@ -612,10 +691,12 @@ namespace Cosmimera.WorldGen
             float3 up = math.normalize(direction);
             CollectCells(up, radiusM, _queryCells);
             int first = into.Count;
+            float rNorm = radiusM / _config.Radius;
+            float rNormSq = rNorm * rNorm;
             foreach (long key in _queryCells)
             {
                 if (TryGetItem(key, out ScatterItem item) &&
-                    math.distance(up, item.Direction) * _config.Radius <= radiusM)
+                    math.distancesq(up, item.Direction) <= rNormSq)
                 {
                     into.Add(item);
                 }

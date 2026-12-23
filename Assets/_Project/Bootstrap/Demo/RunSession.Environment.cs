@@ -34,10 +34,30 @@ namespace Cosmimera.Bootstrap.Demo
 
         private float3 SunDirectionAt(float3 _, long nowMs) => SolarClock.SunDirection(nowMs);
 
+        private long _cachedVortexMs = -1;
+        private float3 _cachedVortexDir;
+
         private void VorticesAt(float3 direction, long nowMs, List<WindVortex> dst)
         {
             if (IsInsideAnyInterior || _weather == null) return;
-            _weather.VorticesAround(direction, nowMs, 32f, dst);
+            const float reachM = 32f;
+            if (nowMs == _cachedVortexMs && math.distancesq(direction, _cachedVortexDir) < 1e-10f && reachM <= VortexViewReachM)
+            {
+                float invRadius = 1f / _rig.Config.Radius;
+                for (int i = 0; i < _vortexScratch.Count; i++)
+                {
+                    WindVortex v = _vortexScratch[i];
+                    float r = (reachM + v.OuterM) * invRadius;
+                    if (math.distancesq(direction, v.Center) <= r * r)
+                    {
+                        dst.Add(v);
+                    }
+                }
+
+                return;
+            }
+
+            _weather.VorticesAround(direction, nowMs, reachM, dst);
         }
 
         private bool IsNightAt(float3 direction, long nowMs) =>
@@ -463,7 +483,16 @@ namespace Cosmimera.Bootstrap.Demo
             int heading = windHere.HeadingTenths;
             float vortex = IsInsideAnyInterior ? 0f : windHere.VortexPermille / 1000f;
             _vortexScratch.Clear();
-            if (!IsInsideAnyInterior) _weather.VorticesAround(direction, _nowMs, VortexViewReachM, _vortexScratch);
+            if (!IsInsideAnyInterior)
+            {
+                _weather.VorticesAround(direction, _nowMs, VortexViewReachM, _vortexScratch);
+                _cachedVortexMs = _nowMs;
+                _cachedVortexDir = direction;
+            }
+            else
+            {
+                _cachedVortexMs = -1;
+            }
             _atmosphere.SetVortices(_vortexScratch, direction);
             _vortexView?.Sync(_vortexScratch, _rig.Config, player, _groundAltitudeAt ??= BoltGround);
             float gust = IsInsideAnyInterior ? 0f : math.max(_weather.GustAt(direction, _nowMs) / 1000f, vortex * 0.8f);
