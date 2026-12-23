@@ -18,6 +18,7 @@ float4 _CosmiCloud;       // x = coverage 0..1, y = shadow strength, z = drift s
 float4 _CosmiWind;        // x = strength, y = gust speed, z = gust wavelength (m), w = heading (rad from local east toward north)
 float4 _CosmiPlayer;      // xyz = player feet, w = push radius (m); grass leans away inside it
 float4 _CosmiSceneryWeather; // snow, wetness, windblown sand, diamond dust
+float _CosmiAfterRain;
 float4 _CosmiWeatherActive;  // liveRain, liveSnow, liveSand, canopyShake
 float4 _CosmiSeason;         // spring, summer, autumn, winter
 #define COSMI_MAX_BENDERS 8
@@ -452,9 +453,9 @@ half3 CosmiToon(half3 albedo, float3 normalWS, float3 positionWS, half3 lightCol
 
 #if defined(UNIVERSAL_LIGHTING_INCLUDED)
 // Point lights (interior dungeon lamps, combat-feel.md#地城氛圍) in two hard bands, so a lamp reads as a cel-shaded pool
-// instead of a smooth gradient. Zero lights on the planet surface, so the loop costs nothing there. The caller's pass
+// instead of a smooth gradient. Foliage wraps local light around thin blades. The caller's pass
 // must declare `_ADDITIONAL_LIGHTS` and `_CLUSTER_LIGHT_LOOP` (Forward / Forward+); without them this returns 0.
-half3 CosmiPointLights(half3 albedo, float3 normalWS, float3 positionWS, float4 positionCS)
+half3 CosmiPointLights(half3 albedo, float3 normalWS, float3 positionWS, float4 positionCS, half foliage = 0)
 {
     half3 sum = 0;
 #if defined(_ADDITIONAL_LIGHTS)
@@ -468,7 +469,9 @@ half3 CosmiPointLights(half3 albedo, float3 normalWS, float3 positionWS, float4 
         // Facing matters: a pool that ignored the normal read as a glowing bubble hanging round the lamp.
         half reach = lamp.distanceAttenuation * saturate(dot(normalWS, lamp.direction));
         half band = step(0.03, reach) * 0.35 + step(0.18, reach) * 0.45;
-        sum += albedo * lamp.color * band;
+        half wrap = 0.48 + 0.52 * saturate(dot(normalWS, lamp.direction));
+        half soft = smoothstep(0.0, 0.26, lamp.distanceAttenuation) * wrap;
+        sum += albedo * lamp.color * lerp(band, soft, foliage);
     LIGHT_LOOP_END
 #endif
     return sum;
@@ -531,6 +534,15 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
                 + smoothstep(100.0, 260.0, dist) * 0.16;
     depth *= step(1.0, radius) * (1.0 - _CosmiUnderwater.x) * dayVis * _CosmiSkyHorizon.a;
     haze += (1.0 - haze) * depth;
+    UNITY_BRANCH if (_CosmiAfterRain > 0.01 && lowland > 0.0 && dist > 6.0 && _CosmiUnderwater.x <= 0.0)
+    {
+        float3 wind = CosmiCloudDrift() * 1.8;
+        float bank = CosmiNoise(radial * 0.075 + wind);
+        float height = (dot(radial, radial) - radius * radius) / max(2.0 * radius, 1.0);
+        float veil = 1.0 - smoothstep(1.0, 10.0, height - bank * 7.0);
+        float vapor = veil * smoothstep(0.22, 0.76, bank) * nearClear * _CosmiAfterRain;
+        haze += (1.0 - haze) * vapor * 0.42 * dayVis;
+    }
     color = lerp(color, fogColor, haze);
     color = CosmiVolFogApply(color, positionWS, viewDir, fogColor, sunDir);
 #if defined(FOG_LINEAR) || defined(FOG_EXP) || defined(FOG_EXP2)

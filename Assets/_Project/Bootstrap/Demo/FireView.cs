@@ -350,13 +350,12 @@ namespace Cosmimera.Bootstrap.Demo
             smokeForce.x = drift.x * (0.8f + 6f * wind);
             smokeForce.y = drift.y * (0.8f + 6f * wind);
             smokeForce.z = 0f;
-            // The toon ramp turns a point light into a hard-edged pool; in daylight that reads as a painted disc, so the
-            // glow only grows in as the scene darkens.
-            s.Glow.enabled = lit && _darkness > 0.05f;
+            // Keep a faint warm bounce in daylight without washing out the cel bands at noon.
+            s.Glow.enabled = lit;
             if (!s.Glow.enabled) return;
             // Two incommensurate sines read as flicker without per-frame random allocation.
             float flicker = 0.75f + 0.15f * math.sin(_clock * 13f + s.Seed) + 0.1f * math.sin(_clock * 31f + s.Seed * 2f);
-            s.Glow.intensity = (s.Kind == FireKind.Grass ? 1.6f : 2.6f) * flicker * _darkness * reach;
+            s.Glow.intensity = (s.Kind == FireKind.Grass ? 1.6f : 2.6f) * flicker * math.lerp(0.12f, 1f, _darkness) * reach;
         }
 
         private Slot NewSlot(int index)

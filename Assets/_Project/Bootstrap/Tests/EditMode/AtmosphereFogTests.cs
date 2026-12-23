@@ -48,6 +48,20 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void Rain_memory_builds_only_in_rain_and_dries_independently_of_frame_rate()
+        {
+            Assert.That(AtmosphereDriver.RainMemory(0f, 0f, 10f), Is.Zero);
+            float wet = AtmosphereDriver.RainMemory(0f, 1f, 3f);
+            Assert.That(wet, Is.InRange(0.9f, 1f));
+            Assert.That(AtmosphereDriver.RainMemory(wet, 0f, 0f), Is.EqualTo(wet));
+            float drying = AtmosphereDriver.RainMemory(wet, 0f, 10f);
+            Assert.That(drying, Is.GreaterThan(0f).And.LessThan(wet));
+            float split = AtmosphereDriver.RainMemory(wet, 0f, 5f);
+            Assert.That(AtmosphereDriver.RainMemory(split, 0f, 5f), Is.EqualTo(drying).Within(1e-5f));
+            Assert.That(AtmosphereDriver.RainMemory(wet, 0f, 300f), Is.LessThan(0.001f));
+        }
+
+        [Test]
         public void Weather_visibility_caps_restore_the_clear_range_and_validate_the_lifecycle_and_radius()
         {
             float oldStart = RenderSettings.fogStartDistance, oldEnd = RenderSettings.fogEndDistance;

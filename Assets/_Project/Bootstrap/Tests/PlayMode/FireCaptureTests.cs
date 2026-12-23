@@ -46,6 +46,17 @@ namespace Cosmimera.Bootstrap.Tests
             sun.type = LightType.Directional;
             sun.transform.rotation = Quaternion.Euler(40f, -30f, 0f);
 
+            var grass = PlanetLook.GrassMaterial(Shader.Find("Cosmimera/ToonGrass"), "verdant_planet", planet, 30f, 60f);
+            var clump = GrassField.BuildClumpMesh(28, 0, 0.38f, 0xC1A5Eul, "Firelight grass");
+            for (int x = -5; x <= 5; x++)
+            for (int z = 1; z <= 5; z++)
+            {
+                var tuft = new GameObject("Grass");
+                tuft.transform.SetParent(stage.transform, false);
+                tuft.transform.localPosition = new Vector3(-18f + x * 0.54f, 0f, -z * 0.5f);
+                tuft.AddComponent<MeshFilter>().sharedMesh = clump;
+                tuft.AddComponent<MeshRenderer>().sharedMaterial = grass;
+            }
             var fires = new FireView(stage.transform);
             var lightning = new LightningView(stage.transform, 3);
             try
@@ -90,15 +101,35 @@ namespace Cosmimera.Bootstrap.Tests
                     yield return new WaitForSeconds(0.05f);
                 }
 
+                var lamps = stage.GetComponentsInChildren<Light>();
+                var glow = System.Array.Find(lamps, lamp => lamp.type == LightType.Point && lamp.enabled);
+                Assert.That(glow, Is.Not.Null);
+                float dayGlow = glow.intensity;
+                Assert.That(dayGlow, Is.Positive);
                 sun.intensity = 1.1f;
                 RenderSettings.ambientLight = new Color(0.5f, 0.6f, 0.7f);
                 camera.backgroundColor = new Color(0.55f, 0.75f, 0.92f);
                 ScatterFieldTests.Shoot(camera, System.IO.Path.Combine(dir, "fire-kinds-day.png"));
                 fires.Sync(burning, planet, new float3(1f, 0f, 0f), 0.4f, 1f, 0.05f);
+                Assert.That(glow.intensity, Is.GreaterThan(dayGlow));
                 sun.intensity = 0.05f;
                 RenderSettings.ambientLight = new Color(0.05f, 0.06f, 0.1f);
                 camera.backgroundColor = new Color(0.03f, 0.04f, 0.08f);
                 ScatterFieldTests.Shoot(camera, System.IO.Path.Combine(dir, "fire-kinds-night.png"));
+
+                if (capture == "elements")
+                {
+                    Vector3 eye = camera.transform.position;
+                    camera.transform.position = new Vector3(-18f, 1.2f, -4f);
+                    camera.transform.LookAt(new Vector3(-18f, 0.35f, -1f));
+                    ScatterFieldTests.Shoot(camera, System.IO.Path.Combine(dir, "grass-lit.png"));
+                    foreach (var lamp in lamps)
+                        if (lamp.type == LightType.Point) lamp.enabled = false;
+                    ScatterFieldTests.Shoot(camera, System.IO.Path.Combine(dir, "grass-unlit.png"));
+                    foreach (var lamp in lamps)
+                        if (lamp.type == LightType.Point) lamp.enabled = true;
+                    camera.transform.position = eye;
+                }
 
                 // A bolt 60 m out, seen from the same spot at night.
                 float3 playerDirection = planet.ToDirection(new float3(0f, 0f, -30f));
@@ -111,6 +142,8 @@ namespace Cosmimera.Bootstrap.Tests
             }
             finally
             {
+                Object.Destroy(grass);
+                Object.Destroy(clump);
                 fires.Dispose();
                 lightning.Dispose();
             }

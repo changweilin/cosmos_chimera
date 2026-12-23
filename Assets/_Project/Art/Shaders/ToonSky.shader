@@ -172,7 +172,10 @@ Shader "Cosmimera/ToonSky"
                     float3 q = (p + drift) * 3.1;
                     float field = CosmiNoise(q);
                     float cover = lerp(density, tower, smoothstep(0.0, 0.65, h));
-                    float mass = cover * smoothstep(0.27, 0.64, field + cover * 0.18 - h * h * 0.21);
+                    // A broad, level base tapers into rounded lobes. Reuse the same field for self-shadow.
+                    float cap = smoothstep(0.38, 1.0, h);
+                    float contour = field + cover * 0.26 - cap * 0.32;
+                    float mass = cover * smoothstep(0.29, 0.62, contour);
                     float shade = CosmiNoise(q + key * 0.36);
                     float lit = saturate(0.15 + h * 0.83 + (field - shade) * 2.25);
                     float absorb = 1.0 - exp2(-mass * (4.2 / steps));
@@ -216,10 +219,15 @@ Shader "Cosmimera/ToonSky"
                     float tower = 0.0;
                     if (_CosmiSkyMotion.z > 0.0 && _CosmiCloud.x > 0.0)
                     {
-                        float3 highUp = CosmiUp(lerp(_WorldSpaceCameraPos, hit, 1.55));
-                        float3 highCell = highUp * (_CosmiPlanet.w / max(_CosmiCloud.w, 1.0)) + CosmiCloudDrift();
-                        float swell = CosmiNoise(highCell * 3.1);
-                        tower = smoothstep(0.63, 0.97, CosmiCloudDensity(highUp)) * smoothstep(0.34, 0.65, swell);
+                        // Split the two broad noise taps across heights so the side wall joins the crown.
+                        float scale = _CosmiPlanet.w / max(_CosmiCloud.w, 1.0);
+                        float3 mid = CosmiUp(lerp(_WorldSpaceCameraPos, hit, 1.45)) * scale + CosmiCloudDrift();
+                        float3 high = CosmiUp(lerp(_WorldSpaceCameraPos, hit, 2.15)) * scale + CosmiCloudDrift();
+                        float swell = CosmiNoise(high * 4.6 + float3(9.2, 13.7, 3.8)) - 0.5;
+                        float threshold = 1.0 - _CosmiCloud.x;
+                        float wall = CosmiNoise(mid) + swell * 0.22;
+                        float cap = CosmiNoise(high) + swell * 0.37 - 0.16;
+                        tower = smoothstep(threshold + 0.045, threshold + 0.155, max(wall, cap));
                     }
                     if (max(d, tower) > 0.001)
                     {
@@ -241,18 +249,40 @@ Shader "Cosmimera/ToonSky"
                             float2 volume = Cumulus(cell, dir, up, key, d, tower);
                             float rounded = smoothstep(0.16, 0.74, volume.y);
                             half3 scatter = lerp(shade * half3(0.53, 0.62, 0.76), pearl, rounded);
-                            cloud = lerp(cloud, scatter, 0.78 * volume.x);
-                            d = max(d * lerp(0.54, 1.05, volume.x), tower * volume.x);
+                            float crown = smoothstep(0.04, 0.65, tower) * (1.0 - d);
+                            float contour = smoothstep(0.035, 0.75, volume.x);
+                            cloud = lerp(cloud, scatter, saturate(0.88 * contour + crown));
+                            // Keep thin crowns above the base, but let gaps between lobes cut through.
+                            d = max(d * (0.32 + 0.74 * contour), tower * sqrt(contour));
+                            // A raised crown can cover empty sky at the base. Use its final opacity for the rim.
+                            shoulder = lerp(shoulder, 0.25 * rounded * (1.0 - d), crown);
+                            cloud *= 0.76 + 0.14 * rounded + 0.15 * billow;
                         }
                         cloud *= 1.0 - rain * (0.36 - 0.23 * crest);
                         float rim = smoothstep(0.22, 0.58, shoulder + (1.0 - d) * 0.55);
                         cloud += _CosmiSunDisc.rgb * rim * (0.12 + 0.95 * pow(toSun, 9.0));
+                        if (_CosmiSkyMotion.z > 0.0)
+                        {
+                            half3 excess = max(cloud - 0.76, 0.0);
+                            cloud = min(cloud, 0.76) + excess / (1.0 + 3.6 * excess);
+                        }
                         cloud = lerp(cloud, horizon, 0.48 * (1.0 - smoothstep(0.04, 0.32, e)));
                         cloudD = saturate(d) * smoothstep(0.015, 0.12, e) * 0.95;
                         col = lerp(col, cloud, cloudD);
                     }
                 }
 
+                // The primary bow is centred opposite the actual sun, even when the moon is the key.
+                UNITY_BRANCH if (_CosmiAfterRain > 0.01 && _CosmiSunDisc.a > 0.01 && e > 0.0)
+                {
+                    float arc = dot(dir, -sun);
+                    // Outer red at 42 degrees, inner violet at 40. Broaden the bands for distant spray.
+                    float3 bands = (arc - float3(0.7431, 0.7547, 0.7660)) * 94.0;
+                    float3 spectrum = exp2(-bands * bands);
+                    float visibility = smoothstep(0.01, 0.12, e) * (1.0 - smoothstep(0.54, 0.92, _CosmiCloud.x));
+                    visibility *= smoothstep(0.0, 0.13, dot(up, sun)) * _CosmiAfterRain;
+                    col += spectrum * visibility * (0.33 - 0.12 * cloudD);
+                }
                 col = SilentCanopyArcs(dir, up, e, cloudD, col);
                 return half4(CosmiRainCurtain(col, dir, 1e5), 1);
             }

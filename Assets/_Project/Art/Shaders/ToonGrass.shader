@@ -51,6 +51,8 @@ Shader "Cosmimera/ToonGrass"
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -341,6 +343,7 @@ Shader "Cosmimera/ToonGrass"
                     lit = CosmiCanopyLight(lit, albedo, light.color, dapple);
                 }
 
+                lit += CosmiPointLights(albedo, up, i.positionWS, i.positionCS, 1.0);
                 lit += _HabitatLight.rgb * (_HabitatLight.a * i.floorMask.z * (1.0 - saturate(_CosmiSunDisc.a)));
                 return half4(CosmiAtmosphere(lit, i.positionWS, i.fogAndTip.x, light.direction), 1);
             }

@@ -108,6 +108,44 @@ namespace Cosmimera.Bootstrap.Tests
                     if (kind == WeatherAttr.Snow) continue;
                     camera.transform.LookAt(origin + frame.Up * 9f, frame.Up);
                     ScatterFieldTests.Shoot(camera, $"Logs/front-{kind}.png");
+                    if (kind == WeatherAttr.Rain)
+                    {
+                        Assert.That(Shader.GetGlobalFloat("_CosmiAfterRain"), Is.Zero);
+                        var wetGround = PlanetLook.TerrainMaterial(Shader.Find("Cosmimera/ToonTerrain"),
+                            "verdant_planet", _planet, 30f);
+                        Vector4 deposits = Shader.GetGlobalVector("_CosmiSceneryWeather");
+                        Vector3 eye = camera.transform.position;
+                        Vector3 floor = ground.transform.position;
+                        try
+                        {
+                            ground.GetComponent<Renderer>().sharedMaterial = wetGround;
+                            weather.Apply(origin, frame, default, false, frame.North, 0f, false, false);
+                            Shader.SetGlobalVector("_CosmiWeatherActive", Vector4.zero);
+                            Shader.SetGlobalVector("_CosmiSceneryWeather", new Vector4(0f, 1f, 0f, 0f));
+                            atmosphere.SetWeather(0.42f, 0.5f);
+                            atmosphere.SetStorm(0f, 0f);
+                            // Look away from the chemistry props so their particles cannot mask the reflections.
+                            float3 clearing = origin + frame.Up * 3f + new float3(0f, 0f, -34f);
+                            ground.transform.position = clearing;
+                            camera.transform.position = clearing + frame.Up * 2f + new float3(0f, 0f, 12f);
+                            camera.transform.LookAt(clearing + frame.Up * 3.5f, frame.Up);
+                            yield return new WaitForSeconds(1.8f);
+                            Assert.That(Shader.GetGlobalFloat("_CosmiAfterRain"), Is.InRange(0.5f, 1f));
+                            ScatterFieldTests.Shoot(camera, "Logs/front-clearing.png");
+                            camera.transform.LookAt(clearing - frame.Up * 1.5f, frame.Up);
+                            ScatterFieldTests.Shoot(camera, "Logs/front-pools.png");
+                            Shader.SetGlobalVector("_CosmiSceneryWeather", Vector4.zero);
+                            ScatterFieldTests.Shoot(camera, "Logs/front-dry.png");
+                        }
+                        finally
+                        {
+                            camera.transform.position = eye;
+                            ground.transform.position = floor;
+                            ground.GetComponent<Renderer>().sharedMaterial = groundMat;
+                            Shader.SetGlobalVector("_CosmiSceneryWeather", deposits);
+                            Object.Destroy(wetGround);
+                        }
+                    }
                     if (kind == WeatherAttr.Clouds)
                     {
                         float phase = Shader.GetGlobalVector("_CosmiSkyMotion").x;

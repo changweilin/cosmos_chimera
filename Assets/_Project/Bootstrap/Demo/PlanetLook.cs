@@ -654,6 +654,9 @@ namespace Cosmimera.Bootstrap.Demo
         private float _targetStorm;
         private float _targetCover = 0.42f;
         private float _cloudPhase;
+        private float _rainMemory;
+        private static readonly int RainMemoryId = Shader.PropertyToID("_CosmiAfterRain");
+        private static readonly int PrecipitationId = Shader.PropertyToID("_CosmiWeatherActive");
         private float _gustPhase;
         private bool _hasSky;
         private static readonly int SkyMotionId = Shader.PropertyToID("_CosmiSkyMotion");
@@ -705,6 +708,13 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Vector4[] _vortexB = new Vector4[ShaderVortices];
         private int _vortexCount;
         private readonly bool[] _vortexUsed = new bool[WindField.MaxVortices * 4];
+
+        internal static float RainMemory(float previous, float rain, float seconds)
+        {
+            // A brief shower leaves a weaker veil. Exponential drying is independent of render rate.
+            float rate = rain > previous ? 1.2f : 0.035f;
+            return math.lerp(previous, rain, 1f - math.exp(-seconds * rate));
+        }
 
         // Cloud cells ~70 m across: several fit inside the R=320 horizon, so their shadows visibly cross the ground.
         private const float CloudCellM = 70f;
@@ -1079,6 +1089,10 @@ namespace Cosmimera.Bootstrap.Demo
             // Integrate speed instead of rescaling elapsed time when gusts change.
             float blend = _hasSky ? 1f - math.exp(-2f * Time.deltaTime) : 1f;
             _hasSky = true;
+            Vector4 precipitation = Shader.GetGlobalVector(PrecipitationId);
+            _rainMemory = RainMemory(_rainMemory, precipitation.x, Time.deltaTime);
+            float clearing = 1f - math.smoothstep(0.025f, 0.32f, precipitation.x + precipitation.y + precipitation.z);
+            Shader.SetGlobalFloat(RainMemoryId, _underwaterDepthM > 0f ? 0f : clearing * _rainMemory);
             _cloudCover = math.lerp(_cloudCover, _targetCover, blend);
             _stormDark = math.lerp(_stormDark, _targetStorm, blend);
             _cloudPhase += Time.deltaTime * 0.012f * (0.5f + _wind);
@@ -1253,6 +1267,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_moon != null) Destroy(_moon.gameObject);
             Shader.SetGlobalVector(CloudId, Vector4.zero);
+            Shader.SetGlobalFloat(RainMemoryId, 0f);
             Shader.SetGlobalVector(SkyMotionId, Vector4.zero);
             Shader.SetGlobalVector(WindId, Vector4.zero);
             Shader.SetGlobalFloat(VortexCountId, 0f);

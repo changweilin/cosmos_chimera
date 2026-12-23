@@ -601,6 +601,7 @@ Shader "Cosmimera/ToonTerrain"
                 CosmiGround g = CosmiGroundAt(i.positionWS, n);
                 half3 albedo, glow = 0;
                 half2 floorMask = 0;
+                float pool = 0;
                 UNITY_BRANCH if (_LabLight.w > 0.0)
                 {
                     albedo = LabFloor(i.positionWS, g, glow);
@@ -653,6 +654,9 @@ Shader "Cosmimera/ToonTerrain"
                         float postWet = lerp(smoothstep(0.18, 0.72, hollow), lerp(0.55, 1.0, hollow), smoothstep(0.02, 0.16, liveRain));
                         float wetTerrain = _CosmiSceneryWeather.y * flat * postWet * (1.0 - _CosmiSceneryWeather.x * 0.75);
                         albedo *= 1.0 - wetTerrain * 0.24;
+                        if (_MazeExtent.x == 0.0)
+                            pool = wetTerrain * smoothstep(0.19, 0.58, hollow + fineStroke.g * 0.16)
+                                * (1.0 - smoothstep(0.004, 0.035, g.slope)) * (1.0 - _CosmiSceneryWeather.x);
                         float convex = saturate((nNoise.y - 0.35) * 1.6) * (1.0 - hollow * 0.5);
                         float ridgeSnow = smoothstep(0.18, 0.78, _CosmiSceneryWeather.x * flat * convex);
                         albedo = lerp(albedo, _Snow.rgb, ridgeSnow * 0.45);
@@ -682,6 +686,23 @@ Shader "Cosmimera/ToonTerrain"
                 {
                     float dapple = CosmiCanopyDapple(i.positionWS, g.up, light.direction, floorMask, cloudLight, light.shadowAttenuation);
                     lit = CosmiCanopyLight(lit, albedo, light.color, dapple);
+                }
+                UNITY_BRANCH if (pool > 0.01 && _CosmiUnderwater.x <= 0.0)
+                {
+                    float3 view = SafeNormalize(_WorldSpaceCameraPos - i.positionWS);
+                    float3 normal = normalize(lerp(n, g.up, 0.78));
+                    float3 reflected = reflect(-view, normal);
+                    float elevation = saturate(dot(reflected, g.up));
+                    float grazing = 1.0 - saturate(dot(normal, view));
+                    float fresnel = 0.12 + 0.68 * grazing * grazing * grazing;
+                    half3 sky = lerp(_CosmiSkyHorizon.rgb, _CosmiSkyZenith.rgb, sqrt(elevation));
+                    float deck = max(1.0, _CosmiCloud.w) * 0.6;
+                    float3 hit = i.positionWS + reflected * (deck / (elevation + 0.06));
+                    float cloud = CosmiCloudDensity(CosmiUp(hit)) * smoothstep(0.015, 0.12, elevation);
+                    sky = lerp(sky, _CosmiSkyHorizon.rgb * 0.55 + _CosmiSunColor.rgb * 0.65, cloud);
+                    float glint = pow(saturate(dot(reflected, light.direction)), 144.0);
+                    lit = lerp(lit, sky, pool * fresnel * (1.0 - floorMask.y * 0.72));
+                    lit += light.color * (glint * pool * shadowAtten * cloudLight * 0.85);
                 }
                 lit += CosmiPointLights(albedo, n, i.positionWS, i.positionCS);
                 return half4(CosmiAtmosphere(lit + glow, i.positionWS, i.fog, light.direction), 1);
