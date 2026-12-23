@@ -31,7 +31,15 @@ Shader "Cosmimera/WeatherMote"
             half4 Frag(Varyings i) : SV_Target
             {
                 half radius = dot(i.uv, i.uv);
-                if (_Precipitation > 1.5)
+                if (_Precipitation < -0.5)
+                {
+                    // Rolling steam edges break up the circular billboard as it expands.
+                    float2 p = i.uv;
+                    float curl = sin(p.x * 7.0 + _Time.y * 1.8) * cos(p.y * 9.0 - _Time.y);
+                    radius *= 1.28 + 0.26 * curl + 0.15 * sin(p.y * 15.0 + p.x * 5.0 + _Time.y);
+                    i.color.rgb *= 0.91 + 0.11 * p.y + 0.06 * curl;
+                }
+                else if (_Precipitation > 1.5)
                 {
                     // Three intersecting axes, softened to a round flake below a few pixels.
                     float2 q = abs(i.uv);

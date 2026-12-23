@@ -651,6 +651,12 @@ namespace Cosmimera.Bootstrap.Demo
         private float _cloudCover = 0.42f;
         private float _wind = 1f;
         private float _stormDark;
+        private float _targetStorm;
+        private float _targetCover = 0.42f;
+        private float _cloudPhase;
+        private float _gustPhase;
+        private bool _hasSky;
+        private static readonly int SkyMotionId = Shader.PropertyToID("_CosmiSkyMotion");
         private float _windHeadingRad;
         private float _windTargetRad;
         private float _flash;
@@ -711,7 +717,7 @@ namespace Cosmimera.Bootstrap.Demo
         public void SetWeather(float cloudCover, float wind)
         {
             Contract.Requires(cloudCover >= 0f && cloudCover <= 1f && wind >= 0f, "cloudCover in [0,1]; wind >= 0");
-            _cloudCover = cloudCover;
+            _targetCover = cloudCover;
             _wind = wind;
         }
 
@@ -786,7 +792,7 @@ namespace Cosmimera.Bootstrap.Demo
         public void SetStorm(float darkness, float flash)
         {
             Contract.Requires(darkness >= 0f && darkness <= 1f && flash >= 0f && flash <= 1f, "darkness and flash in [0,1]");
-            _stormDark = darkness;
+            _targetStorm = darkness;
             _flash = flash;
         }
 
@@ -1070,6 +1076,16 @@ namespace Cosmimera.Bootstrap.Demo
                 sky.g * Mathf.Lerp(0.48f, 0.56f, nightFactor),
                 sky.b * Mathf.Lerp(0.96f, 1.08f, nightFactor));
             Color sunTint = Color.Lerp(new Color(1f, 0.56f, 0.3f), new Color(1f, 0.96f, 0.88f), math.saturate((e - 0.05f) / 0.4f));
+            // Integrate speed instead of rescaling elapsed time when gusts change.
+            float blend = _hasSky ? 1f - math.exp(-2f * Time.deltaTime) : 1f;
+            _hasSky = true;
+            _cloudCover = math.lerp(_cloudCover, _targetCover, blend);
+            _stormDark = math.lerp(_stormDark, _targetStorm, blend);
+            _cloudPhase += Time.deltaTime * 0.012f * (0.5f + _wind);
+            _gustPhase += Time.deltaTime * 0.22f * (0.5f + _wind);
+            Shader.SetGlobalVector(SkyMotionId, new Vector4(_cloudPhase, _gustPhase,
+                VolumetricTier == VolumetricTier.Pc ? 6f : VolumetricTier == VolumetricTier.Deck ? 3f : 0f, 1f));
+
             // A storm sky is slate, not just cloudy: dimming everything makes the lightning flash read as a flash.
             float dim = 1f - 0.55f * _stormDark;
             var slate = new Color(0.36f, 0.4f, 0.47f);
@@ -1237,6 +1253,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_moon != null) Destroy(_moon.gameObject);
             Shader.SetGlobalVector(CloudId, Vector4.zero);
+            Shader.SetGlobalVector(SkyMotionId, Vector4.zero);
             Shader.SetGlobalVector(WindId, Vector4.zero);
             Shader.SetGlobalFloat(VortexCountId, 0f);
             Shader.SetGlobalVector(SilentCanopyId, Vector4.zero);

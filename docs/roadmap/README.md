@@ -41,7 +41,7 @@ D0 is playable end-to-end. Remaining open work:
 1. **Manual Playtest (`Bootstrap/Demo.unity`, see `../demo-runbook.md`)**:
    - P1-03/13/18 · Verify ocean frame pacing and GPU time in Player during coastal traversal, review `Logs/bedrock-*_planet.png` and check twilight cliff orbits on a cold start (seed 2 and additional seeds). Check navigation around the new talus and flanking ridges.
    - World & visuals: 10 planet types x 15 eras, seasons/snowlines, geology & 12 landforms, `SettlementPlanner` v12 roads, R=1280 load, far scenery, props/mining/pickups.
-   - Weather & hazards: review cloud lighting and precipitation (`Logs/elements-world/v20-*.png`, `v24-*.png`), ice, updraft and puddle readability (`Logs/elements-*.png`), check Deck frame time during storms, weather cycling/lightning, bush stealth, wind vortices/fire spread, sea waves, seismic/geothermal features, underwater diving/oxygen/combat, moons.
+   - Weather & hazards: review cumulus, rain shafts, steam dissipation and fire growth (`Logs/front-*.png`, `Logs/front-fire/spread-*.png`), ice, updraft and puddle readability (`Logs/elements-*.png`), check Deck frame time during storms, weather cycling/lightning, bush stealth, wind vortices/fire spread, sea waves, seismic/geothermal features, underwater diving/oxygen/combat, moons.
    - Settlements & life: walls/gates, factories, NPCs/props, vehicles, wild ecology.
    - Combat, dungeons & UX: Z-A/PLA/BotW mechanics, GLB creatures & VFX, hit feel/stagger/telegraphs/BOSS phases, trials & 10 advanced dungeons, cooking/crafting/codex, gamepad & trilingual UI.
 2. **Mandatory Review Queue (`🟨`)**:

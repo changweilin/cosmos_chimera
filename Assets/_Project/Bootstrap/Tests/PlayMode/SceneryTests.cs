@@ -203,10 +203,16 @@ namespace Cosmimera.Bootstrap.Tests
                 }
 
                 Assert.That(first, Is.Not.Null);
+                var flame = first.Find("Flames").GetComponent<ParticleSystem>();
+                float width = flame.shape.scale.y;
+                Assert.That(flame.shape.position.y, Is.LessThan(0f));
                 burning.RemoveAt(1);
                 view.Sync(burning, planet, downwind, 0.5f, 1f, 0.05f);
                 Assert.That(Vector3.Distance(first.position, (Vector3)(up * (Radius + 1f))), Is.LessThan(0.01f), "same slot kept");
                 Assert.That(first.Find("Flames").GetComponent<ParticleSystem>().isEmitting, Is.True);
+                view.Sync(burning, planet, downwind, 0.5f, 1f, 1.2f);
+                Assert.That(flame.shape.scale.y, Is.GreaterThan(width));
+                Assert.That(flame.shape.position.y, Is.EqualTo(0f).Within(0.001f));
                 view.Blast(up * Radius, up);
                 view.Scorch(up * Radius, up, 1f, Cosmimera.Combat.FireKind.Crown);
                 Assert.That(fires.Find("Scorch"), Is.Not.Null);

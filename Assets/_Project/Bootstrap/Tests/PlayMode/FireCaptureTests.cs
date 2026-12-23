@@ -25,7 +25,8 @@ namespace Cosmimera.Bootstrap.Tests
         [UnityTest]
         public IEnumerator Capture_fire_kinds_and_a_lightning_bolt()
         {
-            if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "1")
+            string capture = System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE");
+            if (capture != "1" && capture != "elements")
             {
                 Assert.Ignore("visual proof only: set COSMIMERA_CAPTURE=1 and run without -nographics");
             }
@@ -72,10 +73,19 @@ namespace Cosmimera.Bootstrap.Tests
                 camera.transform.LookAt(new Vector3(0f, 2f, 0f));
                 string dir = System.IO.Path.Combine(Application.dataPath, "..", "Logs");
 
+                if (capture == "elements")
+                {
+                    dir = System.IO.Path.Combine(dir, "front-fire");
+                    System.IO.Directory.CreateDirectory(dir);
+                    camera.backgroundColor = new Color(0.09f, 0.14f, 0.21f);
+                }
+
                 // Batchmode frames run unthrottled: wait real time so the particles actually build up.
                 for (int frame = 0; frame < 60; frame++)
                 {
                     fires.Sync(burning, planet, new float3(1f, 0f, 0f), 0.4f, 0f, 0.05f);
+                    if (capture == "elements" && (frame == 4 || frame == 12 || frame == 24))
+                        ScatterFieldTests.Shoot(camera, System.IO.Path.Combine(dir, $"spread-{frame}.png"));
                     if (frame == 56) fires.Blast(new float3(20f, 0.5f, 6f), up);
                     yield return new WaitForSeconds(0.05f);
                 }

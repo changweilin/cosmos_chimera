@@ -13,6 +13,7 @@ float4 _CosmiSkyHorizon;  // rgb = sky colour at the horizon (== fog colour), a 
 float4 _CosmiSkyZenith;   // rgb = sky colour overhead
 float4 _CosmiSunColor;    // key light (may be the moon)
 float4 _CosmiSunDisc;     // rgb = sun disc tint × daylight, a = daylight
+float4 _CosmiSkyMotion;   // cloud phase, gust phase, cloud samples, driver active
 float4 _CosmiCloud;       // x = coverage 0..1, y = shadow strength, z = drift speed, w = cloud cell size (m)
 float4 _CosmiWind;        // x = strength, y = gust speed, z = gust wavelength (m), w = heading (rad from local east toward north)
 float4 _CosmiPlayer;      // xyz = player feet, w = push radius (m); grass leans away inside it
@@ -143,7 +144,7 @@ float CosmiWindGust(float3 rootWS, float3 up, float3 baseWind)
     float across = dot(rel, cross(up, baseWind));
     float wave = max(_CosmiWind.z, 1.0);
     // The gust field only varies along two axes. Match the variance of the former two averaged slices.
-    float2 p = float2(along / wave - _Time.y * _CosmiWind.y, across / (wave * 1.7));
+    float2 p = float2(along / wave - (_CosmiSkyMotion.w > 0.0 ? _CosmiSkyMotion.y : _Time.y * _CosmiWind.y), across / (wave * 1.7));
     float3 cell = float3(floor(p), 0.0);
     float2 f = smoothstep(0.0, 1.0, frac(p));
     float a = lerp(CosmiHash(cell), CosmiHash(cell + float3(1, 0, 0)), f.x);
@@ -255,12 +256,17 @@ float CosmiCycloneCloud(float3 up)
     return best;
 }
 
+float3 CosmiCloudDrift()
+{
+    return _CosmiPoleAxis.yzx * (_CosmiSkyMotion.w > 0.0 ? _CosmiSkyMotion.x : _Time.y * _CosmiCloud.z);
+}
+
 // Cloud density 0..1 above the surface point in direction `up`. One field feeds both the sky's clouds and the
 // shadows they drop, so a shadow on the ground always has a cloud above it.
 float CosmiCloudDensity(float3 up)
 {
     float cell = max(_CosmiCloud.w, 1.0);
-    float3 p = up * (_CosmiPlanet.w / cell) + _CosmiPoleAxis.yzx * (_Time.y * _CosmiCloud.z);
+    float3 p = up * (_CosmiPlanet.w / cell) + CosmiCloudDrift();
     float n = CosmiFbm2(p);
     float edge = 1.0 - _CosmiCloud.x;
     float d = smoothstep(edge - 0.08, edge + 0.08, n);
@@ -482,6 +488,27 @@ half3 CosmiFogColor(float3 viewDir, half3 fogColor, float3 sunDir)
 
 #include "CosmiVolumetric.hlsl"
 
+// Sample the same rain shaft on sky and scenery. The near ramp keeps the combat space clear.
+half3 CosmiRainCurtain(half3 color, float3 ray, float dist)
+{
+    float rain = smoothstep(0.24, 0.92, _CosmiWeatherActive.x);
+    if (rain <= 0.0 || _CosmiPlanet.w <= 0.0 || _CosmiUnderwater.x > 0.0 || dist < 24.0)
+        return color;
+    float cell = max(32.0, _CosmiCloud.w);
+    float3 up = CosmiUp(_WorldSpaceCameraPos);
+    float elevation = dot(ray, up);
+    float height = elevation * cell;
+    float3 sampleWS = _WorldSpaceCameraPos + (ray - elevation * up) * cell;
+    // Trace the streak back upwind to its parent cloud.
+    sampleWS -= CosmiWindDir(up) * (cell * 0.6 - height) * saturate(_CosmiWind.x * 0.18);
+    float3 p = CosmiUp(sampleWS) * (_CosmiPlanet.w / cell) + CosmiCloudDrift();
+    float shaft = smoothstep(0.28, 0.59, CosmiNoise(p * 3.6));
+    float threads = CosmiNoise(p * 41.0 + up * (height * 0.05 + _Time.y * 1.2));
+    float veil = rain * shaft * (0.54 + 0.43 * threads) * smoothstep(24.0, cell, dist)
+        * (1.0 - smoothstep(0.32, 0.61, elevation));
+    return lerp(color, _CosmiSkyHorizon.rgb * half3(0.31, 0.43, 0.63), veil);
+}
+
 // Aerial perspective, the height fog (P1-14) and then the scene's linear fog. The exponential term tints with a near
 // clarity ramp so foreground characters and markers stay crisp, and attenuates wash at night to avoid muddy grey silhouettes.
 half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 sunDir)
@@ -509,7 +536,7 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
 #if defined(FOG_LINEAR) || defined(FOG_EXP) || defined(FOG_EXP2)
     color = lerp(fogColor, color, ComputeFogIntensity(fogFactor));
 #endif
-    return color;
+    return CosmiRainCurtain(color, viewDir, dist);
 }
 
 #endif

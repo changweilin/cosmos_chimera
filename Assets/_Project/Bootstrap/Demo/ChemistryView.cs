@@ -355,8 +355,9 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     if (slot.Go.activeSelf)
                     {
-                        slot.Ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-                        slot.Go.SetActive(false);
+                        // Expired steam no longer obscures targets. Let the last wisps fade in world space.
+                        if (slot.Ps.isEmitting) slot.Ps.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+                        if (slot.Ps.particleCount == 0) slot.Go.SetActive(false);
                     }
                     continue;
                 }
@@ -374,7 +375,9 @@ namespace Cosmimera.Bootstrap.Demo
                 shape.radius = math.max(0.8f, sc.RadiusM * 0.72f);
                 long remMs = math.max(0L, sc.ExpiresAtMs - nowMs);
                 var em = slot.Ps.emission;
-                em.rateOverTime = remMs < 1200L ? 10f : 28f;
+                em.rateOverTime = 28f * math.smoothstep(0f, 1600f, remMs);
+                var velocity = slot.Ps.velocityOverLifetime;
+                velocity.z = math.lengthsq(windDir) > 0.1f ? 0.85f : 0f;
                 if (!slot.Go.activeSelf) slot.Go.SetActive(true);
                 if (!slot.Ps.isEmitting) slot.Ps.Play();
             }
@@ -764,13 +767,25 @@ namespace Cosmimera.Bootstrap.Demo
             main.playOnAwake = false;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 48;
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
             main.startLifetime = new ParticleSystem.MinMaxCurve(1.1f, 1.9f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.65f, 1.35f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1.2f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.14f, 0.48f);
+            var velocity = ps.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.Local;
+            velocity.y = 1.1f;
+            var curl = ps.noise;
+            curl.enabled = true;
+            curl.quality = ParticleSystemNoiseQuality.Low;
+            curl.strength = 0.36f;
+            curl.frequency = 0.8f;
+            curl.scrollSpeed = 0.45f;
             main.startColor = new Color(0.92f, 0.96f, 1f, 0.48f);
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Sphere;
             shape.radius = 1.4f;
+            shape.scale = new Vector3(1f, 0.18f, 1f);
             var em = ps.emission;
             em.rateOverTime = 24f;
             // PA-06-03: Warm-white steam puff expanding into cool translucent mist.
@@ -783,11 +798,14 @@ namespace Cosmimera.Bootstrap.Demo
             sCol.color = sg;
             var sSz = ps.sizeOverLifetime;
             sSz.enabled = true;
-            sSz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.75f, 1f, 1.45f));
+            sSz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.52f, 1f, 1.95f));
             var sr = go.GetComponent<ParticleSystemRenderer>();
             sr.sharedMaterial = _moteMat;
             sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             sr.receiveShadows = false;
+            var profile = new MaterialPropertyBlock();
+            profile.SetFloat("_Precipitation", -1f);
+            sr.SetPropertyBlock(profile);
             go.SetActive(false);
             return new SteamSlot { Go = go, Ps = ps };
         }

@@ -1,4 +1,4 @@
-// P1-08: sky dome — zenith→horizon gradient, sun disc and halo, flat-shaded drifting clouds.
+// P1-08: sky dome — zenith→horizon gradient, sun disc and halo, layered drifting cumulus.
 // Why not a skybox: Unity skyboxes assume world +Y is up; here "up" is the camera's radial direction on the planet
 // (see AtmosphereDriver). The box is re-centred on the camera in the vertex shader, so it cannot lag a frame behind
 // Cinemachine the way a transform-following shell does (StarField's FENCE).
@@ -156,6 +156,33 @@ Shader "Cosmimera/ToonSky"
                 return o;
             }
 
+            // Front-to-back extinction through a rising bank of cloud. Sample along the view ray
+            // in cell units so the lobes separate with parallax at grazing angles.
+            float2 Cumulus(float3 baseCell, float3 ray, float3 up, float3 key, float density, float tower)
+            {
+                int steps = (int)_CosmiSkyMotion.z;
+                float3 stride = ray * (0.48 / (max(0.24, dot(ray, up)) * steps));
+                float3 p = baseCell + stride * 0.5;
+                float transmittance = 1.0;
+                float lighting = 0.0;
+                float3 drift = CosmiCloudDrift();
+                [loop] for (int j = 0; j < steps; ++j)
+                {
+                    float h = (j + 0.5) / steps;
+                    float3 q = (p + drift) * 3.1;
+                    float field = CosmiNoise(q);
+                    float cover = lerp(density, tower, smoothstep(0.0, 0.65, h));
+                    float mass = cover * smoothstep(0.27, 0.64, field + cover * 0.18 - h * h * 0.21);
+                    float shade = CosmiNoise(q + key * 0.36);
+                    float lit = saturate(0.15 + h * 0.83 + (field - shade) * 2.25);
+                    float absorb = 1.0 - exp2(-mass * (4.2 / steps));
+                    lighting += transmittance * absorb * lit;
+                    transmittance *= 1.0 - absorb;
+                    p += stride;
+                }
+                return float2(1.0 - transmittance, lighting / max(0.001, 1.0 - transmittance));
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 dir = normalize(i.dir);
@@ -185,12 +212,21 @@ Shader "Cosmimera/ToonSky"
                     float3 hit = _WorldSpaceCameraPos + dir * (deck / (e + 0.06));
                     float3 hitUp = CosmiUp(hit);
                     float d = CosmiCloudDensity(hitUp);
-                    if (d > 0.001)
+                    // High crowns project above the base silhouette, but only grow over dense cells.
+                    float tower = 0.0;
+                    if (_CosmiSkyMotion.z > 0.0 && _CosmiCloud.x > 0.0)
+                    {
+                        float3 highUp = CosmiUp(lerp(_WorldSpaceCameraPos, hit, 1.55));
+                        float3 highCell = highUp * (_CosmiPlanet.w / max(_CosmiCloud.w, 1.0)) + CosmiCloudDrift();
+                        float swell = CosmiNoise(highCell * 3.1);
+                        tower = smoothstep(0.63, 0.97, CosmiCloudDensity(highUp)) * smoothstep(0.34, 0.65, swell);
+                    }
+                    if (max(d, tower) > 0.001)
                     {
                         // Keep the silhouette tied to ground shadows. Smaller drifting lobes break up
                         // the interiors even when the large-scale coverage field saturates in storms.
                         float3 cell = hitUp * (_CosmiPlanet.w / max(_CosmiCloud.w, 1.0));
-                        float3 drift = _CosmiPoleAxis.yzx * (_Time.y * _CosmiCloud.z);
+                        float3 drift = CosmiCloudDrift();
                         float billow = CosmiNoise(cell * 4.5 + drift * 4.9);
                         float shoulder = d - CosmiCloudDensity(normalize(hitUp + key * 0.025));
                         float light = shoulder + (billow - 0.5) * 0.65 + (1.0 - d) * 0.32;
@@ -200,17 +236,25 @@ Shader "Cosmimera/ToonSky"
                         half3 shade = _CosmiSkyHorizon.rgb * 0.56 + _CosmiSkyZenith.rgb * 0.31;
                         half3 pearl = _CosmiSunColor.rgb * 0.84 + _CosmiSkyHorizon.rgb * 0.4;
                         half3 cloud = lerp(shade, pearl, 0.32 * body + 0.68 * crest);
+                        if (_CosmiSkyMotion.z > 0.0)
+                        {
+                            float2 volume = Cumulus(cell, dir, up, key, d, tower);
+                            float rounded = smoothstep(0.16, 0.74, volume.y);
+                            half3 scatter = lerp(shade * half3(0.53, 0.62, 0.76), pearl, rounded);
+                            cloud = lerp(cloud, scatter, 0.78 * volume.x);
+                            d = max(d * lerp(0.54, 1.05, volume.x), tower * volume.x);
+                        }
                         cloud *= 1.0 - rain * (0.36 - 0.23 * crest);
                         float rim = smoothstep(0.22, 0.58, shoulder + (1.0 - d) * 0.55);
                         cloud += _CosmiSunDisc.rgb * rim * (0.12 + 0.95 * pow(toSun, 9.0));
                         cloud = lerp(cloud, horizon, 0.48 * (1.0 - smoothstep(0.04, 0.32, e)));
-                        cloudD = d * smoothstep(0.015, 0.12, e) * 0.95;
+                        cloudD = saturate(d) * smoothstep(0.015, 0.12, e) * 0.95;
                         col = lerp(col, cloud, cloudD);
                     }
                 }
 
                 col = SilentCanopyArcs(dir, up, e, cloudD, col);
-                return half4(col, 1);
+                return half4(CosmiRainCurtain(col, dir, 1e5), 1);
             }
             ENDHLSL
         }

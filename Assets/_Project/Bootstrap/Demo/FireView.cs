@@ -32,6 +32,7 @@ namespace Cosmimera.Bootstrap.Demo
             public long Id = -1;
             public FireKind Kind;
             public float Seed;
+            public float IgnitedAt, Width, FlameRate, SmokeRate;
         }
 
         private struct Scar
@@ -230,11 +231,13 @@ namespace Cosmimera.Bootstrap.Demo
                 if (s.Id >= 0) continue;
                 s.Id = b.Id;
                 s.Kind = b.Kind;
+                s.IgnitedAt = _clock;
                 s.Root.SetActive(true);
                 Style(s, b);
                 s.Flames.Play();
                 s.Smoke.Play();
-                if (b.Kind == FireKind.Electrical || b.Kind == FireKind.Crown) s.Sparks.Play();
+                if (b.Kind == FireKind.Electrical || b.Kind == FireKind.Crown ||
+                    b.Kind == FireKind.Grass || b.Kind == FireKind.Structure) s.Sparks.Play();
                 return s;
             }
 
@@ -289,18 +292,15 @@ namespace Cosmimera.Bootstrap.Demo
             var shrink = s.Flames.sizeOverLifetime;
             shrink.enabled = true;
             shrink.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.35f));
-            var shape = s.Flames.shape;
-            shape.scale = new Vector3(look.width, look.width, 0.3f);
-            var emission = s.Flames.emission;
-            emission.rateOverTime = look.rate * 1.8f;
+            s.Width = look.width;
+            s.FlameRate = look.rate * 1.8f;
+            s.SmokeRate = look.smokeRate;
             var fade = s.Flames.colorOverLifetime;
             fade.color = Ramp(look.hot, look.cool, 0.9f);
 
             var smokeMain = s.Smoke.main;
             smokeMain.startColor = look.smoke;
             smokeMain.startSize = new ParticleSystem.MinMaxCurve(look.smokeSize * 0.6f, look.smokeSize);
-            var smokeEmission = s.Smoke.emission;
-            smokeEmission.rateOverTime = look.smokeRate;
 
             var sparkMain = s.Sparks.main;
             sparkMain.startColor = b.Kind == FireKind.Electrical ? new Color(0.7f, 0.85f, 1f) : new Color(1f, 0.6f, 0.15f);
@@ -318,6 +318,24 @@ namespace Cosmimera.Bootstrap.Demo
         {
             float3 up = planet.ToDirection(b.Center);
             s.Root.transform.SetPositionAndRotation(b.Center, Quaternion.LookRotation((Vector3)up, (Vector3)downwind));
+            // Local +Y faces downwind. Expand the burning patch from its upwind edge
+            // only after the simulation reports ignition, never across a gap to unlit objects.
+            float age = _clock - s.IgnitedAt;
+            float spread = b.Kind == FireKind.Electrical || b.Kind == FireKind.Lava ? 1f
+                : math.smoothstep(0f, math.lerp(1.1f, 0.48f, wind), age);
+            float reach = math.lerp(0.18f, 1f, spread);
+            var shape = s.Flames.shape;
+            shape.scale = new Vector3(s.Width * math.sqrt(reach), s.Width * reach, 0.3f);
+            shape.position = new Vector3(0f, -0.5f * s.Width * (1f - reach) * wind, 0f);
+            var flames = s.Flames.emission;
+            flames.rateOverTime = s.FlameRate * reach;
+            var smoke = s.Smoke.emission;
+            smoke.rateOverTime = s.SmokeRate * reach;
+            var embers = s.Sparks.forceOverLifetime;
+            embers.enabled = true;
+            embers.space = ParticleSystemSimulationSpace.Local;
+            embers.y = 6f * wind;
+            embers.z = -4f;
             // Flames and smoke drift downwind; a gale lays the flames over and drags the smoke out flat.
             Vector3 drift = s.Root.transform.InverseTransformDirection((Vector3)downwind);
             var force = s.Flames.forceOverLifetime;
@@ -338,7 +356,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (!s.Glow.enabled) return;
             // Two incommensurate sines read as flicker without per-frame random allocation.
             float flicker = 0.75f + 0.15f * math.sin(_clock * 13f + s.Seed) + 0.1f * math.sin(_clock * 31f + s.Seed * 2f);
-            s.Glow.intensity = (s.Kind == FireKind.Grass ? 1.6f : 2.6f) * flicker * _darkness;
+            s.Glow.intensity = (s.Kind == FireKind.Grass ? 1.6f : 2.6f) * flicker * _darkness * reach;
         }
 
         private Slot NewSlot(int index)
@@ -387,6 +405,7 @@ namespace Cosmimera.Bootstrap.Demo
             var main = ps.main;
             main.playOnAwake = false;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
             main.maxParticles = max;
             main.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.6f, life);
             var shape = ps.shape;

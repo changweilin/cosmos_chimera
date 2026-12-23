@@ -28,10 +28,13 @@ Shader "Cosmimera/FireMote"
             {
                 // A tongue, not a disc: narrower toward the top of the (velocity-stretched) quad.
                 half2 p = i.uv;
-                p.x *= 1.0 + saturate(p.y) * 0.8;
+                float tip = saturate(0.5 + 0.5 * p.y);
+                p.x += tip * 0.17 * sin(p.y * 4.4 - _Time.y * 10.0 + i.color.g * 5.0);
+                p.x *= 1.06 + tip * tip * 1.2;
                 half r = dot(p, p);
-                half soft = 1.0 - smoothstep(0.15, 1.0, r);
-                return half4(i.color.rgb, i.color.a * soft);
+                half soft = 1.0 - smoothstep(0.13, 0.94, r);
+                half edge = 1.0 - smoothstep(0.28, 0.39, r);
+                return half4(i.color.rgb, i.color.a * (0.56 * soft + 0.34 * edge));
             }
             ENDHLSL
         }

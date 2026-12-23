@@ -55,6 +55,7 @@ namespace Cosmimera.Bootstrap.Tests
             var atmosphere = _root.AddComponent<AtmosphereDriver>();
             atmosphere.Configure(camera, sun, _planet, PlanetFrame.NorthPole, PlanetLook.Sky("verdant_planet"), 360f, 4f);
             atmosphere.SolarTimeForTests = 77000L;
+            atmosphere.VolumetricTier = VolumetricTier.Pc;
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.transform.SetParent(_root.transform, false);
             ground.transform.SetPositionAndRotation(origin - frame.Up * 0.26f, quaternion.LookRotationSafe(frame.North, frame.Up));
@@ -88,6 +89,14 @@ namespace Cosmimera.Bootstrap.Tests
                     atmosphere.SetStorm(state.RainPermille / 1000f, 0f);
                     Shader.SetGlobalVector("_CosmiWeatherActive", new Vector4(state.RainPermille, state.SnowPermille, 0, 0) / 1000f);
                     weather.Apply(origin, frame, state, false, frame.North, 0.3f, false, false);
+                    if (kind == WeatherAttr.Rain)
+                    {
+                        float before = Shader.GetGlobalVector("_CosmiCloud").x;
+                        yield return new WaitForSeconds(0.2f);
+                        float during = Shader.GetGlobalVector("_CosmiCloud").x;
+                        Assert.That(during, Is.GreaterThan(before).And.LessThan(0.915f));
+                        ScatterFieldTests.Shoot(camera, "Logs/front-arriving.png");
+                    }
                     yield return new WaitForSeconds(2.5f);
                     if (kind != WeatherAttr.Clouds)
                     {
@@ -96,6 +105,49 @@ namespace Cosmimera.Bootstrap.Tests
                         Assert.That(layer.particleCount, Is.GreaterThan(0));
                     }
                     ScatterFieldTests.Shoot(camera, $"Logs/elements-{kind}.png");
+                    if (kind == WeatherAttr.Snow) continue;
+                    camera.transform.LookAt(origin + frame.Up * 9f, frame.Up);
+                    ScatterFieldTests.Shoot(camera, $"Logs/front-{kind}.png");
+                    if (kind == WeatherAttr.Clouds)
+                    {
+                        float phase = Shader.GetGlobalVector("_CosmiSkyMotion").x;
+                        atmosphere.SetWeather(0.46f, 3f);
+                        yield return null;
+                        float delta = Shader.GetGlobalVector("_CosmiSkyMotion").x - phase;
+                        Assert.That(delta, Is.InRange(0f, 0.042f * Time.maximumDeltaTime + 0.0001f));
+                        atmosphere.SolarTimeForTests = 36000L;
+                        foreach (var tier in new[] { VolumetricTier.Pc, VolumetricTier.Deck, VolumetricTier.Off })
+                        {
+                            atmosphere.VolumetricTier = tier;
+                            yield return null;
+                            Assert.That(Shader.GetGlobalVector("_CosmiSkyMotion").z,
+                                Is.EqualTo(tier == VolumetricTier.Pc ? 6f : tier == VolumetricTier.Deck ? 3f : 0f));
+                            ScatterFieldTests.Shoot(camera, $"Logs/front-day-{tier}.png");
+                        }
+                        atmosphere.VolumetricTier = VolumetricTier.Pc;
+                        atmosphere.SolarTimeForTests = 77000L;
+                    }
+                    camera.transform.LookAt(origin + frame.Up * 1.9f, frame.Up);
+                }
+
+                weather.Apply(origin, frame, default, false, frame.North, 0f, false, false);
+                Shader.SetGlobalVector("_CosmiWeatherActive", Vector4.zero);
+                chem.PruneExpired(8000L);
+                chem.AddSteamCloud(frame.Up, 2.2f, 12000L);
+                for (int tick = 0; tick <= 65; tick++)
+                {
+                    long time = 8000L + tick * 100L;
+                    chem.PruneExpired(time);
+                    view.Sync(chem.ActiveIceBridges, chem.ActiveUpdrafts, chem.ActiveWaterPuddles,
+                        chem.ActiveSteamClouds, chem.ActiveConductionArcs, chem.ActiveRefractionBeams,
+                        chem.ActiveReactionBursts, default, _planet, _ => PlanetLook.SeaLevelM, frame.North, false, time, 0.1f);
+                    yield return new WaitForSeconds(0.1f);
+                    var steam = _root.transform.Find("ChemistryViews/SteamCloud_0").GetComponent<ParticleSystem>();
+                    if (tick == 20) Assert.That(steam.particleCount, Is.GreaterThan(0));
+                    if (tick == 40) Assert.That(steam.isEmitting, Is.False);
+                    if (tick == 65) Assert.That(steam.gameObject.activeSelf, Is.False);
+                    if (tick == 20 || tick == 35 || tick == 40 || tick == 65)
+                        ScatterFieldTests.Shoot(camera, $"Logs/front-steam-{tick}.png");
                 }
             }
             finally
@@ -191,9 +243,12 @@ namespace Cosmimera.Bootstrap.Tests
             weatherView.Apply((Vector3)worldOrigin, PlanetFrame.FromUp(north), in mudState, volcanic: true, east,
                 gust: 0.9f, foliage: true, settlement: true);
 
-            yield return new WaitForSeconds(0.15f);
-            Assert.That(_root.transform.Find("Local weather/Rain").GetComponent<ParticleSystem>().particleCount,
-                Is.GreaterThan(0), "World-space precipitation must start away from the planet center.");
+            var rain = _root.transform.Find("Local weather/Rain").GetComponent<ParticleSystem>();
+            Assert.That(rain.isEmitting, Is.True);
+            // A cold shader import can consume a full frame before particle simulation advances.
+            float deadline = Time.realtimeSinceStartup + 2f;
+            while (rain.particleCount == 0 && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(rain.particleCount, Is.GreaterThan(0), "World-space precipitation must start away from the planet center.");
 
             WeatherKind[] exotics =
             {
