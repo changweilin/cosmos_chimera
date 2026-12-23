@@ -134,6 +134,30 @@ namespace Cosmimera.Bootstrap.Tests
                             ScatterFieldTests.Shoot(camera, "Logs/front-clearing.png");
                             camera.transform.LookAt(clearing - frame.Up * 1.5f, frame.Up);
                             ScatterFieldTests.Shoot(camera, "Logs/front-pools.png");
+                            // Isolate the two reflection inputs at fixed camera/time without
+                            // casting geometry shadows onto the same pixels.
+                            var forest = new ForestFloor(Season.Summer);
+                            Vector4 previousPlayer = Shader.GetGlobalVector("_CosmiPlayer");
+                            try
+                            {
+                                camera.transform.position = clearing + frame.Up * 2.8f + new float3(0f, 0f, 6.5f);
+                                camera.transform.LookAt(clearing + new float3(0f, 0f, 1.2f), frame.Up);
+                                Shader.SetGlobalVector("_CosmiPlayer", Vector4.zero);
+                                ScatterFieldTests.Shoot(camera, "Logs/front-pools-sky.png");
+                                float3 feet = clearing + new float3(0f, 0f, 2.8f);
+                                Shader.SetGlobalVector("_CosmiPlayer", new Vector4(feet.x, feet.y, feet.z, 0.9f));
+                                ScatterFieldTests.Shoot(camera, "Logs/front-pools-player.png");
+                                forest.Add(1, clearing + new float3(0f, 1.8f, 1.3f), ScatterShape.Tree, 4f, false);
+                                forest.Refresh(clearing, in _planet);
+                                ScatterFieldTests.Shoot(camera, "Logs/front-pools-forest.png");
+                            }
+                            finally
+                            {
+                                forest.Release();
+                                Shader.SetGlobalVector("_CosmiPlayer", previousPlayer);
+                                camera.transform.position = clearing + frame.Up * 2f + new float3(0f, 0f, 12f);
+                                camera.transform.LookAt(clearing - frame.Up * 1.5f, frame.Up);
+                            }
                             Shader.SetGlobalVector("_CosmiSceneryWeather", Vector4.zero);
                             ScatterFieldTests.Shoot(camera, "Logs/front-dry.png");
                         }

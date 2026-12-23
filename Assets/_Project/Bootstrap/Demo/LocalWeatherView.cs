@@ -561,7 +561,8 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal void Apply(Vector3 position, PlanetFrame frame, in WeatherState weather, bool volcanic, float3 windTangent,
             float gust, bool foliage, bool settlement, bool indoor, bool underwater, float canopyShare, float meadowShare,
-            float waterDeposit, float snowDeposit, Season season, Color[] bloomPalette, float groundOffset = 0f)
+            float waterDeposit, float snowDeposit, Season season, Color[] bloomPalette, float groundOffset = 0f,
+            Vector4? blended = null)
         {
             // LookRotation's local +x is up × forward; forward = wind × up makes +x the downwind direction.
             _root.SetPositionAndRotation(position, Quaternion.LookRotation(math.cross(windTangent, frame.Up), frame.Up));
@@ -576,7 +577,8 @@ namespace Cosmimera.Bootstrap.Demo
             // REQ: weather.md#生效 — particle density follows effective strength, not a single dominant label.
             float rain = weather.RainPermille / 1000f, snow = weather.SnowPermille / 1000f, sand = weather.SandPermille / 1000f;
             float thunder = weather.ThunderPermille / 1000f, wind = weather.WindPermille / 1000f, ash = weather.AshPermille / 1000f;
-            bool mudRain = weather.RainPermille > 150 && weather.AshPermille > 150;
+            if (blended is Vector4 front) (rain, snow, sand, wind) = (front.x, front.y, front.z, front.w);
+            bool mudRain = rain > 0.15f && weather.AshPermille > 150;
             if (!_rainStateInitialized || mudRain != _wasMudRain)
             {
                 var rainMain = _rain.main;
@@ -630,19 +632,21 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             float ambientScale = math.saturate(AmbientParticleScale);
-            float ambientLeafRate = foliage && canopyShare > 0.05f && season != Season.Winter && wind < 0.6f
-                ? math.lerp(4f, 12f, season == Season.Autumn ? 1f : 0.25f) * math.saturate(canopyShare * 2f) * ambientScale
+            float ambientLeafRate = foliage && season != Season.Winter
+                ? math.lerp(4f, 12f, season == Season.Autumn ? 1f : 0.25f) * math.saturate(canopyShare * 2f)
+                    * (1f - math.smoothstep(0.45f, 0.65f, wind)) * ambientScale
                 : 0f;
             SetDrift(_ambientLeaves, ambientLeafRate, groundOffset + 4.2f, 0.35f + wind * 0.75f);
 
-            float ambientPetalRate = meadowShare > 0.15f && season != Season.Winter && wind < 0.65f
-                ? 7f * math.saturate(meadowShare) * ambientScale
+            float ambientPetalRate = season != Season.Winter
+                ? 7f * math.saturate(meadowShare) * math.smoothstep(0.08f, 0.2f, meadowShare)
+                    * (1f - math.smoothstep(0.5f, 0.65f, wind)) * ambientScale
                 : 0f;
             SetDrift(_ambientPetals, ambientPetalRate, groundOffset + 0.65f, 0.45f + wind * 0.85f);
 
             Set(_rainSplashes, rain * 65f * ambientScale, groundOffset + 0.08f, 0.0f, 1.0f);
-            bool canopyWet = foliage && canopyShare > 0.05f && (rain > 0.08f || waterDeposit > 0.08f);
-            Set(_canopyDrips, canopyWet ? math.max(rain, waterDeposit) * 28f * ambientScale : 0f, groundOffset + 3.8f, 0.08f, -1.0f);
+            float dripRate = foliage ? math.max(rain, waterDeposit) * math.smoothstep(0.02f, 0.35f, canopyShare) : 0f;
+            Set(_canopyDrips, dripRate * 28f * ambientScale, groundOffset + 3.8f, 0.08f, -1.0f);
             float shake = foliage && canopyShare > 0.05f ? SnowShake(snowDeposit, gust, wind) : 0f;
             SetDrift(_snowShake, math.saturate(snowDeposit) * shake * 38f * ambientScale,
                 groundOffset + 3.6f, 0.8f + wind * 1.2f);

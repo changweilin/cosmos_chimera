@@ -384,6 +384,31 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        internal struct WeatherBlend
+        {
+            private long _lastMs;
+            private bool _initialized;
+            internal Vector4 Active;
+            internal Vector4 Cover;
+
+            internal void Advance(long nowMs, Vector4 active, Vector4 cover, bool snap)
+            {
+                // Several environment queries may share a combat tick. Never advance twice.
+                long elapsed = nowMs - _lastMs;
+                float step = !_initialized || snap || elapsed < 0 ? 1f : math.saturate(elapsed / 800f);
+                // Independent channels reach exact zero so inactive particle systems stop.
+                for (int i = 0; i < 4; i++)
+                {
+                    Active[i] = Mathf.MoveTowards(Active[i], active[i], step);
+                    Cover[i] = Mathf.MoveTowards(Cover[i], cover[i], step);
+                }
+                _lastMs = nowMs;
+                _initialized = true;
+            }
+        }
+
+        private WeatherBlend _weatherBlend;
+
         private void UpdateSurfaceWeather(WeatherProfile profile, WeatherState state, WeatherState mazeState)
         {
             // Instanced grass and cached prop materials follow the same deposits without per-renderer updates.
@@ -392,17 +417,22 @@ namespace Cosmimera.Bootstrap.Demo
                 profile.GroundCoverPermille(GroundDeposit.Water),
                 profile.GroundCoverPermille(GroundDeposit.Sand),
                 mazeState.Exotic == WeatherKind.DiamondDust ? mazeState.ExoticStrengthPermille : 0) * 0.001f;
+            bool snap = IsInsideAnyInterior || _playerWaterDepthM > FieldUtilityRules.DiveDepthThresholdM;
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            snap |= _previewClimate.HasValue && !_blendPreview;
+#endif
+            _weatherBlend.Advance(_nowMs, new Vector4(state.RainPermille, state.SnowPermille,
+                state.SandPermille, state.WindPermille) * 0.001f, cover, snap);
+            Vector4 active = _weatherBlend.Active;
+            cover = _weatherBlend.Cover;
             Shader.SetGlobalVector(SceneryWeatherId, new Vector4(
-                math.saturate(cover.x + state.SnowPermille * 0.00018f),
-                math.saturate(cover.y + state.RainPermille * 0.00065f),
-                math.saturate(cover.z + state.SandPermille * 0.00025f), cover.w));
+                math.saturate(cover.x + active.y * 0.18f),
+                math.saturate(cover.y + active.x * 0.65f),
+                math.saturate(cover.z + active.z * 0.25f), cover.w));
             // V19/V24: Active precipitation vs lingering deposits + snow-shake gust impulse.
-            float liveRain = state.RainPermille * 0.001f;
-            float liveSnow = state.SnowPermille * 0.001f;
-            float liveSand = state.SandPermille * 0.001f;
             float canopyShake = IsInsideAnyInterior || _playerWaterDepthM > FieldUtilityRules.DiveDepthThresholdM
-                ? 0f : LocalWeatherView.SnowShake(cover.x, _playerGust, state.WindPermille * 0.001f);
-            Shader.SetGlobalVector(WeatherActiveId, new Vector4(liveRain, liveSnow, liveSand, canopyShake));
+                ? 0f : LocalWeatherView.SnowShake(cover.x, _playerGust, active.w);
+            Shader.SetGlobalVector(WeatherActiveId, new Vector4(active.x, active.y, active.z, canopyShake));
             if (_terrainMaterial != null)
             {
                 _terrainMaterial.SetFloat(SaltSprayId, state.Exotic == WeatherKind.SaltSpray ? state.ExoticStrengthPermille * 0.001f : 0f);
@@ -423,7 +453,7 @@ namespace Cosmimera.Bootstrap.Demo
                         ? mazeState.ExoticStrengthPermille * 0.001f : 0f);
                 }
                 _terrainMaterial.SetVector(SurfaceWeatherId, new Vector4(
-                    state.RainPermille,
+                    active.x * 1000f,
                     state.BaseKind == WeatherKind.Heatwave ? state.BaseStrengthPermille : 0,
                     state.Exotic == WeatherKind.SporeHaze ? state.ExoticStrengthPermille : 0,
                     state.Exotic == WeatherKind.Miasma ? state.ExoticStrengthPermille : 0) * 0.001f);
@@ -509,22 +539,24 @@ namespace Cosmimera.Bootstrap.Demo
                 float canopyShare = _scatterField != null ? _scatterField.CanopyDensityAt(player) : 0f;
                 float meadowShare = _grassMeadowStrength > 0f ? GrassField.MeadowAt(_rig.Config, direction, _grassMeadowStrength) : 0f;
                 if (meadowShare > 0f) meadowShare *= GrassField.FlowerExposure(_playerTerrain.Id, direction * _rig.Config.Radius);
-                float waterDeposit = _playerWeather.GroundCoverPermille(GroundDeposit.Water) * 0.001f;
-                float snowDeposit = _playerWeather.GroundCoverPermille(GroundDeposit.Snow) * 0.001f;
+                float waterDeposit = _weatherBlend.Cover.y;
+                float snowDeposit = _weatherBlend.Cover.x;
                 bool underwater = _playerWaterDepthM > FieldUtilityRules.DiveDepthThresholdM;
                 _weatherView.Apply(player, PlanetFrame.FromUp(direction), state, volcanic, windTangent,
                     gust, foliage, settlement, IsInsideAnyInterior, underwater, canopyShare, meadowShare,
-                    waterDeposit, snowDeposit, _planetSeason ?? Season.Summer, _grassBlooms, groundAltM - _playerAltitudeM);
+                    waterDeposit, snowDeposit, _planetSeason ?? Season.Summer, _grassBlooms, groundAltM - _playerAltitudeM,
+                    _weatherBlend.Active);
             }
 
             float cloud = math.max(_baseCloud, state.CloudsPermille / 1000f);
-            float storm = math.max(math.max(state.RainPermille, state.SnowPermille), math.max(state.SandPermille, state.ThunderPermille)) / 1000f;
+            Vector4 fronts = _weatherBlend.Active;
+            float storm = math.max(math.max(fronts.x, fronts.y), math.max(fronts.z, state.ThunderPermille * 0.001f));
             _atmosphere.SetWindHeading(IsInsideAnyInterior ? heading : _weather.PrevailingHeadingAt(direction, _nowMs));
             // Under a cyclone's bands the sky closes in even when the local weather vector is fair.
             float cyclone = IsInsideAnyInterior ? 0f : CycloneCover(direction);
             cloud = math.max(cloud, cyclone);
             _atmosphere.SetWeather(math.lerp(cloud, 0.96f, storm),
-                _baseWind + 1.4f * math.max(storm, state.WindPermille / 1000f) + 1.6f * gust);
+                _baseWind + 1.4f * math.max(storm, fronts.w) + 1.6f * gust);
             // A violent gust is felt as well as seen (weather.md#風向 暴風碎片).
             if (gust > 0.7f && !IsInsideAnyInterior) _hitFeel?.PlayEnvironmentShake(0.03f * (gust - 0.7f) / 0.3f);
             _stormDarkness = IsInsideAnyInterior ? 0f : math.saturate(math.max(math.max(state.RainPermille, state.ThunderPermille) / 1000f,

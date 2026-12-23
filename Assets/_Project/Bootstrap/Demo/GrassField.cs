@@ -141,6 +141,21 @@ namespace Cosmimera.Bootstrap.Demo
                 Total++;
             }
 
+            internal void AddRange(Matrix4x4[] source, int count)
+            {
+                int start = 0;
+                while (start < count)
+                {
+                    int batch = Total / BatchSize;
+                    int offset = Total % BatchSize;
+                    int length = math.min(count - start, BatchSize - offset);
+                    if (batch == _arrays.Count) _arrays.Add(new Matrix4x4[BatchSize]);
+                    System.Array.Copy(source, start, _arrays[batch], offset, length);
+                    start += length;
+                    Total += length;
+                }
+            }
+
             public void Draw(in RenderParams renderParams, Mesh mesh)
             {
                 for (int b = 0; b * BatchSize < Total; b++)
@@ -952,11 +967,13 @@ namespace Cosmimera.Bootstrap.Demo
             LitterCount = 0;
             foreach (Cell cell in _cells.Values)
             {
-                for (int k = 0; k < cell.GrassCount; k++) _grassBatches.Add(cell.Grass[k]);
-                for (int k = 0; k < cell.FlowerCount; k++) _flowerBatches.Add(cell.Flowers[k]);
+                _grassBatches.AddRange(cell.Grass, cell.GrassCount);
+                _flowerBatches.AddRange(cell.Flowers, cell.FlowerCount);
                 if (cell.NearBuilt && InNearRing(cell))
                 {
-                    for (int k = 0; k < cell.NearCount; k += _nearBladeStride) _nearBatches.Add(cell.Near[k]);
+                    if (_nearBladeStride == 1) _nearBatches.AddRange(cell.Near, cell.NearCount);
+                    else
+                        for (int k = 0; k < cell.NearCount; k += _nearBladeStride) _nearBatches.Add(cell.Near[k]);
                     for (int k = 0; k < cell.CoverCount; k++)
                         _coverBatches[(int)cell.Species[k]].Add(cell.Near[NearPerCell - 1 - k]);
                     if (_drawMicroLitter)

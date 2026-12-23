@@ -22,6 +22,29 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void Weather_front_blends_once_per_tick_and_resets_on_shelter_or_clock_rewind()
+        {
+            var blend = new RunSession.WeatherBlend();
+            var rain = new Vector4(1, 0, 0, 1);
+            var wet = new Vector4(0, 1, 0, 0);
+            blend.Advance(100, rain, wet, false);
+            Assert.That(blend.Active, Is.EqualTo(rain));
+            blend.Advance(150, Vector4.zero, Vector4.zero, false);
+            float remaining = blend.Active.x;
+            Assert.That(remaining, Is.GreaterThan(0f).And.LessThan(1f));
+            blend.Advance(150, Vector4.zero, Vector4.zero, false);
+            Assert.That(blend.Cover.y, Is.EqualTo(remaining));
+            blend.Advance(200, Vector4.zero, Vector4.zero, true);
+            Assert.That(blend.Active, Is.EqualTo(Vector4.zero));
+            blend.Advance(0, rain, wet, false);
+            Assert.That(blend.Cover, Is.EqualTo(wet));
+            for (int ms = 50; ms <= 1000; ms += 50)
+                blend.Advance(ms, Vector4.zero, Vector4.zero, false);
+            Assert.That(blend.Active, Is.EqualTo(Vector4.zero));
+            Assert.That(blend.Cover, Is.EqualTo(Vector4.zero));
+        }
+
+        [Test]
         public void Slope_cover_tapers_toward_rock_but_keeps_sheltered_patches()
         {
             float min = 1f, max = 0f;

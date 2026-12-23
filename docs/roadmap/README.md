@@ -36,7 +36,7 @@ P1 and P2 can run in parallel (separate features).
 ## Now
 D0 is playable end-to-end. Remaining open work:
 
-- **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。PC 1080p Editor `high_altitude_glide` p95 已壓至 `16.42 ms`（`3/120` >16.67，`Logs/V34/20261223-211122/v34-tiers.md`）；剩餘：人工選圖（V27–V32 `Logs/V27-32/index.html`、V36 冬柳 `Logs/V36/willow60/index.html`）、必審、獨立 Player／`forest_transit` 確認與 Steam Deck 800p 30／40 fps 實機驗收。
+- **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。PC 1080p Editor 待改善 `high_altitude_glide` 與晴雨穿林的長幀（V37 p95 分別為 `19.05 ms`、`22.12 ms`，見 `Logs/wetforest3/`）；剩餘：人工選圖（V27–V32 `Logs/V27-32/index.html`、V36 冬柳 `Logs/V36/willow60/index.html`、V37 雨後森林與積水輪廓 `Logs/wetforest3/index.html`）、必審、獨立 Player／`forest_transit` 確認與 Steam Deck 800p 30／40 fps 實機驗收。
 
 1. **Manual Playtest (`Bootstrap/Demo.unity`, see `../demo-runbook.md`)**:
    - P1-03/13/18 · Verify ocean frame pacing and GPU time in Player during coastal traversal, review `Logs/bedrock-*_planet.png` and check twilight cliff orbits on a cold start (seed 2 and additional seeds). Check navigation around the new talus and flanking ridges.

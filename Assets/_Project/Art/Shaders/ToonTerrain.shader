@@ -595,6 +595,36 @@ Shader "Cosmimera/ToonTerrain"
                 return lerp(ground, ice, mask);
             }
 
+            // Trace the reflected ray through two heights of the live forest footprint.
+            // The root channel also contains rocks, so require canopy at the trunk.
+            float PoolSilhouette(float3 ws, float3 ray, float3 up, float elevation)
+            {
+                float3 stepWS = ray / max(0.14, elevation);
+                half2 trunk = CosmiFloorMask(ws + stepWS * 1.25);
+                half crown = CosmiFloorMask(ws + stepWS * 4.2).y;
+                float trees = max(trunk.x * trunk.y, smoothstep(0.26, 0.84, crown) * 0.88);
+
+                // A view-facing slice at the actor's feet keeps the head and shoulders
+                // anchored while the camera turns. Ignore stale grass wakes.
+                float3 lateral = ray - up * elevation;
+                float invLength = rcp(max(0.001, dot(lateral, lateral)));
+                float actor = 0;
+                float3 feet = _CosmiPlayer.xyz - ws;
+                float t = dot(feet, lateral) * invLength;
+                if (_CosmiPlayer.w > 0 && t > 0 && t < 12)
+                {
+                    float3 delta = ray * t - feet;
+                    float h = dot(delta, up);
+                    float width = lerp(0.15, 0.31, smoothstep(0.45, 1.18, h));
+                    width *= 1.0 - 0.53 * smoothstep(1.29, 1.48, h);
+                    float d = length(delta - up * h);
+                    float body = 1.0 - smoothstep(width - 0.04, width + 0.04, d);
+                    body *= smoothstep(-0.08, 0.06, h) * (1.0 - smoothstep(1.61, 1.74, h));
+                    actor = body * (1.0 - smoothstep(9.0, 12.0, t));
+                }
+                return max(trees, actor) * smoothstep(0.03, 0.16, elevation);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 n = normalize(i.normalWS);
@@ -701,8 +731,17 @@ Shader "Cosmimera/ToonTerrain"
                     float cloud = CosmiCloudDensity(CosmiUp(hit)) * smoothstep(0.015, 0.12, elevation);
                     sky = lerp(sky, _CosmiSkyHorizon.rgb * 0.55 + _CosmiSunColor.rgb * 0.65, cloud);
                     float glint = pow(saturate(dot(reflected, light.direction)), 144.0);
-                    lit = lerp(lit, sky, pool * fresnel * (1.0 - floorMask.y * 0.72));
-                    lit += light.color * (glint * pool * shadowAtten * cloudLight * 0.85);
+                    float silhouette = 0;
+                    float3 toEye = _WorldSpaceCameraPos - i.positionWS;
+                    float rangeSq = dot(toEye, toEye);
+                    UNITY_BRANCH if (rangeSq < 324.0)
+                    {
+                        silhouette = PoolSilhouette(i.positionWS, reflected, g.up, elevation)
+                            * (1.0 - smoothstep(144.0, 324.0, rangeSq));
+                        sky = lerp(sky, lit * 0.24 + _CosmiSkyHorizon.rgb * 0.045, silhouette);
+                    }
+                    lit = lerp(lit, sky, pool * fresnel * (1.0 - floorMask.y * 0.72 * (1.0 - silhouette)));
+                    lit += light.color * (glint * pool * shadowAtten * cloudLight * 0.85 * (1.0 - silhouette));
                 }
                 lit += CosmiPointLights(albedo, n, i.positionWS, i.positionCS);
                 return half4(CosmiAtmosphere(lit + glow, i.positionWS, i.fog, light.direction), 1);

@@ -794,8 +794,11 @@ namespace Cosmimera.Bootstrap.Demo
 
         private (WeatherState state, WeatherProfile profile)? _previewClimate;
 
-        internal void PreviewClimateForTests(WeatherState? state, int[] cover = null)
+        private bool _blendPreview;
+
+        internal void PreviewClimateForTests(WeatherState? state, int[] cover = null, bool blend = false)
         {
+            _blendPreview = blend;
             _previewClimate = state.HasValue
                 ? (state.Value, WeatherDynamics.Compose(state.Value, DayPhase.Day, false, cover))
                 : null;

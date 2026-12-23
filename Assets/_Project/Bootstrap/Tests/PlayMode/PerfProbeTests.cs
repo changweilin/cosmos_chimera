@@ -1095,6 +1095,15 @@ namespace Cosmimera.Bootstrap.Tests
                 session.ApplyPerformancePreset(PerformancePreset.Desktop60);
                 yield return null;
                 yield return null;
+                // Do not mistake cells built during a quality switch for a distribution change.
+                if (grass != null)
+                {
+                    deadline = Time.realtimeSinceStartup + 10f;
+                    while ((grass.PendingBaseCellCountForTests > 0 || grass.PendingNearCellCountForTests > 0)
+                        && Time.realtimeSinceStartup < deadline) yield return null;
+                    Assert.That(grass.PendingBaseCellCountForTests, Is.Zero);
+                    Assert.That(grass.PendingNearCellCountForTests, Is.Zero);
+                }
                 int baseScatter = scatter.LiveCount;
                 var baseItems = new List<(long key, float3 pos, ScatterShape shape, float size)>();
                 scatter.CopyLiveItemsForTests(baseItems);
@@ -1306,7 +1315,7 @@ namespace Cosmimera.Bootstrap.Tests
 
             var monGo = new GameObject("V34PerfMon");
             var mon = monGo.AddComponent<RuntimePerformanceMonitor>();
-            var transitCsv = new StringBuilder("phase,frame,ms,grassCells,scatterPending,floorUploads\n");
+            var transitCsv = new StringBuilder("phase,frame,ms,grassCells,scatterPending,floorUploads,rain,wet\n");
             var vfxHost = new GameObject("V34FirstCastVfx");
             var vfxTable = AssetDatabase.LoadAssetAtPath<MoveVfxTable>("Assets/_Project/Bootstrap/Demo/MoveVfxTable.asset");
             var vfxPlayer = new MoveVfxPlayer(vfxHost.transform, vfxTable);
@@ -1502,15 +1511,18 @@ namespace Cosmimera.Bootstrap.Tests
                                 gcAllocMeanKb = gcRec.Count > 0 ? (float)(gcSum / (double)gcRec.Count / 1e3) : 0f,
                             });
 
-                            if (route.name == "dense_forest" || route.name == "flower_meadow")
+                            void SaveTarget(string name)
                             {
+                                var previous = RenderTexture.active;
                                 RenderTexture.active = target;
                                 var shot = new Texture2D(tier.w, tier.h, TextureFormat.RGB24, false);
                                 shot.ReadPixels(new Rect(0, 0, tier.w, tier.h), 0, 0);
-                                RenderTexture.active = null;
-                                File.WriteAllBytes(Path.Combine(outDir, $"v34-{tier.preset}-{route.name}.png"), shot.EncodeToPNG());
+                                RenderTexture.active = previous;
+                                File.WriteAllBytes(Path.Combine(outDir, name), shot.EncodeToPNG());
                                 Object.Destroy(shot);
                             }
+                            if (route.name == "dense_forest" || route.name == "flower_meadow")
+                                SaveTarget($"v34-{tier.preset}-{route.name}.png");
 
                             // First move cast & forest entry/exit transit once on Desktop60 dense_forest.
                             if (!firstCastMeasured && tier.preset == PerformancePreset.Desktop60 && route.name == "dense_forest")
@@ -1530,16 +1542,36 @@ namespace Cosmimera.Bootstrap.Tests
                                 yield return null;
 
                                 var scatter = session.GetComponent<ScatterField>();
+                                var front = new int[WeatherField.AttrCount];
+                                front[(int)WeatherAttr.Clouds] = 1000;
+                                front[(int)WeatherAttr.Rain] = 950;
+                                front[(int)WeatherAttr.Wind] = 760;
+                                var rain = WeatherDynamics.Resolve(front);
+                                var clear = WeatherDynamics.Resolve(new int[WeatherField.AttrCount]);
+                                float peakRain = 0f;
+                                float liveRain = 0f;
                                 for (int i = 0; i < 120; i++)
                                 {
+                                    if (i == 10) session.PreviewClimateForTests(rain, new[] { 650, 0, 0, 0 }, blend: true);
+                                    if (i == 72) session.PreviewClimateForTests(clear, new[] { 350, 0, 0, 0 }, blend: true);
                                     float dist = i < 60 ? i * 0.8f : (120 - i) * 0.8f;
                                     float3 pdir = math.normalize(route.dir + tangent * (dist / RadiusM));
                                     session.PlaceCharacterForTests(pdir, 1.0f);
                                     session.AimGroundForTests(tangent, 12f, 5f);
                                     yield return null;
+                                    liveRain = Shader.GetGlobalVector("_CosmiWeatherActive").x;
+                                    peakRain = math.max(peakRain, liveRain);
+                                    float wet = Shader.GetGlobalVector("_CosmiSceneryWeather").y;
                                     transitCsv.AppendLine(System.FormattableString.Invariant(
-                                        $"{(i < 60 ? "exit" : "enter")},{i},{Time.unscaledDeltaTime * 1000f:F3},{(grass != null ? grass.BuiltCellCountForTests : 0)},{(scatter != null ? scatter.PendingCellCountForTests : 0)},{(scatter != null ? scatter.ForestFloorUploadCountForTests : 0)}"));
+                                        $"{(i < 60 ? "exit" : "enter")},{i},{Time.unscaledDeltaTime * 1000f:F3},{(grass != null ? grass.BuiltCellCountForTests : 0)},{(scatter != null ? scatter.PendingCellCountForTests : 0)},{(scatter != null ? scatter.ForestFloorUploadCountForTests : 0)},{liveRain:F3},{wet:F3}"));
                                 }
+                                Assert.That(peakRain, Is.GreaterThan(0f));
+                                Assert.That(liveRain, Is.LessThan(peakRain));
+                                session.PreviewClimateForTests(clear, new[] { 1000, 0, 0, 0 });
+                                yield return new WaitForSeconds(0.6f);
+                                session.AimGroundForTests(tangent, 8f, 3.6f);
+                                yield return null;
+                                SaveTarget("v34-forest-after-rain.png");
                             }
 
                             // V10-M1 isolation probe on flower_meadow at 1080p under Desktop60.
