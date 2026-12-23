@@ -400,6 +400,74 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
+        public IEnumerator Grass_footprints_follow_slope_across_axis_swap_seam_and_tri_corner()
+        {
+            // (1) PosX<->PosY axis-swap seam at (1, 1, 0)
+            float3 swapSeam = math.normalize(new float3(1f, 1f, 0f));
+            float SwapHeight(float3 d) => 8f + 0.24f * Radius * d.z;
+            GrassField swapField = Grass(SwapHeight, null, 1f, swapSeam);
+
+            // (2) 120-degree tri-corner at (1, 1, 1) spanning PosX, PosY, PosZ
+            float3 triCorner = math.normalize(new float3(1f, 1f, 1f));
+            float TriHeight(float3 d) => 8f + 0.24f * Radius * (d.x - d.z) * 0.70710678f;
+            GrassField triField = Grass(TriHeight, null, 1f, triCorner);
+
+            // (3) Degenerate height functions must return 0 instances without throwing or producing NaN slopes
+            GrassField nanField = Grass(_ => float.NaN, null, 1f, swapSeam);
+            GrassField negRadiusField = Grass(_ => -Radius, null, 1f, swapSeam);
+
+            yield return Settle();
+
+            int sideX = 0, sideY = 0;
+            float swapHighest = float.MinValue;
+            foreach (Matrix4x4 m in swapField.RootsForTests())
+            {
+                float3 root = (Vector3)m.GetColumn(3);
+                float3 dir = math.normalize(root);
+                if (math.distance(dir, swapSeam) * Radius > 12f) continue;
+                if (dir.x > dir.y) sideX++;
+                else sideY++;
+                for (int i = 0; i < 8; i++)
+                {
+                    math.sincos(i * math.PI / 4f, out float sin, out float cos);
+                    float3 p = m.MultiplyPoint3x4(new Vector3(cos * 0.42f, 0f, sin * 0.42f));
+                    swapHighest = math.max(swapHighest, math.length(p) - Radius - SwapHeight(math.normalize(p)));
+                }
+            }
+
+            Assert.That(math.min(sideX, sideY), Is.GreaterThan(100));
+            Assert.That(swapHighest, Is.InRange(-0.05f, 0f));
+
+            int faceX = 0, faceY = 0, faceZ = 0;
+            float triHighest = float.MinValue;
+            foreach (Matrix4x4 m in triField.RootsForTests())
+            {
+                float3 root = (Vector3)m.GetColumn(3);
+                float3 dir = math.normalize(root);
+                if (math.distance(dir, triCorner) * Radius > 12f) continue;
+                CubeFace face = CubeSphere.DirectionToFace(dir, out _, out _);
+                if (face == CubeFace.PosX) faceX++;
+                else if (face == CubeFace.PosY) faceY++;
+                else if (face == CubeFace.PosZ) faceZ++;
+                for (int i = 0; i < 8; i++)
+                {
+                    math.sincos(i * math.PI / 4f, out float sin, out float cos);
+                    float3 p = m.MultiplyPoint3x4(new Vector3(cos * 0.42f, 0f, sin * 0.42f));
+                    triHighest = math.max(triHighest, math.length(p) - Radius - TriHeight(math.normalize(p)));
+                }
+            }
+
+            Assert.That(faceX, Is.GreaterThan(30));
+            Assert.That(faceY, Is.GreaterThan(30));
+            Assert.That(faceZ, Is.GreaterThan(30));
+            Assert.That(triHighest, Is.InRange(-0.05f, 0f));
+            Debug.Log($"V06 swap X={sideX} Y={sideY} highest={swapHighest:F4}; tri X={faceX} Y={faceY} Z={faceZ} highest={triHighest:F4}");
+
+            Assert.That(nanField.InstanceCount, Is.Zero);
+            Assert.That(negRadiusField.InstanceCount, Is.Zero);
+        }
+
+        [UnityTest]
         public IEnumerator Grass_keeps_off_sea_sand_snow_cliffs_poles_and_cleared_ground()
         {
             var up = math.normalize(new float3(0.3f, 0.2f, 0.9f));

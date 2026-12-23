@@ -94,7 +94,7 @@ V27–V32 本機對照見 `Logs/V27-32/index.html`（審查修正與無遮擋近
 | ID | 目標與修改入口 | 前置 | 驗收證據 | 狀態 |
 |---|---|---|---|---|
 | V33 | 路旁、聚落、遺跡與戰鬥區的背景物件。檢查 isOpenGround、建築邊界、匯入模型和程序化替代品 | V01–V32 現行版本，地形候選待審 | 徒步和戰鬥鏡頭驗證路口、門、採集點、敵人與導引可讀，無近景遮滿鏡頭或模型重疊。入口正面、戰鬥與模型對照見 `shots/v33-*.png`、`shots/v33-audit.json` | ✅ |
-| V34 | PC、Deck 與低畫質分級。RuntimePerformanceMonitor、既有品質預設、串流及材質初始化 | V02、V08，採用效果後重測 | 相同路線比較分級成本、冷啟動、首次施放與進出森林。先降非必要細節，不改世界分布或碰撞。每幀確認一次 URP 渲染，見 `isolated/v34-tiers.md`、`isolated/v34-forest-transit.csv`、`isolated/v34-Desktop60-glide.csv`。待 PC 1080p 滑翔穩定 60 fps 與 Steam Deck 800p 實機驗收 | 🟨 |
+| V34 | PC、Deck 與低畫質分級。RuntimePerformanceMonitor、既有品質預設、串流及材質初始化 | V02、V08，採用效果後重測 | 相同路線比較分級成本、冷啟動、首次施放與進出森林。先降非必要細節，不改世界分布或碰撞。每幀確認一次 URP 渲染（`warmCameraSubmissions: 120`）。2026-12-23 最佳化後（`Logs/V34/20261223-211122/v34-tiers.md`）：`Desktop60` 1080p `high_altitude_glide` med `8.49 ms`／p95 `16.42 ms`／`>16.67` `3/120`（基準 `17.34 ms`／`9/120`）；`SteamDeck800p` glide med `7.12 ms`／p95 `15.75 ms`／`3/120`；`LowSpec` glide `0/120`；`forest_transit` p95 `22.27 ms`／max `25.30 ms`（`27/120` >16.67）。待獨立 Player 驗證、`forest_transit` 進一步評估、Steam Deck 800p 實機與必審 | 🟨 |
 | V35 | 長時間回歸。跨面、兩極、高速繞行、傳送、切星、進出室內、摧毀物件、讀檔與連線 | V03、V04、V26、V34 | 無持續記憶體成長、舊遮蔽圖、粒子殘留或失效物件。相同種子與生成版本的規則快照一致。見 `shots/v35-report.md`、`shots/results.xml`。連線為獨立模擬測試（`edit/results.xml`），未做跨機長測 | ✅ |
 | V36 | 最終美術選圖與實機驗收。整理已採用項目的原圖、移動證據、測試與效能報告 | V01、V33–V35 | 同機位比較第三輪與最終版，附已知限制、未測裝置及待使用者決定的風格選項，依母項規則送審。冬柳三變體、近遠冠幅與移動對照見 `index.html`、`acceptance-report.md`、`shots/lod-audit.md`。待人工選圖、必審與 Deck 實機驗收 | 🟨 |
 

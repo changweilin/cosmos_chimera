@@ -648,28 +648,41 @@ namespace Cosmimera.Bootstrap.Demo
             float3 up = CubeSphere.FaceToDirection(face, u0 + span * 0.5f, v0 + span * 0.5f);
             float minAlt = float.MaxValue;
             float maxAlt = float.MinValue;
+            bool allFinite = true;
             for (int gy = 0; gy <= last; gy++)
                 for (int gx = 0; gx <= last; gx++)
                 {
                     float h = _groundAltitude(CubeSphere.FaceToDirection(face, u0 + span * gx / last, v0 + span * gy / last));
                     cell.Heights[gy * NearGrid + gx] = h;
+                    if (!math.isfinite(h)) allFinite = false;
                     if (h < minAlt) minAlt = h;
                     if (h > maxAlt) maxAlt = h;
                 }
             float height = cell.Heights[cell.Heights.Length / 2];
-            cell.Centre = _config.ToWorld(up, height);
-            // Shore/snow boundary samples can be re-evaluated outside the interpolated range.
-            cell.HighestRootM = minAlt < MinAltitudeM + 0.3f || maxAlt > _maxAltitudeM - 0.3f ? _maxAltitudeM : maxAlt;
-            if (maxAlt < MinAltitudeM - 0.3f || minAlt > _maxAltitudeM + 0.3f)
+            if (!allFinite || height <= -_config.Radius || height > PlanetConfig.MaxSupportedRadius ||
+                maxAlt < MinAltitudeM - 0.3f || minAlt > _maxAltitudeM + 0.3f)
             {
                 // Bilinear interpolation stays within [minAlt, maxAlt], so no base or near clump can pass the altitude gate.
+                cell.Centre = _config.ToWorld(up, 0f);
+                cell.HighestRootM = float.NegativeInfinity;
                 cell.NearBuilt = true;
                 return;
             }
-            float3 corner = CubeSphere.FaceToDirection(face, u0, v0);
-            float3 u = CubeSphere.FaceToDirection(face, u0 + span, v0) - corner;
-            float3 v = CubeSphere.FaceToDirection(face, u0, v0 + span) - corner;
-            float factor = last / ((_config.Radius + height) * math.dot(u, math.cross(v, up)));
+            cell.Centre = _config.ToWorld(up, height);
+            // Shore/snow boundary samples can be re-evaluated outside the interpolated range.
+            cell.HighestRootM = minAlt < MinAltitudeM + 0.3f || maxAlt > _maxAltitudeM - 0.3f ? _maxAltitudeM : maxAlt;
+            float uc = u0 + span * 0.5f;
+            float vc = v0 + span * 0.5f;
+            float3 u = CubeSphere.FaceToDirection(face, u0 + span, vc) - CubeSphere.FaceToDirection(face, u0, vc);
+            float3 v = CubeSphere.FaceToDirection(face, uc, v0 + span) - CubeSphere.FaceToDirection(face, uc, v0);
+            float denom = (_config.Radius + height) * math.dot(u, math.cross(v, up));
+            if (!math.isfinite(denom) || math.abs(denom) <= 1e-6f)
+            {
+                cell.NearBuilt = true;
+                return;
+            }
+
+            float factor = last / denom;
             cell.GradientU = math.cross(v, up) * factor;
             cell.GradientV = math.cross(up, u) * factor;
 
@@ -723,11 +736,11 @@ namespace Cosmimera.Bootstrap.Demo
             float tx = x - ix, ty = y - iy;
             altitude = math.lerp(math.lerp(a, b, tx), math.lerp(c, d, tx), ty);
             slope = cell.GradientU * math.lerp(b - a, d - c, ty) + cell.GradientV * math.lerp(c - a, d - b, tx);
-            if (math.lengthsq(slope) > MaxSlopeRise * MaxSlopeRise) return false;
+            if (!math.isfinite(altitude) || !math.all(math.isfinite(slope)) || math.lengthsq(slope) > MaxSlopeRise * MaxSlopeRise) return false;
             if (math.abs(dir.y) > _maxLat) return false;
             if (altitude < MinAltitudeM + 0.3f || altitude > _maxAltitudeM - 0.3f)
                 altitude = _groundAltitude(dir);
-            if (altitude < MinAltitudeM || altitude > _maxAltitudeM) return false;
+            if (!math.isfinite(altitude) || altitude < MinAltitudeM || altitude > _maxAltitudeM) return false;
             return _isClear == null || _isClear(dir);
         }
 
