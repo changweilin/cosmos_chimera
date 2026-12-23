@@ -38,6 +38,76 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
+        public IEnumerator Capture_element_surfaces_in_weather_when_requested()
+        {
+            if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "elements")
+                Assert.Ignore("Set COSMIMERA_CAPTURE=elements with graphics enabled.");
+
+            var frame = PlanetFrame.FromUp(new float3(1f, 0f, 0f));
+            float3 origin = _planet.ToWorld(frame.Up, PlanetLook.SeaLevelM);
+            var camera = new GameObject("Camera").AddComponent<Camera>();
+            camera.transform.SetParent(_root.transform, false);
+            camera.transform.position = origin + frame.Up * 4f - new float3(0f, 0f, 12f);
+            camera.transform.LookAt(origin + frame.Up * 1.9f, frame.Up);
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.transform.SetParent(_root.transform, false);
+            sun.type = LightType.Directional;
+            var atmosphere = _root.AddComponent<AtmosphereDriver>();
+            atmosphere.Configure(camera, sun, _planet, PlanetFrame.NorthPole, PlanetLook.Sky("verdant_planet"), 360f, 4f);
+            atmosphere.SolarTimeForTests = 77000L;
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.transform.SetParent(_root.transform, false);
+            ground.transform.SetPositionAndRotation(origin - frame.Up * 0.26f, quaternion.LookRotationSafe(frame.North, frame.Up));
+            ground.transform.localScale = Vector3.one * 30f;
+            var groundMat = PlanetLook.SceneryMaterial(Shader.Find("Cosmimera/ToonScenery"),
+                new Color(0.26f, 0.46f, 0.38f), Color.white, 0f, 0f, 0f, 0f);
+            ground.GetComponent<Renderer>().sharedMaterial = groundMat;
+            _root.AddComponent<SkyDome>().Configure(_planet, Shader.Find("Cosmimera/ToonSky"));
+
+            var chem = new ChemistryEngine();
+            chem.TryFreezeWater(in _planet, math.normalize(origin + frame.North * 5f), 2.3f, 8000L);
+            chem.RefreshUpdraft(1L, frame.Up, 3f, 8000L);
+            chem.TrySpawnPuddle(in _planet, math.normalize(origin - frame.North * 5f), 2.3f, 8000L);
+            var view = new ChemistryView(_root.transform);
+            var weather = new LocalWeatherView(_root.transform);
+            var previous = Shader.GetGlobalVector("_CosmiWeatherActive");
+            try
+            {
+                foreach (long time in new[] { 0L, 500L })
+                    view.Sync(chem.ActiveIceBridges, chem.ActiveUpdrafts, chem.ActiveWaterPuddles,
+                        chem.ActiveSteamClouds, chem.ActiveConductionArcs, chem.ActiveRefractionBeams,
+                        chem.ActiveReactionBursts, default, _planet, _ => PlanetLook.SeaLevelM, frame.North, false, time, 0.05f);
+
+                foreach (var kind in new[] { WeatherAttr.Clouds, WeatherAttr.Rain, WeatherAttr.Snow })
+                {
+                    int[] vec = new int[WeatherField.AttrCount];
+                    vec[(int)kind] = 950;
+                    vec[(int)WeatherAttr.Clouds] = kind == WeatherAttr.Clouds ? 460 : 915;
+                    var state = WeatherDynamics.Resolve(vec);
+                    atmosphere.SetWeather(vec[(int)WeatherAttr.Clouds] / 1000f, 0.3f);
+                    atmosphere.SetStorm(state.RainPermille / 1000f, 0f);
+                    Shader.SetGlobalVector("_CosmiWeatherActive", new Vector4(state.RainPermille, state.SnowPermille, 0, 0) / 1000f);
+                    weather.Apply(origin, frame, state, false, frame.North, 0.3f, false, false);
+                    yield return new WaitForSeconds(2.5f);
+                    if (kind != WeatherAttr.Clouds)
+                    {
+                        var layer = _root.transform.Find("Local weather/" + kind).GetComponent<ParticleSystem>();
+                        Debug.Log($"Layer {kind}: {layer.particleCount} {layer.GetComponent<Renderer>().bounds} {layer.isPlaying}");
+                        Assert.That(layer.particleCount, Is.GreaterThan(0));
+                    }
+                    ScatterFieldTests.Shoot(camera, $"Logs/elements-{kind}.png");
+                }
+            }
+            finally
+            {
+                Shader.SetGlobalVector("_CosmiWeatherActive", previous);
+                Object.Destroy(groundMat);
+                weather.Dispose();
+                view.Dispose();
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Presentation_views_render_all_10_elements_ailments_exotic_weathers_and_dispose_cleanly()
         {
             var chemistryView = new ChemistryView(_root.transform);
@@ -121,6 +191,10 @@ namespace Cosmimera.Bootstrap.Tests
             weatherView.Apply((Vector3)worldOrigin, PlanetFrame.FromUp(north), in mudState, volcanic: true, east,
                 gust: 0.9f, foliage: true, settlement: true);
 
+            yield return new WaitForSeconds(0.15f);
+            Assert.That(_root.transform.Find("Local weather/Rain").GetComponent<ParticleSystem>().particleCount,
+                Is.GreaterThan(0), "World-space precipitation must start away from the planet center.");
+
             WeatherKind[] exotics =
             {
                 WeatherKind.RadDust, WeatherKind.SporeHaze, WeatherKind.SaltSpray,
@@ -143,6 +217,14 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(_root.transform.Find("ChemistryViews/UpdraftZone_0").gameObject.activeSelf, Is.True);
             Assert.That(_root.transform.Find("ChemistryViews/WaterPuddle_0").gameObject.activeSelf, Is.True);
             Assert.That(_root.transform.Find("ChemistryViews/SteamCloud_0").gameObject.activeSelf, Is.True);
+
+            foreach (string effect in new[] { "IceBridge", "UpdraftZone", "WaterPuddle" })
+            {
+                var mat = _root.transform.Find("ChemistryViews/" + effect + "_0").GetComponent<Renderer>().sharedMaterial;
+                Assert.That(mat.shader.name, Is.EqualTo("Cosmimera/ElementSurface"));
+                Assert.That(mat.IsKeywordEnabled("_ICE"), Is.EqualTo(effect == "IceBridge"));
+                Assert.That(mat.IsKeywordEnabled("_UPDRAFT"), Is.EqualTo(effect == "UpdraftZone"));
+            }
 
             chemistryView.Dispose();
             objectReactionView.Dispose();

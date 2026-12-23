@@ -187,10 +187,23 @@ Shader "Cosmimera/ToonSky"
                     float d = CosmiCloudDensity(hitUp);
                     if (d > 0.001)
                     {
-                        // Two flat tones: sunlit tops where the field thins toward the sun, shaded bases elsewhere.
-                        float lit = smoothstep(0.0, 0.5, d - CosmiCloudDensity(normalize(hitUp + key * 0.025)) + 0.12);
-                        half3 cloud = lerp(_CosmiSkyHorizon.rgb * 0.7 + _CosmiSkyZenith.rgb * 0.22,
-                            _CosmiSunColor.rgb * 0.9 + _CosmiSkyHorizon.rgb * 0.4, lit);
+                        // Keep the silhouette tied to ground shadows. Smaller drifting lobes break up
+                        // the interiors even when the large-scale coverage field saturates in storms.
+                        float3 cell = hitUp * (_CosmiPlanet.w / max(_CosmiCloud.w, 1.0));
+                        float3 drift = _CosmiPoleAxis.yzx * (_Time.y * _CosmiCloud.z);
+                        float billow = CosmiNoise(cell * 4.5 + drift * 4.9);
+                        float shoulder = d - CosmiCloudDensity(normalize(hitUp + key * 0.025));
+                        float light = shoulder + (billow - 0.5) * 0.65 + (1.0 - d) * 0.32;
+                        float rain = saturate(_CosmiWeatherActive.x + 0.45 * _CosmiWeatherActive.y);
+                        float body = smoothstep(-0.16, -0.04, light);
+                        float crest = smoothstep(0.13, 0.23, light);
+                        half3 shade = _CosmiSkyHorizon.rgb * 0.56 + _CosmiSkyZenith.rgb * 0.31;
+                        half3 pearl = _CosmiSunColor.rgb * 0.84 + _CosmiSkyHorizon.rgb * 0.4;
+                        half3 cloud = lerp(shade, pearl, 0.32 * body + 0.68 * crest);
+                        cloud *= 1.0 - rain * (0.36 - 0.23 * crest);
+                        float rim = smoothstep(0.22, 0.58, shoulder + (1.0 - d) * 0.55);
+                        cloud += _CosmiSunDisc.rgb * rim * (0.12 + 0.95 * pow(toSun, 9.0));
+                        cloud = lerp(cloud, horizon, 0.48 * (1.0 - smoothstep(0.04, 0.32, e)));
                         cloudD = d * smoothstep(0.015, 0.12, e) * 0.95;
                         col = lerp(col, cloud, cloudD);
                     }

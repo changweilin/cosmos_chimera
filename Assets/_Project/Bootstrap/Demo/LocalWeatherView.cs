@@ -167,6 +167,11 @@ namespace Cosmimera.Bootstrap.Demo
             _snow = Layer("Snow", new Color(0.82f, 0.94f, 1.00f, 0.94f), 0.095f, 2.5f, 4f, false,
                 new Color(1.00f, 0.99f, 0.94f), new Color(0.92f, 0.98f, 1.00f), new Color(0.58f, 0.82f, 1.00f),
                 SizeProfile.Sparkle, tumbleSpeed: 1.8f);
+            var profile = new MaterialPropertyBlock();
+            profile.SetFloat("_Precipitation", 1f);
+            _rain.GetComponent<ParticleSystemRenderer>().SetPropertyBlock(profile);
+            profile.SetFloat("_Precipitation", 2f);
+            _snow.GetComponent<ParticleSystemRenderer>().SetPropertyBlock(profile);
             var snowMain = _snow.main;
             snowMain.startColor = new ParticleSystem.MinMaxGradient(
                 new Color(1.00f, 0.99f, 0.94f, 0.96f),
@@ -456,6 +461,9 @@ namespace Cosmimera.Bootstrap.Demo
             var main = ps.main;
             main.playOnAwake = false;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
+            // World-space emitters start at the planet center. Automatic culling can freeze
+            // their initial bounds there before the first drop spawns at the surface.
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
             main.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.72f, life);
             main.startSize = new ParticleSystem.MinMaxCurve(size * 0.55f, size);
             Color hi = new Color(

@@ -72,6 +72,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Transform _root;
         private readonly Shader _unlitShader;
         private readonly Shader _boltShader;
+        private readonly Shader _surfaceShader;
         private readonly Material _moteMat;
         private readonly Mesh _hexMesh;
         private readonly List<DiscSlot> _iceBridges = new List<DiscSlot>(MaxBridges);
@@ -100,6 +101,7 @@ namespace Cosmimera.Bootstrap.Demo
             _unlitShader = Shader.Find("Universal Render Pipeline/Unlit")
                 ?? Shader.Find("Sprites/Default")
                 ?? Shader.Find("Standard");
+            _surfaceShader = Resources.Load<Shader>("ElementSurface");
             _boltShader = Resources.Load<Shader>("LightningBolt") ?? _unlitShader;
             Shader mote = Resources.Load<Shader>("WeatherMote") ?? _unlitShader;
             _moteMat = CreateTranslucentMat(mote, Color.white);
@@ -308,7 +310,7 @@ namespace Cosmimera.Bootstrap.Demo
             int count = puddles != null ? math.min(puddles.Count, MaxPuddles) : 0;
             while (_puddles.Count < count)
             {
-                _puddles.Add(CreateDisc("WaterPuddle_" + _puddles.Count, new Color(0.22f, 0.68f, 0.98f, 0.56f), withCollider: false));
+                _puddles.Add(CreateDisc("WaterPuddle_" + _puddles.Count, new Color(0.22f, 0.68f, 0.98f, 0.56f), withCollider: false, shader: _surfaceShader));
             }
 
             for (int i = 0; i < _puddles.Count; i++)
@@ -693,7 +695,8 @@ namespace Cosmimera.Bootstrap.Demo
             var go = new GameObject(name);
             go.transform.SetParent(_root, false);
             go.AddComponent<MeshFilter>().sharedMesh = _hexMesh;
-            Material mat = CreateTranslucentMat(_unlitShader, new Color(0.68f, 0.94f, 1f, 0.88f));
+            Material mat = CreateTranslucentMat(_surfaceShader, new Color(0.68f, 0.94f, 1f, 0.88f));
+            mat.EnableKeyword("_ICE");
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -707,7 +710,9 @@ namespace Cosmimera.Bootstrap.Demo
 
         private DiscSlot CreateUpdraftSlot(string name)
         {
-            DiscSlot slot = CreateDisc(name, new Color(0.76f, 0.98f, 0.88f, 0.22f), withCollider: false);
+            DiscSlot slot = CreateDisc(name, new Color(0.76f, 0.98f, 0.88f, 0.22f), withCollider: false, shader: _surfaceShader);
+            slot.Mat.EnableKeyword("_UPDRAFT");
+            slot.Mat.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
             var psGo = new GameObject("HelicalMist");
             psGo.transform.SetParent(slot.Go.transform, false);
             psGo.transform.localPosition = new Vector3(0f, -0.8f, 0f);
@@ -804,7 +809,7 @@ namespace Cosmimera.Bootstrap.Demo
             return new DiscSlot { Go = go, Mat = mat };
         }
 
-        private DiscSlot CreateDisc(string name, Color color, bool withCollider)
+        private DiscSlot CreateDisc(string name, Color color, bool withCollider, Shader shader = null)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             go.name = name;
@@ -818,7 +823,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            Material mat = CreateTranslucentMat(_unlitShader, color);
+            Material mat = CreateTranslucentMat(shader ?? _unlitShader, color);
             var dr = go.GetComponent<Renderer>();
             dr.sharedMaterial = mat;
             dr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
