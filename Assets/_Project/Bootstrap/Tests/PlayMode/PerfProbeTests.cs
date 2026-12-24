@@ -1315,7 +1315,7 @@ namespace Cosmimera.Bootstrap.Tests
 
             var monGo = new GameObject("V34PerfMon");
             var mon = monGo.AddComponent<RuntimePerformanceMonitor>();
-            var transitCsv = new StringBuilder("phase,frame,ms,grassCells,scatterPending,floorUploads,rain,wet\n");
+            var transitCsv = new StringBuilder("phase,frame,ms,grassCells,scatterPending,floorUploads,rain,wet,simulationMs,grassBuildMs,scatterDrainMs,farTileMs,floorRefreshMs,meshForMs\n");
             var vfxHost = new GameObject("V34FirstCastVfx");
             var vfxTable = AssetDatabase.LoadAssetAtPath<MoveVfxTable>("Assets/_Project/Bootstrap/Demo/MoveVfxTable.asset");
             var vfxPlayer = new MoveVfxPlayer(vfxHost.transform, vfxTable);
@@ -1449,9 +1449,11 @@ namespace Cosmimera.Bootstrap.Tests
                             using var farUpdateRec = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "FarScenery.Update");
                             using var farTileRec = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "FarScenery.BuildTile");
                             using var meshForRec = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "ScatterField.MeshFor");
+                            using var simulationRec = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "RunSession.Simulation");
+                            static double RecMs(ProfilerRecorder r) => r.Valid ? r.LastValue / 1e6 : -1.0;
                             PlanetTerrain planetTerrain = route.glide ? Object.FindFirstObjectByType<PlanetTerrain>() : null;
                             var glideDiag = route.glide
-                                ? new StringBuilder("frame,ms,scatterDrainMs,scatterLateMs,floorRefreshMs,grassBuildMs,grassRebatchMs,farUpdateMs,farTileMs,meshForMs,terrainMs,gcKb\n")
+                                ? new StringBuilder("frame,ms,scatterDrainMs,scatterLateMs,floorRefreshMs,grassBuildMs,grassRebatchMs,farUpdateMs,farTileMs,meshForMs,terrainMs,gcKb,simulationMs\n")
                                 : null;
                             var warmMs = new List<float>(120);
                             RenderPipelineManager.beginCameraRendering += CountSubmission;
@@ -1470,11 +1472,10 @@ namespace Cosmimera.Bootstrap.Tests
                                     warmMs.Add(frameMs);
                                     if (glideDiag != null)
                                     {
-                                        static double RecMs(ProfilerRecorder r) => r.Valid ? r.LastValue / 1e6 : -1.0;
                                         double gcFrameKb = gcRec.Valid ? gcRec.LastValue / 1e3 : -1.0;
                                         double terrainMs = planetTerrain != null ? planetTerrain.LastFrameMs : -1.0;
                                         glideDiag.AppendLine(System.FormattableString.Invariant(
-                                            $"{i},{frameMs:F4},{RecMs(scatterDrainRec):F3},{RecMs(scatterLateRec):F3},{RecMs(floorRefreshRec):F3},{RecMs(grassBuildRec):F3},{RecMs(grassRebatchRec):F3},{RecMs(farUpdateRec):F3},{RecMs(farTileRec):F3},{RecMs(meshForRec):F3},{terrainMs:F3},{gcFrameKb:F1}"));
+                                            $"{i},{frameMs:F4},{RecMs(scatterDrainRec):F3},{RecMs(scatterLateRec):F3},{RecMs(floorRefreshRec):F3},{RecMs(grassBuildRec):F3},{RecMs(grassRebatchRec):F3},{RecMs(farUpdateRec):F3},{RecMs(farTileRec):F3},{RecMs(meshForRec):F3},{terrainMs:F3},{gcFrameKb:F1},{RecMs(simulationRec):F3}"));
                                     }
                                 }
                             }
@@ -1563,7 +1564,7 @@ namespace Cosmimera.Bootstrap.Tests
                                     peakRain = math.max(peakRain, liveRain);
                                     float wet = Shader.GetGlobalVector("_CosmiSceneryWeather").y;
                                     transitCsv.AppendLine(System.FormattableString.Invariant(
-                                        $"{(i < 60 ? "exit" : "enter")},{i},{Time.unscaledDeltaTime * 1000f:F3},{(grass != null ? grass.BuiltCellCountForTests : 0)},{(scatter != null ? scatter.PendingCellCountForTests : 0)},{(scatter != null ? scatter.ForestFloorUploadCountForTests : 0)},{liveRain:F3},{wet:F3}"));
+                                        $"{(i < 60 ? "exit" : "enter")},{i},{Time.unscaledDeltaTime * 1000f:F3},{(grass != null ? grass.BuiltCellCountForTests : 0)},{(scatter != null ? scatter.PendingCellCountForTests : 0)},{(scatter != null ? scatter.ForestFloorUploadCountForTests : 0)},{liveRain:F3},{wet:F3},{RecMs(simulationRec):F3},{RecMs(grassBuildRec):F3},{RecMs(scatterDrainRec):F3},{RecMs(farTileRec):F3},{RecMs(floorRefreshRec):F3},{RecMs(meshForRec):F3}"));
                                 }
                                 Assert.That(peakRain, Is.GreaterThan(0f));
                                 Assert.That(liveRain, Is.LessThan(peakRain));

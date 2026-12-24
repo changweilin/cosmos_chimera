@@ -371,6 +371,9 @@ namespace Cosmimera.WorldGen
         private readonly Dictionary<long, ScatterItem> _items = new Dictionary<long, ScatterItem>();
         private readonly HashSet<long> _empty = new HashSet<long>();
         private readonly HashSet<long> _queryCells = new HashSet<long>();
+        // Adjacent 90 m scans share most centres. Bound storage independently of
+        // planet size and verify the full layer/face key on every hit (zero is valid).
+        private readonly (long tag, float3 direction)[] _centres = new (long, float3)[8191];
         // Separate from _queryCells: an understory cell is evaluated while Query is still walking that set.
         private readonly HashSet<long> _probeCells = new HashSet<long>();
         private readonly int _canopyKinds;
@@ -545,7 +548,7 @@ namespace Cosmimera.WorldGen
         /// Pre: up unit length; radiusM finite and ≥ 0; into non-null.
         /// Post: into is cleared, then holds every canopy and understory cell whose area meets the spherical cap (a
         ///       superset; never misses a cell at a face seam or corner).
-        /// Side effects: mutates into.
+        /// Side effects: mutates into and caches cell centres.
         /// </remarks>
         public void CollectCells(float3 up, float radiusM, HashSet<long> into)
         {
@@ -581,11 +584,16 @@ namespace Cosmimera.WorldGen
                 {
                     for (int i = iMin; i <= iMax; i++)
                     {
-                        float3 centre = CubeSphere.FaceToDirection(face, -1f + 2f * (i + 0.5f) / n,
-                            -1f + 2f * (j + 0.5f) / n);
-                        if (math.distancesq(up, centre) <= chord * chord)
+                        long key = keyBase + ((long)f * n + j) * n + i;
+                        ref var cached = ref _centres[key % _centres.Length];
+                        if (cached.tag != key + 1)
                         {
-                            into.Add(keyBase + ((long)f * n + j) * n + i);
+                            cached = (key + 1, CubeSphere.FaceToDirection(face, -1f + 2f * (i + 0.5f) / n,
+                                -1f + 2f * (j + 0.5f) / n));
+                        }
+                        if (math.distancesq(up, cached.direction) <= chord * chord)
+                        {
+                            into.Add(key);
                         }
                     }
                 }

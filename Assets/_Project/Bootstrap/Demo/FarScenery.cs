@@ -27,6 +27,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// Side effects: creates/destroys GameObjects under this component; owns its material and meshes; writes the
     /// _CosmiFarFocus shader global (zeroed on destroy).
     /// </remarks>
+    [DefaultExecutionOrder(20)] // Upload the near mask after ScatterField has updated.
     public sealed class FarScenery : MonoBehaviour
     {
         /// <summary>Canopy cells along one edge of a tile (≈ 60 m).</summary>
@@ -211,7 +212,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
 
-            if (_pending.Count == 0)
+            if (_pending.Count == 0 || (_pending.Count <= TilesPerFrame && _field.DeferBuildFrame == Time.frameCount))
             {
                 return;
             }

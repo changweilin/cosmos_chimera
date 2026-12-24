@@ -595,14 +595,25 @@ Shader "Cosmimera/ToonTerrain"
                 return lerp(ground, ice, mask);
             }
 
-            // Trace the reflected ray through two heights of the live forest footprint.
+            // Trace the reflected ray through the bole, lower boughs and crown.
             // The root channel also contains rocks, so require canopy at the trunk.
             float PoolSilhouette(float3 ws, float3 ray, float3 up, float elevation)
             {
                 float3 stepWS = ray / max(0.14, elevation);
-                half2 trunk = CosmiFloorMask(ws + stepWS * 1.25);
-                half crown = CosmiFloorMask(ws + stepWS * 4.2).y;
-                float trees = max(trunk.x * trunk.y, smoothstep(0.26, 0.84, crown) * 0.88);
+                half2 trunk = CosmiFloorMask(ws + stepWS * 1.05);
+                float3 bough = ws + stepWS * 2.85;
+                float3 top = ws + stepWS * 4.6;
+                float lower = CosmiFloorMask(bough).y;
+                float crown = CosmiFloorMask(top).y;
+                float trees = smoothstep(0.42, 0.92, trunk.x) * trunk.y;
+                UNITY_BRANCH if (max(lower, crown) > 0.1)
+                {
+                    // World-anchored gaps keep the leaf edge stable during a camera orbit.
+                    float leaves = CosmiNoise(lerp(bough, top, smoothstep(-0.15, 0.15, crown - lower)) * 3.8);
+                    float canopy = max(lower * 0.84, crown);
+                    trees = max(trees, smoothstep(0.32, 0.68, canopy + (leaves - 0.5) * 0.52)
+                        * (0.71 + leaves * 0.23));
+                }
 
                 // A view-facing slice at the actor's feet keeps the head and shoulders
                 // anchored while the camera turns. Ignore stale grass wakes.
@@ -615,11 +626,20 @@ Shader "Cosmimera/ToonTerrain"
                 {
                     float3 delta = ray * t - feet;
                     float h = dot(delta, up);
-                    float width = lerp(0.15, 0.31, smoothstep(0.45, 1.18, h));
-                    width *= 1.0 - 0.53 * smoothstep(1.29, 1.48, h);
                     float d = length(delta - up * h);
-                    float body = 1.0 - smoothstep(width - 0.04, width + 0.04, d);
-                    body *= smoothstep(-0.08, 0.06, h) * (1.0 - smoothstep(1.61, 1.74, h));
+                    float head = length(float2(d, (h - 1.55) * 0.82)) - 0.154;
+                    float width = 0.165 + 0.06 * smoothstep(0.96, 1.24, h);
+                    width += 0.055 * (1.0 - smoothstep(0.73, 0.96, h));
+                    width -= 0.14 * smoothstep(1.24, 1.39, h);
+                    float torso = max(d - width, abs(h - 1.06) - 0.36);
+                    float sleeve = smoothstep(0.86, 1.25, h);
+                    float arm = length(float2(d - 0.30 + sleeve * 0.07, max(0, abs(h - 1.04) - 0.20)))
+                        - (0.05 + sleeve * 0.035);
+                    float leg = length(float2(d - 0.12 + h * 0.045, max(0, abs(h - 0.41) - 0.36)))
+                        - (0.072 + 0.025 * smoothstep(0.45, 0.76, h));
+                    float edge = min(min(head, torso), min(arm, leg));
+                    float aa = 0.016 + t * 0.002;
+                    float body = 1.0 - smoothstep(-aa, aa, edge);
                     actor = body * (1.0 - smoothstep(9.0, 12.0, t));
                 }
                 return max(trees, actor) * smoothstep(0.03, 0.16, elevation);

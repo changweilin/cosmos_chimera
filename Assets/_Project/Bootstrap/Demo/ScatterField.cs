@@ -26,6 +26,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// REQ: Q-W15 — the landform decides the species; the planet type only recolours it (Theme).
     /// Side effects: creates/destroys GameObjects under this component; owns its materials and meshes.
     /// </remarks>
+    [DefaultExecutionOrder(10)] // RunSession marks simulation frames before streaming.
     public sealed class ScatterField : MonoBehaviour
     {
         public readonly struct Palette
@@ -81,6 +82,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly System.Diagnostics.Stopwatch _drainWatch = new System.Diagnostics.Stopwatch();
         private bool _staleDestroyedThisFrame;
         private bool _synthesizedMeshThisFrame;
+        internal int DeferBuildFrame { get; set; } = -1;
         // Metres of lean per metre of height in a full gust: a 6 m tree's crown travels ~0.4 m.
         private const float TreeSway = 0.06f;
         // Thin stems travel further than a trunk: a 2 m tussock's plumes swing ~0.3 m.
@@ -1052,14 +1054,18 @@ namespace Cosmimera.Bootstrap.Demo
 
             _staleDestroyedThisFrame = false;
             _synthesizedMeshThisFrame = false;
-            bool moved = !math.all(math.isfinite(_lastFocus)) || math.distance(focus, _lastFocus) > RefreshMoveM;
+            float travel = math.distance(focus, _lastFocus);
+            // Collecting the entire 90 m disc also costs CPU. Defer normal frontier
+            // crossings with the build, but never keep stale colliders after a teleport.
+            if (DeferBuildFrame == Time.frameCount && travel < 2f * RefreshMoveM) return;
+            bool moved = !math.isfinite(travel) || travel > RefreshMoveM;
             if (moved)
             {
                 _lastFocus = focus;
                 BeginRefresh(focus);
             }
 
-            DrainPending();
+            if (DeferBuildFrame != Time.frameCount) DrainPending();
         }
 
         private void LateUpdate()

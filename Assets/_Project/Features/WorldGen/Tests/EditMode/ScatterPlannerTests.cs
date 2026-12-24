@@ -40,6 +40,20 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         [Test]
+        public void Repeated_scans_after_cross_face_evictions_match_fresh_cell_sets()
+        {
+            var planner = Planner();
+            var expected = new HashSet<long>();
+            var actual = new HashSet<long>();
+            float3 corner = math.normalize(new float3(1, 1, 1));
+            planner.CollectCells(corner, 90f, expected);
+            planner.CollectCells(-corner, 520f, actual);
+            Assert.That(actual.Count, Is.GreaterThan(8191));
+            planner.CollectCells(corner, 90f, actual);
+            Assert.That(actual.SetEquals(expected), Is.True);
+        }
+
+        [Test]
         public void Same_inputs_give_the_same_items_in_any_order()
         {
             float3 up = math.normalize(new float3(1, 1, 1));

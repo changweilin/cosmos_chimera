@@ -786,6 +786,8 @@ namespace Cosmimera.Bootstrap.Demo
         private MaterialDrops _drops;
         private long _nowMs = 1000;
         private float _accumulator;
+        private int _lastVegetationDeferral = -2;
+        private static readonly Unity.Profiling.ProfilerMarker SimulationMarker = new("RunSession.Simulation");
         private long _nextAffixMs;
         private int _mainId = CombatAi.NoTarget;
         // Wild unit chosen with CycleTarget (combat.md#指定目標, D0-W4); -1 when nothing is locked.
@@ -1761,14 +1763,29 @@ namespace Cosmimera.Bootstrap.Demo
             TickDive(Time.deltaTime);
             TickVegetationInteraction();
             _accumulator += Time.deltaTime * 1000f;
-            int steps = 0;
-            while (_accumulator >= TickMs && steps++ < 5)
+            // Let stationary and newly teleported players finish loading at full speed.
+            // TrackWalk stores the previous tick's position. Never defer twice in a row.
+            if (_accumulator >= TickMs && _hasWalkLast && Time.frameCount - _lastVegetationDeferral > 1)
             {
-                _accumulator -= TickMs;
-                StepCombat();
-                if (_ended)
+                float travelSq = math.distancesq(PlayerPosition(), _walkLast);
+                if (travelSq > 0.1f * 0.1f && travelSq < 12f * 12f)
                 {
-                    return;
+                    _lastVegetationDeferral = Time.frameCount;
+                    if (_grassField != null) _grassField.DeferBuildFrame = Time.frameCount;
+                    if (_scatterField != null) _scatterField.DeferBuildFrame = Time.frameCount;
+                }
+            }
+            int steps = 0;
+            using (SimulationMarker.Auto())
+            {
+                while (_accumulator >= TickMs && steps++ < 5)
+                {
+                    _accumulator -= TickMs;
+                    StepCombat();
+                    if (_ended)
+                    {
+                        return;
+                    }
                 }
             }
 

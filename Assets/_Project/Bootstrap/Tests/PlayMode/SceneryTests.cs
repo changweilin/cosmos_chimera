@@ -301,6 +301,28 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
+        public IEnumerator Grass_reuses_the_recent_trail_on_reversal_without_drawing_stale_cells()
+        {
+            var up = new float3(1f, 0f, 0f);
+            float3 focus = up * Radius;
+            int samples = 0;
+            GrassField field = Grass(_ => { samples++; return 5f; }, null, 1f, up, focus: () => focus);
+            yield return Settle();
+            int initial = field.InstanceCount;
+            int before = samples;
+            focus = math.normalize(new float3(Radius, 0f, 12f)) * Radius;
+            yield return Settle();
+            Assert.That(samples, Is.GreaterThan(before));
+            samples = 0;
+            focus = up * Radius;
+            yield return null;
+            Assert.That(field.PendingBaseCellCountForTests, Is.Zero);
+            Assert.That(field.BuiltCellCountForTests, Is.EqualTo(field.WantedCellCountForTests));
+            Assert.That(field.InstanceCount, Is.EqualTo(initial));
+            Assert.That(samples, Is.Zero);
+        }
+
+        [UnityTest]
         public IEnumerator Glide_skips_faded_grass_and_restores_it_when_only_the_camera_descends()
         {
             var up = new float3(1f, 0f, 0f);

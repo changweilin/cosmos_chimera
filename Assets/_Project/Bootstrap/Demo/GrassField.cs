@@ -31,6 +31,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// Side effects: draws with Graphics.RenderMeshInstanced every frame; owns its meshes and materials; writes the
     /// _CosmiPlayer, _CosmiMeadow and _CosmiBloom globals.
     /// </remarks>
+    [DefaultExecutionOrder(10)] // RunSession marks simulation frames before streaming.
     public sealed class GrassField : MonoBehaviour
     {
         /// <summary>Distance (m) from the focus within which grass is streamed in.</summary>
@@ -191,6 +192,11 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<long> _pendingNear = new List<long>();
         private readonly List<long> _scratch = new List<long>();
         private readonly Stack<Cell> _pool = new Stack<Cell>();
+        // Generated turf is fixed for the lifetime of this field. Retain a bounded trail
+        // for reversals without including off-screen cells in the draw batches.
+        private readonly (long key, Cell cell)[] _trail = new (long, Cell)[256];
+        private int _trailCursor;
+        internal int DeferBuildFrame { get; set; } = -1;
         private readonly System.Diagnostics.Stopwatch _buildWatch = new System.Diagnostics.Stopwatch();
         private readonly Batches _grassBatches = new Batches();
         private readonly Batches _flowerBatches = new Batches();
@@ -426,6 +432,10 @@ namespace Cosmimera.Bootstrap.Demo
             _maxLat = maxLat;
             _meadow = meadow;
             _cellsPerFace = math.max(1, (int)math.round(config.Radius * math.PI * 0.5f / CellM));
+            // Reserve the trail at load time so the first sprint doesn't allocate a
+            // matrix buffer per departing cell. Cube-sphere keys are non-negative.
+            if (density > 0f)
+                for (int i = 0; i < _trail.Length; i++) _trail[i] = (-1, new Cell());
             _mesh = BuildClumpMesh(BladesPerClump, 0, 0.42f, 0xC1A5Ful, "GrassClump", simpleBlades: true, widthScale: 1.25f);
             _nearMesh = BuildClumpMesh(NearBlades, 0, 0.3f, 0xC1A5Eul, "GrassClumpNear", simpleBlades: false, widthScale: 1.25f);
             _flowerMesh = BuildClumpMesh(10, 7, 0.4f, 0xF10Eul, "FlowerClump");
@@ -492,7 +502,12 @@ namespace Cosmimera.Bootstrap.Demo
                 _dirty = true; // the near ring moved with the focus
             }
 
-            if (_pendingBuild) BuildPending();
+            if (_pendingBuild)
+            {
+                // A sprint can queue more than twenty cells without being a cold landing.
+                bool filling = _pendingBase.Count > _cells.Count;
+                if (filling || DeferBuildFrame != Time.frameCount) BuildPending(filling);
+            }
             if (_dirty)
             {
                 Rebatch();
@@ -564,7 +579,10 @@ namespace Cosmimera.Bootstrap.Demo
 
             foreach (long key in _scratch)
             {
-                _pool.Push(_cells[key]);
+                ref var slot = ref _trail[_trailCursor];
+                if (slot.cell != null) _pool.Push(slot.cell);
+                slot = (key, _cells[key]);
+                _trailCursor = (_trailCursor + 1) % _trail.Length;
                 _cells.Remove(key);
                 _dirty = true;
             }
@@ -572,6 +590,14 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void QueuePending()
         {
+            for (int i = 0; i < _trail.Length; i++)
+            {
+                ref var slot = ref _trail[i];
+                if (slot.cell == null || slot.key < 0 || !_wanted.Contains(slot.key)) continue;
+                _cells.Add(slot.key, slot.cell);
+                slot = default;
+            }
+
             _pendingBase.Clear();
             foreach (long key in _wanted)
             {
@@ -587,11 +613,11 @@ namespace Cosmimera.Bootstrap.Demo
 
         // A few cells per frame: the base and near layers share 25 ground samples plus boundary checks;
         // building the whole disc at once (~250 cells) would hitch on landing.
-        private void BuildPending()
+        private void BuildPending(bool filling)
         {
             using var _ = BuildPendingMarker.Auto();
             // Share the frame with scatter and terrain at a moving frontier, retain fast initial fill.
-            int budget = _pendingBase.Count > CellsPerFrame * 2 ? CellsPerFrame : 3;
+            int budget = filling ? CellsPerFrame : math.clamp((_pendingBase.Count + 1) / 2, 3, 7);
             int built = 0;
             _buildWatch.Restart();
             while (built < budget && _pendingBase.Count > 0)
@@ -607,7 +633,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (!cell.NearBuilt && InNearRing(cell)) _pendingNear.Add(key);
                 _dirty = true;
                 built++;
-                if (built >= 3 && _buildWatch.Elapsed.TotalMilliseconds >= 4.0) break;
+                if (_buildWatch.Elapsed.TotalMilliseconds >= (filling ? 4.0 : 2.6)) break;
             }
 
             int near = 0;
@@ -621,7 +647,7 @@ namespace Cosmimera.Bootstrap.Demo
                 BuildNear(key, cell);
                 _dirty = true;
                 near++;
-                if (near >= 2 && _buildWatch.Elapsed.TotalMilliseconds >= 7.0) break;
+                if (_buildWatch.Elapsed.TotalMilliseconds >= (filling ? 7.0 : 3.5)) break;
             }
 
             _pendingBuild = _pendingBase.Count > 0 || _pendingNear.Count > 0;
