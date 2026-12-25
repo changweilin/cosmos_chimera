@@ -8,14 +8,14 @@
   "missing": [],
   "node_attribute_verified": true,
   "metrics": {
-    "fbx_kb": 209.28,
-    "fbx_bytes": 214300,
+    "fbx_kb": 297.71,
+    "fbx_bytes": 304860,
     "fbx_min_required_kb": 45.0,
     "mesh_count": 24,
     "mesh_min_required": 16,
     "total_vertices": 2230,
     "total_triangles": 4384,
-    "node_attribute_count": 3
+    "node_attribute_count": 1
   },
   "gates": {
     "gate_a1_fbx_mesh": "PASS",
