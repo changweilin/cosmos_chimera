@@ -51,6 +51,14 @@ namespace Cosmimera.Planet.Tests
             _viewer.position = _config.ToWorld(dir, _height.Sample(dir) + EyeHeight);
         }
 
+        private static float3 CirclePoint(int step, int steps)
+        {
+            float t = 2f * math.PI * step / steps;
+            float3 a = math.normalize(new float3(1f, 1f, 1f));
+            float3 b = math.normalize(new float3(-1f, 2f, -1f) - a * math.dot(new float3(-1f, 2f, -1f), a));
+            return math.normalize(a * math.cos(t) + b * math.sin(t));
+        }
+
         // Wall-clock bound, not a frame count: -nographics batchmode spins frames in microseconds while the
         // Burst jobs take real time.
         private IEnumerator Settle(float maxSeconds)
@@ -126,6 +134,36 @@ namespace Cosmimera.Planet.Tests
             Assert.Less(p95, 2.0, "P1-03: main thread per frame must stay under 2 ms");
             // Colliders are dropped on the first frame no bake is in flight, so allow one frame of travel.
             Assert.LessOrEqual(maxFarthest, _terrain.ColliderRange + 1f);
+        }
+
+        [UnityTest]
+        public IEnumerator Full_great_circle_loop_has_continuous_ground_and_bounded_leaves()
+        {
+            const int steps = 120;
+            PlaceViewer(CirclePoint(0, steps));
+            _terrain.Configure(_config, _height, _viewer, null);
+            yield return Settle(30f);
+
+            int initialShown = _terrain.ShownCount;
+            Assert.GreaterOrEqual(initialShown, 6);
+
+            for (int i = 1; i <= steps; i++)
+            {
+                float3 dir = CirclePoint(i, steps);
+                PlaceViewer(dir);
+                yield return Settle(10f);
+
+                Assert.GreaterOrEqual(_terrain.ShownCount, 6, $"step {i}: missing terrain leaves");
+                Assert.AreEqual(0, _terrain.CountEmptyColliders(), $"step {i}: an enabled collider lost its mesh");
+                Physics.SyncTransforms();
+                Assert.IsTrue(Physics.Raycast(_viewer.position, -(Vector3)dir, out RaycastHit hit, 10f),
+                    $"step {i}: no ground collider under the viewer");
+                Assert.AreEqual(EyeHeight, hit.distance, 0.5f, $"step {i}: ground height mismatch");
+            }
+
+            Assert.LessOrEqual(_terrain.ShownCount, initialShown * 2,
+                "P1-02: LOD leaves did not merge back after a full great-circle loop");
+            TestContext.WriteLine($"P1-02 full loop (R={_radius}): initial={initialShown}, final={_terrain.ShownCount}");
         }
     }
 }

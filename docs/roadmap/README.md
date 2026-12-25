@@ -39,13 +39,13 @@ D0 is playable end-to-end. Remaining open work:
 - **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。V39 的 `V39-STEER-1` 已收斂野生 `Encounter.Steer` 與 `ScatterPlanner.IsBlockedLayer` 熱路徑並快取乾燥高度（`storm_forest` max `12.02→8.94 ms`，四段全 `0/120` 超 16.67 ms，待必審，見 `../tech-debt.md`）；仍待實際角色滑翔與人工選圖（V27–V32 `Logs/V27-32/index.html`、V36 冬柳 `Logs/V36/willow60/index.html`、V37／V38 積水倒影 `Logs/V38-motion/index.html`、V39 `Logs/V39/index.html`）、跨面快取必審與 Steam Deck 800p 30／40 fps 實機驗收。
 
 1. **Manual Playtest (`Bootstrap/Demo.unity`, see `../demo-runbook.md`)**:
-   - P1-03/13/18 · Verify ocean frame pacing and GPU time in Player during coastal traversal, review `Logs/bedrock-*_planet.png` and check twilight cliff orbits on a cold start (seed 2 and additional seeds). Check navigation around the new talus and flanking ridges.
+   - P1-02/03/13/18 · Check full-loop LOD transitions for cracks or popping (P1-02), verify ocean frame pacing and GPU time in Player during coastal traversal, review `Logs/bedrock-*_planet.png` and check twilight cliff orbits on a cold start (seed 2 and additional seeds). Check navigation around the new talus and flanking ridges.
    - World & visuals: 10 planet types x 15 eras, seasons/snowlines, geology & 12 landforms, `SettlementPlanner` v12 roads, R=1280 load, far scenery, props/mining/pickups.
    - Weather & hazards: review cloud contours, wet ground, firelit grass and rainbows in `Logs/WeatherLight/index.html`, then rain shafts, steam dissipation and fire growth (`Logs/front-*.png`, `Logs/front-fire/spread-*.png`), ice, updraft and puddle readability (`Logs/elements-*.png`), check Deck frame time during storms, weather cycling/lightning, bush stealth, wind vortices/fire spread, sea waves, seismic/geothermal features, underwater diving/oxygen/combat, moons.
    - Settlements & life: walls/gates, factories, NPCs/props, vehicles, wild ecology.
    - Combat, dungeons & UX: Z-A/PLA/BotW mechanics, GLB creatures & VFX, hit feel/stagger/telegraphs/BOSS phases, trials & 10 advanced dungeons, cooking/crafting/codex, gamepad & trilingual UI.
 2. **Mandatory Review Queue (`🟨`)**:
-   - P0-04 · P1-05, P1-09, P1-12/13/18/19 · P2-14..21, P2-24 (`LobbySave` v28) · P3-02/03/07/11/12/13/16/17/18/20/22/23/24/26/28..41 · P4-01/02/05/06/09..14 · P6-01..08 · D0-U3/U4 (`LobbySave` v29)/S1 · P7-02(a/b/d/f/g/i), P7-03, P7-08, P7-09, P7-11 · `LobbySave` v16 `discovered_recipes` · `Data/_incoming/p3-31-ecology-draft-01`.
+   - P0-04 · P1-01, P1-02, P1-04, P1-05, P1-09, P1-12/13/18/19 · P2-14..21, P2-24 (`LobbySave` v28) · P3-02/03/07/11/12/13/16/17/18/20/22/23/24/26/28..41 · P4-01/02/05/06/09..14 · P6-01..08 · D0-U3/U4 (`LobbySave` v29)/S1 · P7-02(a/b/d/f/g/i), P7-03, P7-08, P7-09, P7-11 · `LobbySave` v16 `discovered_recipes` · `Data/_incoming/p3-31-ecology-draft-01`.
 3. **Steam Deck & Performance Profiling**:
    - Measure 800p framerate and memory on Steam Deck for P1-12 grass (target >= 30 fps), P1-13/14/15/17/20 (FXAA), P3-18/20/25/29/30/38 + dungeon walls, and P7-08 LZ4 bundle streaming/shader warmup.
 4. **Remaining Implementation**:

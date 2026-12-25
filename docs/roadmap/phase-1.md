@@ -7,10 +7,10 @@ Vegetation work packages for P1-09/12/14/15/18/20 and related world and performa
 
 | ID | Item | Acceptance Criteria | Status |
 |---|---|---|---|
-| P1-01 | `PlanetConfig`, `PlanetFrame` (up/east/north), direction <-> position | Unit tests: orthonormal basis; up points away from center | 🟦 |
-| P1-02 | Cube-sphere quadtree + equal-area mapping + LOD split/merge | Full loop with no cracks or popping (video check) | 🟦 |
+| P1-01 | `PlanetConfig`, `PlanetFrame` (up/east/north), direction <-> position | Unit tests: orthonormal basis; up points away from center | 🟨 |
+| P1-02 | Cube-sphere quadtree + equal-area mapping + LOD split/merge | Full loop with no cracks or popping (video check) | 🟨 |
 | P1-03 | Jobs + Burst chunk meshes; publish camera-range collision with visible leaves and bake outer colliders asynchronously | Main thread < 2 ms/frame; colliders within ~128 m, no first-frame camera gap | 🟨 |
-| P1-04 | Height function `height(dir)`: layered 3D noise | Snapshot test; deterministic for seed | 🟦 |
+| P1-04 | Height function `height(dir)`: layered 3D noise | Snapshot test; deterministic for seed | 🟨 |
 | P1-05 | Spherical Rigidbody controller (custom gravity, slopes, jump) + Cinemachine 3rd/1st person | No jitter/flips at poles or cube-face seams (mandatory review) | 🟨 |
 | P1-06 | Navigation prototype: local NavMesh vs steering | Comparison report and decision in `planet-tech.md` | ✅ |
 | P1-07 | URP toon shading (terrain/characters), inverted-hull outlines, atmospheric fog | Passes reference screenshot comparison | 🟦 |
