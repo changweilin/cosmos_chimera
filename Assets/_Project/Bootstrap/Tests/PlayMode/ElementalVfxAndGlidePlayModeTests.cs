@@ -37,6 +37,40 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        private static void CapturePoolMotion(Camera camera, float3 feet, PlanetFrame frame)
+        {
+            var table = AssetDatabase.LoadAssetAtPath<CharacterModelTable>(CharacterModelTableBuilder.TableAssetPath);
+            var body = new GameObject("Pool pose");
+            try
+            {
+                body.transform.SetPositionAndRotation(feet, Quaternion.LookRotation(frame.North, frame.Up));
+                var model = Object.Instantiate(table.FindPrefab("chr_amemori_sumiha"), body.transform, false);
+                foreach (Renderer renderer in model.GetComponentsInChildren<Renderer>()) renderer.enabled = false;
+                var animator = model.GetComponentInChildren<Animator>();
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                var motor = body.AddComponent<SphericalCharacter>();
+                motor.enabled = false;
+                body.AddComponent<CharacterAnimatorDriver>().Configure(motor, animator);
+                animator.SetBool("IsGrounded", true);
+                animator.SetFloat("Speed", 6f);
+                Vector3 previous = default;
+                for (int i = 0; i < 2; i++)
+                {
+                    for (int j = 0; j < (i == 0 ? 12 : 6); j++) animator.Update(1f / 30f);
+                    body.SendMessage("LateUpdate");
+                    Assert.That(Shader.GetGlobalFloat("_CosmiPoolPoseValid"), Is.EqualTo(1f));
+                    Vector3 hand = Shader.GetGlobalVectorArray("_CosmiPoolPose")[5];
+                    if (i > 0) Assert.That(Vector3.Distance(hand, previous), Is.GreaterThan(0.01f));
+                    previous = hand;
+                    ScatterFieldTests.Shoot(camera, $"Logs/front-pools-stride-{i}.png");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(body);
+            }
+        }
+
         [UnityTest]
         public IEnumerator Capture_element_surfaces_in_weather_when_requested()
         {
@@ -147,6 +181,7 @@ namespace Cosmimera.Bootstrap.Tests
                                 float3 feet = clearing + new float3(0f, 0f, 2.8f);
                                 Shader.SetGlobalVector("_CosmiPlayer", new Vector4(feet.x, feet.y, feet.z, 0.9f));
                                 ScatterFieldTests.Shoot(camera, "Logs/front-pools-player.png");
+                                CapturePoolMotion(camera, feet, frame);
                                 forest.Add(1, clearing + new float3(0f, 1.8f, 1.3f), ScatterShape.Tree, 4f, false);
                                 forest.Refresh(clearing, in _planet);
                                 ScatterFieldTests.Shoot(camera, "Logs/front-pools-forest.png");

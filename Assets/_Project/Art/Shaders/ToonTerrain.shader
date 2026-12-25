@@ -595,6 +595,33 @@ Shader "Cosmimera/ToonTerrain"
                 return lerp(ground, ice, mask);
             }
 
+            float4 _CosmiPoolPose[15];
+            float _CosmiPoolPoseValid;
+
+            // Project the segment onto the plane perpendicular to the unit reflection ray.
+            float PoolBone(float3 ws, float3 ray, int a, int b, float radius)
+            {
+                float3 p = _CosmiPoolPose[a].xyz - ws;
+                float3 v = _CosmiPoolPose[b].xyz - _CosmiPoolPose[a].xyz;
+                float3 axis = v - ray * dot(ray, v);
+                float u = saturate(-dot(p, axis) / max(dot(axis, axis), 1e-6));
+                float3 q = p + u * v;
+                return length(q - ray * max(0, dot(q, ray))) - radius;
+            }
+
+            float PoolRig(float3 ws, float3 ray)
+            {
+                float edge = min(PoolBone(ws, ray, 0, 1, 0.18), PoolBone(ws, ray, 1, 2, 0.105));
+                edge = min(edge, PoolBone(ws, ray, 2, 2, 0.165));
+                edge = min(edge, PoolBone(ws, ray, 3, 6, 0.095));
+                [unroll] for (int i = 3; i < 15; i += 3)
+                {
+                    edge = min(edge, PoolBone(ws, ray, i, i + 1, i < 9 ? 0.078 : 0.102));
+                    edge = min(edge, PoolBone(ws, ray, i + 1, i + 2, i < 9 ? 0.057 : 0.073));
+                }
+                return edge;
+            }
+
             // Trace the reflected ray through the bole, lower boughs and crown.
             // The root channel also contains rocks, so require canopy at the trunk.
             float PoolSilhouette(float3 ws, float3 ray, float3 up, float elevation)
@@ -610,7 +637,11 @@ Shader "Cosmimera/ToonTerrain"
                 {
                     // World-anchored gaps keep the leaf edge stable during a camera orbit.
                     float leaves = CosmiNoise(lerp(bough, top, smoothstep(-0.15, 0.15, crown - lower)) * 3.8);
-                    float canopy = max(lower * 0.84, crown);
+                    // Separate the low fork from the fine leaf clusters above it.
+                    float tuft = CosmiNoise(top * 8.1);
+                    float fork = CosmiFloorMask(ws + stepWS * 1.95).x;
+                    trees = max(trees, smoothstep(0.38, 0.85, fork) * lower * 0.87);
+                    float canopy = max(lower * (0.72 + 0.23 * leaves), crown * (0.83 + 0.29 * tuft));
                     trees = max(trees, smoothstep(0.32, 0.68, canopy + (leaves - 0.5) * 0.52)
                         * (0.71 + leaves * 0.23));
                 }
@@ -627,20 +658,31 @@ Shader "Cosmimera/ToonTerrain"
                     float3 delta = ray * t - feet;
                     float h = dot(delta, up);
                     float d = length(delta - up * h);
-                    float head = length(float2(d, (h - 1.55) * 0.82)) - 0.154;
-                    float width = 0.165 + 0.06 * smoothstep(0.96, 1.24, h);
-                    width += 0.055 * (1.0 - smoothstep(0.73, 0.96, h));
-                    width -= 0.14 * smoothstep(1.24, 1.39, h);
-                    float torso = max(d - width, abs(h - 1.06) - 0.36);
-                    float sleeve = smoothstep(0.86, 1.25, h);
-                    float arm = length(float2(d - 0.30 + sleeve * 0.07, max(0, abs(h - 1.04) - 0.20)))
-                        - (0.05 + sleeve * 0.035);
-                    float leg = length(float2(d - 0.12 + h * 0.045, max(0, abs(h - 0.41) - 0.36)))
-                        - (0.072 + 0.025 * smoothstep(0.45, 0.76, h));
-                    float edge = min(min(head, torso), min(arm, leg));
-                    float aa = 0.016 + t * 0.002;
-                    float body = 1.0 - smoothstep(-aa, aa, edge);
-                    actor = body * (1.0 - smoothstep(9.0, 12.0, t));
+                    UNITY_BRANCH if (_CosmiPoolPoseValid > 0.5)
+                    {
+                        UNITY_BRANCH if (d < 1.6 && abs(h - 0.9) < 1.7)
+                        {
+                            float aa = 0.016 + t * 0.002;
+                            actor = (1.0 - smoothstep(-aa, aa, PoolRig(ws, ray))) * (1.0 - smoothstep(9.0, 12.0, t));
+                        }
+                    }
+                    else
+                    {
+                        float head = length(float2(d, (h - 1.55) * 0.82)) - 0.154;
+                        float width = 0.165 + 0.06 * smoothstep(0.96, 1.24, h);
+                        width += 0.055 * (1.0 - smoothstep(0.73, 0.96, h));
+                        width -= 0.14 * smoothstep(1.24, 1.39, h);
+                        float torso = max(d - width, abs(h - 1.06) - 0.36);
+                        float sleeve = smoothstep(0.86, 1.25, h);
+                        float arm = length(float2(d - 0.30 + sleeve * 0.07, max(0, abs(h - 1.04) - 0.20)))
+                            - (0.05 + sleeve * 0.035);
+                        float leg = length(float2(d - 0.12 + h * 0.045, max(0, abs(h - 0.41) - 0.36)))
+                            - (0.072 + 0.025 * smoothstep(0.45, 0.76, h));
+                        float edge = min(min(head, torso), min(arm, leg));
+                        float aa = 0.016 + t * 0.002;
+                        float body = 1.0 - smoothstep(-aa, aa, edge);
+                        actor = body * (1.0 - smoothstep(9.0, 12.0, t));
+                    }
                 }
                 return max(trees, actor) * smoothstep(0.03, 0.16, elevation);
             }

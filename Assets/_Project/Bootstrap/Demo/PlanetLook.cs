@@ -644,7 +644,7 @@ namespace Cosmimera.Bootstrap.Demo
         private Color _night;
         private float _dayLengthS;
         private long _simMs;
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS || COSMI_PERF
         internal long? SolarTimeForTests { get; set; }
 #endif
         private float _sinceSimS;
@@ -862,7 +862,7 @@ namespace Cosmimera.Bootstrap.Demo
             _medium = medium;
         }
 
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS || COSMI_PERF
         internal FogMedium FogMediumForTests => _medium;
 #endif
 
@@ -1054,7 +1054,7 @@ namespace Cosmimera.Bootstrap.Demo
             // so day phases in the rules match what is on screen. Frame time only interpolates between 50 ms ticks.
             _sinceSimS = math.min(_sinceSimS + Time.deltaTime, 0.1f);
             double turns = (_simMs + _sinceSimS * 1000.0) / (_dayLengthS * 1000.0);
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS || COSMI_PERF
             if (SolarTimeForTests.HasValue) turns = SolarTimeForTests.Value / (_dayLengthS * 1000.0);
 #endif
             float angle = (float)((turns - math.floor(turns)) * 2.0 * math.PI_DBL);

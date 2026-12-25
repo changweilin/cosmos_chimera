@@ -36,7 +36,7 @@ P1 and P2 can run in parallel (separate features).
 ## Now
 D0 is playable end-to-end. Remaining open work:
 
-- **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。V38 待追查降雨起始、冷網格生成及滑翔長幀，複測靜止花田與暴雨森林的幀時間和配置量。待人工選圖（V27–V32 `Logs/V27-32/index.html`、V36 冬柳 `Logs/V36/willow60/index.html`、V37／V38 積水倒影 `Logs/V38-motion/index.html`）、跨面快取必審、獨立 Player 60 fps 與 Steam Deck 800p 30／40 fps 實機驗收。
+- **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。V39 待追蹤暴雨森林 Player p95、長程穿林與實際角色滑翔，見 `Logs/V39/index.html`。待人工選圖（V27–V32 `Logs/V27-32/index.html`、V36 冬柳 `Logs/V36/willow60/index.html`、V37／V38 積水倒影 `Logs/V38-motion/index.html`）、跨面快取必審與 Steam Deck 800p 30／40 fps 實機驗收。
 
 1. **Manual Playtest (`Bootstrap/Demo.unity`, see `../demo-runbook.md`)**:
    - P1-03/13/18 · Verify ocean frame pacing and GPU time in Player during coastal traversal, review `Logs/bedrock-*_planet.png` and check twilight cliff orbits on a cold start (seed 2 and additional seeds). Check navigation around the new talus and flanking ridges.

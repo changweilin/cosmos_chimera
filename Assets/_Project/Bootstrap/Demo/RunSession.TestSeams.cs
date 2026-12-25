@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS || COSMI_PERF
 using System.Collections.Generic;
 using Cosmimera.Combat;
 using Cosmimera.GameData;

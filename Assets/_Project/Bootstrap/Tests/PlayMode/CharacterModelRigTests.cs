@@ -69,6 +69,7 @@ namespace Cosmimera.Bootstrap.Tests.PlayMode
                 Assert.That(spawnedVisual.GetComponentsInChildren<Collider>(true), Is.Empty);
                 Assert.That(player.GetComponent<CharacterAnimatorDriver>(), Is.Not.Null);
                 Assert.That(player.GetComponent<CapsuleCollider>(), Is.Not.Null);
+                Assert.That(Shader.GetGlobalFloat("_CosmiPoolPoseValid"), Is.Zero);
             }
             finally
             {
@@ -189,6 +190,13 @@ namespace Cosmimera.Bootstrap.Tests.PlayMode
 
                 Transform player = rig.Character.transform;
                 Assert.That(player.GetComponent<CharacterAnimatorDriver>(), Is.Not.Null);
+                Assert.That(Shader.GetGlobalFloat("_CosmiPoolPoseValid"), Is.EqualTo(1f));
+                Vector4[] pose = Shader.GetGlobalVectorArray("_CosmiPoolPose");
+                var animator = player.GetComponentInChildren<Animator>();
+                Assert.That(pose.Length, Is.EqualTo(15));
+                Assert.That((Vector3)pose[5], Is.EqualTo(animator.GetBoneTransform(HumanBodyBones.LeftHand).position));
+                player.GetComponent<CharacterAnimatorDriver>().enabled = false;
+                Assert.That(Shader.GetGlobalFloat("_CosmiPoolPoseValid"), Is.Zero);
                 SpringBones springs = player.GetComponentInChildren<SpringBones>(true);
                 Assert.That(springs, Is.Not.Null);
                 springs.Simulate(1f / 60f);

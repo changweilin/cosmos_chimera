@@ -305,7 +305,8 @@ namespace Cosmimera.Bootstrap.Demo
                 },
                 triangles = new[] { 6, 0, 1, 6, 1, 2, 6, 2, 3, 6, 3, 4, 6, 4, 5, 6, 5, 0 }
             };
-            mesh.UploadMeshData(true);
+            // Standalone particle renderers read these vertices when building their batches.
+            mesh.UploadMeshData(false);
             return mesh;
         }
 

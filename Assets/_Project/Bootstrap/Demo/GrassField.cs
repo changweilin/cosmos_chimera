@@ -196,6 +196,7 @@ namespace Cosmimera.Bootstrap.Demo
         // for reversals without including off-screen cells in the draw batches.
         private readonly (long key, Cell cell)[] _trail = new (long, Cell)[256];
         private int _trailCursor;
+        internal ScatterField Scatter { get; set; }
         internal int DeferBuildFrame { get; set; } = -1;
         private readonly System.Diagnostics.Stopwatch _buildWatch = new System.Diagnostics.Stopwatch();
         private readonly Batches _grassBatches = new Batches();
@@ -506,7 +507,10 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 // A sprint can queue more than twenty cells without being a cold landing.
                 bool filling = _pendingBase.Count > _cells.Count;
-                if (filling || DeferBuildFrame != Time.frameCount) BuildPending(filling);
+                // Scatter runs first. Keep a cold mesh upload off the grass synthesis frame.
+                bool coldMesh = Scatter != null && Scatter.MeshBuildFrame == Time.frameCount;
+                if (filling || (DeferBuildFrame != Time.frameCount && (!coldMesh || _pendingBase.Count > CellsPerFrame)))
+                    BuildPending(filling);
             }
             if (_dirty)
             {
@@ -617,6 +621,9 @@ namespace Cosmimera.Bootstrap.Demo
         {
             using var _ = BuildPendingMarker.Auto();
             // Share the frame with scatter and terrain at a moving frontier, retain fast initial fill.
+            bool frontier = _pendingBase.Count <= CellsPerFrame;
+            double baseMs = filling ? 4.0 : frontier ? 1.65 : 2.6;
+            double totalMs = filling ? 7.0 : frontier ? 2.2 : 3.5;
             int budget = filling ? CellsPerFrame : math.clamp((_pendingBase.Count + 1) / 2, 3, 7);
             int built = 0;
             _buildWatch.Restart();
@@ -633,7 +640,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (!cell.NearBuilt && InNearRing(cell)) _pendingNear.Add(key);
                 _dirty = true;
                 built++;
-                if (_buildWatch.Elapsed.TotalMilliseconds >= (filling ? 4.0 : 2.6)) break;
+                if (_buildWatch.Elapsed.TotalMilliseconds >= baseMs) break;
             }
 
             int near = 0;
@@ -647,7 +654,7 @@ namespace Cosmimera.Bootstrap.Demo
                 BuildNear(key, cell);
                 _dirty = true;
                 near++;
-                if (_buildWatch.Elapsed.TotalMilliseconds >= (filling ? 7.0 : 3.5)) break;
+                if (_buildWatch.Elapsed.TotalMilliseconds >= totalMs) break;
             }
 
             _pendingBuild = _pendingBase.Count > 0 || _pendingNear.Count > 0;

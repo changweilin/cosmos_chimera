@@ -7,7 +7,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// <remarks>
     /// Pre: <see cref="Configure"/> is called with non-null character and animator before Update runs.
     /// Post: updates Speed (tangent speed m/s), IsGrounded, and any optional combat parameters present on the AnimatorController.
-    /// Side effects: mutates Animator parameters only.
+    /// Side effects: updates Animator parameters and the local player reflection pose.
     /// </remarks>
     public sealed class CharacterAnimatorDriver : MonoBehaviour
     {
@@ -50,6 +50,52 @@ namespace Cosmimera.Bootstrap.Demo
 
         private SphericalCharacter _character;
         private Animator _animator;
+        private static readonly int PoseId = Shader.PropertyToID("_CosmiPoolPose");
+        private static readonly int PoseValidId = Shader.PropertyToID("_CosmiPoolPoseValid");
+        private static readonly HumanBodyBones[] PoolBones =
+        {
+            HumanBodyBones.Hips, HumanBodyBones.Chest, HumanBodyBones.Head,
+            HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand,
+            HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand,
+            HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot,
+            HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot,
+        };
+        private Transform[] _joints;
+        private readonly Vector4[] _pose = new Vector4[PoolBones.Length];
+
+        private void BindPoolPose(Animator animator)
+        {
+            _joints = null;
+            Shader.SetGlobalFloat(PoseValidId, 0f);
+            if (!animator.avatar || !animator.avatar.isValid || !animator.isHuman) return;
+            var joints = new Transform[PoolBones.Length];
+            for (int i = 0; i < joints.Length; i++)
+            {
+                joints[i] = animator.GetBoneTransform(PoolBones[i]);
+                if (!joints[i]) return;
+            }
+            _joints = joints;
+        }
+
+        // Sample after Mecanim. Non-humanoid or incomplete rigs retain the analytic silhouette.
+        private void LateUpdate()
+        {
+            if (_joints == null) return;
+            for (int i = 0; i < _joints.Length; i++)
+            {
+                if (!_joints[i])
+                {
+                    _joints = null;
+                    Shader.SetGlobalFloat(PoseValidId, 0f);
+                    return;
+                }
+                _pose[i] = _joints[i].position;
+            }
+            Shader.SetGlobalVectorArray(PoseId, _pose);
+            Shader.SetGlobalFloat(PoseValidId, 1f);
+        }
+
+        private void OnDisable() => Shader.SetGlobalFloat(PoseValidId, 0f);
         private Quaternion _baseVisualLocalRot;
         private bool _hasVisualChild;
         private bool _hasGliding;
@@ -101,6 +147,7 @@ namespace Cosmimera.Bootstrap.Demo
                 "character and animator are required");
             _character = character;
             _animator = animator;
+            BindPoolPose(animator);
             _hasCrouching = false;
             _hasInCombat = false;
             _hasBlocking = false;

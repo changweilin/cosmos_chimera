@@ -418,7 +418,7 @@ namespace Cosmimera.Bootstrap.Demo
                 profile.GroundCoverPermille(GroundDeposit.Sand),
                 mazeState.Exotic == WeatherKind.DiamondDust ? mazeState.ExoticStrengthPermille : 0) * 0.001f;
             bool snap = IsInsideAnyInterior || _playerWaterDepthM > FieldUtilityRules.DiveDepthThresholdM;
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS || COSMI_PERF
             snap |= _previewClimate.HasValue && !_blendPreview;
 #endif
             _weatherBlend.Advance(_nowMs, new Vector4(state.RainPermille, state.SnowPermille,
@@ -498,7 +498,7 @@ namespace Cosmimera.Bootstrap.Demo
             WeatherState mazeState = ((_trial?.Spec.Id is "ice_cap" or "rainforest" or "volcano") && _trial.Geometry.Contains(direction)
                 || _trial?.Spec.Id == "labyrinth" && (TrialInside || _trial.Maze && _trial.Geometry.Contains(direction)))
                 ? _roomWeather.StateAt(direction, _nowMs) : state;
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS || COSMI_PERF
             if (_previewClimate.HasValue)
             {
                 (state, _playerWeather) = _previewClimate.Value;

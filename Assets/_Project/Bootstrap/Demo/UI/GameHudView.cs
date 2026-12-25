@@ -893,6 +893,20 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _dualCharContainer.Add(row);
         }
 
+        // Measurement alone misses TextCore's glyph pair table, built on first repaint.
+        // Use the panel's resolved font, without changing layout or showing sample text.
+        internal void PrepareWeatherBadges(string rain, string storm)
+        {
+            if (_hudRoot == null) return;
+            var glyphs = new Label(rain + storm + "地形減速0123456789.")
+            {
+                pickingMode = PickingMode.Ignore,
+                style = { position = Position.Absolute, color = Color.clear },
+            };
+            glyphs.RegisterCallback<GeometryChangedEvent>(_ => glyphs.schedule.Execute(glyphs.RemoveFromHierarchy));
+            _hudRoot.Add(glyphs);
+        }
+
         /// <summary>Updates the horizontal food-buff / ailment / terrain-hazard badge strip under the HP bar.</summary>
         internal void SetStatusBadges(IReadOnlyList<StatusBadgeDisplay> badges)
         {

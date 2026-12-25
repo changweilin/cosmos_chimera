@@ -2898,7 +2898,7 @@ namespace Cosmimera.Bootstrap.Demo
                 mesh.subMeshCount = _fixedSubMeshes > 0 ? _fixedSubMeshes : _triangles[1].Count > 0 ? 2 : 1;
                 for (int s = 0; s < mesh.subMeshCount; s++)
                 {
-                    mesh.SetTriangles(_triangles[s], s);
+                    mesh.SetTriangles(_triangles[s], s, calculateBounds: false);
                 }
 
                 mesh.RecalculateBounds();
@@ -2945,6 +2945,11 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         kept = count++;
                         seen.Add(key, kept);
+                        if (kept == v)
+                        {
+                            remap[v] = kept;
+                            continue;
+                        }
                         _positions[kept] = _positions[v];
                         _normals[kept] = _normals[v];
                         _colors[kept] = _colors[v];
@@ -2982,18 +2987,18 @@ namespace Cosmimera.Bootstrap.Demo
                 public WeldKey(Vector3 p, Vector3 n, Color c, Vector2 w, Vector2 leaf)
                 {
                     _leaf = leaf;
-                    _p0 = BitConverter.SingleToInt32Bits(p.x);
-                    _p1 = BitConverter.SingleToInt32Bits(p.y);
-                    _p2 = BitConverter.SingleToInt32Bits(p.z);
-                    _n0 = BitConverter.SingleToInt32Bits(n.x);
-                    _n1 = BitConverter.SingleToInt32Bits(n.y);
-                    _n2 = BitConverter.SingleToInt32Bits(n.z);
-                    _c0 = BitConverter.SingleToInt32Bits(c.r);
-                    _c1 = BitConverter.SingleToInt32Bits(c.g);
-                    _c2 = BitConverter.SingleToInt32Bits(c.b);
-                    _c3 = BitConverter.SingleToInt32Bits(c.a);
-                    _w0 = BitConverter.SingleToInt32Bits(w.x);
-                    _w1 = BitConverter.SingleToInt32Bits(w.y);
+                    _p0 = math.asint(p.x);
+                    _p1 = math.asint(p.y);
+                    _p2 = math.asint(p.z);
+                    _n0 = math.asint(n.x);
+                    _n1 = math.asint(n.y);
+                    _n2 = math.asint(n.z);
+                    _c0 = math.asint(c.r);
+                    _c1 = math.asint(c.g);
+                    _c2 = math.asint(c.b);
+                    _c3 = math.asint(c.a);
+                    _w0 = math.asint(w.x);
+                    _w1 = math.asint(w.y);
                 }
 
                 public bool Equals(WeldKey o) =>

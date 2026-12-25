@@ -111,6 +111,9 @@ namespace Cosmimera.Bootstrap.Demo
         private WeatherKind _hudWeatherBase;
         private bool _hudWeatherOvercast;
         private string _hudWeatherStatusCached;
+        private string _hudWeatherName;
+        private string _hudWeatherGauge;
+        private int _hudGaugeSeconds = -1;
         private float _hudMoveMult = -1f, _hudSprintMult = -1f, _hudRollMult = -1f;
         private string _hudWeatherMoveCached;
 
@@ -155,6 +158,7 @@ namespace Cosmimera.Bootstrap.Demo
                     () => TryOpenCreatureBox(),
                     () => TryOpenSafeZoneStarPortal(),
                     () => ToggleHomesteadBuildMode());
+                _hud.PrepareWeatherBadges(WeatherName(WeatherKind.Rain), WeatherName(WeatherKind.Thunderstorm));
             }
 
             if (_rig == null || _ended || _journal != null || _creatureBox != null || _serviceOverlayOpen)
@@ -204,6 +208,8 @@ namespace Cosmimera.Bootstrap.Demo
                 _hudWeatherExotic = _playerWeather.Exotic;
                 _hudWeatherBase = _playerWeatherState.BaseKind;
                 _hudWeatherOvercast = _playerWeatherState.Overcast;
+                _hudWeatherName = WeatherName(_playerWeather.Kind);
+                _hudGaugeSeconds = -1;
                 _hudWeatherStatusCached = WeatherStatusText();
             }
 
@@ -1139,17 +1145,15 @@ namespace Cosmimera.Bootstrap.Demo
                 _ => "星夜",
             };
 
-            bool weatherControlled = false;
-            string weatherText = WeatherName(_playerWeather.Kind);
-            if (_weatherControl != null && _region >= 0)
+            int pinMs = _weatherControl != null && _region >= 0 ? _weatherControl.PinnedRemainingMs(_region, _nowMs) : 0;
+            int seconds = pinMs > 0 ? (int)Math.Ceiling(pinMs / 1000d) : 0;
+            bool weatherControlled = seconds > 0;
+            if (_hudGaugeSeconds != seconds)
             {
-                int pinMs = _weatherControl.PinnedRemainingMs(_region, _nowMs);
-                if (pinMs > 0)
-                {
-                    weatherControlled = true;
-                    weatherText += " " + Math.Ceiling(pinMs / 1000d).ToString("0") + "s";
-                }
+                _hudGaugeSeconds = seconds;
+                _hudWeatherGauge = weatherControlled ? _hudWeatherName + " " + seconds + "s" : _hudWeatherName;
             }
+            string weatherText = _hudWeatherGauge;
 
             bool inGrass = _worldObjects != null && _worldObjects.HasGrassCover(playerUp);
             bool crouching = _rig.Character != null && _rig.Character.IsCrouching;

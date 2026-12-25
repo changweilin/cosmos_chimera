@@ -212,7 +212,9 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
 
-            if (_pending.Count == 0 || (_pending.Count <= TilesPerFrame && _field.DeferBuildFrame == Time.frameCount))
+            // Keep the landing queue draining even when near meshes are still cold.
+            if (_pending.Count == 0 || (_pending.Count <= TilesPerFrame &&
+                (_field.MeshBuildFrame == Time.frameCount || _field.DeferBuildFrame == Time.frameCount)))
             {
                 return;
             }

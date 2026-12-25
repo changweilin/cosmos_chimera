@@ -566,11 +566,11 @@ namespace Cosmimera.Bootstrap.Demo
         private const float FleeSpeedMps = 10f;
         private const float FleeFadeSec = 0.5f;
 
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS || COSMI_PERF
         private bool _forcedIndoorForTests;
 #endif
         private bool IsInsideAnyInterior => TrialInside || TunnelInside || SingularityDomeInside || StrongholdInside
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS || COSMI_PERF
             || _forcedIndoorForTests
 #endif
             ;
@@ -748,7 +748,7 @@ namespace Cosmimera.Bootstrap.Demo
         private bool[] _viewLastOverload = new bool[0];
         // Per unit: the planet boss and each trial-final boss (a fresh unit per attempt) cross their own phase lines.
         private readonly Dictionary<int, int> _bossPhaseLinesPassed = new Dictionary<int, int>();
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS || COSMI_PERF
         private readonly List<int> _injectedFaints = new List<int>();
         /// <summary>Observes the boundary immediately before the real Encounter.Tick.</summary>
         /// <remarks>Pre: observer must not mutate the run. Post: called before each tick. Side effects: invokes the observer.</remarks>
@@ -878,7 +878,7 @@ namespace Cosmimera.Bootstrap.Demo
         private Material _terrainMaterial;
         private Material _playerMaterial;
 
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS || COSMI_PERF
         internal bool StartedForTests => _started;
 
         internal VesselKind VesselForTests => _vessel;
@@ -927,7 +927,7 @@ namespace Cosmimera.Bootstrap.Demo
             _viewFactory = factory;
         }
 
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS || COSMI_PERF
         /// <summary>Materials dropped so far this run (the list RunOutcome hands to the lobby).</summary>
         /// <remarks>Pre: none. Post: non-null, drop order. Side effects: none.</remarks>
         internal IReadOnlyList<MaterialStack> MaterialsForTests => _outcome.Materials.ToArray();
@@ -1132,7 +1132,7 @@ namespace Cosmimera.Bootstrap.Demo
                     d => (isLand != null ? isLand(d) : surface.GroundAltitude(d) >= LobbyPlanetPlanner.MinDryAltitudeM) &&
                          surface.IsOffWalls(d))
                 : LandmarkPlanner.Generate(config, _plan, _layout,
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS || COSMI_PERF
                     // The isolated surface-maze fixture has no ocean. Negative altitude is traversable there.
                     DryMazeFixtureForTests && !_hasOcean ? null :
 #endif
@@ -1438,6 +1438,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 _scatterField = gameObject.AddComponent<ScatterField>();
+                if (_grassField != null) _grassField.Scatter = _scatterField;
                 _scatterField.Configure(config, scatter, setup.PlanetType.Id, PlayerPosition, toonShader,
                     objects != null ? objects.IsDestroyed : (System.Func<long, bool>)null, scenery?.Props, season,
                     key => MineralGems.ElementFor(_plan.Seed, key, _plan.Elements), setup.AssetOverrides);
@@ -1949,7 +1950,7 @@ namespace Cosmimera.Bootstrap.Demo
             // SOL P2-12 R3-01: XP earned out of combat (capture input, region step) must level up before a new battle
             // can start this tick; otherwise the growth would wait for that battle to end.
             ApplyLevelUps();
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS || COSMI_PERF
             BeforeTickForTests?.Invoke();
 #endif
             // REQ: combat.md (Q-C33) — Space / Gamepad West triggers player roll.
@@ -2244,7 +2245,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             FlushHitFeel();
 
-#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS || COSMI_PERF
             // Test seam: empty in play. A knock-out a test produced out of band settles exactly like a Tick event.
             for (int i = 0; i < _injectedFaints.Count; i++)
             {

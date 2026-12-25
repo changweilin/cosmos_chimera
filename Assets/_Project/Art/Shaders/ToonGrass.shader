@@ -191,10 +191,13 @@ Shader "Cosmimera/ToonGrass"
                         {
                             float r = max(_CosmiBenders[bi].w, 1e-3);
                             float3 away = root - _CosmiBenders[bi].xyz;
+                            // Horizontal reach r and vertical reach 2r bound the entire wake.
+                            if (dot(away, away) >= 5.0 * r * r) continue;
                             float height = dot(away, up);
                             away -= up * height;
-                            float d = length(away);
-                            if (d >= r * 1.45) continue;
+                            float d2 = dot(away, away);
+                            if (d2 >= r * r) continue;
+                            float d = sqrt(d2);
                             float p = saturate(1.0 - d / r) * saturate(_CosmiBenderVel[bi].w)
                                 * (1.0 - smoothstep(r, 2.0 * r, abs(height)));
                             float3 dir = d > 1e-4 ? away / d : wind;

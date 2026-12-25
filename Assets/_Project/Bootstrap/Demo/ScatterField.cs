@@ -26,7 +26,7 @@ namespace Cosmimera.Bootstrap.Demo
     /// REQ: Q-W15 — the landform decides the species; the planet type only recolours it (Theme).
     /// Side effects: creates/destroys GameObjects under this component; owns its materials and meshes.
     /// </remarks>
-    [DefaultExecutionOrder(10)] // RunSession marks simulation frames before streaming.
+    [DefaultExecutionOrder(9)] // RunSession marks simulation frames before streaming.
     public sealed class ScatterField : MonoBehaviour
     {
         public readonly struct Palette
@@ -81,7 +81,7 @@ namespace Cosmimera.Bootstrap.Demo
         private const double DrainBudgetMs = 1.5;
         private readonly System.Diagnostics.Stopwatch _drainWatch = new System.Diagnostics.Stopwatch();
         private bool _staleDestroyedThisFrame;
-        private bool _synthesizedMeshThisFrame;
+        internal int MeshBuildFrame { get; private set; } = -1;
         internal int DeferBuildFrame { get; set; } = -1;
         // Metres of lean per metre of height in a full gust: a 6 m tree's crown travels ~0.4 m.
         private const float TreeSway = 0.06f;
@@ -1053,7 +1053,6 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _staleDestroyedThisFrame = false;
-            _synthesizedMeshThisFrame = false;
             float travel = math.distance(focus, _lastFocus);
             // Collecting the entire 90 m disc also costs CPU. Defer normal frontier
             // crossings with the build, but never keep stale colliders after a teleport.
@@ -1071,7 +1070,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void LateUpdate()
         {
             using var _ = LateUpdateMarker.Auto();
-            if (_configured && !_synthesizedMeshThisFrame) _floor.Refresh(_focus(), _config);
+            if (_configured && MeshBuildFrame != Time.frameCount) _floor.Refresh(_focus(), _config);
         }
 
         private void OnDisable() => _floor?.Release();
@@ -1140,7 +1139,7 @@ namespace Cosmimera.Bootstrap.Demo
                 // Cap cold-start mesh synthesis to at most one new procedural mesh per frame to avoid multi-mesh hitches.
                 if (_meshes.Count > meshesBefore)
                 {
-                    _synthesizedMeshThisFrame = true;
+                    MeshBuildFrame = Time.frameCount;
                     break;
                 }
 
