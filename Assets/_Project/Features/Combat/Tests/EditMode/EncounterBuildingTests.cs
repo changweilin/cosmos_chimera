@@ -267,5 +267,58 @@ namespace Cosmimera.Combat.Tests
 
             Assert.That(AlongOf(ally.Position), Is.GreaterThan(3.5f), "player creature may enter inhabited settlements");
         }
+
+        private sealed class CountingSurface : IEncounterSurface
+        {
+            private readonly IEncounterSurface _inner;
+            public float3 TrackedFrom;
+            public int FromQueries;
+
+            public CountingSurface(IEncounterSurface inner) => _inner = inner;
+
+            public float GroundAltitude(float3 direction) => _inner.GroundAltitude(direction);
+
+            public bool IsSea(float3 direction) => _inner.IsSea(direction);
+
+            public bool IsBlocked(float3 direction, float clearanceM)
+            {
+                if (math.distancesq(math.normalize(direction), TrackedFrom) <= 1e-12f)
+                {
+                    FromQueries++;
+                }
+
+                return _inner.IsBlocked(direction, clearanceM);
+            }
+        }
+
+        [Test]
+        public void TrySlide_queries_from_blocked_at_most_once_per_steer_tick()
+        {
+            // Box wall across the path forces Steer() into TrySlide() while the wild pursues.
+            var counting = new CountingSurface(new Wall(3f, 5f, 50f));
+            Encounter e = Engaged(counting, Creature("w_count", Habit.Dominant), At(0f), out EncounterUnit wild);
+            float3 player = _planet.ToWorld(At(10f, 1f), 0f);
+            bool sawSlide = false;
+            int maxFromQueries = 0;
+            for (long now = Dt; now <= 5_000; now += Dt)
+            {
+                float3 before = wild.Position;
+                counting.TrackedFrom = _planet.ToDirection(before);
+                counting.FromQueries = 0;
+                e.Tick(now, Dt, player, Free, CombatAi.NoTarget);
+                maxFromQueries = math.max(maxFromQueries, counting.FromQueries);
+                if (math.abs(LateralOf(wild.Position) - LateralOf(before)) > 0.05f &&
+                    AlongOf(wild.Position) > 2.2f)
+                {
+                    sawSlide = true;
+                }
+
+                Assert.That(counting.FromQueries, Is.LessThanOrEqualTo(1),
+                    $"t={now}: expected at most 1 IsBlocked(from) query during Steer/TrySlide, got {counting.FromQueries}");
+            }
+
+            Assert.That(sawSlide, Is.True, "fixture must actually trigger wall sliding");
+            Assert.That(maxFromQueries, Is.EqualTo(1), "from should be checked once when a candidate step hits the wall");
+        }
     }
 }

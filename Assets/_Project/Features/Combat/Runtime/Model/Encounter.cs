@@ -3939,6 +3939,39 @@ namespace Cosmimera.Combat
             Place(u, direction);
         }
 
+        private bool EntersRestrictedAreaCached(EncounterUnit u, float3 from, float3 to,
+            ref int fromBlocked, ref int fromSettlement)
+        {
+            if (fromBlocked != 1 && _surface.IsBlocked(to, u.CollisionRadiusM))
+            {
+                if (fromBlocked < 0)
+                {
+                    fromBlocked = _surface.IsBlocked(from, u.CollisionRadiusM) ? 1 : 0;
+                }
+
+                if (fromBlocked == 0)
+                {
+                    return true;
+                }
+            }
+
+            if (u.Side == EncounterSide.Wild && _isInsideSettlement != null &&
+                fromSettlement != 1 && _isInsideSettlement(to, u.CollisionRadiusM))
+            {
+                if (fromSettlement < 0)
+                {
+                    fromSettlement = _isInsideSettlement(from, u.CollisionRadiusM) ? 1 : 0;
+                }
+
+                if (fromSettlement == 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private bool EntersRestrictedArea(EncounterUnit u, float3 from, float3 to) =>
             EntersBuilding(u, from, to) || EntersSettlement(u, from, to);
 
@@ -5553,9 +5586,11 @@ namespace Cosmimera.Combat
                 return SteerResult.Blocked;
             }
 
-            if (EntersRestrictedArea(u, up, next))
+            int fromBlocked = -1;
+            int fromSettlement = -1;
+            if (EntersRestrictedAreaCached(u, up, next, ref fromBlocked, ref fromSettlement))
             {
-                if (!TrySlide(u, up, step, nowMs, ref heading, ref next))
+                if (!TrySlide(u, up, step, nowMs, ref heading, ref next, ref fromBlocked, ref fromSettlement))
                 {
                     return SteerResult.Blocked;
                 }
@@ -5599,7 +5634,8 @@ namespace Cosmimera.Combat
         // REQ: planet-world.md#道路與建築. Sliding (rather than stopping) keeps a chasing creature from pinning itself on
         // the near wall of a house the character walked around. The unit's last slide side is tried first, then the other;
         // sea rules still apply to every turned step.
-        private bool TrySlide(EncounterUnit u, float3 up, float step, long nowMs, ref float3 heading, ref float3 next)
+        private bool TrySlide(EncounterUnit u, float3 up, float step, long nowMs, ref float3 heading, ref float3 next,
+            ref int fromBlocked, ref int fromSettlement)
         {
             float3 left = math.cross(up, heading);
             for (int k = 0; k < 2; k++)
@@ -5614,7 +5650,7 @@ namespace Cosmimera.Combat
                         continue;
                     }
 
-                    if (!EntersRestrictedArea(u, up, n))
+                    if (!EntersRestrictedAreaCached(u, up, n, ref fromBlocked, ref fromSettlement))
                     {
                         heading = h;
                         next = n;

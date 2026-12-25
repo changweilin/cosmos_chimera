@@ -573,6 +573,78 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         [Test]
+        public void IsBlocked_matches_Query_across_faces_edges_and_corners()
+        {
+            var probes = new List<float3>();
+            // All 8 tri-corners
+            for (int sx = -1; sx <= 1; sx += 2)
+            {
+                for (int sy = -1; sy <= 1; sy += 2)
+                {
+                    for (int sz = -1; sz <= 1; sz += 2)
+                    {
+                        probes.Add(math.normalize(new float3(sx, sy, sz)));
+                    }
+                }
+            }
+
+            // Cube-face edges and mid-edges
+            float[] edgeCoords = { -1f, -0.5f, 0f, 0.5f, 1f };
+            foreach (float a in edgeCoords)
+            {
+                probes.Add(math.normalize(new float3(1f, a, 0f)));
+                probes.Add(math.normalize(new float3(-1f, a, 0f)));
+                probes.Add(math.normalize(new float3(a, 1f, 0f)));
+                probes.Add(math.normalize(new float3(a, -1f, 0f)));
+                probes.Add(math.normalize(new float3(a, 0f, 1f)));
+                probes.Add(math.normalize(new float3(a, 0f, -1f)));
+            }
+
+            // Deterministic unit vectors across the sphere
+            var rng = new Cosmimera.Core.Random.Pcg32(98765UL, 1UL);
+            for (int i = 0; i < 160; i++)
+            {
+                float z = rng.NextFloat() * 2f - 1f;
+                float phi = rng.NextFloat() * 2f * math.PI;
+                float rxy = math.sqrt(math.max(0f, 1f - z * z));
+                probes.Add(math.normalize(new float3(rxy * math.cos(phi), z, rxy * math.sin(phi))));
+            }
+
+            float[] clearances = { 0.2f, 0.6f, 1.5f, 3.0f };
+            var buf = new List<ScatterItem>();
+            foreach (ScatterPlanner p in new[]
+            {
+                Planner("verdant_planet"),
+                new ScatterPlanner(Planet, 54321UL, "desert_planet", Hills, d => d.y < -0.9f, null),
+            })
+            {
+                for (int i = 0; i < probes.Count; i++)
+                {
+                    float3 dir = probes[i];
+                    foreach (float c in clearances)
+                    {
+                        bool expected = false;
+                        buf.Clear();
+                        p.Query(dir, c + p.MaxBlockRadiusM, buf);
+                        for (int b = 0; b < buf.Count; b++)
+                        {
+                            ScatterItem it = buf[b];
+                            if (!it.Blocks) continue;
+                            float r = (it.BlockRadiusM + c) / Planet.Radius;
+                            if (math.distancesq(dir, it.Direction) <= r * r)
+                            {
+                                expected = true;
+                                break;
+                            }
+                        }
+
+                        Assert.That(p.IsBlocked(dir, c), Is.EqualTo(expected), $"probe[{i}]={dir} clr={c}");
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void Contract_violations_throw()
         {
             Assert.Throws<ContractException>(() => new ScatterPlanner(default, 1, null, Hills, null, null));

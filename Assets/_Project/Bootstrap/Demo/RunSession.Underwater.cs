@@ -63,6 +63,7 @@ namespace Cosmimera.Bootstrap.Demo
         private float WaterDepthAtDirection(float3 direction)
         {
             if (!_hasOcean || TrialInside || _surface == null) return 0f;
+            if (_surface.TryGetCachedDryAltitude(direction, PlanetLook.SeaLevelM + 0.1f)) return 0f;
             float ground = _surface.GroundAltitude(direction);
             return math.max(0f, PlanetLook.SeaLevelM - ground);
         }

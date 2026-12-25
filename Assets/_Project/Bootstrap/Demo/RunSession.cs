@@ -464,7 +464,51 @@ namespace Cosmimera.Bootstrap.Demo
             public bool InteriorSealed { get; set; } = true;
 
             // REQ: planet-world.md#進階地形地城 (Q-W45) — a surface maze's room walls stand on the terrain around its wonder.
-            public PlanetWalls Maze { get; set; }
+            private PlanetWalls _maze;
+
+            public PlanetWalls Maze
+            {
+                get => _maze;
+                set
+                {
+                    if (_maze != value)
+                    {
+                        _maze = value;
+                        Array.Clear(_altCache, 0, _altCache.Length);
+                    }
+                }
+            }
+
+            private struct AltitudeCacheEntry
+            {
+                public float3 Direction;
+                public float Altitude;
+                public bool Valid;
+            }
+
+            private readonly AltitudeCacheEntry[] _altCache = new AltitudeCacheEntry[512];
+
+            private static int AltCacheSlot(float3 dir)
+            {
+                int3 c = (int3)math.floor(dir * 512f);
+                unchecked
+                {
+                    int h = (c.x * 73856093) ^ (c.y * 19349663) ^ (c.z * 83492791);
+                    return h & 511;
+                }
+            }
+
+            public bool TryGetCachedDryAltitude(float3 direction, float minDryAltM)
+            {
+                if (Interior != null)
+                {
+                    return false;
+                }
+
+                float3 dir = math.normalize(direction);
+                AltitudeCacheEntry e = _altCache[AltCacheSlot(dir)];
+                return e.Valid && math.distancesq(e.Direction, dir) <= 1e-10f && e.Altitude >= minDryAltM;
+            }
 
             public RoomDungeonGeometry MazeArea { get; set; }
 
@@ -479,11 +523,20 @@ namespace Cosmimera.Bootstrap.Demo
             private const float DungeonCeilingMarginM = 2f;
 
             // Same function the terrain mesh evaluates, so creatures stand on the rendered ground.
-            public float GroundAltitude(float3 direction) =>
-                Interior != null ? Interior.View.Height(math.normalize(direction)) :
-                (_templates != null ? _templates.Sample(_height, direction) : _height.Sample(direction)) +
-                (_walls != null ? _walls.View.Height(math.normalize(direction)) : 0f) +
-                (Maze != null ? Maze.View.Height(math.normalize(direction)) : 0f);
+            public float GroundAltitude(float3 direction)
+            {
+                if (Interior != null)
+                {
+                    return Interior.View.Height(math.normalize(direction));
+                }
+
+                float3 dir = math.normalize(direction);
+                float alt = (_templates != null ? _templates.Sample(_height, direction) : _height.Sample(direction)) +
+                    (_walls != null ? _walls.View.Height(dir) : 0f) +
+                    (_maze != null ? _maze.View.Height(dir) : 0f);
+                _altCache[AltCacheSlot(dir)] = new AltitudeCacheEntry { Direction = dir, Altitude = alt, Valid = true };
+                return alt;
+            }
 
             /// <summary>Maximum permitted player altitude (m) in dungeons so open-ceiling walls cannot be flown over.</summary>
             public float CeilingAltitude(float3 direction)

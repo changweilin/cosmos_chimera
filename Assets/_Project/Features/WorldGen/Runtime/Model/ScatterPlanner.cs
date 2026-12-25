@@ -382,6 +382,8 @@ namespace Cosmimera.WorldGen
         private readonly Func<float3, uint, int> _biomeAt;
         private readonly Func<float3, uint, Geology> _geologyAt;
         private readonly float _maxCanopyBlockRadiusM;
+        private readonly float _maxCanopyBlockingRadiusM;
+        private readonly float _maxUnderstoryBlockingRadiusM;
         private readonly float _maxBlockRadiusM;
         private readonly long _canopyKeys;
 
@@ -418,11 +420,20 @@ namespace Cosmimera.WorldGen
             for (int k = 0; k < _kinds.Length; k++)
             {
                 ScatterKind kind = _kinds[k];
-                float blockR = new ScatterItem(0, 0, kind.Shape, default, 0f, kind.MaxSizeM, 0f, kind.SubstanceId).BlockRadiusM;
+                var probe = new ScatterItem(0, 0, kind.Shape, default, 0f, kind.MaxSizeM, 0f, kind.SubstanceId);
+                float blockR = probe.BlockRadiusM;
                 _maxBlockRadiusM = math.max(_maxBlockRadiusM, blockR);
                 if (k < _canopyKinds)
                 {
                     _maxCanopyBlockRadiusM = math.max(_maxCanopyBlockRadiusM, blockR);
+                    if (probe.Blocks)
+                    {
+                        _maxCanopyBlockingRadiusM = math.max(_maxCanopyBlockingRadiusM, blockR);
+                    }
+                }
+                else if (probe.Blocks)
+                {
+                    _maxUnderstoryBlockingRadiusM = math.max(_maxUnderstoryBlockingRadiusM, blockR);
                 }
             }
 
@@ -610,30 +621,32 @@ namespace Cosmimera.WorldGen
             Contract.Requires(math.isfinite(clearanceM) && clearanceM >= 0f, "clearanceM must be finite and >= 0");
             float3 up = math.normalize(direction);
             float invRadius = 1f / _config.Radius;
-            return IsBlockedLayer(up, clearanceM, invRadius, CellsPerFace, 0L, isDestroyed) ||
-                   IsBlockedLayer(up, clearanceM, invRadius, UnderstoryCellsPerFace, _canopyKeys, isDestroyed);
+            return IsBlockedLayer(up, clearanceM, invRadius, CellsPerFace, 0L, _maxCanopyBlockingRadiusM, isDestroyed) ||
+                   IsBlockedLayer(up, clearanceM, invRadius, UnderstoryCellsPerFace, _canopyKeys, _maxUnderstoryBlockingRadiusM, isDestroyed);
         }
 
         private bool IsBlockedLayer(float3 up, float clearanceM, float invRadius, int n, long keyBase,
-            Func<long, bool> isDestroyed)
+            float layerMaxBlockRadiusM, Func<long, bool> isDestroyed)
         {
-            float searchRadiusM = clearanceM + _maxBlockRadiusM;
-            float angle = math.min(math.PI, searchRadiusM * invRadius + math.PI / (2f * n));
-            float chord = 2f * math.sin(angle * 0.5f) + 1e-6f;
-            float chordSq = chord * chord;
+            if (layerMaxBlockRadiusM <= 0f)
+            {
+                return false;
+            }
+
+            float itemChord = math.min(2f, (clearanceM + layerMaxBlockRadiusM) * invRadius + 1e-5f);
             for (int f = 0; f < CubeSphere.FaceCount; f++)
             {
                 var face = (CubeFace)f;
                 float normal = math.dot(up, (float3)CubeSphere.Normal(face));
-                float lo = math.max(math.rsqrt(3f), normal - chord);
-                float hi = math.min(1f, normal + chord);
+                float lo = math.max(math.rsqrt(3f), normal - itemChord);
+                float hi = math.min(1f, normal + itemChord);
                 if (lo > hi)
                 {
                     continue;
                 }
 
-                CellRange(math.dot(up, (float3)CubeSphere.AxisU(face)), chord, lo, hi, n, out int iMin, out int iMax);
-                CellRange(math.dot(up, (float3)CubeSphere.AxisV(face)), chord, lo, hi, n, out int jMin, out int jMax);
+                CellRangeTight(math.dot(up, (float3)CubeSphere.AxisU(face)), itemChord, lo, hi, n, out int iMin, out int iMax);
+                CellRangeTight(math.dot(up, (float3)CubeSphere.AxisV(face)), itemChord, lo, hi, n, out int jMin, out int jMax);
                 long faceBase = keyBase + (long)f * n * n;
                 for (int j = jMin; j <= jMax; j++)
                 {
@@ -641,27 +654,15 @@ namespace Cosmimera.WorldGen
                     for (int i = iMin; i <= iMax; i++)
                     {
                         long key = rowBase + i;
-                        ScatterItem item;
-                        if (_items.TryGetValue(key, out item))
+                        if (!_items.TryGetValue(key, out ScatterItem item))
                         {
-                            // Warm path skips FaceToDirection/tan; exact item distance check is strictly tighter than the cap.
-                            if (item.Blocks)
+                            if (!TryGetItem(key, out item))
                             {
-                                float r = (item.BlockRadiusM + clearanceM) * invRadius;
-                                if (math.distancesq(up, item.Direction) <= r * r &&
-                                    (isDestroyed == null || !isDestroyed(item.CellKey)))
-                                {
-                                    return true;
-                                }
+                                continue;
                             }
-
-                            continue;
                         }
 
-                        float3 centre = CubeSphere.FaceToDirection(face, -1f + 2f * (i + 0.5f) / n,
-                            -1f + 2f * (j + 0.5f) / n);
-                        if (math.distancesq(up, centre) <= chordSq &&
-                            TryGetItem(key, out item) && item.Blocks)
+                        if (item.Blocks)
                         {
                             float r = (item.BlockRadiusM + clearanceM) * invRadius;
                             if (math.distancesq(up, item.Direction) <= r * r &&
@@ -675,6 +676,17 @@ namespace Cosmimera.WorldGen
             }
 
             return false;
+        }
+
+        private static void CellRangeTight(float component, float chord, float lo, float hi, int n,
+            out int first, out int last)
+        {
+            float a = component - chord;
+            float b = component + chord;
+            float min = CubeSphere.Unwarp(a / (a < 0f ? lo : hi));
+            float max = CubeSphere.Unwarp(b / (b > 0f ? lo : hi));
+            first = math.clamp((int)math.floor((min + 1f) * 0.5f * n - 1e-4f), 0, n - 1);
+            last = math.clamp((int)math.floor((max + 1f) * 0.5f * n + 1e-4f), 0, n - 1);
         }
 
         /// <summary>Appends items whose ground point lies within <paramref name="radiusM"/> (straight line, on the sphere) of <paramref name="direction"/>.</summary>

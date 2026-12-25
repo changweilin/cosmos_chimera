@@ -36,7 +36,7 @@ P1 and P2 can run in parallel (separate features).
 ## Now
 D0 is playable end-to-end. Remaining open work:
 
-- **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。V39 已以 600 幀 Player 定位暴雨森林 p95 浮動源自野生 `Encounter.Steer`（見 `../tech-debt.md` `V39-STEER-1`），非渲染退化；待實際角色滑翔與人工選圖（V27–V32 `Logs/V27-32/index.html`、V36 冬柳 `Logs/V36/willow60/index.html`、V37／V38 積水倒影 `Logs/V38-motion/index.html`、V39 `Logs/V39/index.html`）、跨面快取必審與 Steam Deck 800p 30／40 fps 實機驗收。
+- **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。V39 的 `V39-STEER-1` 已收斂野生 `Encounter.Steer` 與 `ScatterPlanner.IsBlockedLayer` 熱路徑並快取乾燥高度（`storm_forest` max `12.02→8.94 ms`，四段全 `0/120` 超 16.67 ms，待必審，見 `../tech-debt.md`）；仍待實際角色滑翔與人工選圖（V27–V32 `Logs/V27-32/index.html`、V36 冬柳 `Logs/V36/willow60/index.html`、V37／V38 積水倒影 `Logs/V38-motion/index.html`、V39 `Logs/V39/index.html`）、跨面快取必審與 Steam Deck 800p 30／40 fps 實機驗收。
 
 1. **Manual Playtest (`Bootstrap/Demo.unity`, see `../demo-runbook.md`)**:
    - P1-03/13/18 · Verify ocean frame pacing and GPU time in Player during coastal traversal, review `Logs/bedrock-*_planet.png` and check twilight cliff orbits on a cold start (seed 2 and additional seeds). Check navigation around the new talus and flanking ridges.
