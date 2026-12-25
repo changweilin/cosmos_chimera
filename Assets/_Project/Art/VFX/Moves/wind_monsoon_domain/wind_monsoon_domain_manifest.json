@@ -12,6 +12,7 @@
     "spec": "wind_monsoon_domain_spec.json",
     "prompt": "wind_monsoon_domain.prompt.md"
   },
+  "missing": [],
   "fbx_verification": {
     "valid": true,
     "version": 7400,
@@ -19,18 +20,28 @@
     "footer_zero_block_ok": true,
     "footer_magic_ok": true,
     "unity_z_aligned": true,
-    "footer_bytes": 169,
-    "size_bytes": 141388,
-    "mesh_count": 16
+    "root_rot_y_deg": -90.0,
+    "all_geometries_have_material": true,
+    "all_curves_have_key_attrs": true,
+    "all_models_shading_bool_ok": true,
+    "references_null_ok": true,
+    "footer_bytes": 164,
+    "size_bytes": 169740,
+    "mesh_count": 16,
+    "node_attribute_count": 1
   },
   "file_sizes_bytes": {
-    "fbx": 141388,
+    "fbx": 169740,
     "gif": 779963
   },
-  "sync_revision": "T1-05_fbx74_patch_20261208",
+  "sync_revision": "P5-12-A1_fbx74_rev80_upgrade_20261223",
   "qa_metrics": {
     "whiteout_pct": 0.0006,
-    "fbx_kb": 138.1,
+    "fbx_kb": 165.8,
     "gif_kb": 761.7
-  }
+  },
+  "fbx_bytes": 169740,
+  "fbx_kb": 165.8,
+  "node_attribute_verified": true,
+  "spec_revision": "v2.4.0"
 }

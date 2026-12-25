@@ -13,6 +13,7 @@
     "spec": "thunder_draining_bolt_spec.json",
     "prompt": "thunder_draining_bolt.prompt.md"
   },
+  "missing": [],
   "fbx_verification": {
     "valid": true,
     "version": 7400,
@@ -20,18 +21,22 @@
     "footer_zero_block_ok": true,
     "footer_magic_ok": true,
     "unity_z_aligned": true,
-    "footer_bytes": 168,
-    "size_bytes": 136732,
-    "mesh_count": 16
+    "footer_bytes": 174,
+    "size_bytes": 136988,
+    "mesh_count": 16,
+    "node_attribute_count": 1
   },
   "qa_metrics": {
     "whiteout_pct": 0.0,
-    "fbx_kb": 133.5,
+    "fbx_kb": 133.8,
     "gif_kb": 703.7
   },
-  "sync_revision": "T1-05_fbx74_patch_20261208",
+  "sync_revision": "P5-12-A1_fbx74_nodeattr_patch_20261221_rev78",
   "file_sizes_bytes": {
-    "fbx": 136732,
+    "fbx": 136988,
     "gif": 720614
-  }
+  },
+  "fbx_bytes": 136988,
+  "fbx_kb": 133.8,
+  "node_attribute_verified": true
 }

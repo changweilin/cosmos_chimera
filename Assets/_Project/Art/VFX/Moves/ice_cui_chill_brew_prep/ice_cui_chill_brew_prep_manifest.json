@@ -1,0 +1,37 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "ice_cui_chill_brew_prep",
+  "star": 1,
+  "element": "ice",
+  "aoe_shape": "arc",
+  "qa_status": "PASS",
+  "missing": [],
+  "node_attribute_verified": true,
+  "metrics": {
+    "fbx_kb": 146.5,
+    "fbx_bytes": 150012,
+    "fbx_min_required_kb": 45.0,
+    "spec_bytes": 3387,
+    "mesh_count": 20,
+    "mesh_min_required": 16,
+    "total_vertices": 1300,
+    "total_triangles": 2476,
+    "node_attribute_count": 1,
+    "footer_bytes": 165
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_node_attribute": "PASS"
+  },
+  "deliverables": {
+    "fbx": "ice_cui_chill_brew_prep_vfx.fbx",
+    "spec": "ice_cui_chill_brew_prep_spec.json",
+    "manifest": "ice_cui_chill_brew_prep_manifest.json"
+  }
+}

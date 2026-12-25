@@ -1,0 +1,101 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "wind_barometric_collapse",
+  "title_en": "Wind Barometric Collapse",
+  "tier": "★2",
+  "star": 2,
+  "kind": "both",
+  "polarity": "yin",
+  "power": 62,
+  "hit_rate_pct": 85,
+  "element": "wind",
+  "range_class": "long",
+  "targeting_mode": "aoe",
+  "aoe_shape": "circle",
+  "raw_shape": "burst",
+  "range_m": 3.0,
+  "movement": "none",
+  "windup_ms": 600,
+  "cooldown_ms": 4500,
+  "effect_type": "ailment_resist_mod",
+  "motif": "風系 burst 動態幾何（3.0m／both／★2）",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "circle",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#14332C",
+      "#2B7A69",
+      "#7AD1B8",
+      "#E6FAF4"
+    ],
+    "forbidden_colors": [
+      "岩褐",
+      "深紫",
+      "熔岩紅"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 4,
+      "end_frame": 36,
+      "alpha": 0.28,
+      "tint_hex": "#14332C"
+    },
+    "camera": {
+      "fov_punch_start_frame": 8,
+      "fov_delta_deg": -4.8,
+      "shake_frame": 18,
+      "shake_amplitude": 0.24,
+      "shake_duration_ms": 160
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 16,
+      "duck_ms": 60,
+      "impact_boom_frame": 18,
+      "afterglow_frame": 34
+    }
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "up_axis": "Y",
+    "forward_axis": "+Z",
+    "fps": 30,
+    "duration_sec": 2.1,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts_count": 20,
+    "mesh_parts": [
+      "wind_barometric_collapse_AnchorRing_Outer",
+      "wind_barometric_collapse_AnchorRing_Inner",
+      "wind_barometric_collapse_BurstCore_Sphere",
+      "wind_barometric_collapse_BurstSpike_1",
+      "wind_barometric_collapse_BurstSpike_2",
+      "wind_barometric_collapse_BurstSpike_3",
+      "wind_barometric_collapse_BurstSpike_4",
+      "wind_barometric_collapse_BurstSpike_5",
+      "wind_barometric_collapse_BurstSpike_6",
+      "wind_barometric_collapse_BurstSpike_7",
+      "wind_barometric_collapse_BurstSpike_8",
+      "wind_barometric_collapse_BurstSpike_9",
+      "wind_barometric_collapse_BurstSpike_10",
+      "wind_barometric_collapse_BurstSpike_11",
+      "wind_barometric_collapse_BurstSpike_12",
+      "wind_barometric_collapse_ShockWave_1",
+      "wind_barometric_collapse_ShockWave_2",
+      "wind_barometric_collapse_ShockWave_3",
+      "wind_barometric_collapse_ShockWave_4",
+      "wind_barometric_collapse_ShockWave_5"
+    ]
+  }
+}

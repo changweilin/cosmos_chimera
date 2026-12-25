@@ -1,0 +1,99 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "water_pressure_shear",
+  "title_en": "Water Pressure Shear",
+  "tier": "★1",
+  "star": 1,
+  "kind": "both",
+  "polarity": "yang",
+  "power": 42,
+  "hit_rate_pct": 90,
+  "element": "water",
+  "range_class": "mid",
+  "targeting_mode": "aoe",
+  "aoe_shape": "cone",
+  "raw_shape": "cone",
+  "range_m": 12.0,
+  "movement": "none",
+  "windup_ms": 450,
+  "cooldown_ms": 2800,
+  "effect_type": "crit_damage_mod",
+  "motif": "水系 cone 動態幾何（12.0m／both／★1）",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "cone",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#0F243D",
+      "#1E5288",
+      "#3B9AE1",
+      "#A8E0FF"
+    ],
+    "forbidden_colors": [
+      "火紅",
+      "枯黃",
+      "純黑"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 4,
+      "end_frame": 36,
+      "alpha": 0.22,
+      "tint_hex": "#0F243D"
+    },
+    "camera": {
+      "fov_punch_start_frame": 8,
+      "fov_delta_deg": -3.2,
+      "shake_frame": 18,
+      "shake_amplitude": 0.16,
+      "shake_duration_ms": 120
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 16,
+      "duck_ms": 60,
+      "impact_boom_frame": 18,
+      "afterglow_frame": 34
+    }
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "up_axis": "Y",
+    "forward_axis": "+Z",
+    "fps": 30,
+    "duration_sec": 1.6,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts_count": 18,
+    "mesh_parts": [
+      "water_pressure_shear_AnchorRing_Outer",
+      "water_pressure_shear_AnchorRing_Inner",
+      "water_pressure_shear_WaveRib_1",
+      "water_pressure_shear_WaveRib_2",
+      "water_pressure_shear_WaveRib_3",
+      "water_pressure_shear_WaveRib_4",
+      "water_pressure_shear_WaveRib_5",
+      "water_pressure_shear_WaveRib_6",
+      "water_pressure_shear_WaveRib_7",
+      "water_pressure_shear_StreamSpike_1",
+      "water_pressure_shear_StreamSpike_2",
+      "water_pressure_shear_StreamSpike_3",
+      "water_pressure_shear_StreamSpike_4",
+      "water_pressure_shear_StreamSpike_5",
+      "water_pressure_shear_StreamSpike_6",
+      "water_pressure_shear_StreamSpike_7",
+      "water_pressure_shear_StreamSpike_8",
+      "water_pressure_shear_StreamSpike_9"
+    ]
+  }
+}

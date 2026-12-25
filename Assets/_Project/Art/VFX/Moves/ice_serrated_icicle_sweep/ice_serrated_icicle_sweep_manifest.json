@@ -1,0 +1,42 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "ice_serrated_icicle_sweep",
+  "star": 1,
+  "element": "ice",
+  "kind": "both",
+  "polarity": "yang",
+  "shape": "sweep",
+  "qa_status": "PASS",
+  "missing": [],
+  "node_attribute_verified": true,
+  "metrics": {
+    "fbx_bytes": 160972,
+    "fbx_kb": 157.2,
+    "spec_bytes": 2659,
+    "mesh_count": 18,
+    "total_vertices": 1852,
+    "total_triangles": 3568,
+    "node_attribute_count": 3,
+    "footer_magic_ok": true,
+    "footer_zero_block_ok": true,
+    "header_version": 7400,
+    "footer_version": 7400,
+    "manifest_bytes": 1102
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_node_attribute": "PASS",
+    "gate_fbx74_footer": "PASS"
+  },
+  "deliverables": {
+    "fbx": "ice_serrated_icicle_sweep_vfx.fbx",
+    "spec": "ice_serrated_icicle_sweep_spec.json",
+    "manifest": "ice_serrated_icicle_sweep_manifest.json"
+  }
+}

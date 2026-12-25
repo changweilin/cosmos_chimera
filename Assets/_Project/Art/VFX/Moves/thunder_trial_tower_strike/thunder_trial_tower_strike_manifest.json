@@ -1,0 +1,34 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "thunder_trial_tower_strike",
+  "star": 1,
+  "element": "thunder",
+  "aoe_shape": "line",
+  "qa_status": "PASS",
+  "missing": [],
+  "node_attribute_verified": true,
+  "metrics": {
+    "fbx_kb": 193.75,
+    "fbx_bytes": 198396,
+    "fbx_min_required_kb": 45.0,
+    "mesh_count": 20,
+    "mesh_min_required": 16,
+    "total_vertices": 2230,
+    "total_triangles": 4352,
+    "node_attribute_count": 3
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_node_attribute": "PASS"
+  },
+  "deliverables": {
+    "fbx": "thunder_trial_tower_strike_vfx.fbx",
+    "spec": "thunder_trial_tower_strike_spec.json",
+    "manifest": "thunder_trial_tower_strike_manifest.json"
+  }
+}

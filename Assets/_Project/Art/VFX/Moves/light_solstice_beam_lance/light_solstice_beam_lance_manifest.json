@@ -1,0 +1,42 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "light_solstice_beam_lance",
+  "star": 2,
+  "element": "light",
+  "kind": "damage",
+  "polarity": "yin",
+  "shape": "line",
+  "qa_status": "PASS",
+  "missing": [],
+  "node_attribute_verified": true,
+  "metrics": {
+    "fbx_bytes": 143004,
+    "fbx_kb": 139.65,
+    "spec_bytes": 2744,
+    "mesh_count": 20,
+    "total_vertices": 1420,
+    "total_triangles": 2800,
+    "node_attribute_count": 3,
+    "footer_magic_ok": true,
+    "footer_zero_block_ok": true,
+    "header_version": 7400,
+    "footer_version": 7400,
+    "manifest_bytes": 1105
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_node_attribute": "PASS",
+    "gate_fbx74_footer": "PASS"
+  },
+  "deliverables": {
+    "fbx": "light_solstice_beam_lance_vfx.fbx",
+    "spec": "light_solstice_beam_lance_spec.json",
+    "manifest": "light_solstice_beam_lance_manifest.json"
+  }
+}

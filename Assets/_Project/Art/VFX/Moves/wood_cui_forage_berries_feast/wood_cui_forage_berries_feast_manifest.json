@@ -1,0 +1,37 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "wood_cui_forage_berries_feast",
+  "star": 2,
+  "element": "wood",
+  "aoe_shape": "ally",
+  "qa_status": "PASS",
+  "missing": [],
+  "node_attribute_verified": true,
+  "metrics": {
+    "fbx_kb": 135.15,
+    "fbx_bytes": 138396,
+    "fbx_min_required_kb": 45.0,
+    "spec_bytes": 3507,
+    "mesh_count": 19,
+    "mesh_min_required": 16,
+    "total_vertices": 1436,
+    "total_triangles": 2768,
+    "node_attribute_count": 1,
+    "footer_bytes": 165
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_node_attribute": "PASS"
+  },
+  "deliverables": {
+    "fbx": "wood_cui_forage_berries_feast_vfx.fbx",
+    "spec": "wood_cui_forage_berries_feast_spec.json",
+    "manifest": "wood_cui_forage_berries_feast_manifest.json"
+  }
+}

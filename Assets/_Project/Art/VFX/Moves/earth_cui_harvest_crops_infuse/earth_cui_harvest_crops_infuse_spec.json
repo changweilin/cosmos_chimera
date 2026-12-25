@@ -1,0 +1,138 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "earth_cui_harvest_crops_infuse",
+  "title_zh": "豐收割麥・調和（★2）",
+  "title_en": "Harvest Crops Infuse",
+  "tier": "★2",
+  "star": 2,
+  "role_tier": "料理技藝 (★2)",
+  "power": 62,
+  "hit_rate_pct": 90,
+  "element": "earth",
+  "archetype": "mid_line",
+  "polarity": "yin",
+  "kind": "both",
+  "targeting_mode": "aoe",
+  "aoe_shape": "line",
+  "range_m": 12.0,
+  "windup_ms": 400,
+  "cooldown_ms": 3600,
+  "effect": {
+    "type": "stagger_capacity_mod_percent",
+    "params": {
+      "delta": -18
+    }
+  },
+  "motif": "鐮弧麥浪與石磨震環＋line（12.0m／stagger_capacity_mod_percent）",
+  "aligned_theme": "Earth × line × Harvest Crops",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "line",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#3B2613",
+      "#8B5E34",
+      "#D9A441",
+      "#F5E6C4"
+    ],
+    "forbidden_colors": [
+      "霓虹紫",
+      "電光藍",
+      "深海青"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.14,
+      "tint_hex": "#3B2613",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -2.0,
+      "shake_amplitude": 0.142,
+      "shake_duration_ms": 220,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 240,
+      "release_cue_ms": 400,
+      "impact_peak_cue_ms": 1176,
+      "afterglow_cue_ms": 1722
+    }
+  },
+  "geometry": {
+    "mesh_count": 20,
+    "mesh_names": [
+      "GrainHarvest_GroundRail_1",
+      "GrainHarvest_GroundRail_2",
+      "GrainHarvest_CoreBeamRibbon",
+      "GrainHarvest_HelixStream_1",
+      "GrainHarvest_HelixStream_2",
+      "GrainHarvest_ApertureRing_1",
+      "GrainHarvest_ApertureRing_2",
+      "GrainHarvest_ApertureRing_3",
+      "GrainHarvest_ApertureRing_4",
+      "GrainHarvest_ApertureRing_5",
+      "GrainHarvest_LanceShard_1",
+      "GrainHarvest_LanceShard_2",
+      "GrainHarvest_LanceShard_3",
+      "GrainHarvest_LanceShard_4",
+      "GrainHarvest_LanceShard_5",
+      "GrainHarvest_LanceShard_6",
+      "GrainHarvest_MuzzleCrescentRift",
+      "GrainHarvest_ImpactStarburst",
+      "GrainHarvest_CuisineVesselBase",
+      "GrainHarvest_CuisineRimSigil"
+    ],
+    "total_vertices": 2064,
+    "total_triangles": 4024,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "unity_up_axis": "+Y",
+    "node_attribute_verified": true,
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 2.1,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 42,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.18
+  },
+  "uniqueness_audit": {
+    "motif_signature": "鐮弧麥浪與石磨震環＋line（12.0m／stagger_capacity_mod_percent）",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "none"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "fbx_kb": 159.26,
+    "fbx_bytes": 163084,
+    "fbx_valid": true,
+    "node_attribute_count": 1,
+    "unity_z_aligned": true,
+    "footer_bytes": 166,
+    "generated_date": "2026-12-21"
+  }
+}

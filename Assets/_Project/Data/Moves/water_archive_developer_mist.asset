@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_archive_developer_mist
   element: 2
   kind: 2
-  power: 80
+  power: 64
   hasEffect: 1
   effect:
     type: 12
@@ -25,16 +25,16 @@ MonoBehaviour:
     percent: 0
     maxStacks: 1
     anyAilment: 0
-    ailment: 0
+    ailment: 2
     buildup: 35
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 4000
-  windupMs: 320
+  cooldownMs: 5000
+  windupMs: 550
   accuracy: 95
   rangeClass: 1
   shape: 1
-  baseRangeMm: 6500
+  baseRangeMm: 11000
   movement: 0
   origin: 0
   star: 1
@@ -55,7 +55,7 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
-  effectChance: 100
+  effectChance: 85
   selfCostHpPercent: 0
   selfEffects: []
   selfEffectDurationMs: 0

@@ -1,0 +1,139 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "water_cui_fishing_prep",
+  "title_zh": "漁獲潮刃・備料（★1）",
+  "title_en": "Fishing Prep",
+  "tier": "★1",
+  "star": 1,
+  "role_tier": "料理技藝 (★1)",
+  "power": 38,
+  "hit_rate_pct": 90,
+  "element": "water",
+  "archetype": "mid_line",
+  "polarity": "yang",
+  "kind": "both",
+  "targeting_mode": "aoe",
+  "aoe_shape": "line",
+  "range_m": 12.0,
+  "windup_ms": 400,
+  "cooldown_ms": 2500,
+  "effect": {
+    "type": "apply_ailment",
+    "params": {
+      "ailment": "soaked",
+      "buildup": 35
+    }
+  },
+  "motif": "漁網水環與魚叉潮矛＋line（12.0m／apply_ailment）",
+  "aligned_theme": "Water × line × Fishing",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "line",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#042F2E",
+      "#0E7490",
+      "#06B6D4",
+      "#A5F3FC"
+    ],
+    "forbidden_colors": [
+      "赤紅",
+      "熔岩橙",
+      "枯褐"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.14,
+      "tint_hex": "#042F2E",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -1.5,
+      "shake_amplitude": 0.118,
+      "shake_duration_ms": 180,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 240,
+      "release_cue_ms": 400,
+      "impact_peak_cue_ms": 1008,
+      "afterglow_cue_ms": 1476
+    }
+  },
+  "geometry": {
+    "mesh_count": 20,
+    "mesh_names": [
+      "TideCatch_GroundRail_1",
+      "TideCatch_GroundRail_2",
+      "TideCatch_CoreBeamRibbon",
+      "TideCatch_HelixStream_1",
+      "TideCatch_HelixStream_2",
+      "TideCatch_ApertureRing_1",
+      "TideCatch_ApertureRing_2",
+      "TideCatch_ApertureRing_3",
+      "TideCatch_ApertureRing_4",
+      "TideCatch_ApertureRing_5",
+      "TideCatch_LanceShard_1",
+      "TideCatch_LanceShard_2",
+      "TideCatch_LanceShard_3",
+      "TideCatch_LanceShard_4",
+      "TideCatch_LanceShard_5",
+      "TideCatch_LanceShard_6",
+      "TideCatch_MuzzleCrescentRift",
+      "TideCatch_ImpactStarburst",
+      "TideCatch_CuisineVesselBase",
+      "TideCatch_CuisineRimSigil"
+    ],
+    "total_vertices": 2064,
+    "total_triangles": 4024,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "unity_up_axis": "+Y",
+    "node_attribute_verified": true,
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.01
+  },
+  "uniqueness_audit": {
+    "motif_signature": "漁網水環與魚叉潮矛＋line（12.0m／apply_ailment）",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "none"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "fbx_kb": 158.89,
+    "fbx_bytes": 162700,
+    "fbx_valid": true,
+    "node_attribute_count": 1,
+    "unity_z_aligned": true,
+    "footer_bytes": 162,
+    "generated_date": "2026-12-21"
+  }
+}

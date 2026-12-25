@@ -15,51 +15,51 @@ MonoBehaviour:
   id: wind_panoptic_night_veil
   element: 6
   kind: 2
-  power: 108
+  power: 88
   hasEffect: 1
   effect:
-    type: 12
+    type: 1
     anyElement: 0
-    element: 0
-    delta: 0
+    element: 6
+    delta: -12
     percent: 0
     maxStacks: 1
     anyAilment: 0
     ailment: 0
-    buildup: 40
-  effectDurationMs: 0
+    buildup: 0
+  effectDurationMs: 6000
   fieldDurationMs: 0
-  cooldownMs: 5200
-  windupMs: 360
-  accuracy: 95
+  cooldownMs: 7000
+  windupMs: 600
+  accuracy: 96
   rangeClass: 0
-  shape: 0
-  baseRangeMm: 7200
-  movement: 1
+  shape: 5
+  baseRangeMm: 6500
+  movement: 0
   origin: 0
   star: 2
   polarity: 1
   hasDowngraded: 1
-  downPower: 59
-  downCooldownMs: -1
-  downAccuracy: -1
+  downPower: 60
+  downCooldownMs: 8000
+  downAccuracy: 90
   downHasEffect: 1
   downEffect:
-    type: 12
+    type: 1
     anyElement: 0
-    element: 0
-    delta: 0
+    element: 6
+    delta: -6
     percent: 0
     maxStacks: 1
     anyAilment: 0
     ailment: 0
-    buildup: 20
-  downEffectDurationMs: -1
-  effectChance: 100
+    buildup: 0
+  downEffectDurationMs: 4500
+  effectChance: 90
   selfCostHpPercent: 0
   selfEffects: []
   selfEffectDurationMs: 0
-  downEffectChance: 70
+  downEffectChance: 75
   downSelfCostHpPercent: -1
   downHasSelfEffects: 0
   downSelfEffects: []

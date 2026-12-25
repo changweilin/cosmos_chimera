@@ -1,0 +1,137 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "earth_cui_produce_milk_infuse",
+  "title_zh": "乳源凝露・調和（★2）",
+  "title_en": "Produce Milk Infuse",
+  "tier": "★2",
+  "star": 2,
+  "role_tier": "料理技藝 (★2)",
+  "power": 0,
+  "hit_rate_pct": 100,
+  "element": "earth",
+  "archetype": "melee_self",
+  "polarity": "neutral",
+  "kind": "effect",
+  "targeting_mode": "self",
+  "aoe_shape": "self",
+  "range_m": 0.0,
+  "windup_ms": 200,
+  "cooldown_ms": 8500,
+  "effect": {
+    "type": "block_reduction_mod",
+    "params": {
+      "delta": 18
+    }
+  },
+  "motif": "陶甕乳波與醇厚護印＋self（0.0m／block_reduction_mod）",
+  "aligned_theme": "Earth × self × Produce Milk",
+  "logic_and_color_audit": {
+    "targeting_mode": "self",
+    "aoe_shape": "self",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#3B2613",
+      "#8B5E34",
+      "#D9A441",
+      "#F5E6C4"
+    ],
+    "forbidden_colors": [
+      "霓虹紫",
+      "電光藍",
+      "深海青"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.14,
+      "tint_hex": "#3B2613",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -2.0,
+      "shake_amplitude": 0.08,
+      "shake_duration_ms": 220,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 120,
+      "release_cue_ms": 200,
+      "impact_peak_cue_ms": 1176,
+      "afterglow_cue_ms": 1722
+    }
+  },
+  "geometry": {
+    "mesh_count": 19,
+    "mesh_names": [
+      "CreamChurn_BlessingRing_1",
+      "CreamChurn_BlessingRing_2",
+      "CreamChurn_BlessingRing_3",
+      "CreamChurn_BlessingRing_4",
+      "CreamChurn_SanctuaryPlate",
+      "CreamChurn_AromaCanopy",
+      "CreamChurn_WardCoreStar",
+      "CreamChurn_SteamingPillar_1",
+      "CreamChurn_SteamingPillar_2",
+      "CreamChurn_SteamingPillar_3",
+      "CreamChurn_SteamingPillar_4",
+      "CreamChurn_SteamingPillar_5",
+      "CreamChurn_SteamingPillar_6",
+      "CreamChurn_OrbitalMotif_1",
+      "CreamChurn_OrbitalMotif_2",
+      "CreamChurn_OrbitalMotif_3",
+      "CreamChurn_OrbitalMotif_4",
+      "CreamChurn_AscentRibbon_1",
+      "CreamChurn_AscentRibbon_2"
+    ],
+    "total_vertices": 1436,
+    "total_triangles": 2768,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "unity_up_axis": "+Y",
+    "node_attribute_verified": true,
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 2.1,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 42,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.18
+  },
+  "uniqueness_audit": {
+    "motif_signature": "陶甕乳波與醇厚護印＋self（0.0m／block_reduction_mod）",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "none"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "fbx_kb": 135.09,
+    "fbx_bytes": 138332,
+    "fbx_valid": true,
+    "node_attribute_count": 1,
+    "unity_z_aligned": true,
+    "footer_bytes": 164,
+    "generated_date": "2026-12-21"
+  }
+}

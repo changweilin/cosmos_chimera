@@ -15,7 +15,7 @@ MonoBehaviour:
   id: earth_ration_seal_tribunal
   element: 4
   kind: 2
-  power: 85
+  power: 68
   hasEffect: 1
   effect:
     type: 12
@@ -25,16 +25,16 @@ MonoBehaviour:
     percent: 0
     maxStacks: 1
     anyAilment: 0
-    ailment: 0
+    ailment: 4
     buildup: 35
   effectDurationMs: 0
   fieldDurationMs: 6000
-  cooldownMs: 4200
-  windupMs: 380
-  accuracy: 95
+  cooldownMs: 5500
+  windupMs: 600
+  accuracy: 94
   rangeClass: 1
   shape: 10
-  baseRangeMm: 3200
+  baseRangeMm: 10000
   movement: 0
   origin: 0
   star: 1
@@ -55,7 +55,7 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
-  effectChance: 100
+  effectChance: 85
   selfCostHpPercent: 0
   selfEffects: []
   selfEffectDurationMs: 0

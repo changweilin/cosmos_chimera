@@ -1,0 +1,34 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "earth_trial_cave_surge",
+  "star": 2,
+  "element": "earth",
+  "aoe_shape": "cone",
+  "qa_status": "PASS",
+  "missing": [],
+  "node_attribute_verified": true,
+  "metrics": {
+    "fbx_kb": 162.65,
+    "fbx_bytes": 166556,
+    "fbx_min_required_kb": 45.0,
+    "mesh_count": 22,
+    "mesh_min_required": 16,
+    "total_vertices": 1268,
+    "total_triangles": 2404,
+    "node_attribute_count": 3
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_node_attribute": "PASS"
+  },
+  "deliverables": {
+    "fbx": "earth_trial_cave_surge_vfx.fbx",
+    "spec": "earth_trial_cave_surge_spec.json",
+    "manifest": "earth_trial_cave_surge_manifest.json"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "fire_kiln_overheat",
+  "star": 1,
+  "element": "fire",
+  "kind": "effect",
+  "polarity": "status",
+  "shape": "self",
+  "qa_status": "PASS",
+  "missing": [],
+  "node_attribute_verified": true,
+  "metrics": {
+    "fbx_bytes": 136124,
+    "fbx_kb": 132.93,
+    "spec_bytes": 2487,
+    "mesh_count": 17,
+    "total_vertices": 1316,
+    "total_triangles": 2524,
+    "node_attribute_count": 3,
+    "footer_magic_ok": true,
+    "footer_zero_block_ok": true,
+    "header_version": 7400,
+    "footer_version": 7400,
+    "manifest_bytes": 1079
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_node_attribute": "PASS",
+    "gate_fbx74_footer": "PASS"
+  },
+  "deliverables": {
+    "fbx": "fire_kiln_overheat_vfx.fbx",
+    "spec": "fire_kiln_overheat_spec.json",
+    "manifest": "fire_kiln_overheat_manifest.json"
+  }
+}

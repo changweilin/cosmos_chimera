@@ -1,0 +1,34 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "ice_trial_ice_cap_cataclysm",
+  "star": 3,
+  "element": "ice",
+  "aoe_shape": "field",
+  "qa_status": "PASS",
+  "missing": [],
+  "node_attribute_verified": true,
+  "metrics": {
+    "fbx_kb": 173.4,
+    "fbx_bytes": 177564,
+    "fbx_min_required_kb": 45.0,
+    "mesh_count": 21,
+    "mesh_min_required": 16,
+    "total_vertices": 1868,
+    "total_triangles": 3656,
+    "node_attribute_count": 3
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_node_attribute": "PASS"
+  },
+  "deliverables": {
+    "fbx": "ice_trial_ice_cap_cataclysm_vfx.fbx",
+    "spec": "ice_trial_ice_cap_cataclysm_spec.json",
+    "manifest": "ice_trial_ice_cap_cataclysm_manifest.json"
+  }
+}

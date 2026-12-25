@@ -87,6 +87,8 @@ namespace Cosmimera.Save
             "wind_air_slash",
             "light_aureole_halo",
             "line_fire_runefox",
+            "earth_overload_yoke_colossus",
+            "line_wood_rafflesia_walker",
         };
 
         /// <summary>

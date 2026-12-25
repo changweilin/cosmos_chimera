@@ -15,25 +15,25 @@ MonoBehaviour:
   id: wind_stealth_gecko
   lineId: line_wind_cipher_chameleon
   stage: 0
-  sizeClass: 0
+  sizeClass: 4
   aiStyle: 1
   bodyPlan: 3
   niches:
+  - niche: {fileID: 11400000, guid: ef7eeb9258091344fa4e98200f1821aa, type: 2}
+    weight: 5
   - niche: {fileID: 11400000, guid: e4b26d309e2f0914390659fd5bd0bbe3, type: 2}
-    weight: 4
-  - niche: {fileID: 11400000, guid: b2a8acbba631c7645a9702d3cb8661a4, type: 2}
     weight: 3
-  - niche: {fileID: 11400000, guid: 9216dda9f0376f0458aa0e121efef433, type: 2}
-    weight: 1
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
   evolvesTo: {fileID: 11400000, guid: 4e05715dce4220040a7c79d34500686d, type: 2}
   overloadOf: {fileID: 0}
   overloadForm: {fileID: 0}
-  evolutionLevel: 24
+  evolutionLevel: 25
   evolutionMaterials:
   - element: 6
     tier: 1
     qty: 3
-  resist: 5f000000780000005f0000005f0000005f0000005000000096000000500000005f0000005f000000
+  resist: 64000000780000006400000046000000640000004b0000007d00000064000000640000006e000000
   mastery:
   - element: 1
     value: 110
@@ -43,17 +43,16 @@ MonoBehaviour:
     value: 65
   stats:
     hp: 59
-    speed: 81
-    yinAtk: 73
-    yangAtk: 68
-    yinDef: 61
-    yangDef: 58
+    speed: 78
+    yinAtk: 56
+    yangAtk: 65
+    yinDef: 52
+    yangDef: 50
   signatureMove: {fileID: 11400000, guid: 4af114fdb9f48fc4da38651581ed5801, type: 2}
-  trait: {fileID: 11400000, guid: 8a457f2327d7b6748951f20b45cd9a28, type: 2}
+  trait: {fileID: 11400000, guid: f78035eeaf804524493308cf280c9cbf, type: 2}
   fieldUtility: 0
-  conceptJson: "{\"base\":\"\u9ED1\u66DC\u76E3\u5BDF\u8B8A\u8272\u9F8D \xD7 \u5DE6\u773C\u6D0B\u7D05\u5168\u606F\u7832\u5854\u77B3\u8207\u5149\u7E96\u7B26\u7C59\u6372\u5C3E\",\"stage_look\":\"\u6F5B\u5F71\u5C0F\u58C1\u864E\uFF1A\u9ED1\u66DC\u76E3\u5BDF\u8B8A\u8272\u9F8D
-    \xD7 \u5DE6\u773C\u6D0B\u7D05\u5168\u606F\u7832\u5854\u77B3\u8207\u5149\u7E96\u7B26\u7C59\u6372\u5C3E\uFF08juvenile
-    \u578B\u614B\uFF09\",\"role\":\"\u6697\u57DF\u76E3\u5BDF\u7D71\u9818\u767D\u591C\xB7\u84BC\u8C61\u5FB5\u5B99\u7378\uFF0C\u5168\u57DF\u76E3\u807D\u8207\u7121\u8072\u96B1\u533F\u8FFD\u8E64\u5C08\u5BB6\",\"palette\":\"\u58A8\u591C\u9ED1\u3001\u51B7\u70AD\u7070\u3001\u9713\u8679\u6D0B\u7D05\u3001\u661F\u9280\",\"faction\":\"black_hole_party\"}"
+  conceptJson: "{\"name_zh\":\"\u6697\u5F71\u6F5B\u884C\u58C1\u864E\",\"name_en\":\"Stealth
+    Gecko\",\"name_ja\":\"\u6697\u5F71\u6F5C\u884C\u30E4\u30E2\u30EA\",\"faction\":\"black_hole_party\",\"paired_character_id\":\"chr_blackhole_leader_scout\",\"no_weapon_verified\":true}"
   needsSensitivityReview: 0
   mythic: 0
-  affixCategory: 0
+  affixCategory: 3

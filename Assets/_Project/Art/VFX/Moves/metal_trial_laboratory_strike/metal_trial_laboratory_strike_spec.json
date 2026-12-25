@@ -1,0 +1,128 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "metal_trial_laboratory_strike",
+  "title_zh": "金系橫掃弧刃（★1）",
+  "title_en": "Metal Trial Laboratory Strike",
+  "tier": "★1",
+  "star": 1,
+  "role_tier": "試煉首領/黑洞黨 (★1)",
+  "power": 65,
+  "hit_rate_pct": 95,
+  "element": "metal",
+  "archetype": "melee_sweep",
+  "polarity": "yang",
+  "targeting_mode": "aoe",
+  "aoe_shape": "sweep",
+  "range_m": 6.5,
+  "windup_ms": 550,
+  "cooldown_ms": 4800,
+  "motif": "精密合金齒輪環與高壓磁軌鋒刃＋橫掃弧刃（6.5m／sunder）",
+  "aligned_theme": "Metal × sweep × sunder",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "sweep",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#1E293B",
+      "#475569",
+      "#94A3B8",
+      "#38BDF8"
+    ],
+    "forbidden_colors": [
+      "霓虹粉",
+      "草綠",
+      "泥黃"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.14,
+      "tint_hex": "#1E293B",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -1.8,
+      "shake_amplitude": 0.12,
+      "shake_duration_ms": 210,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 330,
+      "release_cue_ms": 550,
+      "impact_peak_cue_ms": 1040,
+      "afterglow_cue_ms": 1476
+    }
+  },
+  "geometry": {
+    "mesh_count": 19,
+    "mesh_names": [
+      "ChronoAlloy_GroundFanWarning",
+      "ChronoAlloy_SweepArc_Tier1",
+      "ChronoAlloy_SweepArc_Tier2",
+      "ChronoAlloy_SweepArc_Tier3",
+      "ChronoAlloy_EdgeBlade_1",
+      "ChronoAlloy_EdgeBlade_2",
+      "ChronoAlloy_EdgeBlade_3",
+      "ChronoAlloy_EdgeBlade_4",
+      "ChronoAlloy_SweepShard_1",
+      "ChronoAlloy_SweepShard_2",
+      "ChronoAlloy_SweepShard_3",
+      "ChronoAlloy_SweepShard_4",
+      "ChronoAlloy_SweepShard_5",
+      "ChronoAlloy_SweepShard_6",
+      "ChronoAlloy_SweepShard_7",
+      "ChronoAlloy_SweepShard_8",
+      "ChronoAlloy_HitStarburst_1",
+      "ChronoAlloy_HitStarburst_2",
+      "ChronoAlloy_CrownSigilGear"
+    ],
+    "total_vertices": 1594,
+    "total_triangles": 3048,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "node_attribute_verified": true,
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.04
+  },
+  "uniqueness_audit": {
+    "motif_signature": "精密合金齒輪環與高壓磁軌鋒刃＋橫掃弧刃（6.5m／sunder）",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "none"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "fbx_kb": 147.65,
+    "fbx_bytes": 151196,
+    "fbx_valid": true,
+    "node_attribute_count": 3,
+    "unity_z_aligned": true,
+    "footer_bytes": 176,
+    "generated_date": "2026-12-21"
+  }
+}

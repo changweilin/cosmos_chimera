@@ -1,0 +1,42 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "wind_barometric_collapse",
+  "star": 2,
+  "element": "wind",
+  "kind": "both",
+  "polarity": "yin",
+  "shape": "burst",
+  "qa_status": "PASS",
+  "missing": [],
+  "node_attribute_verified": true,
+  "metrics": {
+    "fbx_bytes": 148828,
+    "fbx_kb": 145.34,
+    "spec_bytes": 2744,
+    "mesh_count": 20,
+    "total_vertices": 1432,
+    "total_triangles": 2812,
+    "node_attribute_count": 3,
+    "footer_magic_ok": true,
+    "footer_zero_block_ok": true,
+    "header_version": 7400,
+    "footer_version": 7400,
+    "manifest_bytes": 1099
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_node_attribute": "PASS",
+    "gate_fbx74_footer": "PASS"
+  },
+  "deliverables": {
+    "fbx": "wind_barometric_collapse_vfx.fbx",
+    "spec": "wind_barometric_collapse_spec.json",
+    "manifest": "wind_barometric_collapse_manifest.json"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "earth_tunnel_collapse",
+  "title_zh": "土系扇形衝擊（★1）",
+  "title_en": "Earth Tunnel Collapse",
+  "tier": "★1",
+  "star": 1,
+  "role_tier": "試煉首領/黑洞黨 (★1)",
+  "power": 82,
+  "hit_rate_pct": 95,
+  "element": "earth",
+  "archetype": "melee_cone",
+  "polarity": "yang",
+  "targeting_mode": "aoe",
+  "aoe_shape": "cone",
+  "range_m": 3.2,
+  "windup_ms": 380,
+  "cooldown_ms": 4200,
+  "motif": "玄武岩棱柱與金琥珀地裂衝擊波＋扇形衝擊（3.2m／sunder）",
+  "aligned_theme": "Earth × cone × sunder",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "cone",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#1F1D1B",
+      "#57534E",
+      "#B45309",
+      "#F59E0B"
+    ],
+    "forbidden_colors": [
+      "霓虹粉",
+      "天藍",
+      "翠綠"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.14,
+      "tint_hex": "#1F1D1B",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -1.8,
+      "shake_amplitude": 0.12,
+      "shake_duration_ms": 210,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 228,
+      "release_cue_ms": 380,
+      "impact_peak_cue_ms": 1040,
+      "afterglow_cue_ms": 1476
+    }
+  },
+  "geometry": {
+    "mesh_count": 19,
+    "mesh_names": [
+      "EarthBastion_ConeGroundWarning",
+      "EarthBastion_ConeWaveCurtain_1",
+      "EarthBastion_ConeWaveCurtain_2",
+      "EarthBastion_ConeWaveCurtain_3",
+      "EarthBastion_ConePillar_1",
+      "EarthBastion_ConePillar_2",
+      "EarthBastion_ConePillar_3",
+      "EarthBastion_ConePillar_4",
+      "EarthBastion_ConePillar_5",
+      "EarthBastion_ConePillar_6",
+      "EarthBastion_ConePillar_7",
+      "EarthBastion_ConePillar_8",
+      "EarthBastion_ConeShard_1",
+      "EarthBastion_ConeShard_2",
+      "EarthBastion_ConeShard_3",
+      "EarthBastion_ConeShard_4",
+      "EarthBastion_ConeShard_5",
+      "EarthBastion_ConeShard_6",
+      "EarthBastion_ConeApexStarburst"
+    ],
+    "total_vertices": 1056,
+    "total_triangles": 2000,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "node_attribute_verified": true,
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.04
+  },
+  "uniqueness_audit": {
+    "motif_signature": "玄武岩棱柱與金琥珀地裂衝擊波＋扇形衝擊（3.2m／sunder）",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "none"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "fbx_kb": 139.5,
+    "fbx_bytes": 142844,
+    "fbx_valid": true,
+    "node_attribute_count": 3,
+    "unity_z_aligned": true,
+    "footer_bytes": 172,
+    "generated_date": "2026-12-21"
+  }
+}

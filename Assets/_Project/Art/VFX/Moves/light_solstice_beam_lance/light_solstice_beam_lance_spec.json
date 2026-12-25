@@ -1,0 +1,101 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "light_solstice_beam_lance",
+  "title_en": "Light Solstice Beam Lance",
+  "tier": "★2",
+  "star": 2,
+  "kind": "damage",
+  "polarity": "yin",
+  "power": 68,
+  "hit_rate_pct": 95,
+  "element": "light",
+  "range_class": "long",
+  "targeting_mode": "single",
+  "aoe_shape": "line",
+  "raw_shape": "line",
+  "range_m": 24.0,
+  "movement": "none",
+  "windup_ms": 500,
+  "cooldown_ms": 4000,
+  "effect_type": "self_buff_or_damage",
+  "motif": "光系 line 動態幾何（24.0m／damage／★2）",
+  "logic_and_color_audit": {
+    "targeting_mode": "single",
+    "aoe_shape": "line",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#3B2E14",
+      "#C9A227",
+      "#FDE68A",
+      "#FFFDF2"
+    ],
+    "forbidden_colors": [
+      "死黑",
+      "毒綠",
+      "淤紫"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 4,
+      "end_frame": 36,
+      "alpha": 0.28,
+      "tint_hex": "#3B2E14"
+    },
+    "camera": {
+      "fov_punch_start_frame": 8,
+      "fov_delta_deg": -4.8,
+      "shake_frame": 18,
+      "shake_amplitude": 0.24,
+      "shake_duration_ms": 160
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 16,
+      "duck_ms": 60,
+      "impact_boom_frame": 18,
+      "afterglow_frame": 34
+    }
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "up_axis": "Y",
+    "forward_axis": "+Z",
+    "fps": 30,
+    "duration_sec": 2.1,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts_count": 20,
+    "mesh_parts": [
+      "light_solstice_beam_lance_AnchorRing_Outer",
+      "light_solstice_beam_lance_AnchorRing_Inner",
+      "light_solstice_beam_lance_LanceCore_1",
+      "light_solstice_beam_lance_LanceCore_2",
+      "light_solstice_beam_lance_LanceCore_3",
+      "light_solstice_beam_lance_LanceCore_4",
+      "light_solstice_beam_lance_LanceCore_5",
+      "light_solstice_beam_lance_LanceCore_6",
+      "light_solstice_beam_lance_LanceCore_7",
+      "light_solstice_beam_lance_LanceCore_8",
+      "light_solstice_beam_lance_LanceCore_9",
+      "light_solstice_beam_lance_LanceCore_10",
+      "light_solstice_beam_lance_SlipRing_1",
+      "light_solstice_beam_lance_SlipRing_2",
+      "light_solstice_beam_lance_SlipRing_3",
+      "light_solstice_beam_lance_SlipRing_4",
+      "light_solstice_beam_lance_SlipRing_5",
+      "light_solstice_beam_lance_SlipRing_6",
+      "light_solstice_beam_lance_SlipRing_7",
+      "light_solstice_beam_lance_SlipRing_8"
+    ]
+  }
+}

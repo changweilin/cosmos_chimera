@@ -50,7 +50,8 @@
     "whiteout_pct": 0.0,
     "bright_backdrop_verified": true,
     "gif_kb": 574.5,
-    "fbx_kb": 98.6
+    "fbx_kb": 143.1,
+    "fbx_rev80_verified": true
   },
   "visual_style": {
     "render_style": "Japanese ACG Cel-Shaded 3D v5 (2x-SSAA, 16 sculpted parts, normalized 0-1 materials, 0% overexposure, bright-backdrop verified)",

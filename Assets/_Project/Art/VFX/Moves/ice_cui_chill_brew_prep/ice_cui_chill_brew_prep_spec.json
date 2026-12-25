@@ -1,0 +1,138 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "ice_cui_chill_brew_prep",
+  "title_zh": "冰釀冷萃・備料（★1）",
+  "title_en": "Chill Brew Prep",
+  "tier": "★1",
+  "star": 1,
+  "role_tier": "料理技藝 (★1)",
+  "power": 38,
+  "hit_rate_pct": 90,
+  "element": "ice",
+  "archetype": "mid_arc",
+  "polarity": "yang",
+  "kind": "both",
+  "targeting_mode": "aoe",
+  "aoe_shape": "arc",
+  "range_m": 12.0,
+  "windup_ms": 500,
+  "cooldown_ms": 2500,
+  "effect": {
+    "type": "accuracy_mod",
+    "params": {
+      "delta": -12
+    }
+  },
+  "motif": "冰壺萃光與寒星符環＋arc（12.0m／accuracy_mod）",
+  "aligned_theme": "Ice × arc × Chill Brew",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "arc",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#0C4A6E",
+      "#0284C7",
+      "#38BDF8",
+      "#E0F2FE"
+    ],
+    "forbidden_colors": [
+      "赤紅",
+      "熔岩橙",
+      "焦褐"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.14,
+      "tint_hex": "#0C4A6E",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -1.5,
+      "shake_amplitude": 0.118,
+      "shake_duration_ms": 180,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 300,
+      "release_cue_ms": 500,
+      "impact_peak_cue_ms": 1008,
+      "afterglow_cue_ms": 1476
+    }
+  },
+  "geometry": {
+    "mesh_count": 20,
+    "mesh_names": [
+      "ChillBrew_SweepArc_1",
+      "ChillBrew_SweepArc_2",
+      "ChillBrew_SweepArc_3",
+      "ChillBrew_SweepArc_4",
+      "ChillBrew_JetStream_1",
+      "ChillBrew_JetStream_2",
+      "ChillBrew_JetStream_3",
+      "ChillBrew_JetStream_4",
+      "ChillBrew_JetStream_5",
+      "ChillBrew_JetStream_6",
+      "ChillBrew_SpiceShard_1",
+      "ChillBrew_SpiceShard_2",
+      "ChillBrew_SpiceShard_3",
+      "ChillBrew_SpiceShard_4",
+      "ChillBrew_OriginBowl",
+      "ChillBrew_OriginRing",
+      "ChillBrew_OuterWaveRim",
+      "ChillBrew_CrestStarburst",
+      "ChillBrew_UpperHelixL",
+      "ChillBrew_UpperHelixR"
+    ],
+    "total_vertices": 1300,
+    "total_triangles": 2476,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "unity_up_axis": "+Y",
+    "node_attribute_verified": true,
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.01
+  },
+  "uniqueness_audit": {
+    "motif_signature": "冰壺萃光與寒星符環＋arc（12.0m／accuracy_mod）",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "none"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "fbx_kb": 146.5,
+    "fbx_bytes": 150012,
+    "fbx_valid": true,
+    "node_attribute_count": 1,
+    "unity_z_aligned": true,
+    "footer_bytes": 165,
+    "generated_date": "2026-12-21"
+  }
+}

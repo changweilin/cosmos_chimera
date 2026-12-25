@@ -20,20 +20,20 @@ MonoBehaviour:
   bodyPlan: 15
   niches:
   - niche: {fileID: 11400000, guid: 13c0a69aeebcda348bb767dacc987105, type: 2}
-    weight: 4
-  - niche: {fileID: 11400000, guid: b2a8acbba631c7645a9702d3cb8661a4, type: 2}
+    weight: 5
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
     weight: 3
-  - niche: {fileID: 11400000, guid: 9216dda9f0376f0458aa0e121efef433, type: 2}
-    weight: 1
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
   evolvesTo: {fileID: 11400000, guid: 30340a5ac2cd10e47b34935996c878e1, type: 2}
   overloadOf: {fileID: 0}
   overloadForm: {fileID: 0}
-  evolutionLevel: 24
+  evolutionLevel: 25
   evolutionMaterials:
   - element: 4
     tier: 1
     qty: 3
-  resist: 5f00000050000000500000005f000000960000005f0000005f0000005f0000005f00000078000000
+  resist: 6e0000004600000064000000640000007d000000640000004b000000640000006400000078000000
   mastery:
   - element: 0
     value: 65
@@ -42,18 +42,17 @@ MonoBehaviour:
   - element: 9
     value: 110
   stats:
-    hp: 79
-    speed: 45
-    yinAtk: 58
-    yangAtk: 72
-    yinDef: 70
-    yangDef: 76
+    hp: 81
+    speed: 40
+    yinAtk: 47
+    yangAtk: 65
+    yinDef: 59
+    yangDef: 68
   signatureMove: {fileID: 11400000, guid: 346f370eed553c74b939724eedf4288d, type: 2}
-  trait: {fileID: 11400000, guid: e64f5ef594bae444493b78d3a888b261, type: 2}
+  trait: {fileID: 11400000, guid: 257445860f7207f41a91085f092fa055, type: 2}
   fieldUtility: 0
-  conceptJson: "{\"base\":\"\u7384\u9435\u6A19\u6E96\u5B98\u5370 \xD7 \u53E4\u9285\u9F52\u8F2A\u9F13\u8207\u4FE1\u5FF5\u93AE\u58D3\u65B9\u5370\",\"stage_look\":\"\u6A61\u81A0\u5C0F\u5370\u4ED4\uFF1A\u7384\u9435\u6A19\u6E96\u5B98\u5370
-    \xD7 \u53E4\u9285\u9F52\u8F2A\u9F13\u8207\u4FE1\u5FF5\u93AE\u58D3\u65B9\u5370\uFF08juvenile
-    \u578B\u614B\uFF09\",\"role\":\"\u91CD\u529B\u77EF\u6B63\u7D71\u9818\u5DF4\u723E\u5DF4\xB7\u6069\u53E4\u8C61\u5FB5\u5B99\u7378\uFF0C\u914D\u7D66\u7D71\u5236\u8207\u8986\u5BEB\u93AE\u58D3\u57F7\u884C\u8005\",\"palette\":\"\u7384\u9435\u9ED1\u3001\u6697\u5F71\u7D2B\u3001\u53E4\u9285\u7070\u3001\u7194\u91D1\",\"faction\":\"black_hole_party\"}"
+  conceptJson: "{\"name_zh\":\"\u6A61\u81A0\u5C0F\u5370\u4ED4\",\"name_en\":\"Rubber
+    Die\",\"name_ja\":\"\u30B4\u30E0\u5C0F\u5370\",\"faction\":\"black_hole_party\",\"paired_character_id\":\"chr_blackhole_leader_enforcer\",\"no_weapon_verified\":true}"
   needsSensitivityReview: 0
   mythic: 0
-  affixCategory: 0
+  affixCategory: 2

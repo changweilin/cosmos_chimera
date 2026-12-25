@@ -393,6 +393,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 55496cd9b68025142ac85e6409374d05, type: 2}
   - {fileID: 11400000, guid: 42b51ec0b0d69644fbb4f5c814c7e02a, type: 2}
   - {fileID: 11400000, guid: 67b689914d3dbda4a9641388fee6fdf7, type: 2}
+  - {fileID: 11400000, guid: 8131231e4fd7aae4b8267d03a73191fb, type: 2}
+  - {fileID: 11400000, guid: 91fc8ae9407c8d24fa3e35b8c99ad551, type: 2}
+  - {fileID: 11400000, guid: 90ba240651ea78e4dbd1079d2ac6ef65, type: 2}
+  - {fileID: 11400000, guid: f78035eeaf804524493308cf280c9cbf, type: 2}
+  - {fileID: 11400000, guid: 257445860f7207f41a91085f092fa055, type: 2}
+  - {fileID: 11400000, guid: 5f79b861b4ee8e8489ab0f7d636a97e1, type: 2}
+  - {fileID: 11400000, guid: cfc7731e6e8daf8488451621d8aefc5d, type: 2}
   - {fileID: 11400000, guid: 5d7c5e8517cac8f45aa69e731a563c34, type: 2}
   - {fileID: 11400000, guid: 59c37467976b7ce41bc38546db8f35fe, type: 2}
   - {fileID: 11400000, guid: b011fb48e7e891e43a9cf311c5d82b09, type: 2}
@@ -638,9 +645,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 15f8f9a414e1e5945ae77f2b6dc93cf3, type: 2}
   - {fileID: 11400000, guid: 30340a5ac2cd10e47b34935996c878e1, type: 2}
   - {fileID: 11400000, guid: eea89aff26ff3724e80fa8447848207c, type: 2}
+  - {fileID: 11400000, guid: d971324b49314d74aad02db0c8900ca7, type: 2}
   - {fileID: 11400000, guid: 369cbb2338901c94e9dd2645790323eb, type: 2}
   - {fileID: 11400000, guid: 9143aa5f978e33341a9ae23bcd8d373a, type: 2}
-  - {fileID: 11400000, guid: 7ab58c00e2ae2b54aa695d4c97a3cfc8, type: 2}
+  - {fileID: 11400000, guid: bf6eef03dd0537d4c92428d679ba8f5d, type: 2}
   - {fileID: 11400000, guid: 1e7730fbf9dbd7445b33fff2f68c8d76, type: 2}
   - {fileID: 11400000, guid: 1b3797eb15ac1174bac2838a90298bb9, type: 2}
   - {fileID: 11400000, guid: f3b2c5bd7e835744ba0ff7be0e4df44b, type: 2}
@@ -792,14 +800,18 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4c939da5356f0c54baaa7f4efc44935f, type: 2}
   - {fileID: 11400000, guid: abaea92baaf6cf844a3be77be8b35f39, type: 2}
   - {fileID: 11400000, guid: 571b7cad25a8ffc46b5d157100380b7f, type: 2}
+  - {fileID: 11400000, guid: 10cde0049f60ac441bd3953d77ed2d86, type: 2}
   - {fileID: 11400000, guid: 9e40d1a314bd5d14d8af434ec7d95b88, type: 2}
   - {fileID: 11400000, guid: 7d753f7a23db7e848bc736149a390f6c, type: 2}
   - {fileID: 11400000, guid: 593b66f12495ebd4186197cf50fbc83e, type: 2}
+  - {fileID: 11400000, guid: a3c7de201b506e645a060f53dd59d039, type: 2}
   - {fileID: 11400000, guid: f3a4ffd06a5b88a4c901d87f056fdf18, type: 2}
   - {fileID: 11400000, guid: 24f9ed0536d444e4eacb125448c5e5b4, type: 2}
   - {fileID: 11400000, guid: 08609eb47b0866446841ee60aff42101, type: 2}
   - {fileID: 11400000, guid: 7a09f05ffe494f24190a46c839136fbf, type: 2}
   - {fileID: 11400000, guid: 8c0a900f4d67f1149baabb2bbb8a484b, type: 2}
+  - {fileID: 11400000, guid: e52ebf90c0934ed43a5724339c984fe0, type: 2}
+  - {fileID: 11400000, guid: 30c96a396da17a94bac823edb8def204, type: 2}
   - {fileID: 11400000, guid: d466a67fd7a8084438132c96ddba7b12, type: 2}
   - {fileID: 11400000, guid: bbcf18f089748254c93bdf4bdcbf53b1, type: 2}
   - {fileID: 11400000, guid: 391ddd7531c82ea48b00e16e38ba3c90, type: 2}
@@ -877,6 +889,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ccaf6d2db7c3b3a459c90166e5e5fe17, type: 2}
   - {fileID: 11400000, guid: 51d992f323150f045a604ff8a6d2b919, type: 2}
   - {fileID: 11400000, guid: 5ad9033fe94d42e458efb0771ed92a91, type: 2}
+  - {fileID: 11400000, guid: 607e10bee1d569f47be3ba473bec37dc, type: 2}
   - {fileID: 11400000, guid: 66249216dbb61534680db8a46bb85d44, type: 2}
   - {fileID: 11400000, guid: 4b16d02e0bab7df449dd70e704d68fa0, type: 2}
   - {fileID: 11400000, guid: 4e05715dce4220040a7c79d34500686d, type: 2}
@@ -1064,11 +1077,11 @@ MonoBehaviour:
   - a: {fileID: 11400000, guid: 30340a5ac2cd10e47b34935996c878e1, type: 2}
     b: {fileID: 11400000, guid: f3b2c5bd7e835744ba0ff7be0e4df44b, type: 2}
     kind: 0
-    note: line_earth_standard_stamp juvenile-adolescent evolution
+    note: "line_earth_standard_stamp \u5E7C\u5E74\u2192\u5C11\u5E74"
   - a: {fileID: 11400000, guid: 30340a5ac2cd10e47b34935996c878e1, type: 2}
     b: {fileID: 11400000, guid: c48a161bcffeedd4a879c1b416f6426d, type: 2}
     kind: 0
-    note: line_earth_standard_stamp adolescent-adult evolution
+    note: "line_earth_standard_stamp \u5C11\u5E74\u2192\u6210\u5E74"
   - a: {fileID: 11400000, guid: 369cbb2338901c94e9dd2645790323eb, type: 2}
     b: {fileID: 11400000, guid: 0109c5d8fbdd1234cb8e38be7aa2cfc6, type: 2}
     kind: 0
@@ -1088,11 +1101,11 @@ MonoBehaviour:
   - a: {fileID: 11400000, guid: fd293c8410ab06142b67e902862dbb7e, type: 2}
     b: {fileID: 11400000, guid: 76e4901d4ffa41947a82f1c0fbe33294, type: 2}
     kind: 0
-    note: line_fire_vanguard_boar juvenile-adolescent evolution
+    note: "line_fire_vanguard_boar \u5E7C\u5E74\u2192\u5C11\u5E74"
   - a: {fileID: 11400000, guid: 76e4901d4ffa41947a82f1c0fbe33294, type: 2}
     b: {fileID: 11400000, guid: ec7f41141c6b5b84a9bccf0dd8f13558, type: 2}
     kind: 0
-    note: line_fire_vanguard_boar adolescent-adult evolution
+    note: "line_fire_vanguard_boar \u5C11\u5E74\u2192\u6210\u5E74"
   - a: {fileID: 11400000, guid: e484c9c015457aa448bda74b7707def7, type: 2}
     b: {fileID: 11400000, guid: 5f449df16c4084b458fa34a70f15b773, type: 2}
     kind: 0
@@ -1140,7 +1153,7 @@ MonoBehaviour:
   - a: {fileID: 11400000, guid: 71135c72c2884b84088e1db43a439f3f, type: 2}
     b: {fileID: 11400000, guid: 5faa11eecf3bb714ca4ca53d8921f5e4, type: 2}
     kind: 0
-    note: line_shadow_obsidian_king adolescent-adult evolution
+    note: "line_shadow_obsidian_king \u5C11\u5E74\u2192\u6210\u5E74"
   - a: {fileID: 11400000, guid: d734bcfb8186dc04092a0317a5194bd2, type: 2}
     b: {fileID: 11400000, guid: 9203b787d9ac8ed41824ed59b0942f68, type: 2}
     kind: 0
@@ -1148,7 +1161,7 @@ MonoBehaviour:
   - a: {fileID: 11400000, guid: 3c0547c6892fa6340b085ee24ea9d3fe, type: 2}
     b: {fileID: 11400000, guid: 5faa11eecf3bb714ca4ca53d8921f5e4, type: 2}
     kind: 0
-    note: line_shadow_obsidian_king juvenile-adolescent evolution
+    note: "line_shadow_obsidian_king \u5E7C\u5E74\u2192\u5C11\u5E74"
   - a: {fileID: 11400000, guid: 4c939da5356f0c54baaa7f4efc44935f, type: 2}
     b: {fileID: 11400000, guid: 593b66f12495ebd4186197cf50fbc83e, type: 2}
     kind: 0
@@ -1176,7 +1189,7 @@ MonoBehaviour:
   - a: {fileID: 11400000, guid: 73083a988bd267846aa8c23fa34147b2, type: 2}
     b: {fileID: 11400000, guid: 93e63d2c70d574a48a6e5def16b54315, type: 2}
     kind: 0
-    note: line_wind_chorus_sheep juvenile-adolescent evolution
+    note: "line_wind_chorus_sheep \u5E7C\u5E74\u2192\u5C11\u5E74"
   - a: {fileID: 11400000, guid: 0a5165d227dd70347905beaee1c9bb17, type: 2}
     b: {fileID: 11400000, guid: 51d992f323150f045a604ff8a6d2b919, type: 2}
     kind: 0
@@ -1188,7 +1201,7 @@ MonoBehaviour:
   - a: {fileID: 11400000, guid: 68155982782d167498a02996dd79e4b8, type: 2}
     b: {fileID: 11400000, guid: 4e05715dce4220040a7c79d34500686d, type: 2}
     kind: 0
-    note: line_wind_cipher_chameleon adolescent-adult evolution
+    note: "line_wind_cipher_chameleon \u5C11\u5E74\u2192\u6210\u5E74"
   - a: {fileID: 11400000, guid: c4d6f9ee7def4e047bb2c22f851963ce, type: 2}
     b: {fileID: 11400000, guid: 51d992f323150f045a604ff8a6d2b919, type: 2}
     kind: 0
@@ -1196,7 +1209,7 @@ MonoBehaviour:
   - a: {fileID: 11400000, guid: 66249216dbb61534680db8a46bb85d44, type: 2}
     b: {fileID: 11400000, guid: 4e05715dce4220040a7c79d34500686d, type: 2}
     kind: 0
-    note: line_wind_cipher_chameleon juvenile-adolescent evolution
+    note: "line_wind_cipher_chameleon \u5E7C\u5E74\u2192\u5C11\u5E74"
   - a: {fileID: 11400000, guid: b00a5d2bd5ea561448b6825b587a38da, type: 2}
     b: {fileID: 11400000, guid: 72ff8fdde583cc5469f6a9064a37fbdd, type: 2}
     kind: 0
@@ -1346,6 +1359,46 @@ MonoBehaviour:
     b: {fileID: 11400000, guid: 139b85e43d457104f8924bda6bfbc3fe, type: 2}
     kind: 3
     note: "\u540C\u70BA\u7CBE\u5BC6\u822A\u592A\u98DB\u884C\u69CB\u88DD\u9AD4\u7CFB\u7684\u5DE1\u822A\u7121\u4EBA\u6A5F\u8207\u61F8\u505C\u8702\u9CE5"
+  - a: {fileID: 11400000, guid: a3c7de201b506e645a060f53dd59d039, type: 2}
+    b: {fileID: 11400000, guid: 30c96a396da17a94bac823edb8def204, type: 2}
+    kind: 0
+    note: "line_water_abyssal_kraken \u5E7C\u5E74\u2192\u5C11\u5E74"
+  - a: {fileID: 11400000, guid: 10cde0049f60ac441bd3953d77ed2d86, type: 2}
+    b: {fileID: 11400000, guid: 30c96a396da17a94bac823edb8def204, type: 2}
+    kind: 0
+    note: "line_water_abyssal_kraken \u5C11\u5E74\u2192\u6210\u5E74"
+  - a: {fileID: 11400000, guid: d971324b49314d74aad02db0c8900ca7, type: 2}
+    b: {fileID: 11400000, guid: 945d71c08d4c7724286bb0a41989131a, type: 2}
+    kind: 0
+    note: "line_earth_yoke_steed \u5E7C\u5E74\u2192\u5C11\u5E74"
+  - a: {fileID: 11400000, guid: d971324b49314d74aad02db0c8900ca7, type: 2}
+    b: {fileID: 11400000, guid: 0109c5d8fbdd1234cb8e38be7aa2cfc6, type: 2}
+    kind: 0
+    note: "line_earth_yoke_steed \u5C11\u5E74\u2192\u6210\u5E74"
+  - a: {fileID: 11400000, guid: 93e63d2c70d574a48a6e5def16b54315, type: 2}
+    b: {fileID: 11400000, guid: 607e10bee1d569f47be3ba473bec37dc, type: 2}
+    kind: 0
+    note: "line_wind_chorus_sheep \u5C11\u5E74\u2192\u6210\u5E74"
+  - a: {fileID: 11400000, guid: c48a161bcffeedd4a879c1b416f6426d, type: 2}
+    b: {fileID: 11400000, guid: 71135c72c2884b84088e1db43a439f3f, type: 2}
+    kind: 3
+    note: "\u9ED1\u6D1E\u9EE8\u6838\u5FC3\u79E9\u5E8F\u5668\u5177\u7DDA\uFF08\u5B98\u5370\u8207\u9ED1\u738B\u68CB\uFF09"
+  - a: {fileID: 11400000, guid: 0109c5d8fbdd1234cb8e38be7aa2cfc6, type: 2}
+    b: {fileID: 11400000, guid: ec7f41141c6b5b84a9bccf0dd8f13558, type: 2}
+    kind: 2
+    note: "\u300A\u52D5\u7269\u8FB2\u838A\u300B\u52DE\u5F79\u633D\u99AC\u8207\u524D\u7DDA\u7D71\u5E25\u8C6C\u4E4B\u9663\u71DF\u5F35\u529B"
+  - a: {fileID: 11400000, guid: 0109c5d8fbdd1234cb8e38be7aa2cfc6, type: 2}
+    b: {fileID: 11400000, guid: 607e10bee1d569f47be3ba473bec37dc, type: 2}
+    kind: 2
+    note: "\u300A\u52D5\u7269\u8FB2\u838A\u300B\u82E6\u529B\u633D\u99AC\u8207\u9F4A\u9CF4\u5408\u5531\u7DBF\u7F8A\u4E4B\u9663\u71DF\u5C0D\u7167"
+  - a: {fileID: 11400000, guid: ec7f41141c6b5b84a9bccf0dd8f13558, type: 2}
+    b: {fileID: 11400000, guid: 607e10bee1d569f47be3ba473bec37dc, type: 2}
+    kind: 4
+    note: "\u524D\u7DDA\u52D5\u54E1\u865F\u89D2\u8207\u9F4A\u9CF4\u5408\u5531\u5BA3\u50B3\u4E4B\u5354\u540C"
+  - a: {fileID: 11400000, guid: 10cde0049f60ac441bd3953d77ed2d86, type: 2}
+    b: {fileID: 11400000, guid: 68155982782d167498a02996dd79e4b8, type: 2}
+    kind: 2
+    note: "\u661F\u53F2\u6821\u8A02\u8207\u6697\u57DF\u76E3\u5BDF\u5169\u5927\u60C5\u5831\u7D71\u9818\u4E4B\u5354\u4F5C"
   - a: {fileID: 11400000, guid: 4815d2ac66b09c24d8d781d529e15cfd, type: 2}
     b: {fileID: 11400000, guid: c60032bfb5058df4ca8aa91c89483f01, type: 2}
     kind: 0

@@ -1,5 +1,5 @@
 {
-  "schema": "cosmos_chimera.move_vfx_spec.v1",
+  "schema": "cosmos_chimera.move_vfx_spec.v2",
   "subject_id": "wind_monsoon_domain",
   "version": "v1",
   "name_zh": "風季風領域",
@@ -87,5 +87,11 @@
       "VFX_MonsoonBindingPulseRing"
     ],
     "note": "Scale multiplier adapts to caster body size (XS=0.7x, S=0.85x, M=1.0x, L=1.25x, XL=1.55x)."
+  },
+  "spec_revision": "v2.4.0",
+  "mesh_part_count": 16,
+  "qa": {
+    "fbx_kb": 165.8,
+    "fbx_rev80_verified": true
   }
 }

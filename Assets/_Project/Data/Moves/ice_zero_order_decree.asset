@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ice_zero_order_decree
   element: 5
   kind: 2
-  power: 80
+  power: 65
   hasEffect: 1
   effect:
     type: 12
@@ -29,12 +29,12 @@ MonoBehaviour:
     buildup: 35
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 4000
-  windupMs: 320
+  cooldownMs: 5000
+  windupMs: 550
   accuracy: 95
   rangeClass: 2
   shape: 0
-  baseRangeMm: 6500
+  baseRangeMm: 16000
   movement: 0
   origin: 0
   star: 1
@@ -55,7 +55,7 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
-  effectChance: 100
+  effectChance: 85
   selfCostHpPercent: 0
   selfEffects: []
   selfEffectDurationMs: 0

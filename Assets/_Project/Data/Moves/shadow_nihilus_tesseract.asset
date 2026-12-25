@@ -15,52 +15,79 @@ MonoBehaviour:
   id: shadow_nihilus_tesseract
   element: 9
   kind: 2
-  power: 135
+  power: 115
   hasEffect: 1
   effect:
-    type: 12
+    type: 1
     anyElement: 0
-    element: 0
-    delta: 0
+    element: 9
+    delta: -15
     percent: 0
     maxStacks: 1
     anyAilment: 0
-    ailment: 9
-    buildup: 55
-  effectDurationMs: 0
-  fieldDurationMs: 6000
-  cooldownMs: 7500
-  windupMs: 550
+    ailment: 0
+    buildup: 0
+  effectDurationMs: 8000
+  fieldDurationMs: 8000
+  cooldownMs: 9500
+  windupMs: 950
   accuracy: 95
   rangeClass: 1
   shape: 10
-  baseRangeMm: 8000
+  baseRangeMm: 12000
   movement: 0
   origin: 0
   star: 3
   polarity: 0
   hasDowngraded: 1
-  downPower: 74
-  downCooldownMs: -1
-  downAccuracy: -1
+  downPower: 78
+  downCooldownMs: 11000
+  downAccuracy: 90
   downHasEffect: 1
   downEffect:
-    type: 12
+    type: 1
     anyElement: 0
-    element: 0
-    delta: 0
+    element: 9
+    delta: -8
     percent: 0
     maxStacks: 1
     anyAilment: 0
-    ailment: 9
-    buildup: 20
-  downEffectDurationMs: -1
+    ailment: 0
+    buildup: 0
+  downEffectDurationMs: 6000
   effectChance: 100
   selfCostHpPercent: 0
-  selfEffects: []
-  selfEffectDurationMs: 0
-  downEffectChance: 70
+  selfEffects:
+  - type: 0
+    anyElement: 0
+    element: 9
+    delta: 15
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  - type: 2
+    anyElement: 0
+    element: 9
+    delta: -10
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  selfEffectDurationMs: 8000
+  downEffectChance: 80
   downSelfCostHpPercent: -1
-  downHasSelfEffects: 0
-  downSelfEffects: []
-  downSelfEffectDurationMs: -1
+  downHasSelfEffects: 1
+  downSelfEffects:
+  - type: 0
+    anyElement: 0
+    element: 9
+    delta: 8
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  downSelfEffectDurationMs: 6000

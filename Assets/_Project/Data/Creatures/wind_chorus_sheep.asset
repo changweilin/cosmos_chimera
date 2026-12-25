@@ -27,7 +27,7 @@ MonoBehaviour:
     weight: 1
   evolvesTo: {fileID: 0}
   overloadOf: {fileID: 0}
-  overloadForm: {fileID: 11400000, guid: 172b682d332a53342a800e727db96900, type: 2}
+  overloadForm: {fileID: 0}
   evolutionLevel: 0
   evolutionMaterials: []
   resist: 5f0000005f0000005f0000005f0000005f000000500000009600000050000000780000005f000000
@@ -55,4 +55,4 @@ MonoBehaviour:
     A \u5B99\u7378\uFF0C\u4EE5\u9F4A\u9CF4\u98A8\u8072\u64F4\u6563\u7FA4\u9AD4\u6307\u4EE4\",\"palette\":\"\u8C61\u7259\u5976\u6CB9\u3001\u70AD\u9801\u5CA9\u3001\u53E4\u9285\u91D1\u3001\u6DF1\u7DCB\u7D05\",\"faction\":\"black_hole_party\"}"
   needsSensitivityReview: 0
   mythic: 0
-  affixCategory: 0
+  affixCategory: 3

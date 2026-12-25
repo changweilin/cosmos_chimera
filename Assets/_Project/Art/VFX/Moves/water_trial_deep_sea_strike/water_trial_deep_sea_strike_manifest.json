@@ -1,0 +1,34 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "water_trial_deep_sea_strike",
+  "star": 1,
+  "element": "water",
+  "aoe_shape": "line",
+  "qa_status": "PASS",
+  "missing": [],
+  "node_attribute_verified": true,
+  "metrics": {
+    "fbx_kb": 196.56,
+    "fbx_bytes": 201276,
+    "fbx_min_required_kb": 45.0,
+    "mesh_count": 20,
+    "mesh_min_required": 16,
+    "total_vertices": 2324,
+    "total_triangles": 4536,
+    "node_attribute_count": 3
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_node_attribute": "PASS"
+  },
+  "deliverables": {
+    "fbx": "water_trial_deep_sea_strike_vfx.fbx",
+    "spec": "water_trial_deep_sea_strike_spec.json",
+    "manifest": "water_trial_deep_sea_strike_manifest.json"
+  }
+}

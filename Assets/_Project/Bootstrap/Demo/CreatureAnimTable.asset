@@ -6287,7 +6287,7 @@ MonoBehaviour:
       gripMode: two_handed
       requiredClipCount: 28
     - stage: 3
-      creatureId: earth_overload_yoke_colossus
+      creatureId: earth_overload_yoke_titan
       glbFileName: line_earth_yoke_steed_model_form4.glb
       clipPrefix: cr_overload_
       gripAnimId: grip_anim_two_handed

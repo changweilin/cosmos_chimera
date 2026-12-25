@@ -9408,18 +9408,18 @@
         },
         {
           "stage": "overload",
-          "creature_id": "earth_overload_yoke_colossus",
+          "creature_id": "earth_overload_yoke_titan",
           "zh-TW": {
             "name": "超載風車巨軛馬",
-            "codex_basic": "黑洞黨所屬宙獸（超載階），黑洞黨一般成員 Grade A 宙獸，重裝運輸與堅韌推進主力。"
+            "codex_basic": "超載態全身岩殼外皮與熔金風車巨軛共鳴，踏地即可掀起震裂大地的重壓衝擊。"
           },
           "en": {
-            "name": "Overload Yoke Colossus",
-            "codex_basic": "A overload-stage Black Hole Party creature from the line_earth_yoke_steed evolution line."
+            "name": "Overload Yoke Titan",
+            "codex_basic": "In overload state its layered stone carapace resonates with a molten-gold windmill yoke, unleashing earth-splitting shockwaves with every stomp."
           },
           "ja": {
             "name": "過負荷風車巨軛馬",
-            "codex_basic": "ブラックホール党所属の宙獣（過負荷体）。"
+            "codex_basic": "過負荷形態で全身の岩殻外皮と熔金の風車巨軛が共鳴し、ひと踏みで大地を揺るがす重圧衝撃を巻き起こす。"
           }
         }
       ]

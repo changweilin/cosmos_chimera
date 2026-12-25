@@ -1,0 +1,50 @@
+{
+  "zh-TW": {
+    "trait.trait_bh_singularity_decree.name": "奇點定局諭令",
+    "trait.trait_bh_singularity_decree.desc": "常駐提升影屬專精與命中，並縮短冰屬招式冷卻，穩定掌控全域棋局。",
+    "trait.trait_bh_vanguard_mobilize.name": "前線號角動員",
+    "trait.trait_bh_vanguard_mobilize.desc": "登場時吹響動員號角，短時間提升火屬專精與移動速度以搶佔先手。",
+    "trait.trait_bh_ration_lock.name": "配給鎖印韌體",
+    "trait.trait_bh_ration_lock.desc": "受擊後強化格擋減傷與失衡抗性上限，如玄鐵官印般不動如山。",
+    "trait.trait_bh_chronicle_redact.name": "星史塗銷脈動",
+    "trait.trait_bh_chronicle_redact.desc": "施放水屬招式後激發雷屬專精並延伸射程，串聯深淵墨潮與塗銷雷束。",
+    "trait.trait_bh_panoptic_stealth.name": "暗域全息匿行",
+    "trait.trait_bh_panoptic_stealth.desc": "與隊友換位時進入全息匿蹤態，短時間提高閃避率與暴擊率。",
+    "trait.trait_bh_endless_yoke.name": "不懈負軛之志",
+    "trait.trait_bh_endless_yoke.desc": "生命低於 50% 時激發苦力耐力，提升土屬抗性與失衡容量。",
+    "trait.trait_bh_chorus_echo.name": "齊鳴合唱迴聲",
+    "trait.trait_bh_chorus_echo.desc": "施放風屬招式後產生齊鳴迴聲，縮短風屬冷卻並提升命中率。"
+  },
+  "en": {
+    "trait.trait_bh_singularity_decree.name": "Singularity Decree",
+    "trait.trait_bh_singularity_decree.desc": "Passively boosts shadow mastery and accuracy while reducing ice move cooldowns.",
+    "trait.trait_bh_vanguard_mobilize.name": "Vanguard Mobilize",
+    "trait.trait_bh_vanguard_mobilize.desc": "On summon, rallies with a warhorn to boost fire mastery and movement speed.",
+    "trait.trait_bh_ration_lock.name": "Ration Lock",
+    "trait.trait_bh_ration_lock.desc": "After taking a hit, boosts block damage reduction and stagger capacity.",
+    "trait.trait_bh_chronicle_redact.name": "Chronicle Redact",
+    "trait.trait_bh_chronicle_redact.desc": "Using a water move surges thunder mastery and extends attack range.",
+    "trait.trait_bh_panoptic_stealth.name": "Panoptic Stealth",
+    "trait.trait_bh_panoptic_stealth.desc": "Swapping with an ally grants holographic stealth, raising evasion and crit rate.",
+    "trait.trait_bh_endless_yoke.name": "Endless Yoke",
+    "trait.trait_bh_endless_yoke.desc": "Below 50% HP, hardens resolve to boost earth resistance and stagger capacity.",
+    "trait.trait_bh_chorus_echo.name": "Chorus Echo",
+    "trait.trait_bh_chorus_echo.desc": "Using a wind move creates a resonant echo that lowers wind cooldowns and boosts accuracy."
+  },
+  "ja": {
+    "trait.trait_bh_singularity_decree.name": "特異点定局諭令",
+    "trait.trait_bh_singularity_decree.desc": "常時、影熟練と命中を高め、氷技のクールダウンを短縮して盤面を支配する。",
+    "trait.trait_bh_vanguard_mobilize.name": "前線ラッパ動員",
+    "trait.trait_bh_vanguard_mobilize.desc": "召喚時に動員ラッパを鳴らし、一定時間、火熟練と移動速度を上昇させる。",
+    "trait.trait_bh_ration_lock.name": "配給鎖印の強固",
+    "trait.trait_bh_ration_lock.desc": "被弾後、ガード軽減率と体幹上限を高め、玄鉄の官印のごとく踏みとどまる。",
+    "trait.trait_bh_chronicle_redact.name": "星史塗消の脈動",
+    "trait.trait_bh_chronicle_redact.desc": "水技の発動後、雷熟練と射程を強化し、墨潮と塗消雷撃を連動させる。",
+    "trait.trait_bh_panoptic_stealth.name": "暗域ホロ潜行",
+    "trait.trait_bh_panoptic_stealth.desc": "味方との交代時にホロ潜行へ移行し、回避率と会心率を一時上昇させる。",
+    "trait.trait_bh_endless_yoke.name": "不屈の重軛",
+    "trait.trait_bh_endless_yoke.desc": "HP50%未満で不屈の耐力を発揮し、土耐性と体幹上限を高める。",
+    "trait.trait_bh_chorus_echo.name": "斉鳴合唱の残響",
+    "trait.trait_bh_chorus_echo.desc": "風技の発動後に共鳴残響を生み、風クールダウン短縮と命中上昇を得る。"
+  }
+}

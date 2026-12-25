@@ -1,0 +1,42 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "shadow_abyss_blood_pact",
+  "star": 2,
+  "element": "shadow",
+  "kind": "damage",
+  "polarity": "yin",
+  "shape": "arc",
+  "qa_status": "PASS",
+  "missing": [],
+  "node_attribute_verified": true,
+  "metrics": {
+    "fbx_bytes": 148204,
+    "fbx_kb": 144.73,
+    "spec_bytes": 2611,
+    "mesh_count": 18,
+    "total_vertices": 1942,
+    "total_triangles": 3736,
+    "node_attribute_count": 3,
+    "footer_magic_ok": true,
+    "footer_zero_block_ok": true,
+    "header_version": 7400,
+    "footer_version": 7400,
+    "manifest_bytes": 1097
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_node_attribute": "PASS",
+    "gate_fbx74_footer": "PASS"
+  },
+  "deliverables": {
+    "fbx": "shadow_abyss_blood_pact_vfx.fbx",
+    "spec": "shadow_abyss_blood_pact_spec.json",
+    "manifest": "shadow_abyss_blood_pact_manifest.json"
+  }
+}

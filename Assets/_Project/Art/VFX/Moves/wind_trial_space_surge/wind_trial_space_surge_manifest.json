@@ -1,0 +1,34 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "wind_trial_space_surge",
+  "star": 2,
+  "element": "wind",
+  "aoe_shape": "line",
+  "qa_status": "PASS",
+  "missing": [],
+  "node_attribute_verified": true,
+  "metrics": {
+    "fbx_kb": 236.68,
+    "fbx_bytes": 242364,
+    "fbx_min_required_kb": 45.0,
+    "mesh_count": 24,
+    "mesh_min_required": 16,
+    "total_vertices": 2766,
+    "total_triangles": 5400,
+    "node_attribute_count": 3
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_node_attribute": "PASS"
+  },
+  "deliverables": {
+    "fbx": "wind_trial_space_surge_vfx.fbx",
+    "spec": "wind_trial_space_surge_spec.json",
+    "manifest": "wind_trial_space_surge_manifest.json"
+  }
+}

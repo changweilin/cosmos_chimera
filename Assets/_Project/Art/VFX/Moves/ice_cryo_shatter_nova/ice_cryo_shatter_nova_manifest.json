@@ -1,0 +1,42 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "ice_cryo_shatter_nova",
+  "star": 2,
+  "element": "ice",
+  "kind": "damage",
+  "polarity": "yin",
+  "shape": "burst",
+  "qa_status": "PASS",
+  "missing": [],
+  "node_attribute_verified": true,
+  "metrics": {
+    "fbx_bytes": 148716,
+    "fbx_kb": 145.23,
+    "spec_bytes": 2680,
+    "mesh_count": 20,
+    "total_vertices": 1432,
+    "total_triangles": 2812,
+    "node_attribute_count": 3,
+    "footer_magic_ok": true,
+    "footer_zero_block_ok": true,
+    "header_version": 7400,
+    "footer_version": 7400,
+    "manifest_bytes": 1088
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_node_attribute": "PASS",
+    "gate_fbx74_footer": "PASS"
+  },
+  "deliverables": {
+    "fbx": "ice_cryo_shatter_nova_vfx.fbx",
+    "spec": "ice_cryo_shatter_nova_spec.json",
+    "manifest": "ice_cryo_shatter_nova_manifest.json"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "thunder_fulgurite_pierce",
+  "title_en": "Thunder Fulgurite Pierce",
+  "tier": "★1",
+  "star": 1,
+  "kind": "damage",
+  "polarity": "yang",
+  "power": 46,
+  "hit_rate_pct": 95,
+  "element": "thunder",
+  "range_class": "mid",
+  "targeting_mode": "single",
+  "aoe_shape": "line",
+  "raw_shape": "line",
+  "range_m": 12.0,
+  "movement": "none",
+  "windup_ms": 400,
+  "cooldown_ms": 2400,
+  "effect_type": "self_buff_or_damage",
+  "motif": "雷系 line 動態幾何（12.0m／damage／★1）",
+  "logic_and_color_audit": {
+    "targeting_mode": "single",
+    "aoe_shape": "line",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#1B1730",
+      "#4B3B94",
+      "#FACC15",
+      "#FEF9C3"
+    ],
+    "forbidden_colors": [
+      "泥褐",
+      "翠綠",
+      "粉紅"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 4,
+      "end_frame": 36,
+      "alpha": 0.22,
+      "tint_hex": "#1B1730"
+    },
+    "camera": {
+      "fov_punch_start_frame": 8,
+      "fov_delta_deg": -3.2,
+      "shake_frame": 18,
+      "shake_amplitude": 0.16,
+      "shake_duration_ms": 120
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 16,
+      "duck_ms": 60,
+      "impact_boom_frame": 18,
+      "afterglow_frame": 34
+    }
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "up_axis": "Y",
+    "forward_axis": "+Z",
+    "fps": 30,
+    "duration_sec": 1.6,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts_count": 18,
+    "mesh_parts": [
+      "thunder_fulgurite_pierce_AnchorRing_Outer",
+      "thunder_fulgurite_pierce_AnchorRing_Inner",
+      "thunder_fulgurite_pierce_LanceCore_1",
+      "thunder_fulgurite_pierce_LanceCore_2",
+      "thunder_fulgurite_pierce_LanceCore_3",
+      "thunder_fulgurite_pierce_LanceCore_4",
+      "thunder_fulgurite_pierce_LanceCore_5",
+      "thunder_fulgurite_pierce_LanceCore_6",
+      "thunder_fulgurite_pierce_LanceCore_7",
+      "thunder_fulgurite_pierce_LanceCore_8",
+      "thunder_fulgurite_pierce_LanceCore_9",
+      "thunder_fulgurite_pierce_LanceCore_10",
+      "thunder_fulgurite_pierce_SlipRing_1",
+      "thunder_fulgurite_pierce_SlipRing_2",
+      "thunder_fulgurite_pierce_SlipRing_3",
+      "thunder_fulgurite_pierce_SlipRing_4",
+      "thunder_fulgurite_pierce_SlipRing_5",
+      "thunder_fulgurite_pierce_SlipRing_6"
+    ]
+  }
+}

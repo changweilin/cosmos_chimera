@@ -13,6 +13,7 @@
     "spec": "light_photon_flash_spec.json",
     "prompt": "light_photon_flash.prompt.md"
   },
+  "missing": [],
   "fbx_verification": {
     "valid": true,
     "version": 7400,
@@ -20,18 +21,27 @@
     "footer_zero_block_ok": true,
     "footer_magic_ok": true,
     "unity_z_aligned": true,
-    "footer_bytes": 175,
-    "size_bytes": 118220,
-    "mesh_count": 16
+    "root_rot_y_deg": -90.0,
+    "all_geometries_have_material": true,
+    "all_curves_have_key_attrs": true,
+    "all_models_shading_bool_ok": true,
+    "references_null_ok": true,
+    "footer_bytes": 171,
+    "size_bytes": 146572,
+    "mesh_count": 16,
+    "node_attribute_count": 1
   },
   "qa_metrics": {
     "whiteout_pct": 0.0,
-    "fbx_kb": 115.4,
+    "fbx_kb": 143.1,
     "gif_kb": 637.5
   },
-  "sync_revision": "T1-05_fbx74_patch_20261208",
+  "sync_revision": "P5-12-A1_fbx74_rev80_upgrade_20261223",
   "file_sizes_bytes": {
-    "fbx": 118220,
+    "fbx": 146572,
     "gif": 652775
-  }
+  },
+  "fbx_bytes": 146572,
+  "fbx_kb": 143.1,
+  "node_attribute_verified": true
 }

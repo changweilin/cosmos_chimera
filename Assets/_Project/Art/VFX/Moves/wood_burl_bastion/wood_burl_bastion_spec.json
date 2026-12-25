@@ -1,0 +1,99 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "wood_burl_bastion",
+  "title_en": "Wood Burl Bastion",
+  "tier": "★1",
+  "star": 1,
+  "kind": "effect",
+  "polarity": "status",
+  "power": 0,
+  "hit_rate_pct": 100,
+  "element": "wood",
+  "range_class": "mid",
+  "targeting_mode": "single",
+  "aoe_shape": "single_ally",
+  "raw_shape": "ally",
+  "range_m": 12.0,
+  "movement": "none",
+  "windup_ms": 200,
+  "cooldown_ms": 8500,
+  "effect_type": "stagger_capacity_mod_percent",
+  "motif": "木系 ally 動態幾何（12.0m／effect／★1）",
+  "logic_and_color_audit": {
+    "targeting_mode": "single",
+    "aoe_shape": "single_ally",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#162E1E",
+      "#2F6B3A",
+      "#68B357",
+      "#D9C373"
+    ],
+    "forbidden_colors": [
+      "霓虹粉",
+      "純藍",
+      "亮白"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "start_frame": 4,
+      "end_frame": 36,
+      "alpha": 0.22,
+      "tint_hex": "#162E1E"
+    },
+    "camera": {
+      "fov_punch_start_frame": 8,
+      "fov_delta_deg": -3.2,
+      "shake_frame": 18,
+      "shake_amplitude": 0.16,
+      "shake_duration_ms": 120
+    },
+    "audio_sync": {
+      "charge_frame": 2,
+      "hitstop_duck_frame": 16,
+      "duck_ms": 60,
+      "impact_boom_frame": 18,
+      "afterglow_frame": 34
+    }
+  },
+  "geometry": {
+    "fbx_version": "7.4 Binary",
+    "up_axis": "Y",
+    "forward_axis": "+Z",
+    "fps": 30,
+    "duration_sec": 1.6,
+    "carrier_scale": {
+      "player_scale": 0.65,
+      "XS": 0.8,
+      "S": 0.9,
+      "M": 1.0,
+      "L": 1.15,
+      "XL": 1.35
+    },
+    "mesh_parts_count": 18,
+    "mesh_parts": [
+      "wood_burl_bastion_AnchorRing_Outer",
+      "wood_burl_bastion_AnchorRing_Inner",
+      "wood_burl_bastion_AllyBeacon_Core",
+      "wood_burl_bastion_AllyHalo_Vertical",
+      "wood_burl_bastion_LinkRibbon_1",
+      "wood_burl_bastion_LinkRibbon_2",
+      "wood_burl_bastion_LinkRibbon_3",
+      "wood_burl_bastion_LinkRibbon_4",
+      "wood_burl_bastion_LinkRibbon_5",
+      "wood_burl_bastion_LinkRibbon_6",
+      "wood_burl_bastion_LinkRibbon_7",
+      "wood_burl_bastion_LinkRibbon_8",
+      "wood_burl_bastion_SalveSpire_1",
+      "wood_burl_bastion_SalveSpire_2",
+      "wood_burl_bastion_SalveSpire_3",
+      "wood_burl_bastion_SalveSpire_4",
+      "wood_burl_bastion_SalveSpire_5",
+      "wood_burl_bastion_SalveSpire_6"
+    ]
+  }
+}

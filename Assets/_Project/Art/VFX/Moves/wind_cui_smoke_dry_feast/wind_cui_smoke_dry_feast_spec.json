@@ -1,0 +1,138 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "wind_cui_smoke_dry_feast",
+  "title_zh": "煙燻風乾・盛宴（★2）",
+  "title_en": "Smoke Dry Feast",
+  "tier": "★2",
+  "star": 2,
+  "role_tier": "料理技藝 (★2)",
+  "power": 58,
+  "hit_rate_pct": 85,
+  "element": "wind",
+  "archetype": "long_arc",
+  "polarity": "yang",
+  "kind": "both",
+  "targeting_mode": "aoe",
+  "aoe_shape": "arc",
+  "range_m": 24.0,
+  "windup_ms": 600,
+  "cooldown_ms": 4400,
+  "effect": {
+    "type": "range_mod_percent",
+    "params": {
+      "delta": -18
+    }
+  },
+  "motif": "燻煙氣流與乾風羽扇＋arc（24.0m／range_mod_percent）",
+  "aligned_theme": "Wind × arc × Smoke Dry",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "arc",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#064E3B",
+      "#0D9488",
+      "#5EEAD4",
+      "#ECFEFF"
+    ],
+    "forbidden_colors": [
+      "赤紅",
+      "熔岩橙",
+      "重泥褐"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.14,
+      "tint_hex": "#064E3B",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -2.0,
+      "shake_amplitude": 0.138,
+      "shake_duration_ms": 220,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 360,
+      "release_cue_ms": 600,
+      "impact_peak_cue_ms": 1176,
+      "afterglow_cue_ms": 1722
+    }
+  },
+  "geometry": {
+    "mesh_count": 20,
+    "mesh_names": [
+      "SmokeDry_SweepArc_1",
+      "SmokeDry_SweepArc_2",
+      "SmokeDry_SweepArc_3",
+      "SmokeDry_SweepArc_4",
+      "SmokeDry_JetStream_1",
+      "SmokeDry_JetStream_2",
+      "SmokeDry_JetStream_3",
+      "SmokeDry_JetStream_4",
+      "SmokeDry_JetStream_5",
+      "SmokeDry_JetStream_6",
+      "SmokeDry_SpiceShard_1",
+      "SmokeDry_SpiceShard_2",
+      "SmokeDry_SpiceShard_3",
+      "SmokeDry_SpiceShard_4",
+      "SmokeDry_OriginBowl",
+      "SmokeDry_OriginRing",
+      "SmokeDry_OuterWaveRim",
+      "SmokeDry_CrestStarburst",
+      "SmokeDry_UpperHelixL",
+      "SmokeDry_UpperHelixR"
+    ],
+    "total_vertices": 1300,
+    "total_triangles": 2476,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "unity_up_axis": "+Y",
+    "node_attribute_verified": true,
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 2.1,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 42,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.18
+  },
+  "uniqueness_audit": {
+    "motif_signature": "燻煙氣流與乾風羽扇＋arc（24.0m／range_mod_percent）",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "none"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "fbx_kb": 146.53,
+    "fbx_bytes": 150044,
+    "fbx_valid": true,
+    "node_attribute_count": 1,
+    "unity_z_aligned": true,
+    "footer_bytes": 163,
+    "generated_date": "2026-12-21"
+  }
+}

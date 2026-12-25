@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_chronicle_redaction_bar
   element: 7
   kind: 2
-  power: 110
+  power: 90
   hasEffect: 1
   effect:
     type: 12
@@ -29,20 +29,20 @@ MonoBehaviour:
     buildup: 45
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 5600
-  windupMs: 420
-  accuracy: 95
+  cooldownMs: 7500
+  windupMs: 700
+  accuracy: 94
   rangeClass: 2
   shape: 0
-  baseRangeMm: 7500
+  baseRangeMm: 16500
   movement: 0
   origin: 0
   star: 2
   polarity: 0
   hasDowngraded: 1
-  downPower: 60
-  downCooldownMs: -1
-  downAccuracy: -1
+  downPower: 62
+  downCooldownMs: 8500
+  downAccuracy: 88
   downHasEffect: 1
   downEffect:
     type: 12
@@ -53,13 +53,13 @@ MonoBehaviour:
     maxStacks: 1
     anyAilment: 0
     ailment: 7
-    buildup: 20
+    buildup: 25
   downEffectDurationMs: -1
-  effectChance: 100
+  effectChance: 90
   selfCostHpPercent: 0
   selfEffects: []
   selfEffectDurationMs: 0
-  downEffectChance: 70
+  downEffectChance: 75
   downSelfCostHpPercent: -1
   downHasSelfEffects: 0
   downSelfEffects: []

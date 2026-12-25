@@ -3,13 +3,13 @@
   "task_id": "P5-12-BLACKHOLE-DATA",
   "baseline_commit": "1f9a3a11",
   "counts_per_locale": {
-    "creatures": 76,
+    "creatures": 75,
     "moves": 22,
     "relations": 38,
     "blackhole_grunts": 40,
     "blackhole_leaders": 5,
     "amateur_battlers": 60,
-    "total": 241
+    "total": 240
   },
   "locales": {
     "zh-TW": {
@@ -340,11 +340,6 @@
           "name": "風車苦力挽馬",
           "codex_basic": "黑洞黨所屬宙獸（成年階），黑洞黨一般成員 Grade A 宙獸，重裝運輸與堅韌推進主力。",
           "codex_complete": "風車苦力挽馬：繪本寓言蒙眼重型挽馬 × 雕木青銅四葉風車肩軛與緋紅挽帶。"
-        },
-        "earth_overload_yoke_colossus": {
-          "name": "超載風車巨軛馬",
-          "codex_basic": "黑洞黨所屬宙獸（超載階），黑洞黨一般成員 Grade A 宙獸，重裝運輸與堅韌推進主力。",
-          "codex_complete": "超載風車巨軛馬：繪本寓言蒙眼重型挽馬 × 雕木青銅四葉風車肩軛與緋紅挽帶。"
         }
       },
       "moves": {
@@ -1877,11 +1872,6 @@
           "name": "Windmill Draft Steed",
           "codex_basic": "A adult-stage Black Hole Party creature from the line_earth_yoke_steed evolution line.",
           "codex_complete": "Windmill Draft Steed represents the adult form of line_earth_yoke_steed."
-        },
-        "earth_overload_yoke_colossus": {
-          "name": "Overload Yoke Colossus",
-          "codex_basic": "A overload-stage Black Hole Party creature from the line_earth_yoke_steed evolution line.",
-          "codex_complete": "Overload Yoke Colossus represents the overload form of line_earth_yoke_steed."
         }
       },
       "moves": {
@@ -3414,11 +3404,6 @@
           "name": "風車挽馬",
           "codex_basic": "ブラックホール党所属の宙獣（成体）。",
           "codex_complete": "風車挽馬（line_earth_yoke_steed系統・成体）。"
-        },
-        "earth_overload_yoke_colossus": {
-          "name": "過負荷風車巨軛馬",
-          "codex_basic": "ブラックホール党所属の宙獣（過負荷体）。",
-          "codex_complete": "過負荷風車巨軛馬（line_earth_yoke_steed系統・過負荷体）。"
         }
       },
       "moves": {

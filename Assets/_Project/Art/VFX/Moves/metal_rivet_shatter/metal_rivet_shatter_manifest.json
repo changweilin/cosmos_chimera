@@ -1,0 +1,42 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "policy_compliance": "POLICY-3D-PIPELINE-20261215",
+  "move_id": "metal_rivet_shatter",
+  "star": 1,
+  "element": "metal",
+  "kind": "both",
+  "polarity": "yang",
+  "shape": "front",
+  "qa_status": "PASS",
+  "missing": [],
+  "node_attribute_verified": true,
+  "metrics": {
+    "fbx_bytes": 160556,
+    "fbx_kb": 156.79,
+    "spec_bytes": 2566,
+    "mesh_count": 18,
+    "total_vertices": 1852,
+    "total_triangles": 3568,
+    "node_attribute_count": 3,
+    "footer_magic_ok": true,
+    "footer_zero_block_ok": true,
+    "header_version": 7400,
+    "footer_version": 7400,
+    "manifest_bytes": 1081
+  },
+  "gates": {
+    "gate_a1_fbx_mesh": "PASS",
+    "gate_a3_aoe_logic": "PASS",
+    "gate_a4_element_color": "PASS",
+    "gate_u_uniqueness": "PASS",
+    "gate_c_cinematic_cues": "PASS",
+    "gate_s_carrier_scale": "PASS",
+    "gate_node_attribute": "PASS",
+    "gate_fbx74_footer": "PASS"
+  },
+  "deliverables": {
+    "fbx": "metal_rivet_shatter_vfx.fbx",
+    "spec": "metal_rivet_shatter_spec.json",
+    "manifest": "metal_rivet_shatter_manifest.json"
+  }
+}

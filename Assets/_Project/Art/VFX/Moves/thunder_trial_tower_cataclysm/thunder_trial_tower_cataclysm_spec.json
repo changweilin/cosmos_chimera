@@ -1,0 +1,130 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "thunder_trial_tower_cataclysm",
+  "title_zh": "雷系領域陣法（★3）",
+  "title_en": "Thunder Trial Tower Cataclysm",
+  "tier": "★3",
+  "star": 3,
+  "role_tier": "試煉首領/黑洞黨 (★3)",
+  "power": 118,
+  "hit_rate_pct": 91,
+  "element": "thunder",
+  "archetype": "long_field",
+  "polarity": "yang",
+  "targeting_mode": "aoe",
+  "aoe_shape": "field",
+  "range_m": 17.0,
+  "windup_ms": 920,
+  "cooldown_ms": 9800,
+  "motif": "高塔電弧線圈與折線雷霆尖矛＋領域陣法（17.0m／resist_mod）",
+  "aligned_theme": "Thunder × field × resist_mod",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "field",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#172554",
+      "#1D4ED8",
+      "#3B82F6",
+      "#FDE047"
+    ],
+    "forbidden_colors": [
+      "濁褐",
+      "暗綠",
+      "粉紅"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": true,
+      "dim_factor": 0.28,
+      "tint_hex": "#172554",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -5.4,
+      "shake_amplitude": 0.2,
+      "shake_duration_ms": 310,
+      "hitstop_frames_at_20fps": 2
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 552,
+      "release_cue_ms": 920,
+      "impact_peak_cue_ms": 1280,
+      "afterglow_cue_ms": 1804
+    }
+  },
+  "geometry": {
+    "mesh_count": 21,
+    "mesh_names": [
+      "VoltSpire_OuterOctagonalSeal",
+      "VoltSpire_InnerGearMatrix",
+      "VoltSpire_CentralMonolith",
+      "VoltSpire_CrownHaloStar",
+      "VoltSpire_HoverLockRing_1",
+      "VoltSpire_HoverLockRing_2",
+      "VoltSpire_HoverLockRing_3",
+      "VoltSpire_PerimeterPylon_1",
+      "VoltSpire_PerimeterPylon_2",
+      "VoltSpire_PerimeterPylon_3",
+      "VoltSpire_PerimeterPylon_4",
+      "VoltSpire_PerimeterPylon_5",
+      "VoltSpire_PerimeterPylon_6",
+      "VoltSpire_DomainArc_1",
+      "VoltSpire_DomainArc_2",
+      "VoltSpire_OrbitShard_1",
+      "VoltSpire_OrbitShard_2",
+      "VoltSpire_OrbitShard_3",
+      "VoltSpire_OrbitShard_4",
+      "VoltSpire_OrbitShard_5",
+      "VoltSpire_OrbitShard_6"
+    ],
+    "total_vertices": 1868,
+    "total_triangles": 3656,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "node_attribute_verified": true,
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 2.2,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 44,
+    "hitstop_frames": 2,
+    "peak_t_sec": 1.28
+  },
+  "uniqueness_audit": {
+    "motif_signature": "高塔電弧線圈與折線雷霆尖矛＋領域陣法（17.0m／resist_mod）",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "none"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "fbx_kb": 173.29,
+    "fbx_bytes": 177452,
+    "fbx_valid": true,
+    "node_attribute_count": 3,
+    "unity_z_aligned": true,
+    "footer_bytes": 175,
+    "generated_date": "2026-12-21"
+  }
+}

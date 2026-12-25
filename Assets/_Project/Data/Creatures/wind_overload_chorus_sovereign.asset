@@ -15,44 +15,41 @@ MonoBehaviour:
   id: wind_overload_chorus_sovereign
   lineId: line_wind_chorus_sheep
   stage: 3
-  sizeClass: 3
-  aiStyle: 0
+  sizeClass: 2
+  aiStyle: 3
   bodyPlan: 1
   niches:
   - niche: {fileID: 11400000, guid: 9fd3058dca385024dbecd2ddf984508e, type: 2}
-    weight: 4
-  - niche: {fileID: 11400000, guid: b2a8acbba631c7645a9702d3cb8661a4, type: 2}
+    weight: 5
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
     weight: 2
-  - niche: {fileID: 11400000, guid: 9216dda9f0376f0458aa0e121efef433, type: 2}
-    weight: 1
   evolvesTo: {fileID: 0}
-  overloadOf: {fileID: 11400000, guid: 5ff29e3ee3872b94baaa07cd08967db3, type: 2}
+  overloadOf: {fileID: 11400000, guid: 607e10bee1d569f47be3ba473bec37dc, type: 2}
   overloadForm: {fileID: 0}
   evolutionLevel: 0
   evolutionMaterials: []
-  resist: 5f0000005f0000005f0000005f0000005f000000500000009600000050000000780000005f000000
+  resist: 640000006e00000064000000460000006400000064000000820000004b0000006400000073000000
   mastery:
+  - element: 1
+    value: 80
   - element: 6
     value: 125
-  - element: 8
-    value: 110
   - element: 9
-    value: 65
+    value: 95
   stats:
-    hp: 124
-    speed: 122
-    yinAtk: 139
-    yangAtk: 91
-    yinDef: 134
-    yangDef: 110
-  signatureMove: {fileID: 11400000, guid: 31b6c58821d9f8d4d88973349d1e239e, type: 2}
-  trait: {fileID: 11400000, guid: 8a457f2327d7b6748951f20b45cd9a28, type: 2}
+    hp: 120
+    speed: 117
+    yinAtk: 123
+    yangAtk: 75
+    yinDef: 117
+    yangDef: 96
+  signatureMove: {fileID: 11400000, guid: 478f59cf58ec19b47aff245da30d8910, type: 2}
+  trait: {fileID: 11400000, guid: 8131231e4fd7aae4b8267d03a73191fb, type: 2}
   fieldUtility: 0
-  conceptJson: "{\"base\":\"\u7E6A\u672C\u5BD3\u8A00\u8499\u773C\u5408\u5531\u7DBF\u7F8A
-    \xD7 \u53E4\u9285\u64F4\u97F3\u7F8A\u89D2\u8207\u5171\u9CF4\u7267\u9234\u5149\u8F2A\",\"stage_look\":\"\u8D85\u8F09\u9F4A\u9CF4\u5408\u5531\u7F8A\uFF1A\u7E6A\u672C\u5BD3\u8A00\u8499\u773C\u5408\u5531\u7DBF\u7F8A
-    \xD7 \u53E4\u9285\u64F4\u97F3\u7F8A\u89D2\u8207\u5171\u9CF4\u7267\u9234\u5149\u8F2A\uFF08overload
-    \u578B\u614B\uFF09\",\"role\":\"\u9ED1\u6D1E\u9EE8\u4E00\u822C\u6210\u54E1 Grade
-    A \u5B99\u7378\uFF0C\u4EE5\u9F4A\u9CF4\u98A8\u8072\u64F4\u6563\u7FA4\u9AD4\u6307\u4EE4\",\"palette\":\"\u8C61\u7259\u5976\u6CB9\u3001\u70AD\u9801\u5CA9\u3001\u53E4\u9285\u91D1\u3001\u6DF1\u7DCB\u7D05\",\"faction\":\"black_hole_party\"}"
+  conceptJson: "{\"name_zh\":\"\u8D85\u8F09\u9F4A\u9CF4\u5408\u5531\u7F8A\",\"name_en\":\"Overload
+    Chorus Sovereign\",\"name_ja\":\"\u904E\u8CA0\u8377\u6589\u9CF4\u5408\u5531\u7F8A\",\"faction\":\"black_hole_party\",\"paired_character_id\":null,\"no_weapon_verified\":true}"
   needsSensitivityReview: 0
   mythic: 0
-  affixCategory: 0
+  affixCategory: 3

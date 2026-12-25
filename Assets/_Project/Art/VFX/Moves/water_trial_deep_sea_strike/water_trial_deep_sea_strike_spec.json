@@ -1,0 +1,129 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "water_trial_deep_sea_strike",
+  "title_zh": "水系貫穿直線（★1）",
+  "title_en": "Water Trial Deep Sea Strike",
+  "tier": "★1",
+  "star": 1,
+  "role_tier": "試煉首領/黑洞黨 (★1)",
+  "power": 64,
+  "hit_rate_pct": 95,
+  "element": "water",
+  "archetype": "mid_line",
+  "polarity": "yin",
+  "targeting_mode": "aoe",
+  "aoe_shape": "line",
+  "range_m": 10.5,
+  "windup_ms": 580,
+  "cooldown_ms": 4900,
+  "motif": "深海渦流弧幕與高壓水刃螺旋＋貫穿直線（10.5m／soaked）",
+  "aligned_theme": "Water × line × soaked",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "line",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#042F2E",
+      "#0E7490",
+      "#06B6D4",
+      "#A5F3FC"
+    ],
+    "forbidden_colors": [
+      "赤紅",
+      "熔岩橙",
+      "枯褐"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.14,
+      "tint_hex": "#042F2E",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -1.8,
+      "shake_amplitude": 0.12,
+      "shake_duration_ms": 210,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 348,
+      "release_cue_ms": 580,
+      "impact_peak_cue_ms": 1040,
+      "afterglow_cue_ms": 1476
+    }
+  },
+  "geometry": {
+    "mesh_count": 20,
+    "mesh_names": [
+      "AbyssalTide_GroundRail_1",
+      "AbyssalTide_GroundRail_2",
+      "AbyssalTide_CoreBeamRibbon",
+      "AbyssalTide_HelixStream_1",
+      "AbyssalTide_HelixStream_2",
+      "AbyssalTide_ApertureRing_1",
+      "AbyssalTide_ApertureRing_2",
+      "AbyssalTide_ApertureRing_3",
+      "AbyssalTide_ApertureRing_4",
+      "AbyssalTide_ApertureRing_5",
+      "AbyssalTide_LanceShard_1",
+      "AbyssalTide_LanceShard_2",
+      "AbyssalTide_LanceShard_3",
+      "AbyssalTide_LanceShard_4",
+      "AbyssalTide_LanceShard_5",
+      "AbyssalTide_LanceShard_6",
+      "AbyssalTide_LanceShard_7",
+      "AbyssalTide_LanceShard_8",
+      "AbyssalTide_ImpactStarburst",
+      "AbyssalTide_MuzzleCrescentRift"
+    ],
+    "total_vertices": 2324,
+    "total_triangles": 4536,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "node_attribute_verified": true,
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.04
+  },
+  "uniqueness_audit": {
+    "motif_signature": "深海渦流弧幕與高壓水刃螺旋＋貫穿直線（10.5m／soaked）",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "none"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "fbx_kb": 196.56,
+    "fbx_bytes": 201276,
+    "fbx_valid": true,
+    "node_attribute_count": 3,
+    "unity_z_aligned": true,
+    "footer_bytes": 175,
+    "generated_date": "2026-12-21"
+  }
+}

@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: earth_overload_yoke_titan
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: earth_overload_yoke_titan
+  lineId: line_earth_yoke_steed
+  stage: 3
+  sizeClass: 3
+  aiStyle: 2
+  bodyPlan: 1
+  niches:
+  - niche: {fileID: 11400000, guid: 9fd3058dca385024dbecd2ddf984508e, type: 2}
+    weight: 5
+  - niche: {fileID: 11400000, guid: 13c0a69aeebcda348bb767dacc987105, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 11400000, guid: 0109c5d8fbdd1234cb8e38be7aa2cfc6, type: 2}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 73000000460000004b0000006e000000820000006400000064000000640000006400000064000000
+  mastery:
+  - element: 0
+    value: 95
+  - element: 1
+    value: 80
+  - element: 4
+    value: 125
+  stats:
+    hp: 159
+    speed: 108
+    yinAtk: 76
+    yangAtk: 147
+    yinDef: 97
+    yangDef: 133
+  signatureMove: {fileID: 11400000, guid: 346f370eed553c74b939724eedf4288d, type: 2}
+  trait: {fileID: 11400000, guid: 90ba240651ea78e4dbd1079d2ac6ef65, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"name_zh\":\"\u8D85\u8F09\u98A8\u8ECA\u5DE8\u8EDB\u99AC\",\"name_en\":\"Overload
+    Yoke Titan\",\"name_ja\":\"\u904E\u8CA0\u8377\u98A8\u8ECA\u5DE8\u8EDB\u99AC\",\"faction\":\"black_hole_party\",\"paired_character_id\":null,\"no_weapon_verified\":true}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 2

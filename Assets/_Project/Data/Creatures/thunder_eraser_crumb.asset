@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: thunder_eraser_crumb
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: thunder_eraser_crumb
+  lineId: line_water_abyssal_kraken
+  stage: 0
+  sizeClass: 0
+  aiStyle: 0
+  bodyPlan: 10
+  niches:
+  - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
+    weight: 5
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 11400000, guid: 30c96a396da17a94bac823edb8def204, type: 2}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 25
+  evolutionMaterials:
+  - element: 2
+    tier: 1
+    qty: 3
+  resist: 64000000460000007d000000640000004b0000006e00000064000000780000006400000064000000
+  mastery:
+  - element: 2
+    value: 125
+  - element: 7
+    value: 110
+  - element: 9
+    value: 65
+  stats:
+    hp: 68
+    speed: 56
+    yinAtk: 77
+    yangAtk: 36
+    yinDef: 67
+    yangDef: 56
+  signatureMove: {fileID: 11400000, guid: 7e47d18b37126f041b2480a51712dd30, type: 2}
+  trait: {fileID: 11400000, guid: 91fc8ae9407c8d24fa3e35b8c99ad551, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"name_zh\":\"\u6DF1\u6DF5\u5E7C\u89F8\u7AE0\",\"name_en\":\"Abyssal
+    Tentacub\",\"name_ja\":\"\u6DF1\u6DF5\u5E7C\u89E6\u30BF\u30B3\",\"faction\":\"black_hole_party\",\"paired_character_id\":\"chr_blackhole_leader_tech\",\"no_weapon_verified\":true}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 3

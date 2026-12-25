@@ -1,0 +1,128 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "ice_trial_ice_cap_strike",
+  "title_zh": "冰系橫掃弧刃（★1）",
+  "title_en": "Ice Trial Ice Cap Strike",
+  "tier": "★1",
+  "star": 1,
+  "role_tier": "試煉首領/黑洞黨 (★1)",
+  "power": 64,
+  "hit_rate_pct": 95,
+  "element": "ice",
+  "archetype": "melee_sweep",
+  "polarity": "yin",
+  "targeting_mode": "aoe",
+  "aoe_shape": "sweep",
+  "range_m": 6.5,
+  "windup_ms": 580,
+  "cooldown_ms": 4800,
+  "motif": "萬年玄冰晶柱與霜棱折光環＋橫掃弧刃（6.5m／frostbite）",
+  "aligned_theme": "Ice × sweep × frostbite",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "sweep",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#0C2340",
+      "#0369A1",
+      "#38BDF8",
+      "#E0F2FE"
+    ],
+    "forbidden_colors": [
+      "熔岩橙",
+      "泥褐",
+      "暗紅"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.14,
+      "tint_hex": "#0C2340",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -1.8,
+      "shake_amplitude": 0.12,
+      "shake_duration_ms": 210,
+      "hitstop_frames_at_20fps": 0
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 348,
+      "release_cue_ms": 580,
+      "impact_peak_cue_ms": 1040,
+      "afterglow_cue_ms": 1476
+    }
+  },
+  "geometry": {
+    "mesh_count": 19,
+    "mesh_names": [
+      "GlacialPrism_GroundFanWarning",
+      "GlacialPrism_SweepArc_Tier1",
+      "GlacialPrism_SweepArc_Tier2",
+      "GlacialPrism_SweepArc_Tier3",
+      "GlacialPrism_EdgeBlade_1",
+      "GlacialPrism_EdgeBlade_2",
+      "GlacialPrism_EdgeBlade_3",
+      "GlacialPrism_EdgeBlade_4",
+      "GlacialPrism_SweepShard_1",
+      "GlacialPrism_SweepShard_2",
+      "GlacialPrism_SweepShard_3",
+      "GlacialPrism_SweepShard_4",
+      "GlacialPrism_SweepShard_5",
+      "GlacialPrism_SweepShard_6",
+      "GlacialPrism_SweepShard_7",
+      "GlacialPrism_SweepShard_8",
+      "GlacialPrism_HitStarburst_1",
+      "GlacialPrism_HitStarburst_2",
+      "GlacialPrism_CrownSigilGear"
+    ],
+    "total_vertices": 1594,
+    "total_triangles": 3048,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "node_attribute_verified": true,
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 1.8,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 36,
+    "hitstop_frames": 0,
+    "peak_t_sec": 1.04
+  },
+  "uniqueness_audit": {
+    "motif_signature": "萬年玄冰晶柱與霜棱折光環＋橫掃弧刃（6.5m／frostbite）",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "none"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "fbx_kb": 147.71,
+    "fbx_bytes": 151260,
+    "fbx_valid": true,
+    "node_attribute_count": 3,
+    "unity_z_aligned": true,
+    "footer_bytes": 173,
+    "generated_date": "2026-12-21"
+  }
+}

@@ -11,3 +11,6 @@ light_aureole_halo
 
 # 2026-12-07 (Drive starter redesign): replaced by line_fire_runepanda to avoid fox archetype duplication with starter_sun_line.
 line_fire_runefox
+# 2026-12-26 (P5-13 rev 72 / rev 81 sign-off): earth_overload_yoke_colossus replaced by earth_overload_yoke_titan; line_wood_rafflesia_walker moved to Drive _deprecated/.
+earth_overload_yoke_colossus
+line_wood_rafflesia_walker

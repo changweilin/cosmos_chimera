@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: thunder_chronicle_eraser
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: thunder_chronicle_eraser
+  lineId: line_water_abyssal_kraken
+  stage: 2
+  sizeClass: 2
+  aiStyle: 0
+  bodyPlan: 10
+  niches:
+  - niche: {fileID: 11400000, guid: 5451e6421171ca84295dc28c1c201efd, type: 2}
+    weight: 5
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 0}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 11400000, guid: e52ebf90c0934ed43a5724339c984fe0, type: 2}
+  evolutionLevel: 0
+  evolutionMaterials: []
+  resist: 64000000460000007d000000640000004b0000006e00000064000000780000006400000064000000
+  mastery:
+  - element: 2
+    value: 125
+  - element: 7
+    value: 110
+  - element: 9
+    value: 65
+  stats:
+    hp: 91
+    speed: 75
+    yinAtk: 103
+    yangAtk: 48
+    yinDef: 89
+    yangDef: 74
+  signatureMove: {fileID: 11400000, guid: 27f9c8e3021959e49ae3b5a5ea02c4bb, type: 2}
+  trait: {fileID: 11400000, guid: 91fc8ae9407c8d24fa3e35b8c99ad551, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"name_zh\":\"\u820A\u6DF5\u53E4\u795E\u7AE0\",\"name_en\":\"Abyssal
+    Chronicle Kraken\",\"name_ja\":\"\u65E7\u6DF5\u53E4\u795E\u30AF\u30E9\u30FC\u30B1\u30F3\",\"faction\":\"black_hole_party\",\"paired_character_id\":\"chr_blackhole_leader_tech\",\"no_weapon_verified\":true}"
+  needsSensitivityReview: 0
+  mythic: 0
+  affixCategory: 3

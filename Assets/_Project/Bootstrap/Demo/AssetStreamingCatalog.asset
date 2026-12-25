@@ -1893,28 +1893,56 @@ MonoBehaviour:
     stage: 0
     assetPath: Assets/_Project/Art/Creatures/line_earth_yoke_steed/line_earth_yoke_steed_model_form1.glb
     bundleName: creatures/line_earth_yoke_steed.bundle
-    estimatedBytes: 1108260
+    estimatedBytes: 1108430
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_earth_yoke_steed
     stage: 1
     assetPath: Assets/_Project/Art/Creatures/line_earth_yoke_steed/line_earth_yoke_steed_model_form2.glb
     bundleName: creatures/line_earth_yoke_steed.bundle
-    estimatedBytes: 1309270
+    estimatedBytes: 1309430
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_earth_yoke_steed
     stage: 2
     assetPath: Assets/_Project/Art/Creatures/line_earth_yoke_steed/line_earth_yoke_steed_model_form3.glb
     bundleName: creatures/line_earth_yoke_steed.bundle
-    estimatedBytes: 1736750
+    estimatedBytes: 1736910
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_earth_yoke_steed
     stage: 3
     assetPath: Assets/_Project/Art/Creatures/line_earth_yoke_steed/line_earth_yoke_steed_model_form4.glb
     bundleName: creatures/line_earth_yoke_steed.bundle
-    estimatedBytes: 2467730
+    estimatedBytes: 2467890
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_earth_yurt_tortoise
+    stage: 0
+    assetPath: Assets/_Project/Art/Creatures/line_earth_yurt_tortoise/line_earth_yurt_tortoise_model_form1.glb
+    bundleName: creatures/line_earth_yurt_tortoise.bundle
+    estimatedBytes: 1198170
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_earth_yurt_tortoise
+    stage: 1
+    assetPath: Assets/_Project/Art/Creatures/line_earth_yurt_tortoise/line_earth_yurt_tortoise_model_form2.glb
+    bundleName: creatures/line_earth_yurt_tortoise.bundle
+    estimatedBytes: 1742490
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_earth_yurt_tortoise
+    stage: 2
+    assetPath: Assets/_Project/Art/Creatures/line_earth_yurt_tortoise/line_earth_yurt_tortoise_model_form3.glb
+    bundleName: creatures/line_earth_yurt_tortoise.bundle
+    estimatedBytes: 2773720
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_earth_yurt_tortoise
+    stage: 3
+    assetPath: Assets/_Project/Art/Creatures/line_earth_yurt_tortoise/line_earth_yurt_tortoise_model_form4.glb
+    bundleName: creatures/line_earth_yurt_tortoise.bundle
+    estimatedBytes: 4096750
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_fire_baobabhearth
@@ -2085,6 +2113,34 @@ MonoBehaviour:
     estimatedBytes: 3319600
     naturalHeightM: 1
     naturalMinY: 0
+  - lineId: line_fire_vinyl_crab
+    stage: 0
+    assetPath: Assets/_Project/Art/Creatures/line_fire_vinyl_crab/line_fire_vinyl_crab_model_form1.glb
+    bundleName: creatures/line_fire_vinyl_crab.bundle
+    estimatedBytes: 1030990
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_fire_vinyl_crab
+    stage: 1
+    assetPath: Assets/_Project/Art/Creatures/line_fire_vinyl_crab/line_fire_vinyl_crab_model_form2.glb
+    bundleName: creatures/line_fire_vinyl_crab.bundle
+    estimatedBytes: 1336460
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_fire_vinyl_crab
+    stage: 2
+    assetPath: Assets/_Project/Art/Creatures/line_fire_vinyl_crab/line_fire_vinyl_crab_model_form3.glb
+    bundleName: creatures/line_fire_vinyl_crab.bundle
+    estimatedBytes: 1872130
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_fire_vinyl_crab
+    stage: 3
+    assetPath: Assets/_Project/Art/Creatures/line_fire_vinyl_crab/line_fire_vinyl_crab_model_form4.glb
+    bundleName: creatures/line_fire_vinyl_crab.bundle
+    estimatedBytes: 2692450
+    naturalHeightM: 1
+    naturalMinY: 0
   - lineId: line_ice_chimejelly
     stage: 0
     assetPath: Assets/_Project/Art/Creatures/line_ice_chimejelly/line_ice_chimejelly_model_form1.glb
@@ -2139,6 +2195,34 @@ MonoBehaviour:
     assetPath: Assets/_Project/Art/Creatures/line_ice_driftvessel/line_ice_driftvessel_model_form4.glb
     bundleName: creatures/line_ice_driftvessel.bundle
     estimatedBytes: 2127030
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_ice_lichen_fungus
+    stage: 0
+    assetPath: Assets/_Project/Art/Creatures/line_ice_lichen_fungus/line_ice_lichen_fungus_model_form1.glb
+    bundleName: creatures/line_ice_lichen_fungus.bundle
+    estimatedBytes: 950860
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_ice_lichen_fungus
+    stage: 1
+    assetPath: Assets/_Project/Art/Creatures/line_ice_lichen_fungus/line_ice_lichen_fungus_model_form2.glb
+    bundleName: creatures/line_ice_lichen_fungus.bundle
+    estimatedBytes: 1310050
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_ice_lichen_fungus
+    stage: 2
+    assetPath: Assets/_Project/Art/Creatures/line_ice_lichen_fungus/line_ice_lichen_fungus_model_form3.glb
+    bundleName: creatures/line_ice_lichen_fungus.bundle
+    estimatedBytes: 1961180
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_ice_lichen_fungus
+    stage: 3
+    assetPath: Assets/_Project/Art/Creatures/line_ice_lichen_fungus/line_ice_lichen_fungus_model_form4.glb
+    bundleName: creatures/line_ice_lichen_fungus.bundle
+    estimatedBytes: 3153770
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_ice_prism_narwhal
@@ -2365,6 +2449,34 @@ MonoBehaviour:
     estimatedBytes: 2376700
     naturalHeightM: 1
     naturalMinY: 0
+  - lineId: line_light_vitrail_moth
+    stage: 0
+    assetPath: Assets/_Project/Art/Creatures/line_light_vitrail_moth/line_light_vitrail_moth_model_form1.glb
+    bundleName: creatures/line_light_vitrail_moth.bundle
+    estimatedBytes: 880880
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_light_vitrail_moth
+    stage: 1
+    assetPath: Assets/_Project/Art/Creatures/line_light_vitrail_moth/line_light_vitrail_moth_model_form2.glb
+    bundleName: creatures/line_light_vitrail_moth.bundle
+    estimatedBytes: 1185870
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_light_vitrail_moth
+    stage: 2
+    assetPath: Assets/_Project/Art/Creatures/line_light_vitrail_moth/line_light_vitrail_moth_model_form3.glb
+    bundleName: creatures/line_light_vitrail_moth.bundle
+    estimatedBytes: 1706260
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_light_vitrail_moth
+    stage: 3
+    assetPath: Assets/_Project/Art/Creatures/line_light_vitrail_moth/line_light_vitrail_moth_model_form4.glb
+    bundleName: creatures/line_light_vitrail_moth.bundle
+    estimatedBytes: 2743680
+    naturalHeightM: 1
+    naturalMinY: 0
   - lineId: line_metal_abacuscrab
     stage: 0
     assetPath: Assets/_Project/Art/Creatures/line_metal_abacuscrab/line_metal_abacuscrab_model_form1.glb
@@ -2397,28 +2509,28 @@ MonoBehaviour:
     stage: 0
     assetPath: Assets/_Project/Art/Creatures/line_metal_anvil_rhino/line_metal_anvil_rhino_model_form1.glb
     bundleName: creatures/line_metal_anvil_rhino.bundle
-    estimatedBytes: 1161710
+    estimatedBytes: 1161870
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_metal_anvil_rhino
     stage: 1
     assetPath: Assets/_Project/Art/Creatures/line_metal_anvil_rhino/line_metal_anvil_rhino_model_form2.glb
     bundleName: creatures/line_metal_anvil_rhino.bundle
-    estimatedBytes: 1535630
+    estimatedBytes: 1535770
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_metal_anvil_rhino
     stage: 2
     assetPath: Assets/_Project/Art/Creatures/line_metal_anvil_rhino/line_metal_anvil_rhino_model_form3.glb
     bundleName: creatures/line_metal_anvil_rhino.bundle
-    estimatedBytes: 2069880
+    estimatedBytes: 2070040
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_metal_anvil_rhino
     stage: 3
     assetPath: Assets/_Project/Art/Creatures/line_metal_anvil_rhino/line_metal_anvil_rhino_model_form4.glb
     bundleName: creatures/line_metal_anvil_rhino.bundle
-    estimatedBytes: 3034840
+    estimatedBytes: 3035000
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_metal_citadelbull
@@ -2761,28 +2873,28 @@ MonoBehaviour:
     stage: 0
     assetPath: Assets/_Project/Art/Creatures/line_shadow_event_horizon_hyena/line_shadow_event_horizon_hyena_model_form1.glb
     bundleName: creatures/line_shadow_event_horizon_hyena.bundle
-    estimatedBytes: 1148020
+    estimatedBytes: 1148160
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_shadow_event_horizon_hyena
     stage: 1
     assetPath: Assets/_Project/Art/Creatures/line_shadow_event_horizon_hyena/line_shadow_event_horizon_hyena_model_form2.glb
     bundleName: creatures/line_shadow_event_horizon_hyena.bundle
-    estimatedBytes: 1484660
+    estimatedBytes: 1484800
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_shadow_event_horizon_hyena
     stage: 2
     assetPath: Assets/_Project/Art/Creatures/line_shadow_event_horizon_hyena/line_shadow_event_horizon_hyena_model_form3.glb
     bundleName: creatures/line_shadow_event_horizon_hyena.bundle
-    estimatedBytes: 1903320
+    estimatedBytes: 1904300
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_shadow_event_horizon_hyena
     stage: 3
     assetPath: Assets/_Project/Art/Creatures/line_shadow_event_horizon_hyena/line_shadow_event_horizon_hyena_model_form4.glb
     bundleName: creatures/line_shadow_event_horizon_hyena.bundle
-    estimatedBytes: 2912740
+    estimatedBytes: 2913750
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_shadow_false_scale
@@ -3063,6 +3175,34 @@ MonoBehaviour:
     assetPath: Assets/_Project/Art/Creatures/line_thunder_aurora_lynx/line_thunder_aurora_lynx_model_form4.glb
     bundleName: creatures/line_thunder_aurora_lynx.bundle
     estimatedBytes: 1652060
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_thunder_djembe_ram
+    stage: 0
+    assetPath: Assets/_Project/Art/Creatures/line_thunder_djembe_ram/line_thunder_djembe_ram_model_form1.glb
+    bundleName: creatures/line_thunder_djembe_ram.bundle
+    estimatedBytes: 1635000
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_thunder_djembe_ram
+    stage: 1
+    assetPath: Assets/_Project/Art/Creatures/line_thunder_djembe_ram/line_thunder_djembe_ram_model_form2.glb
+    bundleName: creatures/line_thunder_djembe_ram.bundle
+    estimatedBytes: 1919510
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_thunder_djembe_ram
+    stage: 2
+    assetPath: Assets/_Project/Art/Creatures/line_thunder_djembe_ram/line_thunder_djembe_ram_model_form3.glb
+    bundleName: creatures/line_thunder_djembe_ram.bundle
+    estimatedBytes: 2324990
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_thunder_djembe_ram
+    stage: 3
+    assetPath: Assets/_Project/Art/Creatures/line_thunder_djembe_ram/line_thunder_djembe_ram_model_form4.glb
+    bundleName: creatures/line_thunder_djembe_ram.bundle
+    estimatedBytes: 2466180
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_thunder_kotoeel
@@ -3457,6 +3597,34 @@ MonoBehaviour:
     estimatedBytes: 4334660
     naturalHeightM: 1
     naturalMinY: 0
+  - lineId: line_water_chinampa_axolotl
+    stage: 0
+    assetPath: Assets/_Project/Art/Creatures/line_water_chinampa_axolotl/line_water_chinampa_axolotl_model_form1.glb
+    bundleName: creatures/line_water_chinampa_axolotl.bundle
+    estimatedBytes: 1054660
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_water_chinampa_axolotl
+    stage: 1
+    assetPath: Assets/_Project/Art/Creatures/line_water_chinampa_axolotl/line_water_chinampa_axolotl_model_form2.glb
+    bundleName: creatures/line_water_chinampa_axolotl.bundle
+    estimatedBytes: 1308520
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_water_chinampa_axolotl
+    stage: 2
+    assetPath: Assets/_Project/Art/Creatures/line_water_chinampa_axolotl/line_water_chinampa_axolotl_model_form3.glb
+    bundleName: creatures/line_water_chinampa_axolotl.bundle
+    estimatedBytes: 1716040
+    naturalHeightM: 1
+    naturalMinY: 0
+  - lineId: line_water_chinampa_axolotl
+    stage: 3
+    assetPath: Assets/_Project/Art/Creatures/line_water_chinampa_axolotl/line_water_chinampa_axolotl_model_form4.glb
+    bundleName: creatures/line_water_chinampa_axolotl.bundle
+    estimatedBytes: 2350770
+    naturalHeightM: 1
+    naturalMinY: 0
   - lineId: line_water_lotus_manatee
     stage: 0
     assetPath: Assets/_Project/Art/Creatures/line_water_lotus_manatee/line_water_lotus_manatee_model_form1.glb
@@ -3573,28 +3741,28 @@ MonoBehaviour:
     stage: 0
     assetPath: Assets/_Project/Art/Creatures/line_wind_chorus_sheep/line_wind_chorus_sheep_model_form1.glb
     bundleName: creatures/line_wind_chorus_sheep.bundle
-    estimatedBytes: 1010990
+    estimatedBytes: 1011970
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_wind_chorus_sheep
     stage: 1
     assetPath: Assets/_Project/Art/Creatures/line_wind_chorus_sheep/line_wind_chorus_sheep_model_form2.glb
     bundleName: creatures/line_wind_chorus_sheep.bundle
-    estimatedBytes: 1301010
+    estimatedBytes: 1301990
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_wind_chorus_sheep
     stage: 2
     assetPath: Assets/_Project/Art/Creatures/line_wind_chorus_sheep/line_wind_chorus_sheep_model_form3.glb
     bundleName: creatures/line_wind_chorus_sheep.bundle
-    estimatedBytes: 1807960
+    estimatedBytes: 1808940
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_wind_chorus_sheep
     stage: 3
     assetPath: Assets/_Project/Art/Creatures/line_wind_chorus_sheep/line_wind_chorus_sheep_model_form4.glb
     bundleName: creatures/line_wind_chorus_sheep.bundle
-    estimatedBytes: 2517360
+    estimatedBytes: 2518340
     naturalHeightM: 1
     naturalMinY: 0
   - lineId: line_wind_cipher_chameleon
@@ -4046,6 +4214,19 @@ MonoBehaviour:
     naturalHeightM: 1
     naturalMinY: 0
   moveVfx:
+  - moveId: earth_bedrock_brace
+    assetPath: Assets/_Project/Art/VFX/Moves/earth_bedrock_brace/earth_bedrock_brace_vfx.fbx
+    bundleName: vfx/earth_bedrock_brace.bundle
+    estimatedBytes: 521560
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: earth_boulder_roll
     assetPath: Assets/_Project/Art/VFX/Moves/earth_boulder_roll/earth_boulder_roll_vfx.fbx
     bundleName: vfx/earth_boulder_roll.bundle
@@ -4062,10 +4243,88 @@ MonoBehaviour:
   - moveId: earth_conduit_collapse
     assetPath: Assets/_Project/Art/VFX/Moves/earth_conduit_collapse/earth_conduit_collapse_vfx.fbx
     bundleName: vfx/earth_conduit_collapse.bundle
-    estimatedBytes: 218648
+    estimatedBytes: 449624
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: front
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: earth_cui_harvest_crops_feast
+    assetPath: Assets/_Project/Art/VFX/Moves/earth_cui_harvest_crops_feast/earth_cui_harvest_crops_feast_vfx.fbx
+    bundleName: vfx/earth_cui_harvest_crops_feast.bundle
+    estimatedBytes: 676920
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_burst
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: earth_cui_harvest_crops_infuse
+    assetPath: Assets/_Project/Art/VFX/Moves/earth_cui_harvest_crops_infuse/earth_cui_harvest_crops_infuse_vfx.fbx
+    bundleName: vfx/earth_cui_harvest_crops_infuse.bundle
+    estimatedBytes: 671928
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_line
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: earth_cui_harvest_crops_prep
+    assetPath: Assets/_Project/Art/VFX/Moves/earth_cui_harvest_crops_prep/earth_cui_harvest_crops_prep_vfx.fbx
+    bundleName: vfx/earth_cui_harvest_crops_prep.bundle
+    estimatedBytes: 571864
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_sweep
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: earth_cui_produce_milk_feast
+    assetPath: Assets/_Project/Art/VFX/Moves/earth_cui_produce_milk_feast/earth_cui_produce_milk_feast_vfx.fbx
+    bundleName: vfx/earth_cui_produce_milk_feast.bundle
+    estimatedBytes: 677112
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_field
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: earth_cui_produce_milk_infuse
+    assetPath: Assets/_Project/Art/VFX/Moves/earth_cui_produce_milk_infuse/earth_cui_produce_milk_infuse_vfx.fbx
+    bundleName: vfx/earth_cui_produce_milk_infuse.bundle
+    estimatedBytes: 601976
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_self
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: earth_cui_produce_milk_prep
+    assetPath: Assets/_Project/Art/VFX/Moves/earth_cui_produce_milk_prep/earth_cui_produce_milk_prep_vfx.fbx
+    bundleName: vfx/earth_cui_produce_milk_prep.bundle
+    estimatedBytes: 571640
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_front
     scaleXS: 0.8
     scaleS: 0.9
     scaleM: 1
@@ -4189,6 +4448,19 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: earth_obsidian_shard_slash
+    assetPath: Assets/_Project/Art/VFX/Moves/earth_obsidian_shard_slash/earth_obsidian_shard_slash_vfx.fbx
+    bundleName: vfx/earth_obsidian_shard_slash.bundle
+    estimatedBytes: 585336
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: earth_pebble_shot
     assetPath: Assets/_Project/Art/VFX/Moves/earth_pebble_shot/earth_pebble_shot_vfx.fbx
     bundleName: vfx/earth_pebble_shot.bundle
@@ -4231,7 +4503,7 @@ MonoBehaviour:
   - moveId: earth_ration_seal_tribunal
     assetPath: Assets/_Project/Art/VFX/Moves/earth_ration_seal_tribunal/earth_ration_seal_tribunal_vfx.fbx
     bundleName: vfx/earth_ration_seal_tribunal.bundle
-    estimatedBytes: 247064
+    estimatedBytes: 525240
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: mid_field
@@ -4345,6 +4617,19 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: earth_tectonic_anvil_field
+    assetPath: Assets/_Project/Art/VFX/Moves/earth_tectonic_anvil_field/earth_tectonic_anvil_field_vfx.fbx
+    bundleName: vfx/earth_tectonic_anvil_field.bundle
+    estimatedBytes: 579384
+    durationSec: 2.1
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: earth_tectonic_lance
     assetPath: Assets/_Project/Art/VFX/Moves/earth_tectonic_lance/earth_tectonic_lance_vfx.fbx
     bundleName: vfx/earth_tectonic_lance.bundle
@@ -4384,6 +4669,58 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: earth_trial_cave_cataclysm
+    assetPath: Assets/_Project/Art/VFX/Moves/earth_trial_cave_cataclysm/earth_trial_cave_cataclysm_vfx.fbx
+    bundleName: vfx/earth_trial_cave_cataclysm.bundle
+    estimatedBytes: 703352
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_field
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: earth_trial_cave_strike
+    assetPath: Assets/_Project/Art/VFX/Moves/earth_trial_cave_strike/earth_trial_cave_strike_vfx.fbx
+    bundleName: vfx/earth_trial_cave_strike.bundle
+    estimatedBytes: 669560
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_burst
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: earth_trial_cave_surge
+    assetPath: Assets/_Project/Art/VFX/Moves/earth_trial_cave_surge/earth_trial_cave_surge_vfx.fbx
+    bundleName: vfx/earth_trial_cave_surge.bundle
+    estimatedBytes: 655128
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_cone
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: earth_tunnel_collapse
+    assetPath: Assets/_Project/Art/VFX/Moves/earth_tunnel_collapse/earth_tunnel_collapse_vfx.fbx
+    bundleName: vfx/earth_tunnel_collapse.bundle
+    estimatedBytes: 555960
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_cone
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: fire_ash_fan
     assetPath: Assets/_Project/Art/VFX/Moves/fire_ash_fan/fire_ash_fan_vfx.fbx
     bundleName: vfx/fire_ash_fan.bundle
@@ -4462,6 +4799,58 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: fire_concussive_flare
+    assetPath: Assets/_Project/Art/VFX/Moves/fire_concussive_flare/fire_concussive_flare_vfx.fbx
+    bundleName: vfx/fire_concussive_flare.bundle
+    estimatedBytes: 639160
+    durationSec: 2.1
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: fire_cui_cook_fire_feast
+    assetPath: Assets/_Project/Art/VFX/Moves/fire_cui_cook_fire_feast/fire_cui_cook_fire_feast_vfx.fbx
+    bundleName: vfx/fire_cui_cook_fire_feast.bundle
+    estimatedBytes: 601944
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_ally
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: fire_cui_cook_fire_infuse
+    assetPath: Assets/_Project/Art/VFX/Moves/fire_cui_cook_fire_infuse/fire_cui_cook_fire_infuse_vfx.fbx
+    bundleName: vfx/fire_cui_cook_fire_infuse.bundle
+    estimatedBytes: 676600
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_burst
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: fire_cui_cook_fire_prep
+    assetPath: Assets/_Project/Art/VFX/Moves/fire_cui_cook_fire_prep/fire_cui_cook_fire_prep_vfx.fbx
+    bundleName: vfx/fire_cui_cook_fire_prep.bundle
+    estimatedBytes: 571544
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_front
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: fire_ember_carpet
     assetPath: Assets/_Project/Art/VFX/Moves/fire_ember_carpet/fire_ember_carpet_vfx.fbx
     bundleName: vfx/fire_ember_carpet.bundle
@@ -4527,6 +4916,19 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: fire_kiln_overheat
+    assetPath: Assets/_Project/Art/VFX/Moves/fire_kiln_overheat/fire_kiln_overheat_vfx.fbx
+    bundleName: vfx/fire_kiln_overheat.bundle
+    estimatedBytes: 521464
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: fire_kindle_ward
     assetPath: Assets/_Project/Art/VFX/Moves/fire_kindle_ward/fire_kindle_ward_vfx.fbx
     bundleName: vfx/fire_kindle_ward.bundle
@@ -4582,7 +4984,7 @@ MonoBehaviour:
   - moveId: fire_mobilization_siren_edict
     assetPath: Assets/_Project/Art/VFX/Moves/fire_mobilization_siren_edict/fire_mobilization_siren_edict_vfx.fbx
     bundleName: vfx/fire_mobilization_siren_edict.bundle
-    estimatedBytes: 446680
+    estimatedBytes: 731160
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: mid_burst
@@ -4647,7 +5049,7 @@ MonoBehaviour:
   - moveId: fire_siren_heatwave
     assetPath: Assets/_Project/Art/VFX/Moves/fire_siren_heatwave/fire_siren_heatwave_vfx.fbx
     bundleName: vfx/fire_siren_heatwave.bundle
-    estimatedBytes: 254840
+    estimatedBytes: 489976
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: burst
@@ -4722,6 +5124,58 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: fire_thermite_lunge
+    assetPath: Assets/_Project/Art/VFX/Moves/fire_thermite_lunge/fire_thermite_lunge_vfx.fbx
+    bundleName: vfx/fire_thermite_lunge.bundle
+    estimatedBytes: 514680
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: fire_trial_volcano_cataclysm
+    assetPath: Assets/_Project/Art/VFX/Moves/fire_trial_volcano_cataclysm/fire_trial_volcano_cataclysm_vfx.fbx
+    bundleName: vfx/fire_trial_volcano_cataclysm.bundle
+    estimatedBytes: 915032
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_burst
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: fire_trial_volcano_strike
+    assetPath: Assets/_Project/Art/VFX/Moves/fire_trial_volcano_strike/fire_trial_volcano_strike_vfx.fbx
+    bundleName: vfx/fire_trial_volcano_strike.bundle
+    estimatedBytes: 555480
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_cone
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: fire_trial_volcano_surge
+    assetPath: Assets/_Project/Art/VFX/Moves/fire_trial_volcano_surge/fire_trial_volcano_surge_vfx.fbx
+    bundleName: vfx/fire_trial_volcano_surge.bundle
+    estimatedBytes: 843032
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_line
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: ice_antler_javelin
     assetPath: Assets/_Project/Art/VFX/Moves/ice_antler_javelin/ice_antler_javelin_vfx.fbx
     bundleName: vfx/ice_antler_javelin.bundle
@@ -4787,10 +5241,101 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: ice_cryo_shatter_nova
+    assetPath: Assets/_Project/Art/VFX/Moves/ice_cryo_shatter_nova/ice_cryo_shatter_nova_vfx.fbx
+    bundleName: vfx/ice_cryo_shatter_nova.bundle
+    estimatedBytes: 639128
+    durationSec: 2.1
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: ice_cui_chill_brew_feast
+    assetPath: Assets/_Project/Art/VFX/Moves/ice_cui_chill_brew_feast/ice_cui_chill_brew_feast_vfx.fbx
+    bundleName: vfx/ice_cui_chill_brew_feast.bundle
+    estimatedBytes: 671768
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_line
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: ice_cui_chill_brew_infuse
+    assetPath: Assets/_Project/Art/VFX/Moves/ice_cui_chill_brew_infuse/ice_cui_chill_brew_infuse_vfx.fbx
+    bundleName: vfx/ice_cui_chill_brew_infuse.bundle
+    estimatedBytes: 601944
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_ally
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: ice_cui_chill_brew_prep
+    assetPath: Assets/_Project/Art/VFX/Moves/ice_cui_chill_brew_prep/ice_cui_chill_brew_prep_vfx.fbx
+    bundleName: vfx/ice_cui_chill_brew_prep.bundle
+    estimatedBytes: 604568
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_arc
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: ice_cui_freeze_prep_feast
+    assetPath: Assets/_Project/Art/VFX/Moves/ice_cui_freeze_prep_feast/ice_cui_freeze_prep_feast_vfx.fbx
+    bundleName: vfx/ice_cui_freeze_prep_feast.bundle
+    estimatedBytes: 676568
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_burst
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: ice_cui_freeze_prep_infuse
+    assetPath: Assets/_Project/Art/VFX/Moves/ice_cui_freeze_prep_infuse/ice_cui_freeze_prep_infuse_vfx.fbx
+    bundleName: vfx/ice_cui_freeze_prep_infuse.bundle
+    estimatedBytes: 596344
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_sweep
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: ice_cui_freeze_prep_prep
+    assetPath: Assets/_Project/Art/VFX/Moves/ice_cui_freeze_prep_prep/ice_cui_freeze_prep_prep_vfx.fbx
+    bundleName: vfx/ice_cui_freeze_prep_prep.bundle
+    estimatedBytes: 604600
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_cone
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: ice_entropy_shatter
     assetPath: Assets/_Project/Art/VFX/Moves/ice_entropy_shatter/ice_entropy_shatter_vfx.fbx
     bundleName: vfx/ice_entropy_shatter.bundle
-    estimatedBytes: 223832
+    estimatedBytes: 458040
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: arc
@@ -4885,6 +5430,19 @@ MonoBehaviour:
     durationSec: 1.8
     baseRangeM: 2.4
     archetype: melee_burst
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: ice_glaze_focus
+    assetPath: Assets/_Project/Art/VFX/Moves/ice_glaze_focus/ice_glaze_focus_vfx.fbx
+    bundleName: vfx/ice_glaze_focus.bundle
+    estimatedBytes: 521240
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
     scaleXS: 0.8
     scaleS: 0.9
     scaleM: 1
@@ -5021,6 +5579,19 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: ice_serrated_icicle_sweep
+    assetPath: Assets/_Project/Art/VFX/Moves/ice_serrated_icicle_sweep/ice_serrated_icicle_sweep_vfx.fbx
+    bundleName: vfx/ice_serrated_icicle_sweep.bundle
+    estimatedBytes: 585400
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: ice_shard_flurry
     assetPath: Assets/_Project/Art/VFX/Moves/ice_shard_flurry/ice_shard_flurry_vfx.fbx
     bundleName: vfx/ice_shard_flurry.bundle
@@ -5034,6 +5605,45 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: ice_trial_ice_cap_cataclysm
+    assetPath: Assets/_Project/Art/VFX/Moves/ice_trial_ice_cap_cataclysm/ice_trial_ice_cap_cataclysm_vfx.fbx
+    bundleName: vfx/ice_trial_ice_cap_cataclysm.bundle
+    estimatedBytes: 702968
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_field
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: ice_trial_ice_cap_strike
+    assetPath: Assets/_Project/Art/VFX/Moves/ice_trial_ice_cap_strike/ice_trial_ice_cap_strike_vfx.fbx
+    bundleName: vfx/ice_trial_ice_cap_strike.bundle
+    estimatedBytes: 590840
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_sweep
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: ice_trial_ice_cap_surge
+    assetPath: Assets/_Project/Art/VFX/Moves/ice_trial_ice_cap_surge/ice_trial_ice_cap_surge_vfx.fbx
+    bundleName: vfx/ice_trial_ice_cap_surge.bundle
+    estimatedBytes: 654712
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_cone
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: ice_tundra_expanse
     assetPath: Assets/_Project/Art/VFX/Moves/ice_tundra_expanse/ice_tundra_expanse_vfx.fbx
     bundleName: vfx/ice_tundra_expanse.bundle
@@ -5050,7 +5660,7 @@ MonoBehaviour:
   - moveId: ice_zero_order_decree
     assetPath: Assets/_Project/Art/VFX/Moves/ice_zero_order_decree/ice_zero_order_decree_vfx.fbx
     bundleName: vfx/ice_zero_order_decree.bundle
-    estimatedBytes: 274936
+    estimatedBytes: 532824
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: long_line
@@ -5177,6 +5787,19 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: light_halo_purge_ward
+    assetPath: Assets/_Project/Art/VFX/Moves/light_halo_purge_ward/light_halo_purge_ward_vfx.fbx
+    bundleName: vfx/light_halo_purge_ward.bundle
+    estimatedBytes: 554648
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: light_harmonic_cadence
     assetPath: Assets/_Project/Art/VFX/Moves/light_harmonic_cadence/light_harmonic_cadence_vfx.fbx
     bundleName: vfx/light_harmonic_cadence.bundle
@@ -5258,7 +5881,7 @@ MonoBehaviour:
   - moveId: light_photon_flash
     assetPath: Assets/_Project/Art/VFX/Moves/light_photon_flash/light_photon_flash_vfx.fbx
     bundleName: vfx/light_photon_flash.bundle
-    estimatedBytes: 236440
+    estimatedBytes: 474968
     durationSec: 1.8
     baseRangeM: 2
     archetype: melee_sweep_close
@@ -5275,6 +5898,19 @@ MonoBehaviour:
     durationSec: 1.8
     baseRangeM: 24
     archetype: ranged_line_light
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: light_prism_saber
+    assetPath: Assets/_Project/Art/VFX/Moves/light_prism_saber/light_prism_saber_vfx.fbx
+    bundleName: vfx/light_prism_saber.bundle
+    estimatedBytes: 584664
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
     scaleXS: 0.8
     scaleS: 0.9
     scaleM: 1
@@ -5346,6 +5982,19 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: light_solstice_beam_lance
+    assetPath: Assets/_Project/Art/VFX/Moves/light_solstice_beam_lance/light_solstice_beam_lance_vfx.fbx
+    bundleName: vfx/light_solstice_beam_lance.bundle
+    estimatedBytes: 614552
+    durationSec: 2.1
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: light_stellar_nova
     assetPath: Assets/_Project/Art/VFX/Moves/light_stellar_nova/light_stellar_nova_vfx.fbx
     bundleName: vfx/light_stellar_nova.bundle
@@ -5359,6 +6008,45 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: light_trial_temple_cataclysm
+    assetPath: Assets/_Project/Art/VFX/Moves/light_trial_temple_cataclysm/light_trial_temple_cataclysm_vfx.fbx
+    bundleName: vfx/light_trial_temple_cataclysm.bundle
+    estimatedBytes: 761048
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_cone
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: light_trial_temple_strike
+    assetPath: Assets/_Project/Art/VFX/Moves/light_trial_temple_strike/light_trial_temple_strike_vfx.fbx
+    bundleName: vfx/light_trial_temple_strike.bundle
+    estimatedBytes: 687160
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_line
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: light_trial_temple_surge
+    assetPath: Assets/_Project/Art/VFX/Moves/light_trial_temple_surge/light_trial_temple_surge_vfx.fbx
+    bundleName: vfx/light_trial_temple_surge.bundle
+    estimatedBytes: 788184
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_burst
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: light_wheatfield_foxfire
     assetPath: Assets/_Project/Art/VFX/Moves/light_wheatfield_foxfire/light_wheatfield_foxfire_vfx.fbx
     bundleName: vfx/light_wheatfield_foxfire.bundle
@@ -5379,6 +6067,19 @@ MonoBehaviour:
     durationSec: 1.8
     baseRangeM: 24
     archetype: ranged_line
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: metal_aegis_temper
+    assetPath: Assets/_Project/Art/VFX/Moves/metal_aegis_temper/metal_aegis_temper_vfx.fbx
+    bundleName: vfx/metal_aegis_temper.bundle
+    estimatedBytes: 554424
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
     scaleXS: 0.8
     scaleS: 0.9
     scaleM: 1
@@ -5414,7 +6115,7 @@ MonoBehaviour:
   - moveId: metal_armillary_salvo
     assetPath: Assets/_Project/Art/VFX/Moves/metal_armillary_salvo/metal_armillary_salvo_vfx.fbx
     bundleName: vfx/metal_armillary_salvo.bundle
-    estimatedBytes: 240184
+    estimatedBytes: 470712
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: line
@@ -5531,7 +6232,7 @@ MonoBehaviour:
   - moveId: metal_flux_guillotine
     assetPath: Assets/_Project/Art/VFX/Moves/metal_flux_guillotine/metal_flux_guillotine_vfx.fbx
     bundleName: vfx/metal_flux_guillotine.bundle
-    estimatedBytes: 293752
+    estimatedBytes: 558648
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: melee_burst
@@ -5606,6 +6307,19 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: metal_overclock_rend
+    assetPath: Assets/_Project/Art/VFX/Moves/metal_overclock_rend/metal_overclock_rend_vfx.fbx
+    bundleName: vfx/metal_overclock_rend.bundle
+    estimatedBytes: 708632
+    durationSec: 2.1
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: metal_pendulum_ram
     assetPath: Assets/_Project/Art/VFX/Moves/metal_pendulum_ram/metal_pendulum_ram_vfx.fbx
     bundleName: vfx/metal_pendulum_ram.bundle
@@ -5652,6 +6366,19 @@ MonoBehaviour:
     durationSec: 1.8
     baseRangeM: 2
     archetype: melee_burst_light
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: metal_rivet_shatter
+    assetPath: Assets/_Project/Art/VFX/Moves/metal_rivet_shatter/metal_rivet_shatter_vfx.fbx
+    bundleName: vfx/metal_rivet_shatter.bundle
+    estimatedBytes: 584792
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
     scaleXS: 0.8
     scaleS: 0.9
     scaleM: 1
@@ -5710,6 +6437,45 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: metal_trial_laboratory_cataclysm
+    assetPath: Assets/_Project/Art/VFX/Moves/metal_trial_laboratory_cataclysm/metal_trial_laboratory_cataclysm_vfx.fbx
+    bundleName: vfx/metal_trial_laboratory_cataclysm.bundle
+    estimatedBytes: 914776
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_burst
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: metal_trial_laboratory_strike
+    assetPath: Assets/_Project/Art/VFX/Moves/metal_trial_laboratory_strike/metal_trial_laboratory_strike_vfx.fbx
+    bundleName: vfx/metal_trial_laboratory_strike.bundle
+    estimatedBytes: 590712
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_sweep
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: metal_trial_laboratory_surge
+    assetPath: Assets/_Project/Art/VFX/Moves/metal_trial_laboratory_surge/metal_trial_laboratory_surge_vfx.fbx
+    bundleName: vfx/metal_trial_laboratory_surge.bundle
+    estimatedBytes: 842424
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_line
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: metal_tungsten_pierce
     assetPath: Assets/_Project/Art/VFX/Moves/metal_tungsten_pierce/metal_tungsten_pierce_vfx.fbx
     bundleName: vfx/metal_tungsten_pierce.bundle
@@ -5717,6 +6483,19 @@ MonoBehaviour:
     durationSec: 1.8
     baseRangeM: 12
     archetype: ranged_line_mid
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: shadow_abyss_blood_pact
+    assetPath: Assets/_Project/Art/VFX/Moves/shadow_abyss_blood_pact/shadow_abyss_blood_pact_vfx.fbx
+    bundleName: vfx/shadow_abyss_blood_pact.bundle
+    estimatedBytes: 606648
+    durationSec: 2.1
+    baseRangeM: 3.6
+    archetype: 
     scaleXS: 0.8
     scaleS: 0.9
     scaleM: 1
@@ -5739,7 +6518,7 @@ MonoBehaviour:
   - moveId: shadow_abyssal_shroud
     assetPath: Assets/_Project/Art/VFX/Moves/shadow_abyssal_shroud/shadow_abyssal_shroud_vfx.fbx
     bundleName: vfx/shadow_abyssal_shroud.bundle
-    estimatedBytes: 213432
+    estimatedBytes: 437528
     durationSec: 1.8
     baseRangeM: 12
     archetype: ranged_cone_mid
@@ -5752,7 +6531,7 @@ MonoBehaviour:
   - moveId: shadow_accretion_choke
     assetPath: Assets/_Project/Art/VFX/Moves/shadow_accretion_choke/shadow_accretion_choke_vfx.fbx
     bundleName: vfx/shadow_accretion_choke.bundle
-    estimatedBytes: 268504
+    estimatedBytes: 493496
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: line
@@ -5775,6 +6554,45 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: shadow_cui_forage_fungi_feast
+    assetPath: Assets/_Project/Art/VFX/Moves/shadow_cui_forage_fungi_feast/shadow_cui_forage_fungi_feast_vfx.fbx
+    bundleName: vfx/shadow_cui_forage_fungi_feast.bundle
+    estimatedBytes: 671736
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_line
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: shadow_cui_forage_fungi_infuse
+    assetPath: Assets/_Project/Art/VFX/Moves/shadow_cui_forage_fungi_infuse/shadow_cui_forage_fungi_infuse_vfx.fbx
+    bundleName: vfx/shadow_cui_forage_fungi_infuse.bundle
+    estimatedBytes: 677144
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_field
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: shadow_cui_forage_fungi_prep
+    assetPath: Assets/_Project/Art/VFX/Moves/shadow_cui_forage_fungi_prep/shadow_cui_forage_fungi_prep_vfx.fbx
+    bundleName: vfx/shadow_cui_forage_fungi_prep.bundle
+    estimatedBytes: 604760
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_cone
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: shadow_dusk_fang
     assetPath: Assets/_Project/Art/VFX/Moves/shadow_dusk_fang/shadow_dusk_fang_vfx.fbx
     bundleName: vfx/shadow_dusk_fang.bundle
@@ -5869,7 +6687,7 @@ MonoBehaviour:
   - moveId: shadow_nightmare_cleave
     assetPath: Assets/_Project/Art/VFX/Moves/shadow_nightmare_cleave/shadow_nightmare_cleave_vfx.fbx
     bundleName: vfx/shadow_nightmare_cleave.bundle
-    estimatedBytes: 228824
+    estimatedBytes: 466296
     durationSec: 1.8
     baseRangeM: 2
     archetype: melee_sweep_close
@@ -5895,7 +6713,7 @@ MonoBehaviour:
   - moveId: shadow_nihilus_tesseract
     assetPath: Assets/_Project/Art/VFX/Moves/shadow_nihilus_tesseract/shadow_nihilus_tesseract_vfx.fbx
     bundleName: vfx/shadow_nihilus_tesseract.bundle
-    estimatedBytes: 461048
+    estimatedBytes: 824536
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: mid_field
@@ -5921,7 +6739,7 @@ MonoBehaviour:
   - moveId: shadow_panoptic_gaze_lock
     assetPath: Assets/_Project/Art/VFX/Moves/shadow_panoptic_gaze_lock/shadow_panoptic_gaze_lock_vfx.fbx
     bundleName: vfx/shadow_panoptic_gaze_lock.bundle
-    estimatedBytes: 243320
+    estimatedBytes: 516760
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: mid_burst
@@ -5957,10 +6775,23 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: shadow_reaper_feint
+    assetPath: Assets/_Project/Art/VFX/Moves/shadow_reaper_feint/shadow_reaper_feint_vfx.fbx
+    bundleName: vfx/shadow_reaper_feint.bundle
+    estimatedBytes: 514680
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: shadow_rigged_verdict
     assetPath: Assets/_Project/Art/VFX/Moves/shadow_rigged_verdict/shadow_rigged_verdict_vfx.fbx
     bundleName: vfx/shadow_rigged_verdict.bundle
-    estimatedBytes: 221272
+    estimatedBytes: 441272
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: front
@@ -5973,7 +6804,7 @@ MonoBehaviour:
   - moveId: shadow_shade_dart
     assetPath: Assets/_Project/Art/VFX/Moves/shadow_shade_dart/shadow_shade_dart_vfx.fbx
     bundleName: vfx/shadow_shade_dart.bundle
-    estimatedBytes: 207640
+    estimatedBytes: 424600
     durationSec: 1.8
     baseRangeM: 12
     archetype: ranged_line_mid
@@ -5999,7 +6830,7 @@ MonoBehaviour:
   - moveId: shadow_slogan_dazzle
     assetPath: Assets/_Project/Art/VFX/Moves/shadow_slogan_dazzle/shadow_slogan_dazzle_vfx.fbx
     bundleName: vfx/shadow_slogan_dazzle.bundle
-    estimatedBytes: 210232
+    estimatedBytes: 444376
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: line
@@ -6025,7 +6856,7 @@ MonoBehaviour:
   - moveId: shadow_tidal_pendulum
     assetPath: Assets/_Project/Art/VFX/Moves/shadow_tidal_pendulum/shadow_tidal_pendulum_vfx.fbx
     bundleName: vfx/shadow_tidal_pendulum.bundle
-    estimatedBytes: 419384
+    estimatedBytes: 718072
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: mid_field
@@ -6035,10 +6866,49 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 1
+  - moveId: shadow_trial_labyrinth_cataclysm
+    assetPath: Assets/_Project/Art/VFX/Moves/shadow_trial_labyrinth_cataclysm/shadow_trial_labyrinth_cataclysm_vfx.fbx
+    bundleName: vfx/shadow_trial_labyrinth_cataclysm.bundle
+    estimatedBytes: 703512
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_field
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: shadow_trial_labyrinth_strike
+    assetPath: Assets/_Project/Art/VFX/Moves/shadow_trial_labyrinth_strike/shadow_trial_labyrinth_strike_vfx.fbx
+    bundleName: vfx/shadow_trial_labyrinth_strike.bundle
+    estimatedBytes: 670008
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_burst
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: shadow_trial_labyrinth_surge
+    assetPath: Assets/_Project/Art/VFX/Moves/shadow_trial_labyrinth_surge/shadow_trial_labyrinth_surge_vfx.fbx
+    bundleName: vfx/shadow_trial_labyrinth_surge.bundle
+    estimatedBytes: 716408
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_sweep
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: shadow_twilight_phase
     assetPath: Assets/_Project/Art/VFX/Moves/shadow_twilight_phase/shadow_twilight_phase_vfx.fbx
     bundleName: vfx/shadow_twilight_phase.bundle
-    estimatedBytes: 243960
+    estimatedBytes: 462008
     durationSec: 1.8
     baseRangeM: 12
     archetype: ranged_line_mid
@@ -6068,6 +6938,19 @@ MonoBehaviour:
     durationSec: 1.8
     baseRangeM: 2
     archetype: melee_sweep_light
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: shadow_veil_clarity
+    assetPath: Assets/_Project/Art/VFX/Moves/shadow_veil_clarity/shadow_veil_clarity_vfx.fbx
+    bundleName: vfx/shadow_veil_clarity.bundle
+    estimatedBytes: 521560
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
     scaleXS: 0.8
     scaleS: 0.9
     scaleM: 1
@@ -6165,6 +7048,19 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: thunder_arc_disruptor
+    assetPath: Assets/_Project/Art/VFX/Moves/thunder_arc_disruptor/thunder_arc_disruptor_vfx.fbx
+    bundleName: vfx/thunder_arc_disruptor.bundle
+    estimatedBytes: 607832
+    durationSec: 2.1
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: thunder_b612_starfall
     assetPath: Assets/_Project/Art/VFX/Moves/thunder_b612_starfall/thunder_b612_starfall_vfx.fbx
     bundleName: vfx/thunder_b612_starfall.bundle
@@ -6178,10 +7074,23 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: thunder_capacitor_prime
+    assetPath: Assets/_Project/Art/VFX/Moves/thunder_capacitor_prime/thunder_capacitor_prime_vfx.fbx
+    bundleName: vfx/thunder_capacitor_prime.bundle
+    estimatedBytes: 521848
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: thunder_chronicle_redaction_bar
     assetPath: Assets/_Project/Art/VFX/Moves/thunder_chronicle_redaction_bar/thunder_chronicle_redaction_bar_vfx.fbx
     bundleName: vfx/thunder_chronicle_redaction_bar.bundle
-    estimatedBytes: 301752
+    estimatedBytes: 544312
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: long_line
@@ -6220,7 +7129,7 @@ MonoBehaviour:
   - moveId: thunder_draining_bolt
     assetPath: Assets/_Project/Art/VFX/Moves/thunder_draining_bolt/thunder_draining_bolt_vfx.fbx
     bundleName: vfx/thunder_draining_bolt.bundle
-    estimatedBytes: 273464
+    estimatedBytes: 487224
     durationSec: 1.8
     baseRangeM: 24
     archetype: ranged_line_long
@@ -6246,7 +7155,7 @@ MonoBehaviour:
   - moveId: thunder_emp_web
     assetPath: Assets/_Project/Art/VFX/Moves/thunder_emp_web/thunder_emp_web_vfx.fbx
     bundleName: vfx/thunder_emp_web.bundle
-    estimatedBytes: 246360
+    estimatedBytes: 472568
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: cone
@@ -6276,6 +7185,19 @@ MonoBehaviour:
     durationSec: 1.8
     baseRangeM: 24
     archetype: dash_heavy
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: thunder_fulgurite_pierce
+    assetPath: Assets/_Project/Art/VFX/Moves/thunder_fulgurite_pierce/thunder_fulgurite_pierce_vfx.fbx
+    bundleName: vfx/thunder_fulgurite_pierce.bundle
+    estimatedBytes: 515416
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
     scaleXS: 0.8
     scaleS: 0.9
     scaleM: 1
@@ -6464,6 +7386,45 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: thunder_trial_tower_cataclysm
+    assetPath: Assets/_Project/Art/VFX/Moves/thunder_trial_tower_cataclysm/thunder_trial_tower_cataclysm_vfx.fbx
+    bundleName: vfx/thunder_trial_tower_cataclysm.bundle
+    estimatedBytes: 702936
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_field
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: thunder_trial_tower_strike
+    assetPath: Assets/_Project/Art/VFX/Moves/thunder_trial_tower_strike/thunder_trial_tower_strike_vfx.fbx
+    bundleName: vfx/thunder_trial_tower_strike.bundle
+    estimatedBytes: 680152
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_line
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: thunder_trial_tower_surge
+    assetPath: Assets/_Project/Art/VFX/Moves/thunder_trial_tower_surge/thunder_trial_tower_surge_vfx.fbx
+    bundleName: vfx/thunder_trial_tower_surge.bundle
+    estimatedBytes: 788408
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_burst
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: thunder_volt_drift
     assetPath: Assets/_Project/Art/VFX/Moves/thunder_volt_drift/thunder_volt_drift_vfx.fbx
     bundleName: vfx/thunder_volt_drift.bundle
@@ -6490,10 +7451,23 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: water_abyssal_undertow
+    assetPath: Assets/_Project/Art/VFX/Moves/water_abyssal_undertow/water_abyssal_undertow_vfx.fbx
+    bundleName: vfx/water_abyssal_undertow.bundle
+    estimatedBytes: 606488
+    durationSec: 2.1
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: water_archive_developer_mist
     assetPath: Assets/_Project/Art/VFX/Moves/water_archive_developer_mist/water_archive_developer_mist_vfx.fbx
     bundleName: vfx/water_archive_developer_mist.bundle
-    estimatedBytes: 343416
+    estimatedBytes: 598072
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: mid_cone
@@ -6555,6 +7529,45 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: water_cui_fishing_feast
+    assetPath: Assets/_Project/Art/VFX/Moves/water_cui_fishing_feast/water_cui_fishing_feast_vfx.fbx
+    bundleName: vfx/water_cui_fishing_feast.bundle
+    estimatedBytes: 676600
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_burst
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: water_cui_fishing_infuse
+    assetPath: Assets/_Project/Art/VFX/Moves/water_cui_fishing_infuse/water_cui_fishing_infuse_vfx.fbx
+    bundleName: vfx/water_cui_fishing_infuse.bundle
+    estimatedBytes: 630296
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_cone
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: water_cui_fishing_prep
+    assetPath: Assets/_Project/Art/VFX/Moves/water_cui_fishing_prep/water_cui_fishing_prep_vfx.fbx
+    bundleName: vfx/water_cui_fishing_prep.bundle
+    estimatedBytes: 646456
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_line
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: water_deluge_crater
     assetPath: Assets/_Project/Art/VFX/Moves/water_deluge_crater/water_deluge_crater_vfx.fbx
     bundleName: vfx/water_deluge_crater.bundle
@@ -6636,7 +7649,7 @@ MonoBehaviour:
   - moveId: water_hadal_lure_snap
     assetPath: Assets/_Project/Art/VFX/Moves/water_hadal_lure_snap/water_hadal_lure_snap_vfx.fbx
     bundleName: vfx/water_hadal_lure_snap.bundle
-    estimatedBytes: 264440
+    estimatedBytes: 503000
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: burst
@@ -6672,6 +7685,19 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: water_kelp_salve
+    assetPath: Assets/_Project/Art/VFX/Moves/water_kelp_salve/water_kelp_salve_vfx.fbx
+    bundleName: vfx/water_kelp_salve.bundle
+    estimatedBytes: 554264
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: water_maelstrom_lance
     assetPath: Assets/_Project/Art/VFX/Moves/water_maelstrom_lance/water_maelstrom_lance_vfx.fbx
     bundleName: vfx/water_maelstrom_lance.bundle
@@ -6692,6 +7718,19 @@ MonoBehaviour:
     durationSec: 1.8
     baseRangeM: 22
     archetype: melee_burst
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: water_pressure_shear
+    assetPath: Assets/_Project/Art/VFX/Moves/water_pressure_shear/water_pressure_shear_vfx.fbx
+    bundleName: vfx/water_pressure_shear.bundle
+    estimatedBytes: 570552
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
     scaleXS: 0.8
     scaleS: 0.9
     scaleM: 1
@@ -6763,6 +7802,45 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: water_trial_deep_sea_cataclysm
+    assetPath: Assets/_Project/Art/VFX/Moves/water_trial_deep_sea_cataclysm/water_trial_deep_sea_cataclysm_vfx.fbx
+    bundleName: vfx/water_trial_deep_sea_cataclysm.bundle
+    estimatedBytes: 702904
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_field
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: water_trial_deep_sea_strike
+    assetPath: Assets/_Project/Art/VFX/Moves/water_trial_deep_sea_strike/water_trial_deep_sea_strike_vfx.fbx
+    bundleName: vfx/water_trial_deep_sea_strike.bundle
+    estimatedBytes: 687384
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_line
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: water_trial_deep_sea_surge
+    assetPath: Assets/_Project/Art/VFX/Moves/water_trial_deep_sea_surge/water_trial_deep_sea_surge_vfx.fbx
+    bundleName: vfx/water_trial_deep_sea_surge.bundle
+    estimatedBytes: 787800
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_burst
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: water_tsunami_charge
     assetPath: Assets/_Project/Art/VFX/Moves/water_tsunami_charge/water_tsunami_charge_vfx.fbx
     bundleName: vfx/water_tsunami_charge.bundle
@@ -6841,10 +7919,23 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: wind_barometric_collapse
+    assetPath: Assets/_Project/Art/VFX/Moves/wind_barometric_collapse/wind_barometric_collapse_vfx.fbx
+    bundleName: vfx/wind_barometric_collapse.bundle
+    estimatedBytes: 639416
+    durationSec: 2.1
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: wind_blackwing_scythe
     assetPath: Assets/_Project/Art/VFX/Moves/wind_blackwing_scythe/wind_blackwing_scythe_vfx.fbx
     bundleName: vfx/wind_blackwing_scythe.bundle
-    estimatedBytes: 261400
+    estimatedBytes: 497976
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: sweep
@@ -6867,6 +7958,45 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: wind_cui_smoke_dry_feast
+    assetPath: Assets/_Project/Art/VFX/Moves/wind_cui_smoke_dry_feast/wind_cui_smoke_dry_feast_vfx.fbx
+    bundleName: vfx/wind_cui_smoke_dry_feast.bundle
+    estimatedBytes: 630168
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_arc
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: wind_cui_smoke_dry_infuse
+    assetPath: Assets/_Project/Art/VFX/Moves/wind_cui_smoke_dry_infuse/wind_cui_smoke_dry_infuse_vfx.fbx
+    bundleName: vfx/wind_cui_smoke_dry_infuse.bundle
+    estimatedBytes: 601784
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_self
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: wind_cui_smoke_dry_prep
+    assetPath: Assets/_Project/Art/VFX/Moves/wind_cui_smoke_dry_prep/wind_cui_smoke_dry_prep_vfx.fbx
+    bundleName: vfx/wind_cui_smoke_dry_prep.bundle
+    estimatedBytes: 646648
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_line
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: wind_cyclone_dart
     assetPath: Assets/_Project/Art/VFX/Moves/wind_cyclone_dart/wind_cyclone_dart_vfx.fbx
     bundleName: vfx/wind_cyclone_dart.bundle
@@ -6974,7 +8104,7 @@ MonoBehaviour:
   - moveId: wind_monsoon_domain
     assetPath: Assets/_Project/Art/VFX/Moves/wind_monsoon_domain/wind_monsoon_domain_vfx.fbx
     bundleName: vfx/wind_monsoon_domain.bundle
-    estimatedBytes: 282776
+    estimatedBytes: 528408
     durationSec: 1.8
     baseRangeM: 24
     archetype: seasonal_monsoon_cloud_torii_sanctuary
@@ -6987,7 +8117,7 @@ MonoBehaviour:
   - moveId: wind_panoptic_night_veil
     assetPath: Assets/_Project/Art/VFX/Moves/wind_panoptic_night_veil/wind_panoptic_night_veil_vfx.fbx
     bundleName: vfx/wind_panoptic_night_veil.bundle
-    estimatedBytes: 345112
+    estimatedBytes: 614840
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: melee_sweep
@@ -6997,6 +8127,32 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 1
+  - moveId: wind_razor_broadcast
+    assetPath: Assets/_Project/Art/VFX/Moves/wind_razor_broadcast/wind_razor_broadcast_vfx.fbx
+    bundleName: vfx/wind_razor_broadcast.bundle
+    estimatedBytes: 681080
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_line
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: wind_razor_crosswind
+    assetPath: Assets/_Project/Art/VFX/Moves/wind_razor_crosswind/wind_razor_crosswind_vfx.fbx
+    bundleName: vfx/wind_razor_crosswind.bundle
+    estimatedBytes: 515096
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: wind_reed_crescent
     assetPath: Assets/_Project/Art/VFX/Moves/wind_reed_crescent/wind_reed_crescent_vfx.fbx
     bundleName: vfx/wind_reed_crescent.bundle
@@ -7017,6 +8173,19 @@ MonoBehaviour:
     durationSec: 1.8
     baseRangeM: 2
     archetype: melee_sweep
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: wind_slipstream_assist
+    assetPath: Assets/_Project/Art/VFX/Moves/wind_slipstream_assist/wind_slipstream_assist_vfx.fbx
+    bundleName: vfx/wind_slipstream_assist.bundle
+    estimatedBytes: 554712
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
     scaleXS: 0.8
     scaleS: 0.9
     scaleM: 1
@@ -7101,6 +8270,45 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: wind_trial_space_cataclysm
+    assetPath: Assets/_Project/Art/VFX/Moves/wind_trial_space_cataclysm/wind_trial_space_cataclysm_vfx.fbx
+    bundleName: vfx/wind_trial_space_cataclysm.bundle
+    estimatedBytes: 914680
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_burst
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: wind_trial_space_strike
+    assetPath: Assets/_Project/Art/VFX/Moves/wind_trial_space_strike/wind_trial_space_strike_vfx.fbx
+    bundleName: vfx/wind_trial_space_strike.bundle
+    estimatedBytes: 555352
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_cone
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: wind_trial_space_surge
+    assetPath: Assets/_Project/Art/VFX/Moves/wind_trial_space_surge/wind_trial_space_surge_vfx.fbx
+    bundleName: vfx/wind_trial_space_surge.bundle
+    estimatedBytes: 835736
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_line
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: wind_turbulent_arc
     assetPath: Assets/_Project/Art/VFX/Moves/wind_turbulent_arc/wind_turbulent_arc_vfx.fbx
     bundleName: vfx/wind_turbulent_arc.bundle
@@ -7244,6 +8452,19 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: wood_burl_bastion
+    assetPath: Assets/_Project/Art/VFX/Moves/wood_burl_bastion/wood_burl_bastion_vfx.fbx
+    bundleName: vfx/wood_burl_bastion.bundle
+    estimatedBytes: 554328
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
   - moveId: wood_canopy_crush
     assetPath: Assets/_Project/Art/VFX/Moves/wood_canopy_crush/wood_canopy_crush_vfx.fbx
     bundleName: vfx/wood_canopy_crush.bundle
@@ -7257,6 +8478,84 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: wood_cui_ferment_cure_feast
+    assetPath: Assets/_Project/Art/VFX/Moves/wood_cui_ferment_cure_feast/wood_cui_ferment_cure_feast_vfx.fbx
+    bundleName: vfx/wood_cui_ferment_cure_feast.bundle
+    estimatedBytes: 671736
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_line
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: wood_cui_ferment_cure_infuse
+    assetPath: Assets/_Project/Art/VFX/Moves/wood_cui_ferment_cure_infuse/wood_cui_ferment_cure_infuse_vfx.fbx
+    bundleName: vfx/wood_cui_ferment_cure_infuse.bundle
+    estimatedBytes: 601944
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_self
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: wood_cui_ferment_cure_prep
+    assetPath: Assets/_Project/Art/VFX/Moves/wood_cui_ferment_cure_prep/wood_cui_ferment_cure_prep_vfx.fbx
+    bundleName: vfx/wood_cui_ferment_cure_prep.bundle
+    estimatedBytes: 571640
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_front
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: wood_cui_forage_berries_feast
+    assetPath: Assets/_Project/Art/VFX/Moves/wood_cui_forage_berries_feast/wood_cui_forage_berries_feast_vfx.fbx
+    bundleName: vfx/wood_cui_forage_berries_feast.bundle
+    estimatedBytes: 602136
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_ally
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: wood_cui_forage_berries_infuse
+    assetPath: Assets/_Project/Art/VFX/Moves/wood_cui_forage_berries_infuse/wood_cui_forage_berries_infuse_vfx.fbx
+    bundleName: vfx/wood_cui_forage_berries_infuse.bundle
+    estimatedBytes: 602040
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_self
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: wood_cui_forage_berries_prep
+    assetPath: Assets/_Project/Art/VFX/Moves/wood_cui_forage_berries_prep/wood_cui_forage_berries_prep_vfx.fbx
+    bundleName: vfx/wood_cui_forage_berries_prep.bundle
+    estimatedBytes: 604760
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_arc
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: wood_frond_dart
     assetPath: Assets/_Project/Art/VFX/Moves/wood_frond_dart/wood_frond_dart_vfx.fbx
     bundleName: vfx/wood_frond_dart.bundle
@@ -7264,6 +8563,19 @@ MonoBehaviour:
     durationSec: 1.8
     baseRangeM: 4.5
     archetype: dash_ranged_light
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: wood_heartwood_pulse
+    assetPath: Assets/_Project/Art/VFX/Moves/wood_heartwood_pulse/wood_heartwood_pulse_vfx.fbx
+    bundleName: vfx/wood_heartwood_pulse.bundle
+    estimatedBytes: 639032
+    durationSec: 2.1
+    baseRangeM: 3.6
+    archetype: 
     scaleXS: 0.8
     scaleS: 0.9
     scaleM: 1
@@ -7286,7 +8598,7 @@ MonoBehaviour:
   - moveId: wood_pitcher_mire
     assetPath: Assets/_Project/Art/VFX/Moves/wood_pitcher_mire/wood_pitcher_mire_vfx.fbx
     bundleName: vfx/wood_pitcher_mire.bundle
-    estimatedBytes: 253464
+    estimatedBytes: 485112
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: field
@@ -7316,6 +8628,19 @@ MonoBehaviour:
     durationSec: 1.8
     baseRangeM: 12
     archetype: ranged_line_mid
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 0.65
+  - moveId: wood_resin_snare_shot
+    assetPath: Assets/_Project/Art/VFX/Moves/wood_resin_snare_shot/wood_resin_snare_shot_vfx.fbx
+    bundleName: vfx/wood_resin_snare_shot.bundle
+    estimatedBytes: 515160
+    durationSec: 1.6
+    baseRangeM: 3.6
+    archetype: 
     scaleXS: 0.8
     scaleS: 0.9
     scaleM: 1
@@ -7416,7 +8741,7 @@ MonoBehaviour:
   - moveId: wood_talisman_wiretap_mesh
     assetPath: Assets/_Project/Art/VFX/Moves/wood_talisman_wiretap_mesh/wood_talisman_wiretap_mesh_vfx.fbx
     bundleName: vfx/wood_talisman_wiretap_mesh.bundle
-    estimatedBytes: 331640
+    estimatedBytes: 565080
     durationSec: 1.8
     baseRangeM: 3.6
     archetype: mid_cone
@@ -7491,6 +8816,45 @@ MonoBehaviour:
     scaleL: 1.15
     scaleXL: 1.35
     scalePlayer: 0.65
+  - moveId: wood_trial_rainforest_cataclysm
+    assetPath: Assets/_Project/Art/VFX/Moves/wood_trial_rainforest_cataclysm/wood_trial_rainforest_cataclysm_vfx.fbx
+    bundleName: vfx/wood_trial_rainforest_cataclysm.bundle
+    estimatedBytes: 703288
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: long_field
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: wood_trial_rainforest_strike
+    assetPath: Assets/_Project/Art/VFX/Moves/wood_trial_rainforest_strike/wood_trial_rainforest_strike_vfx.fbx
+    bundleName: vfx/wood_trial_rainforest_strike.bundle
+    estimatedBytes: 555640
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: melee_cone
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
+  - moveId: wood_trial_rainforest_surge
+    assetPath: Assets/_Project/Art/VFX/Moves/wood_trial_rainforest_surge/wood_trial_rainforest_surge_vfx.fbx
+    bundleName: vfx/wood_trial_rainforest_surge.bundle
+    estimatedBytes: 716888
+    durationSec: 1.8
+    baseRangeM: 3.6
+    archetype: mid_sweep
+    scaleXS: 0.8
+    scaleS: 0.9
+    scaleM: 1
+    scaleL: 1.15
+    scaleXL: 1.35
+    scalePlayer: 1
   - moveId: wood_verdant_infusion
     assetPath: Assets/_Project/Art/VFX/Moves/wood_verdant_infusion/wood_verdant_infusion_vfx.fbx
     bundleName: vfx/wood_verdant_infusion.bundle

@@ -1,0 +1,132 @@
+{
+  "schema_version": "2.4.0_two_stage_qa",
+  "move_id": "wood_trial_rainforest_surge",
+  "title_zh": "木系橫掃弧刃（★2）",
+  "title_en": "Wood Trial Rainforest Surge",
+  "tier": "★2",
+  "star": 2,
+  "role_tier": "試煉首領/黑洞黨 (★2)",
+  "power": 88,
+  "hit_rate_pct": 94,
+  "element": "wood",
+  "archetype": "mid_sweep",
+  "polarity": "yang",
+  "targeting_mode": "aoe",
+  "aoe_shape": "sweep",
+  "range_m": 10.8,
+  "windup_ms": 700,
+  "cooldown_ms": 7200,
+  "motif": "雨林棘藤螺旋與翡翠葉刃陣＋橫掃弧刃（10.8m／resist_mod）",
+  "aligned_theme": "Wood × sweep × resist_mod",
+  "logic_and_color_audit": {
+    "targeting_mode": "aoe",
+    "aoe_shape": "sweep",
+    "aoe_shape_checked": true,
+    "primary_hue_dominance_ge_60pct": true,
+    "color_exclusion_verified": true,
+    "palette_hex": [
+      "#142912",
+      "#166534",
+      "#22C55E",
+      "#BEF264"
+    ],
+    "forbidden_colors": [
+      "冰藍",
+      "霓虹紫",
+      "鐵灰"
+    ]
+  },
+  "cinematic_cues": {
+    "env_dim": {
+      "enabled": false,
+      "dim_factor": 0.2,
+      "tint_hex": "#142912",
+      "fade_in_ms": 180,
+      "hold_ms": 380,
+      "fade_out_ms": 320
+    },
+    "camera": {
+      "fov_pulse_deg": -3.6,
+      "shake_amplitude": 0.16,
+      "shake_duration_ms": 260,
+      "hitstop_frames_at_20fps": 1
+    },
+    "audio_sync": {
+      "windup_cue_ms": 0,
+      "motif_form_cue_ms": 420,
+      "release_cue_ms": 700,
+      "impact_peak_cue_ms": 1160,
+      "afterglow_cue_ms": 1640
+    }
+  },
+  "geometry": {
+    "mesh_count": 23,
+    "mesh_names": [
+      "CanopyVerdant_GroundFanWarning",
+      "CanopyVerdant_SweepArc_Tier1",
+      "CanopyVerdant_SweepArc_Tier2",
+      "CanopyVerdant_SweepArc_Tier3",
+      "CanopyVerdant_SweepArc_Tier4",
+      "CanopyVerdant_EdgeBlade_1",
+      "CanopyVerdant_EdgeBlade_2",
+      "CanopyVerdant_EdgeBlade_3",
+      "CanopyVerdant_EdgeBlade_4",
+      "CanopyVerdant_SweepShard_1",
+      "CanopyVerdant_SweepShard_2",
+      "CanopyVerdant_SweepShard_3",
+      "CanopyVerdant_SweepShard_4",
+      "CanopyVerdant_SweepShard_5",
+      "CanopyVerdant_SweepShard_6",
+      "CanopyVerdant_SweepShard_7",
+      "CanopyVerdant_SweepShard_8",
+      "CanopyVerdant_SweepShard_9",
+      "CanopyVerdant_SweepShard_10",
+      "CanopyVerdant_HitStarburst_1",
+      "CanopyVerdant_HitStarburst_2",
+      "CanopyVerdant_HitStarburst_3",
+      "CanopyVerdant_CrownSigilGear"
+    ],
+    "total_vertices": 1874,
+    "total_triangles": 3584,
+    "no_generic_energy_orbs": true,
+    "unity_forward_axis": "+Z",
+    "node_attribute_verified": true,
+    "carrier_scale": {
+      "player_scale": 1.0,
+      "creature_scales": {
+        "XS": 0.7,
+        "S": 0.85,
+        "M": 1.0,
+        "L": 1.25,
+        "XL": 1.55
+      }
+    }
+  },
+  "animation": {
+    "duration_sec": 2.0,
+    "fps_fbx": 30,
+    "fps_gif": 20,
+    "frames_gif": 40,
+    "hitstop_frames": 1,
+    "peak_t_sec": 1.16
+  },
+  "uniqueness_audit": {
+    "motif_signature": "雨林棘藤螺旋與翡翠葉刃陣＋橫掃弧刃（10.8m／resist_mod）",
+    "global_min_dissimilarity_pct": 100.0,
+    "palette_material_weight": 0.0,
+    "closest_peer_id": "none"
+  },
+  "formation_audit": {
+    "has_formation": true,
+    "avoids_monotonous_uniform_array": true
+  },
+  "qa": {
+    "fbx_kb": 176.09,
+    "fbx_bytes": 180316,
+    "fbx_valid": true,
+    "node_attribute_count": 3,
+    "unity_z_aligned": true,
+    "footer_bytes": 173,
+    "generated_date": "2026-12-21"
+  }
+}
