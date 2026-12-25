@@ -49,6 +49,7 @@ Shader "Cosmimera/ToonTerrain"
         [NoScaleOffset] _StrokeTex ("Stroke Texture (r dabs, g streaks, b grain)", 2D) = "gray" {}
         _StrokeStrength ("Stroke Strength", Range(0, 2)) = 0
         _StrokeScale ("Stroke Tiles per Metre", Float) = 0.16
+        [HideInInspector] _MoistureBias ("Biome Moisture Bias", Range(-1, 1)) = 0
     }
 
     SubShader

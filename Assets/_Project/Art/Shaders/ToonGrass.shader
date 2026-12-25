@@ -34,6 +34,7 @@ Shader "Cosmimera/ToonGrass"
         [HideInInspector] [NoScaleOffset] _StrokeTex ("Stroke Texture", 2D) = "gray" {}
         [HideInInspector] _StrokeStrength ("Stroke Strength", Float) = 0
         [HideInInspector] _StrokeScale ("Stroke Tiles per Metre", Float) = 0.16
+        [HideInInspector] _MoistureBias ("Biome Moisture Bias", Range(-1, 1)) = 0
     }
 
     SubShader

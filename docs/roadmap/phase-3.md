@@ -8,7 +8,7 @@ Docs: `../design/planet-world.md`, `../architecture/planet-tech.md`
 | P3-02 | Procedural landform synth `LandformSynth` (12 integer-math tags, ADR-0008) | All tags distinct; bit-identical across backends (mandatory review) | 🟨 |
 | P3-03 | Gnomonic landform stamp tiling + edge blending | Stamps recognizable; seamless borders (mandatory review) | 🟨 |
 | P3-11 | Roads & settlements (`SettlementPlanner` spanning tree, plots, views) | Regions reachable by road; no sea/overlapping buildings; snapshot | 🟨 |
-| P3-04 | Biomes (latitude x elevation x moisture x planet type) | 6 planet types visually distinct | 🟦 |
+| P3-04 | Biomes (latitude x elevation x moisture x planet type; `WorldGen.PlanetBiome`, `_MoistureBias` in `CosmiBiome.hlsl`, `PlanetLook.PaintFor` fix covering all 10 planets; EditMode/PlayMode green; `Logs/biome-planets-review.html`, 10 open-vista `Logs/biome-*.png`, 45/45 pairs distinct). Pending: mandatory `Api/` review & user pick | 10 planet types visually distinct | 🟨 |
 | P3-04a | Local environment wiring (landform speed mods, 180 s weather rotation) | Accurate core/outside mods; regressions for transitions | ✅ |
 | P3-04b | Active weather manipulation (8 kinds, 180 s CD, HUD/journal info) | Rejects invalid/CD casts; region-scoped; trilingual strings | ✅ |
 | P3-05 | Region graph (Voronoi + connectivity) & affixes | 1000 seeds: 100% reach BOSS | ✅ |

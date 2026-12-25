@@ -7,6 +7,8 @@ using Cosmimera.WorldGen;
 using NUnit.Framework;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.TestTools;
 
 namespace Cosmimera.Bootstrap.Tests
@@ -563,8 +565,8 @@ namespace Cosmimera.Bootstrap.Tests
         [Test]
         public void Scenery_rules_are_in_range_for_every_planet_type_and_barren_worlds_grow_no_grass()
         {
-            foreach (string id in new[] { "verdant_planet", "lava_planet", "ice_crystal_planet", "storm_planet",
-                         "mineral_planet", "twilight_planet", null, "unknown" })
+            var ids = new List<string>(PlanetBiome.AllPlanetTypeIds) { null, "unknown" };
+            foreach (string id in ids)
             {
                 (float grass, float snowLine, float polarLat, float cloud, float wind) = PlanetLook.Scenery(id);
                 Assert.That(grass, Is.InRange(0f, 1f), id);
@@ -862,6 +864,123 @@ namespace Cosmimera.Bootstrap.Tests
             }
             finally
             {
+                RenderSettings.fog = oldFog;
+                RenderSettings.fogMode = oldMode;
+                RenderSettings.fogStartDistance = oldStart;
+                RenderSettings.fogEndDistance = oldEnd;
+                RenderSettings.fogColor = oldFogColor;
+                RenderSettings.ambientLight = oldAmbient;
+                RenderSettings.sun = oldSun;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator P1_20_grade_volume_and_fxaa_follow_planet_time_weather_and_quality()
+        {
+            bool oldFog = RenderSettings.fog;
+            FogMode oldMode = RenderSettings.fogMode;
+            float oldStart = RenderSettings.fogStartDistance, oldEnd = RenderSettings.fogEndDistance;
+            Color oldFogColor = RenderSettings.fogColor, oldAmbient = RenderSettings.ambientLight;
+            Light oldSun = RenderSettings.sun;
+            ShadingStyle oldStyle = ToonStyle.Current;
+
+            var root = new GameObject("p1-20-grade-volume");
+            _roots.Add(root);
+            var twilightRoot = new GameObject("p1-20-twilight-grade");
+            _roots.Add(twilightRoot);
+            try
+            {
+                var config = new PlanetConfig(Radius, float3.zero);
+                Camera cam = root.AddComponent<Camera>();
+                cam.transform.position = new Vector3(Radius + 2f, 0f, 0f);
+                Light sun = new GameObject("Sun").AddComponent<Light>();
+                sun.transform.SetParent(root.transform, false);
+                sun.type = LightType.Directional;
+
+                ToonStyle.Apply(ShadingStyle.Cel);
+                AtmosphereDriver driver = root.AddComponent<AtmosphereDriver>();
+                driver.Configure(cam, sun, config, new float3(0f, 1f, 0f), PlanetLook.Sky("verdant_planet"), 600f, 1.7f);
+
+                Transform gradeTf = root.transform.Find("GradeVolume");
+                Assert.That(gradeTf, Is.Not.Null);
+                Volume vol = gradeTf.GetComponent<Volume>();
+                Assert.That(vol, Is.Not.Null);
+                Assert.That(vol.isGlobal, Is.True);
+                Assert.That(vol.priority, Is.EqualTo(10f));
+                Assert.That(vol.sharedProfile.TryGet(out ColorAdjustments adjust), Is.True);
+                Assert.That(vol.sharedProfile.TryGet(out WhiteBalance white), Is.True);
+                Assert.That(vol.sharedProfile.TryGet(out SplitToning split), Is.True);
+
+                string quality = QualitySettings.names[QualitySettings.GetQualityLevel()];
+                UniversalAdditionalCameraData camData = cam.GetUniversalAdditionalCameraData();
+                Assert.That(camData.antialiasing, Is.EqualTo(CameraAntialiasing.For(quality)));
+
+                // Noon (angle 0 -> sun along +X, camera at +X).
+                driver.SolarTimeForTests = 0L;
+                driver.SetStorm(0f, 0f);
+                yield return null;
+                yield return null;
+                float noonTemp = white.temperature.value;
+                float noonSat = adjust.saturation.value;
+
+                // Dusk (~1/4 day -> sun near horizon).
+                driver.SolarTimeForTests = 138_000L;
+                yield return null;
+                yield return null;
+                float duskTemp = white.temperature.value;
+                Color verdantHighlights = split.highlights.value;
+                Color verdantShadows = split.shadows.value;
+
+                // Midnight (half day -> sun along -X).
+                driver.SolarTimeForTests = 300_000L;
+                yield return null;
+                yield return null;
+                float nightTemp = white.temperature.value;
+                Assert.That(duskTemp, Is.GreaterThan(noonTemp));
+                Assert.That(duskTemp, Is.GreaterThan(nightTemp));
+                Assert.That(nightTemp, Is.LessThan(noonTemp));
+
+                // Storm desaturates once AtmosphereDriver smooths _stormDark.
+                driver.SolarTimeForTests = 0L;
+                driver.SetStorm(1f, 0f);
+                for (int i = 0; i < 40; i++) yield return null;
+                Assert.That(adjust.saturation.value, Is.LessThan(noonSat));
+
+                // Watercolor zeroes the grade.
+                ToonStyle.Apply(ShadingStyle.Watercolor);
+                yield return null;
+                yield return null;
+                Assert.That(adjust.saturation.value, Is.Zero);
+                Assert.That(adjust.contrast.value, Is.Zero);
+                Assert.That(white.temperature.value, Is.Zero);
+
+                // Twilight planet carries distinct split-toning tints at dusk.
+                ToonStyle.Apply(ShadingStyle.Cel);
+                Camera tCam = twilightRoot.AddComponent<Camera>();
+                tCam.transform.position = new Vector3(Radius + 2f, 0f, 0f);
+                Light tSun = new GameObject("TwilightSun").AddComponent<Light>();
+                tSun.transform.SetParent(twilightRoot.transform, false);
+                tSun.type = LightType.Directional;
+                AtmosphereDriver tDriver = twilightRoot.AddComponent<AtmosphereDriver>();
+                tDriver.Configure(tCam, tSun, config, new float3(0f, 1f, 0f), PlanetLook.Sky("twilight_planet"), 600f, 1.7f);
+                tDriver.SolarTimeForTests = 138_000L;
+                yield return null;
+                yield return null;
+                Volume tVol = twilightRoot.transform.Find("GradeVolume").GetComponent<Volume>();
+                Assert.That(tVol.sharedProfile.TryGet(out SplitToning tSplit), Is.True);
+                Assert.That(tSplit.highlights.value, Is.Not.EqualTo(verdantHighlights));
+                Assert.That(tSplit.shadows.value, Is.Not.EqualTo(verdantShadows));
+
+                Object.Destroy(root);
+                _roots.Remove(root);
+                Object.Destroy(twilightRoot);
+                _roots.Remove(twilightRoot);
+                yield return null;
+                Assert.That(gradeTf == null, Is.True);
+            }
+            finally
+            {
+                ToonStyle.Apply(oldStyle);
                 RenderSettings.fog = oldFog;
                 RenderSettings.fogMode = oldMode;
                 RenderSettings.fogStartDistance = oldStart;

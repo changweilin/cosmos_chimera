@@ -127,7 +127,7 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(shader != null && reliefM > 0f, "shader required; relief > 0");
             if (planetTypeId != null && !Seasons.ForPlanet(0, planetTypeId).HasValue) season = Season.Summer;
             var m = new Material(shader);
-            Fill(m, PaletteFor(planetTypeId), config, reliefM, season);
+            Fill(m, PaletteFor(planetTypeId), planetTypeId, config, reliefM, season);
             m.SetFloat("_FrozenGround", planetTypeId == "ice_crystal_planet" ? 1f : 0f);
             return m;
         }
@@ -233,8 +233,8 @@ namespace Cosmimera.Bootstrap.Demo
             "grassland" => SurfacePaint.Meadow,
             "forest" => SurfacePaint.Forest,
             "swamp" => SurfacePaint.Marsh,
-            "volcano" => SurfacePaint.Volcano,
-            "cave" => SurfacePaint.CavernOuter,
+            "volcano" or "volcano_foothills" => SurfacePaint.Volcano,
+            "cave" or "cavern_outer" => SurfacePaint.CavernOuter,
             "basalt_terrace" => SurfacePaint.BasaltTerrace,
             "eternal_day" => SurfacePaint.EternalDay,
             "eternal_night" => SurfacePaint.EternalNight,
@@ -374,7 +374,7 @@ namespace Cosmimera.Bootstrap.Demo
             Palette p = PaletteFor(planetTypeId);
             var m = new Material(shader) { enableInstancing = true };
             if (planetTypeId != null && !Seasons.ForPlanet(0, planetTypeId).HasValue) season = Season.Summer;
-            Fill(m, p, config, reliefM, season);
+            Fill(m, p, planetTypeId, config, reliefM, season);
             m.SetColor("_HabitatLight", planetTypeId switch
             {
                 "twilight_planet" => new Color(0.53f, 0.37f, 0.94f, 0.046f),
@@ -395,7 +395,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             Contract.Requires(shader != null && reliefM > 0f, "shader required; relief > 0");
             var m = new Material(shader);
-            Fill(m, PaletteFor(planetTypeId), config, reliefM);
+            Fill(m, PaletteFor(planetTypeId), planetTypeId, config, reliefM);
             return m;
         }
 
@@ -410,7 +410,11 @@ namespace Cosmimera.Bootstrap.Demo
             return (p.Grass, p.SnowLine, p.PolarLat, p.Cloud, p.Wind);
         }
 
-        private static void Fill(Material m, Palette p, in PlanetConfig config, float reliefM, Season season = Season.Summer)
+        /// <summary>Moisture bias in [-1, 1] shared by <see cref="PlanetBiome"/> and the terrain/grass/water shaders (P3-04).</summary>
+        /// <remarks>Pre: none (unknown ids read as verdant). Post: value in [-1, 1]. Side effects: none.</remarks>
+        public static float MoistureBias(string planetTypeId) => PlanetBiome.ClimateFor(planetTypeId).MoistureBias;
+
+        private static void Fill(Material m, Palette p, string planetTypeId, in PlanetConfig config, float reliefM, Season season = Season.Summer)
         {
             SeasonGround(p, season, out Color low, out Color mid);
             m.SetVector("_PlanetCenter", (Vector3)config.Center);
@@ -441,6 +445,7 @@ namespace Cosmimera.Bootstrap.Demo
             m.SetTexture("_StrokeTex", StrokeTexture.Shared);
             m.SetFloat("_StrokeStrength", p.Stroke);
             m.SetFloat("_StrokeScale", StrokeTilesPerMetre);
+            m.SetFloat("_MoistureBias", MoistureBias(planetTypeId));
         }
 
         // One tile every 6.25 m: a round dab is 0.25–0.55 m across up close, and the shader's broad layer

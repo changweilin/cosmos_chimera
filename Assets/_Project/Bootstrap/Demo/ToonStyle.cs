@@ -115,13 +115,14 @@ namespace Cosmimera.Bootstrap.Demo
 
         /// <summary>Grade for a style at the given sun elevation and storm darkness, tinted by the planet's dusk and night sky.</summary>
         /// <remarks>
-        /// Pre: sinElevation in [-1, 1]; storm in [0, 1].
+        /// Pre: style is a defined <see cref="ShadingStyle"/>; sinElevation in [-1, 1]; storm in [0, 1].
         /// Post: Watercolor returns the neutral grade (all zero, grey tints); every scalar stays within its URP range;
         /// for Cel and Storybook a storm never raises saturation and dusk is warmer than night.
         /// Side effects: none (pure).
         /// </remarks>
         public static GradeTargets Evaluate(ShadingStyle style, float sinElevation, float storm, Color dusk, Color night)
         {
+            Contract.Requires(Enum.IsDefined(typeof(ShadingStyle), style), "unknown shading style");
             Contract.Requires(sinElevation >= -1f && sinElevation <= 1f, "sinElevation out of range");
             Contract.Requires(storm >= 0f && storm <= 1f, "storm out of range");
             var g = new GradeTargets { SplitShadows = Grey, SplitHighlights = Grey };

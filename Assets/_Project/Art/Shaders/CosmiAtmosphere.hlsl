@@ -46,7 +46,7 @@ float _CosmiVortexCount;
 // P1-20 shading style (vision.md#美術投資 第 7 項), set by ToonStyle. All zero = the original watercolour cel, so
 // undriven scenes and the before/after captures share one code path.
 float4 _CosmiStyle;  // x = ramp edge width (0 = 0.14), y = shadow takes the sky hue, z = warm terminator band, w = shadow keeps saturation
-float4 _CosmiStyleB; // x = two-tone sky/ground ambient, y = extra rim gain
+float4 _CosmiStyleB; // x = two-tone sky/ground ambient, y = extra rim gain, z = outline from base colour and distance
 
 float CosmiHash(float3 p)
 {

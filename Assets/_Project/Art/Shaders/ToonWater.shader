@@ -31,6 +31,7 @@ Shader "Cosmimera/ToonWater"
         [HideInInspector] _Bands ("Light Bands", Float) = 3
         [HideInInspector] _Shadow ("Shadow Tint", Color) = (0.55, 0.6, 0.78, 1)
         [HideInInspector] _Foam ("Surf Foam", Range(0, 1)) = 0
+        [HideInInspector] _MoistureBias ("Biome Moisture Bias", Range(-1, 1)) = 0
     }
 
     SubShader

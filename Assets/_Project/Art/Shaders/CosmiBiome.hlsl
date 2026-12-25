@@ -47,6 +47,7 @@ CBUFFER_START(UnityPerMaterial)
     float _GrassFade;    // distance (m) at which blades have shrunk to nothing
     float _StrokeStrength; // 0 = no brush texture (unset materials, tests): every stroke term below scales with it
     float _StrokeScale;    // tiles per metre of the fine stroke layer
+    float _MoistureBias;   // P3-04 planet moisture bias (-1 arid .. +1 lush), matches WorldGen.PlanetBiome
 CBUFFER_END
 
 // Brush-stroke texture generated in code (Bootstrap/Demo/StrokeTexture; vision.md#美術投資: 允許程式生成的筆觸貼圖).
@@ -1045,6 +1046,13 @@ float CosmiFlowerExposure(float kind, float3 up)
     return 1.0;
 }
 
+float CosmiMoisture(float3 up, float lat)
+{
+    float n = CosmiNoise(up * 2.4 + float3(19.3, 7.1, -13.7)) * 0.65
+            + CosmiNoise(up * 5.3 + float3(-4.2, 23.8, 11.4)) * 0.35;
+    return saturate(n * 0.72 + (1.0 - lat * 0.45) * 0.28 + _MoistureBias * 0.45);
+}
+
 half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float grass, out float3 n, out float3 fine,
     out float flowers)
 {
@@ -1103,6 +1111,10 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
 
         c = lerp(_Low.rgb, _Mid.rgb, smoothstep(0.03, 0.38, t));
         c = lerp(c, _High.rgb, smoothstep(0.4, 0.95, t));
+        float moist = CosmiMoisture(g.up, g.lat);
+        half3 arid = lerp(c, _High.rgb * half3(1.06, 0.98, 0.86), 0.28);
+        half3 lush = lerp(c, _Mid.rgb * half3(0.92, 1.04, 0.96), 0.24);
+        c = lerp(c, lerp(arid, lush, moist), (1.0 - _WaterGlow) * (1.0 - _FrozenGround) * saturate(abs(_MoistureBias) * 1.15 + 0.18));
         // Flat patches of a warmer, lighter tone: sunlit meadow against deeper green.
         float patch = n.x * 0.6 + n.y * 0.3 + n.z * 0.1;
         float stepped = (floor(patch * 4.0) + smoothstep(0.35, 0.65, frac(patch * 4.0))) * 0.25;
@@ -1321,6 +1333,10 @@ half3 CosmiBiomeColorVertex(float3 positionWS, CosmiGround g)
 
     half3 c = lerp(_Low.rgb, _Mid.rgb, smoothstep(0.03, 0.38, t));
     c = lerp(c, _High.rgb, smoothstep(0.4, 0.95, t));
+    float moist = CosmiMoisture(g.up, g.lat);
+    half3 arid = lerp(c, _High.rgb * half3(1.06, 0.98, 0.86), 0.28);
+    half3 lush = lerp(c, _Mid.rgb * half3(0.92, 1.04, 0.96), 0.24);
+    c = lerp(c, lerp(arid, lush, moist), (1.0 - _WaterGlow) * (1.0 - _FrozenGround) * saturate(abs(_MoistureBias) * 1.15 + 0.18));
     float patch = n.x * 0.6 + n.y * 0.3 + n.z * 0.1;
     float stepped = (floor(patch * 4.0) + smoothstep(0.35, 0.65, frac(patch * 4.0))) * 0.25;
     c = lerp(c * 0.84, c * _Patch.rgb, stepped);

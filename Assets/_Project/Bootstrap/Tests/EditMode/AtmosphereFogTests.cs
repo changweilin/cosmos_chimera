@@ -1,6 +1,7 @@
 using Cosmimera.Bootstrap.Demo;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Planet;
+using Cosmimera.WorldGen;
 using NUnit.Framework;
 using Unity.Mathematics;
 using UnityEngine;
@@ -213,6 +214,117 @@ namespace Cosmimera.Bootstrap.Tests
             Color.RGBToHSV(src, out _, out float sBefore, out _);
             Color.RGBToHSV(boosted, out _, out float sAfter, out _);
             Assert.That(sAfter, Is.GreaterThan(sBefore));
+        }
+
+        [Test]
+        public void Six_core_and_all_ten_planet_types_have_distinct_biome_palettes_materials_and_surface_paints()
+        {
+            Shader terrainShader = LoadShader("Assets/_Project/Art/Shaders/ToonTerrain.shader", "Cosmimera/ToonTerrain");
+            Shader grassShader = LoadShader("Assets/_Project/Art/Shaders/ToonGrass.shader", "Cosmimera/ToonGrass");
+            Shader waterShader = LoadShader("Assets/_Project/Art/Shaders/ToonWater.shader", "Cosmimera/ToonWater");
+            Assert.That(terrainShader, Is.Not.Null);
+            Assert.That(grassShader, Is.Not.Null);
+            Assert.That(waterShader, Is.Not.Null);
+
+            PlanetConfig config = Planet(640f);
+            var ids = PlanetBiome.AllPlanetTypeIds;
+            var features = new System.Collections.Generic.Dictionary<string, float[]>();
+            var created = new System.Collections.Generic.List<Material>();
+
+            try
+            {
+                foreach (string id in ids)
+                {
+                    Material terrain = PlanetLook.TerrainMaterial(terrainShader, id, config, 30f);
+                    Material grass = PlanetLook.GrassMaterial(grassShader, id, config, 30f, 30f);
+                    Material water = PlanetLook.WaterMaterial(waterShader, id, config, 30f);
+                    created.Add(terrain);
+                    created.Add(grass);
+                    created.Add(water);
+
+                    float expectedBias = PlanetLook.MoistureBias(id);
+                    Assert.That(expectedBias, Is.EqualTo(PlanetBiome.ClimateFor(id).MoistureBias));
+                    Assert.That(terrain.GetFloat("_MoistureBias"), Is.EqualTo(expectedBias).Within(1e-5f), id);
+                    Assert.That(grass.GetFloat("_MoistureBias"), Is.EqualTo(expectedBias).Within(1e-5f), id);
+                    Assert.That(water.GetFloat("_MoistureBias"), Is.EqualTo(expectedBias).Within(1e-5f), id);
+
+                    Color low = terrain.GetColor("_Low");
+                    Color mid = terrain.GetColor("_Mid");
+                    Color rock = terrain.GetColor("_Rock");
+                    Color deep = water.GetColor("_DeepWater");
+                    Color shallow = water.GetColor("_ShallowWater");
+                    Color snow = PlanetLook.SnowColor(id);
+                    (Color day, Color dusk, _) = PlanetLook.Sky(id);
+                    (float grassDensity, _, _, float cloudCover, _) = PlanetLook.Scenery(id);
+                    float glow = water.GetFloat("_WaterGlow");
+                    float frozen = terrain.GetFloat("_FrozenGround");
+
+                    features[id] = new[]
+                    {
+                        low.r, low.g, low.b,
+                        mid.r, mid.g, mid.b,
+                        rock.r, rock.g, rock.b,
+                        deep.r, deep.g, deep.b,
+                        shallow.r, shallow.g, shallow.b,
+                        day.r, day.g, day.b,
+                        dusk.r, dusk.g, dusk.b,
+                        snow.r, snow.g, snow.b,
+                        glow, frozen, grassDensity, cloudCover, expectedBias,
+                    };
+                }
+
+                // 6 core planet types: 15 pairs must be strongly distinct.
+                var core = PlanetBiome.CorePlanetTypeIds;
+                for (int i = 0; i < core.Count; i++)
+                {
+                    for (int j = i + 1; j < core.Count; j++)
+                    {
+                        float d = VecDist(features[core[i]], features[core[j]]);
+                        Assert.That(d, Is.GreaterThan(0.40f), $"core pair {core[i]} vs {core[j]} too close ({d:F3})");
+                    }
+                }
+
+                // All 10 planet types: 45 pairs must be distinct.
+                for (int i = 0; i < ids.Count; i++)
+                {
+                    for (int j = i + 1; j < ids.Count; j++)
+                    {
+                        float d = VecDist(features[ids[i]], features[ids[j]]);
+                        Assert.That(d, Is.GreaterThan(0.20f), $"pair {ids[i]} vs {ids[j]} too close ({d:F3})");
+                    }
+                }
+
+                // Verify PaintFor resolves every planet type's base surface terrain profile to a non-zero SurfacePaint.
+                foreach (string id in ids)
+                {
+                    PlanetLook.SetGeology(id, default, System.Array.Empty<Geology>(), Geology.Native,
+                        System.Array.Empty<string>());
+                    Assert.That(Shader.GetGlobalFloat("_CosmiGeoSurface"), Is.GreaterThan(0f), id);
+                }
+
+                PlanetLook.ClearGeology();
+                Assert.That(Shader.GetGlobalFloat("_CosmiGeoSurface"), Is.Zero);
+            }
+            finally
+            {
+                PlanetLook.ClearGeology();
+                foreach (Material m in created)
+                {
+                    if (m != null) Object.DestroyImmediate(m);
+                }
+            }
+        }
+
+        private static float VecDist(float[] a, float[] b)
+        {
+            float sum = 0f;
+            for (int i = 0; i < a.Length; i++)
+            {
+                float d = a[i] - b[i];
+                sum += d * d;
+            }
+
+            return Mathf.Sqrt(sum);
         }
 
         private static Shader LoadShader(string path, string shaderName)

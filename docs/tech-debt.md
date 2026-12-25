@@ -25,7 +25,7 @@
 | `Bootstrap/Demo/DemoGame.cs` | D0-B2 | low | BOSS 等級仍由固定 d=1 決定，不隨階段變化（小行星已於 2026-11-11 改以 R=320 遊玩，Q-D1） |
 | `Data/balance.json#capture` | D0-B1 | closed (2026-12-14, SM-19) | 已定案為 `model_version=2` 整數千分比收服曲線（含血量比例、十屬性異常狀態加成、階級／星級／精英／神獸修正、器皿倍率與 BOSS 戰中不可收／擊倒蛋 100% 規則），驗證工具見 `tools/balance/capture_curve.py` |
 | `Bootstrap/Demo/DemoGame.cs` | D0-U1 | med | 探索及大廳／選星／結算已支援手把；尚無遊戲內重綁，仍需實體手把與 Steam Deck／Proton 實機驗收（P7-07） |
-| `Bootstrap/Demo/PlanetLook.cs` | D0-V1 | low | 生物群系地表配色仍由 shader 依高度/坡度/緯度決定；完整生物群系規則仍待 P3-04（散佈已由 `ScatterPlanner`／`ScatterBiomes` 實作，P3-09 完成） |
+| `Bootstrap/Demo/PlanetLook.cs` | D0-V1 | closed (2026-12-26) | 已於 P3-04 補齊純 C# 規則層 `WorldGen.PlanetBiome`（緯度×海拔×濕度×10 種星球類型，`CorePlanetTypeIds` 6 + 擴充 4，新增 `CoralArchipelago`/`WindSteppe`/`SunlitMeadow`），並接線 `_MoistureBias` 至 `CosmiBiome.hlsl`（`ToonTerrain`/`ToonGrass`/`ToonWater` 共用 `CBUFFER` 與 `Properties`）與修正 `PlanetLook.PaintFor`（`volcano_foothills`／`cavern_outer`）。10 星球開放地形實拍與 45/45 配對差異驗證見 `Logs/biome-planets-review.html`（待必審與人工選圖） |
 | `Bootstrap/Demo/RunSession.cs` | D0-X3 | low | 星球難度 d 尚無資料欄（planet-type schema），D0 固定 d=1（BOSS LV5、普通野生 LV1）；等級公式已實作 |
 | `docs/decisions/ADR-0007-generation-reproducibility.md` | Q-T6-R1 | med | 生成點選陸地（`IsSea(direction)`）與 Scatter 讀浮點方向，格界附近跨後端可能翻轉；P6 握手比對 `planDiscrete` 偵測，不一致時改以主機計畫下發 |
 | `Q-D1` | Q-D1-R2 | low | 領地／脫戰以 3D 弦長量測（含高度差），非球面弧長；R=320、40 m 短 26 mm。若要精確弧距門檻須先定量測語意 |
