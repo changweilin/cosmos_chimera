@@ -117,9 +117,9 @@ MonoBehaviour:
     regionHint: Verdant
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: 6966557437386735330, guid: 757727db79b82584fac5cb6d84a7cfa1, type: 3}
-    naturalHeightM: 0.99396807
-    naturalRadiusM: 1.421436
+    prefab: {fileID: 2628358787935997992, guid: 757727db79b82584fac5cb6d84a7cfa1, type: 3}
+    naturalHeightM: 1.1
+    naturalRadiusM: 1.4660236
     naturalMinY: 0
   - domain: 0
     key: TreeFern
@@ -135,9 +135,9 @@ MonoBehaviour:
     regionHint: Verdant
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: -8336218910507873737, guid: b916c54e462b0f246ac8e19a0e957fcc, type: 3}
-    naturalHeightM: 0.6557668
-    naturalRadiusM: 1.524123
+    prefab: {fileID: 5726182820461829707, guid: b916c54e462b0f246ac8e19a0e957fcc, type: 3}
+    naturalHeightM: 0.86
+    naturalRadiusM: 1.61524
     naturalMinY: 0
   - domain: 0
     key: CaneClump
@@ -243,9 +243,9 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: 1002628069017945528, guid: 5fe250472ee94e2449e6472e9cb41dd4, type: 3}
-    naturalHeightM: 4
-    naturalRadiusM: 11.659498
+    prefab: {fileID: -8613767403304000073, guid: 5fe250472ee94e2449e6472e9cb41dd4, type: 3}
+    naturalHeightM: 4.25
+    naturalRadiusM: 11.661903
     naturalMinY: 0
   - domain: 1
     key: deep_sea
@@ -261,9 +261,9 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: -126111822784820763, guid: e8e57a3ed57985d45b5c6985dac124e3, type: 3}
-    naturalHeightM: 3.858
-    naturalRadiusM: 11.659498
+    prefab: {fileID: 4972486228651159680, guid: e8e57a3ed57985d45b5c6985dac124e3, type: 3}
+    naturalHeightM: 4.25
+    naturalRadiusM: 11.661903
     naturalMinY: 0
   - domain: 1
     key: cave
@@ -279,9 +279,9 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: 3559394189965226368, guid: d5179ffb5c09c5b449dfc31bdf0b8ef2, type: 3}
-    naturalHeightM: 4
-    naturalRadiusM: 11.659498
+    prefab: {fileID: 4972486228651159680, guid: d5179ffb5c09c5b449dfc31bdf0b8ef2, type: 3}
+    naturalHeightM: 4.25
+    naturalRadiusM: 11.661903
     naturalMinY: 0
   - domain: 1
     key: tower
@@ -297,9 +297,9 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: -6971244938163799975, guid: ff434e6a39f277142b648bbde9605b0f, type: 3}
-    naturalHeightM: 3.858
-    naturalRadiusM: 11.659498
+    prefab: {fileID: -8613767403304000073, guid: ff434e6a39f277142b648bbde9605b0f, type: 3}
+    naturalHeightM: 4.25
+    naturalRadiusM: 11.661903
     naturalMinY: 0
   - domain: 1
     key: space
@@ -333,9 +333,9 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: -2697712552331859930, guid: 87a2f0ec66f4bfa4898f422e58647576, type: 3}
-    naturalHeightM: 4.0633335
-    naturalRadiusM: 11.659498
+    prefab: {fileID: -8613767403304000073, guid: 87a2f0ec66f4bfa4898f422e58647576, type: 3}
+    naturalHeightM: 4.25
+    naturalRadiusM: 11.661903
     naturalMinY: 0
   - domain: 1
     key: rainforest
@@ -369,9 +369,9 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: 4455276402439596596, guid: c93a93d3ff21d7d4cae065e6464a69d1, type: 3}
-    naturalHeightM: 4
-    naturalRadiusM: 11.687638
+    prefab: {fileID: 4972486228651159680, guid: c93a93d3ff21d7d4cae065e6464a69d1, type: 3}
+    naturalHeightM: 4.25
+    naturalRadiusM: 11.661903
     naturalMinY: 0
   - domain: 1
     key: ice_cap
@@ -387,9 +387,9 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: 7010890469262228545, guid: 4c2a7ab4cc992774a984387bfbaeee5a, type: 3}
-    naturalHeightM: 4
-    naturalRadiusM: 11.687638
+    prefab: {fileID: -1037750600231850144, guid: 4c2a7ab4cc992774a984387bfbaeee5a, type: 3}
+    naturalHeightM: 4.25
+    naturalRadiusM: 11.661903
     naturalMinY: 0
   - domain: 1
     key: labyrinth
@@ -405,9 +405,9 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: -1569761615470105696, guid: 69f5cdb2094936f4a83ee1a8dabf8952, type: 3}
-    naturalHeightM: 3.97
-    naturalRadiusM: 11.687638
+    prefab: {fileID: -1037750600231850144, guid: 69f5cdb2094936f4a83ee1a8dabf8952, type: 3}
+    naturalHeightM: 4.25
+    naturalRadiusM: 11.661903
     naturalMinY: 0
   - domain: 2
     key: Stargate
@@ -424,8 +424,8 @@ MonoBehaviour:
     eraHint: Ancient
     lodLevel: 1
     prefab: {fileID: 4082222997174496213, guid: a9fc5647ddedb6045bb19a6abd2fb00a, type: 3}
-    naturalHeightM: 13.312928
-    naturalRadiusM: 10.426659
+    naturalHeightM: 13.302
+    naturalRadiusM: 10.390982
     naturalMinY: 0
   - domain: 2
     key: Spire
@@ -442,8 +442,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -8583886231683247776, guid: d7275ddee8d6e8f49950fc95841306a6, type: 3}
-    naturalHeightM: 21.240128
-    naturalRadiusM: 7.8977184
+    naturalHeightM: 21.4
+    naturalRadiusM: 8.486642
     naturalMinY: 0
   - domain: 2
     key: Obelisk
@@ -459,7 +459,7 @@ MonoBehaviour:
     regionHint: Crystal
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: 9079413711352438114, guid: 64d18480b5d4ca94e92c7ed889e1b8cf, type: 3}
+    prefab: {fileID: -3131366172532164105, guid: 64d18480b5d4ca94e92c7ed889e1b8cf, type: 3}
     naturalHeightM: 18.25
     naturalRadiusM: 7.4953322
     naturalMinY: 0
@@ -477,9 +477,9 @@ MonoBehaviour:
     regionHint: Verdant
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: 5668746662750032751, guid: f5996a4aee4bf6841be9eef22a00d9ed, type: 3}
+    prefab: {fileID: 6969569783652348999, guid: f5996a4aee4bf6841be9eef22a00d9ed, type: 3}
     naturalHeightM: 11.75
-    naturalRadiusM: 8.082099
+    naturalRadiusM: 7.9028873
     naturalMinY: 0
   - domain: 2
     key: SkyshipWreck
@@ -495,9 +495,9 @@ MonoBehaviour:
     regionHint: any
     eraHint: Steampunk
     lodLevel: 1
-    prefab: {fileID: -9008740911936117511, guid: b31bd2a1a0da87f48879c60d29ecc431, type: 3}
-    naturalHeightM: 14.029292
-    naturalRadiusM: 10.204199
+    prefab: {fileID: 6303740088709557505, guid: b31bd2a1a0da87f48879c60d29ecc431, type: 3}
+    naturalHeightM: 14.061877
+    naturalRadiusM: 9.789689
     naturalMinY: 0
   - domain: 2
     key: Observatory
@@ -513,9 +513,9 @@ MonoBehaviour:
     regionHint: Metropolis
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: -9083960397317873618, guid: 58624ec0d651abe4f9e2da58330dce71, type: 3}
-    naturalHeightM: 15.569444
-    naturalRadiusM: 7.9731293
+    prefab: {fileID: -5174441290150983951, guid: 58624ec0d651abe4f9e2da58330dce71, type: 3}
+    naturalHeightM: 15.9
+    naturalRadiusM: 8.404117
     naturalMinY: 0
   - domain: 2
     key: SunAltar
@@ -531,9 +531,9 @@ MonoBehaviour:
     regionHint: Radiant
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: -1573086928094993387, guid: d86edda59dca4654280c56577d832b8a, type: 3}
-    naturalHeightM: 12.718572
-    naturalRadiusM: 10.99551
+    prefab: {fileID: 178234092854221026, guid: d86edda59dca4654280c56577d832b8a, type: 3}
+    naturalHeightM: 12.8
+    naturalRadiusM: 11.036523
     naturalMinY: 0
   - domain: 2
     key: WorldTreePillar
@@ -549,9 +549,9 @@ MonoBehaviour:
     regionHint: Verdant
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: 7859562300030084816, guid: ed2103dff9b630e4cb83f53680208e8f, type: 3}
-    naturalHeightM: 20.199999
-    naturalRadiusM: 10.618211
+    prefab: {fileID: 6366554939985820094, guid: ed2103dff9b630e4cb83f53680208e8f, type: 3}
+    naturalHeightM: 20.277805
+    naturalRadiusM: 10.716835
     naturalMinY: 0
   - domain: 3
     key: main_hand
@@ -846,7 +846,7 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: 3294522805892145230, guid: 0f708d6bbd6af084680d0e9a4312caaf, type: 3}
+    prefab: {fileID: 8189255539894972275, guid: 0f708d6bbd6af084680d0e9a4312caaf, type: 3}
     naturalHeightM: 0.735
     naturalRadiusM: 1.339829
     naturalMinY: 0
@@ -855,16 +855,16 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: 3294522805892145230, guid: 4d2e5777f5a80a3419a5a7b044660c82, type: 3}
-    naturalHeightM: 0.68457353
-    naturalRadiusM: 1.0681136
+    prefab: {fileID: 8618564649919552757, guid: 4d2e5777f5a80a3419a5a7b044660c82, type: 3}
+    naturalHeightM: 0.735
+    naturalRadiusM: 1.339829
     naturalMinY: 0
   - domain: 0
     key: Cactus
     regionHint: any
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: 7754318317079710322, guid: 250a0de64160de6479d849a9e1e02526, type: 3}
+    prefab: {fileID: 1808923695937400509, guid: 250a0de64160de6479d849a9e1e02526, type: 3}
     naturalHeightM: 3.55
     naturalRadiusM: 1.1099501
     naturalMinY: 0
@@ -873,16 +873,16 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: 7754318317079710322, guid: fb75ba6ed5381eb44981a2fe8a39cf67, type: 3}
-    naturalHeightM: 3.0606241
-    naturalRadiusM: 1.0008773
+    prefab: {fileID: -7297323338741594111, guid: fb75ba6ed5381eb44981a2fe8a39cf67, type: 3}
+    naturalHeightM: 3.55
+    naturalRadiusM: 1.1099501
     naturalMinY: 0
   - domain: 0
     key: Succulent
     regionHint: any
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: 9038971303480178116, guid: 14ce2338a90e2c14ba2a7897431854a3, type: 3}
+    prefab: {fileID: 2403556058362948398, guid: 14ce2338a90e2c14ba2a7897431854a3, type: 3}
     naturalHeightM: 2.1357784
     naturalRadiusM: 1.3221725
     naturalMinY: 0
@@ -891,8 +891,8 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: 9038971303480178116, guid: 85817e72b4d4674498b1a3e999c9ed1f, type: 3}
-    naturalHeightM: 2.015089
+    prefab: {fileID: 8769453519535730521, guid: 85817e72b4d4674498b1a3e999c9ed1f, type: 3}
+    naturalHeightM: 2.1357784
     naturalRadiusM: 1.3221725
     naturalMinY: 0
   - domain: 0
@@ -900,7 +900,7 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: -5584453605433043824, guid: cf49fb429897ad34bb528498c59e6919, type: 3}
+    prefab: {fileID: 2346877955697035697, guid: cf49fb429897ad34bb528498c59e6919, type: 3}
     naturalHeightM: 0.69462097
     naturalRadiusM: 0.974935
     naturalMinY: 0
@@ -909,16 +909,16 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: -5584453605433043824, guid: bcdfbf26e1c7d3b4d87a94dd27cfc075, type: 3}
-    naturalHeightM: 0.6888229
-    naturalRadiusM: 0.97473234
+    prefab: {fileID: 6101745466360993142, guid: bcdfbf26e1c7d3b4d87a94dd27cfc075, type: 3}
+    naturalHeightM: 0.69462097
+    naturalRadiusM: 0.974935
     naturalMinY: 0
   - domain: 0
     key: Mushroom
     regionHint: any
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: -7512548830166473359, guid: e64409e91dc5e3f45943f792995db87a, type: 3}
+    prefab: {fileID: -6461391307756558837, guid: e64409e91dc5e3f45943f792995db87a, type: 3}
     naturalHeightM: 3.1550462
     naturalRadiusM: 1.8635143
     naturalMinY: 0
@@ -927,16 +927,16 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: -7512548830166473359, guid: 8091b10dcbb00cb47b7ec5496cccb4d3, type: 3}
-    naturalHeightM: 3.103378
-    naturalRadiusM: 1.6360233
+    prefab: {fileID: 2412184451850807859, guid: 8091b10dcbb00cb47b7ec5496cccb4d3, type: 3}
+    naturalHeightM: 3.1550462
+    naturalRadiusM: 1.8635143
     naturalMinY: 0
   - domain: 0
     key: Reed
     regionHint: any
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: -8264300010687372449, guid: be787695bbc45644a9880145ee74cf0c, type: 3}
+    prefab: {fileID: -185782171598396179, guid: be787695bbc45644a9880145ee74cf0c, type: 3}
     naturalHeightM: 2.3508666
     naturalRadiusM: 1.501874
     naturalMinY: 0
@@ -945,8 +945,8 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: -8264300010687372449, guid: f3045dc2e8bc1144d8dab1e15dd8bdd3, type: 3}
-    naturalHeightM: 2.3492613
+    prefab: {fileID: -1054667244156316313, guid: f3045dc2e8bc1144d8dab1e15dd8bdd3, type: 3}
+    naturalHeightM: 2.3508666
     naturalRadiusM: 1.501874
     naturalMinY: 0
   - domain: 0
@@ -954,7 +954,7 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: 7280065004839325134, guid: 127b5558445e1e649a07f675629143e9, type: 3}
+    prefab: {fileID: -159907408057987533, guid: 127b5558445e1e649a07f675629143e9, type: 3}
     naturalHeightM: 2.6190019
     naturalRadiusM: 1.7159227
     naturalMinY: 0
@@ -963,8 +963,8 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 1
-    prefab: {fileID: 7280065004839325134, guid: e14d7607f565e8245b0f5cf9c438759d, type: 3}
-    naturalHeightM: 2.6190016
+    prefab: {fileID: -8263503244109215585, guid: e14d7607f565e8245b0f5cf9c438759d, type: 3}
+    naturalHeightM: 2.6190019
     naturalRadiusM: 1.7159227
     naturalMinY: 0
   - domain: 0
