@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wind_blackwing_scythe
   element: 6
   kind: 0
-  power: 94
+  power: 82
   hasEffect: 0
   effect:
     type: 0
@@ -29,7 +29,7 @@ MonoBehaviour:
     buildup: 0
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 3400
+  cooldownMs: 3800
   windupMs: 280
   accuracy: 96
   rangeClass: 0

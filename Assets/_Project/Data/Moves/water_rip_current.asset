@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_rip_current
   element: 2
   kind: 2
-  power: 60
+  power: 76
   hasEffect: 1
   effect:
     type: 5
@@ -29,9 +29,9 @@ MonoBehaviour:
     buildup: 0
   effectDurationMs: 4500
   fieldDurationMs: 0
-  cooldownMs: 2700
+  cooldownMs: 2400
   windupMs: 450
-  accuracy: 95
+  accuracy: 100
   rangeClass: 0
   shape: 0
   baseRangeMm: 2000

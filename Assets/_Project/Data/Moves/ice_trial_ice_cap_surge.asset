@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ice_trial_ice_cap_surge
   element: 5
   kind: 2
-  power: 82
+  power: 104
   hasEffect: 1
   effect:
     type: 12
@@ -29,7 +29,7 @@ MonoBehaviour:
     buildup: 45
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 4200
+  cooldownMs: 3600
   windupMs: 550
   accuracy: 92
   rangeClass: 1

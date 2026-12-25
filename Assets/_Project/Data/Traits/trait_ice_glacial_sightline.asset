@@ -17,13 +17,13 @@ MonoBehaviour:
     type: 2
     anyElement: 0
     element: 0
-    percent: 70
+    percent: 45
     durationMs: 0
   effects:
   - type: 7
     anyElement: 0
     element: 0
-    delta: 18
+    delta: 24
     percent: 0
     maxStacks: 1
     anyAilment: 0
@@ -32,7 +32,7 @@ MonoBehaviour:
   - type: 9
     anyElement: 0
     element: 0
-    delta: 28
+    delta: 40
     percent: 0
     maxStacks: 1
     anyAilment: 0
@@ -41,7 +41,7 @@ MonoBehaviour:
   - type: 0
     anyElement: 0
     element: 5
-    delta: 18
+    delta: 24
     percent: 0
     maxStacks: 1
     anyAilment: 0

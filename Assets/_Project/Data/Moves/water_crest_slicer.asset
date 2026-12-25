@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_crest_slicer
   element: 2
   kind: 2
-  power: 64
+  power: 76
   hasEffect: 1
   effect:
     type: 12
@@ -31,7 +31,7 @@ MonoBehaviour:
   fieldDurationMs: 0
   cooldownMs: 2400
   windupMs: 450
-  accuracy: 80
+  accuracy: 94
   rangeClass: 1
   shape: 0
   baseRangeMm: 12000
@@ -55,7 +55,7 @@ MonoBehaviour:
     ailment: 2
     buildup: 47
   downEffectDurationMs: -1
-  effectChance: 75
+  effectChance: 90
   selfCostHpPercent: 0
   selfEffects: []
   selfEffectDurationMs: 0

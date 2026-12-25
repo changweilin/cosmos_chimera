@@ -23,7 +23,7 @@ MonoBehaviour:
   - type: 3
     anyElement: 0
     element: 0
-    delta: 19
+    delta: 28
     percent: 0
     maxStacks: 1
     anyAilment: 0
@@ -32,7 +32,7 @@ MonoBehaviour:
   - type: 1
     anyElement: 0
     element: 7
-    delta: -15
+    delta: -6
     percent: 0
     maxStacks: 1
     anyAilment: 0

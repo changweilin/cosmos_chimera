@@ -18,12 +18,12 @@ MonoBehaviour:
     anyElement: 1
     element: 0
     percent: 0
-    durationMs: 3000
+    durationMs: 5000
   effects:
   - type: 0
     anyElement: 0
     element: 7
-    delta: 24
+    delta: 32
     percent: 0
     maxStacks: 1
     anyAilment: 0
@@ -32,7 +32,7 @@ MonoBehaviour:
   - type: 4
     anyElement: 0
     element: 0
-    delta: 15
+    delta: 24
     percent: 0
     maxStacks: 1
     anyAilment: 0

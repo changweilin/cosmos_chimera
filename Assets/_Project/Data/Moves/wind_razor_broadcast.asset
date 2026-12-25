@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wind_razor_broadcast
   element: 6
   kind: 2
-  power: 78
+  power: 66
   hasEffect: 1
   effect:
     type: 12
@@ -29,7 +29,7 @@ MonoBehaviour:
     buildup: 30
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 3800
+  cooldownMs: 4000
   windupMs: 300
   accuracy: 95
   rangeClass: 1

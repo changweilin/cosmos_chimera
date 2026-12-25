@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wood_vernal_spear_volley
   element: 1
   kind: 2
-  power: 78
+  power: 92
   hasEffect: 1
   effect:
     type: 1
@@ -29,9 +29,9 @@ MonoBehaviour:
     buildup: 0
   effectDurationMs: 5000
   fieldDurationMs: 0
-  cooldownMs: 4400
+  cooldownMs: 4200
   windupMs: 450
-  accuracy: 95
+  accuracy: 100
   rangeClass: 1
   shape: 0
   baseRangeMm: 14000

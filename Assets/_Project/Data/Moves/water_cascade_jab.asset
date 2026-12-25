@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_cascade_jab
   element: 2
   kind: 2
-  power: 36
+  power: 52
   hasEffect: 1
   effect:
     type: 12
@@ -29,7 +29,7 @@ MonoBehaviour:
     buildup: 65
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 1400
+  cooldownMs: 1600
   windupMs: 300
   accuracy: 100
   rangeClass: 0
@@ -55,7 +55,7 @@ MonoBehaviour:
     ailment: 0
     buildup: 0
   downEffectDurationMs: -1
-  effectChance: 75
+  effectChance: 90
   selfCostHpPercent: 0
   selfEffects: []
   selfEffectDurationMs: 0

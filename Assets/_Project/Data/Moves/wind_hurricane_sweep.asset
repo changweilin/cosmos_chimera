@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wind_hurricane_sweep
   element: 6
   kind: 0
-  power: 140
+  power: 118
   hasEffect: 0
   effect:
     type: 0
@@ -29,7 +29,7 @@ MonoBehaviour:
     buildup: 0
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 3600
+  cooldownMs: 4000
   windupMs: 300
   accuracy: 85
   rangeClass: 0

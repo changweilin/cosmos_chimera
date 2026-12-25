@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wind_jetstream_glide
   element: 6
   kind: 0
-  power: 110
+  power: 112
   hasEffect: 0
   effect:
     type: 0
@@ -29,9 +29,9 @@ MonoBehaviour:
     buildup: 0
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 3600
+  cooldownMs: 3400
   windupMs: 300
-  accuracy: 90
+  accuracy: 95
   rangeClass: 0
   shape: 5
   baseRangeMm: 2200

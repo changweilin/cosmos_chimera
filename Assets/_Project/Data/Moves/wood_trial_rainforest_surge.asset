@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wood_trial_rainforest_surge
   element: 1
   kind: 2
-  power: 82
+  power: 90
   hasEffect: 1
   effect:
     type: 12
@@ -29,9 +29,9 @@ MonoBehaviour:
     buildup: 45
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 4200
+  cooldownMs: 4000
   windupMs: 550
-  accuracy: 92
+  accuracy: 96
   rangeClass: 1
   shape: 1
   baseRangeMm: 11000

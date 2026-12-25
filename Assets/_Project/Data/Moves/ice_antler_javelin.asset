@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ice_antler_javelin
   element: 5
   kind: 2
-  power: 72
+  power: 96
   hasEffect: 1
   effect:
     type: 12
@@ -29,7 +29,7 @@ MonoBehaviour:
     buildup: 55
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 5400
+  cooldownMs: 3800
   windupMs: 450
   accuracy: 92
   rangeClass: 2

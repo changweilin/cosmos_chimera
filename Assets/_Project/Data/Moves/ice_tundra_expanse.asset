@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ice_tundra_expanse
   element: 5
   kind: 0
-  power: 118
+  power: 136
   hasEffect: 0
   effect:
     type: 0
@@ -29,7 +29,7 @@ MonoBehaviour:
     buildup: 0
   effectDurationMs: 0
   fieldDurationMs: 0
-  cooldownMs: 3600
+  cooldownMs: 3400
   windupMs: 300
   accuracy: 85
   rangeClass: 0
