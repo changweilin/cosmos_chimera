@@ -368,8 +368,9 @@ namespace Cosmimera.WorldGen
         private readonly Func<float3, bool> _isClear;
         private readonly float _placeChance;
         private readonly Func<float3, float> _placeChanceAt;
+        // Stored in _items with ScatterShape.TallGrass so Blocks is false and IsBlockedLayer does one lookup per empty cell.
+        private static readonly ScatterItem EmptySentinel = new ScatterItem(-1L, 0, ScatterShape.TallGrass, float3.zero, 0f, 0f, 0f, null, 0, 0);
         private readonly Dictionary<long, ScatterItem> _items = new Dictionary<long, ScatterItem>();
-        private readonly HashSet<long> _empty = new HashSet<long>();
         private readonly HashSet<long> _queryCells = new HashSet<long>();
         // Adjacent 90 m scans share most centres. Bound storage independently of
         // planet size and verify the full layer/face key on every hit (zero is valid).
@@ -525,12 +526,7 @@ namespace Cosmimera.WorldGen
             Contract.Requires(key >= 0 && key < KeyCount, "key out of range");
             if (_items.TryGetValue(key, out item))
             {
-                return true;
-            }
-
-            if (_empty.Contains(key))
-            {
-                return false;
+                return item.CellKey >= 0;
             }
 
             if (key < _canopyKeys ? Evaluate(key, out item) : EvaluateUnderstory(key, out item))
@@ -539,7 +535,7 @@ namespace Cosmimera.WorldGen
                 return true;
             }
 
-            _empty.Add(key);
+            _items.Add(key, EmptySentinel);
             return false;
         }
 
@@ -659,11 +655,6 @@ namespace Cosmimera.WorldGen
                                 }
                             }
 
-                            continue;
-                        }
-
-                        if (_empty.Contains(key))
-                        {
                             continue;
                         }
 
