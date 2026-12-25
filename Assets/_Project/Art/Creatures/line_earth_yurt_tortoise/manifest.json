@@ -1,0 +1,95 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_id": "P5-03-line_earth_yurt_tortoise",
+  "task_type": "model-rig",
+  "subject_id": "line_earth_yurt_tortoise",
+  "produced_by": "cosmos_chimera_forge_prompt_to_3d",
+  "policy": "POLICY-3D-PIPELINE-20261215",
+  "verified_at": "2026-12-21T13:07:30+08:00",
+  "rig_conventions": {
+    "rig_type": "unity_generic",
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_EggCore",
+      "Socket_Front",
+      "Socket_Ground_FX",
+      "Socket_Head",
+      "Socket_Mouth",
+      "Socket_PetTouch",
+      "Socket_Weapon_L",
+      "Socket_Weapon_R"
+    ],
+    "weapon_meshes": 0,
+    "animations_per_form": 10
+  },
+  "files": [
+    {
+      "path": "line_earth_yurt_tortoise_model_form1.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 479268
+    },
+    {
+      "path": "line_earth_yurt_tortoise_model_form2.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 696996
+    },
+    {
+      "path": "line_earth_yurt_tortoise_model_form3.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 1109488
+    },
+    {
+      "path": "line_earth_yurt_tortoise_model_form4.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 1638700
+    },
+    {
+      "path": "line_earth_yurt_tortoise_anim_form1.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 956021
+    },
+    {
+      "path": "line_earth_yurt_tortoise_anim_form2.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1045740
+    },
+    {
+      "path": "line_earth_yurt_tortoise_anim_form3.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1092383
+    },
+    {
+      "path": "line_earth_yurt_tortoise_anim_form4.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1184316
+    },
+    {
+      "path": "line_earth_yurt_tortoise.prompt.md",
+      "kind": "design_prompt",
+      "level": "L1",
+      "bytes": 2777
+    },
+    {
+      "path": "line_earth_yurt_tortoise_wiki.md",
+      "kind": "wiki",
+      "level": "L1",
+      "bytes": 2437
+    },
+    {
+      "path": "line_earth_yurt_tortoise_model.py",
+      "kind": "build_script",
+      "level": "L2",
+      "bytes": 21662
+    }
+  ],
+  "missing": [],
+  "notes": "Wave 4 P5-03 build complete: 4/4 GLBs pass SYNC-02 socket validation (9/9 canonical sockets, 0 weapon meshes, 28 joints, 10 native 30-keyframe animations, min_y=0.000, facing +Z), 4/4 4-in-1 GIFs verified 8/8 native match."
+}

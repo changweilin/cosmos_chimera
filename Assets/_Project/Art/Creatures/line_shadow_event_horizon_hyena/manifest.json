@@ -1,0 +1,141 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_id": "P5-12-A2-line_shadow_event_horizon_hyena",
+  "task_type": "model-rig",
+  "subject_id": "line_shadow_event_horizon_hyena",
+  "produced_by": "cosmos_chimera_forge_prompt_to_3d",
+  "policy": "POLICY-3D-PIPELINE-20261215",
+  "verified_at": "2026-12-23T12:35:00+08:00",
+  "rig_conventions": {
+    "rig_type": "unity_generic",
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_EggCore",
+      "Socket_Front",
+      "Socket_Ground_FX",
+      "Socket_Head",
+      "Socket_Mouth",
+      "Socket_PetTouch",
+      "Socket_Weapon_L",
+      "Socket_Weapon_R"
+    ],
+    "weapon_meshes": 0,
+    "animations_per_form": 10
+  },
+  "files": [
+    {
+      "path": "line_shadow_event_horizon_hyena_model_form1.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 459264
+    },
+    {
+      "path": "line_shadow_event_horizon_hyena_model_form2.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 593920
+    },
+    {
+      "path": "line_shadow_event_horizon_hyena_model_form3.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 761720
+    },
+    {
+      "path": "line_shadow_event_horizon_hyena_model_form4.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 1165500
+    },
+    {
+      "path": "line_shadow_event_horizon_hyena_anim_form1.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 832686
+    },
+    {
+      "path": "line_shadow_event_horizon_hyena_anim_form2.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 889433
+    },
+    {
+      "path": "line_shadow_event_horizon_hyena_anim_form3.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 864333
+    },
+    {
+      "path": "line_shadow_event_horizon_hyena_anim_form4.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 982175
+    },
+    {
+      "path": "line_shadow_event_horizon_hyena.prompt.md",
+      "kind": "design_prompt",
+      "level": "L1"
+    },
+    {
+      "path": "line_shadow_event_horizon_hyena_wiki.md",
+      "kind": "wiki",
+      "level": "L1"
+    },
+    {
+      "path": "line_shadow_event_horizon_hyena_model.py",
+      "kind": "build_script",
+      "level": "L2",
+      "bytes": 111024
+    },
+    {
+      "path": "style05/line_shadow_event_horizon_hyena_model_form1_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "bytes": 509996
+    },
+    {
+      "path": "style05/line_shadow_event_horizon_hyena_model_form2_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "bytes": 671864
+    },
+    {
+      "path": "style05/line_shadow_event_horizon_hyena_model_form3_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "bytes": 873480
+    },
+    {
+      "path": "style05/line_shadow_event_horizon_hyena_model_form4_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "bytes": 1358192
+    },
+    {
+      "path": "style05/line_shadow_event_horizon_hyena_anim_form1_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "bytes": 1745515
+    },
+    {
+      "path": "style05/line_shadow_event_horizon_hyena_anim_form2_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "bytes": 2726942
+    },
+    {
+      "path": "style05/line_shadow_event_horizon_hyena_anim_form3_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "bytes": 2829649
+    },
+    {
+      "path": "style05/line_shadow_event_horizon_hyena_anim_form4_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "bytes": 2736436
+    }
+  ],
+  "missing": [],
+  "notes": "Rev 81 manifest sync (2026-12-23): indexed all 19 files (11 root + 8 style05/) with verified Drive byte sizes. P5-12-A2 binary GLB socket standardization verified: 9/9 canonical sockets across F1-F4 root & style05, 0 weapon meshes, 10 animations/form."
+}

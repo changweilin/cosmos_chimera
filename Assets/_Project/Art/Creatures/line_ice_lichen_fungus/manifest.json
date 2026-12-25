@@ -1,0 +1,95 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_id": "P5-03-line_ice_lichen_fungus",
+  "task_type": "model-rig",
+  "subject_id": "line_ice_lichen_fungus",
+  "produced_by": "cosmos_chimera_forge_prompt_to_3d",
+  "policy": "POLICY-3D-PIPELINE-20261215",
+  "verified_at": "2026-12-21T13:08:30+08:00",
+  "rig_conventions": {
+    "rig_type": "unity_generic",
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_EggCore",
+      "Socket_Front",
+      "Socket_Ground_FX",
+      "Socket_Head",
+      "Socket_Mouth",
+      "Socket_PetTouch",
+      "Socket_Weapon_L",
+      "Socket_Weapon_R"
+    ],
+    "weapon_meshes": 0,
+    "animations_per_form": 10
+  },
+  "files": [
+    {
+      "path": "line_ice_lichen_fungus_model_form1.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 380344
+    },
+    {
+      "path": "line_ice_lichen_fungus_model_form2.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 524020
+    },
+    {
+      "path": "line_ice_lichen_fungus_model_form3.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 784472
+    },
+    {
+      "path": "line_ice_lichen_fungus_model_form4.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 1261508
+    },
+    {
+      "path": "line_ice_lichen_fungus_anim_form1.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1138409
+    },
+    {
+      "path": "line_ice_lichen_fungus_anim_form2.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1122921
+    },
+    {
+      "path": "line_ice_lichen_fungus_anim_form3.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1219419
+    },
+    {
+      "path": "line_ice_lichen_fungus_anim_form4.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1381701
+    },
+    {
+      "path": "line_ice_lichen_fungus.prompt.md",
+      "kind": "design_prompt",
+      "level": "L1",
+      "bytes": 1807
+    },
+    {
+      "path": "line_ice_lichen_fungus_wiki.md",
+      "kind": "wiki",
+      "level": "L1",
+      "bytes": 1370
+    },
+    {
+      "path": "line_ice_lichen_fungus_model.py",
+      "kind": "build_script",
+      "level": "L2",
+      "bytes": 21110
+    }
+  ],
+  "missing": [],
+  "notes": "P5-03 Wave 4 built with agc_glb_kit.py: Ice/Wood polar permafrost lichen + ice crystal mushroom spirit. 9/9 canonical SYNC-02 sockets PASS, 0 weapon meshes, 10 native 30-keyframe animations per form, 8/8 native match in 4-in-1 GIF."
+}

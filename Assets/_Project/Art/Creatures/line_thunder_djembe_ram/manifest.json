@@ -1,0 +1,143 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_id": "P5-03-line_thunder_djembe_ram",
+  "task_type": "model-rig",
+  "subject_id": "line_thunder_djembe_ram",
+  "produced_by": "cosmos_chimera_forge_prompt_to_3d",
+  "policy": "POLICY-3D-PIPELINE-20261215",
+  "verified_at": "2026-12-23T12:22:00Z",
+  "rig_conventions": {
+    "rig_type": "unity_generic",
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_EggCore",
+      "Socket_Front",
+      "Socket_Ground_FX",
+      "Socket_Head",
+      "Socket_Mouth",
+      "Socket_PetTouch",
+      "Socket_Weapon_L",
+      "Socket_Weapon_R"
+    ],
+    "weapon_meshes": 0,
+    "animations_per_form": 10
+  },
+  "files": [
+    {
+      "path": "line_thunder_djembe_ram_model_form1.glb",
+      "kind": "model",
+      "level": "L2",
+      "size_bytes": 654000
+    },
+    {
+      "path": "line_thunder_djembe_ram_model_form2.glb",
+      "kind": "model",
+      "level": "L2",
+      "size_bytes": 767804
+    },
+    {
+      "path": "line_thunder_djembe_ram_model_form3.glb",
+      "kind": "model",
+      "level": "L2",
+      "size_bytes": 929996
+    },
+    {
+      "path": "line_thunder_djembe_ram_model_form4.glb",
+      "kind": "model",
+      "level": "L2",
+      "size_bytes": 986472
+    },
+    {
+      "path": "line_thunder_djembe_ram_anim_form1.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "size_bytes": 914144
+    },
+    {
+      "path": "line_thunder_djembe_ram_anim_form2.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "size_bytes": 989318
+    },
+    {
+      "path": "line_thunder_djembe_ram_anim_form3.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "size_bytes": 985228
+    },
+    {
+      "path": "line_thunder_djembe_ram_anim_form4.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "size_bytes": 1030752
+    },
+    {
+      "path": "line_thunder_djembe_ram_model.py",
+      "kind": "script",
+      "level": "L2",
+      "size_bytes": 55055
+    },
+    {
+      "path": "line_thunder_djembe_ram.prompt.md",
+      "kind": "prompt",
+      "level": "L2",
+      "size_bytes": 4054
+    },
+    {
+      "path": "line_thunder_djembe_ram.wiki.md",
+      "kind": "wiki",
+      "level": "L2",
+      "size_bytes": 3949
+    },
+    {
+      "path": "style05/line_thunder_djembe_ram_model_form1_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "size_bytes": 751584
+    },
+    {
+      "path": "style05/line_thunder_djembe_ram_model_form2_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "size_bytes": 889800
+    },
+    {
+      "path": "style05/line_thunder_djembe_ram_model_form3_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "size_bytes": 1086192
+    },
+    {
+      "path": "style05/line_thunder_djembe_ram_model_form4_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "size_bytes": 1154968
+    },
+    {
+      "path": "style05/line_thunder_djembe_ram_model_form1_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "size_bytes": 2331314
+    },
+    {
+      "path": "style05/line_thunder_djembe_ram_model_form2_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "size_bytes": 2448752
+    },
+    {
+      "path": "style05/line_thunder_djembe_ram_model_form3_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "size_bytes": 2582492
+    },
+    {
+      "path": "style05/line_thunder_djembe_ram_model_form4_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "size_bytes": 2425991
+    }
+  ],
+  "missing": [],
+  "notes": "rev 80 review: synced manifest with 2026-12-23 redesigned base GLBs/GIFs and style05/ outputs."
+}

@@ -1,0 +1,95 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_id": "P5-03-line_light_vitrail_moth",
+  "task_type": "model-rig",
+  "subject_id": "line_light_vitrail_moth",
+  "produced_by": "cosmos_chimera_forge_prompt_to_3d",
+  "policy": "POLICY-3D-PIPELINE-20261215",
+  "verified_at": "2026-12-21T13:08:30+08:00",
+  "rig_conventions": {
+    "rig_type": "unity_generic",
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_EggCore",
+      "Socket_Front",
+      "Socket_Ground_FX",
+      "Socket_Head",
+      "Socket_Mouth",
+      "Socket_PetTouch",
+      "Socket_Weapon_L",
+      "Socket_Weapon_R"
+    ],
+    "weapon_meshes": 0,
+    "animations_per_form": 10
+  },
+  "files": [
+    {
+      "path": "line_light_vitrail_moth_model_form1.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 352352
+    },
+    {
+      "path": "line_light_vitrail_moth_model_form2.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 474348
+    },
+    {
+      "path": "line_light_vitrail_moth_model_form3.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 682504
+    },
+    {
+      "path": "line_light_vitrail_moth_model_form4.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 1097472
+    },
+    {
+      "path": "line_light_vitrail_moth_anim_form1.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 944140
+    },
+    {
+      "path": "line_light_vitrail_moth_anim_form2.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 864439
+    },
+    {
+      "path": "line_light_vitrail_moth_anim_form3.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 979592
+    },
+    {
+      "path": "line_light_vitrail_moth_anim_form4.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1161231
+    },
+    {
+      "path": "line_light_vitrail_moth.prompt.md",
+      "kind": "design_prompt",
+      "level": "L1",
+      "bytes": 1786
+    },
+    {
+      "path": "line_light_vitrail_moth_wiki.md",
+      "kind": "wiki",
+      "level": "L1",
+      "bytes": 1350
+    },
+    {
+      "path": "line_light_vitrail_moth_model.py",
+      "kind": "build_script",
+      "level": "L2",
+      "bytes": 22339
+    }
+  ],
+  "missing": [],
+  "notes": "P5-03 Wave 4 built with agc_glb_kit.py: Light/Fire Gothic cathedral rose-window stained glass + silk moth seraph. 9/9 canonical SYNC-02 sockets PASS, 0 weapon meshes, 10 native 30-keyframe animations per form, 8/8 native match in 4-in-1 GIF."
+}

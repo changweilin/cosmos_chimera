@@ -1,0 +1,95 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_id": "P5-03-line_water_chinampa_axolotl",
+  "task_type": "model-rig",
+  "subject_id": "line_water_chinampa_axolotl",
+  "produced_by": "cosmos_chimera_forge_prompt_to_3d",
+  "policy": "POLICY-3D-PIPELINE-20261215",
+  "verified_at": "2026-12-21T13:07:00+08:00",
+  "rig_conventions": {
+    "rig_type": "unity_generic",
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_EggCore",
+      "Socket_Front",
+      "Socket_Ground_FX",
+      "Socket_Head",
+      "Socket_Mouth",
+      "Socket_PetTouch",
+      "Socket_Weapon_L",
+      "Socket_Weapon_R"
+    ],
+    "weapon_meshes": 0,
+    "animations_per_form": 10
+  },
+  "files": [
+    {
+      "path": "line_water_chinampa_axolotl_model_form1.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 421864
+    },
+    {
+      "path": "line_water_chinampa_axolotl_model_form2.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 523408
+    },
+    {
+      "path": "line_water_chinampa_axolotl_model_form3.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 686416
+    },
+    {
+      "path": "line_water_chinampa_axolotl_model_form4.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 940308
+    },
+    {
+      "path": "line_water_chinampa_axolotl_anim_form1.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 776284
+    },
+    {
+      "path": "line_water_chinampa_axolotl_anim_form2.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 813919
+    },
+    {
+      "path": "line_water_chinampa_axolotl_anim_form3.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 880477
+    },
+    {
+      "path": "line_water_chinampa_axolotl_anim_form4.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1038474
+    },
+    {
+      "path": "line_water_chinampa_axolotl.prompt.md",
+      "kind": "design_prompt",
+      "level": "L1",
+      "bytes": 2789
+    },
+    {
+      "path": "line_water_chinampa_axolotl_wiki.md",
+      "kind": "wiki",
+      "level": "L1",
+      "bytes": 3114
+    },
+    {
+      "path": "line_water_chinampa_axolotl_model.py",
+      "kind": "build_script",
+      "level": "L2",
+      "bytes": 19626
+    }
+  ],
+  "missing": [],
+  "notes": "P5-03-line_water_chinampa_axolotl wave4 build: F1=0.70m/27j, F2=1.35m/27j, F3=2.25m/29j, F4=3.40m/33j; 9/9 canonical SYNC-02 sockets PASS, 0 weapon meshes, 10x30-key native animations, 8/8 GIF native match."
+}

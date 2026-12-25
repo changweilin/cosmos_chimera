@@ -1,0 +1,141 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_id": "P5-12-A2-line_earth_yoke_steed",
+  "task_type": "model-rig",
+  "subject_id": "line_earth_yoke_steed",
+  "produced_by": "cosmos_chimera_forge_prompt_to_3d",
+  "policy": "POLICY-3D-PIPELINE-20261215",
+  "verified_at": "2026-12-23T12:35:00+08:00",
+  "rig_conventions": {
+    "rig_type": "unity_generic",
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_EggCore",
+      "Socket_Front",
+      "Socket_Ground_FX",
+      "Socket_Head",
+      "Socket_Mouth",
+      "Socket_PetTouch",
+      "Socket_Weapon_L",
+      "Socket_Weapon_R"
+    ],
+    "weapon_meshes": 0,
+    "animations_per_form": 10
+  },
+  "files": [
+    {
+      "path": "line_earth_yoke_steed_model_form1.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 443372
+    },
+    {
+      "path": "line_earth_yoke_steed_model_form2.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 523772
+    },
+    {
+      "path": "line_earth_yoke_steed_model_form3.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 694764
+    },
+    {
+      "path": "line_earth_yoke_steed_model_form4.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 987156
+    },
+    {
+      "path": "line_earth_yoke_steed_anim_form1.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 879186
+    },
+    {
+      "path": "line_earth_yoke_steed_anim_form2.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 903089
+    },
+    {
+      "path": "line_earth_yoke_steed_anim_form3.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1010728
+    },
+    {
+      "path": "line_earth_yoke_steed_anim_form4.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1081181
+    },
+    {
+      "path": "line_earth_yoke_steed.prompt.md",
+      "kind": "design_prompt",
+      "level": "L1"
+    },
+    {
+      "path": "line_earth_yoke_steed_wiki.md",
+      "kind": "wiki",
+      "level": "L1"
+    },
+    {
+      "path": "line_earth_yoke_steed_model.py",
+      "kind": "build_script",
+      "level": "L2",
+      "bytes": 105543
+    },
+    {
+      "path": "style05/line_earth_yoke_steed_model_form1_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "bytes": 493768
+    },
+    {
+      "path": "style05/line_earth_yoke_steed_model_form2_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "bytes": 590548
+    },
+    {
+      "path": "style05/line_earth_yoke_steed_model_form3_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "bytes": 796144
+    },
+    {
+      "path": "style05/line_earth_yoke_steed_model_form4_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "bytes": 1147444
+    },
+    {
+      "path": "style05/line_earth_yoke_steed_anim_form1_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "bytes": 2573372
+    },
+    {
+      "path": "style05/line_earth_yoke_steed_anim_form2_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "bytes": 2799113
+    },
+    {
+      "path": "style05/line_earth_yoke_steed_anim_form3_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "bytes": 2581244
+    },
+    {
+      "path": "style05/line_earth_yoke_steed_anim_form4_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "bytes": 2807818
+    }
+  ],
+  "missing": [],
+  "notes": "Rev 81 manifest sync (2026-12-23): indexed all 19 files (11 root + 8 style05/) with verified Drive byte sizes. P5-12-A2 binary GLB socket standardization verified: 9/9 canonical sockets across F1-F4 root & style05, 0 weapon meshes, 10 animations/form."
+}

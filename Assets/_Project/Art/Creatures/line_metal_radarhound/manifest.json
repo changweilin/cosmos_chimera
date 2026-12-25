@@ -1,0 +1,129 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_id": "P5-12-A2-ch_line_metal_radarhound",
+  "task_type": "model-rig",
+  "subject_id": "ch_line_metal_radarhound",
+  "produced_by": "cosmos_chimera_forge_prompt_to_3d",
+  "policy": "POLICY-3D-PIPELINE-20261215",
+  "verified_at": "2026-12-23T12:35:00+08:00",
+  "rig_conventions": {
+    "rig_type": "unity_generic",
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_EggCore",
+      "Socket_Front",
+      "Socket_Ground_FX",
+      "Socket_Head",
+      "Socket_Mouth",
+      "Socket_PetTouch",
+      "Socket_Weapon_L",
+      "Socket_Weapon_R"
+    ],
+    "weapon_meshes": 0,
+    "animations_per_form": {
+      "form1_base": 5,
+      "form2_base": 5,
+      "form3_base": 5,
+      "form4_base": 10,
+      "style05_all_forms": 10
+    }
+  },
+  "files": [
+    {
+      "path": "ch_line_metal_radarhound_model_form1.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 917872
+    },
+    {
+      "path": "ch_line_metal_radarhound_model_form2.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 1081100
+    },
+    {
+      "path": "ch_line_metal_radarhound_model_form3.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 1221536
+    },
+    {
+      "path": "ch_line_metal_radarhound_model_form4.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 1142992
+    },
+    {
+      "path": "ch_line_metal_radarhound_anim_form1.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 635436
+    },
+    {
+      "path": "ch_line_metal_radarhound_anim_form2.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 595462
+    },
+    {
+      "path": "ch_line_metal_radarhound_anim_form3.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 624826
+    },
+    {
+      "path": "ch_line_metal_radarhound_anim_form4.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1278616
+    },
+    {
+      "path": "ch_line_metal_radarhound.prompt.md",
+      "kind": "design_prompt",
+      "level": "L1"
+    },
+    {
+      "path": "ch_line_metal_radarhound_wiki.md",
+      "kind": "wiki",
+      "level": "L1"
+    },
+    {
+      "path": "ch_line_metal_radarhound_model.py",
+      "kind": "build_script",
+      "level": "L2",
+      "bytes": 93914
+    },
+    {
+      "path": "style05/ch_line_metal_radarhound_model_form1_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "bytes": 527048
+    },
+    {
+      "path": "style05/ch_line_metal_radarhound_model_form2_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "bytes": 656100
+    },
+    {
+      "path": "style05/ch_line_metal_radarhound_model_form3_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "bytes": 900524
+    },
+    {
+      "path": "style05/ch_line_metal_radarhound_model_form4_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "bytes": 1349260
+    },
+    {
+      "path": "style05/ch_line_metal_radarhound_anim_form4_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "bytes": 2893754
+    }
+  ],
+  "missing": [],
+  "notes": "Rev 81 restoration & P5-12-A2 socket standardization (2026-12-23): restored active creatures/ch_line_metal_radarhound/ folder with F1-F4 base & style05 GLBs. Standardized all 8 GLBs to 9/9 canonical sockets (F1-F3 style05 upgraded Socket_LeftHand/RightHand -> Socket_Weapon_L/R + injected Head-parented Socket_PetTouch; F4 base & style05 renamed legacy Socket_LeftHand/RightHand -> Legacy_LeftHand/RightHand), 0 weapon meshes, BIN chunks preserved byte-for-byte."
+}

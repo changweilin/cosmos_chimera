@@ -1,0 +1,95 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_id": "P5-03-line_fire_vinyl_crab",
+  "task_type": "model-rig",
+  "subject_id": "line_fire_vinyl_crab",
+  "produced_by": "cosmos_chimera_forge_prompt_to_3d",
+  "policy": "POLICY-3D-PIPELINE-20261215",
+  "verified_at": "2026-12-21T13:07:00+08:00",
+  "rig_conventions": {
+    "rig_type": "unity_generic",
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_EggCore",
+      "Socket_Front",
+      "Socket_Ground_FX",
+      "Socket_Head",
+      "Socket_Mouth",
+      "Socket_PetTouch",
+      "Socket_Weapon_L",
+      "Socket_Weapon_R"
+    ],
+    "weapon_meshes": 0,
+    "animations_per_form": 10
+  },
+  "files": [
+    {
+      "path": "line_fire_vinyl_crab_model_form1.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 412396
+    },
+    {
+      "path": "line_fire_vinyl_crab_model_form2.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 534584
+    },
+    {
+      "path": "line_fire_vinyl_crab_model_form3.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 748852
+    },
+    {
+      "path": "line_fire_vinyl_crab_model_form4.glb",
+      "kind": "model",
+      "level": "L2",
+      "bytes": 1076980
+    },
+    {
+      "path": "line_fire_vinyl_crab_anim_form1.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 819763
+    },
+    {
+      "path": "line_fire_vinyl_crab_anim_form2.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 891138
+    },
+    {
+      "path": "line_fire_vinyl_crab_anim_form3.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1011757
+    },
+    {
+      "path": "line_fire_vinyl_crab_anim_form4.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "bytes": 1182716
+    },
+    {
+      "path": "line_fire_vinyl_crab.prompt.md",
+      "kind": "design_prompt",
+      "level": "L1",
+      "bytes": 2715
+    },
+    {
+      "path": "line_fire_vinyl_crab_wiki.md",
+      "kind": "wiki",
+      "level": "L1",
+      "bytes": 3105
+    },
+    {
+      "path": "line_fire_vinyl_crab_model.py",
+      "kind": "build_script",
+      "level": "L2",
+      "bytes": 22231
+    }
+  ],
+  "missing": [],
+  "notes": "P5-03-line_fire_vinyl_crab wave4 build: F1=0.44m/29j, F2=0.82m/29j, F3=1.45m/31j, F4=2.35m/35j; 9/9 canonical SYNC-02 sockets PASS, 0 weapon meshes, 10x30-key native animations, 8/8 GIF native match."
+}
