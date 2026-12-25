@@ -1,0 +1,609 @@
+{
+  "schema_version": 1,
+  "task_id": "P5-07-BALANCE-SIM-V4-FULL-CATALOG",
+  "wave": "wave6_v4",
+  "baseline_commit": "2026-12-21_expanded_catalog",
+  "date": "2026-12-23",
+  "target": {
+    "stage": "adult",
+    "level": 50,
+    "include_mythic": true,
+    "goal": "Dual-seed element win-rate gap < 5.0% (hard cap < 10.0%) and 0 moves/traits < 25% outlier win rate"
+  },
+  "notes": [
+    "Derived from p5_07_balance_tuning_patch_v3.json extended for P5-10 v2 trial bosses, P5-11 Art of War, and patched P5-13 BH leaders.",
+    "Excluded 2 creature IDs (wind_pelagic_soarer, shadow_iron_cavalier) and 1 move ID (thunder_starblaze_charge) absent from staged Drive catalog.",
+    "Balanced using symmetric adult stat_deltas (hp, yang_def, yin_def, optional speed) verified across seed=42 and seed=20261214.",
+    "rev 79 audit cleanup: disambiguated dual_seed_mean_wr_gap_percent (4.05%) vs dual_seed_avg_of_gaps_percent (4.71%) and removed stale excluded-ID references from 4 rationale strings."
+  ],
+  "creature_element_adjustments": [
+    {
+      "element": "wind",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "speed": -18,
+        "yang_def": -6,
+        "yin_def": -6,
+        "hp": 2
+      },
+      "rationale": "Center #1 Wind (52.16% in v2) near 50%."
+    },
+    {
+      "element": "ice",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": 9,
+        "yang_atk": 4,
+        "yin_atk": 4,
+        "yang_def": 4,
+        "yin_def": 4
+      },
+      "rationale": "Maintain Ice durability/offense lift centered cleanly near 50%."
+    },
+    {
+      "element": "wood",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": 6,
+        "yang_def": 4,
+        "yin_def": 4
+      },
+      "rationale": "Lift #10 Wood (45.96% in v2) cleanly to ~50% alongside wood_bamboo_okapi, cr_verdant_aquila_adult, and signature move fixes."
+    },
+    {
+      "element": "fire",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": 7,
+        "yang_def": 3,
+        "yin_def": 3
+      },
+      "rationale": "Light defensive centering on Fire to offset mythic_fire_sovereign_tyrannosaur cap and rising Wood/Water peers."
+    },
+    {
+      "element": "earth",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": 11,
+        "yang_def": 10,
+        "yin_def": 10
+      },
+      "rationale": "Light Earth centering near 50%."
+    },
+    {
+      "element": "shadow",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "yang_def": -5,
+        "yin_def": -5,
+        "hp": -2
+      },
+      "rationale": "Light trim on Shadow to offset moon_ouroshade_serpent rescue buff."
+    },
+    {
+      "element": "water",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": 3,
+        "yang_def": 3,
+        "yin_def": 3
+      },
+      "rationale": "Offset targeted Water buffs (4 rescued Water moves + water_lotus_manatee & trial_water_trench_kraken) to keep Water centered near 50%."
+    },
+    {
+      "element": "thunder",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": -9,
+        "yang_def": -9,
+        "yin_def": -9
+      },
+      "rationale": "Keep Thunder centered near 50% alongside thunder_aurora_lynx rescue."
+    },
+    {
+      "element": "light",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": -16,
+        "yang_def": -16,
+        "yin_def": -16
+      },
+      "rationale": "Center Light near 50% against lifted Wood/Water peers."
+    },
+    {
+      "element": "metal",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": 0,
+        "yang_def": -2,
+        "yin_def": -2
+      },
+      "rationale": "Micro-trim Metal defenses (yang_def:-2, yin_def:-2) to stay tightly centered near 50%."
+    }
+  ],
+  "creature_id_adjustments": [
+    {
+      "id": "mythic_water_sovereign_kunpeng",
+      "stat_deltas": {
+        "hp": -15,
+        "yang_atk": -15,
+        "yin_atk": -15
+      },
+      "rationale": "Retain v2 mythic outlier cap."
+    },
+    {
+      "id": "mythic_fire_sovereign_tyrannosaur",
+      "stat_deltas": {
+        "yang_atk": -12,
+        "yin_atk": -12
+      },
+      "rationale": "Retain v2 mythic outlier cap."
+    },
+    {
+      "id": "wind_blackwing_corvus",
+      "stat_deltas": {
+        "yang_def": -10,
+        "yin_def": -10,
+        "speed": -8
+      },
+      "rationale": "Retain v2 Blackhole Wind outlier cap."
+    },
+    {
+      "id": "thunder_aurora_lynx",
+      "stat_deltas": {
+        "hp": 20,
+        "yin_atk": 14,
+        "yin_def": 14,
+        "yang_def": 14
+      },
+      "rationale": "Normalize 420-BST adult owner of trait_ice_glacial_sightline (11.59% baseline / 15.94% v2) to standard 482 BST."
+    },
+    {
+      "id": "wood_bamboo_okapi",
+      "stat_deltas": {
+        "hp": 18,
+        "yin_atk": 12,
+        "yin_def": 14,
+        "yang_def": 14
+      },
+      "rationale": "Normalize 420-BST Wood adult owner of wood_vernal_spear_volley & trait_water_fluid_stance (21.46% baseline / 17.87% v2) to 478 BST."
+    },
+    {
+      "id": "moon_ouroshade_serpent",
+      "stat_deltas": {
+        "hp": 18,
+        "yin_atk": 10,
+        "yin_def": 12,
+        "yang_def": 12
+      },
+      "rationale": "Normalize 420-BST co-owner of trait_water_fluid_stance (21.14% v2) to 472 BST."
+    },
+    {
+      "id": "water_lotus_manatee",
+      "stat_deltas": {
+        "hp": 6,
+        "yang_atk": 14,
+        "speed": 12
+      },
+      "rationale": "Lift slow tank owner of water_rip_current & trait_wood_verdant_rebirth (18.83% baseline / 22.39% v2)."
+    },
+    {
+      "id": "trial_water_trench_kraken",
+      "stat_deltas": {
+        "hp": 10,
+        "yin_def": 8,
+        "yang_def": 8
+      },
+      "rationale": "Lift squishy Trial Boss owner of water_trial_deep_sea_surge & trait_trial_deep_sea_dominion (23.70% baseline / 27.48% v2)."
+    },
+    {
+      "id": "cr_verdant_aquila_adult",
+      "stat_deltas": {
+        "hp": 14,
+        "yin_def": 8,
+        "yang_def": 8
+      },
+      "rationale": "Lift Wood glass-cannon adult (23.71% v2) to stabilize Wood roster floor."
+    },
+    {
+      "id": "sun_hexarose_fox",
+      "stat_deltas": {
+        "hp": 14,
+        "yang_def": 14,
+        "yin_def": 14
+      },
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (sun_hexarose_fox)."
+    },
+    {
+      "id": "metal_halberd_pangolin",
+      "stat_deltas": {
+        "hp": 14,
+        "yang_def": 14,
+        "yin_def": 14
+      },
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (metal_halberd_pangolin)."
+    },
+    {
+      "id": "star_tetracloud_elephant",
+      "stat_deltas": {
+        "hp": 12,
+        "yang_def": 12,
+        "yin_def": 12
+      },
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (star_tetracloud_elephant)."
+    },
+    {
+      "id": "trial_shadow_labyrinth_warden",
+      "stat_deltas": {
+        "hp": 26,
+        "yang_def": 26,
+        "yin_def": 26
+      },
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (trial_shadow_labyrinth_warden)."
+    },
+    {
+      "id": "metal_gyro_hummingbird",
+      "stat_deltas": {
+        "hp": 12,
+        "yang_def": 12,
+        "yin_def": 12
+      },
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (metal_gyro_hummingbird)."
+    },
+    {
+      "id": "wind_cipher_chameleon",
+      "stat_deltas": {
+        "hp": 26,
+        "yang_def": 26,
+        "yin_def": 26
+      },
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (wind_cipher_chameleon)."
+    },
+    {
+      "id": "trial_wood_banyan_titan",
+      "stat_deltas": {
+        "hp": 26,
+        "yang_def": 26,
+        "yin_def": 26
+      },
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (trial_wood_banyan_titan)."
+    },
+    {
+      "id": "trial_fire_caldera_wyrm",
+      "stat_deltas": {
+        "hp": 12,
+        "yang_def": 12,
+        "yin_def": 12
+      },
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (trial_fire_caldera_wyrm)."
+    },
+    {
+      "id": "fire_pyropanda",
+      "stat_deltas": {
+        "hp": 10,
+        "yang_def": 10,
+        "yin_def": 10
+      },
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (fire_pyropanda)."
+    },
+    {
+      "id": "trial_earth_geode_colossus",
+      "stat_deltas": {
+        "hp": 24,
+        "yang_def": 24,
+        "yin_def": 24
+      },
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (trial_earth_geode_colossus)."
+    },
+    {
+      "id": "earth_standard_stamp",
+      "stat_deltas": {
+        "hp": 14,
+        "yang_def": 14,
+        "yin_def": 14
+      },
+      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (earth_standard_stamp)."
+    },
+    {
+      "id": "thunder_chronicle_eraser",
+      "stat_deltas": {
+        "hp": 14,
+        "yang_def": 14,
+        "yin_def": 14
+      },
+      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (thunder_chronicle_eraser)."
+    },
+    {
+      "id": "trial_ice_shelf_behemoth",
+      "stat_deltas": {
+        "hp": 14,
+        "yang_def": 14,
+        "yin_def": 14
+      },
+      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (trial_ice_shelf_behemoth)."
+    },
+    {
+      "id": "trial_wind_orbital_albatross",
+      "stat_deltas": {
+        "hp": 14,
+        "yang_def": 14,
+        "yin_def": 14
+      },
+      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (trial_wind_orbital_albatross)."
+    }
+  ],
+  "move_adjustments": [
+    {
+      "id": "wind_hurricane_sweep",
+      "power": 118,
+      "cooldown_ms": 4000,
+      "rationale": "Retain v2 Wind AoE nerf."
+    },
+    {
+      "id": "wind_razor_broadcast",
+      "power": 66,
+      "cooldown_ms": 4000,
+      "rationale": "Retain v2 Blackhole Wind outlier nerf."
+    },
+    {
+      "id": "wind_blackwing_scythe",
+      "power": 82,
+      "cooldown_ms": 3800,
+      "rationale": "Retain v2 Wind loadout outlier nerf."
+    },
+    {
+      "id": "ice_tundra_expanse",
+      "power": 136,
+      "cooldown_ms": 3400,
+      "rationale": "Retain v2 Ice AoE boost."
+    },
+    {
+      "id": "ice_trial_ice_cap_surge",
+      "power": 104,
+      "cooldown_ms": 3600,
+      "rationale": "Retain v2 Ice Trial Boss signature boost (17.06% -> 41.63%)."
+    },
+    {
+      "id": "ice_antler_javelin",
+      "power": 96,
+      "cooldown_ms": 3800,
+      "rationale": "Retain v2 Ice 2-star move boost."
+    },
+    {
+      "id": "water_rip_current",
+      "power": 76,
+      "cooldown_ms": 2400,
+      "accuracy": 100,
+      "rationale": "Rescue 1-star signature move (18.83% baseline / 22.39% v2): raise power 60->76, trim CD 2700->2400ms, accuracy 95->100%."
+    },
+    {
+      "id": "wood_vernal_spear_volley",
+      "power": 92,
+      "cooldown_ms": 4200,
+      "accuracy": 100,
+      "rationale": "Rescue 3-star Wood signature move (21.46% baseline / 17.87% v2): lift power 78->92, CD 4400->4200ms, acc 95->100% without hijacking all Wood yin loadouts."
+    },
+    {
+      "id": "water_cascade_jab",
+      "power": 52,
+      "cooldown_ms": 1600,
+      "effect_chance": 90,
+      "rationale": "Rescue 1-star Water move (23.06% baseline / 26.92% v2): lift power 36->52, CD 1400->1600ms, soaked chance 75->90%."
+    },
+    {
+      "id": "water_trial_deep_sea_surge",
+      "power": 96,
+      "cooldown_ms": 3800,
+      "accuracy": 96,
+      "rationale": "Rescue 2-star Water Trial Boss signature move (23.70% baseline / 27.48% v2): lift power 82->96, CD 4200->3800ms, acc 92->96%."
+    },
+    {
+      "id": "water_crest_slicer",
+      "power": 76,
+      "cooldown_ms": 2400,
+      "accuracy": 94,
+      "effect_chance": 90,
+      "rationale": "Rescue 2-star Water move (24.58% baseline / 32.72% v2): fix 80% accuracy whiff issue (80->94%), raise power 64->76, soaked chance 75->90%."
+    },
+    {
+      "id": "wind_jetstream_glide",
+      "power": 112,
+      "cooldown_ms": 3400,
+      "accuracy": 95,
+      "rationale": "Polish 1-star Wind move (25.23% baseline / 49.96% v2): smooth accuracy 90->95%, slight power/CD polish (110/3600 -> 112/3400)."
+    },
+    {
+      "id": "wood_trial_rainforest_surge",
+      "power": 90,
+      "cooldown_ms": 4000,
+      "accuracy": 96,
+      "rationale": "Lift 2-star Wood Trial Boss signature move (28.37% v2) to support Wood without overtaking general yin loadouts."
+    }
+  ],
+  "trait_adjustments": [
+    {
+      "id": "trait_shadow_unfathomable_abyss",
+      "effect_param_overrides": {
+        "0": {
+          "delta": 12
+        },
+        "1": {
+          "delta": 12
+        },
+        "2": {
+          "delta": 10
+        }
+      },
+      "rationale": "Retain v2 mythic trait moderation."
+    },
+    {
+      "id": "trait_ice_glacial_sightline",
+      "trigger_param_overrides": {
+        "percent": 45
+      },
+      "effect_param_overrides": {
+        "0": {
+          "delta": 24
+        },
+        "1": {
+          "delta": 40
+        },
+        "2": {
+          "delta": 24
+        }
+      },
+      "rationale": "Rescue 3-star trait (11.59% baseline / 15.94% v2): lower on_hp_above threshold 70%->45% and boost accuracy/crit_dmg/mastery."
+    },
+    {
+      "id": "trait_trial_ice_cap_dominion",
+      "trigger_param_overrides": {
+        "percent": 65
+      },
+      "effect_param_overrides": {
+        "0": {
+          "delta": 24
+        },
+        "1": {
+          "delta": 32
+        }
+      },
+      "rationale": "Polish 2-star Ice Trial Boss trait (17.06% baseline / 42.07% v2): widen on_hp_below threshold 50%->65% and lift mastery/frostbite resist."
+    },
+    {
+      "id": "trait_wood_verdant_rebirth",
+      "trigger_param_overrides": {
+        "percent": 65,
+        "duration_ms": 6000
+      },
+      "effect_param_overrides": {
+        "0": {
+          "percent": 26
+        },
+        "1": {
+          "delta": 26
+        },
+        "2": {
+          "delta": 30
+        }
+      },
+      "rationale": "Rescue 3-star trait (18.83% baseline / 22.39% v2): trigger earlier (55%->65% HP), extend duration 5->6s, boost heal 16%->26% and resists."
+    },
+    {
+      "id": "trait_water_fluid_stance",
+      "effect_param_overrides": {
+        "0": {
+          "delta": 28
+        },
+        "1": {
+          "delta": -6
+        }
+      },
+      "rationale": "Rescue 2-star always-on trait (20.97% baseline / 19.32% v2): raise evasion 19%->28% and soften thunder resist penalty -15->-6."
+    },
+    {
+      "id": "trait_trial_deep_sea_dominion",
+      "trigger_param_overrides": {
+        "percent": 65
+      },
+      "effect_param_overrides": {
+        "0": {
+          "delta": 28
+        },
+        "1": {
+          "delta": 35
+        }
+      },
+      "rationale": "Rescue 2-star Water Trial Boss trait (23.70% baseline / 27.48% v2): widen on_hp_below threshold 50%->65% and lift water mastery/soaked resist."
+    },
+    {
+      "id": "trait_thunder_storm_gallop",
+      "trigger_param_overrides": {
+        "duration_ms": 5000
+      },
+      "effect_param_overrides": {
+        "0": {
+          "delta": 32
+        },
+        "1": {
+          "delta": 24
+        }
+      },
+      "rationale": "Rescue 3-star on_hit_taken trait (25.23% baseline / 15.15% v2): extend duration 3->5s and boost mastery/speed buff."
+    },
+    {
+      "id": "trait_ice_permafrost_shell",
+      "effect_param_overrides": {
+        "0": {
+          "delta": 28
+        },
+        "1": {
+          "delta": -4
+        }
+      },
+      "rationale": "Rescue 1-star trait (24.04% v2): increase ice resist 20->28 and soften self move-speed penalty -10->-4."
+    }
+  ],
+  "verification_metrics": {
+    "catalog_scope": {
+      "total_creatures": 307,
+      "adult_creatures": 77,
+      "total_moves": 352,
+      "total_traits": 175,
+      "duels_per_seed": 20000,
+      "total_duels": 40000,
+      "level": 50,
+      "stage": "adult",
+      "include_mythic": true
+    },
+    "raw_baseline": {
+      "seed_42_gap_percent": 35.95,
+      "seed_42_std_dev_percent": 10.08,
+      "seed_20261214_gap_percent": 37.61,
+      "seed_20261214_std_dev_percent": 10.45
+    },
+    "v3_patch_on_expanded_catalog": {
+      "seed_42_gap_percent": 30.75,
+      "seed_42_std_dev_percent": 8.59,
+      "seed_20261214_gap_percent": 31.88,
+      "seed_20261214_std_dev_percent": 9.07
+    },
+    "v4_tuned": {
+      "seed_42_gap_percent": 5.16,
+      "seed_42_std_dev_percent": 1.58,
+      "seed_42_top": "metal",
+      "seed_42_bottom": "wood",
+      "seed_20261214_gap_percent": 4.25,
+      "seed_20261214_std_dev_percent": 1.32,
+      "seed_20261214_top": "earth",
+      "seed_20261214_bottom": "wind",
+      "dual_seed_mean_gap_percent": 4.05,
+      "dual_seed_mean_wr_gap_percent": 4.05,
+      "dual_seed_avg_of_gaps_percent": 4.71,
+      "metric_note": "dual_seed_mean_wr_gap_percent (4.05%) = max-min across 2-seed mean element WRs (metal 52.22% - shadow 48.17%); dual_seed_avg_of_gaps_percent (4.71%) = arithmetic mean of per-seed gaps (5.16% + 4.25%) / 2.",
+      "dual_seed_mean_top": "metal (52.22%)",
+      "dual_seed_mean_bottom": "shadow (48.17%)",
+      "passes_hard_cap_under_10_percent": true,
+      "passes_dual_seed_mean_under_5_percent": true
+    }
+  }
+}
