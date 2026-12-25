@@ -120,7 +120,11 @@ namespace Cosmimera.Lobby.Tests
 
             Assert.IsTrue(AssetBundlePartitioner.TryParseStageFromGlbFileName("ch_line_fire_model_form1.glb", out int s0) && s0 == 0);
             Assert.IsTrue(AssetBundlePartitioner.TryParseStageFromGlbFileName("ch_line_fire_model_form4.GLB", out int s3) && s3 == 3);
+            Assert.IsTrue(AssetBundlePartitioner.TryParseStageFromGlbFileName("ch_line_fire_model_form1_style05.glb", out int s0Style) && s0Style == 0);
+            Assert.IsTrue(AssetBundlePartitioner.TryParseStageFromGlbFileName("ch_line_fire_model_form4_STYLE05.GLB", out int s3Style) && s3Style == 3);
             Assert.IsFalse(AssetBundlePartitioner.TryParseStageFromGlbFileName("ch_line_fire_model_form5.glb", out _));
+            Assert.IsFalse(AssetBundlePartitioner.TryParseStageFromGlbFileName("ch_line_fire_model_form5_style05.glb", out _));
+            Assert.IsFalse(AssetBundlePartitioner.TryParseStageFromGlbFileName("ch_line_fire_model_form1_style.glb", out _));
             Assert.IsFalse(AssetBundlePartitioner.TryParseStageFromGlbFileName("preview.gif", out _));
             Assert.IsTrue(AssetBundlePartitioner.IsFieldUtilityMoveId("fu_move_cook_fire"));
             Assert.IsFalse(AssetBundlePartitioner.IsFieldUtilityMoveId("fire_ember_slash"));

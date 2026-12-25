@@ -1,0 +1,145 @@
+{
+  "spec": "cosmimera-art-task/1",
+  "task_id": "P5-03-line_wind_lyrebird_echo",
+  "task_type": "model-rig",
+  "subject_id": "ch_line_wind_lyrebird",
+  "alias_for": "line_wind_lyrebird_echo",
+  "reuse_note": "Verified no exclusive/limited/trial-boss/starter/mythic binding; directly reused per user directive to fulfill P5-03 Wave 1 line_wind_lyrebird_echo.",
+  "produced_by": "cosmos_chimera_forge_prompt_to_3d",
+  "policy": "POLICY-3D-PIPELINE-20261215",
+  "verified_at": "2026-12-23T12:22:00Z",
+  "rig_conventions": {
+    "rig_type": "unity_generic",
+    "sockets": [
+      "Socket_Core_FX",
+      "Socket_EggCore",
+      "Socket_Front",
+      "Socket_Ground_FX",
+      "Socket_Head",
+      "Socket_Mouth",
+      "Socket_PetTouch",
+      "Socket_Weapon_L",
+      "Socket_Weapon_R"
+    ],
+    "weapon_meshes": 0,
+    "animations_per_form": 10
+  },
+  "files": [
+    {
+      "path": "ch_line_wind_lyrebird_model_form1.glb",
+      "kind": "model",
+      "level": "L2",
+      "size_bytes": 447740
+    },
+    {
+      "path": "ch_line_wind_lyrebird_model_form2.glb",
+      "kind": "model",
+      "level": "L2",
+      "size_bytes": 722772
+    },
+    {
+      "path": "ch_line_wind_lyrebird_model_form3.glb",
+      "kind": "model",
+      "level": "L2",
+      "size_bytes": 1023608
+    },
+    {
+      "path": "ch_line_wind_lyrebird_model_form4.glb",
+      "kind": "model",
+      "level": "L2",
+      "size_bytes": 1122336
+    },
+    {
+      "path": "ch_line_wind_lyrebird_anim_form1.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "size_bytes": 701182
+    },
+    {
+      "path": "ch_line_wind_lyrebird_anim_form2.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "size_bytes": 782824
+    },
+    {
+      "path": "ch_line_wind_lyrebird_anim_form3.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "size_bytes": 833159
+    },
+    {
+      "path": "ch_line_wind_lyrebird_anim_form4.gif",
+      "kind": "preview_gif",
+      "level": "L2",
+      "size_bytes": 966212
+    },
+    {
+      "path": "ch_line_wind_lyrebird_model.py",
+      "kind": "script",
+      "level": "L2",
+      "size_bytes": 73920
+    },
+    {
+      "path": "ch_line_wind_lyrebird.prompt.md",
+      "kind": "prompt",
+      "level": "L2",
+      "size_bytes": 7755
+    },
+    {
+      "path": "ch_line_wind_lyrebird.wiki.md",
+      "kind": "wiki",
+      "level": "L2",
+      "size_bytes": 13067
+    },
+    {
+      "path": "style05/ch_line_wind_lyrebird_model_form1_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "size_bytes": 520764
+    },
+    {
+      "path": "style05/ch_line_wind_lyrebird_model_form2_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "size_bytes": 855728
+    },
+    {
+      "path": "style05/ch_line_wind_lyrebird_model_form3_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "size_bytes": 1221808
+    },
+    {
+      "path": "style05/ch_line_wind_lyrebird_model_form4_style05.glb",
+      "kind": "model_style05",
+      "level": "L2",
+      "size_bytes": 1340256
+    },
+    {
+      "path": "style05/ch_line_wind_lyrebird_model_form1_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "size_bytes": 1813636
+    },
+    {
+      "path": "style05/ch_line_wind_lyrebird_model_form2_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "size_bytes": 1013352
+    },
+    {
+      "path": "style05/ch_line_wind_lyrebird_model_form3_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "size_bytes": 1236742
+    },
+    {
+      "path": "style05/ch_line_wind_lyrebird_model_form4_style05.gif",
+      "kind": "preview_gif_style05",
+      "level": "L2",
+      "size_bytes": 1780783
+    }
+  ],
+  "missing": [],
+  "notes": "rev 80 review: injected missing Socket_EggCore across all 4 base GLBs and 4 style05 GLBs (BIN chunk SHA-256 preserved, 9/9 sockets verified) and synced exact post-redesign file sizes."
+}

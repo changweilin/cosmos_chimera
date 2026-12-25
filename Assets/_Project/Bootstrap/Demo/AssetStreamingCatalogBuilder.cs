@@ -122,6 +122,21 @@ namespace Cosmimera.Bootstrap.Demo
             HashSet<(string, CreatureStage)> seen,
             List<CreatureStreamRecord> output)
         {
+            // 0. Preferred style05 layout: <lineDir>/style05/*_form<1..4>_style<digits>.glb (falls back to nested/flat).
+            string style05Dir = $"{lineDir.Replace('\\', '/')}/style05";
+            if (Directory.Exists(style05Dir))
+            {
+                string[] styleGlbs = Directory.GetFiles(style05Dir, "*.glb", SearchOption.TopDirectoryOnly);
+                Array.Sort(styleGlbs, StringComparer.Ordinal);
+                for (int i = 0; i < styleGlbs.Length; i++)
+                {
+                    string fileName = Path.GetFileName(styleGlbs[i]);
+                    if (!AssetBundlePartitioner.TryParseStageFromGlbFileName(fileName, out int stageIdx)) continue;
+                    var stage = (CreatureStage)stageIdx;
+                    AddCreatureRecord(canonicalLineId, stage, styleGlbs[i].Replace('\\', '/'), bundleName, seen, output);
+                }
+            }
+
             // 1. Nested layout: <lineDir>/<stage>/Model/*.glb
             string[] stageDirs = Directory.GetDirectories(lineDir);
             Array.Sort(stageDirs, StringComparer.Ordinal);

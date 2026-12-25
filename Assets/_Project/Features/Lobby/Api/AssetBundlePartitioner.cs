@@ -44,11 +44,13 @@ namespace Cosmimera.Lobby
         }
 
         /// <summary>
-        /// Parses the 0-based evolution stage index (0=Juvenile..3=Overload) from a flat GLB filename ending in <c>form1..4.glb</c>.
+        /// Parses the 0-based evolution stage index (0=Juvenile..3=Overload) from a flat GLB filename ending in
+        /// <c>form1..4.glb</c> or <c>form1..4_style&lt;digits&gt;.glb</c>.
         /// </summary>
         /// <remarks>
         /// Pre: none.
-        /// Post: returns true and stageIndex in [0, 3] iff filename ends with <c>form[1-4].glb</c> (case-insensitive).
+        /// Post: returns true and stageIndex in [0, 3] iff filename ends with <c>form[1-4].glb</c> or
+        /// <c>form[1-4]_style&lt;digits&gt;.glb</c> (case-insensitive).
         /// Side effects: none (pure).
         /// </remarks>
         public static bool TryParseStageFromGlbFileName(string fileName, out int stageIndex)
@@ -59,6 +61,27 @@ namespace Cosmimera.Lobby
             string lower = fileName.ToLowerInvariant();
             if (!lower.EndsWith(".glb", StringComparison.Ordinal)) return false;
             int prefixLen = lower.Length - 4;
+
+            int styleIdx = lower.LastIndexOf("_style", prefixLen - 1, prefixLen, StringComparison.Ordinal);
+            if (styleIdx > 0)
+            {
+                int digitStart = styleIdx + 6;
+                bool hasDigits = digitStart < prefixLen;
+                for (int i = digitStart; i < prefixLen; i++)
+                {
+                    if (lower[i] < '0' || lower[i] > '9')
+                    {
+                        hasDigits = false;
+                        break;
+                    }
+                }
+
+                if (hasDigits)
+                {
+                    prefixLen = styleIdx;
+                }
+            }
+
             if (prefixLen < 5) return false;
             if (lower[prefixLen - 5] != 'f' || lower[prefixLen - 4] != 'o' ||
                 lower[prefixLen - 3] != 'r' || lower[prefixLen - 2] != 'm')

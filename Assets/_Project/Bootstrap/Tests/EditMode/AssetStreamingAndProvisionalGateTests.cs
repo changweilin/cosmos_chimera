@@ -23,7 +23,11 @@ namespace Cosmimera.Bootstrap.Tests.EditMode
 
             Assert.That(catalog.TryFindCreature("cr_aqua_slime", CreatureStage.Juvenile, out CreatureStreamRecord slime), Is.True);
             Assert.That(slime.bundleName, Is.EqualTo("creatures/cr_aqua_slime.bundle"));
+            Assert.That(slime.assetPath, Does.Contain("/style05/"), "style05/ GLB should take priority over base GLB");
             Assert.That(slime.estimatedBytes, Is.GreaterThan(0));
+
+            Assert.That(catalog.TryFindCreature("starter_sun_line", CreatureStage.Adult, out CreatureStreamRecord sun), Is.True);
+            Assert.That(sun.assetPath, Does.Contain("/style05/"), "nested starter line should also prefer style05/ GLB");
 
             Assert.That(catalog.TryFindCreature("line_fire_blazelion", CreatureStage.Overload, out CreatureStreamRecord lion), Is.True);
             Assert.That(lion.bundleName, Is.EqualTo("creatures/line_fire_blazelion.bundle"));
