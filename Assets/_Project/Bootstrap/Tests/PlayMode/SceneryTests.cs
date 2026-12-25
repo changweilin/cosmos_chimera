@@ -622,5 +622,254 @@ namespace Cosmimera.Bootstrap.Tests
                 RenderSettings.fogMode = oldMode;
             }
         }
+
+        [UnityTest]
+        public IEnumerator Day_night_cycle_starfield_and_moon_handoff_transition_smoothly_including_lobby_planet()
+        {
+            bool oldFog = RenderSettings.fog;
+            FogMode oldMode = RenderSettings.fogMode;
+            float oldStart = RenderSettings.fogStartDistance, oldEnd = RenderSettings.fogEndDistance;
+            Color oldFogColor = RenderSettings.fogColor, oldAmbient = RenderSettings.ambientLight;
+            Light oldSun = RenderSettings.sun;
+
+            var root = new GameObject("day-night-test");
+            _roots.Add(root);
+            var secondRoot = new GameObject("starfield-copy");
+            _roots.Add(secondRoot);
+            Transform starShell = null, secondShell = null;
+            GameObject skyRoot = null;
+            try
+            {
+                var config = new PlanetConfig(Radius, float3.zero);
+                Camera cam = root.AddComponent<Camera>();
+                cam.transform.position = new Vector3(Radius + 2f, 0f, 0f);
+                cam.farClipPlane = 1000f;
+                Light sun = new GameObject("Sun").AddComponent<Light>();
+                sun.transform.SetParent(root.transform, false);
+                sun.type = LightType.Directional;
+
+                Shader skyShader = Shader.Find("Cosmimera/ToonSky");
+                Shader starShader = Shader.Find("Cosmimera/Stars");
+                Assert.That(skyShader, Is.Not.Null);
+                Assert.That(starShader, Is.Not.Null);
+
+                AtmosphereDriver driver = root.AddComponent<AtmosphereDriver>();
+                driver.Configure(cam, sun, config, new float3(0f, 1f, 0f), PlanetLook.Sky(LobbyPlanet.PlanetTypeId), 600f, 1.7f);
+                SkyDome sky = root.AddComponent<SkyDome>();
+                sky.Configure(config, skyShader);
+                skyRoot = sky.Root;
+
+                StarField stars = root.AddComponent<StarField>();
+                Assert.Throws<ContractException>(() => stars.Configure(null, sun, config, LobbyPlanet.Seed, starShader));
+                bool prevReadable = StarField.KeepMeshReadableForTests;
+                StarField.KeepMeshReadableForTests = true;
+                try
+                {
+                    stars.Configure(cam, sun, config, LobbyPlanet.Seed, starShader);
+                    Assert.Throws<ContractException>(() => stars.Configure(cam, sun, config, LobbyPlanet.Seed, starShader));
+                    starShell = stars.Shell;
+                    Assert.That(starShell, Is.Not.Null);
+
+                    // Same seed produces an identical starfield mesh across lobby and run planets.
+                    StarField second = secondRoot.AddComponent<StarField>();
+                    second.Configure(cam, sun, config, LobbyPlanet.Seed, starShader);
+                    secondShell = second.Shell;
+                    Mesh meshA = starShell.GetComponent<MeshFilter>().sharedMesh;
+                    Mesh meshB = secondShell.GetComponent<MeshFilter>().sharedMesh;
+                    Assert.That(meshA.vertexCount, Is.EqualTo(StarField.StarCount * 4));
+                    Assert.That(meshB.vertices, Is.EqualTo(meshA.vertices));
+                    Assert.That(meshB.colors, Is.EqualTo(meshA.colors));
+                }
+                finally
+                {
+                    StarField.KeepMeshReadableForTests = prevReadable;
+                }
+                Object.Destroy(secondRoot);
+                _roots.Remove(secondRoot);
+                yield return null;
+
+                driver.SetSkyBody(SkyBody.CradleMoon, default);
+                MeshRenderer starRenderer = starShell.GetComponent<MeshRenderer>();
+                float noonLuma = 0f, midnightLuma = 0f;
+                Color prevFog = default;
+                bool hasPrevFog = false;
+
+                for (int step = 0; step < 24; step++)
+                {
+                    driver.SolarTimeForTests = step * 25_000L;
+                    yield return null;
+                    yield return null;
+
+                    Assert.That(stars.Visibility, Is.InRange(0f, 1f), $"step {step}");
+                    Color horizon = Shader.GetGlobalColor("_CosmiSkyHorizon");
+                    Color zenith = Shader.GetGlobalColor("_CosmiSkyZenith");
+                    Color sunCol = Shader.GetGlobalColor("_CosmiSunColor");
+                    Assert.That(float.IsNaN(horizon.r) || float.IsNaN(horizon.g) || float.IsNaN(horizon.b), Is.False, $"horizon NaN step {step}");
+                    Assert.That(float.IsNaN(zenith.r) || float.IsNaN(zenith.g) || float.IsNaN(zenith.b), Is.False, $"zenith NaN step {step}");
+                    Assert.That(float.IsNaN(sunCol.r) || float.IsNaN(sunCol.g) || float.IsNaN(sunCol.b), Is.False, $"sunCol NaN step {step}");
+
+                    Color fog = RenderSettings.fogColor;
+                    if (hasPrevFog)
+                    {
+                        float delta = Mathf.Max(Mathf.Abs(fog.r - prevFog.r),
+                            Mathf.Max(Mathf.Abs(fog.g - prevFog.g), Mathf.Abs(fog.b - prevFog.b)));
+                        Assert.That(delta, Is.LessThan(0.55f), $"fog jump at step {step}");
+                    }
+
+                    prevFog = fog;
+                    hasPrevFog = true;
+
+                    if (step == 0)
+                    {
+                        noonLuma = horizon.grayscale;
+                        Assert.That(stars.Visibility, Is.EqualTo(0f).Within(1e-4f));
+                        Assert.That(starRenderer.enabled, Is.False);
+                        Assert.That(sun.enabled, Is.True);
+                        Assert.That(RenderSettings.sun, Is.EqualTo(sun));
+                    }
+                    else if (step == 12)
+                    {
+                        midnightLuma = horizon.grayscale;
+                        Assert.That(stars.Visibility, Is.EqualTo(1f).Within(1e-4f));
+                        Assert.That(starRenderer.enabled, Is.True);
+                        if (driver.MoonLight > 0f)
+                        {
+                            Assert.That(RenderSettings.sun, Is.Not.EqualTo(sun));
+                            Assert.That(sun.enabled, Is.False);
+                        }
+                    }
+                }
+
+                Assert.That(noonLuma, Is.GreaterThan(midnightLuma));
+
+                Object.Destroy(root);
+                _roots.Remove(root);
+                yield return null;
+                Assert.That(starShell == null, Is.True);
+                Assert.That(skyRoot == null, Is.True);
+                Assert.That(Shader.GetGlobalVector("_CosmiPlanet"), Is.EqualTo(Vector4.zero));
+                Assert.That(Shader.GetGlobalColor("_CosmiSkyHorizon"), Is.EqualTo(Color.clear));
+                Assert.That(Shader.GetGlobalVector("_CosmiMoon"), Is.EqualTo(Vector4.zero));
+            }
+            finally
+            {
+                RenderSettings.fog = oldFog;
+                RenderSettings.fogMode = oldMode;
+                RenderSettings.fogStartDistance = oldStart;
+                RenderSettings.fogEndDistance = oldEnd;
+                RenderSettings.fogColor = oldFogColor;
+                RenderSettings.ambientLight = oldAmbient;
+                RenderSettings.sun = oldSun;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Volumetric_atmosphere_switches_tiers_and_disarms_at_night_indoors_and_underwater()
+        {
+            bool oldFog = RenderSettings.fog;
+            FogMode oldMode = RenderSettings.fogMode;
+            float oldStart = RenderSettings.fogStartDistance, oldEnd = RenderSettings.fogEndDistance;
+            Color oldFogColor = RenderSettings.fogColor, oldAmbient = RenderSettings.ambientLight;
+            Light oldSun = RenderSettings.sun;
+
+            var root = new GameObject("volumetric-lifecycle");
+            _roots.Add(root);
+            try
+            {
+                var config = new PlanetConfig(Radius, float3.zero);
+                Camera cam = root.AddComponent<Camera>();
+                cam.transform.position = new Vector3(Radius + 2f, 0f, 0f);
+                Light sun = new GameObject("Sun").AddComponent<Light>();
+                sun.transform.SetParent(root.transform, false);
+                sun.type = LightType.Directional;
+
+                AtmosphereDriver driver = root.AddComponent<AtmosphereDriver>();
+                driver.Configure(cam, sun, config, new float3(0f, 1f, 0f), PlanetLook.Sky("verdant_planet"), 600f, 1.7f);
+                driver.SolarTimeForTests = 0L;
+
+                driver.VolumetricTier = VolumetricTier.Pc;
+                yield return null;
+                yield return null;
+                Assert.That(driver.DrawingShafts, Is.True);
+                Vector4 pcShaft = Shader.GetGlobalVector("_CosmiVolShaft");
+                Vector4 pcFog = Shader.GetGlobalVector("_CosmiVolFog");
+                Assert.That(pcShaft.y, Is.EqualTo(150f));
+                Assert.That(pcShaft.z, Is.EqualTo(24f));
+                Assert.That(pcFog.x, Is.GreaterThan(0f));
+                Assert.That(pcFog.z, Is.EqualTo(0f), "analytic glow off while shaft pass draws");
+
+                Assert.Throws<ContractException>(() => driver.ShaftBands = -1f);
+                driver.ShaftBands = 3f;
+                yield return null;
+                yield return null;
+                Assert.That(Shader.GetGlobalVector("_CosmiVolShaft").w, Is.EqualTo(3f));
+                driver.ShaftBands = 0f;
+
+                driver.VolumetricTier = VolumetricTier.Deck;
+                yield return null;
+                yield return null;
+                Assert.That(driver.DrawingShafts, Is.True);
+                Vector4 deckShaft = Shader.GetGlobalVector("_CosmiVolShaft");
+                Assert.That(deckShaft.y, Is.EqualTo(60f));
+                Assert.That(deckShaft.z, Is.EqualTo(12f));
+
+                driver.VolumetricTier = VolumetricTier.Off;
+                yield return null;
+                yield return null;
+                Assert.That(driver.DrawingShafts, Is.False);
+                Assert.That(Shader.GetGlobalVector("_CosmiVolShaft"), Is.EqualTo(Vector4.zero));
+                Assert.That(Shader.GetGlobalVector("_CosmiVolFog").z, Is.EqualTo(1f), "analytic glow replaces shaft pass");
+
+                driver.VolumetricTier = VolumetricTier.Pc;
+                driver.SetFogMedium(FogMedium.FromStrengths(0f, 0f, 0f, 1f, 0f, WeatherKind.Clear, 0f));
+                yield return null;
+                yield return null;
+                Assert.That(Shader.GetGlobalVector("_CosmiVolFog").x, Is.GreaterThan(FogMedium.Clear.DensityPerM));
+                Assert.That(Shader.GetGlobalVector("_CosmiVolTint").w, Is.GreaterThan(0.9f));
+
+                driver.SetFogMedium(FogMedium.None);
+                yield return null;
+                yield return null;
+                Assert.That(driver.DrawingShafts, Is.False);
+                Assert.That(Shader.GetGlobalVector("_CosmiVolFog"), Is.EqualTo(Vector4.zero));
+                Assert.That(Shader.GetGlobalVector("_CosmiVolShaft"), Is.EqualTo(Vector4.zero));
+
+                driver.SetFogMedium(FogMedium.Clear);
+                driver.SetUnderwater(5f, Color.cyan, Color.blue);
+                yield return null;
+                yield return null;
+                Assert.That(driver.DrawingShafts, Is.False);
+                Assert.That(Shader.GetGlobalVector("_CosmiVolFog"), Is.EqualTo(Vector4.zero));
+                Assert.That(Shader.GetGlobalVector("_CosmiVolShaft"), Is.EqualTo(Vector4.zero));
+
+                driver.SetUnderwater(0f, Color.cyan, Color.blue);
+                yield return null;
+                yield return null;
+                Assert.That(driver.DrawingShafts, Is.True);
+
+                driver.SolarTimeForTests = 300_000L;
+                yield return null;
+                yield return null;
+                Assert.That(driver.DrawingShafts, Is.False);
+                Assert.That(Shader.GetGlobalVector("_CosmiVolShaft"), Is.EqualTo(Vector4.zero));
+
+                Object.Destroy(root);
+                _roots.Remove(root);
+                yield return null;
+                Assert.That(Shader.GetGlobalVector("_CosmiVolFog"), Is.EqualTo(Vector4.zero));
+                Assert.That(Shader.GetGlobalVector("_CosmiVolTint"), Is.EqualTo(Vector4.zero));
+                Assert.That(Shader.GetGlobalVector("_CosmiVolShaft"), Is.EqualTo(Vector4.zero));
+            }
+            finally
+            {
+                RenderSettings.fog = oldFog;
+                RenderSettings.fogMode = oldMode;
+                RenderSettings.fogStartDistance = oldStart;
+                RenderSettings.fogEndDistance = oldEnd;
+                RenderSettings.fogColor = oldFogColor;
+                RenderSettings.ambientLight = oldAmbient;
+                RenderSettings.sun = oldSun;
+            }
+        }
     }
 }

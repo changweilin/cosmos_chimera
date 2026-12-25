@@ -80,6 +80,7 @@ namespace Cosmimera.Bootstrap.Demo
     }
 
     /// <summary>Ten canonical elements aligned with common.schema.json#/$defs/element.</summary>
+    /// <remarks>Pre: none. Post: stable values. Side effects: none.</remarks>
     public enum GearElement
     {
         Metal = 0,
@@ -95,6 +96,7 @@ namespace Cosmimera.Bootstrap.Demo
     }
 
     /// <summary>Eight canonical crafting discipline routes aligned with common.schema.json craft_* utilities.</summary>
+    /// <remarks>Pre: none. Post: stable values. Side effects: none.</remarks>
     public enum GearCraftRoute
     {
         Smelt = 0,
@@ -108,6 +110,7 @@ namespace Cosmimera.Bootstrap.Demo
     }
 
     /// <summary>Eight distinct 3D accessory silhouettes (戒指、手環、項鍊、耳環、髮飾、吊飾、胸針、腳環鈴飾).</summary>
+    /// <remarks>Pre: none. Post: stable values. Side effects: none.</remarks>
     public enum AccessoryForm
     {
         Ring = 0,
@@ -124,6 +127,8 @@ namespace Cosmimera.Bootstrap.Demo
     /// <remarks>Pre: none. Post: immutable. Side effects: none.</remarks>
     public readonly struct GearStyle : IEquatable<GearStyle>
     {
+        /// <summary>Pairs a regional tradition with an era.</summary>
+        /// <remarks>Pre: region and era are defined enum values. Post: properties return the arguments. Side effects: none.</remarks>
         public GearStyle(ArchRegion region, ArchEra era)
         {
             Contract.Requires(Enum.IsDefined(typeof(ArchRegion), region) && Enum.IsDefined(typeof(ArchEra), era),
@@ -132,11 +137,24 @@ namespace Cosmimera.Bootstrap.Demo
             Era = era;
         }
 
+        /// <summary>Regional tradition (palette, motif).</summary>
+        /// <remarks>Pre: none. Post: defined enum value. Side effects: none.</remarks>
         public ArchRegion Region { get; }
+
+        /// <summary>Era (form language, craft).</summary>
+        /// <remarks>Pre: none. Post: defined enum value. Side effects: none.</remarks>
         public ArchEra Era { get; }
 
+        /// <summary>Value equality.</summary>
+        /// <remarks>Pre: none. Post: true iff both axes match. Side effects: none.</remarks>
         public bool Equals(GearStyle other) => Region == other.Region && Era == other.Era;
+
+        /// <summary>Value equality.</summary>
+        /// <remarks>Pre: none. Post: true iff obj is an equal GearStyle. Side effects: none.</remarks>
         public override bool Equals(object obj) => obj is GearStyle other && Equals(other);
+
+        /// <summary>Hash consistent with <see cref="Equals(GearStyle)"/>.</summary>
+        /// <remarks>Pre: none. Post: equal styles hash equal. Side effects: none.</remarks>
         public override int GetHashCode() => ((int)Region << 8) | (int)Era;
     }
 
@@ -175,35 +193,80 @@ namespace Cosmimera.Bootstrap.Demo
             AccessoryForm = accessoryForm;
         }
 
+        /// <summary>Item kind.</summary>
+        /// <remarks>Pre: none. Post: defined enum value. Side effects: none.</remarks>
         public GearKind Kind { get; }
+
+        /// <summary>Use context that shaped silhouette sharpness and ornament density.</summary>
+        /// <remarks>Pre: none. Post: defined enum value. Side effects: none.</remarks>
         public GearContext Context { get; }
+
+        /// <summary>Region × era style driving palette colors.</summary>
+        /// <remarks>Pre: none. Post: defined styles. Side effects: none.</remarks>
         public GearStyle Palette { get; }
+
+        /// <summary>Region × era style driving decorative motifs.</summary>
+        /// <remarks>Pre: none. Post: defined styles. Side effects: none.</remarks>
         public GearStyle Motif { get; }
+
+        /// <summary>Region × era style driving part silhouettes.</summary>
+        /// <remarks>Pre: none. Post: defined styles. Side effects: none.</remarks>
         public GearStyle Parts { get; }
 
         /// <summary>Base-shape index per part slot of <see cref="GearLooks.FamilyOf"/>(Kind), in [0, VariantsPerSlot).</summary>
+        /// <remarks>Pre: none. Post: read-only list with length equal to SlotCount(FamilyOf(Kind)). Side effects: none.</remarks>
         public IReadOnlyList<int> PartVariants { get; }
 
+        /// <summary>Length scale multiplier.</summary>
+        /// <remarks>Pre: none. Post: in [0.7, 1.3]. Side effects: none.</remarks>
         public float Length { get; }
+
+        /// <summary>Width scale multiplier.</summary>
+        /// <remarks>Pre: none. Post: in [0.65, 1.35]. Side effects: none.</remarks>
         public float Width { get; }
+
+        /// <summary>Thickness scale multiplier.</summary>
+        /// <remarks>Pre: none. Post: in [0.58, 1.42]. Side effects: none.</remarks>
         public float Thickness { get; }
+
+        /// <summary>Normalized silhouette curvature.</summary>
+        /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
         public float Curvature { get; }
+
+        /// <summary>Normalized motif and ornament density.</summary>
+        /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
         public float MotifDensity { get; }
+
+        /// <summary>Bounded hue offset applied to the base palette.</summary>
+        /// <remarks>Pre: none. Post: in [-0.105, 0.105]. Side effects: none.</remarks>
         public float HueShift { get; }
+
+        /// <summary>Bounded value offset applied to the base palette.</summary>
+        /// <remarks>Pre: none. Post: in [-0.21, 0.21]. Side effects: none.</remarks>
         public float ValueShift { get; }
+
+        /// <summary>Normalized wear/age level (0 = brand new).</summary>
+        /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
         public float Age { get; }
+
+        /// <summary>Normalized structural damage level (0 = intact).</summary>
+        /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
         public float Damage { get; }
 
         /// <summary>Star tier in [1, 3]: 1★ (variants 0..1), 2★ (variants 2..5), 3★ (variants 6..17).</summary>
+        /// <remarks>Pre: none. Post: in [1, 3]. Side effects: none.</remarks>
         public int Tier { get; }
 
         /// <summary>Elemental affinity for accessories and elemental-accented 3★ gear.</summary>
+        /// <remarks>Pre: none. Post: defined enum value. Side effects: none.</remarks>
         public GearElement Element { get; }
 
         /// <summary>Crafting discipline route (evenly distributed across all 8 routes).</summary>
+        /// <remarks>Pre: none. Post: defined enum value. Side effects: none.</remarks>
         public GearCraftRoute CraftRoute { get; }
 
         /// <summary>Accessory silhouette category when <see cref="Kind"/> is <see cref="GearKind.Accessory"/>.</summary>
+        /// <remarks>Pre: none. Post: defined enum value. Side effects: none.</remarks>
         public AccessoryForm AccessoryForm { get; }
     }
 
@@ -218,18 +281,35 @@ namespace Cosmimera.Bootstrap.Demo
     public static class GearLooks
     {
         /// <summary>Bumped whenever the same inputs would sample a different look (invalidates the snapshot).</summary>
+        /// <remarks>Pre: none. Post: positive integer constant. Side effects: none.</remarks>
         public const int GeneratorVersion = 5;
 
-        /// <summary>Star-tier silhouette counts per builder: 1★ = 2, 2★ = 4, 3★ = 12 (total 18).</summary>
+        /// <summary>Star-tier 1 silhouette count per builder.</summary>
+        /// <remarks>Pre: none. Post: constant 2. Side effects: none.</remarks>
         public const int Tier1Variants = 2;
+
+        /// <summary>Star-tier 2 silhouette count per builder.</summary>
+        /// <remarks>Pre: none. Post: constant 4. Side effects: none.</remarks>
         public const int Tier2Variants = 4;
+
+        /// <summary>Star-tier 3 silhouette count per builder.</summary>
+        /// <remarks>Pre: none. Post: constant 12. Side effects: none.</remarks>
         public const int Tier3Variants = 12;
 
         /// <summary>Total silhouette variants per part slot across 1★/2★/3★ (2 + 4 + 12 = 18).</summary>
+        /// <remarks>Pre: none. Post: equals Tier1Variants + Tier2Variants + Tier3Variants. Side effects: none.</remarks>
         public const int VariantsPerSlot = Tier1Variants + Tier2Variants + Tier3Variants;
 
+        /// <summary>Number of canonical elements.</summary>
+        /// <remarks>Pre: none. Post: constant 10. Side effects: none.</remarks>
         public const int ElementCount = 10;
+
+        /// <summary>Number of canonical crafting routes.</summary>
+        /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
         public const int CraftRouteCount = 8;
+
+        /// <summary>Number of canonical accessory forms.</summary>
+        /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
         public const int AccessoryFormCount = 8;
 
         private const ulong Stream = 0x6765_6172_6C6F_6F6Bul; // "gearlook"
@@ -246,14 +326,20 @@ namespace Cosmimera.Bootstrap.Demo
         private const float DamageSigma = 0.12f;
 
         /// <summary>Returns the [start, count) variant slice for star <paramref name="tier"/> (1, 2, or 3).</summary>
-        public static (int start, int count) VariantSliceForTier(int tier) => tier switch
+        /// <remarks>Pre: tier in [1, 3]. Post: slice lies inside [0, VariantsPerSlot). Side effects: none.</remarks>
+        public static (int start, int count) VariantSliceForTier(int tier)
         {
-            1 => (0, Tier1Variants),
-            2 => (Tier1Variants, Tier2Variants),
-            _ => (Tier1Variants + Tier2Variants, Tier3Variants),
-        };
+            Contract.Requires(tier >= 1 && tier <= 3, "tier must be in [1, 3]");
+            return tier switch
+            {
+                1 => (0, Tier1Variants),
+                2 => (Tier1Variants, Tier2Variants),
+                _ => (Tier1Variants + Tier2Variants, Tier3Variants),
+            };
+        }
 
         /// <summary>Infers star tier (1..3) from a primary silhouette variant index in [0, VariantsPerSlot).</summary>
+        /// <remarks>Pre: none (wraps modulo VariantsPerSlot). Post: returns 1, 2, or 3. Side effects: none.</remarks>
         public static int TierOfVariant(int variant)
         {
             int v = ((variant % VariantsPerSlot) + VariantsPerSlot) % VariantsPerSlot;
@@ -263,24 +349,38 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>True when <paramref name="kind"/> is wearable armour (Headwear, Upper, Gloves, Lower).</summary>
-        public static bool IsArmor(GearKind kind) =>
-            kind == GearKind.Upper || kind == GearKind.Lower || kind == GearKind.Headwear || kind == GearKind.Gloves;
+        /// <remarks>Pre: kind must be defined. Post: true iff wearable armour. Side effects: none.</remarks>
+        public static bool IsArmor(GearKind kind)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(GearKind), kind), "kind must be defined");
+            return kind == GearKind.Upper || kind == GearKind.Lower || kind == GearKind.Headwear || kind == GearKind.Gloves;
+        }
 
         /// <summary>True when <paramref name="kind"/> is an off-hand shield or grimoire.</summary>
+        /// <remarks>Pre: kind must be defined. Post: true iff FamilyOf(kind) == Shield. Side effects: none.</remarks>
         public static bool IsShield(GearKind kind) => FamilyOf(kind) == GearFamily.Shield;
 
         /// <summary>True when <paramref name="kind"/> is an accessory (飾品).</summary>
-        public static bool IsAccessory(GearKind kind) => kind == GearKind.Accessory;
+        /// <remarks>Pre: kind must be defined. Post: true iff kind == Accessory. Side effects: none.</remarks>
+        public static bool IsAccessory(GearKind kind)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(GearKind), kind), "kind must be defined");
+            return kind == GearKind.Accessory;
+        }
 
         /// <summary>Deterministic uniform crafting-route assignment across all 8 routes.</summary>
+        /// <remarks>Pre: kind and element must be defined. Post: defined GearCraftRoute in [0, CraftRouteCount). Side effects: none.</remarks>
         public static GearCraftRoute UniformRouteFor(GearKind kind, int variantIndex, GearElement element = GearElement.Metal)
         {
+            Contract.Requires(Enum.IsDefined(typeof(GearKind), kind) && Enum.IsDefined(typeof(GearElement), element),
+                "kind and element must be defined");
             int idx = ((int)kind * 3 + variantIndex + (int)element) % CraftRouteCount;
             if (idx < 0) idx += CraftRouteCount;
             return (GearCraftRoute)idx;
         }
 
         /// <summary>Part layout of <paramref name="kind"/>. PA-26: Headwear &amp; Gloves belong to Garment (防具裝備).</summary>
+        /// <remarks>Pre: kind must be defined. Post: defined GearFamily. Side effects: none.</remarks>
         public static GearFamily FamilyOf(GearKind kind)
         {
             Contract.Requires(Enum.IsDefined(typeof(GearKind), kind), "kind must be defined");
@@ -333,6 +433,7 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>Number of part slots of <paramref name="family"/>.</summary>
+        /// <remarks>Pre: family must be defined. Post: positive slot count in [3, 6]. Side effects: none.</remarks>
         public static int SlotCount(GearFamily family)
         {
             Contract.Requires(Enum.IsDefined(typeof(GearFamily), family), "family must be defined");
@@ -347,6 +448,7 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>Use context a resident's gear is drawn for.</summary>
+        /// <remarks>Pre: role must be defined. Post: defined GearContext. Side effects: none.</remarks>
         public static GearContext ContextFor(NpcRole role)
         {
             Contract.Requires(Enum.IsDefined(typeof(NpcRole), role), "role must be defined");
@@ -369,6 +471,7 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>Source for gear the player crafts: pure planet style, brand new, never wearing down.</summary>
+        /// <remarks>Pre: region and era defined. Post: ArchMix with zero mix weight, age, and damage. Side effects: none.</remarks>
         public static ArchMix Crafted(ArchRegion region, ArchEra era) => new ArchMix(region, era, 0f, 0f, 0f);
 
         // Indexed by WeaponType: crafting.md#武器數值模型 and gear-looks.md#部件槽 list the same twenty-five types.
@@ -383,6 +486,7 @@ namespace Cosmimera.Bootstrap.Demo
         };
 
         /// <summary>Gear kind an equipment item is drawn as.</summary>
+        /// <remarks>Pre: spec non-null; if HasWeaponType then WeaponType must be defined. Post: defined GearKind matching equipment slot/type. Side effects: none.</remarks>
         public static GearKind KindFor(EquipmentSpec spec)
         {
             Contract.Requires(spec != null, "spec non-null");
@@ -411,6 +515,7 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>Look of one crafted copy: its origin planet's style, combat context, brand new.</summary>
+        /// <remarks>Pre: kind defined; look.Origin.PlanetTypeId non-empty. Post: pure origin-planet style, Context == Combat, Age == 0, Damage == 0. Side effects: none.</remarks>
         public static GearLookSpec ForCopy(GearKind kind, ItemLook look)
         {
             Contract.Requires(!string.IsNullOrEmpty(look.Origin.PlanetTypeId), "look must be constructed");
@@ -419,27 +524,35 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>Tier-, element-, and route-aware crafted copy sampler (PA-26).</summary>
+        /// <remarks>Pre: kind defined; look.Origin.PlanetTypeId non-empty; tier in [1, 3]; element, route, and optional accessoryForm defined. Post: pure origin-planet style, Context == Combat, Age == 0, Damage == 0, requested tier/element/route/accessoryForm preserved. Side effects: none.</remarks>
         public static GearLookSpec ForCopy(GearKind kind, ItemLook look, int tier, GearElement element, GearCraftRoute route,
             AccessoryForm? accessoryForm = null)
         {
             Contract.Requires(!string.IsNullOrEmpty(look.Origin.PlanetTypeId), "look must be constructed");
+            Contract.Requires(tier >= 1 && tier <= 3, "tier must be in [1, 3]");
             ArchPlanetStyle style = ArchitectureMeshes.PlanetStyleFor(look.Origin.PlanetTypeId, look.Origin.PlanetSeed);
             return SampleDetailed(kind, GearContext.Combat, style.Tradition, style.Era, Crafted(style.Tradition, style.Era),
                 look.Seed, tier, element, route, accessoryForm);
         }
 
         /// <summary>Samples the look of one item (backward-compatible signature; draws across all 18 tier silhouettes).</summary>
+        /// <remarks>Pre: kind, context, region, era defined. Post: deterministic GearLookSpec for the inputs and seed. Side effects: none.</remarks>
         public static GearLookSpec Sample(GearKind kind, GearContext context, ArchRegion region, ArchEra era, in ArchMix mix, ulong seed)
         {
             return SampleDetailed(kind, context, region, era, mix, seed, tier: 0, element: null, craftRoute: null, accessoryForm: null);
         }
 
         /// <summary>Samples the look of one item with explicit star tier (1..3), element (0..9), crafting route (0..7) and accessory form.</summary>
+        /// <remarks>Pre: kind, context, region, era defined; tier in [0, 3] (0 draws across all 18 variants); optional element, craftRoute, accessoryForm defined. Post: deterministic GearLookSpec with scalars inside documented bounds and requested overrides preserved. Side effects: none.</remarks>
         public static GearLookSpec SampleDetailed(GearKind kind, GearContext context, ArchRegion region, ArchEra era,
             in ArchMix mix, ulong seed, int tier, GearElement? element = null, GearCraftRoute? craftRoute = null,
             AccessoryForm? accessoryForm = null)
         {
             Contract.Requires(Enum.IsDefined(typeof(GearContext), context), "context must be defined");
+            Contract.Requires(tier >= 0 && tier <= 3, "tier must be 0 (any) or in [1, 3]");
+            Contract.Requires(!element.HasValue || Enum.IsDefined(typeof(GearElement), element.Value), "element must be defined");
+            Contract.Requires(!craftRoute.HasValue || Enum.IsDefined(typeof(GearCraftRoute), craftRoute.Value), "craftRoute must be defined");
+            Contract.Requires(!accessoryForm.HasValue || Enum.IsDefined(typeof(AccessoryForm), accessoryForm.Value), "accessoryForm must be defined");
             GearFamily family = FamilyOf(kind);
             var primary = new GearStyle(region, era);
             var rng = new Pcg32(seed, Stream ^ (ulong)kind);
@@ -511,6 +624,7 @@ namespace Cosmimera.Bootstrap.Demo
             (rng.NextFloat() + rng.NextFloat() + rng.NextFloat() + rng.NextFloat() - 2f) * 1.7320508f;
 
         /// <summary>Derives a creature block shield's visual spec from its upper/lower armour looks and element colour.</summary>
+        /// <remarks>Pre: none (null upper/lower fall back to element-coloured unpatterned shield). Post: immutable BlockShieldSpec; HasPattern is true iff at least one armour piece is provided. Side effects: none.</remarks>
         public static BlockShieldSpec BlockShieldFor(GearLookSpec upper, GearLookSpec lower, UnityEngine.Color elementColor)
         {
             if (upper == null && lower == null)
@@ -527,6 +641,7 @@ namespace Cosmimera.Bootstrap.Demo
     }
 
     /// <summary>Visual specification of a creature's block shield VFX (P1-17d).</summary>
+    /// <remarks>Pre: built by <see cref="GearLooks.BlockShieldFor"/>. Post: immutable. Side effects: none.</remarks>
     public readonly struct BlockShieldSpec
     {
         internal BlockShieldSpec(bool hasPattern, UnityEngine.Color elementColor, GearStyle palette, GearStyle motif,
@@ -544,15 +659,44 @@ namespace Cosmimera.Bootstrap.Demo
             MotifDensity = motifDensity;
         }
 
+        /// <summary>True when derived from at least one equipped armour piece.</summary>
+        /// <remarks>Pre: none. Post: boolean flag. Side effects: none.</remarks>
         public bool HasPattern { get; }
+
+        /// <summary>Fallback or tint element color.</summary>
+        /// <remarks>Pre: none. Post: color value. Side effects: none.</remarks>
         public UnityEngine.Color ElementColor { get; }
+
+        /// <summary>Palette style taken from upper (or lower if upper absent).</summary>
+        /// <remarks>Pre: none. Post: GearStyle value. Side effects: none.</remarks>
         public GearStyle Palette { get; }
+
+        /// <summary>Surface motif style taken from upper (or lower if upper absent).</summary>
+        /// <remarks>Pre: none. Post: GearStyle value. Side effects: none.</remarks>
         public GearStyle Motif { get; }
+
+        /// <summary>Border motif style taken from lower (or upper if lower absent).</summary>
+        /// <remarks>Pre: none. Post: GearStyle value. Side effects: none.</remarks>
         public GearStyle Border { get; }
+
+        /// <summary>Hue offset inherited from the main armour piece.</summary>
+        /// <remarks>Pre: none. Post: bounded scalar. Side effects: none.</remarks>
         public float HueShift { get; }
+
+        /// <summary>Value offset inherited from the main armour piece.</summary>
+        /// <remarks>Pre: none. Post: bounded scalar. Side effects: none.</remarks>
         public float ValueShift { get; }
+
+        /// <summary>Age wear inherited from the main armour piece.</summary>
+        /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
         public float Age { get; }
+
+        /// <summary>Maximum damage across provided armour pieces.</summary>
+        /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
         public float Damage { get; }
+
+        /// <summary>Motif density inherited from the main armour piece.</summary>
+        /// <remarks>Pre: none. Post: in [0, 1]. Side effects: none.</remarks>
         public float MotifDensity { get; }
     }
 }

@@ -338,5 +338,156 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(onlyLower.Motif, Is.EqualTo(lower.Motif));
             Assert.That(onlyLower.Border, Is.EqualTo(lower.Motif));
         }
+
+        [Test]
+        public void Tier_slices_and_variant_tier_inference_partition_all_18_variants()
+        {
+            (int start, int count) t1 = GearLooks.VariantSliceForTier(1);
+            (int start, int count) t2 = GearLooks.VariantSliceForTier(2);
+            (int start, int count) t3 = GearLooks.VariantSliceForTier(3);
+            Assert.That(t1, Is.EqualTo((0, 2)));
+            Assert.That(t2, Is.EqualTo((2, 4)));
+            Assert.That(t3, Is.EqualTo((6, 12)));
+            Assert.That(t1.count + t2.count + t3.count, Is.EqualTo(GearLooks.VariantsPerSlot));
+
+            for (int v = 0; v < 2; v++) Assert.That(GearLooks.TierOfVariant(v), Is.EqualTo(1));
+            for (int v = 2; v < 6; v++) Assert.That(GearLooks.TierOfVariant(v), Is.EqualTo(2));
+            for (int v = 6; v < 18; v++) Assert.That(GearLooks.TierOfVariant(v), Is.EqualTo(3));
+            Assert.That(GearLooks.TierOfVariant(-1), Is.EqualTo(3));
+            Assert.That(GearLooks.TierOfVariant(18), Is.EqualTo(1));
+            Assert.That(GearLooks.TierOfVariant(21), Is.EqualTo(2));
+
+            Assert.Throws<ContractException>(() => GearLooks.VariantSliceForTier(0));
+            Assert.Throws<ContractException>(() => GearLooks.VariantSliceForTier(4));
+        }
+
+        [Test]
+        public void SampleDetailed_honors_explicit_tier_element_route_and_accessory_form()
+        {
+            ArchMix mix = Mixed();
+            foreach (int tier in new[] { 1, 2, 3 })
+            {
+                (int start, int count) = GearLooks.VariantSliceForTier(tier);
+                for (ulong seed = 1; seed <= 50; seed++)
+                {
+                    GearLookSpec s = GearLooks.SampleDetailed(
+                        GearKind.Accessory, GearContext.Combat, ArchRegion.Verdant, ArchEra.Mercantile,
+                        mix, seed * 1013UL, tier, GearElement.Thunder, GearCraftRoute.Enchant, AccessoryForm.Hairpin);
+                    Assert.That(s.Tier, Is.EqualTo(tier));
+                    Assert.That(s.Element, Is.EqualTo(GearElement.Thunder));
+                    Assert.That(s.CraftRoute, Is.EqualTo(GearCraftRoute.Enchant));
+                    Assert.That(s.AccessoryForm, Is.EqualTo(AccessoryForm.Hairpin));
+                    foreach (int v in s.PartVariants)
+                    {
+                        Assert.That(v, Is.InRange(start, start + count - 1));
+                    }
+                }
+            }
+
+            float motifT1 = 0f, motifT3 = 0f;
+            for (ulong seed = 1; seed <= 300; seed++)
+            {
+                motifT1 += GearLooks.SampleDetailed(GearKind.Sword, GearContext.Combat, ArchRegion.Verdant, ArchEra.Mercantile,
+                    mix, seed * 7919UL, 1).MotifDensity;
+                motifT3 += GearLooks.SampleDetailed(GearKind.Sword, GearContext.Combat, ArchRegion.Verdant, ArchEra.Mercantile,
+                    mix, seed * 7919UL, 3).MotifDensity;
+            }
+
+            Assert.That(motifT3, Is.GreaterThan(motifT1));
+        }
+
+        [Test]
+        public void Sample_across_seeds_covers_all_tiers_elements_routes_and_accessory_forms()
+        {
+            ArchMix mix = Mixed();
+            var tiers = new HashSet<int>();
+            var elements = new HashSet<GearElement>();
+            var routes = new HashSet<GearCraftRoute>();
+            var forms = new HashSet<AccessoryForm>();
+            for (ulong seed = 1; seed <= 400; seed++)
+            {
+                GearLookSpec s = GearLooks.Sample(GearKind.Accessory, GearContext.Status, ArchRegion.Twilight,
+                    ArchEra.Future, mix, seed * 6151UL);
+                tiers.Add(s.Tier);
+                elements.Add(s.Element);
+                routes.Add(s.CraftRoute);
+                forms.Add(s.AccessoryForm);
+            }
+
+            Assert.That(tiers, Is.EquivalentTo(new[] { 1, 2, 3 }));
+            Assert.That(elements.Count, Is.EqualTo(GearLooks.ElementCount));
+            Assert.That(routes.Count, Is.EqualTo(GearLooks.CraftRouteCount));
+            Assert.That(forms.Count, Is.EqualTo(GearLooks.AccessoryFormCount));
+        }
+
+        [Test]
+        public void ForCopy_detailed_overload_is_pure_brand_new_and_enforces_preconditions()
+        {
+            var look = new ItemLook(new GearOrigin("lava_planet", 42), 9);
+            ArchPlanetStyle style = ArchitectureMeshes.PlanetStyleFor("lava_planet", 42);
+            GearLookSpec a = GearLooks.ForCopy(GearKind.Accessory, look, 3, GearElement.Fire, GearCraftRoute.Jewelcraft, AccessoryForm.Brooch);
+            GearLookSpec b = GearLooks.ForCopy(GearKind.Accessory, look, 3, GearElement.Fire, GearCraftRoute.Jewelcraft, AccessoryForm.Brooch);
+            Assert.That(a.Palette, Is.EqualTo(new GearStyle(style.Tradition, style.Era)));
+            Assert.That(a.Motif, Is.EqualTo(new GearStyle(style.Tradition, style.Era)));
+            Assert.That(a.Parts, Is.EqualTo(new GearStyle(style.Tradition, style.Era)));
+            Assert.That(a.Context, Is.EqualTo(GearContext.Combat));
+            Assert.That(a.Age, Is.EqualTo(0f));
+            Assert.That(a.Damage, Is.EqualTo(0f));
+            Assert.That(a.Tier, Is.EqualTo(3));
+            Assert.That(a.Element, Is.EqualTo(GearElement.Fire));
+            Assert.That(a.CraftRoute, Is.EqualTo(GearCraftRoute.Jewelcraft));
+            Assert.That(a.AccessoryForm, Is.EqualTo(AccessoryForm.Brooch));
+            Assert.That(Line(b), Is.EqualTo(Line(a)));
+
+            Assert.Throws<ContractException>(() => GearLooks.ForCopy(GearKind.Sword, default, 1, GearElement.Metal, GearCraftRoute.Smith));
+            Assert.Throws<ContractException>(() => GearLooks.ForCopy(GearKind.Sword, look, 0, GearElement.Metal, GearCraftRoute.Smith));
+            Assert.Throws<ContractException>(() => GearLooks.ForCopy(GearKind.Sword, look, 4, GearElement.Metal, GearCraftRoute.Smith));
+            Assert.Throws<ContractException>(() => GearLooks.ForCopy(GearKind.Sword, look, 1, (GearElement)99, GearCraftRoute.Smith));
+            Assert.Throws<ContractException>(() => GearLooks.ForCopy(GearKind.Sword, look, 1, GearElement.Metal, (GearCraftRoute)99));
+            Assert.Throws<ContractException>(() => GearLooks.ForCopy(GearKind.Accessory, look, 1, GearElement.Metal, GearCraftRoute.Smith, (AccessoryForm)99));
+        }
+
+        [Test]
+        public void Category_helpers_and_garment_slots_match_pa26_rules()
+        {
+            Assert.That(GearLooks.FamilyOf(GearKind.Headwear), Is.EqualTo(GearFamily.Garment));
+            Assert.That(GearLooks.FamilyOf(GearKind.Gloves), Is.EqualTo(GearFamily.Garment));
+            Assert.That(GearLooks.SlotCount(GearFamily.Garment), Is.EqualTo(6));
+            Assert.That(GearLooks.IsArmor(GearKind.Headwear), Is.True);
+            Assert.That(GearLooks.IsArmor(GearKind.Upper), Is.True);
+            Assert.That(GearLooks.IsArmor(GearKind.Gloves), Is.True);
+            Assert.That(GearLooks.IsArmor(GearKind.Lower), Is.True);
+            Assert.That(GearLooks.IsArmor(GearKind.Sword), Is.False);
+            Assert.That(GearLooks.IsArmor(GearKind.Accessory), Is.False);
+
+            foreach (GearKind shield in new[] { GearKind.Shield, GearKind.SpikedShield, GearKind.MirrorShield, GearKind.Pavise, GearKind.Grimoire })
+            {
+                Assert.That(GearLooks.IsShield(shield), Is.True, shield.ToString());
+            }
+
+            Assert.That(GearLooks.IsShield(GearKind.Sword), Is.False);
+            Assert.That(GearLooks.IsAccessory(GearKind.Accessory), Is.True);
+            Assert.That(GearLooks.IsAccessory(GearKind.Headwear), Is.False);
+
+            var routes = new HashSet<GearCraftRoute>();
+            for (int v = 0; v < GearLooks.CraftRouteCount; v++)
+            {
+                routes.Add(GearLooks.UniformRouteFor(GearKind.Sword, v, GearElement.Metal));
+            }
+
+            Assert.That(routes.Count, Is.EqualTo(GearLooks.CraftRouteCount));
+
+            ArchMix mix = Mixed();
+            Assert.Throws<ContractException>(() => GearLooks.IsArmor((GearKind)99));
+            Assert.Throws<ContractException>(() => GearLooks.IsShield((GearKind)99));
+            Assert.Throws<ContractException>(() => GearLooks.IsAccessory((GearKind)99));
+            Assert.Throws<ContractException>(() => GearLooks.UniformRouteFor((GearKind)99, 0));
+            Assert.Throws<ContractException>(() => GearLooks.UniformRouteFor(GearKind.Sword, 0, (GearElement)99));
+            Assert.Throws<ContractException>(() => GearLooks.SampleDetailed(GearKind.Sword, GearContext.Combat, ArchRegion.Verdant, ArchEra.Primal, mix, 1, -1));
+            Assert.Throws<ContractException>(() => GearLooks.SampleDetailed(GearKind.Sword, GearContext.Combat, ArchRegion.Verdant, ArchEra.Primal, mix, 1, 4));
+            Assert.Throws<ContractException>(() => GearLooks.SampleDetailed(GearKind.Sword, GearContext.Combat, ArchRegion.Verdant, ArchEra.Primal, mix, 1, 1, (GearElement)99));
+            Assert.Throws<ContractException>(() => GearLooks.SampleDetailed(GearKind.Sword, GearContext.Combat, ArchRegion.Verdant, ArchEra.Primal, mix, 1, 1, null, (GearCraftRoute)99));
+            Assert.Throws<ContractException>(() => GearLooks.SampleDetailed(GearKind.Accessory, GearContext.Combat, ArchRegion.Verdant, ArchEra.Primal, mix, 1, 1, null, null, (AccessoryForm)99));
+        }
     }
 }

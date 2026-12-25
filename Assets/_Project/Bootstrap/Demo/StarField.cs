@@ -47,6 +47,9 @@ namespace Cosmimera.Bootstrap.Demo
         private Material _material;
         private Mesh _mesh;
         private float _visibility;
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        internal static bool KeepMeshReadableForTests;
+#endif
 
 
         /// <summary>Current star opacity in [0, 1] (0 in daylight). For tests and debugging.</summary>
@@ -312,7 +315,11 @@ namespace Cosmimera.Bootstrap.Demo
             mesh.uv = uvs;
             mesh.triangles = indices;
             mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 2.2f);
-            if (Application.isPlaying)
+            if (Application.isPlaying
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                && !KeepMeshReadableForTests
+#endif
+               )
             {
                 mesh.UploadMeshData(true);
             }
