@@ -47,6 +47,11 @@ namespace Cosmimera.Bootstrap.Demo
         private Pcg32Rng _rng;
         private int _spotCount;
         private float3 _scannedAt;
+        private readonly float3[] _pendingSpots = new float3[MaxSpots];
+        private readonly float3[] _pendingSeaward = new float3[MaxSpots];
+        private int _bearing = Bearings;
+        private int _pendingCount;
+        private float _startAltitude;
         private bool _scanned;
         private float _spindriftDebt;
         private float3 _lastBurstForceUp;
@@ -82,20 +87,24 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Emits this frame's spray around <paramref name="player"/>.</summary>
         /// <remarks>
         /// Pre: waves stepped this frame; downwind unit tangent at the player; groundAltitude non-null; dt ≥ 0.
-        /// Post: shore spots rescanned once the player has moved 8 m; spindrift only from effective wind 0.45.
-        /// Side effects: particle state; up to 312 groundAltitude samples on a rescan.
+        /// Post: moving 8 m starts a six-frame shore scan; spindrift only from effective wind 0.45.
+        /// Side effects: particle state; up to 57 groundAltitude samples per frame for shore detection.
         /// </remarks>
         internal void Tick(float dt, in PlanetConfig planet, float3 player, float3 downwind, SeaWaves waves,
             Func<float3, float> groundAltitude, float seaLevelM)
         {
             Contract.Requires(waves != null && groundAltitude != null && dt >= 0f, "waves and groundAltitude required; dt >= 0");
             float3 up = planet.ToDirection(player);
-            if (!_scanned || math.distance(player, _scannedAt) > RescanMovedM)
+            float travel = math.distance(player, _scannedAt);
+            if (!_scanned || travel > SampleReachM || (_bearing == Bearings && travel > RescanMovedM))
             {
-                Scan(planet, up, groundAltitude, seaLevelM);
+                if (travel > SampleReachM) _spotCount = 0;
                 _scannedAt = player;
+                _startAltitude = groundAltitude(up);
+                _bearing = _pendingCount = 0;
                 _scanned = true;
             }
+            if (_bearing < Bearings) Scan(planet, planet.ToDirection(_scannedAt), groundAltitude, seaLevelM);
 
 
             float sea = waves.Sea;
@@ -134,14 +143,14 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void Scan(in PlanetConfig planet, float3 up, Func<float3, float> groundAltitude, float seaLevelM)
         {
-            _spotCount = 0;
-            float startAlt = groundAltitude(up);
+            // Keep the previous shore active until all rays from the same origin are ready.
             PlanetFrame frame = PlanetFrame.FromUp(up);
-            for (int b = 0; b < Bearings && _spotCount < MaxSpots; b++)
+            int end = math.min(Bearings, _bearing + 4);
+            for (; _bearing < end && _pendingCount < MaxSpots; _bearing++)
             {
-                float angle = 2f * math.PI * b / Bearings;
+                float angle = 2f * math.PI * _bearing / Bearings;
                 float3 heading = frame.East * math.cos(angle) + frame.North * math.sin(angle);
-                float previous = startAlt;
+                float previous = _startAltitude;
                 for (float r = SampleStepM; r <= SampleReachM; r += SampleStepM)
                 {
                     float3 direction = math.normalize(up * planet.Radius + heading * r);
@@ -152,10 +161,8 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         bool outwardIsSea = ground < previous;
                         float3 seaDir = outwardIsSea ? direction : math.normalize(up * planet.Radius + heading * (r - SampleStepM));
-                        _spots[_spotCount] = planet.ToWorld(seaDir, seaLevelM);
-                        _seaward[_spotCount] = outwardIsSea ? heading : -heading;
-                        _lastCrest[_spotCount] = 1f;
-                        _spotCount++;
+                        _pendingSpots[_pendingCount] = planet.ToWorld(seaDir, seaLevelM);
+                        _pendingSeaward[_pendingCount++] = outwardIsSea ? heading : -heading;
                         break;
                     }
 
@@ -163,6 +170,12 @@ namespace Cosmimera.Bootstrap.Demo
                     previous = ground;
                 }
             }
+            if (_bearing < Bearings && _pendingCount < MaxSpots) return;
+            _bearing = Bearings;
+            _spotCount = _pendingCount;
+            Array.Copy(_pendingSpots, _spots, _spotCount);
+            Array.Copy(_pendingSeaward, _seaward, _spotCount);
+            Array.Fill(_lastCrest, 1f);
         }
 
 

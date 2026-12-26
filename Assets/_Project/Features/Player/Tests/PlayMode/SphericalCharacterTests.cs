@@ -146,6 +146,7 @@ namespace Cosmimera.Player.Tests
             }
 
             Assert.IsTrue(_character.IsGrounded, "not grounded before jump");
+            Assert.That(_character.PlanarSpeed, Is.Zero);
             _character.SetInput(Vector2.zero, _character.Facing, false, true);
             bool left = false;
             float apex = 0f;
@@ -348,6 +349,7 @@ namespace Cosmimera.Player.Tests
             yield return new WaitForFixedUpdate();
             Assert.IsFalse(_character.IsGrounded, "did not leave ground on directional jump");
             float3 velBack = _character.Velocity;
+            Assert.That(_character.PlanarSpeed, Is.GreaterThan(0f));
             Assert.Less(math.dot(velBack, fwd), -3f, "backward jump should launch backward immediately");
 
             // Land again before testing directional roll.

@@ -194,8 +194,8 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Stack<Cell> _pool = new Stack<Cell>();
         // Generated turf is fixed for the lifetime of this field. Retain a bounded trail
         // for reversals without including off-screen cells in the draw batches.
-        private readonly (long key, Cell cell)[] _trail = new (long, Cell)[256];
-        private int _trailCursor;
+        private const int TrailCapacity = 256;
+        private readonly Queue<(long key, Cell cell)> _trail = new Queue<(long, Cell)>(TrailCapacity);
         internal ScatterField Scatter { get; set; }
         internal int DeferBuildFrame { get; set; } = -1;
         private readonly System.Diagnostics.Stopwatch _buildWatch = new System.Diagnostics.Stopwatch();
@@ -436,7 +436,7 @@ namespace Cosmimera.Bootstrap.Demo
             // Reserve the trail at load time so the first sprint doesn't allocate a
             // matrix buffer per departing cell. Cube-sphere keys are non-negative.
             if (density > 0f)
-                for (int i = 0; i < _trail.Length; i++) _trail[i] = (-1, new Cell());
+                for (int i = 0; i < TrailCapacity; i++) _trail.Enqueue((-1, new Cell()));
             _mesh = BuildClumpMesh(BladesPerClump, 0, 0.42f, 0xC1A5Ful, "GrassClump", simpleBlades: true, widthScale: 1.25f);
             _nearMesh = BuildClumpMesh(NearBlades, 0, 0.3f, 0xC1A5Eul, "GrassClumpNear", simpleBlades: false, widthScale: 1.25f);
             _flowerMesh = BuildClumpMesh(10, 7, 0.4f, 0xF10Eul, "FlowerClump");
@@ -496,6 +496,7 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     _lastFocus = focus;
                     CollectWanted(_config.ToDirection(focus));
+                    RestoreTrail();
                     DropStale();
                 }
                 QueuePending();
@@ -583,25 +584,27 @@ namespace Cosmimera.Bootstrap.Demo
 
             foreach (long key in _scratch)
             {
-                ref var slot = ref _trail[_trailCursor];
-                if (slot.cell != null) _pool.Push(slot.cell);
-                slot = (key, _cells[key]);
-                _trailCursor = (_trailCursor + 1) % _trail.Length;
+                if (_trail.Count == TrailCapacity) _pool.Push(_trail.Dequeue().cell);
+                _trail.Enqueue((key, _cells[key]));
                 _cells.Remove(key);
                 _dirty = true;
             }
         }
 
+        // Restore hits before evicting anything. Requeue misses in age order so holes
+        // from an earlier reversal never consume capacity or evict a wanted cell.
+        private void RestoreTrail()
+        {
+            for (int remaining = _trail.Count; remaining > 0; remaining--)
+            {
+                var slot = _trail.Dequeue();
+                if (slot.key >= 0 && _wanted.Contains(slot.key)) _cells.Add(slot.key, slot.cell);
+                else _trail.Enqueue(slot);
+            }
+        }
+
         private void QueuePending()
         {
-            for (int i = 0; i < _trail.Length; i++)
-            {
-                ref var slot = ref _trail[i];
-                if (slot.cell == null || slot.key < 0 || !_wanted.Contains(slot.key)) continue;
-                _cells.Add(slot.key, slot.cell);
-                slot = default;
-            }
-
             _pendingBase.Clear();
             foreach (long key in _wanted)
             {

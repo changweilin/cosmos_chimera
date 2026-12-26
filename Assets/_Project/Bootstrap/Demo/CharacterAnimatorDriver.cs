@@ -488,9 +488,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_animator.runtimeAnimatorController != null)
             {
-                // Project onto the local tangent plane using transform.up (planet up) rather than Vector3.up.
-                Vector3 tangentVelocity = Vector3.ProjectOnPlane(_character.Velocity, transform.up);
-                _animator.SetFloat(SpeedHash, tangentVelocity.magnitude);
+                // Ground adhesion points along the slope normal and can look like walking at rest.
+                _animator.SetFloat(SpeedHash, _character.PlanarSpeed);
                 bool grounded = _character.IsGrounded;
                 _animator.SetBool(GroundedHash, grounded);
                 if (_hasCrouching) _animator.SetBool(CrouchingHash, _character.IsCrouching);

@@ -36,7 +36,7 @@ P1 and P2 can run in parallel (separate features).
 ## Now
 D0 is playable end-to-end. Remaining open work:
 
-- **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。V40 待確認自由操作下的動畫轉場、暴雨穿林 p95 與人工選圖（V27–V32 `Logs/V27-32/index.html`、V36 冬柳 `Logs/V36/willow60/index.html`、V37／V38 積水倒影 `Logs/V38-motion/index.html`、V39 `Logs/V39/index.html`、V40 `Logs/V40/index.html`）、`V39-STEER-1`（見 `../tech-debt.md`）與跨面快取必審與 Steam Deck 800p 30／40 fps 實機驗收。
+- **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。V41 待追蹤首次操作與零星超時幀（`Logs/V41/summary.md`），另待人工選圖（V27–V32 `Logs/V27-32/index.html`、V36 冬柳 `Logs/V36/willow60/index.html`、V37／V38 積水倒影 `Logs/V38-motion/index.html`、V39 `Logs/V39/index.html`、V40 `Logs/V40/index.html`）、`V39-STEER-1`（見 `../tech-debt.md`）與跨面快取必審與 Steam Deck 800p 30／40 fps 實機驗收。
 
 1. **Manual Playtest (`Bootstrap/Demo.unity`, see `../demo-runbook.md`)**:
    - P1-02/03/13/18 · Check full-loop LOD transitions for cracks or popping (P1-02), verify ocean frame pacing and GPU time in Player during coastal traversal, review `Logs/bedrock-*_planet.png` and check twilight cliff orbits on a cold start (seed 2 and additional seeds). Check navigation around the new talus and flanking ridges.

@@ -33,6 +33,50 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void Shore_scan_bounds_queries_and_replaces_spots_atomically_on_reversal()
+        {
+            var planet = new PlanetConfig(Radius, float3.zero);
+            var stage = new GameObject("shore scan");
+            _owned.Add(stage);
+            var spray = new SeaSprayView(stage.transform);
+            var sea = new SeaWaves();
+            int queries = 0;
+            bool cliff = true;
+            float Ground(float3 d)
+            {
+                queries++;
+                return cliff && math.abs(d.x * Radius) > 1f ? -3f : 3f;
+            }
+            void Step(float x)
+            {
+                float3 up = math.normalize(new float3(x, Radius, 0f));
+                float3 player = planet.ToWorld(up, 0f);
+                float3 wind = PlanetFrame.FromUp(up).East;
+                sea.Step(player, up, wind, 0.1f, 0f, 0.016f);
+                queries = 0;
+                spray.Tick(0.016f, planet, player, wind, sea, Ground, 0f);
+                Assert.That(queries, Is.LessThanOrEqualTo(57));
+            }
+            try
+            {
+                for (int i = 0; i < 6; i++) Step(0);
+                Assert.That(spray.SpotCount, Is.EqualTo(12));
+                cliff = false;
+                Step(10);
+                for (int i = 0; i < 4; i++) Step(0);
+                Assert.That(spray.SpotCount, Is.EqualTo(12));
+                Step(0);
+                Assert.That(spray.SpotCount, Is.Zero);
+                Step(0);
+                Assert.That(queries, Is.EqualTo(57));
+            }
+            finally
+            {
+                spray.Dispose();
+            }
+        }
+
+        [Test]
         public void Refraction_needs_both_the_depth_and_the_opaque_texture()
         {
             var camera = new GameObject("refract-camera").AddComponent<Camera>();

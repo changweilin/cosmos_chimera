@@ -49,7 +49,7 @@ namespace Cosmimera.Bootstrap.Demo
         }
 #if UNITY_EDITOR
         /// <summary>Build the isolated Windows vegetation probe in batch mode.</summary>
-        /// <remarks>Pre: Windows Editor in batch mode. Post: Mono Player under Builds/V40.
+        /// <remarks>Pre: Windows Editor in batch mode. Post: Mono Player under Builds/V41.
         /// Side effects: creates a temporary scene and restores the project scripting backend.</remarks>
         public static void Build()
         {
@@ -92,7 +92,7 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     scenes = new[] { path },
                     target = UnityEditor.BuildTarget.StandaloneWindows64,
-                    locationPathName = "Builds/V40/Probe.exe",
+                    locationPathName = "Builds/V41/Probe.exe",
                     extraScriptingDefines = new[] { "COSMI_PERF" },
                 });
                 if (result.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
@@ -145,6 +145,8 @@ namespace Cosmimera.Bootstrap.Demo
                 ((TextAsset)_assets[4]).text, ((TextAsset)_assets[5]).text,
                 ((TextAsset)_assets[6]).text, ((TextAsset)_assets[7]).text);
             var config = new PlanetConfig(RadiusM, float3.zero);
+            string mode = System.Environment.GetEnvironmentVariable("COSMI_INPUT");
+            bool input = mode == "1" || mode == "manual";
 
             ulong forestSeed = 0;
             float3 forestDir = default, forestRight = default;
@@ -156,6 +158,13 @@ namespace Cosmimera.Bootstrap.Demo
                     TemplateStamp st = t.View.Stamp(i);
                     if (LandformSynth.KindOf(t.StampIds[i]) == "forest" && math.abs(st.Center.y) < 0.5f && !t.View.IsSea(st.Center))
                     {
+                        if (input)
+                        {
+                            // The centre of a forest stamp can be a river channel.
+                            if (!TryForestPath(t.View, i, RadiusM, out forestDir, out forestRight)) continue;
+                            forestSeed = s;
+                            break;
+                        }
                         forestSeed = s; forestDir = st.Center; forestRight = st.Right; break;
                     }
                 }
@@ -196,7 +205,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (!prefab) throw new System.InvalidOperationException(id);
             int cycles = 1;
             string requested = System.Environment.GetEnvironmentVariable("COSMI_CYCLES");
-            if (requested != null && (!int.TryParse(requested, out cycles) || cycles < 1 || cycles > 500))
+            if (requested != null && (!int.TryParse(requested, out cycles) || cycles < 1 || cycles > 1200))
                 throw new System.ArgumentOutOfRangeException("COSMI_CYCLES");
             int samples = cycles * 120;
             int weatherPeriod = cycles >= 4 && cycles % 4 == 0 ? 480 : 120;
@@ -204,9 +213,10 @@ namespace Cosmimera.Bootstrap.Demo
             var csv = new StringBuilder("route,frame,ms,rain,threadBytes,driveMs,toRenderMs,state,gliding,handAngle\n");
             foreach (var route in routes)
             {
+                if (input && route.name != "storm_run") continue;
                 if (cycles > 1 && route.name == "flower_meadow") continue;
                 var session = new GameObject($"RunV40_{preset}_{route.name}").AddComponent<RunSession>();
-                session.ProbeGlide = route.glide;
+                session.ProbeGlide = input || route.glide;
                 session.Configure(copy, CombatBalance.FromJson(balanceJson),
                     (InputActionAsset)_assets[8],
                     (Material)_assets[9],
@@ -227,7 +237,7 @@ namespace Cosmimera.Bootstrap.Demo
                 while (!session.StartedForTests && Time.realtimeSinceStartup < deadline) yield return null;
                 if (!session.StartedForTests) throw new System.TimeoutException();
                 session.ApplyPerformancePreset(preset);
-                session.SuspendCameraForTests();
+                if (!input) session.SuspendCameraForTests();
 
                 float3 cur = session.DirectionForTests(session.PlayerPositionForTests);
                 for (int h = 0; h < 8 && math.dot(cur, route.dir) < 0.9999f; h++)
@@ -260,9 +270,10 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 float3 tangent = math.normalize(route.right - math.dot(route.right, route.dir) * route.dir);
-                session.SetSimulationTimeForTests(FindNoonMsForV02(route.dir));
+                // The fixed-route solar clock also disables the Cinemachine brain.
+                if (!input) session.SetSimulationTimeForTests(FindNoonMsForV02(route.dir));
                 if (route.glide) { session.PlaceCharacterForTests(route.dir, 14f); session.AimGroundForTests(tangent, 14f, 9f); }
-                else session.AimGroundForTests(tangent, 12f, 5f);
+                else if (!input) session.AimGroundForTests(tangent, 12f, 5f);
                 deadline = Time.realtimeSinceStartup + 25f;
                 while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < deadline) yield return null;
                 if (!session.TerrainSettledForTests) throw new System.TimeoutException();
@@ -273,6 +284,12 @@ namespace Cosmimera.Bootstrap.Demo
                     !character.GetComponentInChildren<SkinnedMeshRenderer>())
                     throw new System.InvalidOperationException("Missing animated player");
                 var hand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+                if (input)
+                {
+                    yield return Drive(session, animator, samples, mode == "manual", tangent);
+                    Application.Quit();
+                    yield break;
+                }
                 bool transit = route.name == "dense_forest";
                 bool run = transit || route.name == "storm_run";
                 if (route.glide && !character.TryToggleGlide()) throw new System.InvalidOperationException("Cannot deploy glider");
@@ -377,6 +394,138 @@ namespace Cosmimera.Bootstrap.Demo
                 yield return null;
             }
             Application.Quit();
+        }
+
+        private static bool TryForestPath(TemplateView view, int index, float radius, out float3 start, out float3 heading)
+        {
+            TemplateStamp stamp = view.Stamp(index);
+            heading = stamp.Right;
+            for (int offset = -36; offset <= 36; offset += 12)
+            {
+                float3 centre = stamp.Center + stamp.Up * (offset / radius);
+                for (int x = -20; x <= 20; x += 2)
+                {
+                    float3 d = math.normalize(centre + heading * (x / radius));
+                    if (!view.TryGetStamp(d, out int id, out float weight) || id != index || weight < 0.9f ||
+                        view.IsSea(d) || view.River(d) > 0f) break;
+                    if (x == 20)
+                    {
+                        start = math.normalize(centre - heading * (18f / radius));
+                        return true;
+                    }
+                }
+            }
+            start = default;
+            return false;
+        }
+
+        private struct Sample
+        {
+            internal float Ms, Rain, Speed, Distance;
+            internal int State, Next, Keys;
+            internal bool Ground, Glide, Focus;
+        }
+
+        private static IEnumerator Drive(RunSession session, Animator animator, int count, bool manual, Vector3 heading)
+        {
+            var keyboard = manual ? Keyboard.current : InputSystem.AddDevice<Keyboard>();
+            if (keyboard == null) throw new System.InvalidOperationException("Keyboard required");
+            if (!manual) InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+            for (int i = 0; i < 60; i++) yield return null;
+            var character = session.ProbeRig.Character;
+            var frames = new Sample[count];
+            var front = new int[WeatherField.AttrCount];
+            front[(int)WeatherAttr.Rain] = 900;
+            front[(int)WeatherAttr.Clouds] = front[(int)WeatherAttr.Wind] = 1000;
+            var storm = WeatherDynamics.Resolve(front);
+            var clear = WeatherDynamics.Resolve(new int[WeatherField.AttrCount]);
+            var wet = new[] { 420, 0, 0, 0 };
+            var dry = new int[4];
+            float elapsed = 0;
+            int lastKeys = -1, lastWeather = 0;
+            Vector3 origin = character.transform.position;
+            bool capture = System.Environment.GetEnvironmentVariable("COSMI_PROOF") == "1";
+            bool capturedRun = false, capturedGlide = false;
+            for (int i = 0; i < count; i++)
+            {
+                int weather = (int)(elapsed / 12f) % 2;
+                if (weather != lastWeather)
+                    session.PreviewClimateForTests(weather == 0 ? storm : clear, weather == 0 ? wet : dry, blend: true);
+                lastWeather = weather;
+                float leg = elapsed % 6f;
+                // Correct wind drift through WASD only. Keep the motor, collisions and follow camera live.
+                Vector3 target = (int)(elapsed / 6f) % 2 == 0 ? origin + heading * 36f : origin;
+                Vector3 delta = Vector3.ProjectOnPlane(target - character.transform.position, character.transform.up);
+                Vector3 forward = session.ProbeRig.CameraRig.Heading;
+                float z = Vector3.Dot(delta, forward);
+                float x = Vector3.Dot(delta, Vector3.Cross(character.transform.up, forward));
+                int keys = 0;
+                if (leg < 5.4f && delta.sqrMagnitude > 1f)
+                {
+                    if (Mathf.Abs(z) > 0.42f * Mathf.Abs(x)) keys |= z > 0 ? 1 : 2;
+                    if (Mathf.Abs(x) > 0.42f * Mathf.Abs(z)) keys |= x > 0 ? 16 : 32;
+                    if (leg >= 0.65f) keys |= 4;
+                }
+                if (elapsed % 24f >= 12f && (leg is >= 1.5f and < 1.58f or >= 1.82f and < 1.9f))
+                    keys |= 8;
+                if (manual)
+                {
+                    keys = (keyboard.wKey.isPressed ? 1 : 0) | (keyboard.sKey.isPressed ? 2 : 0) |
+                        (keyboard.dKey.isPressed ? 16 : 0) | (keyboard.aKey.isPressed ? 32 : 0) |
+                        (keyboard.leftShiftKey.isPressed ? 4 : 0) | (keyboard.spaceKey.isPressed ? 8 : 0);
+                }
+                else if (keys != lastKeys)
+                {
+                    var state = new UnityEngine.InputSystem.LowLevel.KeyboardState();
+                    state.Set(Key.W, (keys & 1) != 0);
+                    state.Set(Key.S, (keys & 2) != 0);
+                    state.Set(Key.D, (keys & 16) != 0);
+                    state.Set(Key.A, (keys & 32) != 0);
+                    state.Set(Key.LeftShift, (keys & 4) != 0);
+                    state.Set(Key.Space, (keys & 8) != 0);
+                    InputSystem.QueueStateEvent(keyboard, state);
+                    lastKeys = keys;
+                }
+                yield return null;
+                if (session.ProbeEnded) throw new System.InvalidOperationException($"Run ended at {i}");
+                if (Vector3.Distance(session.CameraPositionForTests, character.transform.position) > 12f)
+                    throw new System.InvalidOperationException($"Camera lost character at {i}");
+                elapsed += Time.unscaledDeltaTime;
+                frames[i] = new Sample
+                {
+                    Ms = Time.unscaledDeltaTime * 1000f, Rain = Shader.GetGlobalVector("_CosmiWeatherActive").x,
+                    Speed = character.PlanarSpeed,
+                    Distance = Vector3.Distance(origin, character.transform.position), Keys = keys,
+                    State = animator.GetCurrentAnimatorStateInfo(0).shortNameHash,
+                    Next = animator.GetNextAnimatorStateInfo(0).shortNameHash,
+                    Ground = character.IsGrounded, Glide = character.IsGliding, Focus = Application.isFocused,
+                };
+                if (capture && !capturedRun && frames[i].Speed > 6f && elapsed > 2f)
+                {
+                    ScreenCapture.CaptureScreenshot("run.png");
+                    capturedRun = true;
+                }
+                if (capture && !capturedGlide && frames[i].Glide && leg > 2.2f)
+                {
+                    ScreenCapture.CaptureScreenshot("glide.png");
+                    capturedGlide = true;
+                }
+            }
+            if (!manual) InputSystem.RemoveDevice(keyboard);
+            var csv = new StringBuilder("ms,rain,speed,distance,keys,state,next,ground,glide,focus\n");
+            foreach (Sample f in frames)
+                csv.AppendLine(System.FormattableString.Invariant($"{f.Ms:F4},{f.Rain:F3},{f.Speed:F3},{f.Distance:F3},{f.Keys},{f.State},{f.Next},{f.Ground},{f.Glide},{f.Focus}"));
+            File.WriteAllText("input.csv", csv.ToString());
+            if (!manual && elapsed >= 24f)
+            {
+                int defeated = Animator.StringToHash("Defeated");
+                if (frames.Any(f => f.State == defeated || f.Next == defeated) ||
+                    !frames.Any(f => f.Rain < 0.01f) || !frames.Any(f => f.Rain > 0.5f && f.Speed > 5.5f && f.Ground) ||
+                    !frames.Any(f => f.Glide && f.State == Animator.StringToHash("Jump")) ||
+                    !frames.Any(f => f.Speed == 0f && f.State == Animator.StringToHash("Idle")) ||
+                    !frames.Any(f => f.Speed > 5.5f && f.State == Animator.StringToHash("Run")))
+                    throw new System.InvalidOperationException("Missing input coverage or unexpected defeat");
+            }
         }
     }
 }

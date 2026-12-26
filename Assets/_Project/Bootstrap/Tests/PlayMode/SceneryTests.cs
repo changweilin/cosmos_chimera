@@ -322,6 +322,15 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(field.BuiltCellCountForTests, Is.EqualTo(field.WantedCellCountForTests));
             Assert.That(field.InstanceCount, Is.EqualTo(initial));
             Assert.That(samples, Is.Zero);
+            // Repeated hits must not leave holes that shorten the retained trail.
+            for (int i = 0; i < 12; i++)
+            {
+                focus = i % 2 == 0 ? math.normalize(new float3(Radius, 0f, 12f)) * Radius : up * Radius;
+                yield return null;
+                Assert.That(field.PendingBaseCellCountForTests, Is.Zero);
+                Assert.That(field.BuiltCellCountForTests, Is.EqualTo(field.WantedCellCountForTests));
+                Assert.That(samples, Is.Zero);
+            }
         }
 
         [UnityTest]

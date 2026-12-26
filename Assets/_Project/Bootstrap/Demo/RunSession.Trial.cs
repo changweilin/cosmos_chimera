@@ -590,9 +590,6 @@ namespace Cosmimera.Bootstrap.Demo
 
             float3 dir = _rig.Config.ToDirection(player);
             float radius = _rig.Config.Radius;
-            _characterAnimDriver?.TriggerDefeated();
-            _trial.MasterStride?.SetPoseMode(NpcPoseMode.Idle);
-            _trial.MasterStride?.TriggerAction(NpcAction.Victory);
             if (_trial.Maze)
             {
                 _dungeonMood?.SetInside(_trial.Geometry.Contains(dir));
@@ -699,9 +696,6 @@ namespace Cosmimera.Bootstrap.Demo
 
             float3 dir = _rig.Config.ToDirection(PlayerPosition());
             float radius = _rig.Config.Radius;
-            _characterAnimDriver?.TriggerDefeated();
-            _trial.MasterStride?.SetPoseMode(NpcPoseMode.Idle);
-            _trial.MasterStride?.TriggerAction(NpcAction.Victory);
             if (_trial.Maze)
             {
                 if (math.distance(dir, _trial.MasterDir) * radius > TrialMasterReachM)
