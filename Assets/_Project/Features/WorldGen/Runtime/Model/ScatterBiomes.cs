@@ -496,6 +496,50 @@ namespace Cosmimera.WorldGen
             }
         }
 
+        /// <summary>Evaluates a scatter candidate against P3-43..48 general landform placement rules.</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: delegates directly to <see cref="GeneralLandformRules.EvaluateScatterPlacement"/>.
+        /// Side effects: none.
+        /// </remarks>
+        public static ScatterFilterResult FilterPlacement(in EnvironmentSiteContext context, in ScatterCandidate candidate) =>
+            GeneralLandformRules.EvaluateScatterPlacement(context, candidate);
+
+        /// <summary>Returns normalized raw species weights for one biome layer (<c>"tree"</c> for the canopy tree slot).</summary>
+        /// <remarks>
+        /// Pre: valid biome index.
+        /// Post: fresh dictionary mapping species id to positive integer weight.
+        /// Side effects: allocates.
+        /// </remarks>
+        public static IReadOnlyDictionary<string, int> GetLayerWeights(int biome, bool understory)
+        {
+            Contract.Requires(biome >= 0 && biome < Biomes.Length, "biome out of range");
+            Entry[] entries = understory ? Biomes[biome].Under : Biomes[biome].Canopy;
+            var weights = new Dictionary<string, int>(entries.Length, System.StringComparer.Ordinal);
+            foreach (Entry e in entries)
+            {
+                string key = e.Species == TreeSlot ? "tree" : Catalog[e.Species].Id;
+                weights[key] = weights.TryGetValue(key, out int prev) ? prev + e.Weight : e.Weight;
+            }
+
+            return weights;
+        }
+
+        /// <summary>Computes normalized Schoener's D overlap in permille (0..1000) between two landforms for one scatter layer (P3-49).</summary>
+        /// <remarks>
+        /// Pre: landformA and landformB resolve via <see cref="BiomeOf"/>.
+        /// Post: delegates to <see cref="GeneralLandformRules.ComputeNormalizedOverlapPermille"/> using live <see cref="Biomes"/> tables.
+        /// Side effects: allocates temporary dictionaries.
+        /// </remarks>
+        public static int ComputeOverlapPermille(string landformA, string landformB, bool understory)
+        {
+            int a = BiomeOf(landformA);
+            int b = BiomeOf(landformB);
+            return GeneralLandformRules.ComputeNormalizedOverlapPermille(
+                GetLayerWeights(a, understory),
+                GetLayerWeights(b, understory));
+        }
+
         private static int PickTreeCore(ForestType type, bool highland, uint standHash, uint roll, out float sizeLo, out float sizeHi)
         {
             Contract.Requires(type >= ForestType.Broadleaf && type <= ForestType.Secondary, "type must be defined");

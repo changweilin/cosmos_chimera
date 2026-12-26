@@ -171,6 +171,62 @@ namespace Cosmimera.WorldGen
             }
         }
 
+        /// <summary>Writes the site's attribute vector filtered by <see cref="EnvironmentCompatibilityRules"/> (P3-42).</summary>
+        /// <remarks>
+        /// Pre: timeMs &gt;= 0; into.Length &gt;= AttrCount; exoticOrigin defined.
+        /// Post: identical to <see cref="Evaluate"/> where compatible; zeroes atmospheric channels in vacuum/thin air,
+        ///       rain without liquid water, and exotic anomalies rejected by <see cref="EnvironmentCompatibilityRules.EvaluateWeatherAnomaly"/>.
+        /// Side effects: writes into.
+        /// </remarks>
+        public static void EvaluateCompatible(
+            in WeatherSite site,
+            in EnvironmentSiteContext context,
+            long timeMs,
+            IReadOnlyList<WeatherOverride> overrides,
+            int[] into,
+            WeatherOrigin exoticOrigin = WeatherOrigin.Natural)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(WeatherOrigin), exoticOrigin), "exoticOrigin must be defined");
+            Evaluate(site, timeMs, overrides, into);
+
+            if (context.Atmosphere == AtmosphereState.None)
+            {
+                for (int i = 0; i < (int)WeatherAttr.Heat; i++) into[i] = 0;
+            }
+            else if (context.Atmosphere == AtmosphereState.Thin)
+            {
+                into[(int)WeatherAttr.Fog] = 0;
+                into[(int)WeatherAttr.Rain] = 0;
+                into[(int)WeatherAttr.Snow] = 0;
+                into[(int)WeatherAttr.Thunder] = 0;
+            }
+
+            if (context.LiquidWater == LiquidWaterState.None)
+            {
+                into[(int)WeatherAttr.Rain] = 0;
+            }
+
+            for (int i = WeatherTables.BaseCount; i < AttrCount; i++)
+            {
+                if (into[i] <= 0) continue;
+                var anomaly = (WeatherAnomalyKind)(i - WeatherTables.BaseCount);
+                AnomalyCheckResult check = EnvironmentCompatibilityRules.EvaluateWeatherAnomaly(context, anomaly, exoticOrigin);
+                if (!check.IsAllowed) into[i] = 0;
+            }
+        }
+
+        /// <summary>Validates a weather anomaly under the unified P3-42 compatibility rules for natural and summoned origins.</summary>
+        /// <remarks>
+        /// Pre: anomaly and origin defined.
+        /// Post: delegates directly to <see cref="EnvironmentCompatibilityRules.EvaluateWeatherAnomaly"/>.
+        /// Side effects: none.
+        /// </remarks>
+        public static AnomalyCheckResult EvaluateAnomalyCompatible(
+            in EnvironmentSiteContext context,
+            WeatherAnomalyKind anomaly,
+            WeatherOrigin origin) =>
+            EnvironmentCompatibilityRules.EvaluateWeatherAnomaly(context, anomaly, origin);
+
         /// <summary>The 0..1000 relaxation progress after <paramref name="elapsedMs"/> (0 at start, toward 1000).</summary>
         /// <remarks>Pre: elapsedMs &gt;= 0. Post: monotone non-decreasing, in [0, 1000]; 1000 only once integer rounding leaves no remainder (after ~4 h). Side effects: none.</remarks>
         public static int RelaxPermille(long elapsedMs)

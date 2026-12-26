@@ -18,6 +18,7 @@ namespace Cosmimera.Net.Runtime.Model
     public sealed class AuthoritativeWorldPlanHost
     {
         private readonly Dictionary<int, WorldSyncDisposition> _lastPeerDisposition = new Dictionary<int, WorldSyncDisposition>();
+        private readonly Dictionary<string, DungeonSyncSnapshot> _dungeonSnapshots = new Dictionary<string, DungeonSyncSnapshot>(StringComparer.Ordinal);
 
         /// <summary>Creates a host world-plan synchronizer at epoch 1.</summary>
         /// <remarks>
@@ -130,6 +131,90 @@ namespace Cosmimera.Net.Runtime.Model
             Contract.Requires(peerId > 0, "peerId must be > 0");
             return _lastPeerDisposition.TryGetValue(peerId, out disposition);
         }
+
+        /// <summary>Registers or replaces the authoritative P3-62 snapshot for a dungeon room.</summary>
+        /// <remarks>
+        /// Pre: snapshot non-null.
+        /// Post: TryGetDungeonSnapshot returns this snapshot for the same dungeonId/roomId.
+        /// Side effects: updates host dungeon snapshot cache.
+        /// </remarks>
+        public void RegisterDungeonSnapshot(DungeonSyncSnapshot snapshot)
+        {
+            Contract.Requires(snapshot != null, "snapshot is required");
+            _dungeonSnapshots[DungeonRoomKey(snapshot.DungeonId, snapshot.RoomId)] = snapshot;
+        }
+
+        /// <summary>Looks up the current authoritative P3-62 snapshot for a dungeon room.</summary>
+        /// <remarks>
+        /// Pre: dungeonId and roomId non-empty.
+        /// Post: returns true iff a snapshot has been registered for that room.
+        /// Side effects: none.
+        /// </remarks>
+        public bool TryGetDungeonSnapshot(string dungeonId, string roomId, out DungeonSyncSnapshot snapshot)
+        {
+            Contract.Requires(!string.IsNullOrWhiteSpace(dungeonId) && !string.IsNullOrWhiteSpace(roomId), "ids are required");
+            return _dungeonSnapshots.TryGetValue(DungeonRoomKey(dungeonId, roomId), out snapshot);
+        }
+
+        /// <summary>Applies an incremental P3-62 diff to the registered authoritative dungeon snapshot.</summary>
+        /// <remarks>
+        /// Pre: diff non-null.
+        /// Post: updates stored snapshot only when status == Applied; returns SequenceGapRequiresResync if unregistered.
+        /// Side effects: mutates host dungeon snapshot cache on Applied.
+        /// </remarks>
+        public DungeonSyncApplyStatus ApplyDungeonDiff(DungeonSyncDiff diff, out DungeonSyncSnapshot updated)
+        {
+            Contract.Requires(diff != null, "diff is required");
+            string key = DungeonRoomKey(diff.DungeonId, diff.RoomId);
+            if (!_dungeonSnapshots.TryGetValue(key, out DungeonSyncSnapshot current))
+            {
+                updated = null;
+                return DungeonSyncApplyStatus.SequenceGapRequiresResync;
+            }
+
+            DungeonSyncApplyStatus status = DungeonSyncDataRules.ApplyDiff(current, diff, out updated);
+            if (status == DungeonSyncApplyStatus.Applied)
+            {
+                _dungeonSnapshots[key] = updated;
+            }
+
+            return status;
+        }
+
+        /// <summary>Captures a pre-battle checkpoint for the registered room snapshot (P3-62).</summary>
+        /// <remarks>
+        /// Pre: checkpointId non-empty; room snapshot registered.
+        /// Post: immutable checkpoint holding the current authoritative snapshot.
+        /// Side effects: none.
+        /// </remarks>
+        public DungeonPreBattleCheckpoint CaptureDungeonCheckpoint(string checkpointId, string dungeonId, string roomId)
+        {
+            Contract.Requires(!string.IsNullOrWhiteSpace(checkpointId), "checkpointId is required");
+            string key = DungeonRoomKey(dungeonId, roomId);
+            Contract.Requires(_dungeonSnapshots.ContainsKey(key), "dungeon room snapshot not registered");
+            return DungeonSyncDataRules.CapturePreBattleCheckpoint(checkpointId, _dungeonSnapshots[key]);
+        }
+
+        /// <summary>Restores the registered room snapshot to a pre-battle checkpoint (P3-62).</summary>
+        /// <remarks>
+        /// Pre: checkpoint non-null; reloadServerTick/time/sequence satisfy RestorePreBattleState.
+        /// Post: host cache updated to restored snapshot; hitLedger cleared when supplied.
+        /// Side effects: mutates host dungeon snapshot cache and optionally hitLedger.
+        /// </remarks>
+        public DungeonSyncSnapshot RestoreDungeonCheckpoint(
+            DungeonPreBattleCheckpoint checkpoint,
+            long reloadServerTick,
+            long reloadServerTimeMs,
+            long nextSequence,
+            DungeonDuplicateHitLedger hitLedger = null)
+        {
+            DungeonSyncSnapshot restored = DungeonSyncDataRules.RestorePreBattleState(
+                checkpoint, reloadServerTick, reloadServerTimeMs, nextSequence, hitLedger);
+            _dungeonSnapshots[DungeonRoomKey(restored.DungeonId, restored.RoomId)] = restored;
+            return restored;
+        }
+
+        private static string DungeonRoomKey(string dungeonId, string roomId) => dungeonId + "::" + roomId;
     }
 
     /// <summary>
@@ -264,5 +349,28 @@ namespace Cosmimera.Net.Runtime.Model
             AppliedEpoch = packet.Epoch;
             return packet.Disposition;
         }
+
+        /// <summary>Applies an authoritative P3-62 dungeon diff on the client with atomic rollback on hash mismatch.</summary>
+        /// <remarks>
+        /// Pre: current and diff non-null.
+        /// Post: delegates directly to <see cref="DungeonSyncDataRules.ApplyDiff"/>.
+        /// Side effects: none.
+        /// </remarks>
+        public DungeonSyncApplyStatus ApplyDungeonDiff(
+            DungeonSyncSnapshot current,
+            DungeonSyncDiff diff,
+            out DungeonSyncSnapshot updated) =>
+            DungeonSyncDataRules.ApplyDiff(current, diff, out updated);
+
+        /// <summary>Deserializes a full P3-62 dungeon snapshot payload for late join or reconnect resync.</summary>
+        /// <remarks>
+        /// Pre: payload may be null (treated fail-closed as InvalidPayload).
+        /// Post: delegates directly to <see cref="DungeonSyncDataRules.DeserializeSnapshot"/>.
+        /// Side effects: none.
+        /// </remarks>
+        public DungeonSyncApplyStatus DeserializeDungeonResync(
+            byte[] payload,
+            out DungeonSyncSnapshot snapshot) =>
+            DungeonSyncDataRules.DeserializeSnapshot(payload, DungeonSyncDataRules.CodecVersion, out snapshot);
     }
 }

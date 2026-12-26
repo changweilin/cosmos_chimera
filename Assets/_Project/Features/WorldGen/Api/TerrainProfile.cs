@@ -164,5 +164,25 @@ namespace Cosmimera.WorldGen
         /// <remarks>Pre: none. Post: matches <see cref="TerrainProfile.IsAdvancedDungeon"/>. Side effects: none.</remarks>
         public static bool IsAdvancedDungeon(string id) =>
             !string.IsNullOrEmpty(id) && ById.TryGetValue(id, out TerrainProfile p) && p.IsAdvancedDungeon;
+
+        /// <summary>Evaluates requested local features against P3-42 environment compatibility rules.</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: delegates directly to <see cref="EnvironmentCompatibilityRules.EvaluateSiteFeatures"/>.
+        /// Side effects: none.
+        /// </remarks>
+        public static CompatibilityCheckResult CheckSiteCompatibility(
+            in EnvironmentSiteContext context,
+            LocalFeatureFlags requestedFeatures) =>
+            EnvironmentCompatibilityRules.EvaluateSiteFeatures(context, requestedFeatures);
+
+        /// <summary>Looks up the P3-43..48 general landform rule profile for <paramref name="landformId"/>.</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: returns true and sets <paramref name="profile"/> when <paramref name="landformId"/> is one of the 24 general landforms.
+        /// Side effects: none.
+        /// </remarks>
+        public static bool TryGetLandformRules(string landformId, out LandformRuleProfile profile) =>
+            GeneralLandformRules.TryGetProfile(landformId, out profile);
     }
 }

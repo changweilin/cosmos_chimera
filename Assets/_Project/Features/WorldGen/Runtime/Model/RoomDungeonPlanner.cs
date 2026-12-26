@@ -485,6 +485,50 @@ namespace Cosmimera.WorldGen
                 entranceSide, crater);
         }
 
+        /// <summary>Evaluates P3-50 terrain exposure immunity admission for a dungeon entrance.</summary>
+        /// <remarks>
+        /// Pre: contributors non-null; planetContext defined.
+        /// Post: delegates directly to <see cref="TerrainExposureImmunityMatrix.EvaluateAdmission"/>.
+        /// Side effects: none.
+        /// </remarks>
+        public static TerrainAdmissionResult EvaluateAdmission(
+            string terrainId,
+            TerrainPlanetContext planetContext,
+            IReadOnlyList<PartyUtilityContributor> contributors,
+            bool isTrialActive,
+            bool isTrialCompleted) =>
+            TerrainExposureImmunityMatrix.EvaluateAdmission(
+                terrainId, planetContext, contributors, isTrialActive, isTrialCompleted);
+
+        /// <summary>Creates a deterministic P3-51 hazard timeline scheduler anchored to <see cref="GeneratorVersion"/>.</summary>
+        /// <remarks>
+        /// Pre: allSafeZonesMask != 0; maxSimultaneousHazards &gt;= 1.
+        /// Post: returns a fresh <see cref="HazardTimelineScheduler"/> seeded with <paramref name="worldSeed"/> and <see cref="GeneratorVersion"/>.
+        /// Side effects: allocates.
+        /// </remarks>
+        public static HazardTimelineScheduler CreateHazardScheduler(
+            ulong worldSeed,
+            ulong allSafeZonesMask,
+            int maxSimultaneousHazards = 2) =>
+            new HazardTimelineScheduler(worldSeed, GeneratorVersion, allSafeZonesMask, maxSimultaneousHazards);
+
+        /// <summary>Returns the rule wave implementing <paramref name="terrainId"/> (1 = P3-52..56, 2 = P3-57..61, 0 = unknown).</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: 1 for volcano/ice_cap/rainforest/cave/deep_sea, 2 for tower/laboratory/labyrinth/temple/space, 0 otherwise.
+        /// Side effects: none.
+        /// </remarks>
+        public static int GetRuleWave(string terrainId)
+        {
+            if (!AdvancedTerrains.TryGet(terrainId, out AdvancedTerrainSpec spec)) return 0;
+            return spec.Id switch
+            {
+                "volcano" or "ice_cap" or "rainforest" or "cave" or "deep_sea" => 1,
+                "tower" or "laboratory" or "labyrinth" or "temple" or "space" => 2,
+                _ => 0,
+            };
+        }
+
         /// <summary>Digest of everything a dungeon decides (snapshot tests and cross-host checks).</summary>
         /// <remarks>Pre: dungeon non-null. Post: equal dungeons → equal hashes. Side effects: none.</remarks>
         public static ulong Hash(RoomDungeon dungeon)
