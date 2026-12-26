@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
+using Cosmimera.Core.Contracts;
+using Cosmimera.GameData;
+using Unity.Mathematics;
 
 namespace Cosmimera.WorldGen.Tests.EditMode
 {
@@ -8,6 +11,46 @@ namespace Cosmimera.WorldGen.Tests.EditMode
     public sealed class DungeonRulesWave1Tests
     {
         private const ulong FixedSeed = 0x52_53_54_55_56UL;
+
+        [Test]
+        public void Volcano_uses_actual_rim_links_and_never_reignites_cooled_ground()
+        {
+            var spec = new HazardCycleSpec("rift", "volcano", "rim", HazardEventChannel.DirectHit,
+                0, 0, 100, 100, 100, 0, 0, 0, 3, true);
+            var vm = new VolcanoDungeonStateMachine(FixedSeed, spec, new[]
+            {
+                new VolcanoZoneNode(0, true, 1UL << 9),
+                new VolcanoZoneNode(1, false, 0),
+                new VolcanoZoneNode(9, true, 1)
+            });
+            Assert.That(vm.Advance(100).ActiveLavaMask, Is.EqualTo(2UL));
+            Assert.That(vm.TryCoolLavaToCrust(1, 100, 500), Is.True);
+            vm.Advance(200);
+            Assert.That(vm.TryBreakCrust(1, true), Is.True);
+            Assert.That(vm.GetSnapshot().ActiveLavaMask, Is.Zero);
+            bool CanEscape(ulong blocked) => vm.EvaluateBossEruptionReachability(
+                Array.Empty<HazardAttackWindow>(),
+                new HazardAttackWindow("slam", HazardWindowSource.BossAttack, 0, 100, 200, blocked),
+                1, 2, 100).IsSolvable;
+            Assert.That(CanEscape(3), Is.True);
+            Assert.That(CanEscape(1 | (1UL << 9)), Is.False);
+        }
+
+        [Test]
+        public void Ice_patch_can_collapse_again_and_extreme_load_cannot_wrap()
+        {
+            var ice = new IceCapDungeonStateMachine(IceCapDomain.LandIceCap, new[]
+            {
+                new IceTileConfig(0, IceTileKind.ThickIce, 2, 4, 2, true),
+                new IceTileConfig(1, IceTileKind.IceFissure, 2, 4, 2, false)
+            });
+            Assert.That(ice.ApplyIcePatch(1), Is.True);
+            Assert.That(ice.ApplyLoad(1, 2, false).Stability, Is.EqualTo(IceTileStability.Cracked));
+            Assert.That(ice.ApplyLoad(1, int.MaxValue, false).Stability, Is.EqualTo(IceTileStability.Broken));
+            Assert.That(ice.ApplyIcePatch(1), Is.True);
+            Assert.That(ice.ApplyFireToBridge(1), Is.True);
+            Assert.That(ice.ApplyFireToBridge(1), Is.False);
+        }
 
         [Test]
         public void Volcano_EruptionCoolCrustBreakAndReachability_Deterministic()
@@ -146,6 +189,39 @@ namespace Cosmimera.WorldGen.Tests.EditMode
             Assert.That(rf.TryCutBridge(12), Is.True);
             Assert.That(rf.GetBridgeState(12), Is.EqualTo(VineBridgeState.Cut));
             Assert.That(rf.AreAllNodesConnectedToReturn(), Is.True);
+        }
+
+        [Test]
+        public void Cave_collapses_check_party_and_do_not_commit_failed_destruction()
+        {
+            var d = RoomDungeonPlanner.Generate(42, "cave", PlanetSize.Supergiant,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" });
+            var g = RoomDungeonGeometry.Build(d, 640, new float3(0, 1, 0));
+            var cave = new CaveDungeonStateMachine(new[] { new CavePillarNode(1, 9, false) }, Array.Empty<CaveCellConfig>());
+            int[] party = { d.EntranceRoom, d.GuardRoom };
+            bool Impact(int room) => cave.ImpactRoomSupport(1, room, g, false, party);
+            Assert.Throws<ContractException>(() => Impact(-1));
+            Assert.Throws<ContractException>(() => cave.ImpactRoomSupport(2, 0, g, false, party));
+            Assert.Throws<ContractException>(() => cave.ImpactRoomSupport(1, 0, null, false, party));
+            Assert.Throws<ContractException>(() => cave.ImpactRoomSupport(1, 0, g, false, null));
+            Assert.Throws<ContractException>(() => cave.ImpactRoomSupport(1, 0, g, false, new[] { -1 }));
+            Assert.That(Impact(d.GuardRoom), Is.True);
+            Assert.That(Impact(d.GuardRoom), Is.False);
+            Assert.That(Impact(d.EntranceRoom), Is.False);
+            Assert.That(cave.RockfallCount, Is.Zero);
+            Assert.That(cave.IsShortcutUnlocked(9), Is.False);
+            for (int room = 0; room < d.Rooms.Count; room++)
+            {
+                if (room == d.BossRoom || room == d.GuardRoom || room == d.EntranceRoom) continue;
+                if (!g.TryRoute(d.EntranceRoom, d.BossRoom, false, new[] { room }, out _)) continue;
+                party[1] = room;
+                Assert.That(Impact(room), Is.False);
+                party[1] = d.GuardRoom;
+                Assert.That(Impact(room), Is.True);
+                Assert.That(cave.IsShortcutUnlocked(9), Is.True);
+                return;
+            }
+            Assert.Fail("fixture needs a side room");
         }
 
         [Test]

@@ -3677,6 +3677,7 @@ namespace Cosmimera.Combat
                 RefreshPlayerMasterState(nowMs, emitSwitchEvent: true);
             }
             Separate(playerPosition);
+            StepDungeonPulse(previousMs, nowMs, dtMs, playerPosition);
             bool inCombat = AnyActiveEngaged() || _activeTrainer >= 0 || HasActiveConfrontation;
             if (_wasInCombat && !inCombat)
             {
@@ -4231,6 +4232,7 @@ namespace Cosmimera.Combat
 
             AimCast(u, slot, targetId, volume, weather, ref _rng, out float3 anchor, out float3 castForward);
 
+            AffectDungeonSurface(ctx.Move.Element, volume, anchor, castForward, nowMs);
             if (src.MoveDefs[slot].Shape == MoveShape.Field)
             {
                 int fieldLifeMs = FieldLifetime(src.MoveDefs[slot], ctx);
@@ -4275,8 +4277,10 @@ namespace Cosmimera.Combat
         }
 
         private void ResolveVolume(int casterId, EncounterSide side, int slot, in CastContext ctx, in HitVolume volume,
-            float3 anchor, float3 forward, long nowMs)
+            float3 anchor, float3 forward, long nowMs, bool fieldTick = false)
         {
+            // One impact per cast. Lingering field damage caps at Medium in combat feedback.
+            _surfaceHitResolved = fieldTick;
             bool casterIsAlly = side == EncounterSide.Player ||
                 (casterId >= 0 && casterId < _units.Count && _units[casterId].IsConfrontationAlly);
             if (!casterIsAlly && _playerMasterMode)
@@ -4370,6 +4374,9 @@ namespace Cosmimera.Combat
                     r.Damage, hit && r.Critical));
                 if (hit)
                 {
+                    if (_hazardRooms != null && r.Damage > 0)
+                        DungeonImpact(casterId, t.Position, r.Damage, t.Combatant.MaxHp,
+                            t.Combatant.EffectiveResistPercent(effectiveCtx.Move.Element, nowMs), r.Fainted, r.Critical, nowMs);
                     RecordChemistryDirectHit(t.Id);
                     if (r.AilmentResult.Reaction == AilmentReactionKind.SteamExtinguish)
                     {
@@ -4614,6 +4621,9 @@ namespace Cosmimera.Combat
                 }
 
                 dealt = _player.ApplyDamage(raw, nowMs);
+                if (_hazardRooms != null)
+                    DungeonImpact(casterId, _playerCenter, dealt, PlayerDamageBasisMaxHp(), DamageModel.NeutralStat,
+                        _player.IsDowned, playerCrit, nowMs);
                 // An i-frame dodge (Invulnerable) shows the same MISS feedback as a missed roll.
                 _events.Add(new EncounterEvent(EncounterEventKind.Hit, casterId, PlayerCharacterId, slot, dealt, playerCrit));
                 if (_player.IsDowned)
@@ -4678,7 +4688,7 @@ namespace Cosmimera.Combat
                 int due = tl.TicksDue(previousMs, nowMs);
                 for (int k = 0; k < due; k++)
                 {
-                    ResolveVolume(f.CasterId, f.Side, f.Slot, f.Ctx, f.Volume, f.Anchor, f.Forward, nowMs);
+                    ResolveVolume(f.CasterId, f.Side, f.Slot, f.Ctx, f.Volume, f.Anchor, f.Forward, nowMs, fieldTick: true);
                 }
 
                 // Kept for its whole life [placed, placed + life), not just until its last resolution (SOL D0-E1-02).
@@ -4821,6 +4831,7 @@ namespace Cosmimera.Combat
                         playerThresholdMm = territoryMm / 2;
                     }
 
+                    playerThresholdMm = math.max(playerThresholdMm, LabyrinthDetectionMm(w.Position, playerPosition, playerSlowGlobal));
                     // Non-crouching intruders crossing the (possibly cover-halved) threshold trigger immediate aggro
                     // to preserve P3-12 grass/fog/tree detection rules; crouching ramps through the 3-stage alert gauge.
                     if (!_playerCrouching && playerDist <= playerThresholdMm * 0.001f)

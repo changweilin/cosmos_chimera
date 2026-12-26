@@ -222,7 +222,7 @@ namespace Cosmimera.Bootstrap.Demo
             float3 direction = _rig.Config.ToDirection(player);
             float darkness = IsNight(direction) ? 1f : _stormDarkness * 0.6f;
             float shake = _quakeView.Sync(_encounter.Quakes, _encounter.PendingBombs, _rig.Config, _groundAltitudeAt, _nowMs,
-                player, _weather.RegionAt(direction), darkness, TickMs / 1000f);
+                player, _weather.RegionAt(direction), darkness, TickMs / 1000f, _encounter.CraterBomb);
             if (shake > 0f) _hitFeel?.PlayEnvironmentShake(shake);
             if (_fireView == null) return;
             foreach (VolcanicBomb bomb in _encounter.LandedBombs)
@@ -631,6 +631,7 @@ namespace Cosmimera.Bootstrap.Demo
                 (_activeTerrainHazard.HasValue &&
                  (_activeTerrainHazard.Value.TerrainId is "cave" or "labyrinth" or "deep_sea"));
             vis = FieldUtilityRules.AdjustIlluminationVisibilityM(vis, isDark, _utilityModifiers.CanIlluminate);
+            if (_encounter?.InDungeonSilt == true) vis = math.min(vis, Encounter.DungeonPulseRadius);
             _atmosphere.SetVisibilityRadius(vis);
         }
 
@@ -688,13 +689,21 @@ namespace Cosmimera.Bootstrap.Demo
                 terrain * _geothermalMoveScale * _winterSnowMoveScale * _landformFootingMoveScale * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerMoveSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f),
                 sprint * _geothermalMoveScale * _winterSnowSprintScale * _landformFootingMoveScale * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerSprintSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f), acceleration);
             _rig.Character.SetJumpHeightMultiplier(ground);
+            bool trench = TrialInside && _trial.Spec.Id == "deep_sea";
+            _rig.Character.SetVerticalCurrent(trench ? _encounter.DungeonVerticalFlow : 0f);
+            if (trench)
+            {
+                _rig.Character.SetTraversalEnvelope(new TraversalEnvelope(false, 0f, 1f, true, true,
+                    _surface.CeilingAltitude(_rig.Config.ToDirection(PlayerPosition())), 0f, 1f, 1f, true));
+                return;
+            }
             bool enforceWater = _hasOcean && (_playerWaterDepthM > 0f || _playerAltitudeM <= PlanetLook.SeaLevelM + 0.5f);
             bool canGlide = _utilities != null && FieldUtilityRules.CanGlide(_utilities);
 #if UNITY_EDITOR || COSMI_PERF
             canGlide |= ProbeGlide;
 #endif
             _rig.Character.SetTraversalEnvelope(new TraversalEnvelope(
-                altitude.CanLiftOff,
+                !InVacuum && altitude.CanLiftOff,
                 altitude.MaxAltitudeM,
                 altitude.AirSpeedPermille / 1000f,
                 water.CanCrossSurface && (_utilityModifiers.CanSwim || _utilityModifiers.CanDive),
@@ -704,7 +713,7 @@ namespace Cosmimera.Bootstrap.Demo
                 water.SurfaceSpeedPermille / 1000f,
                 water.UnderwaterSpeedPermille / 1000f,
                 enforceWater,
-                canGlide,
+                !InVacuum && (canGlide || _spaceStage == SpaceStage.HighAltitude),
                 _utilityModifiers.CanCliffClimb));
         }
 

@@ -226,6 +226,26 @@ namespace Cosmimera.Player
         private float _jumpHeightScale = 1f;
         private TraversalEnvelope _traversal;
         private float _verticalInput;
+        private float _verticalCurrent;
+
+        /// <summary>Sets the radial component of the local water current in m/s.</summary>
+        /// <remarks>Pre: finite speed. Post: affects diving only. Side effects: replaces previous flow.</remarks>
+        public void SetVerticalCurrent(float speed)
+        {
+            Cosmimera.Core.Contracts.Contract.Requires(math.isfinite(speed), "invalid current");
+            _verticalCurrent = speed;
+        }
+        private bool _orbitalDrift;
+        private float _cabinGravity = -1f;
+
+        /// <summary>Sets local drift or rotating cabin gravity. Negative gravity restores the planet motor.</summary>
+        /// <remarks>Pre: finite acceleration in m/s². Post: applies next physics step. Side effects: traversal only.</remarks>
+        public void SetOrbitalMotion(bool drift, float gravity = -1f)
+        {
+            Cosmimera.Core.Contracts.Contract.Requires(math.isfinite(gravity), "invalid cabin gravity");
+            _orbitalDrift = drift;
+            _cabinGravity = gravity;
+        }
         private CrouchPosture _crouch;
         private DodgeRoll _roll;
         private float _standingCapsuleHeight = 1.8f;
@@ -671,7 +691,7 @@ namespace Cosmimera.Player
             _lastGround = ground;
 
             if (_state.Grounded || _inWaterTraversal) _slamming = false;
-            if (_traversal.AerialActive && !Weighted && !_slamming)
+            if (_orbitalDrift || (_traversal.AerialActive && !Weighted && !_slamming))
             {
                 _inWaterTraversal = false;
                 _roll = default;
@@ -791,7 +811,9 @@ namespace Cosmimera.Player
                 }
             }
 
-            _state = SphericalMotor.Step(_settings, _state, _input, ground, up, Time.fixedDeltaTime, isRolling, rollVelocity, glideInput, climbInput);
+            MotorSettings motor = _settings;
+            if (_cabinGravity >= 0f) motor.Gravity = math.min(_cabinGravity, MotorSettings.MaxAcceleration);
+            _state = SphericalMotor.Step(motor, _state, _input, ground, up, Time.fixedDeltaTime, isRolling, rollVelocity, glideInput, climbInput);
             if (_state.Grounded || isRolling)
             {
                 _glideRequested = false;
@@ -897,7 +919,19 @@ namespace Cosmimera.Player
             float baseSpeed = (_input.Sprint ? _sprintSpeed : _walkSpeed) * _traversal.AirSpeedScale;
             float dt = Time.fixedDeltaTime;
             float climb = _verticalInput * baseSpeed;
-            float maxAlt = math.min(_traversal.MaxAltitudeM, ceiling);
+            float maxAlt = _orbitalDrift ? ceiling : math.min(_traversal.MaxAltitudeM, ceiling);
+            float3 drift = float3.zero;
+            if (_orbitalDrift)
+            {
+                // Read post-collision velocity so a wall cancels thrust instead of storing it.
+                float3 velocity = _body.linearVelocity;
+                float radial = math.dot(velocity, up);
+                float impulse = _settings.AirAcceleration * dt;
+                bool grab = ground.Hit && ground.Distance <= 0.05f && _verticalInput < 0f;
+                drift = grab ? float3.zero : velocity - up * radial + TangentMoveDirection(up) * impulse;
+                drift *= math.min(1f, _sprintSpeed / math.max(0.001f, math.length(drift)));
+                climb = grab ? 0f : math.clamp(radial + _verticalInput * impulse, -_walkSpeed, _walkSpeed);
+            }
 
             if (climb > 0f)
             {
@@ -929,7 +963,7 @@ namespace Cosmimera.Player
                 climb = 0f;
             }
 
-            float3 moveDir = TangentMoveDirection(up);
+            float3 moveDir = _orbitalDrift ? drift : TangentMoveDirection(up);
             if (math.lengthsq(blockedInward) > 0f)
             {
                 float inward = math.dot(moveDir, blockedInward);
@@ -943,7 +977,7 @@ namespace Cosmimera.Player
                 ? RotateFacingToward(up, _state.Facing, moveDir, Time.fixedDeltaTime)
                 : _state.Facing;
             bool grounded = ground.Hit && ground.Distance <= 0.05f && climb <= 0f;
-            SyncMotorState(up, facing, moveDir * baseSpeed, climb, grounded);
+            SyncMotorState(up, facing, _orbitalDrift ? moveDir : moveDir * baseSpeed, climb, grounded);
             _body.linearVelocity = _state.Velocity;
             ApplyRotation(_state.Up, _state.Facing, immediate: false);
         }
@@ -973,7 +1007,7 @@ namespace Cosmimera.Player
         private void StepUnderwaterSwim(float3 up, GroundContact ground, float altitude, float depth)
         {
             float speed = (_input.Sprint ? _sprintSpeed : _walkSpeed) * _traversal.UnderwaterSpeedScale;
-            float climb = _verticalInput * speed;
+            float climb = _verticalInput * speed + _verticalCurrent;
             if (altitude >= _traversal.SeaLevelM && climb > 0f)
             {
                 climb = 0f;

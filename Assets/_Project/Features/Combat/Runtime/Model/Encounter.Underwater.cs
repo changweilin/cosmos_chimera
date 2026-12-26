@@ -94,6 +94,11 @@ namespace Cosmimera.Combat
 
             int dtMs = previousMs < 0 ? 0 : (int)math.clamp(nowMs - previousMs, 0L, 10_000L);
             float3 playerDir = _planet.ToDirection(playerPosition);
+            if (_hazardRooms?.Dungeon.TerrainId == "deep_sea" && _hazardRooms.RoomAt(playerDir) >= 0)
+            {
+                _playerOxygen.Step(dtMs, _waterDepthAt(playerDir), _underwaterHasDive, true, true);
+                return;
+            }
             float playerDepth = _waterDepthAt(playerDir);
             bool inBubble = (_inSafeBubbleAt != null && _inSafeBubbleAt(playerDir)) ||
                             _underwaterLayout.IsInVentBubbleColumn(playerDir, _planet.Radius);

@@ -4,25 +4,10 @@ using Cosmimera.Core.Contracts;
 
 namespace Cosmimera.Bootstrap.Demo
 {
-    /// <summary>Presentation tier of one hostile hit (combat-feel.md#命中回饋分級).</summary>
-    /// <remarks>Pre: none. Post: ordered by intensity (a larger value never gets weaker feedback). Side effects: none.</remarks>
-    internal enum HitTier
-    {
-        Miss = 0,
-        Light = 1,
-        Medium = 2,
-        Heavy = 3,
-        Knockout = 4,
-    }
-
     /// <summary>Hit-feel numbers (暫定; presentation only, never read by rules).</summary>
     /// <remarks>Pre: none. Post: immutable. Side effects: none.</remarks>
     internal readonly struct HitFeelTuning
     {
-        /// <summary>Damage ÷ max HP thresholds in permille.</summary>
-        public readonly int MediumPermille;
-        public readonly int HeavyPermille;
-
         /// <summary>Per-tier hitstop (ms) and camera shake amplitude (m), indexed by <see cref="HitTier"/>.</summary>
         private readonly int[] _hitstopMs;
         private readonly float[] _shakeM;
@@ -41,12 +26,10 @@ namespace Cosmimera.Bootstrap.Demo
         public readonly float ShakeNearM;
         public readonly float ShakeFarM;
 
-        private HitFeelTuning(int mediumPermille, int heavyPermille, int[] hitstopMs, float[] shakeM, int bossPermille,
+        private HitFeelTuning(int[] hitstopMs, float[] shakeM, int bossPermille,
             int budgetMsPerSecond, int knockoutSlowMoMs, int bossFinishSlowMoMs, float slowMoTimeScale, float shakeNearM,
             float shakeFarM)
         {
-            MediumPermille = mediumPermille;
-            HeavyPermille = heavyPermille;
             _hitstopMs = hitstopMs;
             _shakeM = shakeM;
             BossPermille = bossPermille;
@@ -59,9 +42,8 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         /// <summary>combat-feel.md table values.</summary>
-        /// <remarks>Pre: none. Post: thresholds 0 &lt; Medium &lt; Heavy &lt;= 1000; budgets &gt; 0. Side effects: allocates two small arrays.</remarks>
+        /// <remarks>Pre: none. Post: budgets &gt; 0. Side effects: allocates two small arrays.</remarks>
         public static HitFeelTuning Default => new HitFeelTuning(
-            mediumPermille: 50, heavyPermille: 150,
             hitstopMs: new[] { 0, 0, 50, 90, 150 },
             shakeM: new[] { 0f, 0f, 0.04f, 0.09f, 0.16f },
             bossPermille: 1500, budgetMsPerSecond: 200, knockoutSlowMoMs: 300, bossFinishSlowMoMs: 600,
@@ -100,34 +82,18 @@ namespace Cosmimera.Bootstrap.Demo
     {
         /// <summary>Whether a hit lands on a weakness: below-neutral resist on the exponential scale (combat.md#傷害公式).</summary>
         /// <remarks>Pre: none. Post: true iff amount &gt; 0 and resist &lt; DamageModel.NeutralStat. Side effects: none.</remarks>
-        public static bool IsWeakness(int resist, int amount) => amount > 0 && resist < DamageModel.NeutralStat;
+        public static bool IsWeakness(int resist, int amount) => DamageModel.HitsWeakness(resist, amount);
 
         /// <summary>Tier of a landed hostile hit.</summary>
         /// <remarks>
         /// No immune tier: the exponential formula never zeroes damage (Q-C78 A).
         /// Pre: maxHp >= 1; amount >= 0; resist in −DamageModel.ResistClamp..DamageModel.ResistClamp.
-        /// Post: Knockout iff knockedOut; else Heavy when amount·1000 >= HeavyPermille·maxHp or IsWeakness(resist, amount);
-        ///       Medium when >= MediumPermille; else Light.
+        /// Post: same tier as the combat impact, including critical promotion.
         /// Side effects: none.
         /// </remarks>
-        public static HitTier Classify(in HitFeelTuning tuning, int amount, int maxHp, int resist, bool knockedOut)
+        public static HitTier Classify(int amount, int maxHp, int resist, bool knockedOut, bool critical = false)
         {
-            Contract.Requires(maxHp >= 1, "maxHp must be >= 1");
-            Contract.Requires(amount >= 0, "amount must be >= 0");
-            Contract.Requires(resist >= -DamageModel.ResistClamp && resist <= DamageModel.ResistClamp,
-                "resist must be -ResistClamp..ResistClamp");
-            if (knockedOut)
-            {
-                return HitTier.Knockout;
-            }
-
-            long scaled = (long)amount * 1000;
-            if (scaled >= (long)tuning.HeavyPermille * maxHp || IsWeakness(resist, amount))
-            {
-                return HitTier.Heavy;
-            }
-
-            return scaled >= (long)tuning.MediumPermille * maxHp ? HitTier.Medium : HitTier.Light;
+            return DamageModel.ClassifyImpact(amount, maxHp, resist, knockedOut, critical);
         }
 
         /// <summary>Field ticks cap at Medium so lingering fields never stutter the screen (combat-feel.md).</summary>

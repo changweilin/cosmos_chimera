@@ -184,12 +184,8 @@ namespace Cosmimera.Bootstrap.Demo
                 Element hitElement = src != null && ev.Slot >= 0 && ev.Slot < src.Moves.Count ? src.Moves[ev.Slot].Element : Element.Wood;
                 int resist = dst.Combatant.EffectiveResistPercent(hitElement, _nowMs);
                 bool knockedOut = dst.Combatant.IsFainted;
-                HitTier tier = HitFeel.Classify(_hitFeel != null ? _hitFeel.Tuning : HitFeelTuning.Default, ev.Amount,
-                    dst.Combatant.MaxHp, resist, knockedOut);
-                if (ev.IsCritical && tier < HitTier.Heavy)
-                {
-                    tier = tier == HitTier.Light ? HitTier.Medium : HitTier.Heavy;
-                }
+                HitTier tier = HitFeel.Classify(ev.Amount,
+                    dst.Combatant.MaxHp, resist, knockedOut, ev.IsCritical);
                 _feedback.ShowHit(targetPos, targetFwd, targetUp, targetRadius, ev.Amount, elemColor, tier,
                     HitFeel.IsWeakness(resist, ev.Amount), ev.IsCritical, hitElement);
                 AddFeelTarget(ev.SourceId, ev.Slot, ev.TargetId, tier, (src != null && src.IsBoss) || dst.IsBoss,

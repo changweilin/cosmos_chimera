@@ -72,6 +72,50 @@ namespace Cosmimera.Player.Tests
             _character.Configure(_config);
         }
 
+        [UnityTest]
+        public IEnumerator Diver_can_oppose_vertical_current_and_stop_in_calm_water()
+        {
+            var up = new float3(0f, 1f, 0f);
+            yield return Spawn(up, new float3(0f, 0f, 1f));
+            float floor = _height.Sample(up);
+            _character.Teleport(_config.ToWorld(up, floor + 2f));
+            _character.SetTraversalEnvelope(new TraversalEnvelope(false, 0f, 1f, true, true,
+                floor + 6f, 0f, 1f, 1f, true));
+            var body = _character.GetComponent<Rigidbody>();
+            _character.SetVerticalCurrent(-1f);
+            yield return new WaitForFixedUpdate();
+            Assert.AreEqual(-1f, body.linearVelocity.y, 0.05f);
+            _character.SetVerticalInput(1f);
+            yield return new WaitForFixedUpdate();
+            Assert.Greater(body.linearVelocity.y, 0f);
+            _character.SetVerticalInput(0f);
+            _character.SetVerticalCurrent(0f);
+            yield return new WaitForFixedUpdate();
+            Assert.AreEqual(0f, body.linearVelocity.y, 0.05f);
+        }
+
+        [UnityTest]
+        public IEnumerator Orbital_drift_coasts_until_counterthrust_then_restores_gravity()
+        {
+            yield return Spawn(new float3(0f, 1f, 0f), new float3(0f, 0f, 1f));
+            var body = _character.GetComponent<Rigidbody>();
+            _character.SetOrbitalMotion(true);
+            _character.SetVerticalInput(1f);
+            for (int i = 0; i < 10; i++) yield return new WaitForFixedUpdate();
+            float speed = body.linearVelocity.y;
+            Assert.Greater(speed, 0.5f);
+            _character.SetVerticalInput(0f);
+            for (int i = 0; i < 5; i++) yield return new WaitForFixedUpdate();
+            Assert.AreEqual(speed, body.linearVelocity.y, 0.05f);
+            _character.SetVerticalInput(-1f);
+            for (int i = 0; i < 5; i++) yield return new WaitForFixedUpdate();
+            Assert.Less(body.linearVelocity.y, speed - 0.25f);
+            _character.SetVerticalInput(0f);
+            _character.SetOrbitalMotion(false);
+            for (int i = 0; i < 15; i++) yield return new WaitForFixedUpdate();
+            Assert.LessOrEqual(body.linearVelocity.y, 0.05f);
+        }
+
         // Acceptance P1-05: walking over a pole and over a cube-face corner with real physics on the generated
         // terrain — no jitter (body up follows local up, stays grounded), no flip (facing never jumps).
         [UnityTest]

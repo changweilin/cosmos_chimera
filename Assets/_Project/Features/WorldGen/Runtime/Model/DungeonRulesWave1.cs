@@ -197,54 +197,19 @@ namespace Cosmimera.WorldGen
             HazardCycleSnapshot cycle = HazardCycleReachabilityRules.EvaluateCycleState(_eruptionSpec, simTimeMs, _seed);
             _currentPhase = cycle.Phase;
 
-            var expiredZones = new List<int>();
-            foreach (KeyValuePair<int, long> kvp in _crustExpiresAtMs)
-            {
-                if (simTimeMs >= kvp.Value)
-                {
-                    expiredZones.Add(kvp.Key);
-                }
-            }
-
-            for (int i = 0; i < expiredZones.Count; i++)
-            {
-                int z = expiredZones[i];
-                _crustExpiresAtMs.Remove(z);
-                if (_states[z] == VolcanoTileState.CoolingCrust || _states[z] == VolcanoTileState.SteamVent)
-                {
-                    _states[z] = _currentPhase == HazardCyclePhase.Trigger
-                        ? VolcanoTileState.ActiveLava
-                        : VolcanoTileState.CoolRidge;
-                }
-            }
-
-            var expiredSteam = new List<int>();
-            foreach (KeyValuePair<int, long> kvp in _steamExpiresAtMs)
-            {
-                if (simTimeMs >= kvp.Value)
-                {
-                    expiredSteam.Add(kvp.Key);
-                }
-            }
-
-            for (int i = 0; i < expiredSteam.Count; i++)
-            {
-                _steamExpiresAtMs.Remove(expiredSteam[i]);
-            }
-
             foreach (KeyValuePair<int, VolcanoZoneNode> kvp in _zones)
             {
                 int z = kvp.Key;
-                bool inHazardMask = (_eruptionSpec.CoveredZoneMask & kvp.Value.ZoneBit) != 0UL;
-                if (!inHazardMask)
+                if (_steamExpiresAtMs.TryGetValue(z, out long steamEnd) && simTimeMs >= steamEnd)
+                    _steamExpiresAtMs.Remove(z);
+                if (_crustExpiresAtMs.TryGetValue(z, out long crustEnd))
                 {
-                    continue;
+                    if (simTimeMs < crustEnd) continue;
+                    _crustExpiresAtMs.Remove(z);
                 }
 
-                if (_states[z] == VolcanoTileState.CoolingCrust || _states[z] == VolcanoTileState.SteamVent)
-                {
+                if (kvp.Value.IsCoolRidge || (_eruptionSpec.CoveredZoneMask & kvp.Value.ZoneBit) == 0UL)
                     continue;
-                }
 
                 switch (_currentPhase)
                 {
@@ -306,7 +271,7 @@ namespace Cosmimera.WorldGen
         /// </summary>
         /// <remarks>
         /// Pre: <paramref name="zoneIndex"/> exists.
-        /// Post: returns true and reverts CoolingCrust to ActiveLava iff <paramref name="isHeavyHit"/> is true and the zone is CoolingCrust.
+        /// Post: returns true and restores the underlying eruption phase iff <paramref name="isHeavyHit"/> is true and the zone is CoolingCrust.
         /// Side effects: updates zone state and removes crust timer when broken.
         /// </remarks>
         public bool TryBreakCrust(int zoneIndex, bool isHeavyHit)
@@ -317,7 +282,12 @@ namespace Cosmimera.WorldGen
                 return false;
             }
 
-            _states[zoneIndex] = VolcanoTileState.ActiveLava;
+            _states[zoneIndex] = _currentPhase switch
+            {
+                HazardCyclePhase.Trigger => VolcanoTileState.ActiveLava,
+                HazardCyclePhase.Telegraph => VolcanoTileState.TremorCrack,
+                _ => VolcanoTileState.CoolRidge,
+            };
             _crustExpiresAtMs.Remove(zoneIndex);
             _steamExpiresAtMs.Remove(zoneIndex);
             return true;
@@ -392,13 +362,20 @@ namespace Cosmimera.WorldGen
             int reTelegraphLeadMs)
         {
             Contract.Requires(activeWindows != null, "activeWindows must not be null");
+            // Zone IDs need not be adjacent along the rim. Only actual links allow a change of refuge.
+            ulong reachable = currentSafeZoneMask == 0 ? _allZonesMask : currentSafeZoneMask;
+            foreach (var node in _zones.Values)
+            {
+                if ((currentSafeZoneMask & node.ZoneBit) != 0) reachable |= node.NeighborsMask;
+            }
+            reachable &= ~GetSnapshot().ActiveLavaMask;
             return HazardCycleReachabilityRules.EvaluateCombinedReachability(
                 _allZonesMask,
                 currentSafeZoneMask,
                 activeWindows,
                 candidate,
                 maxSimultaneousHazards,
-                reTelegraphLeadMs);
+                reTelegraphLeadMs, reachable);
         }
 
         /// <summary>Captures an immutable snapshot of the volcano arena state.</summary>
@@ -693,12 +670,12 @@ namespace Cosmimera.WorldGen
                 return GetTileState(tileId);
             }
 
-            int nextLoad = _load[tileId] + loadUnits;
-            int nextSteps = _steps[tileId] + 1;
+            int nextLoad = (int)Math.Min(int.MaxValue, (long)_load[tileId] + loadUnits);
+            int nextSteps = (int)Math.Min(int.MaxValue, (long)_steps[tileId] + 1);
             _load[tileId] = nextLoad;
             _steps[tileId] = nextSteps;
 
-            if (cfg.Kind == IceTileKind.ThinIce || cfg.Kind == IceTileKind.SnowBridge)
+            if (cfg.Kind == IceTileKind.ThinIce || cfg.Kind == IceTileKind.SnowBridge || _patched[tileId])
             {
                 if (isHeavyImpact && _stability[tileId] == IceTileStability.Cracked)
                 {
@@ -722,14 +699,15 @@ namespace Cosmimera.WorldGen
         /// <summary>Attempts to break a snow bridge with fire.</summary>
         /// <remarks>
         /// Pre: <paramref name="tileId"/> exists.
-        /// Post: returns true and marks the bridge Broken iff the tile is a non-anchor SnowBridge.
+        /// Post: returns true and marks the bridge Broken for an intact non-anchor SnowBridge or ice patch.
         /// Side effects: mutates stability state when broken.
         /// </remarks>
         public bool ApplyFireToBridge(int tileId)
         {
             Contract.Requires(_configs.ContainsKey(tileId), "unknown tileId");
             IceTileConfig cfg = _configs[tileId];
-            if (cfg.Kind != IceTileKind.SnowBridge || cfg.IsRecoveryAnchor)
+            if ((cfg.Kind != IceTileKind.SnowBridge && !_patched[tileId]) || cfg.IsRecoveryAnchor ||
+                _stability[tileId] == IceTileStability.Broken)
             {
                 return false;
             }
@@ -1041,10 +1019,8 @@ namespace Cosmimera.WorldGen
             _rainActive = rainActive;
             _rootWaterLevelDm = waterLevelDm;
 
-            var keys = new List<int>(_edgeStates.Keys);
-            for (int i = 0; i < keys.Count; i++)
+            foreach (int id in _edges.Keys)
             {
-                int id = keys[i];
                 VineBridgeState st = _edgeStates[id];
                 if (st == VineBridgeState.Cut)
                 {
@@ -1163,17 +1139,18 @@ namespace Cosmimera.WorldGen
         /// <remarks>Pre: none. Post: immutable <see cref="RainforestSnapshot"/>. Side effects: none.</remarks>
         public RainforestSnapshot GetSnapshot()
         {
+            int layers = 0;
             int cutCount = 0;
             foreach (KeyValuePair<int, VineBridgeState> kvp in _edgeStates)
             {
                 if (kvp.Value == VineBridgeState.Cut)
                 {
                     cutCount++;
+                    continue;
                 }
+                layers |= 1 << (int)_edges[kvp.Key].Layer;
             }
-
-            const int allFourLayersMask = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);
-            return new RainforestSnapshot(_rainActive, _rootWaterLevelDm, allFourLayersMask, cutCount, AreAllNodesConnectedToReturn());
+            return new RainforestSnapshot(_rainActive, _rootWaterLevelDm, layers, cutCount, AreAllNodesConnectedToReturn());
         }
     }
 
@@ -1276,6 +1253,7 @@ namespace Cosmimera.WorldGen
     /// </remarks>
     public sealed class CaveDungeonStateMachine
     {
+        private readonly HashSet<int> _collapsedRooms = new HashSet<int>();
         private readonly Dictionary<int, CavePillarNode> _pillars = new Dictionary<int, CavePillarNode>();
         private readonly Dictionary<int, CavePillarState> _pillarStates = new Dictionary<int, CavePillarState>();
         private readonly Dictionary<int, CaveCellConfig> _cells = new Dictionary<int, CaveCellConfig>();
@@ -1357,6 +1335,41 @@ namespace Cosmimera.WorldGen
         {
             Contract.Requires(_gasPermille.ContainsKey(cellId), "unknown cellId");
             return _gasPermille[cellId];
+        }
+
+        /// <summary>Checks a collapsing room against prior collapses and every party member's return and forward route.</summary>
+        /// <remarks>Pre: valid pillar, geometry, room and nonempty party room list.
+        /// Post: unreachable collapses leave the pillar cracked. Side effects: records successful closures and impacts.</remarks>
+        public bool ImpactRoomSupport(int pillarId, int room, RoomDungeonGeometry geometry, bool arenaSealed,
+            IReadOnlyList<int> partyRooms)
+        {
+            Contract.Requires(_pillars.ContainsKey(pillarId), "unknown pillarId");
+            Contract.Requires(geometry != null && room >= 0 && room < geometry.Dungeon.Rooms.Count, "invalid room");
+            Contract.Requires(partyRooms != null && partyRooms.Count > 0, "missing party");
+            for (int i = 0; i < partyRooms.Count; i++)
+                Contract.Requires(partyRooms[i] >= 0 && partyRooms[i] < geometry.Dungeon.Rooms.Count, "invalid actor room");
+            if (_pillarStates[pillarId] != CavePillarState.Cracked) return ApplyPillarImpact(pillarId, true);
+            if (!_collapsedRooms.Add(room)) return false;
+            bool committed = false;
+            try
+            {
+                RoomDungeon grid = geometry.Dungeon;
+                int goal = arenaSealed ? grid.GuardRoom : grid.BossRoom;
+                if (room == grid.BossRoom || room == grid.GuardRoom) return false;
+                for (int i = 0; i < partyRooms.Count; i++)
+                {
+                    int from = partyRooms[i];
+                    // TryRoute permits leaving a blocked start. A permanent collapse cannot bury an occupant.
+                    if (_collapsedRooms.Contains(from) || !geometry.TryRoute(from, grid.EntranceRoom, arenaSealed, _collapsedRooms, out _) ||
+                        !geometry.TryRoute(from, goal, arenaSealed, _collapsedRooms, out _)) return false;
+                }
+                committed = ApplyPillarImpact(pillarId, true);
+                return committed;
+            }
+            finally
+            {
+                if (!committed) _collapsedRooms.Remove(room);
+            }
         }
 
         /// <summary>

@@ -96,6 +96,7 @@ namespace Cosmimera.Bootstrap.Demo
             public GameObject[] PropRoots;
             public GameObject ArenaSeal;
             public GameObject OuterSeal;
+            public GameObject MovingBarrier;
             public int DressingMeshes;
             public int LandmarkIndex = -1;
             public DungeonAtmosphere Mood;
@@ -459,6 +460,31 @@ namespace Cosmimera.Bootstrap.Demo
             spires.transform.localPosition = new Vector3(0f, -1f, 0f);
             spires.transform.localScale = new Vector3(0.5f, 2f, 0.5f);
             return seal;
+        }
+
+        private void SyncMovingBarrier()
+        {
+            if (_trial == null || !_trial.Maze) return;
+            float3? gate = _encounter.ClosedPassage;
+            _surface.ClosedPassage = gate;
+            if (!gate.HasValue)
+            {
+                if (_trial.MovingBarrier != null && _trial.MovingBarrier.activeSelf) _trial.MovingBarrier.SetActive(false);
+                return;
+            }
+            float3 dir = gate.Value;
+            _surface.PassageRadius = _encounter.DungeonWarningRadius;
+            if (_trial.MovingBarrier == null)
+            {
+                if (_trial.ArenaSeal == null || _trial.SealRoot == null) return;
+                Material mat = _trial.ArenaSeal.GetComponentInChildren<MeshRenderer>(true).sharedMaterial;
+                _trial.MovingBarrier = BuildSeal("MovingBarrier", dir, _surface.PassageRadius, mat, _trial.SealRoot.transform);
+            }
+            var barrier = _trial.MovingBarrier;
+            float mid = _surface.GroundAltitude(dir) + (RoomDungeonGeometry.WallHeightM - SealSinkM) * 0.5f;
+            barrier.transform.SetPositionAndRotation((Vector3)_rig.Config.ToWorld(dir, mid),
+                Quaternion.LookRotation((Vector3)PlanetFrame.FromUp(dir).North, (Vector3)dir));
+            if (!barrier.activeSelf) barrier.SetActive(true);
         }
 
         private bool CanEnterTrialDungeon(TrialRun trial)

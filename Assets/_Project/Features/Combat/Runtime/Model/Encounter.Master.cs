@@ -974,6 +974,7 @@ namespace Cosmimera.Combat
                 anchor = MoveGeometry.ResolveAnchor(volume, _planet, position, aim);
             }
 
+            AffectDungeonSurface(ctx.Move.Element, volume, anchor, castForward, nowMs);
             if (source.MoveDefs[slot].Shape == MoveShape.Field)
             {
                 int fieldLifeMs = source.MoveDefs[slot].FieldDurationMs;
@@ -1097,6 +1098,9 @@ namespace Cosmimera.Combat
                 casterId, PlayerCharacterId, slot, r.Damage, hit && r.Critical));
             if (hit)
             {
+                if (_hazardRooms != null && r.Damage > 0)
+                    DungeonImpact(casterId, _playerCenter, r.Damage, _playerCombatant.MaxHp,
+                        _playerCombatant.EffectiveResistPercent(effectiveCtx.Move.Element, nowMs), r.Fainted, r.Critical, nowMs);
                 if (r.AilmentResult.Reaction == AilmentReactionKind.SteamExtinguish)
                 {
                     RegisterSteamCloud(_playerCenter, nowMs);

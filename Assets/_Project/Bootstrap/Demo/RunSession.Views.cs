@@ -191,6 +191,30 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            if (_trial?.Spec.Id == "labyrinth" && _trial.Maze)
+            {
+                RoomDungeonGeometry geometry = _trial.Geometry;
+                int room = geometry.RoomAt(_rig.Config.ToDirection(PlayerPosition()));
+                if (room >= 0)
+                {
+                    for (int side = RoomDungeon.North; side <= RoomDungeon.West; side <<= 1)
+                    {
+                        int next = geometry.Dungeon.Neighbour(room, side);
+                        if (next < 0 || next == geometry.Dungeon.BossRoom || room == geometry.Dungeon.BossRoom ||
+                            !_trial.VisitedRooms.Contains(next)) continue;
+                        float3 dir = math.normalize(geometry.RoomCenter(room) + geometry.RoomCenter(next));
+                        float3 mark = _rig.Config.ToWorld(dir, _surface.GroundAltitude(dir) + 0.06f);
+                        _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                            mark, dir, 0.45f, 1f, false, terrain: true, safe: true));
+                    }
+                }
+            }
+            if (_encounter.TryDungeonPulse(out float3 ground, out float phase, out bool safe))
+            {
+                float3 up = _rig.Config.ToDirection(ground);
+                _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                    ground + up * 0.06f, up, _encounter.DungeonWarningRadius, phase, true, true, safe));
+            }
             _feedback?.SyncWindupTelegraphs(_windupTelegraphBuffer);
             SyncCharacterFollowerView();
         }

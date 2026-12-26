@@ -515,6 +515,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             public RoomDungeonGeometry MazeArea { get; set; }
+            internal float3? ClosedPassage;
+            internal float PassageRadius;
 
             // Arena seal of the maze plaza (guard elite) and its outer door (until the master is talked to).
             public bool MazeSealed { get; set; } = true;
@@ -589,6 +591,7 @@ namespace Cosmimera.Bootstrap.Demo
                 (MazeArea == null || !MazeArea.Contains(math.normalize(direction)));
 
             private bool IsBlockedByMaze(float3 dir, float clearanceM) =>
+                (ClosedPassage.HasValue && math.distance(dir, ClosedPassage.Value) * _radius <= PassageRadius + clearanceM) ||
                 Maze.View.IsBlocked(dir, clearanceM / _radius, MazeSealed) ||
                 (MazeOuterSealed && math.distance(dir, MazeArea.OuterGate) * _radius <= MazeOuterSealM + clearanceM);
         }
@@ -2154,7 +2157,8 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            int updraft = _encounter.SampleUpdraftPermille(player, _nowMs);
+            int lift = UpdateSpaceMotion(playerUp);
+            int updraft = InVacuum ? 0 : math.max(lift, _encounter.SampleUpdraftPermille(player, _nowMs));
             _playerInUpdraft = updraft > 0;
             if (_rig != null && _rig.Character != null)
             {
@@ -2175,8 +2179,8 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
 
-                _rig.Character.SetAirflow(_playerWindWorld, liftSpeed);
-                if (_encounter.ConsumePlayerTornadoLaunch(out float3 tornadoVel, out float tornadoUp))
+                _rig.Character.SetAirflow(InVacuum ? Vector3.zero : _playerWindWorld, liftSpeed);
+                if (_encounter.ConsumePlayerTornadoLaunch(out float3 tornadoVel, out float tornadoUp) && !InVacuum)
                 {
                     _rig.Character.Launch((Vector3)tornadoVel, tornadoUp);
                 }
@@ -2188,10 +2192,13 @@ namespace Cosmimera.Bootstrap.Demo
                 bool maze = _trial?.Maze == true;
                 _encounter.SetHazardNavigation(TrialInside || maze ? _trial.Geometry : null,
                     maze ? _surface.MazeSealed : TrialInside && _trial.Progress.ArenaSealed, _rig.Character.WalkSpeedMps);
+                _encounter.SetLabyrinthLight(_utilityModifiers.CanIlluminate);
+                WarnActiveRoom(player);
             }
             _encounter.Tick(_nowMs, TickMs, player, _command, _mainId);
+            SyncMovingBarrier();
             // REQ: combat.md#格擋 (Q-A41) — a planted pavise (or frozen ailment synced from the selected creature) roots the character.
-            bool rooted = _encounter.IsPlayerRooted ||
+            bool rooted = _encounter.IsPlayerRooted || _encounter.IsDungeonRestrained ||
                 (_encounter.PlayerCombatant != null && _encounter.PlayerCombatant.Ailments.IsFrozen(_nowMs));
             if (rooted != _playerRootedByShield && _rig != null && _rig.Input != null && _rig.Character != null)
             {

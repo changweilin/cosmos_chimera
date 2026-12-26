@@ -55,6 +55,18 @@ namespace Cosmimera.Bootstrap.Tests
                 yield return null;
 
                 snaps.Clear();
+                snaps.Add(new CombatFeedback.WindupTelegraphSnapshot(new float3(640f, 0f, 0f),
+                    new float3(1f, 0f, 0f), 2.5f, 0f, true, terrain: true));
+                feedback.SyncWindupTelegraphs(snaps);
+                Transform ring = host.transform.Find("CombatWindupTelegraphRing");
+                Assert.That(ring.localScale.x, Is.EqualTo(5f), "whole danger area visible from the first frame");
+                Assert.That(ring.up.x, Is.EqualTo(1f).Within(0.001f));
+                snaps[0] = new CombatFeedback.WindupTelegraphSnapshot(new float3(640f, 0f, 0f),
+                    new float3(1f, 0f, 0f), 2.5f, 1f, true, terrain: true, safe: true);
+                feedback.SyncWindupTelegraphs(snaps);
+                Color safe = ring.GetComponent<Renderer>().sharedMaterial.color;
+                Assert.That(safe.b, Is.GreaterThan(safe.r));
+                snaps.Clear();
                 feedback.SyncWindupTelegraphs(snaps);
                 Assert.That(feedback.ActiveWindupTelegraphCount, Is.EqualTo(0));
             }

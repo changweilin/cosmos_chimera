@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Cosmimera.Core.Contracts;
+using Cosmimera.GameData;
 using Cosmimera.Planet;
 using Cosmimera.WorldGen;
 using NUnit.Framework;
@@ -76,6 +77,40 @@ namespace Cosmimera.Combat.Tests
             }
 
             return events;
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Crater_bomb_defers_then_lands_once_with_door_grace(bool grace)
+        {
+            Encounter e = Volcanic(out PlayerVitals vitals, false);
+            var d = RoomDungeonPlanner.Generate(42, "volcano", PlanetSize.Supergiant,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" });
+            var geometry = RoomDungeonGeometry.Build(d, R, Origin);
+            float3 arena = geometry.RoomCenter(d.BossRoom);
+            float3 feet = _planet.ToWorld(arena, 0);
+            const int lead = QuakeSchedule.BombWarningMs;
+            e.SetHazardNavigation(geometry, false, 0f);
+            e.WarnDungeonRoom(d.BossRoom, arena, 0, lead, 2000, PlanetSize.Supergiant);
+            Assert.That(e.CraterBomb.Value.LandsAtMs, Is.EqualTo(lead));
+            e.Tick(lead, Dt, feet, Free, CombatAi.NoTarget);
+            Assert.That(e.CraterBomb.Value.LandsAtMs, Is.EqualTo(2 * lead));
+            Assert.That(vitals.Hp, Is.EqualTo(1000));
+            e.SetHazardNavigation(geometry, false, 5f);
+            if (grace) e.BeginTerrainDoorGrace(2 * lead - Dt);
+            e.Tick(2 * lead, Dt, feet, Free, CombatAi.NoTarget);
+            Assert.That(e.LandedBombs.Count, Is.EqualTo(1));
+            Assert.That(e.CraterBomb, Is.Null);
+            int hits = 0;
+            foreach (var ev in e.Events)
+                if (ev.Kind == EncounterEventKind.Scorched) hits++;
+            Assert.That(hits, Is.EqualTo(grace ? 0 : 1));
+            int hp = vitals.Hp;
+            e.Tick(2 * lead + Dt, Dt, feet, Free, CombatAi.NoTarget);
+            Assert.That(e.LandedBombs, Is.Empty);
+            Assert.That(vitals.Hp, Is.EqualTo(hp));
+            e.Tick(2 * lead + 2000, Dt, feet, Free, CombatAi.NoTarget);
+            Assert.That(e.TryDungeonPulse(out _, out _, out _), Is.False);
         }
 
         [Test]

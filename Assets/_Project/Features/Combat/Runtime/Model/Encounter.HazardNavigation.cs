@@ -26,6 +26,7 @@ namespace Cosmimera.Combat
         public void SetHazardNavigation(RoomDungeonGeometry geometry, bool arenaSealed, float walkSpeedMps)
         {
             Contract.Requires(math.isfinite(walkSpeedMps) && walkSpeedMps >= 0f, "invalid walking speed");
+            if (_hazardRooms != geometry) ClearDungeonPulse();
             _hazardRooms = geometry;
             _arenaSealed = arenaSealed;
             _escapeSpeedMps = walkSpeedMps;
@@ -59,12 +60,12 @@ namespace Cosmimera.Combat
                 End = quake.CoolEndMs;
             }
 
-            internal AttackArea(VolcanicBomb bomb, long start) : this()
+            internal AttackArea(VolcanicBomb bomb, long start, long? end = null) : this()
             {
                 Bomb = true;
                 Anchor = bomb.Direction;
                 Start = start;
-                End = start + 1;
+                End = end ?? start + 1;
             }
         }
 
@@ -79,6 +80,8 @@ namespace Cosmimera.Combat
 
         private bool ActiveDoorBlocked(float3 direction)
         {
+            if (ClosedPassage.HasValue && math.distance(direction, _pulseDirection) * _planet.Radius <= DungeonWarningRadius)
+                return true;
             for (int i = 0; i < _fields.Count; i++)
             {
                 PlacedField f = _fields[i];

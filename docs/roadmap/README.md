@@ -49,7 +49,7 @@ D0 is playable end-to-end. Remaining open work:
 3. **Steam Deck & Performance Profiling**:
    - Measure 800p framerate and memory on Steam Deck for P1-12 grass (target >= 30 fps), P1-13/14/15/17/20 (FXAA), P3-18/20/25/29/30/38 + dungeon walls, and P7-08 LZ4 bundle streaming/shader warmup.
 4. **Remaining Implementation**:
-   - **[一般地貌與進階挑戰](phase-3.md#terrain)**：P3-42 待審局部環境取樣與任務選址；P3-43–49 待審 API 契約與球面地表特徵（`VP-P3-49` 選圖已通過）。P3-51 待審球面避難取樣與動態封路判定。P3-62 待審權威同步與戰前重載（網碼／存檔邊界／API 契約）。地城先火、冰、木、土、水（P3-52–56），再雷、金、影、光（P3-57–60），最後風（P3-61），完成後 P3-63 整合驗收。
+   - **[一般地貌與進階挑戰](phase-3.md#terrain)**：P3-42 待審局部環境取樣與任務選址；P3-43–49 待審 API 契約與球面地表特徵（`VP-P3-49` 選圖已通過）。P3-51 待審球面避難取樣與動態封路判定。P3-62 待審權威同步與戰前重載（網碼／存檔邊界／API 契約）。P3-52–61 進行中。火、冰、木、土、水已接房間預警與戰鬥重擊，優先補火山換位、冰棚回程、雨林垂直路線、礦坑側路與水氣、深海熱源。雷塔與神廟待接場景，研究室與迷宮待補機關連動及伏擊提示。風已接高空至軌道分區，待接破艙、敵方動量與回收。多人同步及平衡待驗，完成後 P3-63 整合驗收。
    - **P7-02 Beginner Quest**: Manual gamepad playtest and `🟨` review.
    - **World & ecology**: P5-10 re-emit draft-02 3-stage trial BOSS lines.
    - **Content, MP & release**: P5-11..13 promote draft data into `Data/_catalog/`; P6-02 two-PC LAN test & P6-08 Linux headless build test; P7-05/P7-12 first CI Nightly/Release & soak threshold tuning; P7-07 Deck Verified & accessibility; P7-13 Steamworks SDK native bindings.

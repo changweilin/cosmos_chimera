@@ -1,3 +1,4 @@
+using Cosmimera.Combat;
 using Cosmimera.Bootstrap.Demo;
 using Cosmimera.Core.Contracts;
 using NUnit.Framework;
@@ -12,37 +13,46 @@ namespace Cosmimera.Bootstrap.Tests
         [Test]
         public void Classifies_by_damage_share_of_max_hp()
         {
-            Assert.AreEqual(HitTier.Light, HitFeel.Classify(T, 49, 1000, 100, false));
-            Assert.AreEqual(HitTier.Medium, HitFeel.Classify(T, 50, 1000, 100, false));
-            Assert.AreEqual(HitTier.Medium, HitFeel.Classify(T, 149, 1000, 100, false));
-            Assert.AreEqual(HitTier.Heavy, HitFeel.Classify(T, 150, 1000, 100, false));
+            Assert.AreEqual(HitTier.Light, HitFeel.Classify(49, 1000, 100, false));
+            Assert.AreEqual(HitTier.Medium, HitFeel.Classify(50, 1000, 100, false));
+            Assert.AreEqual(HitTier.Medium, HitFeel.Classify(149, 1000, 100, false));
+            Assert.AreEqual(HitTier.Heavy, HitFeel.Classify(150, 1000, 100, false));
         }
 
         [Test]
         public void Weakness_below_neutral_resist_is_heavy_and_knockout_overrides()
         {
-            Assert.AreEqual(HitTier.Heavy, HitFeel.Classify(T, 1, 1000, 99, false));
-            Assert.AreEqual(HitTier.Light, HitFeel.Classify(T, 1, 1000, 100, false), "neutral resist is not a weakness");
-            Assert.AreEqual(HitTier.Light, HitFeel.Classify(T, 0, 1000, 25, false), "no damage, no weakness flash");
-            Assert.AreEqual(HitTier.Light, HitFeel.Classify(T, 1, 1000, 300, false), "high resist only shrinks damage; no immune tier");
-            Assert.AreEqual(HitTier.Knockout, HitFeel.Classify(T, 1, 1000, 100, true));
+            Assert.AreEqual(HitTier.Heavy, HitFeel.Classify(1, 1000, 99, false));
+            Assert.AreEqual(HitTier.Light, HitFeel.Classify(1, 1000, 100, false), "neutral resist is not a weakness");
+            Assert.AreEqual(HitTier.Light, HitFeel.Classify(0, 1000, 25, false), "no damage, no weakness flash");
+            Assert.AreEqual(HitTier.Light, HitFeel.Classify(1, 1000, 300, false), "high resist only shrinks damage; no immune tier");
+            Assert.AreEqual(HitTier.Knockout, HitFeel.Classify(1, 1000, 100, true));
             Assert.IsTrue(HitFeel.IsWeakness(-300, 1));
             Assert.IsFalse(HitFeel.IsWeakness(99, 0));
+        }
+
+        [TestCase(49, HitTier.Medium)]
+        [TestCase(50, HitTier.Heavy)]
+        [TestCase(150, HitTier.Heavy)]
+        public void Critical_promotes_exactly_one_tier_up_to_heavy(int damage, HitTier expected)
+        {
+            Assert.That(HitFeel.Classify(damage, 1000, 100, false, true), Is.EqualTo(expected));
+            Assert.That(DamageModel.ClassifyImpact(damage, 1000, 100, false, true), Is.EqualTo(expected));
         }
 
         [Test]
         public void Classify_rejects_out_of_domain_input()
         {
-            Assert.Throws<ContractException>(() => HitFeel.Classify(T, 1, 0, 100, false));
-            Assert.Throws<ContractException>(() => HitFeel.Classify(T, -1, 10, 100, false));
-            Assert.Throws<ContractException>(() => HitFeel.Classify(T, 1, 10, 301, false));
-            Assert.Throws<ContractException>(() => HitFeel.Classify(T, 1, 10, -301, false));
+            Assert.Throws<ContractException>(() => HitFeel.Classify(1, 0, 100, false));
+            Assert.Throws<ContractException>(() => HitFeel.Classify(-1, 10, 100, false));
+            Assert.Throws<ContractException>(() => HitFeel.Classify(1, 10, 301, false));
+            Assert.Throws<ContractException>(() => HitFeel.Classify(1, 10, -301, false));
         }
 
         [Test]
         public void Classify_does_not_overflow_at_int_max()
         {
-            Assert.AreEqual(HitTier.Heavy, HitFeel.Classify(T, int.MaxValue, int.MaxValue, 100, false));
+            Assert.AreEqual(HitTier.Heavy, HitFeel.Classify(int.MaxValue, int.MaxValue, 100, false));
         }
 
         [Test]

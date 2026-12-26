@@ -17,6 +17,28 @@ namespace Cosmimera.Bootstrap.Tests
     {
         private static readonly string[] Affixes = { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" };
 
+        [Test]
+        public void Space_route_advances_by_open_doors_from_atmosphere_to_orbit()
+        {
+            for (ulong seed = 1; seed <= 16; seed++)
+            {
+                var dungeon = RoomDungeonPlanner.Generate(seed, "space", Cosmimera.GameData.PlanetSize.Supergiant, Affixes);
+                var stages = SpaceRoute.Build(dungeon);
+                Assert.AreEqual(SpaceStage.HighAltitude, stages[dungeon.EntranceRoom]);
+                Assert.Contains(SpaceStage.RotatingCabin, stages);
+                Assert.AreEqual(SpaceStage.Orbit, stages[dungeon.GuardRoom]);
+                Assert.AreEqual(SpaceStage.Arena, stages[dungeon.BossRoom]);
+                for (int room = 0; room < stages.Length; room++)
+                {
+                    for (int side = 1; side <= 8; side <<= 1)
+                    {
+                        int next = dungeon.Neighbour(room, side);
+                        if (next >= 0) Assert.LessOrEqual(Math.Abs((int)stages[next] - (int)stages[room]), 1);
+                    }
+                }
+            }
+        }
+
         private static RoomDungeonGeometry GeometryFor(AdvancedTerrainSpec spec, ulong seed)
         {
             float3 anchor = math.normalize(new float3(0.2f, 1f, 0.1f));

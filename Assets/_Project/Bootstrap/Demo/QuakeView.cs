@@ -200,7 +200,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// Side effects: GameObjects, meshes, particles, lights.
         /// </remarks>
         internal float Sync(IReadOnlyList<Quake> quakes, IReadOnlyList<VolcanicBomb> bombs, in PlanetConfig planet,
-            Func<float3, float> groundAltitude, long nowMs, float3 player, int playerRegion, float darkness, float dt)
+            Func<float3, float> groundAltitude, long nowMs, float3 player, int playerRegion, float darkness, float dt, VolcanicBomb? craterBomb = null)
         {
             Contract.Requires(quakes != null && bombs != null && groundAltitude != null && dt >= 0f, "inputs required; dt >= 0");
             _clock += dt;
@@ -258,7 +258,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
 
-            DrawBombs(bombs, planet, groundAltitude, nowMs);
+            DrawBombs(bombs, planet, groundAltitude, nowMs, craterBomb);
             return shake;
         }
 
@@ -818,12 +818,12 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
 
-        private void DrawBombs(IReadOnlyList<VolcanicBomb> bombs, in PlanetConfig planet, Func<float3, float> groundAltitude, long nowMs)
+        private void DrawBombs(IReadOnlyList<VolcanicBomb> bombs, in PlanetConfig planet, Func<float3, float> groundAltitude, long nowMs, VolcanicBomb? craterBomb)
         {
             var emit = new ParticleSystem.EmitParams();
             for (int i = 0; i < MaxBombs; i++)
             {
-                bool on = i < bombs.Count;
+                bool on = i < bombs.Count + (craterBomb.HasValue ? 1 : 0);
                 _rings[i].enabled = on;
                 _balls[i].gameObject.SetActive(on);
                 if (!on)
@@ -833,7 +833,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
 
-                VolcanicBomb b = bombs[i];
+                VolcanicBomb b = craterBomb.HasValue ? (i == 0 ? craterBomb.Value : bombs[i - 1]) : bombs[i];
                 if (!_bombCached[i] ||
                     math.distancesq(_bombRingDir[i], b.Direction) > 1e-12f ||
                     math.distancesq(_bombFromDir[i], b.From) > 1e-12f)

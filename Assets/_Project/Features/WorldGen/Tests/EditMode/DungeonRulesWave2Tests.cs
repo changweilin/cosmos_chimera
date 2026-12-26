@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Cosmimera.Core.Random;
+using Cosmimera.Core.Contracts;
 using Cosmimera.WorldGen;
 using NUnit.Framework;
 
@@ -55,6 +56,7 @@ namespace Cosmimera.WorldGen.Tests.EditMode
             Assert.That(ungrounded.IsBossShieldOverloaded, Is.True);
             Assert.That(ungrounded.IsNodeHazardous(5), Is.False);
 
+            Assert.That(tower.CanDischarge(ungrounded, 2), Is.True);
             // Closing the ground switch diverts the connected component safely.
             TowerCircuitSnapshot grounded = tower.SetNodeClosed(4, isClosed: true);
             Assert.That(grounded.IsNodeGrounded(1), Is.True);
@@ -62,6 +64,11 @@ namespace Cosmimera.WorldGen.Tests.EditMode
             Assert.That(grounded.IsNodeHazardous(3), Is.False);
             Assert.That(grounded.IsBossShieldOverloaded, Is.False);
             Assert.That(grounded.RecomputeCount, Is.EqualTo(2));
+            Assert.That(tower.CanDischarge(ungrounded, 2), Is.False);
+            Assert.That(tower.CanDischarge(grounded, 2), Is.False);
+            var rearmed = tower.SetNodeClosed(4, false);
+            Assert.That(tower.CanDischarge(rearmed, 2), Is.True);
+            Assert.That(tower.CanDischarge(ungrounded, 2), Is.False);
         }
 
         [Test]
@@ -100,9 +107,15 @@ namespace Cosmimera.WorldGen.Tests.EditMode
             Assert.That(lab.ConveyorActive, Is.False);
             Assert.That(lab.ActiveConveyorSpeedDmPerSec, Is.EqualTo(0));
             Assert.That(lab.EvaluatePressPhase(1700), Is.EqualTo(Wave2CyclePhase.Idle));
+            Assert.Throws<ContractException>(() => lab.Restart(-1));
             Assert.That(lab.EvaluateMagneticPullMmPerSec(isFerromagnetic: true), Is.EqualTo(0));
             Assert.That(lab.EvaluateLiquidTile(isCoolant: true, isConductive: true, adjacentToEnergizedGrid: true).IsElectrified, Is.False);
             Assert.That(lab.EmergencyManualExitOpen, Is.True);
+            lab.Restart(1700);
+            Assert.That(lab.EvaluatePressPhase(1700), Is.EqualTo(Wave2CyclePhase.Idle));
+            lab.Restart(2600);
+            Assert.That(lab.EvaluatePressPhase(2700), Is.EqualTo(Wave2CyclePhase.Telegraph));
+            Assert.That(lab.EvaluatePressPhase(3200), Is.EqualTo(Wave2CyclePhase.Trigger));
         }
 
         [Test]
@@ -150,6 +163,11 @@ namespace Cosmimera.WorldGen.Tests.EditMode
             temple.SetCell(new GridCoord(3, 1), new TempleGridCell(TempleCellKind.Mirror, MirrorOrientation.Slash));
             temple.SetCell(new GridCoord(3, 4), new TempleGridCell(TempleCellKind.BossChargeReceiver));
 
+            Assert.Throws<ContractException>(() => temple.PreviewBeam(default, (CardinalDirection)99));
+            Assert.Throws<ContractException>(() => temple.PreviewBeam(default, CardinalDirection.East, 0));
+            var preview = temple.PreviewBeam(new GridCoord(0, 1), CardinalDirection.East);
+            Assert.That(preview.ReachedBossReceiver, Is.True);
+            Assert.That(temple.GetResidualHeatPermille(new GridCoord(3, 2), 0), Is.Zero);
             TempleBeamTraceResult lit = temple.TraceBeam(new GridCoord(0, 1), CardinalDirection.East, simTimeMs: 1000);
             Assert.That(lit.IsFocused, Is.True);
             Assert.That(lit.ReachedBossReceiver, Is.True);
@@ -167,6 +185,9 @@ namespace Cosmimera.WorldGen.Tests.EditMode
             Assert.That(occluded.BlockedByPillar, Is.True);
             Assert.That(occluded.ReachedBossReceiver, Is.False);
 
+            Assert.That(temple.TryMovePillar(new GridCoord(2, 1), new GridCoord(3, 1)), Is.False);
+            Assert.That(temple.TryMovePillar(new GridCoord(2, 1), new GridCoord(2, 0)), Is.True);
+            Assert.That(temple.PreviewBeam(new GridCoord(0, 1), CardinalDirection.East).BlockedByPillar, Is.False);
             // Power loss disables beam completely while residual heat decays to 0 after expiry.
             temple.SetPowerSource(false);
             Assert.That(temple.TraceBeam(new GridCoord(0, 1), CardinalDirection.East, simTimeMs: 4000).LitTiles.Count, Is.EqualTo(0));
@@ -176,6 +197,12 @@ namespace Cosmimera.WorldGen.Tests.EditMode
         [Test]
         public void Space_computes_rotating_gravity_pressure_loss_decay_and_vacuum_disables_air_weather()
         {
+            var velocity = new IntVec3(100, 200, int.MaxValue);
+            var drift = SpaceEnvironmentStateMachine.ApplyOrbitalImpulse(velocity, new IntVec3(-100, -300, 1), false);
+            Assert.That(drift.X, Is.Zero);
+            Assert.That(drift.Y, Is.EqualTo(-100));
+            Assert.That(drift.Z, Is.EqualTo(int.MaxValue));
+            Assert.That(SpaceEnvironmentStateMachine.ApplyOrbitalImpulse(drift, velocity, true), Is.EqualTo(IntVec3.Zero));
             // ω = 1.0 rad/s (1000 mrad/s), r = 10 m (1000 cm) => 10.0 m/s² (10000 mm/s²).
             Assert.That(SpaceEnvironmentStateMachine.ComputeApparentGravityMmPerSec2(1000, 1000), Is.EqualTo(10000));
             Assert.That(SpaceEnvironmentStateMachine.ComputeApparentGravityMmPerSec2(0, 1000), Is.EqualTo(0));

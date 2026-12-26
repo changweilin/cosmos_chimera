@@ -9,6 +9,43 @@ using UnityEngine;
 
 namespace Cosmimera.Bootstrap.Demo
 {
+    internal enum SpaceStage { Outside, HighAltitude, RotatingCabin, Orbit, Arena }
+
+    internal static class SpaceRoute
+    {
+        // Room indices follow generation order. Branches at equal travel distance share a stage.
+        internal static SpaceStage[] Build(RoomDungeon dungeon)
+        {
+            int count = dungeon.Rooms.Count;
+            var depth = new int[count];
+            Array.Fill(depth, -1);
+            var queue = new Queue<int>();
+            depth[dungeon.EntranceRoom] = 0;
+            queue.Enqueue(dungeon.EntranceRoom);
+            while (queue.Count > 0)
+            {
+                int room = queue.Dequeue();
+                for (int side = RoomDungeon.North; side <= RoomDungeon.West; side <<= 1)
+                {
+                    int next = dungeon.Neighbour(room, side);
+                    if (next < 0 || depth[next] >= 0) continue;
+                    depth[next] = depth[room] + 1;
+                    queue.Enqueue(next);
+                }
+            }
+
+            int span = Math.Max(1, depth[dungeon.GuardRoom]);
+            var stages = new SpaceStage[count];
+            for (int i = 0; i < count; i++)
+            {
+                stages[i] = i == dungeon.BossRoom ? SpaceStage.Arena :
+                    depth[i] * 3 < span ? SpaceStage.HighAltitude :
+                    depth[i] * 3 < span * 2 ? SpaceStage.RotatingCabin : SpaceStage.Orbit;
+            }
+            return stages;
+        }
+    }
+
     public sealed partial class RunSession
     {
         private const string DungeonSyncRoomId = "dungeon_main";
@@ -147,6 +184,92 @@ namespace Cosmimera.Bootstrap.Demo
 
             _dungeonSyncHost.RegisterRoom(snapshot, entryNode, arenaNode, exitNode, edges);
             _dungeonSyncHost.CapturePreBattleCheckpoint(PreDungeonCheckpointId, dungeonId, DungeonSyncRoomId);
+        }
+
+        private string _pulseTerrain;
+        private string _pulseId;
+        private int _pulseRoom = -1;
+        private long _lastWarningMs = -1;
+
+        private RoomDungeon _spaceDungeon;
+        private SpaceStage[] _spaceRoute;
+        private SpaceStage _spaceStage;
+        private bool _arenaDriftWarning;
+        private bool InVacuum => _spaceStage == SpaceStage.Orbit || _spaceStage == SpaceStage.Arena;
+
+        private int UpdateSpaceMotion(float3 dir)
+        {
+            var geometry = TrialInside && _trial.Spec.Id == "space" ? _trial.Geometry : null;
+            int room = geometry?.RoomAt(dir) ?? -1;
+            if (room < 0 && _spaceStage == SpaceStage.Outside) return 0;
+            if (geometry != null && _spaceDungeon != geometry.Dungeon)
+            {
+                _spaceDungeon = geometry.Dungeon;
+                _spaceRoute = SpaceRoute.Build(_spaceDungeon);
+            }
+
+            SpaceStage previous = _spaceStage;
+            _spaceStage = room < 0 ? SpaceStage.Outside : _spaceRoute[room];
+            if (_dungeonAudio != null) _dungeonAudio.InVacuum = InVacuum;
+            float radius = room < 0 ? 0f : math.distance(dir, geometry.RoomCenter(room)) * _rig.Config.Radius;
+            float gravity = _spaceStage == SpaceStage.RotatingCabin
+                ? SpaceEnvironmentStateMachine.ComputeApparentGravityMmPerSec2(1000, (int)(radius * 100f)) * 0.001f : -1f;
+            bool drift = _spaceStage == SpaceStage.Orbit;
+            bool warning = false;
+            if (_spaceStage == SpaceStage.Arena && TryRoomTimer(room, out var timer))
+            {
+                drift = timer.Phase == DungeonHazardPhase.Trigger;
+                warning = timer.Phase == DungeonHazardPhase.Telegraph;
+            }
+            if (warning && !_arenaDriftWarning) Toast("支撐即將解除，蹲下抓附地面");
+            else if (previous != _spaceStage && drift) Toast("軌道漂移｜反向推進減速，貼地蹲下抓附");
+            else if (previous != _spaceStage && _spaceStage == SpaceStage.HighAltitude) Toast("高空平台｜中央上升流可起飛滑翔");
+            _arenaDriftWarning = warning;
+            _rig.Character.SetOrbitalMotion(drift, gravity);
+            return _spaceStage == SpaceStage.HighAltitude && radius < _spaceDungeon.CellSizeM * 0.2f ? 1000 : 0;
+        }
+
+        private bool TryRoomTimer(int room, out DungeonHazardTimerState timer)
+        {
+            timer = default;
+            DungeonSyncSnapshot snapshot;
+            if (_netClient != null)
+            {
+                if (_dungeonSyncClient == null ||
+                    !_dungeonSyncClient.TryGetSnapshot(_trial.Spec.Id, DungeonSyncRoomId, out snapshot)) return false;
+            }
+            else if (_dungeonSyncHost == null ||
+                !_dungeonSyncHost.TryGetSnapshot(_trial.Spec.Id, DungeonSyncRoomId, out snapshot)) return false;
+            if (_pulseRoom != room || _pulseId == null || _pulseTerrain != _trial.Spec.Id)
+            {
+                _pulseRoom = room;
+                _pulseTerrain = _trial.Spec.Id;
+                _pulseId = "hazard_" + _pulseTerrain + "_r" + room;
+            }
+            for (int i = 0; i < snapshot.Hazards.Count; i++)
+            {
+                timer = snapshot.Hazards[i];
+                if (timer.HazardId != _pulseId || _nowMs < snapshot.ServerTimeMs) continue;
+                timer = DungeonSyncDataRules.ReconcileHazardTimer(timer, _nowMs - snapshot.ServerTimeMs, snapshot.ServerTick);
+                return true;
+            }
+            return false;
+        }
+
+        private void WarnActiveRoom(float3 player)
+        {
+            if (_trial == null || (!TrialInside && !_trial.Maze) || _netClient != null || _trial.Spec.Id == "space") return;
+            float3 dir = _rig.Config.ToDirection(player);
+            int room = _trial.Geometry.RoomAt(dir);
+            if (room < 0 || !TryRoomTimer(room, out var timer) || timer.Phase != DungeonHazardPhase.Telegraph) return;
+            long start = _nowMs + timer.RemainingPhaseMs - timer.TelegraphDurationMs;
+            // Never deal a partial warning to a late arrival or replay a warning on another room's diff.
+            if (start <= _lastWarningMs || _nowMs - start > TickMs || start > _nowMs) return;
+            _lastWarningMs = start;
+            _encounter.WarnDungeonRoom(room, dir, _nowMs, timer.TelegraphDurationMs, timer.TriggerDurationMs,
+                _setup.IsLobbyPlanet ? _trial.Spec.MinSize : CurrentPlanetSize());
+            if (_encounter.DungeonDepthCue != 0)
+                Toast(_encounter.DungeonDepthCue > 0 ? "↑ 上升流｜下潛或離開流區" : "↓ 下沉流｜上浮或離開流區");
         }
 
         private void TickDungeonSync()

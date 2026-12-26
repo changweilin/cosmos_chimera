@@ -16,14 +16,17 @@ namespace Cosmimera.Bootstrap.Demo
             public readonly float RadiusM;
             public readonly float Progress01;
             public readonly bool IsBoss;
+            public readonly bool Terrain, Safe;
 
-            public WindupTelegraphSnapshot(float3 center, float3 up, float radiusM, float progress01, bool isBoss)
+            public WindupTelegraphSnapshot(float3 center, float3 up, float radiusM, float progress01, bool isBoss, bool terrain = false, bool safe = false)
             {
                 Center = center;
                 Up = up;
                 RadiusM = radiusM;
                 Progress01 = progress01;
                 IsBoss = isBoss;
+                Terrain = terrain;
+                Safe = safe;
             }
         }
 
@@ -87,7 +90,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 float p = Mathf.Clamp01(snap.Progress01);
-                float diameter = Mathf.Max(0.8f, snap.RadiusM * 2f) * Mathf.Lerp(0.55f, 1.0f, p);
+                float diameter = Mathf.Max(0.8f, snap.RadiusM * 2f) * (snap.Terrain ? 1f : Mathf.Lerp(0.55f, 1.0f, p));
                 float3 up = math.lengthsq(snap.Up) > 1e-6f ? math.normalize(snap.Up) : new float3(0f, 1f, 0f);
                 float3 refAxis = math.abs(up.y) < 0.9f ? new float3(0f, 1f, 0f) : new float3(1f, 0f, 0f);
                 float3 fwd = math.normalize(math.cross(refAxis, up));
@@ -102,7 +105,7 @@ namespace Cosmimera.Bootstrap.Demo
                     : new Color(1f, 0.56f, 0.18f, alpha);
                 if (ring.Material != null)
                 {
-                    ring.Material.color = col;
+                    ring.Material.color = snap.Safe ? new Color(0.2f, 0.85f, 1f, alpha) : col;
                 }
             }
         }

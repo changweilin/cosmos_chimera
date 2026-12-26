@@ -363,17 +363,17 @@ namespace Cosmimera.Combat
             return math.normalize(direction * math.cos(a) + t * math.sin(a));
         }
 
-        private void LandBomb(in VolcanicBomb bomb, long nowMs)
+        private void LandBomb(in VolcanicBomb bomb, long nowMs, bool crater = false)
         {
             float reach = QuakeSchedule.BombRadiusM;
             bool protectedParty = nowMs < _terrainGraceUntilMs;
-            bool playerInHazard = !protectedParty && _player != null && !_player.IsDowned && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
+            bool playerInHazard = !protectedParty && _player != null && !_player.IsDowned && (!crater || !_player.IsInvulnerable(nowMs)) && !IsInSafeSettlement(_playerCenter, PlayerBodyRadiusM) &&
                 SurfaceDistanceM(_playerCenter, bomb.Direction) <= reach + PlayerBodyRadiusM;
             int selectedId = SelectedPlayerUnitId();
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit u = _units[i];
-                if (!u.IsActive || (protectedParty && u.Side == EncounterSide.Player) ||
+                if (!u.IsActive || (crater && DodgesPulse(u, nowMs)) || (protectedParty && u.Side == EncounterSide.Player) ||
                     IsInSafeSettlement(u.Position, u.CollisionRadiusM) ||
                     SurfaceDistanceM(u.Position, bomb.Direction) > reach + u.BodyRadiusM) continue;
                 if (playerInHazard && u.Id == selectedId) continue;

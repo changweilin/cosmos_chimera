@@ -3,6 +3,17 @@ using Cosmimera.GameData;
 
 namespace Cosmimera.Combat
 {
+    /// <summary>Impact tier of one hostile hit (combat-feel.md#命中回饋分級).</summary>
+    /// <remarks>Pre: none. Post: ordered by intensity (a larger value never gets weaker feedback). Side effects: none.</remarks>
+    public enum HitTier
+    {
+        Miss = 0,
+        Light = 1,
+        Medium = 2,
+        Heavy = 3,
+        Knockout = 4,
+    }
+
     /// <summary>
     /// Exponential damage rule: power × 2^((attack − defence + mastery − resist + 2·levelDiff) / 50).
     /// REQ: docs/design/combat.md#傷害公式.
@@ -29,6 +40,33 @@ namespace Cosmimera.Combat
         /// <summary>Neutral baseline for attack, defence, mastery, and resist (multiplier = 1×).</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const int NeutralStat = 100;
+
+        /// <summary>Medium damage fraction in permille of maximum HP.</summary>
+        /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
+        public const int MediumImpactPermille = 50;
+
+        /// <summary>Heavy damage fraction in permille of maximum HP.</summary>
+        /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
+        public const int HeavyImpactPermille = 150;
+
+        /// <summary>Whether damage hit a weakness.</summary>
+        /// <remarks>Pre: none. Post: positive damage below neutral resistance. Side effects: none.</remarks>
+        public static bool HitsWeakness(int resist, int amount) => amount > 0 && resist < NeutralStat;
+
+        /// <summary>Shared hit tier for combat feedback and direct impacts on dungeon surfaces.</summary>
+        /// <remarks>Pre: nonnegative damage, positive maximum HP, resistance within ResistClamp.
+        /// Post: knockout takes precedence, weakness grants heavy, critical raises one tier up to heavy. Side effects: none.</remarks>
+        public static HitTier ClassifyImpact(int amount, int maxHp, int resist, bool knockedOut, bool critical)
+        {
+            Contract.Requires(maxHp >= 1, "maxHp must be >= 1");
+            Contract.Requires(amount >= 0, "amount must be >= 0");
+            Contract.Requires(resist >= -ResistClamp && resist <= ResistClamp, "invalid resistance");
+            if (knockedOut) return HitTier.Knockout;
+            long scaled = (long)amount * 1000;
+            if (scaled >= (long)HeavyImpactPermille * maxHp || HitsWeakness(resist, amount)) return HitTier.Heavy;
+            if (scaled >= (long)MediumImpactPermille * maxHp) return critical ? HitTier.Heavy : HitTier.Medium;
+            return critical ? HitTier.Medium : HitTier.Light;
+        }
 
         // round(2^(r / 50) * 2^20) for r = 0..49.
         private static readonly long[] Pow2StepTable =

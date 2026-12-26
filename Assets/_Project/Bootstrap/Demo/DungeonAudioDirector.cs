@@ -171,6 +171,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        internal bool InVacuum { get; set; }
+
         private void LateUpdate()
         {
             if (_atmosphere == null || _player == null)
@@ -178,7 +180,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            float w = _atmosphere.Weight;
+            float w = InVacuum ? 0f : _atmosphere.Weight;
             bool audible = w > 0.01f;
             if (_reverb != null && _reverb.enabled != audible)
             {

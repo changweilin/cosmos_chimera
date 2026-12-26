@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cosmimera.Core.Contracts;
 
 namespace Cosmimera.WorldGen
 {
@@ -290,6 +291,13 @@ namespace Cosmimera.WorldGen
         private readonly bool _isEnclosedIndoor;
         private int _recomputeCount;
 
+        /// <summary>Rejects stale discharge warnings after a change to wiring, water or grounding.</summary>
+        /// <remarks>Pre: none. Post: only the latest warning from this circuit may discharge. Side effects: none.</remarks>
+        public bool CanDischarge(TowerCircuitSnapshot warning, int nodeId) =>
+            warning != null && ReferenceEquals(warning, _warning) && warning.IsNodeHazardous(nodeId);
+
+        private TowerCircuitSnapshot _warning;
+
         /// <summary>Initializes the Tower conductive circuit state machine.</summary>
         /// <remarks>
         /// Pre: nodes and edges must not be null.
@@ -478,7 +486,7 @@ namespace Cosmimera.WorldGen
                 }
             }
 
-            return new TowerCircuitSnapshot(
+            return _warning = new TowerCircuitSnapshot(
                 energized,
                 grounded,
                 hazardous,
@@ -536,6 +544,7 @@ namespace Cosmimera.WorldGen
         private readonly int _triggerMs;
         private readonly int _recoverMs;
         private readonly long _totalCycleMs;
+        private long _restartMs;
         private readonly int _nominalConveyorDmPerSec;
         private readonly int _nominalMagnetPullMmPerSec;
 
@@ -610,6 +619,16 @@ namespace Cosmimera.WorldGen
             PowerOn = powerOn;
         }
 
+        /// <summary>Restores a stopped production line from the start of its warning cycle.</summary>
+        /// <remarks>Pre: nonnegative time. Post: already running lines keep their phase. Side effects: restores power.</remarks>
+        public void Restart(long nowMs)
+        {
+            Contract.Requires(nowMs >= 0, "negative time");
+            if (PowerOn) return;
+            _restartMs = nowMs;
+            SetPower(true);
+        }
+
         /// <summary>Evaluates the deterministic press phase at <paramref name="simTimeMs"/>.</summary>
         /// <remarks>
         /// Pre: simTimeMs &gt;= 0.
@@ -628,7 +647,7 @@ namespace Cosmimera.WorldGen
                 return Wave2CyclePhase.Idle;
             }
 
-            int t = (int)(simTimeMs % _totalCycleMs);
+            int t = (int)(Math.Max(0L, simTimeMs - _restartMs) % _totalCycleMs);
             if (t < _idleMs)
             {
                 return Wave2CyclePhase.Idle;
@@ -1073,6 +1092,18 @@ namespace Cosmimera.WorldGen
             _cells[coord.X, coord.Y] = cell;
         }
 
+        /// <summary>Moves a movable pillar to an empty cell without overwriting mirrors or receivers.</summary>
+        /// <remarks>Pre: none. Post: invalid moves return false and leave both cells intact. Side effects: updates the grid on success.</remarks>
+        public bool TryMovePillar(GridCoord from, GridCoord to)
+        {
+            if ((uint)from.X >= _width || (uint)from.Y >= _height || (uint)to.X >= _width || (uint)to.Y >= _height ||
+                _cells[from.X, from.Y].Kind != TempleCellKind.MovablePillar || _cells[to.X, to.Y].Kind != TempleCellKind.Empty)
+                return false;
+            _cells[to.X, to.Y] = _cells[from.X, from.Y];
+            _cells[from.X, from.Y] = default;
+            return true;
+        }
+
         /// <summary>Toggles a mirror cell between Slash (/) and Backslash (\) orientation.</summary>
         /// <remarks>
         /// Pre: coord must be in bounds and refer to a Mirror cell.
@@ -1109,7 +1140,17 @@ namespace Cosmimera.WorldGen
             GridCoord origin,
             CardinalDirection direction,
             long simTimeMs,
-            int maxSteps = 64)
+            int maxSteps = 64) => Trace(origin, direction, simTimeMs, maxSteps, true);
+
+        /// <summary>Projects a visible warning without charging the floor.</summary>
+        /// <remarks>Pre: valid direction and positive step cap. Post: same path as firing. Side effects: none.</remarks>
+        public TempleBeamTraceResult PreviewBeam(GridCoord origin, CardinalDirection direction, int maxSteps = 64)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(CardinalDirection), direction) && maxSteps > 0, "invalid beam");
+            return Trace(origin, direction, 0, maxSteps, false);
+        }
+
+        private TempleBeamTraceResult Trace(GridCoord origin, CardinalDirection direction, long simTimeMs, int maxSteps, bool fire)
         {
             if (!Enum.IsDefined(typeof(CardinalDirection), direction))
             {
@@ -1176,7 +1217,7 @@ namespace Cosmimera.WorldGen
                     hitReceiver = true;
                 }
 
-                if (isFocused && _residualHeatDurationMs > 0)
+                if (fire && isFocused && _residualHeatDurationMs > 0)
                 {
                     _residualHeatExpiryMs[coord] = simTimeMs + _residualHeatDurationMs;
                 }
@@ -1396,6 +1437,16 @@ namespace Cosmimera.WorldGen
 
             long w = angularVelocityMilliRadPerSec;
             return (w * w * radiusFromAxisCm) / 100000L;
+        }
+
+        /// <summary>Combines free-flight velocity with a signed impulse in mm/s. A grapple stops drift relative to the anchor.</summary>
+        /// <remarks>Pre: none. Post: components saturate instead of reversing direction on overflow. Side effects: none.</remarks>
+        public static IntVec3 ApplyOrbitalImpulse(IntVec3 velocity, IntVec3 impulse, bool attached)
+        {
+            if (attached) return IntVec3.Zero;
+            return new IntVec3(Add(velocity.X, impulse.X), Add(velocity.Y, impulse.Y), Add(velocity.Z, impulse.Z));
+
+            static int Add(int a, int b) => (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, (long)a + b));
         }
 
         /// <summary>Opens or seals a hull breach causing pressure loss when a pressure differential exists.</summary>

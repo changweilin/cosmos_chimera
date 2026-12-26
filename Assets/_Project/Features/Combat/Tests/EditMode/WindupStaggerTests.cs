@@ -18,7 +18,8 @@ namespace Cosmimera.Combat.Tests
         {
             public float GroundAltitude(float3 direction) => 0f;
 
-            public bool IsSea(float3 direction) => false;
+            internal bool Sea;
+            public bool IsSea(float3 direction) => Sea;
 
             public bool IsBlocked(float3 direction, float clearanceM) => false;
         }
@@ -136,6 +137,159 @@ namespace Cosmimera.Combat.Tests
             }
 
             Assert.Fail("mine never cast");
+        }
+
+        [TestCase("volcano")]
+        [TestCase("ice_cap")]
+        [TestCase("rainforest")]
+        [TestCase("cave")]
+        [TestCase("laboratory")]
+        [TestCase("deep_sea")]
+        public void Dungeon_warning_precedes_contact_and_clears_on_exit(string terrain)
+        {
+            var dungeon = RoomDungeonPlanner.Generate(42, terrain, PlanetSize.Supergiant,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" });
+            var geometry = RoomDungeonGeometry.Build(dungeon, R, AtMeters(0));
+            float3 arena = geometry.RoomCenter(dungeon.BossRoom);
+            float3 feet = _planet.ToWorld(arena, 0);
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            var mine = e.AddCreature(EncounterSide.Player, Creature("m", Move("tap", 1, 5000, 0)), null, arena, 30);
+            e.Field(mine.Id, arena, false, 0);
+            e.SetHazardNavigation(geometry, false, 5f);
+            int room = dungeon.BossRoom;
+            void Warn(int id, float3 dir, long t, int lead, int duration) =>
+                e.WarnDungeonRoom(id, dir, t, lead, duration, PlanetSize.Planet);
+            Assert.Throws<ContractException>(() => Warn(-1, arena, 0, 1, 1));
+            Assert.Throws<ContractException>(() => Warn(room, float3.zero, 0, 1, 1));
+            Assert.Throws<ContractException>(() => Warn(room, arena, -1, 1, 1));
+            Assert.Throws<ContractException>(() => Warn(room, arena, 0, 0, 1));
+            Assert.Throws<ContractException>(() => Warn(room, arena, 0, 1, 0));
+            Warn(room, arena, 0, 1500, 2000);
+            int hp = mine.Combatant.Hp;
+            e.Tick(750, Dt, feet, Free, mine.Id);
+            Assert.That(e.TryDungeonPulse(out float3 center, out float progress, out _), Is.True);
+            Assert.That(math.distance(center, feet), Is.LessThan(0.01f));
+            Assert.That(progress, Is.EqualTo(0.5f));
+            if (terrain == "deep_sea")
+            {
+                Assert.That(e.DungeonDepthCue, Is.EqualTo(1));
+                Assert.That(e.DungeonVerticalFlow, Is.Zero);
+            }
+            Assert.That(mine.Combatant.Hp, Is.EqualTo(hp));
+            e.Tick(1500, Dt, feet, Free, mine.Id);
+            Assert.That(e.TryDungeonPulse(out _, out progress, out _), Is.True);
+            Assert.That(progress, Is.EqualTo(1));
+            if (terrain == "volcano") Assert.That(mine.Combatant.Hp, Is.LessThan(hp));
+            if (terrain is "rainforest" or "cave" or "laboratory") Assert.That(mine.IsStaggered(1500), Is.True);
+            e.SetHazardNavigation(null, false, 5f);
+            Assert.That(e.TryDungeonPulse(out _, out _, out _), Is.False);
+        }
+
+        [TestCase(true, IceTileKind.DriftingFloe)]
+        [TestCase(false, IceTileKind.IceFissure)]
+        public void Ice_uses_local_sea_or_land_at_the_warned_tile(bool seaShelf, IceTileKind kind)
+        {
+            var d = RoomDungeonPlanner.Generate(42, "ice_cap", PlanetSize.Supergiant,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" });
+            var g = RoomDungeonGeometry.Build(d, R, AtMeters(0));
+            var e = new Encounter(_planet, _balance, new FlatSurface { Sea = seaShelf }, 5);
+            float3 arena = g.RoomCenter(d.BossRoom);
+            e.SetHazardNavigation(g, false, 5f);
+            e.WarnDungeonRoom(d.BossRoom, arena, 3500, 1500, 2000, PlanetSize.Planet);
+            e.Tick(5000, Dt, _planet.ToWorld(arena, 0), Free, -1);
+            Assert.That(e.DungeonIce?.Kind, Is.EqualTo(kind));
+        }
+
+        [Test]
+        public void Labyrinth_rewarns_when_occupied_and_never_closes_the_only_route()
+        {
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                var d = RoomDungeonPlanner.GenerateSurfaceMaze(seed, "labyrinth", PlanetSize.Supergiant,
+                    new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" }, 20f);
+                var g = RoomDungeonGeometry.Build(d, R, AtMeters(0), 20f);
+                var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+                e.SetHazardNavigation(g, true, 5f);
+                for (int r = 0; r < d.Rooms.Count; r++)
+                {
+                    if (r == d.BossRoom || r == d.GuardRoom || r == d.EntranceRoom) continue;
+                    float3 center = g.RoomCenter(r);
+                    e.WarnDungeonRoom(r, center, 0, 1500, 2000, PlanetSize.Supergiant);
+                    if (!e.TryDungeonPulse(out float3 gate, out _, out _)) continue;
+                    Assert.That(e.ClosedPassage, Is.Null);
+                    e.Tick(1500, Dt, gate, Free, CombatAi.NoTarget);
+                    Assert.That(e.ClosedPassage, Is.Null, "do not close on the player's body");
+                    float3 free = g.LocalToDirection(g.RoomCenterLocal(r) + new float2(4, 4));
+                    float3 feet = _planet.ToWorld(free, 0f);
+                    e.Tick(3000, Dt, feet, Free, CombatAi.NoTarget);
+                    Assert.That(e.ClosedPassage.HasValue, Is.True);
+                    Assert.That(e.HazardBlocksDoor(_planet.ToDirection(gate)), Is.True);
+                    Assert.That(g.TryRoute(d.EntranceRoom, d.GuardRoom, true, null, out _, doorBlocked: e.HazardBlocksDoor), Is.True);
+                    e.Tick(5000, Dt, feet, Free, CombatAi.NoTarget);
+                    Assert.That(e.ClosedPassage, Is.Null);
+                    return;
+                }
+            }
+            Assert.Fail("No chamber available for a safe shift.");
+        }
+
+        [Test]
+        public void Water_cools_lava_until_a_heavy_hit_breaks_the_crust()
+        {
+            var d = RoomDungeonPlanner.GenerateSurfaceMaze(42, "volcano", PlanetSize.Planet,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" }, 20f);
+            var g = RoomDungeonGeometry.Build(d, R, AtMeters(0), 20f);
+            float3 arena = g.SpawnPoint(d.BossRoom, 0);
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            e.SetHazardNavigation(g, false, 5f);
+            e.WarnDungeonRoom(d.BossRoom, arena, 0, 1500, 2000, PlanetSize.Planet);
+            e.Tick(1500, Dt, _planet.ToWorld(arena, 0), Free, CombatAi.NoTarget);
+            Assert.That(e.TryDungeonPulse(out _, out _, out bool safe) && !safe, Is.True);
+            var water = Move("water", 1, 5000, 0);
+            water.Set(Element.Water, MoveKind.Damage, 1, null, 0, 0, 5000, 100, RangeClass.Melee,
+                MoveShape.Burst, 4000, MoveMovement.None, BurstOrigin.Caster);
+            var caster = e.AddCreature(EncounterSide.Player, Creature("water", water), null, arena, 30);
+            e.Field(caster.Id, arena, false, 1500);
+            Assert.That(e.TryDirectCast(caster.Id, 0, CombatAi.NoTarget, 1500), Is.True);
+            Assert.That(e.TryDungeonPulse(out _, out _, out safe) && safe, Is.True);
+            Assert.That(e.ActiveSteamCloudCount, Is.Positive);
+            var heavy = e.AddCreature(EncounterSide.Player, Creature("heavy", Move("slam", 100, 5000, 0)), null, arena, 30);
+            e.Field(heavy.Id, arena, false, 1550);
+            heavy.Combatant.Book.Apply("acc", 0, new EffectSpec(EffectType.AccuracyMod, false, default, 100, 0, 1), 10000, 1550);
+            heavy.Forward = PlanetFrame.FromUp(arena).East;
+            var target = e.AddWildT(Creature("target", Move("tap", 1, 5000, 0)), null, math.normalize(arena + heavy.Forward / R), 30);
+            Assert.That(e.TryDirectCast(heavy.Id, 0, target.Id, 1550), Is.True);
+            Assert.That(Has(e, EncounterEventKind.Hit, heavy.Id, target.Id), Is.True);
+            Assert.That(e.TryDungeonPulse(out _, out _, out safe) && !safe, Is.True);
+        }
+
+        [Test]
+        public void One_heavy_cast_hitting_two_targets_cracks_ice_only_once()
+        {
+            var d = RoomDungeonPlanner.Generate(42, "ice_cap", PlanetSize.Supergiant,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" });
+            var g = RoomDungeonGeometry.Build(d, R, AtMeters(0));
+            float3 arena = g.RoomCenter(d.BossRoom);
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            e.SetHazardNavigation(g, false, 5f);
+            e.WarnDungeonRoom(d.BossRoom, arena, 0, 1500, 2000, PlanetSize.Planet);
+            e.Tick(1500, Dt, _planet.ToWorld(arena, 0), Free, CombatAi.NoTarget);
+            Assert.That(e.DungeonIce.Value.Stability, Is.EqualTo(IceTileStability.Stable));
+
+            var slam = Move("impact", 100, 5000, 0);
+            slam.Set(Element.Earth, MoveKind.Damage, 100, null, 0, 0, 5000, 100, RangeClass.Melee,
+                MoveShape.Burst, 4000, MoveMovement.None, BurstOrigin.Caster);
+            var caster = e.AddCreature(EncounterSide.Player, Creature("m", slam), null, arena, 30);
+            e.Field(caster.Id, arena, false, 1500);
+            caster.Combatant.Book.Apply("acc", 0, new EffectSpec(EffectType.AccuracyMod, false, default, 100, 0, 1), 10000, 1500);
+            float3 step = PlanetFrame.FromUp(arena).East / R;
+            var a = e.AddWildT(Creature("a", Move("tap", 1, 5000, 0)), null, math.normalize(arena + step), 30);
+            var b = e.AddWildT(Creature("b", Move("tap", 1, 5000, 0)), null, math.normalize(arena - step), 30);
+            Assert.That(e.TryDirectCast(caster.Id, 0, a.Id, 1550), Is.True);
+            Assert.That(Has(e, EncounterEventKind.Hit, caster.Id, a.Id), Is.True);
+            Assert.That(Has(e, EncounterEventKind.Hit, caster.Id, b.Id), Is.True);
+            Assert.That(e.DungeonIce.Value.Stability, Is.EqualTo(IceTileStability.Cracked));
+            Assert.That(e.DungeonIce.Value.StepCount, Is.EqualTo(1));
         }
 
         [Test]
