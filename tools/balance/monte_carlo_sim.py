@@ -379,10 +379,23 @@ def apply_tuning_patch(
     if not isinstance(patch_obj, dict):
         raise ValueError("tuning patch must be a dict")
 
-    # 1. Clone creatures with mutable stat dicts, then apply element -> creature_id adjustments
+    # 1. Clone creatures with mutable stat/resist/mastery dicts, then apply element -> creature_id adjustments
     creature_stats: dict[str, dict[str, int]] = {
         cid: dict(spec.stats) for cid, spec in catalog.creatures.items()
     }
+    creature_resists: dict[str, dict[str, int]] = {
+        cid: dict(spec.resist) for cid, spec in catalog.creatures.items()
+    }
+    creature_masteries: dict[str, dict[str, int]] = {
+        cid: dict(spec.mastery) for cid, spec in catalog.creatures.items()
+    }
+
+    def _validate_elem_deltas(label: str, dmap: dict[str, Any]) -> None:
+        for k, d in dmap.items():
+            if k not in ELEMENTS:
+                raise ValueError(f"unknown element key in {label}: {k!r}")
+            if not isinstance(d, int) or isinstance(d, bool):
+                raise ValueError(f"delta must be int for {label}.{k}: {d!r}")
 
     for entry in patch_obj.get("creature_element_adjustments") or []:
         elem = entry.get("element")
@@ -390,53 +403,79 @@ def apply_tuning_patch(
             raise ValueError(f"unknown element in creature_element_adjustments: {elem!r}")
         stages = set(entry.get("stages") or ("adult",))
         deltas = entry.get("stat_deltas") or {}
+        r_deltas = entry.get("resist_deltas") or {}
+        m_deltas = entry.get("mastery_deltas") or {}
         for k, d in deltas.items():
             if k not in VALID_STAT_KEYS:
                 raise ValueError(f"unknown stat key in creature_element_adjustments: {k!r}")
             if not isinstance(d, int) or isinstance(d, bool):
                 raise ValueError(f"stat delta must be int for {elem}.{k}: {d!r}")
+        _validate_elem_deltas(f"creature_element_adjustments[{elem}].resist_deltas", r_deltas)
+        _validate_elem_deltas(f"creature_element_adjustments[{elem}].mastery_deltas", m_deltas)
         for cid, spec in catalog.creatures.items():
             if spec.primary_element == elem and spec.stage in stages:
                 st = creature_stats[cid]
                 for k, d in deltas.items():
                     st[k] = max(min_stat, st[k] + d)
+                rs = creature_resists[cid]
+                for k, d in r_deltas.items():
+                    rs[k] = max(0, min(RESIST_CLAMP, rs[k] + d))
+                ms = creature_masteries[cid]
+                for k, d in m_deltas.items():
+                    ms[k] = max(0, min(MAX_MASTERY_PERCENT, ms[k] + d))
 
     for entry in patch_obj.get("creature_id_adjustments") or []:
         cid = entry.get("id")
         if not isinstance(cid, str) or not cid:
             raise ValueError(f"invalid id in creature_id_adjustments: {cid!r}")
         deltas = entry.get("stat_deltas") or {}
+        r_deltas = entry.get("resist_deltas") or {}
+        m_deltas = entry.get("mastery_deltas") or {}
         for k, d in deltas.items():
             if k not in VALID_STAT_KEYS:
                 raise ValueError(f"unknown stat key in creature_id_adjustments[{cid}]: {k!r}")
             if not isinstance(d, int) or isinstance(d, bool):
                 raise ValueError(f"stat delta must be int for {cid}.{k}: {d!r}")
+        _validate_elem_deltas(f"creature_id_adjustments[{cid}].resist_deltas", r_deltas)
+        _validate_elem_deltas(f"creature_id_adjustments[{cid}].mastery_deltas", m_deltas)
         if cid in creature_stats:
             st = creature_stats[cid]
             for k, d in deltas.items():
                 st[k] = max(min_stat, st[k] + d)
+            rs = creature_resists[cid]
+            for k, d in r_deltas.items():
+                rs[k] = max(0, min(RESIST_CLAMP, rs[k] + d))
+            ms = creature_masteries[cid]
+            for k, d in m_deltas.items():
+                ms[k] = max(0, min(MAX_MASTERY_PERCENT, ms[k] + d))
 
     patched_creatures: dict[str, CreatureSpec] = {
         cid: replace(
             spec,
             stats=creature_stats[cid],
-            resist=dict(spec.resist),
-            mastery=dict(spec.mastery),
+            resist=creature_resists[cid],
+            mastery=creature_masteries[cid],
         )
         for cid, spec in catalog.creatures.items()
     }
 
-    # 2. Clone and patch moves (v1/v2 power/cooldown_ms + v3 accuracy/effect_chance/self_cost_hp_percent)
+    # 2. Clone and patch moves (v1/v2 power/cooldown_ms + v3 accuracy/effect_chance/self_cost_hp_percent + v4.2 effect overrides)
     patched_moves: dict[str, MoveSpec] = dict(catalog.moves)
     move_field_bounds: dict[str, tuple[int, int]] = {
         "power": (0, MAX_POWER),
         "cooldown_ms": (0, INT32_MAX),
         "windup_ms": (0, 10_000),
         "accuracy": (0, 100),
+        "base_range_mm": (500, 100_000),
         "effect_chance": (1, 100),
         "self_cost_hp_percent": (0, 50),
         "effect_duration_ms": (1, 600_000),
         "self_effect_duration_ms": (1, 600_000),
+    }
+    effect_param_bounds: dict[str, tuple[int, int]] = {
+        "buildup": (1, 200),
+        "delta": (-100, 100),
+        "percent": (1, 100),
     }
     for entry in patch_obj.get("move_adjustments") or []:
         mid = entry.get("id")
@@ -446,6 +485,32 @@ def apply_tuning_patch(
         for field_name, (lo, hi) in move_field_bounds.items():
             if field_name in entry and entry[field_name] is not None:
                 updates[field_name] = _check_int_range(f"move[{mid}].{field_name}", entry[field_name], lo, hi)
+        if "effect" in entry and entry["effect"] is not None:
+            eff_rep = entry["effect"]
+            if not isinstance(eff_rep, dict):
+                raise ValueError(f"move[{mid}].effect must be an object")
+            updates["effect"] = copy.deepcopy(eff_rep)
+        eff_overrides = entry.get("effect_param_overrides")
+        if eff_overrides is not None:
+            if not isinstance(eff_overrides, dict):
+                raise ValueError(f"move[{mid}].effect_param_overrides must be an object")
+            for pk, pv in eff_overrides.items():
+                if pk in effect_param_bounds:
+                    lo, hi = effect_param_bounds[pk]
+                    _check_int_range(f"move[{mid}].effect.params.{pk}", pv, lo, hi)
+            if mid in patched_moves and eff_overrides:
+                base_eff = updates.get("effect") if "effect" in updates else patched_moves[mid].effect
+                if isinstance(base_eff, dict):
+                    new_eff = copy.deepcopy(base_eff)
+                    params = new_eff.setdefault("params", {})
+                    for pk, pv in eff_overrides.items():
+                        params[pk] = pv
+                    updates["effect"] = new_eff
+        if "self_effects" in entry and entry["self_effects"] is not None:
+            se_rep = entry["self_effects"]
+            if not isinstance(se_rep, list) or not all(isinstance(x, dict) for x in se_rep):
+                raise ValueError(f"move[{mid}].self_effects must be a list of objects")
+            updates["self_effects"] = tuple(copy.deepcopy(x) for x in se_rep)
         if mid in patched_moves and updates:
             patched_moves[mid] = replace(patched_moves[mid], **updates)
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
+using Cosmimera.Core.Random;
 
 namespace Cosmimera.WorldGen
 {
@@ -119,71 +120,6 @@ namespace Cosmimera.WorldGen
 
         /// <summary>Applied, with damage reduced by player hazard-combo anti-one-shot protection.</summary>
         AppliedWithComboProtection = 8,
-    }
-
-    /// <summary>
-    /// Minimal self-contained deterministic PCG32 pseudo-random number generator (zero UnityEngine dependency).
-    /// Produces reproducible uint32 sequences from an explicit 64-bit seed and stream selector.
-    /// </summary>
-    /// <remarks>
-    /// Pre: instantiate with an explicit deterministic seed and stream.
-    /// Post: identical seed/stream pairs yield identical integer sequences across platforms.
-    /// Side effects: advances internal 64-bit generator state on each draw.
-    /// </remarks>
-    public struct HazardPcg32
-    {
-        private const ulong Multiplier = 6364136223846793005UL;
-        private ulong _state;
-        private readonly ulong _inc;
-
-        /// <summary>Initializes a new PCG32 stream from a 64-bit seed and sequence id.</summary>
-        /// <remarks>
-        /// Pre: none.
-        /// Post: internal state is seeded deterministically with odd increment <c>(stream &lt;&lt; 1) | 1</c>.
-        /// Side effects: initializes struct state.
-        /// </remarks>
-        public HazardPcg32(ulong seed, ulong stream)
-        {
-            _state = 0UL;
-            _inc = (stream << 1) | 1UL;
-            NextUInt();
-            _state += seed;
-            NextUInt();
-        }
-
-        /// <summary>Draws the next deterministic 32-bit unsigned integer.</summary>
-        /// <remarks>
-        /// Pre: none.
-        /// Post: returns uniformly distributed uint value.
-        /// Side effects: advances <c>_state</c>.
-        /// </remarks>
-        public uint NextUInt()
-        {
-            ulong oldState = _state;
-            _state = unchecked((oldState * Multiplier) + _inc);
-            uint xorshifted = (uint)(((oldState >> 18) ^ oldState) >> 27);
-            int rot = (int)(oldState >> 59);
-            return (xorshifted >> rot) | (xorshifted << ((-rot) & 31));
-        }
-
-        /// <summary>Draws a deterministic integer in <c>[minInclusive, maxInclusive]</c>.</summary>
-        /// <remarks>
-        /// Pre: <paramref name="maxInclusive"/> &gt;= <paramref name="minInclusive"/>.
-        /// Post: return value is strictly within <c>[minInclusive, maxInclusive]</c>.
-        /// Side effects: advances <c>_state</c>.
-        /// </remarks>
-        public int NextIntInclusive(int minInclusive, int maxInclusive)
-        {
-            Contract.Requires(maxInclusive >= minInclusive, "maxInclusive must be >= minInclusive");
-            if (minInclusive == maxInclusive)
-            {
-                return minInclusive;
-            }
-
-            ulong span = (ulong)((long)maxInclusive - minInclusive) + 1UL;
-            ulong value = NextUInt() % span;
-            return (int)(minInclusive + (long)value);
-        }
     }
 
     /// <summary>Immutable specification for one deterministic terrain hazard timeline cycle.</summary>
@@ -1138,8 +1074,8 @@ namespace Cosmimera.WorldGen
 
             while (true)
             {
-                var rng = new HazardPcg32(deterministicSeed, unchecked((ulong)(long)cycleIndex));
-                int jitter = rng.NextIntInclusive(0, spec.JitterMaxMs);
+                var rng = new Pcg32(deterministicSeed, unchecked((ulong)(long)cycleIndex));
+                int jitter = spec.JitterMaxMs == 0 ? 0 : (int)rng.NextUInt(unchecked((uint)spec.JitterMaxMs + 1u));
                 long idleDur = (long)spec.IdleDurationMs + jitter;
                 int telegraphDur = spec.TelegraphDurationMs;
                 int triggerDur = spec.TriggerDurationMs;

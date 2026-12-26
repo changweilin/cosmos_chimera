@@ -62,7 +62,18 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
-      "rationale": "Center #1 Wind (52.16% in v2) near 50%."
+      "rationale": "Center #1 Wind (52.16% in v2) near 50%.",
+      "resist_deltas": {
+        "metal": 15,
+        "wood": 15,
+        "water": 15,
+        "fire": 25,
+        "earth": 20,
+        "ice": 30,
+        "light": 5,
+        "shadow": 15
+      },
+      "mastery_deltas": {}
     },
     {
       "element": "ice",
@@ -89,7 +100,16 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
-      "rationale": "Maintain Ice durability/offense lift centered cleanly near 50%."
+      "rationale": "Maintain Ice durability/offense lift centered cleanly near 50%.",
+      "resist_deltas": {
+        "wood": -15,
+        "water": -30,
+        "earth": -25,
+        "wind": -25,
+        "light": -10,
+        "shadow": -20
+      },
+      "mastery_deltas": {}
     },
     {
       "element": "wood",
@@ -119,6 +139,16 @@
         "hp": 6,
         "yang_def": 4,
         "yin_def": 4
+      },
+      "resist_deltas": {
+        "water": -20,
+        "earth": -20,
+        "wind": -10,
+        "thunder": -15,
+        "shadow": -15
+      },
+      "mastery_deltas": {
+        "wood": -6
       }
     },
     {
@@ -144,7 +174,16 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
-      "rationale": "Light defensive centering on Fire to offset mythic_fire_sovereign_tyrannosaur cap and rising Wood/Water peers."
+      "rationale": "Light defensive centering on Fire to offset mythic_fire_sovereign_tyrannosaur cap and rising Wood/Water peers.",
+      "resist_deltas": {
+        "metal": -15,
+        "wood": -10,
+        "wind": -15,
+        "thunder": -15,
+        "light": -5,
+        "shadow": -5
+      },
+      "mastery_deltas": {}
     },
     {
       "element": "earth",
@@ -169,7 +208,17 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
-      "rationale": "Light Earth centering near 50%."
+      "rationale": "Light Earth centering near 50%.",
+      "resist_deltas": {
+        "metal": -35,
+        "fire": -30,
+        "ice": -30,
+        "wind": -10,
+        "thunder": -30,
+        "light": -15,
+        "shadow": -5
+      },
+      "mastery_deltas": {}
     },
     {
       "element": "shadow",
@@ -199,7 +248,11 @@
         "yang_def": -5,
         "yin_def": -5,
         "hp": -2
-      }
+      },
+      "resist_deltas": {
+        "fire": 10
+      },
+      "mastery_deltas": {}
     },
     {
       "element": "water",
@@ -224,7 +277,14 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
-      "rationale": "Offset targeted Water buffs (4 rescued Water moves + water_lotus_manatee & trial_water_trench_kraken) to keep Water centered near 50%."
+      "rationale": "Offset targeted Water buffs (4 rescued Water moves + water_lotus_manatee & trial_water_trench_kraken) to keep Water centered near 50%.",
+      "resist_deltas": {
+        "metal": -15,
+        "earth": -5,
+        "ice": -10,
+        "wind": -15
+      },
+      "mastery_deltas": {}
     },
     {
       "element": "thunder",
@@ -249,7 +309,17 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
-      "rationale": "Keep Thunder centered near 50% alongside thunder_aurora_lynx rescue."
+      "rationale": "Keep Thunder centered near 50% alongside thunder_aurora_lynx rescue.",
+      "resist_deltas": {
+        "metal": 15,
+        "wood": 35,
+        "water": 35,
+        "fire": 20,
+        "ice": 10,
+        "wind": 10,
+        "shadow": 10
+      },
+      "mastery_deltas": {}
     },
     {
       "element": "light",
@@ -274,7 +344,18 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
-      "rationale": "Center Light near 50% against lifted Wood/Water peers."
+      "rationale": "Center Light near 50% against lifted Wood/Water peers.",
+      "resist_deltas": {
+        "metal": 25,
+        "wood": 25,
+        "water": 35,
+        "fire": 25,
+        "earth": 35,
+        "ice": 45,
+        "wind": 20,
+        "thunder": 30
+      },
+      "mastery_deltas": {}
     },
     {
       "element": "metal",
@@ -306,7 +387,14 @@
         "hp": 0,
         "yang_def": -2,
         "yin_def": -2
-      }
+      },
+      "resist_deltas": {
+        "wood": 15,
+        "water": 15,
+        "fire": 25,
+        "shadow": 10
+      },
+      "mastery_deltas": {}
     }
   ],
   "creature_id_adjustments": [
@@ -330,7 +418,18 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "Retain v2 mythic outlier cap."
+      "rationale": "Retain v2 mythic outlier cap.",
+      "resist_deltas": {
+        "metal": 35,
+        "wood": 10,
+        "fire": 25,
+        "earth": 20,
+        "ice": 10,
+        "wind": 35,
+        "thunder": 20,
+        "light": 70
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "mythic_fire_sovereign_tyrannosaur",
@@ -351,7 +450,15 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "Retain v2 mythic outlier cap."
+      "rationale": "Retain v2 mythic outlier cap.",
+      "resist_deltas": {
+        "water": 60,
+        "wind": 20,
+        "thunder": 20,
+        "light": 5,
+        "shadow": 15
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "wind_blackwing_corvus",
@@ -373,7 +480,17 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "Retain v2 Blackhole Wind outlier cap."
+      "rationale": "Retain v2 Blackhole Wind outlier cap.",
+      "resist_deltas": {
+        "wood": 30,
+        "water": 15,
+        "fire": 5,
+        "earth": 10,
+        "thunder": 30,
+        "light": 40,
+        "shadow": 10
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "thunder_aurora_lynx",
@@ -403,7 +520,18 @@
         "yin_def": 14,
         "yang_def": 14
       },
-      "clamped_from_shares": 62
+      "clamped_from_shares": 62,
+      "resist_deltas": {
+        "metal": -35,
+        "wood": -45,
+        "water": -45,
+        "fire": -30,
+        "ice": -45,
+        "wind": -20,
+        "light": -10,
+        "shadow": -20
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "wood_bamboo_okapi",
@@ -433,7 +561,18 @@
         "yin_def": 14,
         "yang_def": 14
       },
-      "clamped_from_shares": 58
+      "clamped_from_shares": 58,
+      "resist_deltas": {
+        "metal": -45,
+        "water": -45,
+        "fire": -40,
+        "earth": -20,
+        "wind": -25,
+        "thunder": -20,
+        "light": -35,
+        "shadow": -20
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "moon_ouroshade_serpent",
@@ -463,7 +602,18 @@
         "yin_def": 12,
         "yang_def": 12
       },
-      "clamped_from_shares": 52
+      "clamped_from_shares": 52,
+      "resist_deltas": {
+        "metal": -30,
+        "wood": -30,
+        "water": -50,
+        "fire": -40,
+        "earth": -30,
+        "ice": -30,
+        "wind": -30,
+        "light": -10
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "water_lotus_manatee",
@@ -485,7 +635,18 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "Lift slow tank owner of water_rip_current & trait_wood_verdant_rebirth (18.83% baseline / 22.39% v2)."
+      "rationale": "Lift slow tank owner of water_rip_current & trait_wood_verdant_rebirth (18.83% baseline / 22.39% v2).",
+      "resist_deltas": {
+        "metal": -15,
+        "wood": -50,
+        "fire": -25,
+        "earth": -15,
+        "ice": -10,
+        "wind": -5,
+        "light": -20,
+        "shadow": -20
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "trial_water_trench_kraken",
@@ -507,7 +668,17 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "Lift squishy Trial Boss owner of water_trial_deep_sea_surge & trait_trial_deep_sea_dominion (23.70% baseline / 27.48% v2)."
+      "rationale": "Lift squishy Trial Boss owner of water_trial_deep_sea_surge & trait_trial_deep_sea_dominion (23.70% baseline / 27.48% v2).",
+      "resist_deltas": {
+        "metal": -5,
+        "fire": -20,
+        "earth": -15,
+        "ice": -30,
+        "wind": -5,
+        "light": -20,
+        "shadow": -35
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "cr_verdant_aquila_adult",
@@ -529,7 +700,17 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "Lift Wood glass-cannon adult (23.71% v2) to stabilize Wood roster floor."
+      "rationale": "Lift Wood glass-cannon adult (23.71% v2) to stabilize Wood roster floor.",
+      "resist_deltas": {
+        "metal": -30,
+        "water": -10,
+        "earth": -10,
+        "wind": -45,
+        "thunder": -15,
+        "light": -30,
+        "shadow": -10
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "sun_hexarose_fox",
@@ -551,7 +732,18 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (sun_hexarose_fox)."
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (sun_hexarose_fox).",
+      "resist_deltas": {
+        "metal": -25,
+        "wood": -45,
+        "water": -10,
+        "fire": -20,
+        "earth": -30,
+        "ice": -40,
+        "wind": -15,
+        "thunder": -25
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "metal_halberd_pangolin",
@@ -573,7 +765,19 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (metal_halberd_pangolin)."
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (metal_halberd_pangolin).",
+      "resist_deltas": {
+        "wood": -40,
+        "water": -35,
+        "fire": -5,
+        "earth": -45,
+        "ice": -15,
+        "wind": -15,
+        "thunder": -15,
+        "light": -15,
+        "shadow": -25
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "star_tetracloud_elephant",
@@ -595,7 +799,17 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (star_tetracloud_elephant)."
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (star_tetracloud_elephant).",
+      "resist_deltas": {
+        "metal": -20,
+        "wood": -40,
+        "water": -40,
+        "fire": -25,
+        "earth": -25,
+        "wind": -15,
+        "shadow": -15
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "trial_shadow_labyrinth_warden",
@@ -623,7 +837,18 @@
         "yang_def": 26,
         "yin_def": 26
       },
-      "clamped_from_shares": 78
+      "clamped_from_shares": 78,
+      "resist_deltas": {
+        "metal": -30,
+        "wood": -30,
+        "water": -30,
+        "fire": -10,
+        "earth": -50,
+        "ice": -50,
+        "wind": -25,
+        "thunder": -25
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "metal_gyro_hummingbird",
@@ -645,7 +870,18 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (metal_gyro_hummingbird)."
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (metal_gyro_hummingbird).",
+      "resist_deltas": {
+        "wood": -35,
+        "water": -30,
+        "earth": -15,
+        "ice": -15,
+        "wind": -40,
+        "thunder": -15,
+        "light": -10,
+        "shadow": -20
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "wind_cipher_chameleon",
@@ -673,7 +909,19 @@
         "yang_def": 26,
         "yin_def": 26
       },
-      "clamped_from_shares": 78
+      "clamped_from_shares": 78,
+      "resist_deltas": {
+        "metal": -30,
+        "wood": -50,
+        "water": -30,
+        "fire": -10,
+        "earth": -35,
+        "ice": -20,
+        "thunder": -15,
+        "light": -20,
+        "shadow": -40
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "trial_wood_banyan_titan",
@@ -701,7 +949,19 @@
         "yang_def": 26,
         "yin_def": 26
       },
-      "clamped_from_shares": 78
+      "clamped_from_shares": 78,
+      "resist_deltas": {
+        "metal": -40,
+        "water": -40,
+        "fire": -10,
+        "earth": -40,
+        "ice": -10,
+        "wind": -30,
+        "thunder": -25,
+        "light": -35,
+        "shadow": -20
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "trial_fire_caldera_wyrm",
@@ -723,7 +983,17 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (trial_fire_caldera_wyrm)."
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (trial_fire_caldera_wyrm).",
+      "resist_deltas": {
+        "metal": -35,
+        "wood": -40,
+        "ice": -30,
+        "wind": -15,
+        "thunder": -15,
+        "light": -25,
+        "shadow": -20
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "fire_pyropanda",
@@ -745,7 +1015,18 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (fire_pyropanda)."
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (fire_pyropanda).",
+      "resist_deltas": {
+        "metal": -15,
+        "wood": -40,
+        "earth": -10,
+        "ice": -25,
+        "wind": -10,
+        "thunder": -10,
+        "light": -20,
+        "shadow": -20
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "trial_earth_geode_colossus",
@@ -773,7 +1054,19 @@
         "yang_def": 24,
         "yin_def": 24
       },
-      "clamped_from_shares": 72
+      "clamped_from_shares": 72,
+      "resist_deltas": {
+        "metal": -35,
+        "wood": -20,
+        "water": -20,
+        "fire": -20,
+        "ice": -15,
+        "wind": -35,
+        "thunder": -35,
+        "light": -30,
+        "shadow": -40
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "earth_standard_stamp",
@@ -795,7 +1088,19 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (earth_standard_stamp)."
+      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (earth_standard_stamp).",
+      "resist_deltas": {
+        "metal": -20,
+        "wood": -15,
+        "water": -45,
+        "fire": -15,
+        "ice": -15,
+        "wind": -10,
+        "thunder": -10,
+        "light": -25,
+        "shadow": -55
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "thunder_chronicle_eraser",
@@ -817,7 +1122,18 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (thunder_chronicle_eraser)."
+      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (thunder_chronicle_eraser).",
+      "resist_deltas": {
+        "metal": -20,
+        "wood": -5,
+        "fire": -30,
+        "ice": -30,
+        "wind": -15,
+        "thunder": -50,
+        "light": -30,
+        "shadow": -30
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "trial_ice_shelf_behemoth",
@@ -839,7 +1155,19 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (trial_ice_shelf_behemoth)."
+      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (trial_ice_shelf_behemoth).",
+      "resist_deltas": {
+        "metal": -10,
+        "wood": -25,
+        "water": -30,
+        "fire": -10,
+        "earth": -15,
+        "wind": -35,
+        "thunder": -40,
+        "light": -30,
+        "shadow": -15
+      },
+      "mastery_deltas": {}
     },
     {
       "id": "trial_wind_orbital_albatross",
@@ -861,7 +1189,18 @@
         "max_shares": 50
       },
       "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
-      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (trial_wind_orbital_albatross)."
+      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (trial_wind_orbital_albatross).",
+      "resist_deltas": {
+        "metal": -25,
+        "wood": -25,
+        "water": -25,
+        "fire": -35,
+        "ice": -10,
+        "thunder": -30,
+        "light": -35,
+        "shadow": -25
+      },
+      "mastery_deltas": {}
     }
   ],
   "move_adjustments": [

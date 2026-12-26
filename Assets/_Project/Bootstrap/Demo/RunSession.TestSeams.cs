@@ -1015,6 +1015,10 @@ namespace Cosmimera.Bootstrap.Demo
         internal string LandmarkPromptForTests => LandmarkInteractPromptText();
         internal void SetLandmarkLodQualityForTests(float scale) => _landmarkLodQualityScale = scale;
         internal void StepLandmarksForTests() => StepLandmarks(PlayerPosition());
+        internal Cosmimera.Net.Runtime.Model.AuthoritativeDungeonSyncHost DungeonSyncHostForTests => _dungeonSyncHost;
+        internal Cosmimera.Net.Runtime.Model.AuthoritativeDungeonSyncClient DungeonSyncClientForTests => _dungeonSyncClient;
+        internal TrialProgress TrialProgressForTests => _trial?.Progress;
+        internal bool IsTrialArenaSealedForTests => _trial != null && (_trial.Maze ? _surface.MazeSealed : _surface.InteriorSealed);
 
         private void RenderCameraTo(string path)
         {

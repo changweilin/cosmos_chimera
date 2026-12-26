@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cosmimera.Combat;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
 using Cosmimera.Save;
@@ -110,6 +111,37 @@ namespace Cosmimera.Bootstrap.Demo
                         _discoveredSettlements.Add(idx);
                     }
                 }
+            }
+
+            if (cp.CheckpointKind == SaveCheckpointKind.RandomPreDungeonBoss && _trial != null && !_dungeonBossDefeated)
+            {
+                _trial.Progress.Talk();
+                _trial.Progress.OnGuardDefeated();
+                SyncTrialSeals();
+                if (!_trial.Maze)
+                {
+                    EnterInterior();
+                    float3 guardCenter = _trial.Geometry.RoomCenter(_trial.Geometry.Dungeon.GuardRoom);
+                    float3 safeDir = _surface == null || !_surface.IsBlocked(guardCenter, Encounter.PlayerBodyRadiusM)
+                        ? guardCenter
+                        : _trial.Geometry.Arrival;
+                    MoveThroughTrialGate(safeDir);
+                    _rig?.CameraRig?.ResetOrbit();
+                }
+                else if (_rig != null && _surface != null)
+                {
+                    float3 savedDir = math.normalizesafe(new float3(cp.PlayerDirX, cp.PlayerDirY, cp.PlayerDirZ), new float3(0f, 1f, 0f));
+                    float3 safeDir = !_surface.IsBlocked(savedDir, Encounter.PlayerBodyRadiusM)
+                        ? savedDir
+                        : _trial.Geometry.RoomCenter(_trial.Geometry.Dungeon.GuardRoom);
+                    _rig.Character.Teleport(_rig.Config.ToWorld(safeDir, _surface.GroundAltitude(safeDir) + 1f));
+                    _rig.CameraRig.ResetOrbit();
+                }
+
+                _encounter?.BeginTerrainDoorGrace(Math.Max(0L, _nowMs));
+                RegisterActiveTrialDungeonSync();
+                CaptureDungeonPreBattleCheckpoint(PreBossCheckpointId);
+                return;
             }
 
             if (_rig != null && _surface != null)

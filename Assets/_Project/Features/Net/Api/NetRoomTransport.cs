@@ -61,11 +61,16 @@ namespace Cosmimera.Net
         private Func<string, bool> _isBannedCheck;
         private Func<string, bool> _isWhitelistedCheck;
 
-        // Attached pure C# authoritative engines (P6-03, P6-04, P6-05, P6-07).
+        // Attached pure C# authoritative engines (P6-03, P6-04, P6-05, P6-07, P3-62).
         private AuthoritativeWorldPlanHost _worldPlanHost;
         private CoopBattleAuthority _coopBattle;
         private ArenaMatch4P _arenaMatch;
         private ReconnectSnapshotHostStore _reconnectStore;
+        private AuthoritativeDungeonSyncHost _dungeonSyncHost;
+
+        /// <summary>Attached authoritative P3-62 dungeon sync host (null when detached).</summary>
+        /// <remarks>Pre: none. Post: current reference or null. Side effects: none.</remarks>
+        public AuthoritativeDungeonSyncHost DungeonSyncHost => _dungeonSyncHost;
 
         /// <summary>Creates and starts listening on <paramref name="port"/> (pass 0 for an ephemeral OS port).</summary>
         /// <remarks>
@@ -221,6 +226,10 @@ namespace Cosmimera.Net
         /// <summary>Attaches a host-authoritative JIP/reconnect snapshot store for P6-07.</summary>
         /// <remarks>Pre: none (null detaches). Post: host answers JIP_REQ with full/delta packages. Side effects: stores reference.</remarks>
         public void AttachReconnectStore(ReconnectSnapshotHostStore store) => _reconnectStore = store;
+
+        /// <summary>Attaches a host-authoritative dungeon sync engine for P3-62.</summary>
+        /// <remarks>Pre: none (null detaches). Post: host routes DNG_* frames into dungeon sync host. Side effects: stores reference.</remarks>
+        public void AttachDungeonSyncHost(AuthoritativeDungeonSyncHost dungeonSyncHost) => _dungeonSyncHost = dungeonSyncHost;
 
         /// <summary>Disconnects an admitted client peer by <paramref name="peerId"/> (P6-08 admin kick/ban).</summary>
         /// <remarks>
@@ -385,6 +394,57 @@ namespace Cosmimera.Net
             BroadcastRawFrame(NetRoomReconnectCodec.EncodeDeltaFrame(delta), excludePeerId: -1);
         }
 
+        /// <summary>Broadcasts a full authoritative P3-62 dungeon snapshot to all handshaked clients.</summary>
+        /// <remarks>Pre: !disposed; snapshot != null. Post: DNG_SNAP sent to all handshaked clients. Side effects: network I/O.</remarks>
+        public void BroadcastDungeonSnapshot(DungeonSyncSnapshot snapshot, bool isReload = false)
+        {
+            Contract.Requires(!_disposed, "NetRoomHost already disposed");
+            Contract.Requires(snapshot != null, "snapshot must not be null");
+            string b64 = Convert.ToBase64String(DungeonSyncDataRules.SerializeSnapshot(snapshot));
+            BroadcastRawFrame("DNG_SNAP\t" + (isReload ? "1" : "0") + "\t" + b64, excludePeerId: -1);
+        }
+
+        /// <summary>Broadcasts an incremental P3-62 dungeon diff to all handshaked clients.</summary>
+        /// <remarks>Pre: !disposed; diff != null. Post: DNG_DIFF sent to all handshaked clients. Side effects: network I/O.</remarks>
+        public void BroadcastDungeonDiff(DungeonSyncDiff diff)
+        {
+            Contract.Requires(!_disposed, "NetRoomHost already disposed");
+            Contract.Requires(diff != null, "diff must not be null");
+            string b64 = Convert.ToBase64String(DungeonSyncDataRules.SerializeDiff(diff));
+            BroadcastRawFrame("DNG_DIFF\t" + b64, excludePeerId: -1);
+        }
+
+        /// <summary>Restores a P3-62 pre-battle checkpoint on the attached host and broadcasts a reload snapshot.</summary>
+        /// <remarks>
+        /// Pre: !disposed; checkpointId, dungeonId, roomId non-empty.
+        /// Post: returns InvalidPayload if no DungeonSyncHost is attached or checkpoint is missing; broadcasts reload snapshot iff Applied.
+        /// Side effects: mutates DungeonSyncHost and sends DNG_SNAP reload frame to all clients.
+        /// </remarks>
+        public DungeonSyncApplyStatus RestoreAndBroadcastDungeonCheckpoint(
+            string checkpointId,
+            string dungeonId,
+            string roomId,
+            long reloadServerTick,
+            long reloadServerTimeMs,
+            out DungeonSyncSnapshot restored)
+        {
+            Contract.Requires(!_disposed, "NetRoomHost already disposed");
+            restored = null;
+            if (_dungeonSyncHost == null)
+            {
+                return DungeonSyncApplyStatus.InvalidPayload;
+            }
+
+            DungeonSyncApplyStatus status = _dungeonSyncHost.RestorePreBattleCheckpoint(
+                checkpointId, dungeonId, roomId, reloadServerTick, reloadServerTimeMs, out restored);
+            if (status == DungeonSyncApplyStatus.Applied)
+            {
+                BroadcastDungeonSnapshot(restored, isReload: true);
+            }
+
+            return status;
+        }
+
         private void HandleAuthenticatedFrame(ClientSlot slot, string frame, long nowMs)
         {
             int senderPeerId = slot.Peer.PeerId;
@@ -497,6 +557,103 @@ namespace Cosmimera.Net
                 {
                     ReconnectSyncPackage pkg = _reconnectStore.BuildCatchUpPackage(lastSeq);
                     NetFraming.TryWriteFrame(slot.Stream, NetRoomReconnectCodec.EncodePackage(pkg));
+                }
+
+                return;
+            }
+
+            // P3-62: Authoritative dungeon sync catch-up request (late-join / reconnect).
+            if (frame.StartsWith("DNG_REQ\t", StringComparison.Ordinal))
+            {
+                if (_dungeonSyncHost != null &&
+                    NetFraming.TryDecodeDungeonSyncRequest(frame, out string dungeonId, out string roomId, out long lastSeq, out string lastHash) &&
+                    _dungeonSyncHost.BuildCatchUpResponse(
+                        dungeonId, roomId, lastSeq, lastHash,
+                        out DungeonSyncCatchUpMode mode,
+                        out DungeonSyncSnapshot fullSnapshot,
+                        out IReadOnlyList<DungeonSyncDiff> catchUpDiffs,
+                        out DungeonSyncDiff peerReconcileDiff))
+                {
+                    if (peerReconcileDiff != null)
+                    {
+                        string reconcileB64 = Convert.ToBase64String(DungeonSyncDataRules.SerializeDiff(peerReconcileDiff));
+                        BroadcastRawFrame("DNG_DIFF\t" + reconcileB64, excludePeerId: senderPeerId);
+                    }
+
+                    if (mode == DungeonSyncCatchUpMode.UpToDate && fullSnapshot != null)
+                    {
+                        NetFraming.TryWriteFrame(slot.Stream,
+                            "DNG_ACK\t" + NetFraming.SanitizeToken(fullSnapshot.DungeonId) + "\t" +
+                            NetFraming.SanitizeToken(fullSnapshot.RoomId) + "\t" +
+                            fullSnapshot.Sequence.ToString(CultureInfo.InvariantCulture) + "\t" +
+                            fullSnapshot.StateHash);
+                    }
+                    else if (mode == DungeonSyncCatchUpMode.FullSnapshot && fullSnapshot != null)
+                    {
+                        string b64 = Convert.ToBase64String(DungeonSyncDataRules.SerializeSnapshot(fullSnapshot));
+                        NetFraming.TryWriteFrame(slot.Stream, "DNG_SNAP\t0\t" + b64);
+                    }
+                    else if (mode == DungeonSyncCatchUpMode.DeltaCatchUp)
+                    {
+                        for (int i = 0; i < catchUpDiffs.Count; i++)
+                        {
+                            string b64 = Convert.ToBase64String(DungeonSyncDataRules.SerializeDiff(catchUpDiffs[i]));
+                            NetFraming.TryWriteFrame(slot.Stream, "DNG_DIFF\t" + b64);
+                        }
+                    }
+                }
+
+                return;
+            }
+
+            // P3-62: Authoritative destructible command with permanent-block prevention.
+            if (frame.StartsWith("DNG_CMD_DESTROY\t", StringComparison.Ordinal))
+            {
+                if (_dungeonSyncHost != null &&
+                    NetFraming.TryDecodeDungeonDestroyCommand(frame, out string dungeonId, out string roomId,
+                        out string elementId, out bool isPermanentBlocker, out bool replacesWithOpenPassage))
+                {
+                    DungeonSyncApplyStatus status = _dungeonSyncHost.TrySetDestructibleState(
+                        dungeonId, roomId, elementId, true, isPermanentBlocker, replacesWithOpenPassage,
+                        out DungeonSyncDiff diff, out _);
+                    if (status == DungeonSyncApplyStatus.Applied && diff != null)
+                    {
+                        BroadcastDungeonDiff(diff);
+                    }
+                    else if (status != DungeonSyncApplyStatus.AlreadyAppliedIdempotent)
+                    {
+                        NetFraming.TryWriteFrame(slot.Stream,
+                            "DNG_REJECT\t" + NetFraming.SanitizeToken(dungeonId) + "\t" +
+                            NetFraming.SanitizeToken(roomId) + "\t" +
+                            ((int)status).ToString(CultureInfo.InvariantCulture) + "\t" +
+                            NetFraming.SanitizeToken(elementId));
+                    }
+                }
+
+                return;
+            }
+
+            // P3-62: Authoritative dungeon switch/mechanism toggle command.
+            if (frame.StartsWith("DNG_CMD_SWITCH\t", StringComparison.Ordinal))
+            {
+                if (_dungeonSyncHost != null &&
+                    NetFraming.TryDecodeDungeonSwitchCommand(frame, out string dungeonId, out string roomId,
+                        out string switchId, out bool isActivated, out bool isPowered))
+                {
+                    DungeonSyncApplyStatus status = _dungeonSyncHost.TrySetSwitchState(
+                        dungeonId, roomId, switchId, isActivated, isPowered, out DungeonSyncDiff diff, out _);
+                    if (status == DungeonSyncApplyStatus.Applied && diff != null)
+                    {
+                        BroadcastDungeonDiff(diff);
+                    }
+                    else if (status != DungeonSyncApplyStatus.AlreadyAppliedIdempotent)
+                    {
+                        NetFraming.TryWriteFrame(slot.Stream,
+                            "DNG_REJECT\t" + NetFraming.SanitizeToken(dungeonId) + "\t" +
+                            NetFraming.SanitizeToken(roomId) + "\t" +
+                            ((int)status).ToString(CultureInfo.InvariantCulture) + "\t" +
+                            NetFraming.SanitizeToken(switchId));
+                    }
                 }
             }
         }
@@ -686,6 +843,24 @@ namespace Cosmimera.Net
         /// <summary>Latest incremental JIP/reconnect delta broadcast received from the host (P6-07).</summary>
         public ReconnectSnapshotDelta LastReconnectDelta { get; private set; }
 
+        /// <summary>Latest P3-62 dungeon snapshot received from the host.</summary>
+        public DungeonSyncSnapshot LastDungeonSnapshot { get; private set; }
+
+        /// <summary>True if <see cref="LastDungeonSnapshot"/> came from a pre-battle checkpoint reload.</summary>
+        public bool LastDungeonSnapshotWasReload { get; private set; }
+
+        /// <summary>Latest P3-62 incremental dungeon diff received from the host.</summary>
+        public DungeonSyncDiff LastDungeonDiff { get; private set; }
+
+        /// <summary>Latest P3-62 dungeon mutation rejection status received from the host.</summary>
+        public DungeonSyncApplyStatus LastDungeonRejectStatus { get; private set; }
+
+        /// <summary>Target element or switch id of the latest P3-62 dungeon rejection.</summary>
+        public string LastDungeonRejectTargetId { get; private set; } = string.Empty;
+
+        /// <summary>Last sequence acknowledged up-to-date by a DNG_ACK frame (-1 if none).</summary>
+        public long LastDungeonAckSequence { get; private set; } = -1L;
+
         /// <summary>Raised when an authoritative world-sync packet arrives (P6-03).</summary>
         public event Action<AuthoritativeWorldSyncPacket> WorldSyncReceived;
 
@@ -700,6 +875,18 @@ namespace Cosmimera.Net
 
         /// <summary>Raised when an incremental JIP/reconnect delta arrives (P6-07).</summary>
         public event Action<ReconnectSnapshotDelta> ReconnectDeltaReceived;
+
+        /// <summary>Raised when a P3-62 full dungeon snapshot arrives (args: snapshot, isReload).</summary>
+        public event Action<DungeonSyncSnapshot, bool> DungeonSnapshotReceived;
+
+        /// <summary>Raised when a P3-62 incremental dungeon diff arrives.</summary>
+        public event Action<DungeonSyncDiff> DungeonDiffReceived;
+
+        /// <summary>Raised when the host acknowledges a room is already up-to-date (args: dungeonId, roomId, seq, hash).</summary>
+        public event Action<string, string, long, string> DungeonSyncVerifiedUpToDate;
+
+        /// <summary>Raised when the host rejects a P3-62 mutation command (args: dungeonId, roomId, status, targetId).</summary>
+        public event Action<string, string, DungeonSyncApplyStatus, string> DungeonMutationRejected;
 
         /// <summary>Whether the underlying TCP socket is still open and accepted.</summary>
         public bool IsConnected => !_disposed && _tcp.Connected && (!HandshakeCompleted || Handshake.Accepted);
@@ -821,6 +1008,63 @@ namespace Cosmimera.Net
                 "JIP_REQ\t" + lastKnownSequence.ToString(CultureInfo.InvariantCulture) + "\t" + safeHash);
         }
 
+        /// <summary>Requests authoritative P3-62 dungeon room catch-up (late-join / reconnect).</summary>
+        /// <remarks>Pre: !disposed; dungeonId and roomId non-empty; lastKnownSequence &gt;= -1. Post: returns true iff written. Side effects: TCP write.</remarks>
+        public bool SendDungeonSyncRequest(string dungeonId, string roomId, long lastKnownSequence = -1L, string lastKnownStateHash = "")
+        {
+            Contract.Requires(!_disposed, "NetRoomClient already disposed");
+            Contract.Requires(!string.IsNullOrWhiteSpace(dungeonId), "dungeonId is required");
+            Contract.Requires(!string.IsNullOrWhiteSpace(roomId), "roomId is required");
+            Contract.Requires(lastKnownSequence >= -1L, "lastKnownSequence must be >= -1");
+            return NetFraming.TryWriteFrame(_stream,
+                "DNG_REQ\t" + NetFraming.SanitizeToken(dungeonId) + "\t" +
+                NetFraming.SanitizeToken(roomId) + "\t" +
+                lastKnownSequence.ToString(CultureInfo.InvariantCulture) + "\t" +
+                NetFraming.SanitizeToken(lastKnownStateHash));
+        }
+
+        /// <summary>Requests authoritative destruction of a dungeon element (P3-62).</summary>
+        /// <remarks>Pre: !disposed; dungeonId, roomId, elementId non-empty. Post: returns true iff written. Side effects: TCP write.</remarks>
+        public bool SendDungeonDestroyCommand(
+            string dungeonId,
+            string roomId,
+            string elementId,
+            bool isPermanentBlocker = false,
+            bool replacesWithOpenPassage = false)
+        {
+            Contract.Requires(!_disposed, "NetRoomClient already disposed");
+            Contract.Requires(!string.IsNullOrWhiteSpace(dungeonId), "dungeonId is required");
+            Contract.Requires(!string.IsNullOrWhiteSpace(roomId), "roomId is required");
+            Contract.Requires(!string.IsNullOrWhiteSpace(elementId), "elementId is required");
+            return NetFraming.TryWriteFrame(_stream,
+                "DNG_CMD_DESTROY\t" + NetFraming.SanitizeToken(dungeonId) + "\t" +
+                NetFraming.SanitizeToken(roomId) + "\t" +
+                NetFraming.SanitizeToken(elementId) + "\t" +
+                (isPermanentBlocker ? "1" : "0") + "\t" +
+                (replacesWithOpenPassage ? "1" : "0"));
+        }
+
+        /// <summary>Requests authoritative toggle of a dungeon switch/mechanism (P3-62).</summary>
+        /// <remarks>Pre: !disposed; dungeonId, roomId, switchId non-empty. Post: returns true iff written. Side effects: TCP write.</remarks>
+        public bool SendDungeonSwitchCommand(
+            string dungeonId,
+            string roomId,
+            string switchId,
+            bool isActivated,
+            bool isPowered = true)
+        {
+            Contract.Requires(!_disposed, "NetRoomClient already disposed");
+            Contract.Requires(!string.IsNullOrWhiteSpace(dungeonId), "dungeonId is required");
+            Contract.Requires(!string.IsNullOrWhiteSpace(roomId), "roomId is required");
+            Contract.Requires(!string.IsNullOrWhiteSpace(switchId), "switchId is required");
+            return NetFraming.TryWriteFrame(_stream,
+                "DNG_CMD_SWITCH\t" + NetFraming.SanitizeToken(dungeonId) + "\t" +
+                NetFraming.SanitizeToken(roomId) + "\t" +
+                NetFraming.SanitizeToken(switchId) + "\t" +
+                (isActivated ? "1" : "0") + "\t" +
+                (isPowered ? "1" : "0"));
+        }
+
         /// <summary>Drains incoming frames from the host (handshake, roster, launch, world sync, co-op, arena, JIP).</summary>
         /// <remarks>Pre: !disposed. Post: updates replicated state properties and invokes events. Side effects: reads TCP stream.</remarks>
         public void Poll()
@@ -915,6 +1159,64 @@ namespace Cosmimera.Net
                     {
                         LastReconnectDelta = delta;
                         ReconnectDeltaReceived?.Invoke(delta);
+                    }
+                }
+                else if (frame.StartsWith("DNG_SNAP\t", StringComparison.Ordinal))
+                {
+                    string[] p = frame.Split('\t');
+                    if (p.Length == 3 && (p[1] == "0" || p[1] == "1"))
+                    {
+                        bool isReload = p[1] == "1";
+                        try
+                        {
+                            byte[] raw = Convert.FromBase64String(p[2]);
+                            if (DungeonSyncDataRules.DeserializeSnapshot(raw, DungeonSyncDataRules.CodecVersion, out DungeonSyncSnapshot snap) ==
+                                DungeonSyncApplyStatus.Applied)
+                            {
+                                LastDungeonSnapshot = snap;
+                                LastDungeonSnapshotWasReload = isReload;
+                                DungeonSnapshotReceived?.Invoke(snap, isReload);
+                            }
+                        }
+                        catch
+                        {
+                            // Fail-closed: ignore corrupt dungeon snapshot frame.
+                        }
+                    }
+                }
+                else if (frame.StartsWith("DNG_DIFF\t", StringComparison.Ordinal))
+                {
+                    string b64 = frame.Substring("DNG_DIFF\t".Length);
+                    try
+                    {
+                        byte[] raw = Convert.FromBase64String(b64);
+                        if (DungeonSyncDataRules.DeserializeDiff(raw, DungeonSyncDataRules.CodecVersion, out DungeonSyncDiff diff) ==
+                            DungeonSyncApplyStatus.Applied)
+                        {
+                            LastDungeonDiff = diff;
+                            DungeonDiffReceived?.Invoke(diff);
+                        }
+                    }
+                    catch
+                    {
+                        // Fail-closed: ignore corrupt dungeon diff frame.
+                    }
+                }
+                else if (frame.StartsWith("DNG_ACK\t", StringComparison.Ordinal))
+                {
+                    if (NetFraming.TryDecodeDungeonAck(frame, out string dungeonId, out string roomId, out long seq, out string hash))
+                    {
+                        LastDungeonAckSequence = seq;
+                        DungeonSyncVerifiedUpToDate?.Invoke(dungeonId, roomId, seq, hash);
+                    }
+                }
+                else if (frame.StartsWith("DNG_REJECT\t", StringComparison.Ordinal))
+                {
+                    if (NetFraming.TryDecodeDungeonReject(frame, out string dungeonId, out string roomId, out DungeonSyncApplyStatus status, out string targetId))
+                    {
+                        LastDungeonRejectStatus = status;
+                        LastDungeonRejectTargetId = targetId;
+                        DungeonMutationRejected?.Invoke(dungeonId, roomId, status, targetId);
                     }
                 }
             }
@@ -1299,6 +1601,138 @@ namespace Cosmimera.Net
             }
 
             lastHash = p[2] ?? string.Empty;
+            return true;
+        }
+
+        public static string SanitizeToken(string value) =>
+            (value ?? string.Empty).Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' ').Trim();
+
+        public static bool TryDecodeDungeonSyncRequest(
+            string frame,
+            out string dungeonId,
+            out string roomId,
+            out long lastSeq,
+            out string lastHash)
+        {
+            dungeonId = string.Empty;
+            roomId = string.Empty;
+            lastSeq = -1L;
+            lastHash = string.Empty;
+            string[] p = frame.Split('\t');
+            if (p.Length != 5 || p[0] != "DNG_REQ") return false;
+            if (string.IsNullOrWhiteSpace(p[1]) || string.IsNullOrWhiteSpace(p[2])) return false;
+            if (!long.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out lastSeq) || lastSeq < -1L)
+            {
+                return false;
+            }
+
+            dungeonId = p[1].Trim();
+            roomId = p[2].Trim();
+            lastHash = p[4] ?? string.Empty;
+            return true;
+        }
+
+        public static bool TryDecodeDungeonDestroyCommand(
+            string frame,
+            out string dungeonId,
+            out string roomId,
+            out string elementId,
+            out bool isPermanentBlocker,
+            out bool replacesWithOpenPassage)
+        {
+            dungeonId = string.Empty;
+            roomId = string.Empty;
+            elementId = string.Empty;
+            isPermanentBlocker = false;
+            replacesWithOpenPassage = false;
+            string[] p = frame.Split('\t');
+            if (p.Length != 6 || p[0] != "DNG_CMD_DESTROY") return false;
+            if (string.IsNullOrWhiteSpace(p[1]) || string.IsNullOrWhiteSpace(p[2]) || string.IsNullOrWhiteSpace(p[3])) return false;
+            if ((p[4] != "0" && p[4] != "1") || (p[5] != "0" && p[5] != "1")) return false;
+
+            dungeonId = p[1].Trim();
+            roomId = p[2].Trim();
+            elementId = p[3].Trim();
+            isPermanentBlocker = p[4] == "1";
+            replacesWithOpenPassage = p[5] == "1";
+            return true;
+        }
+
+        public static bool TryDecodeDungeonSwitchCommand(
+            string frame,
+            out string dungeonId,
+            out string roomId,
+            out string switchId,
+            out bool isActivated,
+            out bool isPowered)
+        {
+            dungeonId = string.Empty;
+            roomId = string.Empty;
+            switchId = string.Empty;
+            isActivated = false;
+            isPowered = false;
+            string[] p = frame.Split('\t');
+            if (p.Length != 6 || p[0] != "DNG_CMD_SWITCH") return false;
+            if (string.IsNullOrWhiteSpace(p[1]) || string.IsNullOrWhiteSpace(p[2]) || string.IsNullOrWhiteSpace(p[3])) return false;
+            if ((p[4] != "0" && p[4] != "1") || (p[5] != "0" && p[5] != "1")) return false;
+
+            dungeonId = p[1].Trim();
+            roomId = p[2].Trim();
+            switchId = p[3].Trim();
+            isActivated = p[4] == "1";
+            isPowered = p[5] == "1";
+            return true;
+        }
+
+        public static bool TryDecodeDungeonAck(
+            string frame,
+            out string dungeonId,
+            out string roomId,
+            out long seq,
+            out string hash)
+        {
+            dungeonId = string.Empty;
+            roomId = string.Empty;
+            seq = -1L;
+            hash = string.Empty;
+            string[] p = frame.Split('\t');
+            if (p.Length != 5 || p[0] != "DNG_ACK") return false;
+            if (string.IsNullOrWhiteSpace(p[1]) || string.IsNullOrWhiteSpace(p[2])) return false;
+            if (!long.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out seq) || seq < 0L)
+            {
+                return false;
+            }
+
+            dungeonId = p[1].Trim();
+            roomId = p[2].Trim();
+            hash = p[4] ?? string.Empty;
+            return true;
+        }
+
+        public static bool TryDecodeDungeonReject(
+            string frame,
+            out string dungeonId,
+            out string roomId,
+            out DungeonSyncApplyStatus status,
+            out string targetId)
+        {
+            dungeonId = string.Empty;
+            roomId = string.Empty;
+            status = DungeonSyncApplyStatus.InvalidPayload;
+            targetId = string.Empty;
+            string[] p = frame.Split('\t');
+            if (p.Length != 5 || p[0] != "DNG_REJECT") return false;
+            if (string.IsNullOrWhiteSpace(p[1]) || string.IsNullOrWhiteSpace(p[2]) || string.IsNullOrWhiteSpace(p[4])) return false;
+            if (!int.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int stInt) ||
+                !Enum.IsDefined(typeof(DungeonSyncApplyStatus), stInt))
+            {
+                return false;
+            }
+
+            dungeonId = p[1].Trim();
+            roomId = p[2].Trim();
+            status = (DungeonSyncApplyStatus)stInt;
+            targetId = p[4].Trim();
             return true;
         }
     }

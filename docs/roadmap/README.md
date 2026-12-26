@@ -45,11 +45,11 @@ D0 is playable end-to-end. Remaining open work:
    - Settlements & life: walls/gates, factories, NPCs/props, vehicles, wild ecology.
    - Combat, dungeons & UX: Z-A/PLA/BotW mechanics, GLB creatures & VFX, hit feel/stagger/telegraphs/BOSS phases, trials & 10 advanced dungeons, cooking/crafting/codex, gamepad & trilingual UI.
 2. **Mandatory Review Queue (`🟨`)**:
-   - P0-04 · P1-01, P1-02, P1-04, P1-05, P1-07, P1-08, P1-09, P1-12/13/14/17/18/19/20 · P2-14..21, P2-24 (`LobbySave` v28) · P3-02/03/04/07/11/12/13/16/17/18/20/22/23/24/26/28..41 · P4-01/02/05/06/09..14 · P6-01..08 · D0-U3/U4 (`LobbySave` v29)/S1 · P7-02(a/b/d/f/g/i), P7-03, P7-08, P7-09, P7-11 · `LobbySave` v16 `discovered_recipes` · `Data/_incoming/p3-31-ecology-draft-01`.
+   - P0-04 · P1-01, P1-02, P1-04, P1-05, P1-07, P1-08, P1-09, P1-12/13/14/17/18/19/20 · P2-14..21, P2-24 (`LobbySave` v28) · P3-02/03/04/07/11/12/13/16/17/18/20/22/23/24/26/28..41, P3-62 · P4-01/02/05/06/09..14 · P6-01..08 · D0-U3/U4 (`LobbySave` v29)/S1 · P7-02(a/b/d/f/g/i), P7-03, P7-08, P7-09, P7-11 · `LobbySave` v16 `discovered_recipes` · `Data/_incoming/p3-31-ecology-draft-01`.
 3. **Steam Deck & Performance Profiling**:
    - Measure 800p framerate and memory on Steam Deck for P1-12 grass (target >= 30 fps), P1-13/14/15/17/20 (FXAA), P3-18/20/25/29/30/38 + dungeon walls, and P7-08 LZ4 bundle streaming/shader warmup.
 4. **Remaining Implementation**:
-   - **[一般地貌與進階挑戰](phase-3.md#terrain)**：P3-42 待審局部環境取樣與任務選址。P3-51 待審球面避難取樣與動態封路判定。一般地貌 P3-43–49；地城先火、冰、木、土、水（P3-52–56），再雷、金、影、光（P3-57–60），最後風（P3-61）。P3-62 同步與重載可並行，P3-63 整合驗收。
+   - **[一般地貌與進階挑戰](phase-3.md#terrain)**：P3-42 待審局部環境取樣與任務選址。P3-51 待審球面避難取樣與動態封路判定。P3-62 待審權威同步與戰前重載（網碼／存檔邊界／API 契約）。一般地貌 P3-43–49；地城先火、冰、木、土、水（P3-52–56），再雷、金、影、光（P3-57–60），最後風（P3-61），完成後 P3-63 整合驗收。
    - **Visual proof ready for pick (`Logs/`)**: P1-17 `Logs/gear-review.html` (`gear-*` 56/`paperdoll-*` 6), P1-19 `objects-runtime-*` (105)/`npc-*` (53)/`settlement-props-*` (7)/`dungeon-*` (14), P2-23 `glb-lineup-*` (4)/`vfx-peak-*` (6).
    - **P7-02 Beginner Quest**: Manual gamepad playtest and `🟨` review.
    - **World & ecology**: P5-10 re-emit draft-02 3-stage trial BOSS lines.

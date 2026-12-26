@@ -1,0 +1,1076 @@
+{
+  "schema_version": 4,
+  "task_id": "P5-07-V4-2-ZERO-SUM-BALANCE",
+  "wave": "wave1_p1_v4_2",
+  "derived_from": "p5_07_balance_tuning_patch_v4_1.json",
+  "date": "2026-12-26",
+  "target": {
+    "stage": "adult",
+    "level": 50,
+    "include_mythic": true,
+    "goal": "Zero-sum stat_budget compliance (d_stats + d_resist + d_elem == 0, <=50 shares) with move power/CD/buildup as primary element balance lever and reverse-sign tiny resist transfers only where DamageModel requires; dual-seed element WR gap < 5.0%."
+  },
+  "creature_element_adjustments": [],
+  "creature_id_adjustments": [
+    {
+      "id": "shadow_obsidian_king",
+      "stat_deltas": {
+        "yang_atk": -6
+      },
+      "resist_deltas": {
+        "light": 15,
+        "fire": 10,
+        "earth": 5
+      },
+      "rationale": "v4.2 zero-sum reverse-sign recovery (res_sum 750->780, d_stats=-6, d_resist=+6).",
+      "pool_exchange_check": {
+        "d_stats": -6,
+        "d_resist": 6,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 6,
+        "max_shares": 50
+      }
+    },
+    {
+      "id": "moon_longnight_wolf",
+      "stat_deltas": {
+        "yang_atk": -18,
+        "hp": 12
+      },
+      "resist_deltas": {
+        "light": 20,
+        "fire": 10
+      },
+      "rationale": "v4.2 zero-sum (d_stats=-6, d_resist=+6).",
+      "pool_exchange_check": {
+        "d_stats": -6,
+        "d_resist": 6,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 6,
+        "max_shares": 50
+      }
+    },
+    {
+      "id": "ice_tundra_dreadnought",
+      "stat_deltas": {
+        "yang_atk": -16,
+        "hp": 10
+      },
+      "resist_deltas": {
+        "fire": 20,
+        "thunder": 10
+      },
+      "rationale": "v4.2 zero-sum (d_stats=-6, d_resist=+6).",
+      "pool_exchange_check": {
+        "d_stats": -6,
+        "d_resist": 6,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 6,
+        "max_shares": 50
+      }
+    },
+    {
+      "id": "earth_temple_tuskbeast",
+      "stat_deltas": {
+        "yang_atk": -16,
+        "hp": 10
+      },
+      "resist_deltas": {
+        "wood": 15,
+        "water": 15
+      },
+      "rationale": "v4.2 zero-sum (d_stats=-6, d_resist=+6).",
+      "pool_exchange_check": {
+        "d_stats": -6,
+        "d_resist": 6,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 6,
+        "max_shares": 50
+      }
+    },
+    {
+      "id": "moon_ouroshade_serpent",
+      "stat_deltas": {
+        "yang_atk": -20,
+        "hp": 10,
+        "yin_def": 5,
+        "yang_def": 5
+      },
+      "resist_deltas": {},
+      "rationale": "v4.2 zero-sum intra-pool (d_stats=0).",
+      "pool_exchange_check": {
+        "d_stats": 0,
+        "d_resist": 0,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 0,
+        "max_shares": 50
+      }
+    },
+    {
+      "id": "thunder_aurora_lynx",
+      "stat_deltas": {
+        "yang_atk": -18,
+        "hp": 10,
+        "yin_def": 4,
+        "yang_def": 4
+      },
+      "resist_deltas": {},
+      "rationale": "v4.2 zero-sum intra-pool (d_stats=0).",
+      "pool_exchange_check": {
+        "d_stats": 0,
+        "d_resist": 0,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 0,
+        "max_shares": 50
+      }
+    },
+    {
+      "id": "wood_bamboo_okapi",
+      "stat_deltas": {
+        "yang_atk": -16,
+        "hp": 8,
+        "yin_def": 4,
+        "yang_def": 4
+      },
+      "resist_deltas": {},
+      "rationale": "v4.2 zero-sum intra-pool (d_stats=0).",
+      "pool_exchange_check": {
+        "d_stats": 0,
+        "d_resist": 0,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 0,
+        "max_shares": 50
+      }
+    },
+    {
+      "id": "earth_standard_stamp",
+      "stat_deltas": {
+        "yin_atk": -18,
+        "hp": 10,
+        "yin_def": 4,
+        "yang_def": 4
+      },
+      "resist_deltas": {},
+      "rationale": "v4.2 zero-sum intra-pool (d_stats=0).",
+      "pool_exchange_check": {
+        "d_stats": 0,
+        "d_resist": 0,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 0,
+        "max_shares": 50
+      }
+    },
+    {
+      "id": "trial_earth_geode_colossus",
+      "stat_deltas": {
+        "yin_atk": -18,
+        "hp": 10,
+        "yin_def": 4,
+        "yang_def": 4
+      },
+      "resist_deltas": {},
+      "rationale": "v4.2 zero-sum intra-pool (d_stats=0).",
+      "pool_exchange_check": {
+        "d_stats": 0,
+        "d_resist": 0,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 0,
+        "max_shares": 50
+      }
+    },
+    {
+      "id": "trial_wood_banyan_titan",
+      "stat_deltas": {
+        "yang_atk": -18,
+        "hp": 10,
+        "yin_def": 4,
+        "yang_def": 4
+      },
+      "resist_deltas": {},
+      "rationale": "v4.2 zero-sum intra-pool (d_stats=0).",
+      "pool_exchange_check": {
+        "d_stats": 0,
+        "d_resist": 0,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 0,
+        "max_shares": 50
+      }
+    },
+    {
+      "id": "wind_cipher_chameleon",
+      "stat_deltas": {
+        "yin_atk": -18,
+        "hp": 10,
+        "yin_def": 4,
+        "yang_def": 4
+      },
+      "resist_deltas": {},
+      "rationale": "v4.2 zero-sum intra-pool (d_stats=0).",
+      "pool_exchange_check": {
+        "d_stats": 0,
+        "d_resist": 0,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 0,
+        "max_shares": 50
+      }
+    },
+    {
+      "id": "cr_verdant_aquila_adult",
+      "stat_deltas": {
+        "yin_atk": -16,
+        "hp": 10,
+        "yin_def": 3,
+        "yang_def": 3
+      },
+      "resist_deltas": {},
+      "rationale": "v4.2 zero-sum intra-pool (d_stats=0).",
+      "pool_exchange_check": {
+        "d_stats": 0,
+        "d_resist": 0,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 0,
+        "max_shares": 50
+      }
+    }
+  ],
+  "move_adjustments": [
+    {
+      "id": "thunder_fulgurite_pierce",
+      "source_file": "p5_05_moves_batch_07_draft.json",
+      "category": "wr_outlier_rescue",
+      "power": 72,
+      "cooldown_ms": 2100,
+      "windup_ms": 350,
+      "accuracy": 100,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "thunder",
+            "delta": 10
+          }
+        },
+        {
+          "type": "crit_rate_mod",
+          "params": {
+            "delta": 8
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000,
+      "rationale": "Rescue seed-consistent <25% WR outlier (star_tetracloud_elephant, 5.9%-14.6% WR). Raised power 46->72 (+56.5%), trimmed CD 2400->2100ms & windup 400->350ms (19.2->34.3 raw power/s), accuracy 95->100%, and replaced redundant accuracy_mod(+10) self-buff with thunder mastery_mod(+10) + crit_rate_mod(+8) for 5000ms."
+    },
+    {
+      "id": "metal_ratchet_sweep",
+      "source_file": "p5-03-creatures-draft-01--moves.json",
+      "category": "wr_outlier_rescue",
+      "power": 132,
+      "cooldown_ms": 2800,
+      "windup_ms": 550,
+      "base_range_mm": 4500,
+      "self_cost_hp_percent": 4,
+      "downgraded": {
+        "power": 114,
+        "self_cost_hp_percent": 3
+      },
+      "rationale": "v4.1/v4.2 outlier rescue (metal_halberd_pangolin)."
+    },
+    {
+      "id": "wood_spore_scatter",
+      "source_file": "p5-05-moves-draft-01--moves.json",
+      "category": "dedupe_group_1_wood_self_heal",
+      "effect": {
+        "type": "heal_percent_max_hp",
+        "params": {
+          "percent": 24
+        }
+      },
+      "self_effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 12
+          }
+        }
+      ],
+      "self_effect_duration_ms": 4000,
+      "downgraded": {
+        "effect": {
+          "type": "heal_percent_max_hp",
+          "params": {
+            "percent": 18
+          }
+        },
+        "self_effects": [
+          {
+            "type": "evasion_mod_percent",
+            "params": {
+              "delta": 8
+            }
+          }
+        ],
+        "self_effect_duration_ms": 3000
+      },
+      "rationale": "Differentiate from wood_cui_forage_berries_infuse: lower heal 26%->24% (downgraded 22%->18%) paired with defensive spore-cloud evasion_mod_percent(+12%, 4000ms) on 10s CD."
+    },
+    {
+      "id": "fire_inferno_cataclysm",
+      "source_file": "p5-05-moves-draft-01--moves.json",
+      "category": "dedupe_group_2_fire_field",
+      "cooldown_ms": 12000,
+      "field_duration_ms": 6000,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "burn",
+          "buildup": 40
+        }
+      },
+      "downgraded": {
+        "effect": {
+          "type": "apply_ailment",
+          "params": {
+            "ailment": "burn",
+            "buildup": 26
+          }
+        },
+        "cooldown_ms": 13000
+      },
+      "rationale": "Differentiate ★2 long-range cataclysm field from ★1 fire_furnace_vent: stronger burn buildup 30->40 per tick over 6000ms (downgraded 22->26) on 12s CD."
+    },
+    {
+      "id": "fire_furnace_vent",
+      "source_file": "p5-05-moves-draft-04--moves.json",
+      "category": "dedupe_group_2_fire_field",
+      "cooldown_ms": 9000,
+      "windup_ms": 500,
+      "field_duration_ms": 4000,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "fire",
+          "delta": -16
+        }
+      },
+      "effect_duration_ms": 5000,
+      "rationale": "Eliminate exact burn-buildup duplicate with fire_inferno_cataclysm: convert ★1 mid-range vent into a fast-cycling (9s CD, 500ms windup, 4s field) fire resist shred (-16 for 5000ms)."
+    },
+    {
+      "id": "ice_blizzard_vortex",
+      "source_file": "p5-05-moves-draft-01--moves.json",
+      "category": "dedupe_group_3_ice_burst",
+      "effect": {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": -26
+        }
+      },
+      "effect_duration_ms": 6000,
+      "self_effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 10
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000,
+      "downgraded": {
+        "effect": {
+          "type": "accuracy_mod",
+          "params": {
+            "delta": -18
+          }
+        },
+        "effect_duration_ms": 4000,
+        "cooldown_ms": 9000
+      },
+      "rationale": "Differentiate ★2 mid-range vortex from ★1 ice_frostfall_impact: deepen whiteout accuracy penalty -22->-26 (6000ms) and add caster evasion_mod_percent(+10%, 5000ms)."
+    },
+    {
+      "id": "shadow_nihilus_tesseract",
+      "source_file": "p5_13_bh_leaders--moves.json",
+      "category": "field_per_tick_power_rebalance",
+      "power": 20,
+      "downgraded": {
+        "power": 13,
+        "cooldown_ms": 11000,
+        "accuracy": 90,
+        "effect": {
+          "type": "resist_mod",
+          "params": {
+            "element": "shadow",
+            "delta": -8
+          }
+        },
+        "effect_chance": 80,
+        "effect_duration_ms": 6000,
+        "self_effects": [
+          {
+            "type": "mastery_mod",
+            "params": {
+              "element": "shadow",
+              "delta": 8
+            }
+          }
+        ],
+        "self_effect_duration_ms": 6000
+      },
+      "rationale": "Per balance.json#field.tick_ms=1000, field_duration_ms=8000 deals 8 ticks. Burst-scale power 115/tick produced 920 total potential power (downgraded 78x8=624). Re-scaled to 20/tick (160 total potential power over 8s; downgraded 13x8=104) while preserving ★3 shadow resist shred (-15) and caster buffs."
+    },
+    {
+      "id": "earth_ration_seal_tribunal",
+      "source_file": "p5_13_bh_leaders--moves.json",
+      "category": "field_per_tick_power_rebalance",
+      "power": 15,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "weighted",
+          "buildup": 20
+        }
+      },
+      "rationale": "Per balance.json#field.tick_ms=1000, field_duration_ms=6000 deals 6 ticks. Burst-scale power 68/tick produced 408 total potential power and buildup 35/tick produced 210 total buildup. Re-scaled to 15/tick (90 total potential power over 6s) and weighted buildup 20/tick (120 total buildup over 6s)."
+    },
+    {
+      "id": "wood_cui_forage_berries_infuse",
+      "source_file": "p5_05_cuisine_moves_draft.json",
+      "category": "dedupe_group_1_wood_self_heal",
+      "cooldown_ms": 12000,
+      "effect": {
+        "type": "heal_percent_max_hp",
+        "params": {
+          "percent": 28
+        }
+      },
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "wood",
+            "delta": 12
+          }
+        }
+      ],
+      "self_effect_duration_ms": 6000,
+      "downgraded": {
+        "effect": {
+          "type": "heal_percent_max_hp",
+          "params": {
+            "percent": 20
+          }
+        },
+        "self_effects": [
+          {
+            "type": "mastery_mod",
+            "params": {
+              "element": "wood",
+              "delta": 8
+            }
+          }
+        ],
+        "self_effect_duration_ms": 4500
+      },
+      "rationale": "Differentiate from wood_spore_scatter within test_move_balance 15% heal tolerance (target 25%, actual 28%)."
+    },
+    {
+      "id": "ice_frostfall_impact",
+      "source_file": "p5-05-moves-draft-04--moves.json",
+      "category": "dedupe_group_3_ice_burst",
+      "cooldown_ms": 7500,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "ice",
+          "delta": -14
+        }
+      },
+      "effect_duration_ms": 5000,
+      "rationale": "Differentiate from ice_blizzard_vortex without adding a 13th frostbite move (preserves 9..12 ailment balance)."
+    },
+    {
+      "id": "metal_rail_slug",
+      "accuracy": 92,
+      "cooldown_ms": 4400,
+      "power": 94,
+      "rationale": "v4.2 outlier rescue (metal_gyro_hummingbird)."
+    },
+    {
+      "id": "fire_trial_volcano_surge",
+      "power": 96,
+      "cooldown_ms": 3800,
+      "accuracy": 96,
+      "rationale": "v4.2 outlier rescue (trial_fire_caldera_wyrm)."
+    },
+    {
+      "id": "earth_monolith_charge",
+      "power": 94,
+      "cooldown_ms": 4200,
+      "accuracy": 95,
+      "rationale": "v4.2 outlier rescue (earth_temple_tuskbeast)."
+    },
+    {
+      "id": "earth_trial_cave_surge",
+      "power": 98,
+      "cooldown_ms": 3800,
+      "accuracy": 96,
+      "rationale": "v4.2 outlier rescue (trial_earth_geode_colossus)."
+    },
+    {
+      "id": "shadow_tidal_pendulum",
+      "power": 22,
+      "cooldown_ms": 4200,
+      "downgraded": {
+        "power": 15
+      },
+      "rationale": "v4.2 outlier rescue (earth_standard_stamp) & fix inverted downgrade (7 vs 48)."
+    },
+    {
+      "id": "shadow_ouroboros_eclipse",
+      "power": 128,
+      "cooldown_ms": 4200,
+      "rationale": "v4.2 outlier rescue (moon_ouroshade_serpent)."
+    },
+    {
+      "id": "thunder_starblaze_charge",
+      "power": 72,
+      "cooldown_ms": 2000,
+      "self_cost_hp_percent": 3,
+      "rationale": "v4.2 outlier rescue (thunder_aurora_lynx, fix 10% recoil on 1.4s CD)."
+    },
+    {
+      "id": "metal_citadel_halberd_cleave",
+      "power": 201,
+      "cooldown_ms": 4150,
+      "rationale": "v4.2 metal move-lever centering (scale 1.029x eDPS)."
+    },
+    {
+      "id": "metal_trial_laboratory_cataclysm",
+      "power": 114,
+      "cooldown_ms": 7400,
+      "rationale": "v4.2 metal move-lever centering (scale 1.029x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 71
+      }
+    },
+    {
+      "id": "wood_trial_rainforest_strike",
+      "power": 49,
+      "cooldown_ms": 2350,
+      "rationale": "v4.2 wood move-lever centering (scale 0.842x eDPS)."
+    },
+    {
+      "id": "wood_trial_rainforest_cataclysm",
+      "power": 100,
+      "cooldown_ms": 7950,
+      "rationale": "v4.2 wood move-lever centering (scale 0.842x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 65
+      }
+    },
+    {
+      "id": "wood_trial_rainforest_surge",
+      "power": 80,
+      "cooldown_ms": 4250,
+      "rationale": "v4.2 wood move-lever centering (scale 0.842x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 42
+      }
+    },
+    {
+      "id": "wood_plumage_volley",
+      "power": 55,
+      "cooldown_ms": 5100,
+      "rationale": "v4.2 wood move-lever centering (scale 0.842x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 51
+      }
+    },
+    {
+      "id": "wood_briar_dash",
+      "power": 56,
+      "cooldown_ms": 1500,
+      "rationale": "v4.2 wood move-lever centering (scale 0.842x eDPS)."
+    },
+    {
+      "id": "water_trial_deep_sea_cataclysm",
+      "power": 113,
+      "cooldown_ms": 7450,
+      "rationale": "v4.2 water move-lever centering (scale 1.016x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 71
+      }
+    },
+    {
+      "id": "water_crest_slicer",
+      "power": 77,
+      "cooldown_ms": 2400,
+      "rationale": "v4.2 water move-lever centering (scale 1.016x eDPS)."
+    },
+    {
+      "id": "water_cascade_jab",
+      "power": 53,
+      "cooldown_ms": 1600,
+      "rationale": "v4.2 water move-lever centering (scale 1.016x eDPS)."
+    },
+    {
+      "id": "water_tidal_surge",
+      "power": 107,
+      "cooldown_ms": 2600,
+      "rationale": "v4.2 water move-lever centering (scale 1.016x eDPS)."
+    },
+    {
+      "id": "fire_pyroclast_sweep",
+      "power": 184,
+      "cooldown_ms": 3250,
+      "rationale": "v4.2 fire move-lever centering (scale 1.337x eDPS)."
+    },
+    {
+      "id": "fire_trial_volcano_cataclysm",
+      "power": 135,
+      "cooldown_ms": 6800,
+      "rationale": "v4.2 fire move-lever centering (scale 1.337x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 80
+      }
+    },
+    {
+      "id": "earth_shale_bolt",
+      "power": 78,
+      "cooldown_ms": 2300,
+      "rationale": "v4.2 earth move-lever centering (scale 1.132x eDPS)."
+    },
+    {
+      "id": "earth_sovereign_tectonic_bastion",
+      "power": 91,
+      "cooldown_ms": 4600,
+      "rationale": "v4.2 earth move-lever centering (scale 1.132x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 69
+      }
+    },
+    {
+      "id": "earth_trial_cave_cataclysm",
+      "power": 121,
+      "cooldown_ms": 7200,
+      "rationale": "v4.2 earth move-lever centering (scale 1.132x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 74
+      }
+    },
+    {
+      "id": "earth_conduit_collapse",
+      "power": 129,
+      "cooldown_ms": 4000,
+      "rationale": "v4.2 earth move-lever centering (scale 1.132x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 44
+      }
+    },
+    {
+      "id": "ice_trial_ice_cap_surge",
+      "power": 120,
+      "cooldown_ms": 3350,
+      "rationale": "v4.2 ice move-lever centering (scale 1.245x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 50
+      }
+    },
+    {
+      "id": "ice_trial_ice_cap_cataclysm",
+      "power": 129,
+      "cooldown_ms": 6950,
+      "rationale": "v4.2 ice move-lever centering (scale 1.245x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 77
+      }
+    },
+    {
+      "id": "ice_tundra_expanse",
+      "power": 157,
+      "cooldown_ms": 3150,
+      "rationale": "v4.2 ice move-lever centering (scale 1.245x eDPS)."
+    },
+    {
+      "id": "ice_antler_javelin",
+      "power": 111,
+      "cooldown_ms": 3500,
+      "rationale": "v4.2 ice move-lever centering (scale 1.245x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 61
+      }
+    },
+    {
+      "id": "wind_jetstream_glide",
+      "power": 100,
+      "cooldown_ms": 3600,
+      "rationale": "v4.2 wind move-lever centering (scale 0.843x eDPS)."
+    },
+    {
+      "id": "wind_hurricane_sweep",
+      "power": 106,
+      "cooldown_ms": 4250,
+      "rationale": "v4.2 wind move-lever centering (scale 0.843x eDPS)."
+    },
+    {
+      "id": "wind_gale_claw",
+      "power": 39,
+      "cooldown_ms": 1500,
+      "rationale": "v4.2 wind move-lever centering (scale 0.843x eDPS)."
+    },
+    {
+      "id": "wind_zephyr_pierce",
+      "power": 39,
+      "cooldown_ms": 1500,
+      "rationale": "v4.2 wind move-lever centering (scale 0.843x eDPS)."
+    },
+    {
+      "id": "wind_trial_space_cataclysm",
+      "power": 100,
+      "cooldown_ms": 7950,
+      "rationale": "v4.2 wind move-lever centering (scale 0.843x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 65
+      }
+    },
+    {
+      "id": "wind_breeze_gust",
+      "power": 30,
+      "cooldown_ms": 2550,
+      "rationale": "v4.2 wind move-lever centering (scale 0.843x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 42
+      }
+    },
+    {
+      "id": "thunder_galloping_discharge",
+      "power": 165,
+      "cooldown_ms": 3450,
+      "rationale": "v4.2 thunder move-lever centering (scale 1.110x eDPS)."
+    },
+    {
+      "id": "thunder_trial_tower_cataclysm",
+      "power": 120,
+      "cooldown_ms": 7250,
+      "rationale": "v4.2 thunder move-lever centering (scale 1.110x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 73
+      }
+    },
+    {
+      "id": "thunder_airavata_astral_storm",
+      "power": 122,
+      "cooldown_ms": 4900,
+      "rationale": "v4.2 thunder move-lever centering (scale 1.110x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 68
+      }
+    },
+    {
+      "id": "light_chromatic_fan",
+      "power": 112,
+      "cooldown_ms": 3600,
+      "rationale": "v4.2 light move-lever centering (scale 1.010x eDPS)."
+    },
+    {
+      "id": "light_trial_temple_cataclysm",
+      "power": 113,
+      "cooldown_ms": 7450,
+      "rationale": "v4.2 light move-lever centering (scale 1.010x eDPS)."
+    },
+    {
+      "id": "shadow_entropy_wave",
+      "power": 165,
+      "cooldown_ms": 3450,
+      "rationale": "v4.2 shadow move-lever centering (scale 1.138x eDPS)."
+    },
+    {
+      "id": "shadow_trial_labyrinth_cataclysm",
+      "power": 122,
+      "cooldown_ms": 7150,
+      "rationale": "v4.2 shadow move-lever centering (scale 1.138x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 74
+      }
+    },
+    {
+      "id": "shadow_dusk_fang",
+      "power": 38,
+      "cooldown_ms": 1350,
+      "rationale": "v4.2 shadow move-lever centering (scale 1.138x eDPS).",
+      "effect_param_overrides": {
+        "buildup": 48
+      }
+    },
+    {
+      "id": "shadow_rigged_verdict",
+      "power": 148,
+      "cooldown_ms": 4600,
+      "rationale": "v4.2 shadow move-lever centering (scale 1.138x eDPS)."
+    }
+  ],
+  "trait_adjustments": [
+    {
+      "id": "trait_shadow_unfathomable_abyss",
+      "effect_param_overrides": {
+        "0": {
+          "delta": 12
+        },
+        "1": {
+          "delta": 12
+        },
+        "2": {
+          "delta": 10
+        }
+      },
+      "rationale": "Retain v2 mythic trait moderation."
+    },
+    {
+      "id": "trait_ice_glacial_sightline",
+      "trigger_param_overrides": {
+        "percent": 45
+      },
+      "effect_param_overrides": {
+        "0": {
+          "delta": 24
+        },
+        "1": {
+          "delta": 40
+        },
+        "2": {
+          "delta": 24
+        }
+      },
+      "rationale": "Rescue 3-star trait (11.59% baseline / 15.94% v2): lower on_hp_above threshold 70%->45% and boost accuracy/crit_dmg/mastery."
+    },
+    {
+      "id": "trait_trial_ice_cap_dominion",
+      "trigger_param_overrides": {
+        "percent": 65
+      },
+      "effect_param_overrides": {
+        "0": {
+          "delta": 24
+        },
+        "1": {
+          "delta": 32
+        }
+      },
+      "rationale": "Polish 2-star Ice Trial Boss trait (17.06% baseline / 42.07% v2): widen on_hp_below threshold 50%->65% and lift mastery/frostbite resist."
+    },
+    {
+      "id": "trait_wood_verdant_rebirth",
+      "trigger_param_overrides": {
+        "percent": 65,
+        "duration_ms": 6000
+      },
+      "effect_param_overrides": {
+        "0": {
+          "percent": 26
+        },
+        "1": {
+          "delta": 26
+        },
+        "2": {
+          "delta": 30
+        }
+      },
+      "rationale": "Rescue 3-star trait (18.83% baseline / 22.39% v2): trigger earlier (55%->65% HP), extend duration 5->6s, boost heal 16%->26% and resists."
+    },
+    {
+      "id": "trait_water_fluid_stance",
+      "effect_param_overrides": {
+        "0": {
+          "delta": 28
+        },
+        "1": {
+          "delta": -6
+        }
+      },
+      "rationale": "Rescue 2-star always-on trait (20.97% baseline / 19.32% v2): raise evasion 19%->28% and soften thunder resist penalty -15->-6."
+    },
+    {
+      "id": "trait_trial_deep_sea_dominion",
+      "trigger_param_overrides": {
+        "percent": 65
+      },
+      "effect_param_overrides": {
+        "0": {
+          "delta": 28
+        },
+        "1": {
+          "delta": 35
+        }
+      },
+      "rationale": "Rescue 2-star Water Trial Boss trait (23.70% baseline / 27.48% v2): widen on_hp_below threshold 50%->65% and lift water mastery/soaked resist."
+    },
+    {
+      "id": "trait_thunder_storm_gallop",
+      "trigger_param_overrides": {
+        "duration_ms": 5000
+      },
+      "effect_param_overrides": {
+        "0": {
+          "delta": 32
+        },
+        "1": {
+          "delta": 24
+        }
+      },
+      "rationale": "Rescue 3-star on_hit_taken trait (25.23% baseline / 15.15% v2): extend duration 3->5s and boost mastery/speed buff."
+    },
+    {
+      "id": "trait_ice_permafrost_shell",
+      "effect_param_overrides": {
+        "0": {
+          "delta": 28
+        },
+        "1": {
+          "delta": -4
+        }
+      },
+      "rationale": "Rescue 1-star trait (24.04% v2): increase ice resist 20->28 and soften self move-speed penalty -10->-4."
+    }
+  ],
+  "notes": [
+    "Replaces v4.1's naive resist-pool zero-sum compensation (which inverted element ranks: wind 66.77%, light 62.95%, ice 38.18%, fire 38.75%, earth 39.11%, wood 42.04% -> 28.59% dual-seed mean gap) because at LV50 hp/stats scale down (hp x0.3125 + 600 flat, atk/def/speed x60/110) while +5 resist/share is unscaled and hits both damage and ailment buildup.",
+    "Uses move power, cooldown_ms, and ailment buildup as the primary element-balancing lever (all 53 move adjustments within [-11%, +21%] power scale, with backup high-DPS moves matched to prevent build_loadout escape).",
+    "Uses zero-sum intra-pool stat shifts (d_stats == 0) and tiny reverse-sign resist recoveries (d_stats in {-6}, d_resist in {+6}, moving res_sum < 1000 creatures closer to base) for <25% WR adult outliers; zero creature_element_adjustments.",
+    "Verified materialized onto cleaned Data/_catalog/ (334 creatures, 89 adults, 361 moves, 175 traits) via tools/validate_data.py: 0 error(s), 0 warning(s).",
+    "Localization rule: shadow -> 影 (0 forbidden legacy-shadow term occurrences).",
+    "Pending user confirmation before promoting stat/move tuning into Data/_catalog/ and re-importing Assets/_Project/Data/."
+  ],
+  "verification_metrics": {
+    "catalog_scope": {
+      "total_creatures": 334,
+      "adult_creatures": 89,
+      "total_moves": 361,
+      "total_traits": 175,
+      "duels_per_seed": 20000,
+      "total_duels": 40000,
+      "level": 50,
+      "stage": "adult",
+      "include_mythic": true,
+      "catalog_validate_errors": 0,
+      "materialized_validate_errors": 0
+    },
+    "clean_baseline": {
+      "seed_42_gap_percent": 12.28,
+      "seed_42_std_dev_percent": 3.86,
+      "seed_42_top": "wind (57.06%)",
+      "seed_42_bottom": "fire (44.78%)",
+      "seed_20261214_gap_percent": 11.03,
+      "seed_20261214_std_dev_percent": 3.7,
+      "seed_20261214_top": "wind (55.78%)",
+      "seed_20261214_bottom": "fire (44.75%)",
+      "dual_seed_mean_wr_gap_percent": 11.65,
+      "dual_seed_avg_of_gaps_percent": 11.65,
+      "dual_seed_mean_top": "wind (56.42%)",
+      "dual_seed_mean_bottom": "fire (44.77%)"
+    },
+    "v4_1_resist_pool_zero_sum": {
+      "seed_42_gap_percent": 28.34,
+      "seed_42_std_dev_percent": 9.64,
+      "seed_42_top": "wind (66.67%)",
+      "seed_42_bottom": "earth (38.33%)",
+      "seed_20261214_gap_percent": 29.28,
+      "seed_20261214_std_dev_percent": 10.02,
+      "seed_20261214_top": "wind (66.86%)",
+      "seed_20261214_bottom": "ice (37.58%)",
+      "dual_seed_mean_wr_gap_percent": 28.59,
+      "dual_seed_avg_of_gaps_percent": 28.81,
+      "dual_seed_mean_top": "wind (66.77%)",
+      "dual_seed_mean_bottom": "ice (38.18%)"
+    },
+    "v4_2_move_lever_zero_sum": {
+      "seed_42_gap_percent": 3.92,
+      "seed_42_std_dev_percent": 1.2,
+      "seed_42_top": "metal (52.25%)",
+      "seed_42_bottom": "wood (48.33%)",
+      "seed_20261214_gap_percent": 3.47,
+      "seed_20261214_std_dev_percent": 0.98,
+      "seed_20261214_top": "metal (52.58%)",
+      "seed_20261214_bottom": "water (49.11%)",
+      "dual_seed_mean_wr_gap_percent": 3.34,
+      "dual_seed_avg_of_gaps_percent": 3.7,
+      "dual_seed_mean_top": "metal (52.41%)",
+      "dual_seed_mean_bottom": "wood (49.07%)",
+      "passes_hard_cap_under_10_percent": true,
+      "passes_both_seeds_under_5_percent": true,
+      "passes_dual_seed_mean_under_5_percent": true,
+      "per_element_win_rates": {
+        "metal": {
+          "seed_42": 52.25,
+          "seed_20261214": 52.58,
+          "mean": 52.41
+        },
+        "earth": {
+          "seed_42": 51.25,
+          "seed_20261214": 49.72,
+          "mean": 50.48
+        },
+        "thunder": {
+          "seed_42": 50.28,
+          "seed_20261214": 50.33,
+          "mean": 50.3
+        },
+        "ice": {
+          "seed_42": 50.72,
+          "seed_20261214": 49.28,
+          "mean": 50.0
+        },
+        "light": {
+          "seed_42": 50.58,
+          "seed_20261214": 49.19,
+          "mean": 49.88
+        },
+        "wind": {
+          "seed_42": 48.53,
+          "seed_20261214": 50.69,
+          "mean": 49.61
+        },
+        "fire": {
+          "seed_42": 49.36,
+          "seed_20261214": 49.69,
+          "mean": 49.52
+        },
+        "water": {
+          "seed_42": 49.86,
+          "seed_20261214": 49.11,
+          "mean": 49.48
+        },
+        "shadow": {
+          "seed_42": 48.83,
+          "seed_20261214": 49.58,
+          "mean": 49.2
+        },
+        "wood": {
+          "seed_42": 48.33,
+          "seed_20261214": 49.81,
+          "mean": 49.07
+        }
+      }
+    },
+    "outlier_diagnostic_89x40x2": {
+      "baseline_adults_lt_25_mean": 11,
+      "v4_2_adults_lt_25_mean": 7,
+      "baseline_moves_lt_25_either_seed": 9,
+      "v4_2_moves_lt_25_either_seed": 5,
+      "baseline_traits_lt_25_either_seed": 12,
+      "v4_2_traits_lt_25_either_seed": 6
+    },
+    "shadow_localization_rule": "shadow -> 影 (0 forbidden legacy-shadow term occurrences)"
+  }
+}

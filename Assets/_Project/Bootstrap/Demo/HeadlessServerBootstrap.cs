@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Cosmimera.Net;
 using Cosmimera.Net.Api;
@@ -27,6 +28,10 @@ namespace Cosmimera.Bootstrap.Demo
         private LanDiscoveryHost _beacon;
         private ServerAdminCommandMachine _adminMachine;
         private ReconnectSnapshotHostStore _reconnectStore;
+        private AuthoritativeDungeonSyncHost _dungeonSyncHost;
+        private readonly List<DungeonSyncDiff> _dungeonDiffBuffer = new List<DungeonSyncDiff>(8);
+        private long _serverTick;
+        private long _serverTimeMs;
         private float _beaconTimer;
 
         /// <summary>Active headless room host (null when not running as dedicated server).</summary>
@@ -40,6 +45,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Active JIP/reconnect authoritative snapshot store.</summary>
         /// <remarks>Pre: none. Post: non-null while server is running. Side effects: none.</remarks>
         public ReconnectSnapshotHostStore ReconnectStore => _reconnectStore;
+
+        /// <summary>Active P3-62 authoritative dungeon sync host.</summary>
+        /// <remarks>Pre: none. Post: non-null while server is running. Side effects: none.</remarks>
+        public AuthoritativeDungeonSyncHost DungeonSyncHost => _dungeonSyncHost;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoStartIfHeadless()
@@ -101,6 +110,8 @@ namespace Cosmimera.Bootstrap.Demo
                 dataHash ?? string.Empty);
             _reconnectStore = new ReconnectSnapshotHostStore(config.PlanetSeed);
             _host.AttachReconnectStore(_reconnectStore);
+            _dungeonSyncHost = new AuthoritativeDungeonSyncHost(config.PlanetSeed, RoomDungeonPlanner.GeneratorVersion);
+            _host.AttachDungeonSyncHost(_dungeonSyncHost);
 
             if (config.DiscoveryPort > 0)
             {
@@ -142,6 +153,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             _reconnectStore = new ReconnectSnapshotHostStore(config.SeedRotation.InitialSeed);
             _host.AttachReconnectStore(_reconnectStore);
+            _dungeonSyncHost = new AuthoritativeDungeonSyncHost(config.SeedRotation.InitialSeed, RoomDungeonPlanner.GeneratorVersion);
+            _host.AttachDungeonSyncHost(_dungeonSyncHost);
 
             if (config.DiscoveryPort > 0)
             {
@@ -207,6 +220,24 @@ namespace Cosmimera.Bootstrap.Demo
             if (_host == null)
             {
                 return;
+            }
+
+            long deltaMs = Math.Max(1L, (long)Math.Round(Time.unscaledDeltaTime * 1000f));
+            if (_dungeonSyncHost != null)
+            {
+                _serverTick = Math.Max(_serverTick + 1L, _dungeonSyncHost.CurrentServerTick);
+                _serverTimeMs = Math.Max(_serverTimeMs + deltaMs, _dungeonSyncHost.CurrentServerTimeMs);
+                _dungeonDiffBuffer.Clear();
+                _dungeonSyncHost.AdvanceClock(_serverTick, _serverTimeMs, _dungeonDiffBuffer);
+                for (int i = 0; i < _dungeonDiffBuffer.Count; i++)
+                {
+                    _host.BroadcastDungeonDiff(_dungeonDiffBuffer[i]);
+                }
+            }
+            else
+            {
+                _serverTick++;
+                _serverTimeMs += deltaMs;
             }
 
             _host.Poll();

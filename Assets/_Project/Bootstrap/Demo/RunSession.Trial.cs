@@ -335,6 +335,8 @@ namespace Cosmimera.Bootstrap.Demo
                 trial.Audio = _dungeonAudio;
                 trial.InteriorDressed = true;
             }
+
+            RegisterActiveTrialDungeonSync();
         }
 
         // REQ: docs/design/lobby-meta.md#地球大廳 — the fixed lobby planet hosts all 10 advanced terrain wonders and
@@ -499,6 +501,9 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _trial.OuterSeal.SetActive(_surface.MazeOuterSealed);
             }
+
+            NotifyDungeonSwitchState(ArenaSealSwitchId, !arena, true);
+            NotifyDungeonSwitchState(OuterSealSwitchId, !outerBlocked, true);
         }
 
         private bool HasDepartureBadge(string terrainId)
@@ -1016,6 +1021,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             MoveThroughTrialGate(_trial.Geometry.Arrival);
+            RegisterActiveTrialDungeonSync();
+            CaptureDungeonPreBattleCheckpoint(PreDungeonCheckpointId);
         }
 
         // REQ: combat-feel.md#地城氛圍, planet-world.md#進階地形地城 牆與頂的美術 — built on the first entry, under the
@@ -1537,6 +1544,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void StartTrialFinal()
         {
             TryEmitCheckpoint(SaveCheckpointKind.RandomPreDungeonBoss);
+            CaptureDungeonPreBattleCheckpoint(PreBossCheckpointId);
             float3 player = PlayerPosition();
             RefillField(player);
 
@@ -1708,6 +1716,15 @@ namespace Cosmimera.Bootstrap.Demo
             _characterAnimDriver?.TriggerDefeated();
             _trial.MasterStride?.SetPoseMode(NpcPoseMode.Idle);
             _trial.MasterStride?.TriggerAction(NpcAction.Victory);
+            if (_dungeonSyncHost != null && _trial != null)
+            {
+                RestoreDungeonPreBattleCheckpoint(PreBossCheckpointId);
+                if (_dungeonSyncHost.TryGetSnapshot(_trial.Spec.Id, DungeonSyncRoomId, out _) &&
+                    _trial.Progress.Step < TrialStep.GuardDefeated)
+                {
+                    RestoreDungeonPreBattleCheckpoint(PreDungeonCheckpointId);
+                }
+            }
             if (_trial.Maze)
             {
                 MoveThroughTrialGate(_trial.ReturnDir);

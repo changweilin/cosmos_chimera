@@ -69,6 +69,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 else if (WorldObjects.IsDungeonProp(ev.ObjectId))
                 {
+                    NotifyDungeonPropDestroyed(ev.ObjectId);
                     // REQ: P3-07, Q-W3 — breaking a RoomDungeon treasure chest rolls tiered elite loot drops.
                     if (_trial != null && _trial.TreasurePropIds.Remove(ev.ObjectId))
                     {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cosmimera.Core.Random;
 using Cosmimera.WorldGen;
 using NUnit.Framework;
 
@@ -10,17 +11,17 @@ namespace Cosmimera.WorldGen.Tests.EditMode
         [Test]
         public void Fixed_seed_pcg32_replays_identical_sequences()
         {
-            var a = new DungeonWave2Pcg32(0x170C2E9DUL, 57UL);
-            var b = new DungeonWave2Pcg32(0x170C2E9DUL, 57UL);
-            var c = new DungeonWave2Pcg32(0x170C2E9DUL, 58UL);
+            var a = new Pcg32(0x170C2E9DUL, 57UL);
+            var b = new Pcg32(0x170C2E9DUL, 57UL);
+            var c = new Pcg32(0x170C2E9DUL, 58UL);
 
             for (int i = 0; i < 16; i++)
             {
                 Assert.That(a.NextUInt(), Is.EqualTo(b.NextUInt()));
             }
 
-            Assert.That(a.NextIntInclusive(0, 100), Is.InRange(0, 100));
-            Assert.That(new DungeonWave2Pcg32(0x170C2E9DUL, 57UL).NextUInt(), Is.Not.EqualTo(c.NextUInt()));
+            Assert.That(a.NextInt(0, 101), Is.InRange(0, 100));
+            Assert.That(new Pcg32(0x170C2E9DUL, 57UL).NextUInt(), Is.Not.EqualTo(c.NextUInt()));
         }
 
         [Test]

@@ -116,6 +116,8 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
             }
+
+            TickDungeonSync();
         }
 
         private void DisposeMultiplayerRoom()
@@ -133,6 +135,9 @@ namespace Cosmimera.Bootstrap.Demo
             _netReconnectClient = null;
             _netCoopBattle = null;
             _netArenaMatch = null;
+            _dungeonSyncClient = null;
+            _dungeonSyncClientHooked = false;
+            _dungeonSyncRequestedForCurrentTrial = false;
             _netLaunchHandled = false;
             _netArenaReadyLocal = false;
         }
@@ -234,6 +239,10 @@ namespace Cosmimera.Bootstrap.Demo
             // P6-07: Authoritative JIP/reconnect snapshot store.
             _netReconnectHost = new ReconnectSnapshotHostStore(planetSeed);
             _netHost.AttachReconnectStore(_netReconnectHost);
+
+            // P3-62: Authoritative dungeon hazard/destructible/switch sync host.
+            EnsureLocalDungeonSyncHost();
+            _netHost.AttachDungeonSyncHost(_dungeonSyncHost);
 
             // P6-05: 4-player Arena PvP match state machine (allowed even inside settlement safe zones per multiplayer.md).
             if (mode == RoomGameMode.ArenaPvp)

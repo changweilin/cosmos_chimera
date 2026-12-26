@@ -518,5 +518,35 @@ namespace Cosmimera.Combat.Tests
             Assert.AreSame(Ice, env.Ice);
             Assert.AreSame(Charcoal, env.Ground(Element.Fire));
         }
+
+        [Test]
+        public void Authoritative_destroy_and_restore_are_idempotent_and_allow_reregister()
+        {
+            DestructibleTable t = Table();
+            int i = t.Register(42, Composition.Of(Wood), 1000, float3.zero);
+            t.ApplyHit(i, Element.Fire, 10, 0, 0);
+            Assert.IsTrue(t.IsBurning(i));
+
+            t.MarkDestroyedAuthoritatively(42, DestroyCause.Burnt);
+            Assert.IsTrue(t.IsDestroyed(42));
+            Assert.AreEqual(0, t.Hp(i));
+            Assert.IsFalse(t.IsBurning(i));
+            Assert.AreEqual(DestroyCause.Burnt, t.CauseOf(i));
+
+            // Idempotent destroy on unloaded id also blocks Register until restored.
+            t.MarkDestroyedAuthoritatively(99);
+            Assert.IsTrue(t.IsDestroyed(99));
+            Assert.AreEqual(-1, t.Register(99, Composition.Of(Wood), 100, float3.zero));
+
+            Assert.IsTrue(t.RestoreAuthoritatively(42));
+            Assert.IsFalse(t.IsDestroyed(42));
+            Assert.AreEqual(t.MaxHp(i), t.Hp(i));
+            Assert.IsFalse(t.IsBurning(i));
+            Assert.IsFalse(t.RestoreAuthoritatively(42));
+
+            Assert.IsTrue(t.RestoreAuthoritatively(99));
+            Assert.IsFalse(t.RestoreAuthoritatively(99));
+            Assert.GreaterOrEqual(t.Register(99, Composition.Of(Wood), 100, float3.zero), 0);
+        }
     }
 }

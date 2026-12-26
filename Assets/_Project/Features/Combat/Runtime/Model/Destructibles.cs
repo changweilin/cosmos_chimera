@@ -229,6 +229,58 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: stable once true. Side effects: none.</remarks>
         public bool IsDestroyed(long id) => _destroyed.Contains(id);
 
+        /// <summary>Authoritatively marks <paramref name="id"/> as destroyed during network sync or reload reconciliation (P3-62).</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: IsDestroyed(id) is true; if a slot exists for id, Hp == 0, Burning == false, Destroyed == true, and Cause == cause.
+        /// Side effects: adds id to destroyed set and updates existing slot when present. Idempotent.
+        /// </remarks>
+        public void MarkDestroyedAuthoritatively(long id, DestroyCause cause = DestroyCause.Damage)
+        {
+            _destroyed.Add(id);
+            if (_byId.TryGetValue(id, out int idx))
+            {
+                Slot s = _slots[idx];
+                s.Hp = 0;
+                s.Burning = false;
+                s.Destroyed = true;
+                s.Cause = cause;
+                _slots[idx] = s;
+            }
+        }
+
+        /// <summary>Authoritatively restores <paramref name="id"/> to intact full-HP state during pre-battle checkpoint reload (P3-62).</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: IsDestroyed(id) is false; if a slot exists for id, Hp == MaxHp, Destroyed == false, and transient statuses are cleared.
+        ///       Returns true iff id was previously marked destroyed or had a destroyed slot.
+        /// Side effects: removes id from destroyed set and resets existing slot when present. Idempotent.
+        /// </remarks>
+        public bool RestoreAuthoritatively(long id)
+        {
+            bool changed = _destroyed.Remove(id);
+            if (_byId.TryGetValue(id, out int idx))
+            {
+                Slot s = _slots[idx];
+                if (s.Destroyed)
+                {
+                    changed = true;
+                }
+
+                s.Destroyed = false;
+                s.Hp = s.MaxHp;
+                s.Burning = false;
+                s.NextBurnTickMs = 0L;
+                s.FrozenUntilMs = 0L;
+                s.WetUntilMs = 0L;
+                s.BuriedUntilMs = 0L;
+                s.MudCoated = false;
+                _slots[idx] = s;
+            }
+
+            return changed;
+        }
+
         /// <summary>Id of slot <paramref name="index"/>.</summary>
         /// <remarks>Pre: 0 &lt;= index &lt; Count. Post: the registered id. Side effects: none.</remarks>
         public long IdOf(int index) => Get(index).Id;
