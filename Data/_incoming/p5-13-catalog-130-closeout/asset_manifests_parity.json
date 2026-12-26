@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.0",
+  "task_id": "P5-13-CATALOG-130-AND-LOCOMOTION-CLOSEOUT",
+  "closeout_report_ref": {
+    "task_id": "P5-12-13-VILLAIN-CATALOG-CLOSEOUT",
+    "game_base_commit": "8e31ce9a",
+    "drive_outbox_rev_updated": 71,
+    "black_hole_19_lines": {
+      "status": "PASS_0_MISSING_DIRS",
+      "audited_general_lines": 12,
+      "leader_symbolic_lines": 5,
+      "extra_expansion_lines": 2,
+      "total_verified_in_drive": 19,
+      "sm02_promoted_lines": 12,
+      "sm02_pending_promotion_lines": [
+        "line_shadow_obsidian_king",
+        "line_fire_vanguard_boar",
+        "line_earth_standard_stamp",
+        "line_water_abyssal_kraken",
+        "line_wind_cipher_chameleon",
+        "line_earth_yoke_steed",
+        "line_wind_chorus_sheep"
+      ],
+      "sm02_pending_promotion_data_delivered_revs": [
+        65,
+        66,
+        69,
+        71
+      ]
+    },
+    "pa26_sm02_summary": {
+      "base_commit": "83c06935",
+      "craft_materials": 43,
+      "craft_items": 792,
+      "craft_recipes": 792,
+      "p5_10_trial_boss_draft_creatures": 40,
+      "p5_14_anvil_rhino_creatures": 4,
+      "validate_data_errors": 0,
+      "validate_data_warnings": 0,
+      "pytest_passed": 154,
+      "base_commit_note": "Historical SM-02/PA-26 verification baseline commit (game_base_commit is 8e31ce9a)."
+    }
+  },
+  "manifests": {
+    "line_metal_anvil_rhino": {
+      "spec": "cosmimera-art-task/1",
+      "task_id": "P5-12-A2-line_metal_anvil_rhino",
+      "task_type": "model-rig",
+      "subject_id": "line_metal_anvil_rhino",
+      "produced_by": "cosmos_chimera_forge_prompt_to_3d",
+      "policy": "POLICY-3D-PIPELINE-20261215",
+      "verified_at": "2026-12-21T10:50:10+08:00",
+      "rig_conventions": {
+        "rig_type": "unity_generic",
+        "sockets": [
+          "Socket_Core_FX",
+          "Socket_EggCore",
+          "Socket_Front",
+          "Socket_Ground_FX",
+          "Socket_Head",
+          "Socket_Mouth",
+          "Socket_PetTouch",
+          "Socket_Weapon_L",
+          "Socket_Weapon_R"
+        ],
+        "weapon_meshes": 0,
+        "animations_per_form": 10
+      },
+      "files": [
+        {
+          "path": "line_metal_anvil_rhino_model_form1.glb",
+          "kind": "model",
+          "level": "L2",
+          "bytes": 464748
+        },
+        {
+          "path": "line_metal_anvil_rhino_model_form2.glb",
+          "kind": "model",
+          "level": "L2",
+          "bytes": 614308
+        },
+        {
+          "path": "line_metal_anvil_rhino_model_form3.glb",
+          "kind": "model",
+          "level": "L2",
+          "bytes": 828016
+        },
+        {
+          "path": "line_metal_anvil_rhino_model_form4.glb",
+          "kind": "model",
+          "level": "L2",
+          "bytes": 1214000
+        },
+        {
+          "path": "line_metal_anvil_rhino_anim_form1.gif",
+          "kind": "preview_gif",
+          "level": "L2",
+          "bytes": 938223
+        },
+        {
+          "path": "line_metal_anvil_rhino_anim_form2.gif",
+          "kind": "preview_gif",
+          "level": "L2",
+          "bytes": 980441
+        },
+        {
+          "path": "line_metal_anvil_rhino_anim_form3.gif",
+          "kind": "preview_gif",
+          "level": "L2",
+          "bytes": 1025192
+        },
+        {
+          "path": "line_metal_anvil_rhino_anim_form4.gif",
+          "kind": "preview_gif",
+          "level": "L2",
+          "bytes": 966431
+        },
+        {
+          "path": "line_metal_anvil_rhino.prompt.md",
+          "kind": "design_prompt",
+          "level": "L1"
+        },
+        {
+          "path": "line_metal_anvil_rhino_wiki.md",
+          "kind": "wiki",
+          "level": "L1"
+        },
+        {
+          "path": "line_metal_anvil_rhino_model.py",
+          "kind": "build_script",
+          "level": "L2",
+          "bytes": 94744
+        }
+      ],
+      "missing": [],
+      "notes": "P5-12-A2 binary GLB socket standardization completed 2026-12-21: 9/9 canonical sockets verified (F1-F4 root & style05 renamed Socket_LeftFoot/RightFoot -> Socket_Weapon_L/R and added Socket_PetTouch under Head), 0 weapon meshes, 10 animations per form, BIN chunks preserved byte-for-byte."
+    },
+    "line_shadow_needlebat": {
+      "spec": "cosmimera-art-task/1",
+      "task_id": "AUD-05-line_shadow_needlebat",
+      "task_type": "model-rig",
+      "subject_id": "line_shadow_needlebat",
+      "produced_by": "cosmos_chimera_forge_prompt_to_3d",
+      "policy": "POLICY-3D-PIPELINE-20261215",
+      "verified_at": "2026-12-19T18:30:00+08:00",
+      "rig_conventions": {
+        "rig_type": "unity_generic",
+        "sockets": [
+          "Socket_Core_FX",
+          "Socket_EggCore",
+          "Socket_Front",
+          "Socket_Ground_FX",
+          "Socket_Head",
+          "Socket_Mouth",
+          "Socket_PetTouch",
+          "Socket_Weapon_L",
+          "Socket_Weapon_R"
+        ],
+        "weapon_meshes": 0,
+        "animations_per_form": 10
+      },
+      "files": [
+        {
+          "path": "line_shadow_needlebat_model_form1.glb",
+          "kind": "model",
+          "level": "L2",
+          "bytes": 515736
+        },
+        {
+          "path": "line_shadow_needlebat_model_form2.glb",
+          "kind": "model",
+          "level": "L2",
+          "bytes": 692616
+        },
+        {
+          "path": "line_shadow_needlebat_model_form3.glb",
+          "kind": "model",
+          "level": "L2",
+          "bytes": 912628
+        },
+        {
+          "path": "line_shadow_needlebat_model_form4.glb",
+          "kind": "model",
+          "level": "L2",
+          "bytes": 1430152
+        },
+        {
+          "path": "line_shadow_needlebat_form1_4in1.gif",
+          "kind": "preview_gif",
+          "level": "L2"
+        },
+        {
+          "path": "line_shadow_needlebat_form2_4in1.gif",
+          "kind": "preview_gif",
+          "level": "L2"
+        },
+        {
+          "path": "line_shadow_needlebat_form3_4in1.gif",
+          "kind": "preview_gif",
+          "level": "L2"
+        },
+        {
+          "path": "line_shadow_needlebat_form4_4in1.gif",
+          "kind": "preview_gif",
+          "level": "L2"
+        }
+      ],
+      "missing": [],
+      "notes": "Binary GLB audit verified 9/9 required sockets (7 body + 2 empty weapon sockets), 0 weapon meshes, 10 animations per form. Scoring Sheet row 132: 87.4 Grade A P3."
+    }
+  }
+}

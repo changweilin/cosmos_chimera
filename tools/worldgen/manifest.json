@@ -1,0 +1,40 @@
+{
+  "task_id": "P3-49-BIOME-OVERLAP-REPORT-TOOL",
+  "baseline_commit": "170c2e9d",
+  "date": "2026-12-26",
+  "pytest": {
+    "passed": 8,
+    "failed": 0
+  },
+  "pairs_evaluated": 276,
+  "dual_layer_flagged": 5,
+  "canopy_only_flagged": 3,
+  "understory_only_flagged": 22,
+  "files": [
+    {
+      "file": "p3_49_biome_overlap_report.py",
+      "unity_target": "tools/worldgen/p3_49_biome_overlap_report.py",
+      "size_bytes": 32452,
+      "sha256": "440dceca0d510e049390f88e6ac7aeb1a8d22d839b685f36b21f5d9b38a253c4"
+    },
+    {
+      "file": "test_p3_49_biome_overlap_report.py",
+      "unity_target": "tools/tests/test_p3_49_biome_overlap_report.py",
+      "size_bytes": 5531,
+      "sha256": "0dacd90d252010c0afeaf5d43374799b0f6631cfcf218ebe1584c09ba01c7e27"
+    },
+    {
+      "file": "p3_49_biome_overlap_report.json",
+      "unity_target": "docs/audits/p3_49_biome_overlap_report.json",
+      "size_bytes": 346271,
+      "sha256": "7abaa4adb3e15d2ebc754f4b4a48b409935d54d6da7915afbf274acbc893a7fe"
+    },
+    {
+      "file": "p3_49_biome_overlap_report.md",
+      "unity_target": "docs/audits/p3_49_biome_overlap_report.md",
+      "size_bytes": 11217,
+      "sha256": "a90f61571f8ab954f6a109118a2accf7ce4de6ac2543983050d88f182aea1ca2"
+    }
+  ],
+  "missing": []
+}

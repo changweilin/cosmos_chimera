@@ -1,0 +1,771 @@
+{
+  "schema_version": "1.1",
+  "task_id": "P5-05-MOVES-TRAITS",
+  "spec_ref": "move.schema.json / trait.schema.json / combat.md",
+  "baseline_commit": "1f9a3a11",
+  "generated_at": "2026-12-14",
+  "status": "草稿待平衡驗證",
+  "languages": [
+    "zh-TW",
+    "en",
+    "ja"
+  ],
+  "counts": {
+    "active_moves": 30,
+    "passive_traits": 20
+  },
+  "active_moves": [
+    {
+      "id": "metal_rivet_shatter",
+      "element": "metal",
+      "star": 1,
+      "name": {
+        "zh-TW": "鉚釘震裂斬",
+        "en": "Rivet-Shatter Cleave",
+        "ja": "リベット破砕斬"
+      },
+      "description": {
+        "zh-TW": "以重刃猛鑿敵甲接縫，造成金屬性外傷並削弱目標的失衡槽上限。",
+        "en": "Drives a heavy blade into armor seams, dealing metal slash damage and lowering target stagger capacity.",
+        "ja": "重刃を装甲の継ぎ目へ叩き込み、金属性ダメージとともに敵の体勢上限を削る。"
+      }
+    },
+    {
+      "id": "metal_aegis_temper",
+      "element": "metal",
+      "star": 1,
+      "name": {
+        "zh-TW": "精鋼淬盾",
+        "en": "Aegis Tempering",
+        "ja": "精鋼の盾焼き入れ"
+      },
+      "description": {
+        "zh-TW": "以金氣為指定隊友強化護盾與架勢，短時間內提高其格擋減免率。",
+        "en": "Tempers an ally's guard with metallic resonance, boosting their block damage reduction.",
+        "ja": "金の気で味方の守りを焼き入れ、一定時間そのガード軽減率を引き上げる。"
+      }
+    },
+    {
+      "id": "metal_overclock_rend",
+      "element": "metal",
+      "star": 2,
+      "name": {
+        "zh-TW": "過載裂鋼橫掃",
+        "en": "Overclock Steel Rend",
+        "ja": "過負荷・裂鋼薙ぎ"
+      },
+      "description": {
+        "zh-TW": "消耗少量生命高速過載橫斬，爆發高威力金傷並提升自身暴擊率，但暫時降低火抗。",
+        "en": "Spends a small share of HP for a ferocious steel sweep, raising own crit rate at the cost of fire resistance.",
+        "ja": "HPをわずかに消費して過負荷の横薙ぎを放ち、火耐性を代償に自身の会心率を高める。"
+      }
+    },
+    {
+      "id": "wood_burl_bastion",
+      "element": "wood",
+      "star": 1,
+      "name": {
+        "zh-TW": "盤根護幹",
+        "en": "Burl-Root Bastion",
+        "ja": "盤根の護幹"
+      },
+      "description": {
+        "zh-TW": "以堅韌樹瘤與根脈穩固指定隊友下盤，短時間內提高其失衡槽容量。",
+        "en": "Anchors an ally with dense root fibers, expanding their stagger gauge capacity.",
+        "ja": "強靭な根脈で味方の足元を支え、一定時間その失衡ゲージ上限を拡張する。"
+      }
+    },
+    {
+      "id": "wood_resin_snare_shot",
+      "element": "wood",
+      "star": 1,
+      "name": {
+        "zh-TW": "松脂黏棘箭",
+        "en": "Resin-Briar Bolt",
+        "ja": "松脂の棘矢"
+      },
+      "description": {
+        "zh-TW": "發射裹滿黏稠松脂的尖棘箭貫穿中距目標，並削弱對方的格擋減免率。",
+        "en": "Fires a resin-coated thorn bolt at mid-range, piercing targets and impairing their block reduction.",
+        "ja": "粘着性の高い松脂を纏う棘矢を放ち、中距離の敵を貫いてガード軽減率を落とす。"
+      }
+    },
+    {
+      "id": "wood_heartwood_pulse",
+      "element": "wood",
+      "star": 2,
+      "name": {
+        "zh-TW": "心材震脈波",
+        "en": "Heartwood Tremor Pulse",
+        "ja": "心材の震脈波"
+      },
+      "description": {
+        "zh-TW": "於中距目標處引爆深層林脈震波，造成木屬性內傷並大幅降低敵方劇毒抗性。",
+        "en": "Detonates a deep root shockwave at mid-range, dealing internal wood damage and lowering toxin resistance.",
+        "ja": "中距離の目標地点で深い林脈の震波を炸裂させ、敵の毒耐性を大きく低下させる。"
+      }
+    },
+    {
+      "id": "water_kelp_salve",
+      "element": "water",
+      "star": 1,
+      "name": {
+        "zh-TW": "海藻潤護膜",
+        "en": "Kelp-Mist Salve",
+        "ja": "海藻の潤護膜"
+      },
+      "description": {
+        "zh-TW": "以清涼海藻水霧包覆指定隊友，大幅強化其對灼燒異常的抵抗力。",
+        "en": "Wraps an ally in cooling kelp mist, sharply raising their resistance against burn buildup.",
+        "ja": "涼やかな海藻の水霧で味方を包み、一定時間その火傷耐性を大きく高める。"
+      }
+    },
+    {
+      "id": "water_pressure_shear",
+      "element": "water",
+      "star": 1,
+      "name": {
+        "zh-TW": "高壓水剪扇",
+        "en": "Hydro-Shear Fan",
+        "ja": "高圧水剪ファン"
+      },
+      "description": {
+        "zh-TW": "噴射高壓扇形水刃切割中距敵陣，並壓制目標的暴擊傷害倍率。",
+        "en": "Fans pressurized water blades across mid-range foes, dampening their critical damage output.",
+        "ja": "高圧の扇状水刃で中距離を切り裂き、相手の会心ダメージ倍率を抑え込む。"
+      }
+    },
+    {
+      "id": "water_abyssal_undertow",
+      "element": "water",
+      "star": 2,
+      "name": {
+        "zh-TW": "深海暗湧墜",
+        "en": "Abyssal Undertow Drop",
+        "ja": "深海暗流ドロップ"
+      },
+      "description": {
+        "zh-TW": "朝遠距落點拋擲高密深海壓水球，震散敵人重心並降低其失衡槽容量。",
+        "en": "Lobs a dense deep-sea pressure sphere at long range, shaking enemy footing and reducing stagger capacity.",
+        "ja": "遠距離へ高圧の深海水球を落とし、敵の体勢を崩して失衡ゲージ上限を削る。"
+      }
+    },
+    {
+      "id": "fire_kiln_overheat",
+      "element": "fire",
+      "star": 1,
+      "name": {
+        "zh-TW": "窯心過熱態",
+        "en": "Kiln-Core Overheat",
+        "ja": "窯心オーバーヒート"
+      },
+      "description": {
+        "zh-TW": "燃燒少量自身生命激發極限高溫，短時間內大幅提升暴擊傷害。",
+        "en": "Burns a sliver of own HP to superheat the core, markedly raising critical strike damage.",
+        "ja": "わずかなHPを燃やして炉心を過熱させ、一定時間自身の会心ダメージを大きく引き上げる。"
+      }
+    },
+    {
+      "id": "fire_thermite_lunge",
+      "element": "fire",
+      "star": 1,
+      "name": {
+        "zh-TW": "鋁熱破盾突",
+        "en": "Thermite Breacher",
+        "ja": "テルミット破盾突"
+      },
+      "description": {
+        "zh-TW": "裹挾白熱火光短距直線突進，熔蝕目標護盾並降低其格擋減免率。",
+        "en": "Dashes forward in white-hot thermite fire, searing through guards and lowering block reduction.",
+        "ja": "白熱の炎を纏って直線突進し、敵の盾を焼き切ってガード軽減率を低下させる。"
+      }
+    },
+    {
+      "id": "fire_concussive_flare",
+      "element": "fire",
+      "star": 2,
+      "name": {
+        "zh-TW": "爆震耀斑彈",
+        "en": "Concussive Flare Burst",
+        "ja": "爆震フレアバースト"
+      },
+      "description": {
+        "zh-TW": "在遠距目標處引爆高壓閃焰震波，以內爆衝擊重創敵人並干擾其命中率。",
+        "en": "Triggers a concussive thermal flash at long range, dealing shock fire damage and impairing accuracy.",
+        "ja": "遠距離で高圧の閃光熱波を炸裂させ、衝撃ダメージとともに敵の命中率を乱す。"
+      }
+    },
+    {
+      "id": "earth_bedrock_brace",
+      "element": "earth",
+      "star": 1,
+      "name": {
+        "zh-TW": "磐石紮馬",
+        "en": "Bedrock Brace",
+        "ja": "磐石の踏ん張り"
+      },
+      "description": {
+        "zh-TW": "將重心沉入地脈磐石，短時間內大幅擴充自身失衡槽容量以硬扛強攻。",
+        "en": "Roots weight into solid bedrock, expanding the caster's stagger capacity to weather heavy blows.",
+        "ja": "重心を岩盤へと沈め、一定時間自身の失衡ゲージ上限を大きく引き上げる。"
+      }
+    },
+    {
+      "id": "earth_obsidian_shard_slash",
+      "element": "earth",
+      "star": 1,
+      "name": {
+        "zh-TW": "黑曜利刃斬",
+        "en": "Obsidian Edge Slash",
+        "ja": "黒曜の鋭刃斬"
+      },
+      "description": {
+        "zh-TW": "以鋒利黑曜岩片貼身斜斬，造成銳利土屬性外傷並提升自身後續暴擊率。",
+        "en": "Slashes close foes with razor obsidian shards, dealing sharp earth damage and raising own crit rate.",
+        "ja": "鋭利な黒曜石の刃で至近距離を斬りつけ、自身の会心率をわずかに高める。"
+      }
+    },
+    {
+      "id": "earth_tectonic_anvil_field",
+      "element": "earth",
+      "star": 2,
+      "name": {
+        "zh-TW": "地殼震砧域",
+        "en": "Tectonic Anvil Zone",
+        "ja": "地殻震砧フィールド"
+      },
+      "description": {
+        "zh-TW": "於中距震裂大地形成持續震盪場，反覆衝擊敵人並壓低其失衡槽容量。",
+        "en": "Cracks a mid-range seismic field that pulses blunt earth damage and lowers enemy stagger capacity.",
+        "ja": "中距離に持続的な震動地帯を創り出し、範囲内の敵へ衝撃ダメージと体勢上限低下を与える。"
+      }
+    },
+    {
+      "id": "ice_glaze_focus",
+      "element": "ice",
+      "star": 1,
+      "name": {
+        "zh-TW": "冰鏡凝視",
+        "en": "Glaze-Mirror Focus",
+        "ja": "氷鏡の凝視"
+      },
+      "description": {
+        "zh-TW": "以澄澈冰晶折射鎖定目標破綻，短時間內顯著提升自身命中率。",
+        "en": "Focuses sight through crystalline frost, sharply increasing the caster's move accuracy.",
+        "ja": "澄み切った氷晶の視界で敵の隙を捉え、一定時間自身の命中率を大きく高める。"
+      }
+    },
+    {
+      "id": "ice_serrated_icicle_sweep",
+      "element": "ice",
+      "star": 1,
+      "name": {
+        "zh-TW": "鋸齒冰棱掃",
+        "en": "Serrated Icicle Sweep",
+        "ja": "鋸氷の薙ぎ払い"
+      },
+      "description": {
+        "zh-TW": "橫掃鋒利鋸齒冰刃劃破敵甲，並削弱對方的凍傷異常抗性。",
+        "en": "Sweeps jagged icicle blades across nearby foes, cutting armor and lowering frostbite resistance.",
+        "ja": "鋸状の鋭い氷刃で前方を薙ぎ払い、敵の凍傷耐性を低下させる。"
+      }
+    },
+    {
+      "id": "ice_cryo_shatter_nova",
+      "element": "ice",
+      "star": 2,
+      "name": {
+        "zh-TW": "極寒震爆環",
+        "en": "Cryo-Shatter Nova",
+        "ja": "極寒震爆ノヴァ"
+      },
+      "description": {
+        "zh-TW": "以自身為中心釋放深層急凍震波重創周圍敵人，但施放後自身短暫減速。",
+        "en": "Unleashes a deep-freeze shockwave around the caster for heavy ice damage, briefly slowing self.",
+        "ja": "自身を中心に極寒の衝撃波を放ち周囲に大ダメージを与えるが、直後に自身の移動速度が落ちる。"
+      }
+    },
+    {
+      "id": "wind_slipstream_assist",
+      "element": "wind",
+      "star": 1,
+      "name": {
+        "zh-TW": "尾流送箭",
+        "en": "Slipstream Assist",
+        "ja": "追い風の射程援護"
+      },
+      "description": {
+        "zh-TW": "替指定隊友鋪設穩定順風氣道，短時間內延長其招式射程與判定範圍。",
+        "en": "Channels a steady tailwind for an ally, extending their attack reach and effective range.",
+        "ja": "味方に安定した追い風の気流を送り、一定時間その技の射程と判定範囲を伸ばす。"
+      }
+    },
+    {
+      "id": "wind_razor_crosswind",
+      "element": "wind",
+      "star": 1,
+      "name": {
+        "zh-TW": "橫風削鋒刃",
+        "en": "Razor Crosswind",
+        "ja": "横風の削鋒刃"
+      },
+      "description": {
+        "zh-TW": "自遠處斬出高速側風氣刃，切傷目標並擾亂其要害瞄準以降低暴擊率。",
+        "en": "Slices distant foes with a shearing crosswind blade, disrupting their aim to lower crit rate.",
+        "ja": "遠距離から高速の横風刃を飛ばして斬り裂き、敵の狙いを乱して会心率を下げる。"
+      }
+    },
+    {
+      "id": "wind_barometric_collapse",
+      "element": "wind",
+      "star": 2,
+      "name": {
+        "zh-TW": "氣壓驟降爆",
+        "en": "Barometric Collapse",
+        "ja": "気圧急降下バースト"
+      },
+      "description": {
+        "zh-TW": "在遠距目標處製造瞬時真空內爆，造成強烈風壓內傷並降低敵方亂流抗性。",
+        "en": "Induces a sudden pressure implosion at long range, dealing blunt wind shock and lowering turbulent resistance.",
+        "ja": "遠距離で急激な気圧崩壊を起こし、内圧衝撃を与えつつ敵の乱流耐性を下げる。"
+      }
+    },
+    {
+      "id": "thunder_capacitor_prime",
+      "element": "thunder",
+      "star": 1,
+      "name": {
+        "zh-TW": "電容蓄鋒",
+        "en": "Capacitor Prime",
+        "ja": "コンデンサ蓄電"
+      },
+      "description": {
+        "zh-TW": "將高壓電流集中於神經與攻擊端點，短時間內大幅提高自身暴擊率。",
+        "en": "Charges strike conduits with high-voltage precision, significantly boosting own critical rate.",
+        "ja": "高圧電流を攻撃点へ集中させ、一定時間自身の会心率を大きく高める。"
+      }
+    },
+    {
+      "id": "thunder_fulgurite_pierce",
+      "element": "thunder",
+      "star": 1,
+      "name": {
+        "zh-TW": "雷熔晶槍",
+        "en": "Fulgurite Pierce",
+        "ja": "雷熔晶の穿槍"
+      },
+      "description": {
+        "zh-TW": "射出高壓雷擊結晶化而成的銳利電束貫穿敵人，並於 5 秒內提升自身雷屬精通 10 點與暴擊率 8%。",
+        "en": "Launches a crystallized lightning beam at mid-range, piercing targets while granting +10 thunder mastery and +8% crit rate for 5s.",
+        "ja": "雷撃で結晶化した鋭い電束を中距離へ撃ち出し、5秒間自身の雷属性熟練+10と会心率+8%を得る。"
+      }
+    },
+    {
+      "id": "thunder_arc_disruptor",
+      "element": "thunder",
+      "star": 2,
+      "name": {
+        "zh-TW": "電弧麻痺扇",
+        "en": "Arc-Disruptor Cone",
+        "ja": "電弧麻痺ファン"
+      },
+      "description": {
+        "zh-TW": "向前方扇域釋放跳躍電弧衝擊神經，造成雷屬性內傷並大幅降低敵方格擋減免率。",
+        "en": "Sweeps crackling arcs across a mid-range cone, jolting nerves to sharply reduce target block reduction.",
+        "ja": "前方扇状に跳ねる電弧を放ち、神経を痺れさせて敵のガード軽減率を大きく下げる。"
+      }
+    },
+    {
+      "id": "light_halo_purge_ward",
+      "element": "light",
+      "star": 1,
+      "name": {
+        "zh-TW": "聖輝淨化幕",
+        "en": "Halo Purge Ward",
+        "ja": "聖輝の浄化幕"
+      },
+      "description": {
+        "zh-TW": "降下溫潤星輝護幕籠罩指定隊友，短時間內全面提升其全屬性異常抗性。",
+        "en": "Drapes an ally in radiant starlight, raising their resistance against all elemental ailments.",
+        "ja": "清らかな星輝の幕で味方を包み、一定時間あらゆる状態異常への耐性を高める。"
+      }
+    },
+    {
+      "id": "light_prism_saber",
+      "element": "light",
+      "star": 1,
+      "name": {
+        "zh-TW": "稜鏡光刃斬",
+        "en": "Prism-Saber Slash",
+        "ja": "プリズム光刃斬"
+      },
+      "description": {
+        "zh-TW": "揮動折射強光的近身光劍斬切敵人，並以耀眼光芒削弱對方命中率。",
+        "en": "Cleaves close foes with a refracted light blade, dazzling them to reduce accuracy.",
+        "ja": "強い光を屈折させる光刃で至近距離を斬りつけ、眩しさで敵の命中率を下げる。"
+      }
+    },
+    {
+      "id": "light_solstice_beam_lance",
+      "element": "light",
+      "star": 2,
+      "name": {
+        "zh-TW": "至點星輻貫",
+        "en": "Solstice Radiant Ray",
+        "ja": "至点の星輻光線"
+      },
+      "description": {
+        "zh-TW": "凝聚至點高能星光射線貫穿遠距敵人，並同步增幅自身後續的暴擊傷害。",
+        "en": "Fires a high-energy solstice ray across long range while amplifying the caster's critical damage.",
+        "ja": "至点の高エネルギー光線で遠距離を貫き、自身の会心ダメージを一定時間増幅する。"
+      }
+    },
+    {
+      "id": "shadow_veil_clarity",
+      "element": "shadow",
+      "star": 1,
+      "name": {
+        "zh-TW": "夜幕護瞳",
+        "en": "Umbral Eye Veil",
+        "ja": "夜幕の護瞳"
+      },
+      "description": {
+        "zh-TW": "在視野前覆上一層柔影膜，大幅提高自身對炫盲異常的抵抗力。",
+        "en": "Draws a calm shadow veil over the eyes, granting strong resistance against dazzle buildup.",
+        "ja": "視界に穏やかな影の幕を張り、一定時間自身の眩盲耐性を大幅に高める。"
+      }
+    },
+    {
+      "id": "shadow_reaper_feint",
+      "element": "shadow",
+      "star": 1,
+      "name": {
+        "zh-TW": "幽鐮掠影突",
+        "en": "Reaper-Feint Dash",
+        "ja": "幽鎌の掠影突"
+      },
+      "description": {
+        "zh-TW": "化影突進掠斬敵方手腕與重心，造成影屬性外傷並壓低對方的暴擊傷害。",
+        "en": "Dashes through shadow to slash enemy leverage points, lowering their critical damage.",
+        "ja": "影となって突進斬りを放ち、敵の急所攻めを封じて会心ダメージを低下させる。"
+      }
+    },
+    {
+      "id": "shadow_abyss_blood_pact",
+      "element": "shadow",
+      "star": 2,
+      "name": {
+        "zh-TW": "深淵獻祭波",
+        "en": "Abyssal Pact Lob",
+        "ja": "深淵の血契弾"
+      },
+      "description": {
+        "zh-TW": "以自身生命獻祭換取高能影屬重力球轟擊中距目標，提升影專精但暫降自身閃避。",
+        "en": "Sacrifices own HP to hurl a heavy shadow orb at mid-range, boosting shadow mastery while lowering own evasion.",
+        "ja": "自身のHPを代償に重力の影球を中距離へ放ち、回避率低下と引き換えに影熟練度を高める。"
+      }
+    }
+  ],
+  "passive_traits": [
+    {
+      "id": "trait_metal_temper_threshold",
+      "element": "metal",
+      "star": 1,
+      "name": {
+        "zh-TW": "臨界淬火甲",
+        "en": "Threshold Temperplate",
+        "ja": "臨界焼き入れ甲"
+      },
+      "description": {
+        "zh-TW": "生命首次跌破四成五時表甲瞬間硬化，短時間內大幅提升格擋減免率與失衡槽上限。",
+        "en": "When HP first drops below 45%, armor hardens to briefly raise block reduction and stagger capacity.",
+        "ja": "HPが45%を下回った際、外甲が硬化して一定時間ガード軽減率と体勢上限が大きく上がる。"
+      }
+    },
+    {
+      "id": "trait_metal_shrapnel_retort",
+      "element": "metal",
+      "star": 2,
+      "name": {
+        "zh-TW": "逆鱗碎鐵刺",
+        "en": "Shrapnel Retort",
+        "ja": "逆鱗の砕鉄棘"
+      },
+      "description": {
+        "zh-TW": "承受任意攻擊時彈射細微鋒鐵反刺，立即對攻方施加破甲異常累積。",
+        "en": "Taking any hit bursts metallic splinters back, immediately adding sunder buildup.",
+        "ja": "攻撃を受けた瞬間に鋭い鉄片を弾き返し、破甲の状態異常を蓄積させる。"
+      }
+    },
+    {
+      "id": "trait_wood_root_anchor_guard",
+      "element": "wood",
+      "star": 1,
+      "name": {
+        "zh-TW": "換手盤根勢",
+        "en": "Swap-In Root Anchor",
+        "ja": "交代時の盤根構え"
+      },
+      "description": {
+        "zh-TW": "隊友輪替上場時迅速扎根大地，短時間內提高失衡槽上限與沉重異常抗性。",
+        "en": "Swapping in anchors roots immediately, briefly boosting stagger capacity and weighted resistance.",
+        "ja": "交代で場に出ると即座に根を張り、一定時間、体勢上限と重圧耐性が高まる。"
+      }
+    },
+    {
+      "id": "trait_wood_thorn_pollen_counter",
+      "element": "wood",
+      "star": 2,
+      "name": {
+        "zh-TW": "震土散毒苞",
+        "en": "Seismic Toxin Pod",
+        "ja": "震土の毒苞反撃"
+      },
+      "description": {
+        "zh-TW": "受到土屬性攻擊震動時裂開毒苞，反擊累積劇毒並短時間提升自身木屬性專精。",
+        "en": "Earth hits rupture toxic pods, inflicting toxin buildup and briefly raising wood mastery.",
+        "ja": "土属性攻撃の衝撃で毒苞が弾け、毒を蓄積させつつ一定時間自身の木属性熟練度を高める。"
+      }
+    },
+    {
+      "id": "trait_water_mirror_tide_eye",
+      "element": "water",
+      "star": 1,
+      "name": {
+        "zh-TW": "澄水映月眼",
+        "en": "Still-Mirror Sight",
+        "ja": "澄水映月の眼"
+      },
+      "description": {
+        "zh-TW": "生命維持在七成五以上時心如止水，常駐提升命中率與暴擊率。",
+        "en": "While above 75% HP, calm focus permanently raises accuracy and critical rate.",
+        "ja": "HPが75%以上のあいだ明鏡止水の境地を保ち、命中率と会心率が常に上昇する。"
+      }
+    },
+    {
+      "id": "trait_water_surge_drench_burst",
+      "element": "water",
+      "star": 2,
+      "name": {
+        "zh-TW": "半血激浪脫身",
+        "en": "Half-Tide Breakaway",
+        "ja": "半減の激浪離脱"
+      },
+      "description": {
+        "zh-TW": "生命首次跌破五成時激起浪幕，累積潮濕異常並短時間大幅提升自身閃避率。",
+        "en": "Dropping below 50% HP splashes a tide veil, adding soaked buildup and boosting evasion.",
+        "ja": "HPが50%を下回ると水幕を弾けさせ、湿潤を蓄積しつつ一定時間自身の回避率を大きく上げる。"
+      }
+    },
+    {
+      "id": "trait_fire_cinder_precision",
+      "element": "fire",
+      "star": 1,
+      "name": {
+        "zh-TW": "餘燼炙鋒",
+        "en": "Cinder-Point Focus",
+        "ja": "残り火の炙り照準"
+      },
+      "description": {
+        "zh-TW": "施展火屬性招式後鎖定熱源破綻，短時間內提升暴擊傷害與命中率。",
+        "en": "Casting a fire move locks onto thermal weakpoints, briefly raising critical damage and accuracy.",
+        "ja": "火属性の技を放つと熱源の綻びを捉え、一定時間、会心ダメージと命中率が上がる。"
+      }
+    },
+    {
+      "id": "trait_fire_phoenix_last_ember",
+      "element": "fire",
+      "star": 2,
+      "name": {
+        "zh-TW": "殘焰孤注",
+        "en": "Last-Ember Gamble",
+        "ja": "残炎の背水"
+      },
+      "description": {
+        "zh-TW": "生命首次跌破三成時燃盡餘燼搏命反攻，短時間內雙幅飆升暴擊率與暴擊傷害。",
+        "en": "Crossing below 30% HP ignites a desperate flare, sharply boosting both crit rate and crit damage.",
+        "ja": "HPが30%を下回った瞬間、残炎を燃やし尽くして一定時間、会心率と会心ダメージを劇的に高める。"
+      }
+    },
+    {
+      "id": "trait_earth_granite_counterguard",
+      "element": "earth",
+      "star": 1,
+      "name": {
+        "zh-TW": "花崗耐火盾",
+        "en": "Granite Fireguard",
+        "ja": "花崗の耐火盾"
+      },
+      "description": {
+        "zh-TW": "承受火屬性攻擊後岩殼燒結硬化，短時間內提升格擋減免率與火屬性抗性。",
+        "en": "Fire hits sinter the rocky hide, briefly increasing block reduction and fire resistance.",
+        "ja": "火属性の攻撃を受けると岩殻が焼き締まり、一定時間、ガード軽減率と火耐性が上がる。"
+      }
+    },
+    {
+      "id": "trait_earth_bedrock_stand",
+      "element": "earth",
+      "star": 2,
+      "name": {
+        "zh-TW": "絕境磐石陣",
+        "en": "Last-Stand Bedrock",
+        "ja": "背水の磐石陣"
+      },
+      "description": {
+        "zh-TW": "生命低於四成時穩如泰山，常駐大幅提高失衡槽上限與格擋減免率。",
+        "en": "Below 40% HP, immovable poise permanently boosts stagger capacity and block reduction.",
+        "ja": "HPが40%未満のあいだ不動の構えを取り、体勢上限とガード軽減率が常に大きく上昇する。"
+      }
+    },
+    {
+      "id": "trait_ice_frost_sight_opening",
+      "element": "ice",
+      "star": 1,
+      "name": {
+        "zh-TW": "初霜見切",
+        "en": "First-Frost Sightline",
+        "ja": "初霜の見切り"
+      },
+      "description": {
+        "zh-TW": "登場瞬間以冷冽視界鎖定敵方弱點，短時間內提升命中率與暴擊率。",
+        "en": "Enters battle with crisp frost vision, briefly increasing accuracy and critical strike rate.",
+        "ja": "登場直後に冷徹な視界で敵の急所を見切り、一定時間、命中率と会心率が高まる。"
+      }
+    },
+    {
+      "id": "trait_ice_glacier_retaliation",
+      "element": "ice",
+      "star": 2,
+      "name": {
+        "zh-TW": "凍浪反蝕",
+        "en": "Flash-Freeze Retaliation",
+        "ja": "凍波の反蝕"
+      },
+      "description": {
+        "zh-TW": "承受水屬性攻擊時瞬間將水花凝凍反擊，累積凍傷並短時間提升水屬性抗性。",
+        "en": "Water hits flash-freeze on contact, returning frostbite buildup and briefly raising water resistance.",
+        "ja": "水属性攻撃を受けた瞬間に水飛沫を凍らせて反撃し、凍傷蓄積と一時的な水耐性上昇を得る。"
+      }
+    },
+    {
+      "id": "trait_wind_zephyr_handover",
+      "element": "wind",
+      "star": 1,
+      "name": {
+        "zh-TW": "疾風交棒",
+        "en": "Zephyr Handover",
+        "ja": "疾風のバトン"
+      },
+      "description": {
+        "zh-TW": "隊友輪替上場時乘風切入戰場，短時間內提升移動速度與命中率。",
+        "en": "Swapping in rides a brisk gust, briefly raising movement speed and accuracy.",
+        "ja": "味方との交代時に疾風に乗って切り込み、一定時間、移動速度と命中率が上がる。"
+      }
+    },
+    {
+      "id": "trait_wind_gale_deadeye",
+      "element": "wind",
+      "star": 2,
+      "name": {
+        "zh-TW": "長風鷹眼",
+        "en": "Gale-Ridge Deadeye",
+        "ja": "長風の鷹眼"
+      },
+      "description": {
+        "zh-TW": "施展風屬性招式後借氣流校準彈道，短時間內延長射程並提高暴擊率。",
+        "en": "Using a wind move aligns air currents, briefly extending range and raising critical rate.",
+        "ja": "風属性の技を放つと気流で弾道が定まり、一定時間、射程と会心率が上昇する。"
+      }
+    },
+    {
+      "id": "trait_thunder_arc_tempo",
+      "element": "thunder",
+      "star": 1,
+      "name": {
+        "zh-TW": "電弧連拍",
+        "en": "Arc-Pulse Tempo",
+        "ja": "電弧の連拍"
+      },
+      "description": {
+        "zh-TW": "施展雷屬性招式後殘餘電流加速神經傳導，短時間縮短雷招冷卻並提升暴擊率。",
+        "en": "Casting a thunder move accelerates neural conduction, shortening thunder cooldowns and raising crit rate.",
+        "ja": "雷属性の技を使うと残留電流で反応が加速し、一定時間、雷技のクールタイム短縮と会心率上昇を得る。"
+      }
+    },
+    {
+      "id": "trait_thunder_overvoltage_snap",
+      "element": "thunder",
+      "star": 2,
+      "name": {
+        "zh-TW": "過壓急釋",
+        "en": "Overvoltage Snap",
+        "ja": "過電圧スナップ"
+      },
+      "description": {
+        "zh-TW": "生命首次跌破三成五時觸發高壓放電，累積感電並短時間大幅縮短全招式冷卻。",
+        "en": "Dropping below 35% HP triggers a high-voltage discharge, building shock and slashing all cooldowns.",
+        "ja": "HPが35%を下回った瞬間に高圧放電を起こし、感電蓄積と全招式のクールタイム短縮を得る。"
+      }
+    },
+    {
+      "id": "trait_light_dawn_purifier",
+      "element": "light",
+      "star": 1,
+      "name": {
+        "zh-TW": "晨光淨界",
+        "en": "Dawn-Light Purifier",
+        "ja": "晨光の浄界"
+      },
+      "description": {
+        "zh-TW": "進場瞬間展開清澄光壁，短時間內提升全屬性異常抗性與格擋減免率。",
+        "en": "Summoning unfolds a clear dawn ward, briefly raising all ailment resistance and block reduction.",
+        "ja": "登場時に澄んだ光の壁を展開し、一定時間、全状態異常耐性とガード軽減率を高める。"
+      }
+    },
+    {
+      "id": "trait_light_prism_flare_rebuke",
+      "element": "light",
+      "star": 1,
+      "name": {
+        "zh-TW": "折射耀鋒",
+        "en": "Prism-Flare Followup",
+        "ja": "屈折の耀鋒"
+      },
+      "description": {
+        "zh-TW": "隊友輪替上場時匯聚交錯光束，短時間內強化暴擊傷害與命中率。",
+        "en": "Swapping in focuses intersecting rays, briefly boosting critical damage and accuracy.",
+        "ja": "交代で場に出た際に交差する光を集束させ、一定時間、会心ダメージと命中率を高める。"
+      }
+    },
+    {
+      "id": "trait_shadow_umbral_exploit",
+      "element": "shadow",
+      "star": 1,
+      "name": {
+        "zh-TW": "影隙追擊",
+        "en": "Umbral Exploit",
+        "ja": "影隙の追撃"
+      },
+      "description": {
+        "zh-TW": "施展影屬性招式後融入幽影死角，短時間內提升暴擊傷害與自身閃避率。",
+        "en": "Using a shadow move slips into blind spots, briefly raising critical damage and evasion.",
+        "ja": "影属性の技を放った後に死角へ潜み、一定時間、会心ダメージと回避率が高まる。"
+      }
+    },
+    {
+      "id": "trait_shadow_eclipse_last_gasp",
+      "element": "shadow",
+      "star": 2,
+      "name": {
+        "zh-TW": "殘蝕絕境咒",
+        "en": "Eclipse Last Gasp",
+        "ja": "残蝕の絶境呪"
+      },
+      "description": {
+        "zh-TW": "生命首次跌破二成五時爆發深淵暗流，累積蝕影異常並短時間大幅強化影屬性專精。",
+        "en": "Crossing below 25% HP erupts abyssal mist, adding eclipse buildup and sharply boosting shadow mastery.",
+        "ja": "HPが25%を下回った瞬間に深淵の霧が噴き出し、蝕影蓄積と影属性熟練度の大幅上昇を得る。"
+      }
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "task_id": "P5-05-MOVES-TRAITS-DEDUP-BATCH",
+  "generated_at": "2026-12-26T10:33:47.087502+00:00",
+  "encoding": "UTF-8 (no BOM)",
+  "source_drive_ids": {
+    "p5_05_moves_batch_07_draft.json": "1sV3_F9ab5Iq950RoDAUhtskRnzggLMDs",
+    "p5_05_cuisine_moves_draft.json": "1Z-dhdCRanRT9TDXuFsWFy_9r4MO3gnnC",
+    "p5-05-moves-draft-01--moves.json": "1gVeYd-X2s_lAF8GNtEL24lkHrVKMKd86",
+    "p5-05-moves-draft-04--moves.json": "1zm2XISRDr4l2l68o1PtWvJ92oZyLZ1fd",
+    "p5_05_traits_batch_04_draft.json": "1cQvvft4ZGbBY_QOvP8wGpGUOPP2ZDEWw",
+    "p5_05_cuisine_traits_draft.json": "1LDwBNfWXxY6LqLd0Aw-zgfLeisac18Rq",
+    "p5_05_missing_l10n_backfill.json": "1n_hB4ONU5I75yRjlq7trr7-QUxXT1w_8",
+    "p5_05_moves_traits_batch_l10n_trilingual.json": "1aS9VCOA5r5pGzN3z94QGfwOo6WthoUXl",
+    "alignment_patch": "1rcOk72GQQ-g4rgfxRlIbGeSMATqsN85o"
+  },
+  "applied_move_adjustments": {
+    "batch_07": [
+      "thunder_fulgurite_pierce"
+    ],
+    "cuisine": [
+      "wood_cui_forage_berries_infuse"
+    ],
+    "draft_01": [
+      "wood_spore_scatter",
+      "water_crest_slicer",
+      "fire_inferno_cataclysm",
+      "ice_blizzard_vortex"
+    ],
+    "draft_04": [
+      "fire_furnace_vent",
+      "ice_frostfall_impact",
+      "wind_jetstream_glide",
+      "wind_hurricane_sweep"
+    ]
+  },
+  "l10n_shadow_term_fixes": [
+    "柔暗影膜 -> 柔影膜 (1x)",
+    "高能暗影重力球 -> 高能影屬重力球 (1x)",
+    "融入暗影死角 -> 融入幽影死角 (1x)"
+  ],
+  "validation": {
+    "schema_draft_2020_12": {
+      "p5_05_moves_batch_07_final.json": {
+        "items": 30,
+        "errors": 0,
+        "details": []
+      },
+      "p5_05_cuisine_moves_final.json": {
+        "items": 30,
+        "errors": 0,
+        "details": []
+      },
+      "p5_05_moves_draft_01_deduped.json": {
+        "items": 40,
+        "errors": 0,
+        "details": []
+      },
+      "p5_05_moves_draft_04_deduped.json": {
+        "items": 30,
+        "errors": 0,
+        "details": []
+      },
+      "p5_05_traits_batch_04_final.json": {
+        "items": 20,
+        "errors": 0,
+        "details": []
+      },
+      "p5_05_cuisine_traits_final.json": {
+        "items": 10,
+        "errors": 0,
+        "details": []
+      }
+    },
+    "duplicate_move_ids": 0,
+    "duplicate_exact_effect_sigs": 0,
+    "duplicate_loose_effect_sigs": 1,
+    "duplicate_trait_sigs": 0,
+    "bom_errors": 0,
+    "shadow_term_violations": 0,
+    "duplicate_loose_effect_sigs_note": "1 distinct-tier loose overlap (earth_seismic_slam ★2 mid 11.5s vs earth_tremor_ring ★1 long 9.5s 8% HP cost); 0 exact duplicates"
+  },
+  "files": [
+    {
+      "file": "p5_05_moves_batch_07_final.json",
+      "path": "p5_05_moves_batch_07_final.json",
+      "bytes": 16719,
+      "sha256": "10750306e69285e5837c3af99b2587f4786d4f13f9dccc2d692a72d48379535c",
+      "count": 30
+    },
+    {
+      "file": "p5_05_cuisine_moves_final.json",
+      "path": "p5_05_cuisine_moves_final.json",
+      "bytes": 18149,
+      "sha256": "e07ed863b0ed9540a2b08dd167ad71f08090a1e63f4924ad6a9da523831a6cf8",
+      "count": 30
+    },
+    {
+      "file": "p5_05_moves_draft_01_deduped.json",
+      "path": "p5_05_moves_draft_01_deduped.json",
+      "bytes": 20426,
+      "sha256": "ff65555dbd5fe3fd18c76d6036152250d10997a8fd8247ca3b54773369a40c38",
+      "count": 40
+    },
+    {
+      "file": "p5_05_moves_draft_04_deduped.json",
+      "path": "p5_05_moves_draft_04_deduped.json",
+      "bytes": 11348,
+      "sha256": "7ddf2724bc18edfcdd65ecec567122149853070076e19e3bd5a9e0db955ac1ba",
+      "count": 30
+    },
+    {
+      "file": "p5_05_traits_batch_04_final.json",
+      "path": "p5_05_traits_batch_04_final.json",
+      "bytes": 11556,
+      "sha256": "4a51b6dbdc592170b39cb64cae6839594fef644fc808e47a91514f3cd401c438",
+      "count": 20
+    },
+    {
+      "file": "p5_05_cuisine_traits_final.json",
+      "path": "p5_05_cuisine_traits_final.json",
+      "bytes": 5747,
+      "sha256": "83d53beb052fb6c56d7795f73d8cde192f91988fa27dd9434ec5b3ced3ff895d",
+      "count": 10
+    },
+    {
+      "file": "p5_05_missing_l10n_backfill.json",
+      "path": "p5_05_missing_l10n_backfill.json",
+      "bytes": 49892,
+      "sha256": "3ec41fef17fe866cd0c07fc6ed379b6fe2bffc7df5a1acfeae283e72bb69874b",
+      "count": 456
+    },
+    {
+      "file": "p5_05_moves_traits_batch_l10n_trilingual.json",
+      "path": "p5_05_moves_traits_batch_l10n_trilingual.json",
+      "bytes": 31261,
+      "sha256": "7d7052f74b89ee5a1469a1a156dff31cecc2656007ea6a86a3ae6fe2afae3997",
+      "count": 50
+    }
+  ],
+  "missing": [],
+  "forge_rev": 87,
+  "updated_at": "2026-12-26T21:25:00+08:00",
+  "wood_self_heal_note": "wood_cui_forage_berries_infuse is an intentional wood cuisine self-heal (+30% max HP) + wood mastery (+12, 6s) support move."
+}

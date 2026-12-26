@@ -1,0 +1,902 @@
+[
+  {
+    "id": "fire_cui_cook_fire_prep",
+    "star": 1,
+    "polarity": "yang",
+    "element": "fire",
+    "kind": "both",
+    "power": 42,
+    "cooldown_ms": 2000,
+    "windup_ms": 300,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "front",
+    "base_range_mm": 2200,
+    "movement": "none",
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "burn",
+        "buildup": 35
+      }
+    },
+    "effect_chance": 80
+  },
+  {
+    "id": "fire_cui_cook_fire_infuse",
+    "star": 2,
+    "polarity": "yang",
+    "element": "fire",
+    "kind": "both",
+    "power": 64,
+    "cooldown_ms": 3400,
+    "windup_ms": 400,
+    "accuracy": 90,
+    "range_class": "melee",
+    "shape": "burst",
+    "base_range_mm": 3200,
+    "movement": "none",
+    "origin": "caster",
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "fire",
+        "delta": -18
+      }
+    },
+    "effect_chance": 85,
+    "effect_duration_ms": 5000,
+    "downgraded": {
+      "power": 54,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "fire",
+          "delta": -12
+        }
+      },
+      "effect_chance": 75
+    }
+  },
+  {
+    "id": "fire_cui_cook_fire_feast",
+    "star": 2,
+    "element": "fire",
+    "kind": "effect",
+    "power": 0,
+    "cooldown_ms": 11500,
+    "windup_ms": 250,
+    "accuracy": 100,
+    "range_class": "mid",
+    "shape": "ally",
+    "base_range_mm": 12000,
+    "movement": "none",
+    "effect": {
+      "type": "heal_percent_max_hp",
+      "params": {
+        "percent": 24
+      }
+    },
+    "downgraded": {
+      "effect": {
+        "type": "heal_percent_max_hp",
+        "params": {
+          "percent": 18
+        }
+      }
+    }
+  },
+  {
+    "id": "earth_cui_produce_milk_prep",
+    "star": 1,
+    "polarity": "yin",
+    "element": "earth",
+    "kind": "both",
+    "power": 44,
+    "cooldown_ms": 2200,
+    "windup_ms": 350,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "front",
+    "base_range_mm": 2200,
+    "movement": "none",
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "weighted",
+        "buildup": 35
+      }
+    },
+    "effect_chance": 80
+  },
+  {
+    "id": "earth_cui_produce_milk_infuse",
+    "star": 2,
+    "element": "earth",
+    "kind": "effect",
+    "power": 0,
+    "cooldown_ms": 8500,
+    "windup_ms": 200,
+    "accuracy": 100,
+    "range_class": "melee",
+    "shape": "self",
+    "base_range_mm": 0,
+    "movement": "none",
+    "effect": {
+      "type": "block_reduction_mod",
+      "params": {
+        "delta": 18
+      }
+    },
+    "effect_duration_ms": 6000,
+    "downgraded": {
+      "effect": {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 12
+        }
+      },
+      "effect_duration_ms": 5000
+    }
+  },
+  {
+    "id": "earth_cui_produce_milk_feast",
+    "star": 2,
+    "polarity": "yin",
+    "element": "earth",
+    "kind": "both",
+    "power": 13,
+    "cooldown_ms": 12500,
+    "windup_ms": 650,
+    "accuracy": 90,
+    "range_class": "mid",
+    "shape": "field",
+    "base_range_mm": 12000,
+    "movement": "none",
+    "field_duration_ms": 5000,
+    "effect": {
+      "type": "move_speed_mod_percent",
+      "params": {
+        "delta": -18
+      }
+    },
+    "effect_chance": 85,
+    "effect_duration_ms": 2500,
+    "downgraded": {
+      "power": 10,
+      "effect": {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": -12
+        }
+      }
+    }
+  },
+  {
+    "id": "water_cui_fishing_prep",
+    "star": 1,
+    "polarity": "yang",
+    "element": "water",
+    "kind": "both",
+    "power": 38,
+    "cooldown_ms": 2500,
+    "windup_ms": 400,
+    "accuracy": 90,
+    "range_class": "mid",
+    "shape": "line",
+    "base_range_mm": 12000,
+    "movement": "none",
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "soaked",
+        "buildup": 35
+      }
+    },
+    "effect_chance": 85
+  },
+  {
+    "id": "water_cui_fishing_infuse",
+    "star": 2,
+    "polarity": "yin",
+    "element": "water",
+    "kind": "both",
+    "power": 56,
+    "cooldown_ms": 3400,
+    "windup_ms": 450,
+    "accuracy": 90,
+    "range_class": "mid",
+    "shape": "cone",
+    "base_range_mm": 12000,
+    "movement": "none",
+    "effect": {
+      "type": "evasion_mod_percent",
+      "params": {
+        "delta": -18
+      }
+    },
+    "effect_chance": 85,
+    "effect_duration_ms": 5000,
+    "downgraded": {
+      "power": 46,
+      "effect": {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": -12
+        }
+      },
+      "effect_chance": 75
+    }
+  },
+  {
+    "id": "water_cui_fishing_feast",
+    "star": 2,
+    "polarity": "yin",
+    "element": "water",
+    "kind": "both",
+    "power": 62,
+    "cooldown_ms": 4600,
+    "windup_ms": 600,
+    "accuracy": 85,
+    "range_class": "long",
+    "shape": "burst",
+    "base_range_mm": 3000,
+    "movement": "none",
+    "origin": "target",
+    "effect": {
+      "type": "cd_mod_percent",
+      "params": {
+        "element": "any",
+        "delta": 18
+      }
+    },
+    "effect_chance": 80,
+    "effect_duration_ms": 5000,
+    "downgraded": {
+      "power": 52,
+      "effect": {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "any",
+          "delta": 12
+        }
+      }
+    }
+  },
+  {
+    "id": "wood_cui_forage_berries_prep",
+    "star": 1,
+    "polarity": "yang",
+    "element": "wood",
+    "kind": "both",
+    "power": 36,
+    "cooldown_ms": 2400,
+    "windup_ms": 500,
+    "accuracy": 90,
+    "range_class": "mid",
+    "shape": "arc",
+    "base_range_mm": 12000,
+    "movement": "none",
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "toxin",
+        "buildup": 35
+      }
+    },
+    "effect_chance": 85
+  },
+  {
+    "id": "wood_cui_forage_berries_infuse",
+    "star": 2,
+    "element": "wood",
+    "kind": "effect",
+    "power": 0,
+    "cooldown_ms": 12000,
+    "windup_ms": 200,
+    "accuracy": 100,
+    "range_class": "melee",
+    "shape": "self",
+    "base_range_mm": 0,
+    "movement": "none",
+    "effect": {
+      "type": "heal_percent_max_hp",
+      "params": {
+        "percent": 30
+      }
+    },
+    "downgraded": {
+      "effect": {
+        "type": "heal_percent_max_hp",
+        "params": {
+          "percent": 22
+        }
+      },
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "wood",
+            "delta": 8
+          }
+        }
+      ],
+      "self_effect_duration_ms": 4500
+    },
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "wood",
+          "delta": 12
+        }
+      }
+    ],
+    "self_effect_duration_ms": 6000
+  },
+  {
+    "id": "wood_cui_forage_berries_feast",
+    "star": 2,
+    "element": "wood",
+    "kind": "effect",
+    "power": 0,
+    "cooldown_ms": 8000,
+    "windup_ms": 200,
+    "accuracy": 100,
+    "range_class": "mid",
+    "shape": "ally",
+    "base_range_mm": 12000,
+    "movement": "none",
+    "effect": {
+      "type": "mastery_mod",
+      "params": {
+        "element": "wood",
+        "delta": 26
+      }
+    },
+    "effect_duration_ms": 7000,
+    "downgraded": {
+      "effect": {
+        "type": "mastery_mod",
+        "params": {
+          "element": "wood",
+          "delta": 18
+        }
+      },
+      "effect_duration_ms": 6000
+    }
+  },
+  {
+    "id": "earth_cui_harvest_crops_prep",
+    "star": 1,
+    "polarity": "yang",
+    "element": "earth",
+    "kind": "damage",
+    "power": 48,
+    "cooldown_ms": 2100,
+    "windup_ms": 300,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "sweep",
+    "base_range_mm": 2400,
+    "movement": "none"
+  },
+  {
+    "id": "earth_cui_harvest_crops_infuse",
+    "star": 2,
+    "polarity": "yin",
+    "element": "earth",
+    "kind": "both",
+    "power": 62,
+    "cooldown_ms": 3600,
+    "windup_ms": 400,
+    "accuracy": 90,
+    "range_class": "mid",
+    "shape": "line",
+    "base_range_mm": 12000,
+    "movement": "dash",
+    "effect": {
+      "type": "stagger_capacity_mod_percent",
+      "params": {
+        "delta": -18
+      }
+    },
+    "effect_chance": 85,
+    "effect_duration_ms": 6000,
+    "downgraded": {
+      "power": 52,
+      "effect": {
+        "type": "stagger_capacity_mod_percent",
+        "params": {
+          "delta": -12
+        }
+      }
+    }
+  },
+  {
+    "id": "earth_cui_harvest_crops_feast",
+    "star": 2,
+    "polarity": "yin",
+    "element": "earth",
+    "kind": "damage",
+    "power": 74,
+    "cooldown_ms": 4200,
+    "windup_ms": 600,
+    "accuracy": 90,
+    "range_class": "mid",
+    "shape": "burst",
+    "base_range_mm": 3000,
+    "movement": "none",
+    "origin": "target",
+    "self_effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "earth",
+          "delta": 18
+        }
+      }
+    ],
+    "self_effect_duration_ms": 5000,
+    "downgraded": {
+      "power": 62,
+      "self_effects": [
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "earth",
+            "delta": 12
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "shadow_cui_forage_fungi_prep",
+    "star": 1,
+    "polarity": "yin",
+    "element": "shadow",
+    "kind": "both",
+    "power": 36,
+    "cooldown_ms": 2400,
+    "windup_ms": 450,
+    "accuracy": 90,
+    "range_class": "mid",
+    "shape": "cone",
+    "base_range_mm": 12000,
+    "movement": "none",
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "eclipse",
+        "buildup": 35
+      }
+    },
+    "effect_chance": 85
+  },
+  {
+    "id": "shadow_cui_forage_fungi_infuse",
+    "star": 2,
+    "polarity": "yin",
+    "element": "shadow",
+    "kind": "both",
+    "power": 12,
+    "cooldown_ms": 13000,
+    "windup_ms": 700,
+    "accuracy": 85,
+    "range_class": "long",
+    "shape": "field",
+    "base_range_mm": 24000,
+    "movement": "none",
+    "field_duration_ms": 5000,
+    "effect": {
+      "type": "accuracy_mod",
+      "params": {
+        "delta": -16
+      }
+    },
+    "effect_chance": 85,
+    "effect_duration_ms": 3000,
+    "downgraded": {
+      "power": 9,
+      "effect": {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": -10
+        }
+      }
+    }
+  },
+  {
+    "id": "shadow_cui_forage_fungi_feast",
+    "star": 2,
+    "polarity": "yin",
+    "element": "shadow",
+    "kind": "damage",
+    "power": 58,
+    "cooldown_ms": 3800,
+    "windup_ms": 450,
+    "accuracy": 90,
+    "range_class": "mid",
+    "shape": "line",
+    "base_range_mm": 12000,
+    "movement": "none",
+    "self_effects": [
+      {
+        "type": "heal_percent_max_hp",
+        "params": {
+          "percent": 8
+        }
+      }
+    ],
+    "downgraded": {
+      "power": 48,
+      "self_effects": [
+        {
+          "type": "heal_percent_max_hp",
+          "params": {
+            "percent": 5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "ice_cui_freeze_prep_prep",
+    "star": 1,
+    "polarity": "yin",
+    "element": "ice",
+    "kind": "both",
+    "power": 36,
+    "cooldown_ms": 2400,
+    "windup_ms": 450,
+    "accuracy": 90,
+    "range_class": "mid",
+    "shape": "cone",
+    "base_range_mm": 12000,
+    "movement": "none",
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "frostbite",
+        "buildup": 35
+      }
+    },
+    "effect_chance": 85
+  },
+  {
+    "id": "ice_cui_freeze_prep_infuse",
+    "star": 2,
+    "polarity": "yang",
+    "element": "ice",
+    "kind": "both",
+    "power": 54,
+    "cooldown_ms": 2700,
+    "windup_ms": 300,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "sweep",
+    "base_range_mm": 2400,
+    "movement": "none",
+    "effect": {
+      "type": "move_speed_mod_percent",
+      "params": {
+        "delta": -10
+      },
+      "max_stacks": 3
+    },
+    "effect_chance": 90,
+    "effect_duration_ms": 5000,
+    "downgraded": {
+      "power": 44,
+      "effect": {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": -7
+        },
+        "max_stacks": 3
+      }
+    }
+  },
+  {
+    "id": "ice_cui_freeze_prep_feast",
+    "star": 2,
+    "polarity": "yin",
+    "element": "ice",
+    "kind": "damage",
+    "power": 72,
+    "cooldown_ms": 3800,
+    "windup_ms": 450,
+    "accuracy": 90,
+    "range_class": "melee",
+    "shape": "burst",
+    "base_range_mm": 3400,
+    "movement": "none",
+    "origin": "caster",
+    "self_effects": [
+      {
+        "type": "stagger_capacity_mod_percent",
+        "params": {
+          "delta": 22
+        }
+      }
+    ],
+    "self_effect_duration_ms": 6000,
+    "downgraded": {
+      "power": 60,
+      "self_effects": [
+        {
+          "type": "stagger_capacity_mod_percent",
+          "params": {
+            "delta": 14
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "wood_cui_ferment_cure_prep",
+    "star": 1,
+    "polarity": "yin",
+    "element": "wood",
+    "kind": "both",
+    "power": 40,
+    "cooldown_ms": 2100,
+    "windup_ms": 300,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "front",
+    "base_range_mm": 2200,
+    "movement": "none",
+    "effect": {
+      "type": "crit_rate_mod",
+      "params": {
+        "delta": -10
+      }
+    },
+    "effect_chance": 85,
+    "effect_duration_ms": 5000
+  },
+  {
+    "id": "wood_cui_ferment_cure_infuse",
+    "star": 2,
+    "element": "wood",
+    "kind": "effect",
+    "power": 0,
+    "cooldown_ms": 9000,
+    "windup_ms": 200,
+    "accuracy": 100,
+    "range_class": "melee",
+    "shape": "self",
+    "base_range_mm": 0,
+    "movement": "none",
+    "effect": {
+      "type": "ailment_resist_mod",
+      "params": {
+        "ailment": "any",
+        "delta": 28
+      }
+    },
+    "effect_duration_ms": 8000,
+    "downgraded": {
+      "effect": {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "any",
+          "delta": 18
+        }
+      },
+      "effect_duration_ms": 6000
+    }
+  },
+  {
+    "id": "wood_cui_ferment_cure_feast",
+    "star": 2,
+    "polarity": "yin",
+    "element": "wood",
+    "kind": "both",
+    "power": 60,
+    "cooldown_ms": 3500,
+    "windup_ms": 450,
+    "accuracy": 90,
+    "range_class": "mid",
+    "shape": "line",
+    "base_range_mm": 12000,
+    "movement": "none",
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "wood",
+        "delta": -18
+      }
+    },
+    "effect_chance": 85,
+    "effect_duration_ms": 5000,
+    "downgraded": {
+      "power": 50,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "wood",
+          "delta": -12
+        }
+      }
+    }
+  },
+  {
+    "id": "wind_cui_smoke_dry_prep",
+    "star": 1,
+    "polarity": "yang",
+    "element": "wind",
+    "kind": "both",
+    "power": 34,
+    "cooldown_ms": 2800,
+    "windup_ms": 450,
+    "accuracy": 90,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 24000,
+    "movement": "none",
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "turbulent",
+        "buildup": 35
+      }
+    },
+    "effect_chance": 80
+  },
+  {
+    "id": "wind_cui_smoke_dry_infuse",
+    "star": 2,
+    "element": "wind",
+    "kind": "effect",
+    "power": 0,
+    "cooldown_ms": 4200,
+    "windup_ms": 200,
+    "accuracy": 100,
+    "range_class": "melee",
+    "shape": "self",
+    "base_range_mm": 0,
+    "movement": "none",
+    "effect": {
+      "type": "cd_mod_percent",
+      "params": {
+        "element": "any",
+        "delta": -9
+      },
+      "max_stacks": 3
+    },
+    "effect_duration_ms": 7500,
+    "downgraded": {
+      "effect": {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "any",
+          "delta": -6
+        },
+        "max_stacks": 3
+      }
+    }
+  },
+  {
+    "id": "wind_cui_smoke_dry_feast",
+    "star": 2,
+    "polarity": "yang",
+    "element": "wind",
+    "kind": "both",
+    "power": 58,
+    "cooldown_ms": 4400,
+    "windup_ms": 600,
+    "accuracy": 85,
+    "range_class": "long",
+    "shape": "arc",
+    "base_range_mm": 24000,
+    "movement": "none",
+    "effect": {
+      "type": "range_mod_percent",
+      "params": {
+        "delta": -18
+      }
+    },
+    "effect_chance": 85,
+    "effect_duration_ms": 5000,
+    "downgraded": {
+      "power": 48,
+      "effect": {
+        "type": "range_mod_percent",
+        "params": {
+          "delta": -12
+        }
+      }
+    }
+  },
+  {
+    "id": "ice_cui_chill_brew_prep",
+    "star": 1,
+    "polarity": "yang",
+    "element": "ice",
+    "kind": "both",
+    "power": 38,
+    "cooldown_ms": 2500,
+    "windup_ms": 500,
+    "accuracy": 90,
+    "range_class": "mid",
+    "shape": "arc",
+    "base_range_mm": 12000,
+    "movement": "none",
+    "effect": {
+      "type": "accuracy_mod",
+      "params": {
+        "delta": -12
+      }
+    },
+    "effect_chance": 80,
+    "effect_duration_ms": 4500
+  },
+  {
+    "id": "ice_cui_chill_brew_infuse",
+    "star": 2,
+    "element": "ice",
+    "kind": "effect",
+    "power": 0,
+    "cooldown_ms": 8500,
+    "windup_ms": 200,
+    "accuracy": 100,
+    "range_class": "mid",
+    "shape": "ally",
+    "base_range_mm": 12000,
+    "movement": "none",
+    "effect": {
+      "type": "crit_rate_mod",
+      "params": {
+        "delta": 18
+      }
+    },
+    "effect_duration_ms": 6500,
+    "downgraded": {
+      "effect": {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 12
+        }
+      },
+      "effect_duration_ms": 5500
+    }
+  },
+  {
+    "id": "ice_cui_chill_brew_feast",
+    "star": 2,
+    "polarity": "yin",
+    "element": "ice",
+    "kind": "damage",
+    "power": 64,
+    "cooldown_ms": 4200,
+    "windup_ms": 500,
+    "accuracy": 90,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 24000,
+    "movement": "none",
+    "self_effects": [
+      {
+        "type": "crit_damage_mod",
+        "params": {
+          "delta": 24
+        }
+      }
+    ],
+    "self_effect_duration_ms": 6000,
+    "downgraded": {
+      "power": 54,
+      "self_effects": [
+        {
+          "type": "crit_damage_mod",
+          "params": {
+            "delta": 15
+          }
+        }
+      ]
+    }
+  }
+]

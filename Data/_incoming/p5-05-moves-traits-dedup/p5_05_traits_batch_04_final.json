@@ -1,0 +1,651 @@
+[
+  {
+    "id": "trait_metal_temper_threshold",
+    "star": 1,
+    "trigger": {
+      "type": "on_hp_cross_below",
+      "params": {
+        "percent": 45,
+        "duration_ms": 6000
+      }
+    },
+    "effects": [
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 16
+        }
+      },
+      {
+        "type": "stagger_capacity_mod_percent",
+        "params": {
+          "delta": 16
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_metal_shrapnel_retort",
+    "star": 2,
+    "trigger": {
+      "type": "on_hit_taken",
+      "params": {
+        "element": "any",
+        "duration_ms": 1000
+      }
+    },
+    "effects": [
+      {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "sunder",
+          "buildup": 24
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "apply_ailment",
+          "params": {
+            "ailment": "sunder",
+            "buildup": 15
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_wood_root_anchor_guard",
+    "star": 1,
+    "trigger": {
+      "type": "on_ally_swap",
+      "params": {
+        "duration_ms": 5500
+      }
+    },
+    "effects": [
+      {
+        "type": "stagger_capacity_mod_percent",
+        "params": {
+          "delta": 18
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "weighted",
+          "delta": 20
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_wood_thorn_pollen_counter",
+    "star": 2,
+    "trigger": {
+      "type": "on_hit_taken",
+      "params": {
+        "element": "earth",
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "toxin",
+          "buildup": 28
+        }
+      },
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "wood",
+          "delta": 16
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "apply_ailment",
+          "params": {
+            "ailment": "toxin",
+            "buildup": 18
+          }
+        },
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "wood",
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_water_mirror_tide_eye",
+    "star": 1,
+    "trigger": {
+      "type": "on_hp_above",
+      "params": {
+        "percent": 75
+      }
+    },
+    "effects": [
+      {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": 12
+        }
+      },
+      {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_water_surge_drench_burst",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_cross_below",
+      "params": {
+        "percent": 50,
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "soaked",
+          "buildup": 30
+        }
+      },
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 16
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "apply_ailment",
+          "params": {
+            "ailment": "soaked",
+            "buildup": 18
+          }
+        },
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_fire_cinder_precision",
+    "star": 1,
+    "trigger": {
+      "type": "on_move_used",
+      "params": {
+        "element": "fire",
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "crit_damage_mod",
+        "params": {
+          "delta": 16
+        }
+      },
+      {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_fire_phoenix_last_ember",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_cross_below",
+      "params": {
+        "percent": 30,
+        "duration_ms": 6000
+      }
+    },
+    "effects": [
+      {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 18
+        }
+      },
+      {
+        "type": "crit_damage_mod",
+        "params": {
+          "delta": 26
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "crit_rate_mod",
+          "params": {
+            "delta": 11
+          }
+        },
+        {
+          "type": "crit_damage_mod",
+          "params": {
+            "delta": 16
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_earth_granite_counterguard",
+    "star": 1,
+    "trigger": {
+      "type": "on_hit_taken",
+      "params": {
+        "element": "fire",
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 14
+        }
+      },
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "fire",
+          "delta": 14
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_earth_bedrock_stand",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 40
+      }
+    },
+    "effects": [
+      {
+        "type": "stagger_capacity_mod_percent",
+        "params": {
+          "delta": 26
+        }
+      },
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 16
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "stagger_capacity_mod_percent",
+          "params": {
+            "delta": 16
+          }
+        },
+        {
+          "type": "block_reduction_mod",
+          "params": {
+            "delta": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_ice_frost_sight_opening",
+    "star": 1,
+    "trigger": {
+      "type": "on_summon",
+      "params": {
+        "duration_ms": 6000
+      }
+    },
+    "effects": [
+      {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": 14
+        }
+      },
+      {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_ice_glacier_retaliation",
+    "star": 2,
+    "trigger": {
+      "type": "on_hit_taken",
+      "params": {
+        "element": "water",
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "frostbite",
+          "buildup": 26
+        }
+      },
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "water",
+          "delta": 18
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "apply_ailment",
+          "params": {
+            "ailment": "frostbite",
+            "buildup": 16
+          }
+        },
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "water",
+            "delta": 12
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_wind_zephyr_handover",
+    "star": 1,
+    "trigger": {
+      "type": "on_ally_swap",
+      "params": {
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": 14
+        }
+      },
+      {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_wind_gale_deadeye",
+    "star": 2,
+    "trigger": {
+      "type": "on_move_used",
+      "params": {
+        "element": "wind",
+        "duration_ms": 5500
+      }
+    },
+    "effects": [
+      {
+        "type": "range_mod_percent",
+        "params": {
+          "delta": 16
+        }
+      },
+      {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 12
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "range_mod_percent",
+          "params": {
+            "delta": 10
+          }
+        },
+        {
+          "type": "crit_rate_mod",
+          "params": {
+            "delta": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_thunder_arc_tempo",
+    "star": 1,
+    "trigger": {
+      "type": "on_move_used",
+      "params": {
+        "element": "thunder",
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "thunder",
+          "delta": -10
+        }
+      },
+      {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_thunder_overvoltage_snap",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_cross_below",
+      "params": {
+        "percent": 35,
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "shock",
+          "buildup": 30
+        }
+      },
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "any",
+          "delta": -16
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "apply_ailment",
+          "params": {
+            "ailment": "shock",
+            "buildup": 18
+          }
+        },
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "any",
+            "delta": -10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_light_dawn_purifier",
+    "star": 1,
+    "trigger": {
+      "type": "on_summon",
+      "params": {
+        "duration_ms": 6500
+      }
+    },
+    "effects": [
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "any",
+          "delta": 20
+        }
+      },
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_light_prism_flare_rebuke",
+    "star": 1,
+    "trigger": {
+      "type": "on_ally_swap",
+      "params": {
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "crit_damage_mod",
+        "params": {
+          "delta": 18
+        }
+      },
+      {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_shadow_umbral_exploit",
+    "star": 1,
+    "trigger": {
+      "type": "on_move_used",
+      "params": {
+        "element": "shadow",
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "crit_damage_mod",
+        "params": {
+          "delta": 18
+        }
+      },
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_shadow_eclipse_last_gasp",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_cross_below",
+      "params": {
+        "percent": 25,
+        "duration_ms": 6000
+      }
+    },
+    "effects": [
+      {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "eclipse",
+          "buildup": 32
+        }
+      },
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "shadow",
+          "delta": 24
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "apply_ailment",
+          "params": {
+            "ailment": "eclipse",
+            "buildup": 20
+          }
+        },
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "shadow",
+            "delta": 15
+          }
+        }
+      ]
+    }
+  }
+]

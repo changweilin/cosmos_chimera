@@ -1,0 +1,272 @@
+[
+  {
+    "a": "earth_date_roller",
+    "b": "earth_rubber_die",
+    "kind": "evolution_family",
+    "note": "line_earth_standard_stamp juvenile ↔ adolescent"
+  },
+  {
+    "a": "earth_date_roller",
+    "b": "earth_standard_stamp",
+    "kind": "evolution_family",
+    "note": "line_earth_standard_stamp adolescent ↔ adult"
+  },
+  {
+    "a": "earth_date_roller",
+    "b": "earth_uniform_decree",
+    "kind": "evolution_family",
+    "note": "line_earth_standard_stamp adolescent ↔ overload"
+  },
+  {
+    "a": "earth_harness_draft",
+    "b": "earth_overload_yoke_titan",
+    "kind": "evolution_family",
+    "note": "line_earth_yoke_steed adolescent ↔ overload"
+  },
+  {
+    "a": "earth_harness_draft",
+    "b": "earth_windmill_steed",
+    "kind": "evolution_family",
+    "note": "line_earth_yoke_steed 少年→成年"
+  },
+  {
+    "a": "earth_harness_draft",
+    "b": "earth_yoke_foal",
+    "kind": "evolution_family",
+    "note": "line_earth_yoke_steed 幼年→少年"
+  },
+  {
+    "a": "earth_overload_yoke_titan",
+    "b": "earth_windmill_steed",
+    "kind": "evolution_family",
+    "note": "line_earth_yoke_steed adult ↔ overload"
+  },
+  {
+    "a": "earth_rubber_die",
+    "b": "earth_standard_stamp",
+    "kind": "evolution_family",
+    "note": "line_earth_standard_stamp juvenile ↔ adult"
+  },
+  {
+    "a": "earth_standard_stamp",
+    "b": "earth_uniform_decree",
+    "kind": "evolution_family",
+    "note": "line_earth_standard_stamp adult ↔ overload"
+  },
+  {
+    "a": "earth_standard_stamp",
+    "b": "shadow_obsidian_king",
+    "kind": "tool_kin",
+    "note": "黑洞黨核心秩序器具線（官印與黑王棋）"
+  },
+  {
+    "a": "earth_windmill_steed",
+    "b": "earth_yoke_foal",
+    "kind": "evolution_family",
+    "note": "line_earth_yoke_steed juvenile ↔ adult"
+  },
+  {
+    "a": "earth_windmill_steed",
+    "b": "fire_vanguard_boar",
+    "kind": "rival_symbiosis",
+    "note": "《動物農莊》勞役挽馬與前線統帥豬之陣營張力"
+  },
+  {
+    "a": "earth_windmill_steed",
+    "b": "wind_resonant_choir_sheep",
+    "kind": "rival_symbiosis",
+    "note": "《動物農莊》苦力挽馬與齊鳴合唱綿羊之陣營對照"
+  },
+  {
+    "a": "fire_ember_piglet",
+    "b": "fire_mobilizer_boar",
+    "kind": "evolution_family",
+    "note": "line_fire_vanguard_boar juvenile ↔ adolescent"
+  },
+  {
+    "a": "fire_ember_piglet",
+    "b": "fire_vanguard_boar",
+    "kind": "evolution_family",
+    "note": "line_fire_vanguard_boar juvenile ↔ adult"
+  },
+  {
+    "a": "fire_mobilizer_boar",
+    "b": "fire_vanguard_boar",
+    "kind": "evolution_family",
+    "note": "line_fire_vanguard_boar adolescent ↔ adult"
+  },
+  {
+    "a": "fire_mobilizer_boar",
+    "b": "fire_warfront_napoleon",
+    "kind": "evolution_family",
+    "note": "line_fire_vanguard_boar adolescent ↔ overload"
+  },
+  {
+    "a": "fire_vanguard_boar",
+    "b": "fire_warfront_napoleon",
+    "kind": "evolution_family",
+    "note": "line_fire_vanguard_boar adult ↔ overload"
+  },
+  {
+    "a": "fire_vanguard_boar",
+    "b": "wind_resonant_choir_sheep",
+    "kind": "mentor",
+    "note": "前線動員號角與齊鳴合唱宣傳之協同"
+  },
+  {
+    "a": "metal_anvil_calf",
+    "b": "metal_anvil_rhino",
+    "kind": "evolution_family",
+    "note": "line_metal_anvil_rhino juvenile ↔ adult"
+  },
+  {
+    "a": "metal_anvil_calf",
+    "b": "metal_forge_charger",
+    "kind": "evolution_family",
+    "note": "line_metal_anvil_rhino juvenile → adolescent"
+  },
+  {
+    "a": "metal_anvil_rhino",
+    "b": "metal_anvil_rhino_overload",
+    "kind": "evolution_family",
+    "note": "line_metal_anvil_rhino adult ↔ overload"
+  },
+  {
+    "a": "metal_anvil_rhino",
+    "b": "metal_forge_charger",
+    "kind": "evolution_family",
+    "note": "line_metal_anvil_rhino adolescent → adult"
+  },
+  {
+    "a": "metal_anvil_rhino_overload",
+    "b": "metal_forge_charger",
+    "kind": "evolution_family",
+    "note": "line_metal_anvil_rhino adolescent ↔ overload"
+  },
+  {
+    "a": "shadow_nihilus_checkmate",
+    "b": "shadow_obsidian_king",
+    "kind": "evolution_family",
+    "note": "line_shadow_obsidian_king adult ↔ overload"
+  },
+  {
+    "a": "shadow_nihilus_checkmate",
+    "b": "shadow_rook_sovereign",
+    "kind": "evolution_family",
+    "note": "line_shadow_obsidian_king adolescent ↔ overload"
+  },
+  {
+    "a": "shadow_obsidian_king",
+    "b": "shadow_pawn_piece",
+    "kind": "evolution_family",
+    "note": "line_shadow_obsidian_king juvenile ↔ adult"
+  },
+  {
+    "a": "shadow_obsidian_king",
+    "b": "shadow_rook_sovereign",
+    "kind": "evolution_family",
+    "note": "line_shadow_obsidian_king adolescent ↔ adult"
+  },
+  {
+    "a": "shadow_pawn_piece",
+    "b": "shadow_rook_sovereign",
+    "kind": "evolution_family",
+    "note": "line_shadow_obsidian_king juvenile ↔ adolescent"
+  },
+  {
+    "a": "thunder_chronicle_eraser",
+    "b": "thunder_eraser_crumb",
+    "kind": "evolution_family",
+    "note": "line_water_abyssal_kraken juvenile ↔ adult"
+  },
+  {
+    "a": "thunder_chronicle_eraser",
+    "b": "thunder_redaction_block",
+    "kind": "evolution_family",
+    "note": "line_water_abyssal_kraken adult ↔ overload"
+  },
+  {
+    "a": "thunder_chronicle_eraser",
+    "b": "thunder_sleeve_eraser",
+    "kind": "evolution_family",
+    "note": "line_water_abyssal_kraken 少年→成年"
+  },
+  {
+    "a": "thunder_chronicle_eraser",
+    "b": "wind_cipher_chameleon",
+    "kind": "rival_symbiosis",
+    "note": "星史校訂與暗域監察兩大情報統領之協作"
+  },
+  {
+    "a": "thunder_eraser_crumb",
+    "b": "thunder_sleeve_eraser",
+    "kind": "evolution_family",
+    "note": "line_water_abyssal_kraken 幼年→少年"
+  },
+  {
+    "a": "thunder_redaction_block",
+    "b": "thunder_sleeve_eraser",
+    "kind": "evolution_family",
+    "note": "line_water_abyssal_kraken adolescent ↔ overload"
+  },
+  {
+    "a": "wind_bell_lamb",
+    "b": "wind_chorus_shepherd",
+    "kind": "evolution_family",
+    "note": "line_wind_chorus_sheep juvenile ↔ adolescent"
+  },
+  {
+    "a": "wind_bell_lamb",
+    "b": "wind_resonant_choir_sheep",
+    "kind": "evolution_family",
+    "note": "line_wind_chorus_sheep juvenile ↔ adult"
+  },
+  {
+    "a": "wind_chorus_shepherd",
+    "b": "wind_overload_chorus_sovereign",
+    "kind": "evolution_family",
+    "note": "line_wind_chorus_sheep adolescent ↔ overload"
+  },
+  {
+    "a": "wind_chorus_shepherd",
+    "b": "wind_resonant_choir_sheep",
+    "kind": "evolution_family",
+    "note": "line_wind_chorus_sheep 少年→成年"
+  },
+  {
+    "a": "wind_cipher_chameleon",
+    "b": "wind_panoptic_veil",
+    "kind": "evolution_family",
+    "note": "line_wind_cipher_chameleon adult ↔ overload"
+  },
+  {
+    "a": "wind_cipher_chameleon",
+    "b": "wind_stealth_gecko",
+    "kind": "evolution_family",
+    "note": "line_wind_cipher_chameleon juvenile ↔ adult"
+  },
+  {
+    "a": "wind_cipher_chameleon",
+    "b": "wind_wiretap_chameleon",
+    "kind": "evolution_family",
+    "note": "line_wind_cipher_chameleon adolescent ↔ adult"
+  },
+  {
+    "a": "wind_overload_chorus_sovereign",
+    "b": "wind_resonant_choir_sheep",
+    "kind": "evolution_family",
+    "note": "line_wind_chorus_sheep adult ↔ overload"
+  },
+  {
+    "a": "wind_panoptic_veil",
+    "b": "wind_wiretap_chameleon",
+    "kind": "evolution_family",
+    "note": "line_wind_cipher_chameleon adolescent ↔ overload"
+  },
+  {
+    "a": "wind_stealth_gecko",
+    "b": "wind_wiretap_chameleon",
+    "kind": "evolution_family",
+    "note": "line_wind_cipher_chameleon juvenile ↔ adolescent"
+  }
+]

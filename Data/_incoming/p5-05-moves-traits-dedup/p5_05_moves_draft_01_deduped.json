@@ -1,0 +1,1041 @@
+[
+  {
+    "id": "metal_needle_thrust",
+    "star": 2,
+    "polarity": "yang",
+    "element": "metal",
+    "kind": "damage",
+    "power": 49,
+    "cooldown_ms": 1400,
+    "windup_ms": 700,
+    "accuracy": 100,
+    "range_class": "melee",
+    "shape": "burst",
+    "base_range_mm": 2600,
+    "movement": "none",
+    "origin": "caster",
+    "downgraded": {
+      "self_effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": -12
+          }
+        }
+      ],
+      "power": 40
+    },
+    "self_effects": [
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": -16
+        }
+      }
+    ],
+    "self_effect_duration_ms": 4000
+  },
+  {
+    "id": "metal_iron_cleave",
+    "star": 2,
+    "polarity": "yang",
+    "element": "metal",
+    "kind": "damage",
+    "power": 110,
+    "cooldown_ms": 2800,
+    "windup_ms": 600,
+    "accuracy": 80,
+    "range_class": "melee",
+    "shape": "burst",
+    "base_range_mm": 2600,
+    "movement": "none",
+    "origin": "caster",
+    "downgraded": {
+      "power": 94
+    }
+  },
+  {
+    "id": "metal_scrap_barrage",
+    "star": 2,
+    "polarity": "yang",
+    "element": "metal",
+    "kind": "damage",
+    "power": 108,
+    "cooldown_ms": 4800,
+    "windup_ms": 600,
+    "accuracy": 85,
+    "range_class": "mid",
+    "shape": "burst",
+    "base_range_mm": 12000,
+    "origin": "target",
+    "downgraded": {
+      "power": 91
+    }
+  },
+  {
+    "id": "metal_lance_charge",
+    "star": 2,
+    "polarity": "yang",
+    "element": "metal",
+    "kind": "both",
+    "power": 101,
+    "cooldown_ms": 5600,
+    "windup_ms": 450,
+    "accuracy": 75,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 24000,
+    "movement": "dash",
+    "effect": {
+      "type": "block_reduction_mod",
+      "params": {
+        "delta": -16
+      }
+    },
+    "downgraded": {
+      "effect": {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": -12
+        }
+      },
+      "effect_chance": 40,
+      "power": 90
+    },
+    "effect_duration_ms": 4500,
+    "effect_chance": 50
+  },
+  {
+    "id": "wood_briar_dash",
+    "star": 2,
+    "polarity": "yang",
+    "element": "wood",
+    "kind": "damage",
+    "power": 63,
+    "cooldown_ms": 1400,
+    "windup_ms": 750,
+    "accuracy": 80,
+    "range_class": "melee",
+    "shape": "line",
+    "base_range_mm": 2000,
+    "movement": "dash",
+    "downgraded": {
+      "power": 53
+    }
+  },
+  {
+    "id": "wood_spore_scatter",
+    "star": 2,
+    "element": "wood",
+    "kind": "effect",
+    "power": 0,
+    "cooldown_ms": 10000,
+    "windup_ms": 200,
+    "accuracy": 100,
+    "range_class": "melee",
+    "shape": "self",
+    "base_range_mm": 0,
+    "movement": "none",
+    "effect": {
+      "type": "heal_percent_max_hp",
+      "params": {
+        "percent": 24
+      }
+    },
+    "downgraded": {
+      "effect": {
+        "type": "heal_percent_max_hp",
+        "params": {
+          "percent": 18
+        }
+      },
+      "self_effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 8
+          }
+        }
+      ],
+      "self_effect_duration_ms": 3000
+    },
+    "self_effects": [
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 12
+        }
+      }
+    ],
+    "self_effect_duration_ms": 4000
+  },
+  {
+    "id": "wood_root_spear",
+    "star": 2,
+    "polarity": "yang",
+    "element": "wood",
+    "kind": "damage",
+    "power": 107,
+    "cooldown_ms": 5200,
+    "windup_ms": 450,
+    "accuracy": 85,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 24000,
+    "downgraded": {
+      "power": 91
+    }
+  },
+  {
+    "id": "wood_canopy_crush",
+    "star": 2,
+    "polarity": "yin",
+    "element": "wood",
+    "kind": "both",
+    "power": 81,
+    "cooldown_ms": 4800,
+    "windup_ms": 600,
+    "accuracy": 85,
+    "range_class": "mid",
+    "shape": "burst",
+    "base_range_mm": 12000,
+    "origin": "target",
+    "downgraded": {
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "toxin",
+          "buildup": 40
+        }
+      },
+      "power": 75
+    },
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "toxin",
+        "buildup": 55
+      }
+    }
+  },
+  {
+    "id": "water_crest_slicer",
+    "star": 2,
+    "polarity": "yang",
+    "element": "water",
+    "kind": "both",
+    "power": 76,
+    "cooldown_ms": 2400,
+    "windup_ms": 450,
+    "accuracy": 94,
+    "range_class": "mid",
+    "shape": "line",
+    "base_range_mm": 12000,
+    "downgraded": {
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "soaked",
+          "buildup": 47
+        }
+      },
+      "effect_chance": 65,
+      "power": 59
+    },
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "soaked",
+        "buildup": 65
+      }
+    },
+    "effect_chance": 90
+  },
+  {
+    "id": "water_tidal_surge",
+    "star": 2,
+    "polarity": "yin",
+    "element": "water",
+    "kind": "damage",
+    "power": 106,
+    "cooldown_ms": 2600,
+    "windup_ms": 450,
+    "accuracy": 80,
+    "range_class": "melee",
+    "shape": "line",
+    "base_range_mm": 2000,
+    "movement": "dash",
+    "downgraded": {
+      "power": 90
+    }
+  },
+  {
+    "id": "water_torrent_burst",
+    "star": 2,
+    "polarity": "yin",
+    "element": "water",
+    "kind": "damage",
+    "power": 113,
+    "cooldown_ms": 4200,
+    "windup_ms": 450,
+    "accuracy": 85,
+    "range_class": "mid",
+    "shape": "cone",
+    "base_range_mm": 12000,
+    "downgraded": {
+      "power": 95
+    }
+  },
+  {
+    "id": "water_deluge_crater",
+    "star": 2,
+    "polarity": "yin",
+    "element": "water",
+    "kind": "both",
+    "power": 70,
+    "cooldown_ms": 5600,
+    "windup_ms": 600,
+    "accuracy": 85,
+    "range_class": "long",
+    "shape": "burst",
+    "base_range_mm": 24000,
+    "origin": "target",
+    "downgraded": {
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "soaked",
+          "buildup": 47
+        }
+      },
+      "effect_chance": 65,
+      "power": 65
+    },
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "soaked",
+        "buildup": 65
+      }
+    },
+    "effect_chance": 75
+  },
+  {
+    "id": "fire_ember_lash",
+    "star": 2,
+    "polarity": "yang",
+    "element": "fire",
+    "kind": "both",
+    "power": 31,
+    "cooldown_ms": 1400,
+    "windup_ms": 300,
+    "accuracy": 100,
+    "range_class": "melee",
+    "shape": "burst",
+    "base_range_mm": 2600,
+    "movement": "none",
+    "origin": "caster",
+    "effect": {
+      "type": "move_speed_mod_percent",
+      "params": {
+        "delta": -18
+      }
+    },
+    "downgraded": {
+      "effect": {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": -13
+        }
+      },
+      "effect_chance": 65,
+      "power": 28
+    },
+    "effect_duration_ms": 4500,
+    "effect_chance": 75
+  },
+  {
+    "id": "fire_blaze_charge",
+    "star": 2,
+    "polarity": "yang",
+    "element": "fire",
+    "kind": "both",
+    "power": 56,
+    "cooldown_ms": 3200,
+    "windup_ms": 450,
+    "accuracy": 90,
+    "range_class": "mid",
+    "shape": "line",
+    "base_range_mm": 12000,
+    "movement": "dash",
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "burn",
+        "buildup": 55
+      }
+    },
+    "downgraded": {
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "burn",
+          "buildup": 40
+        }
+      },
+      "power": 52
+    }
+  },
+  {
+    "id": "fire_scorch_beam",
+    "star": 2,
+    "polarity": "yang",
+    "element": "fire",
+    "kind": "both",
+    "power": 80,
+    "cooldown_ms": 5000,
+    "windup_ms": 450,
+    "accuracy": 85,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 24000,
+    "effect": {
+      "type": "mastery_mod",
+      "params": {
+        "element": "fire",
+        "delta": -16
+      }
+    },
+    "effect_duration_ms": 4500,
+    "downgraded": {
+      "effect": {
+        "type": "mastery_mod",
+        "params": {
+          "element": "fire",
+          "delta": -12
+        }
+      },
+      "power": 73
+    }
+  },
+  {
+    "id": "fire_inferno_cataclysm",
+    "star": 2,
+    "element": "fire",
+    "kind": "effect",
+    "power": 0,
+    "cooldown_ms": 12000,
+    "windup_ms": 700,
+    "accuracy": 95,
+    "range_class": "long",
+    "shape": "field",
+    "base_range_mm": 18000,
+    "movement": "none",
+    "field_duration_ms": 6000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "burn",
+        "buildup": 40
+      }
+    },
+    "downgraded": {
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "burn",
+          "buildup": 26
+        }
+      },
+      "cooldown_ms": 13000
+    }
+  },
+  {
+    "id": "earth_pebble_shot",
+    "star": 2,
+    "polarity": "yang",
+    "element": "earth",
+    "kind": "both",
+    "power": 51,
+    "cooldown_ms": 2400,
+    "windup_ms": 450,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "line",
+    "base_range_mm": 12000,
+    "effect": {
+      "type": "cd_mod_percent",
+      "params": {
+        "element": "any",
+        "delta": 16
+      }
+    },
+    "downgraded": {
+      "effect": {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "any",
+          "delta": 12
+        }
+      },
+      "effect_chance": 70,
+      "power": 47
+    },
+    "effect_chance": 80,
+    "effect_duration_ms": 4500
+  },
+  {
+    "id": "earth_seismic_slam",
+    "star": 2,
+    "element": "earth",
+    "kind": "effect",
+    "power": 0,
+    "cooldown_ms": 11500,
+    "windup_ms": 200,
+    "accuracy": 100,
+    "range_class": "mid",
+    "shape": "ally",
+    "base_range_mm": 12000,
+    "movement": "none",
+    "effect": {
+      "type": "heal_percent_max_hp",
+      "params": {
+        "percent": 23
+      }
+    },
+    "downgraded": {
+      "effect": {
+        "type": "heal_percent_max_hp",
+        "params": {
+          "percent": 20
+        }
+      }
+    }
+  },
+  {
+    "id": "earth_sand_sweep",
+    "star": 2,
+    "polarity": "yin",
+    "element": "earth",
+    "kind": "damage",
+    "power": 130,
+    "cooldown_ms": 4500,
+    "windup_ms": 450,
+    "accuracy": 80,
+    "range_class": "mid",
+    "shape": "cone",
+    "base_range_mm": 12000,
+    "downgraded": {
+      "power": 111
+    }
+  },
+  {
+    "id": "earth_rampart_rush",
+    "star": 2,
+    "polarity": "yin",
+    "element": "earth",
+    "kind": "both",
+    "power": 74,
+    "cooldown_ms": 5600,
+    "windup_ms": 450,
+    "accuracy": 80,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 24000,
+    "movement": "dash",
+    "effect": {
+      "type": "mastery_mod",
+      "params": {
+        "element": "earth",
+        "delta": -16
+      }
+    },
+    "effect_duration_ms": 4500,
+    "downgraded": {
+      "effect": {
+        "type": "mastery_mod",
+        "params": {
+          "element": "earth",
+          "delta": -12
+        }
+      },
+      "self_effects": [
+        {
+          "type": "heal_percent_max_hp",
+          "params": {
+            "percent": 6
+          }
+        }
+      ],
+      "power": 69
+    },
+    "self_effects": [
+      {
+        "type": "heal_percent_max_hp",
+        "params": {
+          "percent": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "ice_shard_flurry",
+    "star": 2,
+    "polarity": "yang",
+    "element": "ice",
+    "kind": "damage",
+    "power": 64,
+    "cooldown_ms": 2400,
+    "windup_ms": 450,
+    "accuracy": 85,
+    "range_class": "mid",
+    "shape": "cone",
+    "base_range_mm": 12000,
+    "downgraded": {
+      "power": 55
+    }
+  },
+  {
+    "id": "ice_rime_skate",
+    "star": 2,
+    "polarity": "yang",
+    "element": "ice",
+    "kind": "damage",
+    "power": 72,
+    "cooldown_ms": 2200,
+    "windup_ms": 450,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "line",
+    "base_range_mm": 2000,
+    "movement": "dash",
+    "downgraded": {
+      "power": 61
+    }
+  },
+  {
+    "id": "ice_glacier_lance",
+    "star": 2,
+    "polarity": "yang",
+    "element": "ice",
+    "kind": "damage",
+    "power": 113,
+    "cooldown_ms": 5500,
+    "windup_ms": 450,
+    "accuracy": 85,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 24000,
+    "downgraded": {
+      "power": 96
+    }
+  },
+  {
+    "id": "ice_blizzard_vortex",
+    "star": 2,
+    "element": "ice",
+    "kind": "effect",
+    "power": 0,
+    "cooldown_ms": 8000,
+    "windup_ms": 600,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "burst",
+    "base_range_mm": 13000,
+    "origin": "target",
+    "movement": "none",
+    "effect": {
+      "type": "accuracy_mod",
+      "params": {
+        "delta": -26
+      }
+    },
+    "effect_duration_ms": 6000,
+    "downgraded": {
+      "effect": {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": -18
+        }
+      },
+      "effect_duration_ms": 4000,
+      "cooldown_ms": 9000
+    },
+    "self_effects": [
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 10
+        }
+      }
+    ],
+    "self_effect_duration_ms": 5000
+  },
+  {
+    "id": "wind_gale_claw",
+    "star": 2,
+    "polarity": "yang",
+    "element": "wind",
+    "kind": "both",
+    "power": 44,
+    "cooldown_ms": 1400,
+    "windup_ms": 300,
+    "accuracy": 80,
+    "range_class": "melee",
+    "shape": "burst",
+    "base_range_mm": 2600,
+    "movement": "none",
+    "origin": "caster",
+    "downgraded": {
+      "effect": {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": -10
+        }
+      },
+      "effect_chance": 50,
+      "power": 39
+    },
+    "effect": {
+      "type": "accuracy_mod",
+      "params": {
+        "delta": -14
+      }
+    },
+    "effect_duration_ms": 4500,
+    "effect_chance": 60
+  },
+  {
+    "id": "wind_cyclone_dart",
+    "star": 2,
+    "polarity": "yang",
+    "element": "wind",
+    "kind": "damage",
+    "power": 63,
+    "cooldown_ms": 2500,
+    "windup_ms": 450,
+    "accuracy": 85,
+    "range_class": "mid",
+    "shape": "line",
+    "base_range_mm": 12000,
+    "movement": "dash",
+    "downgraded": {
+      "power": 54
+    }
+  },
+  {
+    "id": "wind_vacuum_blade",
+    "star": 2,
+    "polarity": "yang",
+    "element": "wind",
+    "kind": "damage",
+    "power": 92,
+    "cooldown_ms": 4800,
+    "windup_ms": 450,
+    "accuracy": 90,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 24000,
+    "downgraded": {
+      "power": 78
+    }
+  },
+  {
+    "id": "wind_tempest_sphere",
+    "star": 1,
+    "polarity": "yin",
+    "element": "wind",
+    "kind": "damage",
+    "power": 80,
+    "cooldown_ms": 5600,
+    "windup_ms": 600,
+    "accuracy": 80,
+    "range_class": "long",
+    "shape": "burst",
+    "base_range_mm": 24000,
+    "origin": "target"
+  },
+  {
+    "id": "thunder_spark_dash",
+    "star": 2,
+    "polarity": "yin",
+    "element": "thunder",
+    "kind": "damage",
+    "power": 43,
+    "cooldown_ms": 1400,
+    "windup_ms": 450,
+    "accuracy": 100,
+    "range_class": "melee",
+    "shape": "line",
+    "base_range_mm": 2000,
+    "movement": "dash",
+    "downgraded": {
+      "power": 36
+    }
+  },
+  {
+    "id": "thunder_arc_discharge",
+    "star": 2,
+    "polarity": "yin",
+    "element": "thunder",
+    "kind": "both",
+    "power": 46,
+    "cooldown_ms": 2800,
+    "windup_ms": 450,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "cone",
+    "base_range_mm": 12000,
+    "downgraded": {
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "shock",
+          "buildup": 40
+        }
+      },
+      "power": 44
+    },
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "shock",
+        "buildup": 55
+      }
+    }
+  },
+  {
+    "id": "thunder_plasma_rail",
+    "star": 2,
+    "polarity": "yin",
+    "element": "thunder",
+    "kind": "damage",
+    "power": 125,
+    "cooldown_ms": 5600,
+    "windup_ms": 450,
+    "accuracy": 80,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 24000,
+    "downgraded": {
+      "power": 106
+    }
+  },
+  {
+    "id": "thunder_clap_nova",
+    "star": 2,
+    "polarity": "yin",
+    "element": "thunder",
+    "kind": "both",
+    "power": 103,
+    "cooldown_ms": 3600,
+    "windup_ms": 300,
+    "accuracy": 75,
+    "range_class": "melee",
+    "shape": "burst",
+    "base_range_mm": 2000,
+    "origin": "caster",
+    "downgraded": {
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "shock",
+          "buildup": 40
+        }
+      },
+      "power": 97
+    },
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "shock",
+        "buildup": 55
+      }
+    }
+  },
+  {
+    "id": "light_prism_beam",
+    "star": 2,
+    "polarity": "yin",
+    "element": "light",
+    "kind": "damage",
+    "power": 47,
+    "cooldown_ms": 2800,
+    "windup_ms": 450,
+    "accuracy": 100,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 24000,
+    "downgraded": {
+      "power": 39
+    }
+  },
+  {
+    "id": "light_dawn_flash",
+    "star": 2,
+    "polarity": "yin",
+    "element": "light",
+    "kind": "both",
+    "power": 46,
+    "cooldown_ms": 2000,
+    "windup_ms": 300,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "burst",
+    "base_range_mm": 2000,
+    "origin": "caster",
+    "effect": {
+      "type": "evasion_mod_percent",
+      "params": {
+        "delta": -16
+      }
+    },
+    "effect_duration_ms": 4500,
+    "downgraded": {
+      "effect": {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": -12
+        }
+      },
+      "power": 42
+    }
+  },
+  {
+    "id": "light_solar_burst",
+    "star": 2,
+    "polarity": "yin",
+    "element": "light",
+    "kind": "damage",
+    "power": 105,
+    "cooldown_ms": 4200,
+    "windup_ms": 450,
+    "accuracy": 90,
+    "range_class": "mid",
+    "shape": "cone",
+    "base_range_mm": 12000,
+    "downgraded": {
+      "power": 89
+    }
+  },
+  {
+    "id": "light_radiant_step",
+    "star": 2,
+    "polarity": "yin",
+    "element": "light",
+    "kind": "damage",
+    "power": 122,
+    "cooldown_ms": 4800,
+    "windup_ms": 450,
+    "accuracy": 85,
+    "range_class": "mid",
+    "shape": "line",
+    "base_range_mm": 12000,
+    "movement": "dash",
+    "downgraded": {
+      "power": 103
+    }
+  },
+  {
+    "id": "shadow_umbral_fang",
+    "star": 2,
+    "polarity": "yang",
+    "element": "shadow",
+    "kind": "damage",
+    "power": 37,
+    "cooldown_ms": 1400,
+    "windup_ms": 300,
+    "accuracy": 100,
+    "range_class": "melee",
+    "shape": "burst",
+    "base_range_mm": 2600,
+    "movement": "none",
+    "origin": "caster",
+    "downgraded": {
+      "power": 32
+    }
+  },
+  {
+    "id": "shadow_void_step",
+    "star": 2,
+    "polarity": "yin",
+    "element": "shadow",
+    "kind": "damage",
+    "power": 78,
+    "cooldown_ms": 2400,
+    "windup_ms": 450,
+    "accuracy": 95,
+    "range_class": "melee",
+    "shape": "line",
+    "base_range_mm": 2000,
+    "movement": "dash",
+    "downgraded": {
+      "power": 66
+    }
+  },
+  {
+    "id": "shadow_abyss_ray",
+    "star": 2,
+    "polarity": "yin",
+    "element": "shadow",
+    "kind": "both",
+    "power": 80,
+    "cooldown_ms": 5200,
+    "windup_ms": 450,
+    "accuracy": 85,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 24000,
+    "downgraded": {
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "eclipse",
+          "buildup": 40
+        }
+      },
+      "power": 74
+    },
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "eclipse",
+        "buildup": 55
+      }
+    }
+  },
+  {
+    "id": "shadow_eclipse_collapse",
+    "star": 2,
+    "polarity": "yin",
+    "element": "shadow",
+    "kind": "both",
+    "power": 98,
+    "cooldown_ms": 4800,
+    "windup_ms": 600,
+    "accuracy": 75,
+    "range_class": "mid",
+    "shape": "burst",
+    "base_range_mm": 12000,
+    "origin": "target",
+    "downgraded": {
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "eclipse",
+          "buildup": 47
+        }
+      },
+      "effect_chance": 65,
+      "power": 92
+    },
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "eclipse",
+        "buildup": 65
+      }
+    },
+    "effect_chance": 75
+  }
+]

@@ -1,0 +1,324 @@
+[
+  {
+    "id": "trait_cui_cook_fire_mastery",
+    "star": 1,
+    "trigger": {
+      "type": "on_move_used",
+      "params": {
+        "element": "fire",
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "fire",
+          "delta": 14
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "burn",
+          "delta": 18
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_cui_produce_milk_mastery",
+    "star": 1,
+    "trigger": {
+      "type": "on_hp_above",
+      "params": {
+        "percent": 70
+      }
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "earth",
+          "delta": 16
+        }
+      },
+      {
+        "type": "stagger_capacity_mod_percent",
+        "params": {
+          "delta": 14
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_cui_fishing_mastery",
+    "star": 1,
+    "trigger": {
+      "type": "on_summon",
+      "params": {
+        "duration_ms": 6000
+      }
+    },
+    "effects": [
+      {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": 12
+        }
+      },
+      {
+        "type": "range_mod_percent",
+        "params": {
+          "delta": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_cui_forage_berries_mastery",
+    "star": 1,
+    "trigger": {
+      "type": "on_hp_cross_below",
+      "params": {
+        "percent": 40,
+        "duration_ms": 1000
+      }
+    },
+    "effects": [
+      {
+        "type": "heal_percent_max_hp",
+        "params": {
+          "percent": 16
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_cui_harvest_crops_mastery",
+    "star": 1,
+    "trigger": {
+      "type": "on_ally_swap",
+      "params": {
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "earth",
+          "delta": 14
+        }
+      },
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_cui_forage_fungi_mastery",
+    "star": 1,
+    "trigger": {
+      "type": "on_hit_taken",
+      "params": {
+        "element": "shadow",
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 12
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "eclipse",
+          "delta": 20
+        }
+      }
+    ]
+  },
+  {
+    "id": "trait_cui_freeze_prep_mastery",
+    "star": 2,
+    "trigger": {
+      "type": "always",
+      "params": {}
+    },
+    "effects": [
+      {
+        "type": "resist_mod",
+        "params": {
+          "element": "ice",
+          "delta": 18
+        }
+      },
+      {
+        "type": "ailment_resist_mod",
+        "params": {
+          "ailment": "frostbite",
+          "delta": 24
+        }
+      },
+      {
+        "type": "block_reduction_mod",
+        "params": {
+          "delta": 10
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "resist_mod",
+          "params": {
+            "element": "ice",
+            "delta": 12
+          }
+        },
+        {
+          "type": "ailment_resist_mod",
+          "params": {
+            "ailment": "frostbite",
+            "delta": 15
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_cui_ferment_cure_mastery",
+    "star": 2,
+    "trigger": {
+      "type": "on_move_used",
+      "params": {
+        "element": "wood",
+        "duration_ms": 6000
+      }
+    },
+    "effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "wood",
+          "delta": 10
+        },
+        "max_stacks": 3
+      },
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "wood",
+          "delta": -10
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "wood",
+            "delta": 6
+          },
+          "max_stacks": 3
+        },
+        {
+          "type": "cd_mod_percent",
+          "params": {
+            "element": "wood",
+            "delta": -6
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_cui_smoke_dry_mastery",
+    "star": 2,
+    "trigger": {
+      "type": "on_move_used",
+      "params": {
+        "element": "wind",
+        "duration_ms": 5000
+      }
+    },
+    "effects": [
+      {
+        "type": "move_speed_mod_percent",
+        "params": {
+          "delta": 18
+        }
+      },
+      {
+        "type": "evasion_mod_percent",
+        "params": {
+          "delta": 14
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "move_speed_mod_percent",
+          "params": {
+            "delta": 12
+          }
+        },
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 9
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trait_cui_chill_brew_mastery",
+    "star": 2,
+    "trigger": {
+      "type": "on_hp_below",
+      "params": {
+        "percent": 50
+      }
+    },
+    "effects": [
+      {
+        "type": "crit_rate_mod",
+        "params": {
+          "delta": 14
+        }
+      },
+      {
+        "type": "crit_damage_mod",
+        "params": {
+          "delta": 22
+        }
+      }
+    ],
+    "downgraded": {
+      "effects": [
+        {
+          "type": "crit_rate_mod",
+          "params": {
+            "delta": 9
+          }
+        },
+        {
+          "type": "crit_damage_mod",
+          "params": {
+            "delta": 14
+          }
+        }
+      ]
+    }
+  }
+]

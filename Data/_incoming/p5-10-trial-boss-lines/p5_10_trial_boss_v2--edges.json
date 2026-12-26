@@ -1,0 +1,242 @@
+[
+  {
+    "a": "trial_metal_busbar_hound",
+    "b": "trial_metal_relay_cub",
+    "kind": "evolution_family",
+    "note": "機房試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_metal_busbar_hound",
+    "b": "trial_metal_turbine_warden",
+    "kind": "evolution_family",
+    "note": "機房試煉線 少年→成年"
+  },
+  {
+    "a": "trial_wood_epiphyte_sprout",
+    "b": "trial_wood_liana_stalker",
+    "kind": "evolution_family",
+    "note": "雨林試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_wood_banyan_titan",
+    "b": "trial_wood_liana_stalker",
+    "kind": "evolution_family",
+    "note": "雨林試煉線 少年→成年"
+  },
+  {
+    "a": "trial_water_bathyal_squid",
+    "b": "trial_water_vent_larva",
+    "kind": "evolution_family",
+    "note": "深海試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_water_bathyal_squid",
+    "b": "trial_water_trench_kraken",
+    "kind": "evolution_family",
+    "note": "深海試煉線 少年→成年"
+  },
+  {
+    "a": "trial_fire_basalt_drake",
+    "b": "trial_fire_cinder_newt",
+    "kind": "evolution_family",
+    "note": "火山試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_fire_basalt_drake",
+    "b": "trial_fire_caldera_wyrm",
+    "kind": "evolution_family",
+    "note": "火山試煉線 少年→成年"
+  },
+  {
+    "a": "trial_earth_shale_mite",
+    "b": "trial_earth_vein_borer",
+    "kind": "evolution_family",
+    "note": "礦坑試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_earth_geode_colossus",
+    "b": "trial_earth_vein_borer",
+    "kind": "evolution_family",
+    "note": "礦坑試煉線 少年→成年"
+  },
+  {
+    "a": "trial_ice_floe_pup",
+    "b": "trial_ice_tusk_breaker",
+    "kind": "evolution_family",
+    "note": "冰棚試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_ice_shelf_behemoth",
+    "b": "trial_ice_tusk_breaker",
+    "kind": "evolution_family",
+    "note": "冰棚試煉線 少年→成年"
+  },
+  {
+    "a": "trial_thunder_coil_bell",
+    "b": "trial_thunder_spark_chime",
+    "kind": "evolution_family",
+    "note": "高塔試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_thunder_coil_bell",
+    "b": "trial_thunder_spire_conductor",
+    "kind": "evolution_family",
+    "note": "高塔試煉線 少年→成年"
+  },
+  {
+    "a": "trial_wind_jet_glider",
+    "b": "trial_wind_vane_chick",
+    "kind": "evolution_family",
+    "note": "太空設施試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_wind_jet_glider",
+    "b": "trial_wind_orbital_albatross",
+    "kind": "evolution_family",
+    "note": "太空設施試煉線 少年→成年"
+  },
+  {
+    "a": "trial_shadow_corridor_hound",
+    "b": "trial_shadow_key_wisp",
+    "kind": "evolution_family",
+    "note": "迷宮試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_shadow_corridor_hound",
+    "b": "trial_shadow_labyrinth_warden",
+    "kind": "evolution_family",
+    "note": "迷宮試煉線 少年→成年"
+  },
+  {
+    "a": "trial_light_prism_acolyte",
+    "b": "trial_light_sundial_keeper",
+    "kind": "evolution_family",
+    "note": "神廟試煉線 幼年→少年"
+  },
+  {
+    "a": "trial_light_sanctum_arbiter",
+    "b": "trial_light_sundial_keeper",
+    "kind": "evolution_family",
+    "note": "神廟試煉線 少年→成年"
+  },
+  {
+    "a": "trial_metal_core_sovereign",
+    "b": "trial_metal_turbine_warden",
+    "kind": "evolution_family",
+    "note": "line_trial_metal_reactor adult ↔ overload"
+  },
+  {
+    "a": "trial_wood_banyan_titan",
+    "b": "trial_wood_rainforest_monarch",
+    "kind": "evolution_family",
+    "note": "line_trial_wood_canopy adult ↔ overload"
+  },
+  {
+    "a": "trial_water_hadal_leviathan",
+    "b": "trial_water_trench_kraken",
+    "kind": "evolution_family",
+    "note": "line_trial_water_abyss adult ↔ overload"
+  },
+  {
+    "a": "trial_fire_caldera_wyrm",
+    "b": "trial_fire_magma_emperor",
+    "kind": "evolution_family",
+    "note": "line_trial_fire_caldera adult ↔ overload"
+  },
+  {
+    "a": "trial_earth_geode_colossus",
+    "b": "trial_earth_strata_sovereign",
+    "kind": "evolution_family",
+    "note": "line_trial_earth_geode adult ↔ overload"
+  },
+  {
+    "a": "trial_ice_cryo_sovereign",
+    "b": "trial_ice_shelf_behemoth",
+    "kind": "evolution_family",
+    "note": "line_trial_ice_glacier adult ↔ overload"
+  },
+  {
+    "a": "trial_thunder_spire_conductor",
+    "b": "trial_thunder_tesla_archon",
+    "kind": "evolution_family",
+    "note": "line_trial_thunder_spire adult ↔ overload"
+  },
+  {
+    "a": "trial_wind_exosphere_seraph",
+    "b": "trial_wind_orbital_albatross",
+    "kind": "evolution_family",
+    "note": "line_trial_wind_orbital adult ↔ overload"
+  },
+  {
+    "a": "trial_shadow_labyrinth_warden",
+    "b": "trial_shadow_umbral_minotaur",
+    "kind": "evolution_family",
+    "note": "line_trial_shadow_maze adult ↔ overload"
+  },
+  {
+    "a": "trial_light_sanctum_arbiter",
+    "b": "trial_light_solstice_archon",
+    "kind": "evolution_family",
+    "note": "line_trial_light_sanctum adult ↔ overload"
+  },
+  {
+    "a": "trial_metal_core_sovereign",
+    "b": "trial_thunder_tesla_archon",
+    "kind": "tool_kin",
+    "note": "機房超導核心與高塔避雷共振裝置（同屬人工電能試煉設施超載態）"
+  },
+  {
+    "a": "trial_earth_strata_sovereign",
+    "b": "trial_wood_rainforest_monarch",
+    "kind": "rival_symbiosis",
+    "note": "雨林深根冠脈與礦坑晶脈地層（地表植被與地下岩層共生對照）"
+  },
+  {
+    "a": "trial_fire_magma_emperor",
+    "b": "trial_water_hadal_leviathan",
+    "kind": "rival_symbiosis",
+    "note": "深海熱泉海溝與活火山地幔熔域（極端溫壓雙極試煉場）"
+  },
+  {
+    "a": "trial_ice_cryo_sovereign",
+    "b": "trial_wind_exosphere_seraph",
+    "kind": "rival_symbiosis",
+    "note": "永凍冰棚極寒對流與外氣層星軌真空（高緯與高空極境試煉場）"
+  },
+  {
+    "a": "trial_light_solstice_archon",
+    "b": "trial_shadow_umbral_minotaur",
+    "kind": "myth_kin",
+    "note": "南極永夜迷宮與北極永晝神廟（極夜極晝試煉雙極同源）"
+  },
+  {
+    "a": "trial_metal_relay_cub",
+    "b": "trial_thunder_spark_chime",
+    "kind": "tool_kin",
+    "note": "機房繼電幼機與高塔電弧風鈴（精密電氣構造幼體）"
+  },
+  {
+    "a": "trial_earth_shale_mite",
+    "b": "trial_wood_epiphyte_sprout",
+    "kind": "rival_symbiosis",
+    "note": "雨林附生氣根與礦坑頁岩甲蟲（根系與岩縫生態幼體）"
+  },
+  {
+    "a": "trial_fire_cinder_newt",
+    "b": "trial_water_vent_larva",
+    "kind": "rival_symbiosis",
+    "note": "深海熱泉幼魷與火山熔渣幼蜥（熱能水火環境幼體對照）"
+  },
+  {
+    "a": "trial_ice_floe_pup",
+    "b": "trial_wind_vane_chick",
+    "kind": "rival_symbiosis",
+    "note": "冰棚浮冰幼象與太空風標幼鷗（極境氣流適應幼體對照）"
+  },
+  {
+    "a": "trial_light_prism_acolyte",
+    "b": "trial_shadow_key_wisp",
+    "kind": "myth_kin",
+    "note": "迷宮影紋幼靈與神廟稜鏡侍靈（永夜永晝試煉場幼體雙極）"
+  }
+]

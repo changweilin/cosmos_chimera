@@ -1,0 +1,165 @@
+{
+  "task_id": "P5-11-MYTHIC-THREESTAR-PROMOTION-PACK",
+  "encoding": "utf-8-nobom",
+  "counts": {
+    "creatures": 72,
+    "moves": 11,
+    "traits": 14,
+    "eggs": 18,
+    "edges": 111,
+    "added_intra_line_edges": 54,
+    "encyclopedia_entries": 83,
+    "l10n_per_locale": {
+      "creatures": 72,
+      "moves": 11,
+      "traits": 14,
+      "eggs": 18,
+      "relations": 49
+    }
+  },
+  "fixes_applied": {
+    "traits": [
+      {
+        "id": "trait_shadow_unfathomable_abyss",
+        "reason": "Main 3-star effects (12/12/10) were weaker than downgraded 1-star effects (15/15/12) and contradicted trilingual l10n (25/25/20).",
+        "old_effects": [
+          {
+            "type": "mastery_mod",
+            "params": {
+              "element": "water",
+              "delta": 12
+            }
+          },
+          {
+            "type": "mastery_mod",
+            "params": {
+              "element": "shadow",
+              "delta": 12
+            }
+          },
+          {
+            "type": "evasion_mod_percent",
+            "params": {
+              "delta": 10
+            }
+          }
+        ],
+        "new_effects": [
+          {
+            "type": "mastery_mod",
+            "params": {
+              "element": "water",
+              "delta": 25
+            }
+          },
+          {
+            "type": "mastery_mod",
+            "params": {
+              "element": "shadow",
+              "delta": 25
+            }
+          },
+          {
+            "type": "evasion_mod_percent",
+            "params": {
+              "delta": 20
+            }
+          }
+        ]
+      }
+    ],
+    "shadow_terminology": "Standardized shadow element wording to 影 across all entries, l10n, and creature data.",
+    "relation_graph": "Added 54 intra-line evolution_family edges to guarantee degree >= 2 for all 72 creatures and strict a < b ordering.",
+    "encyclopedia_art_of_war": "Added 4 missing line_mythic_art_of_war creature entries to entries.json (79 -> 83 total; 72 creatures + 11 skills), validated against encyclopedia.schema.json.",
+    "eggs_art_of_war": "Added egg_mythic_art_of_war -> mythic_art_of_war_tablet_hatchling to eggs.json (17 -> 18 eggs for 18 lines), matching the other 6 mythics and creatures.md line 76."
+  },
+  "external_star_assumptions": {
+    "trait_water_fluid_stance": 2,
+    "shadow_nightpaw_swipe": 2,
+    "thunder_starblaze_charge": 2,
+    "shadow_tidal_pendulum": 2
+  },
+  "validation": {
+    "schema": {
+      "out/p5_11/creatures.json": {
+        "kind": "creature",
+        "errors": 0,
+        "sample": []
+      },
+      "out/p5_11/moves.json": {
+        "kind": "move",
+        "errors": 0,
+        "sample": []
+      },
+      "out/p5_11/traits.json": {
+        "kind": "trait",
+        "errors": 0,
+        "sample": []
+      },
+      "out/p5_11/eggs.json": {
+        "kind": "egg",
+        "errors": 0,
+        "sample": []
+      },
+      "out/p5_11/edges.json": {
+        "kind": "relation",
+        "errors": 0,
+        "sample": []
+      },
+      "out/p5_11/entries.json": {
+        "kind": "encyclopedia",
+        "errors": 0,
+        "sample": []
+      }
+    },
+    "relation_graph": {
+      "total_creatures": 72,
+      "total_edges": 111,
+      "min_degree": 2,
+      "isolated_nodes": 0,
+      "degree_lt_2": 0,
+      "bad_order": 0,
+      "self_edges": 0,
+      "dup_edges": 0
+    },
+    "stat_budget": {
+      "passed": 72,
+      "failed": 0,
+      "total": 72,
+      "failed_ids": []
+    }
+  },
+  "files": {
+    "creatures.json": {
+      "bytes": 135647,
+      "sha256": "f6cefd021a2a17758655e31ee7be8cefd974efde7ca078b237fa60b3cdbf7dec"
+    },
+    "moves.json": {
+      "bytes": 8802,
+      "sha256": "8549360669f7c3f021187c22897dc48fdd1281aa4d12d83547f360f79c26dcc1"
+    },
+    "traits.json": {
+      "bytes": 13093,
+      "sha256": "5e4bdc8b7fda9023fe29ccfc30eca5cd34971dbeb377365f713f7b042c2690f6"
+    },
+    "eggs.json": {
+      "bytes": 2680,
+      "sha256": "e5b5902cdfd1dc4dfb5232c8ce689068b320d143d55d63935ef3e6278ba1ddea"
+    },
+    "edges.json": {
+      "bytes": 19280,
+      "sha256": "07308679f04c74d80ce9c9047726e981908ad2dd9f99e87b9abca6c8631007a8"
+    },
+    "entries.json": {
+      "bytes": 133195,
+      "sha256": "c4a37faa6bfd91d2499aaf35ebcc98248b4ecf0d9af16df8716f85edfe87fe4c"
+    },
+    "l10n.json": {
+      "bytes": 113682,
+      "sha256": "c530c2891e979658f27db1cef997bc025d3befd8164639c599833c9643f0fbcd"
+    }
+  },
+  "missing": [],
+  "forge_rev": 87,
+  "updated_at": "2026-12-26T21:25:00+08:00"
+}

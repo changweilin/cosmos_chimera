@@ -1,0 +1,95 @@
+{
+  "task_id": "P5-10-TRIAL-BOSS-DRAFT-02-CLOSEOUT",
+  "generated_at": "2026-12-26T10:33:47.087502+00:00",
+  "encoding": "UTF-8 (no BOM)",
+  "source_drive_ids": {
+    "p5_10_trial_boss_v2--creatures.json": "15KIV7LJLWwls_wmwVGevKNO45C43D4Bg",
+    "p5_10_trial_boss_v2--moves.json": "1C87VaPg1vXABWvwdSGsl3fW5qvT-SP4-",
+    "p5_10_trial_boss_v2--traits.json": "1g85CC2CtbG7cCNLvB5OM66jJismXVamI",
+    "p5_10_trial_boss_v2--edges.json": "11CQ0xw0tsW_oWqz9lLJF80ygHdmGxM9p",
+    "p5_10_trial_boss_v2--l10n.json": "1gT30VvQz4N9L25L6ojA89CizpBG-_1ge",
+    "p5_10_trial_boss_v2--moves-traits-l10n.json": "18U-2McKXlsWmit59Ak5nLE-2fUA1cPER"
+  },
+  "fixes_applied": {
+    "creatures_culture_motif_shadow_fixed": 4,
+    "l10n_shadow_fixes": [
+      "暗影鎖紋 -> 影紋鎖印 (1x)",
+      "少年暗影獸 -> 少年影屬獸 (1x)",
+      "壓倒性的暗影威壓 -> 壓倒性的影屬威壓 (1x)",
+      "暗影の鍵紋 -> 影紋の鍵 (1x)",
+      "圧倒的な暗影の威圧 -> 圧倒的な影属の威圧 (1x)"
+    ],
+    "l10n_key_normalized": "zh-Hant -> zh-TW"
+  },
+  "validation": {
+    "schema_draft_2020_12": {
+      "p5_10_trial_boss_v2--creatures.json": {
+        "items": 40,
+        "errors": 0,
+        "details": []
+      },
+      "p5_10_trial_boss_v2--moves.json": {
+        "items": 30,
+        "errors": 0,
+        "details": []
+      },
+      "p5_10_trial_boss_v2--traits.json": {
+        "items": 20,
+        "errors": 0,
+        "details": []
+      },
+      "p5_10_trial_boss_v2--edges.json": {
+        "items": 40,
+        "errors": 0,
+        "details": []
+      }
+    },
+    "stat_budget_errors": 0,
+    "field_utility_errors": 0,
+    "cross_ref_errors": 0,
+    "edge_errors": 0,
+    "bom_errors": 0,
+    "shadow_term_violations": 0
+  },
+  "files": [
+    {
+      "file": "p5_10_trial_boss_v2--creatures.json",
+      "bytes": 73028,
+      "sha256": "678320be2084ada148c2571b82a0aca332112e3f4ad3333634fe5370064ba110",
+      "count": 40
+    },
+    {
+      "file": "p5_10_trial_boss_v2--moves.json",
+      "bytes": 16999,
+      "sha256": "dc2af66a265ccd9ea597bcee8c73bbed86fbfbd9bb2f537adde98635f248e20e",
+      "count": 30
+    },
+    {
+      "file": "p5_10_trial_boss_v2--traits.json",
+      "bytes": 9144,
+      "sha256": "afa3a6422a995a961f2e7b6a8cf24199ae06cca9841102d807246a011bb9bc0e",
+      "count": 20
+    },
+    {
+      "file": "p5_10_trial_boss_v2--edges.json",
+      "bytes": 7044,
+      "sha256": "a7718ba70ef7e7e81202c12cacf541f27120a17e06eed3bc9f5116dbaa6af138",
+      "count": 40
+    },
+    {
+      "file": "p5_10_trial_boss_v2--l10n.json",
+      "bytes": 27788,
+      "sha256": "213c4be0d63dc989f636861004e524c1aaa2f589c41978804474c1b4f547de61",
+      "count": 240
+    },
+    {
+      "file": "p5_10_trial_boss_v2--moves-traits-l10n.json",
+      "bytes": 32165,
+      "sha256": "760e080a53985c1f9072258c967bf9edac0b04ae89e138fbb0d218e21c38bdf7",
+      "count": 300
+    }
+  ],
+  "missing": [],
+  "forge_rev": 87,
+  "updated_at": "2026-12-26T21:25:00+08:00"
+}

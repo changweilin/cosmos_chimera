@@ -1,0 +1,2166 @@
+[
+  {
+    "id": "shadow_pawn_piece",
+    "line_id": "line_shadow_obsidian_king",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "artifact",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "shadow_rook_sovereign",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 110,
+      "wood": 100,
+      "water": 100,
+      "fire": 75,
+      "earth": 100,
+      "ice": 120,
+      "wind": 100,
+      "thunder": 100,
+      "light": 70,
+      "shadow": 125
+    },
+    "mastery": {
+      "shadow": 125,
+      "ice": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 70,
+      "speed": 50,
+      "yin_atk": 74,
+      "yang_atk": 38,
+      "yin_def": 67,
+      "yang_def": 61
+    },
+    "signature_move": "ice_zero_order_decree",
+    "trait": "trait_bh_singularity_decree",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "黑曜小兵棋",
+      "name_en": "Obsidian Pawn",
+      "name_ja": "黒曜ポーン",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_chairman_nihilus",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "shadow_rook_sovereign",
+    "line_id": "line_shadow_obsidian_king",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "artifact",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "shadow_obsidian_king",
+    "evolution": {
+      "level": 50,
+      "materials": [
+        {
+          "element": "shadow",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 110,
+      "wood": 100,
+      "water": 100,
+      "fire": 75,
+      "earth": 100,
+      "ice": 120,
+      "wind": 100,
+      "thunder": 100,
+      "light": 70,
+      "shadow": 125
+    },
+    "mastery": {
+      "shadow": 125,
+      "ice": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 88,
+      "speed": 63,
+      "yin_atk": 92,
+      "yang_atk": 47,
+      "yin_def": 83,
+      "yang_def": 77
+    },
+    "signature_move": "ice_zero_order_decree",
+    "trait": "trait_bh_singularity_decree",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "暗手執棋王",
+      "name_en": "Rook Sovereign",
+      "name_ja": "暗手ルーク王",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_chairman_nihilus",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "shadow_obsidian_king",
+    "line_id": "line_shadow_obsidian_king",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "artifact",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 85,
+      "wood": 75,
+      "water": 75,
+      "fire": 50,
+      "earth": 75,
+      "ice": 95,
+      "wind": 75,
+      "thunder": 75,
+      "light": 45,
+      "shadow": 100
+    },
+    "mastery": {
+      "shadow": 125,
+      "ice": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 92,
+      "speed": 65,
+      "yin_atk": 96,
+      "yang_atk": 49,
+      "yin_def": 87,
+      "yang_def": 81
+    },
+    "signature_move": "shadow_nihilus_tesseract",
+    "trait": "trait_bh_singularity_decree",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "幕後黑手王棋",
+      "name_en": "Obsidian King",
+      "name_ja": "黒幕キング駒",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_chairman_nihilus",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "shadow_nihilus_checkmate",
+    "line_id": "line_shadow_obsidian_king",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "artifact",
+    "overload_of": "shadow_obsidian_king",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 110,
+      "wood": 100,
+      "water": 100,
+      "fire": 75,
+      "earth": 100,
+      "ice": 120,
+      "wind": 100,
+      "thunder": 100,
+      "light": 70,
+      "shadow": 125
+    },
+    "mastery": {
+      "shadow": 125,
+      "ice": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 98,
+      "speed": 71,
+      "yin_atk": 103,
+      "yang_atk": 53,
+      "yin_def": 93,
+      "yang_def": 86
+    },
+    "signature_move": "shadow_nihilus_tesseract",
+    "trait": "trait_bh_singularity_decree",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "超載黑手終局皇",
+      "name_en": "Overload Checkmate Sovereign",
+      "name_ja": "過負荷チェックメイト皇",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_chairman_nihilus",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "fire_ember_piglet",
+    "line_id": "line_fire_vanguard_boar",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 5
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "fire_mobilizer_boar",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "fire",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 70,
+      "fire": 125,
+      "earth": 110,
+      "ice": 75,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "fire": 125,
+      "metal": 110,
+      "earth": 65
+    },
+    "stats": {
+      "hp": 74,
+      "speed": 58,
+      "yin_atk": 39,
+      "yang_atk": 76,
+      "yin_def": 50,
+      "yang_def": 63
+    },
+    "signature_move": "metal_flux_guillotine",
+    "trait": "trait_bh_vanguard_mobilize",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "餘燼幼豬",
+      "name_en": "Ember Piglet",
+      "name_ja": "熾火仔豚",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_vanguard",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "fire_mobilizer_boar",
+    "line_id": "line_fire_vanguard_boar",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 5
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "fire_vanguard_boar",
+    "evolution": {
+      "level": 50,
+      "materials": [
+        {
+          "element": "fire",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 70,
+      "fire": 125,
+      "earth": 110,
+      "ice": 75,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "fire": 125,
+      "metal": 110,
+      "earth": 65
+    },
+    "stats": {
+      "hp": 92,
+      "speed": 72,
+      "yin_atk": 50,
+      "yang_atk": 94,
+      "yin_def": 63,
+      "yang_def": 79
+    },
+    "signature_move": "metal_flux_guillotine",
+    "trait": "trait_bh_vanguard_mobilize",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "動員號角豬",
+      "name_en": "Mobilizer Boar",
+      "name_ja": "動員ラッパ猪",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_vanguard",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "fire_vanguard_boar",
+    "line_id": "line_fire_vanguard_boar",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 5
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 70,
+      "fire": 125,
+      "earth": 110,
+      "ice": 75,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "fire": 125,
+      "metal": 110,
+      "earth": 65
+    },
+    "stats": {
+      "hp": 98,
+      "speed": 77,
+      "yin_atk": 53,
+      "yang_atk": 101,
+      "yin_def": 67,
+      "yang_def": 84
+    },
+    "signature_move": "fire_mobilization_siren_edict",
+    "trait": "trait_bh_vanguard_mobilize",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "恆戰先鋒巨豬",
+      "name_en": "Vanguard Boar",
+      "name_ja": "恒戦先鋒巨猪",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_vanguard",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "fire_warfront_napoleon",
+    "line_id": "line_fire_vanguard_boar",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "beast",
+    "overload_of": "fire_vanguard_boar",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 5
+      },
+      {
+        "niche": "niche_apex_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 120,
+      "wood": 100,
+      "water": 70,
+      "fire": 125,
+      "earth": 110,
+      "ice": 75,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "fire": 125,
+      "metal": 110,
+      "earth": 65
+    },
+    "stats": {
+      "hp": 118,
+      "speed": 92,
+      "yin_atk": 63,
+      "yang_atk": 121,
+      "yin_def": 81,
+      "yang_def": 101
+    },
+    "signature_move": "fire_mobilization_siren_edict",
+    "trait": "trait_bh_vanguard_mobilize",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "超載恆戰統帥豬",
+      "name_en": "Overload Warfront Boar",
+      "name_ja": "過負荷恒戦統帥猪",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_vanguard",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "earth_rubber_die",
+    "line_id": "line_earth_standard_stamp",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "artifact",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "earth_date_roller",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "earth",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 110,
+      "wood": 70,
+      "water": 100,
+      "fire": 100,
+      "earth": 125,
+      "ice": 100,
+      "wind": 75,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 120
+    },
+    "mastery": {
+      "earth": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 81,
+      "speed": 40,
+      "yin_atk": 47,
+      "yang_atk": 65,
+      "yin_def": 59,
+      "yang_def": 68
+    },
+    "signature_move": "earth_ration_seal_tribunal",
+    "trait": "trait_bh_ration_lock",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "橡膠小印仔",
+      "name_en": "Rubber Die",
+      "name_ja": "ゴム小印",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_enforcer",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "earth_date_roller",
+    "line_id": "line_earth_standard_stamp",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "artifact",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "earth_standard_stamp",
+    "evolution": {
+      "level": 50,
+      "materials": [
+        {
+          "element": "earth",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 110,
+      "wood": 70,
+      "water": 100,
+      "fire": 100,
+      "earth": 125,
+      "ice": 100,
+      "wind": 75,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 120
+    },
+    "mastery": {
+      "earth": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 101,
+      "speed": 50,
+      "yin_atk": 59,
+      "yang_atk": 81,
+      "yin_def": 74,
+      "yang_def": 85
+    },
+    "signature_move": "earth_ration_seal_tribunal",
+    "trait": "trait_bh_ration_lock",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "腦波烙印章",
+      "name_en": "Date Roller Stamp",
+      "name_ja": "脳波刻印スタンプ",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_enforcer",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "earth_standard_stamp",
+    "line_id": "line_earth_standard_stamp",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "artifact",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 110,
+      "wood": 70,
+      "water": 100,
+      "fire": 100,
+      "earth": 125,
+      "ice": 100,
+      "wind": 75,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 120
+    },
+    "mastery": {
+      "earth": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 108,
+      "speed": 53,
+      "yin_atk": 62,
+      "yang_atk": 87,
+      "yin_def": 79,
+      "yang_def": 91
+    },
+    "signature_move": "shadow_tidal_pendulum",
+    "trait": "trait_bh_ration_lock",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "信念鑄印官印",
+      "name_en": "Standard Stamp",
+      "name_ja": "信念鋳印官印",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_enforcer",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "earth_uniform_decree",
+    "line_id": "line_earth_standard_stamp",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "artifact",
+    "overload_of": "earth_standard_stamp",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 110,
+      "wood": 70,
+      "water": 100,
+      "fire": 100,
+      "earth": 125,
+      "ice": 100,
+      "wind": 75,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 120
+    },
+    "mastery": {
+      "earth": 125,
+      "shadow": 110,
+      "metal": 65
+    },
+    "stats": {
+      "hp": 129,
+      "speed": 63,
+      "yin_atk": 75,
+      "yang_atk": 104,
+      "yin_def": 95,
+      "yang_def": 110
+    },
+    "signature_move": "shadow_tidal_pendulum",
+    "trait": "trait_bh_ration_lock",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "超載意識鐵印皇",
+      "name_en": "Overload Uniform Decree",
+      "name_ja": "過負荷意識鉄印皇",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_enforcer",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "thunder_eraser_crumb",
+    "line_id": "line_water_abyssal_kraken",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "cephalopod",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "thunder_sleeve_eraser",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "water",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 70,
+      "water": 125,
+      "fire": 100,
+      "earth": 75,
+      "ice": 110,
+      "wind": 100,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "water": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 68,
+      "speed": 56,
+      "yin_atk": 77,
+      "yang_atk": 36,
+      "yin_def": 67,
+      "yang_def": 56
+    },
+    "signature_move": "water_archive_developer_mist",
+    "trait": "trait_bh_chronicle_redact",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "深淵幼觸章",
+      "name_en": "Abyssal Tentacub",
+      "name_ja": "深淵幼触タコ",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_tech",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "thunder_sleeve_eraser",
+    "line_id": "line_water_abyssal_kraken",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "cephalopod",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "thunder_chronicle_eraser",
+    "evolution": {
+      "level": 50,
+      "materials": [
+        {
+          "element": "water",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 70,
+      "water": 125,
+      "fire": 100,
+      "earth": 75,
+      "ice": 110,
+      "wind": 100,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "water": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 85,
+      "speed": 70,
+      "yin_atk": 97,
+      "yang_atk": 45,
+      "yin_def": 83,
+      "yang_def": 70
+    },
+    "signature_move": "water_archive_developer_mist",
+    "trait": "trait_bh_chronicle_redact",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "潮雷古觸章",
+      "name_en": "Tidebolt Kraken",
+      "name_ja": "潮雷古触タコ",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_tech",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "thunder_chronicle_eraser",
+    "line_id": "line_water_abyssal_kraken",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "cephalopod",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 70,
+      "water": 125,
+      "fire": 100,
+      "earth": 75,
+      "ice": 110,
+      "wind": 100,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "water": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 91,
+      "speed": 75,
+      "yin_atk": 103,
+      "yang_atk": 48,
+      "yin_def": 89,
+      "yang_def": 74
+    },
+    "signature_move": "thunder_chronicle_redaction_bar",
+    "trait": "trait_bh_chronicle_redact",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "舊淵古神章",
+      "name_en": "Abyssal Chronicle Kraken",
+      "name_ja": "旧淵古神クラーケン",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_tech",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "thunder_redaction_block",
+    "line_id": "line_water_abyssal_kraken",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "cephalopod",
+    "overload_of": "thunder_chronicle_eraser",
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_apex_predator",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 70,
+      "water": 125,
+      "fire": 100,
+      "earth": 75,
+      "ice": 110,
+      "wind": 100,
+      "thunder": 120,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "water": 125,
+      "thunder": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 110,
+      "speed": 89,
+      "yin_atk": 124,
+      "yang_atk": 58,
+      "yin_def": 106,
+      "yang_def": 89
+    },
+    "signature_move": "thunder_chronicle_redaction_bar",
+    "trait": "trait_bh_chronicle_redact",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "超載深淵古觸皇",
+      "name_en": "Overload Abyssal Sovereign",
+      "name_ja": "過負荷深淵古触皇",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_tech",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "wind_stealth_gecko",
+    "line_id": "line_wind_cipher_chameleon",
+    "stage": "juvenile",
+    "size_class": "XS",
+    "body_plan": "saurian",
+    "overload_of": null,
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_understory_insectivore",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "wind_wiretap_chameleon",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "wind",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 120,
+      "water": 100,
+      "fire": 70,
+      "earth": 100,
+      "ice": 75,
+      "wind": 125,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 110
+    },
+    "mastery": {
+      "wind": 125,
+      "wood": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 59,
+      "speed": 78,
+      "yin_atk": 56,
+      "yang_atk": 65,
+      "yin_def": 52,
+      "yang_def": 50
+    },
+    "signature_move": "wood_talisman_wiretap_mesh",
+    "trait": "trait_bh_panoptic_stealth",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "影潛行壁虎",
+      "name_en": "Stealth Gecko",
+      "name_ja": "影潜行ヤモリ",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_scout",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "wind_wiretap_chameleon",
+    "line_id": "line_wind_cipher_chameleon",
+    "stage": "adolescent",
+    "size_class": "S",
+    "body_plan": "saurian",
+    "overload_of": null,
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_understory_insectivore",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "wind_cipher_chameleon",
+    "evolution": {
+      "level": 50,
+      "materials": [
+        {
+          "element": "wind",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 120,
+      "water": 100,
+      "fire": 70,
+      "earth": 100,
+      "ice": 75,
+      "wind": 125,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 110
+    },
+    "mastery": {
+      "wind": 125,
+      "wood": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 74,
+      "speed": 97,
+      "yin_atk": 70,
+      "yang_atk": 81,
+      "yin_def": 65,
+      "yang_def": 63
+    },
+    "signature_move": "wood_talisman_wiretap_mesh",
+    "trait": "trait_bh_panoptic_stealth",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "監聽符籙變色龍",
+      "name_en": "Wiretap Chameleon",
+      "name_ja": "傍受符カメレオン",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_scout",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "wind_cipher_chameleon",
+    "line_id": "line_wind_cipher_chameleon",
+    "stage": "adult",
+    "size_class": "M",
+    "body_plan": "saurian",
+    "overload_of": null,
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_understory_insectivore",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 120,
+      "water": 100,
+      "fire": 70,
+      "earth": 100,
+      "ice": 75,
+      "wind": 125,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 110
+    },
+    "mastery": {
+      "wind": 125,
+      "wood": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 79,
+      "speed": 103,
+      "yin_atk": 75,
+      "yang_atk": 86,
+      "yin_def": 70,
+      "yang_def": 67
+    },
+    "signature_move": "wind_panoptic_night_veil",
+    "trait": "trait_bh_panoptic_stealth",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "黑曜監察變色龍",
+      "name_en": "Cipher Chameleon",
+      "name_ja": "黒曜監察カメレオン",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_scout",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "wind_panoptic_veil",
+    "line_id": "line_wind_cipher_chameleon",
+    "stage": "overload",
+    "size_class": "L",
+    "body_plan": "saurian",
+    "overload_of": "wind_cipher_chameleon",
+    "ai_style": "flank",
+    "niches": [
+      {
+        "niche": "niche_understory_insectivore",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambush_predator",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 120,
+      "water": 100,
+      "fire": 70,
+      "earth": 100,
+      "ice": 75,
+      "wind": 125,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 110
+    },
+    "mastery": {
+      "wind": 125,
+      "wood": 110,
+      "shadow": 65
+    },
+    "stats": {
+      "hp": 95,
+      "speed": 123,
+      "yin_atk": 89,
+      "yang_atk": 104,
+      "yin_def": 84,
+      "yang_def": 81
+    },
+    "signature_move": "wind_panoptic_night_veil",
+    "trait": "trait_bh_panoptic_stealth",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "超載暗域全息龍",
+      "name_en": "Overload Panoptic Veil",
+      "name_ja": "過負荷暗域全息龍",
+      "faction": "black_hole_party",
+      "paired_character_id": "chr_blackhole_leader_scout",
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "earth_yoke_foal",
+    "line_id": "line_earth_yoke_steed",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 5
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "earth_harness_draft",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "earth",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 115,
+      "wood": 70,
+      "water": 75,
+      "fire": 110,
+      "earth": 130,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "earth": 125,
+      "metal": 95,
+      "wood": 80
+    },
+    "stats": {
+      "hp": 88,
+      "speed": 60,
+      "yin_atk": 42,
+      "yang_atk": 82,
+      "yin_def": 54,
+      "yang_def": 74
+    },
+    "signature_move": "earth_ration_seal_tribunal",
+    "trait": "trait_bh_endless_yoke",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "負軛小馬駒",
+      "name_en": "Yoke Foal",
+      "name_ja": "軛子馬",
+      "faction": "black_hole_party",
+      "paired_character_id": null,
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "earth_harness_draft",
+    "line_id": "line_earth_yoke_steed",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 5
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "earth_windmill_steed",
+    "evolution": {
+      "level": 50,
+      "materials": [
+        {
+          "element": "earth",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 115,
+      "wood": 70,
+      "water": 75,
+      "fire": 110,
+      "earth": 130,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "earth": 125,
+      "metal": 95,
+      "wood": 80
+    },
+    "stats": {
+      "hp": 110,
+      "speed": 76,
+      "yin_atk": 52,
+      "yang_atk": 102,
+      "yin_def": 68,
+      "yang_def": 92
+    },
+    "signature_move": "earth_ration_seal_tribunal",
+    "trait": "trait_bh_endless_yoke",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "重蹄挽具馬",
+      "name_en": "Harness Draft",
+      "name_ja": "重蹄挽馬",
+      "faction": "black_hole_party",
+      "paired_character_id": null,
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "earth_windmill_steed",
+    "line_id": "line_earth_yoke_steed",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 5
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 115,
+      "wood": 70,
+      "water": 75,
+      "fire": 110,
+      "earth": 130,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "earth": 125,
+      "metal": 95,
+      "wood": 80
+    },
+    "stats": {
+      "hp": 133,
+      "speed": 90,
+      "yin_atk": 62,
+      "yang_atk": 123,
+      "yin_def": 81,
+      "yang_def": 111
+    },
+    "signature_move": "earth_ration_seal_tribunal",
+    "trait": "trait_bh_endless_yoke",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "風車苦力挽馬",
+      "name_en": "Windmill Draft Steed",
+      "name_ja": "風車苦力挽馬",
+      "faction": "black_hole_party",
+      "paired_character_id": null,
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "earth_overload_yoke_titan",
+    "line_id": "line_earth_yoke_steed",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "beast",
+    "overload_of": "earth_windmill_steed",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 5
+      },
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 115,
+      "wood": 70,
+      "water": 75,
+      "fire": 110,
+      "earth": 130,
+      "ice": 100,
+      "wind": 100,
+      "thunder": 100,
+      "light": 100,
+      "shadow": 100
+    },
+    "mastery": {
+      "earth": 125,
+      "metal": 95,
+      "wood": 80
+    },
+    "stats": {
+      "hp": 159,
+      "speed": 108,
+      "yin_atk": 76,
+      "yang_atk": 147,
+      "yin_def": 97,
+      "yang_def": 133
+    },
+    "signature_move": "earth_ration_seal_tribunal",
+    "trait": "trait_bh_endless_yoke",
+    "field_utility": "none",
+    "affix_category": "armor",
+    "concept": {
+      "name_zh": "超載風車巨軛馬",
+      "name_en": "Overload Yoke Titan",
+      "name_ja": "過負荷風車巨軛馬",
+      "faction": "black_hole_party",
+      "paired_character_id": null,
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "wind_bell_lamb",
+    "line_id": "line_wind_chorus_sheep",
+    "stage": "juvenile",
+    "size_class": "XS",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 5
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 3
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "wind_chorus_shepherd",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "wind",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 110,
+      "water": 100,
+      "fire": 70,
+      "earth": 100,
+      "ice": 100,
+      "wind": 130,
+      "thunder": 75,
+      "light": 100,
+      "shadow": 115
+    },
+    "mastery": {
+      "wind": 125,
+      "shadow": 95,
+      "wood": 80
+    },
+    "stats": {
+      "hp": 67,
+      "speed": 65,
+      "yin_atk": 68,
+      "yang_atk": 41,
+      "yin_def": 65,
+      "yang_def": 54
+    },
+    "signature_move": "wind_panoptic_night_veil",
+    "trait": "trait_bh_chorus_echo",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "鈴聲小羔羊",
+      "name_en": "Bell Lamb",
+      "name_ja": "鈴音子羊",
+      "faction": "black_hole_party",
+      "paired_character_id": null,
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "wind_chorus_shepherd",
+    "line_id": "line_wind_chorus_sheep",
+    "stage": "adolescent",
+    "size_class": "S",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 5
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 3
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "wind_resonant_choir_sheep",
+    "evolution": {
+      "level": 50,
+      "materials": [
+        {
+          "element": "wind",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 100,
+      "wood": 110,
+      "water": 100,
+      "fire": 70,
+      "earth": 100,
+      "ice": 100,
+      "wind": 130,
+      "thunder": 75,
+      "light": 100,
+      "shadow": 115
+    },
+    "mastery": {
+      "wind": 125,
+      "shadow": 95,
+      "wood": 80
+    },
+    "stats": {
+      "hp": 83,
+      "speed": 81,
+      "yin_atk": 86,
+      "yang_atk": 52,
+      "yin_def": 81,
+      "yang_def": 67
+    },
+    "signature_move": "wind_panoptic_night_veil",
+    "trait": "trait_bh_chorus_echo",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "合聲巡牧羊",
+      "name_en": "Chorus Shepherd",
+      "name_ja": "合声巡牧羊",
+      "faction": "black_hole_party",
+      "paired_character_id": null,
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "wind_resonant_choir_sheep",
+    "line_id": "line_wind_chorus_sheep",
+    "stage": "adult",
+    "size_class": "M",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "keep_distance",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 5
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 3
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 110,
+      "water": 100,
+      "fire": 70,
+      "earth": 100,
+      "ice": 100,
+      "wind": 130,
+      "thunder": 75,
+      "light": 100,
+      "shadow": 115
+    },
+    "mastery": {
+      "wind": 125,
+      "shadow": 95,
+      "wood": 80
+    },
+    "stats": {
+      "hp": 100,
+      "speed": 98,
+      "yin_atk": 102,
+      "yang_atk": 62,
+      "yin_def": 97,
+      "yang_def": 81
+    },
+    "signature_move": "wind_panoptic_night_veil",
+    "trait": "trait_bh_chorus_echo",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "共鳴合唱綿羊",
+      "name_en": "Resonant Choir Sheep",
+      "name_ja": "共鳴合唱綿羊",
+      "faction": "black_hole_party",
+      "paired_character_id": null,
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "wind_overload_chorus_sovereign",
+    "line_id": "line_wind_chorus_sheep",
+    "stage": "overload",
+    "size_class": "L",
+    "body_plan": "beast",
+    "overload_of": "wind_resonant_choir_sheep",
+    "ai_style": "hold",
+    "niches": [
+      {
+        "niche": "niche_ground_grazer",
+        "weight": 5
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 3
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 100,
+      "wood": 110,
+      "water": 100,
+      "fire": 70,
+      "earth": 100,
+      "ice": 100,
+      "wind": 130,
+      "thunder": 75,
+      "light": 100,
+      "shadow": 115
+    },
+    "mastery": {
+      "wind": 125,
+      "shadow": 95,
+      "wood": 80
+    },
+    "stats": {
+      "hp": 120,
+      "speed": 117,
+      "yin_atk": 123,
+      "yang_atk": 75,
+      "yin_def": 117,
+      "yang_def": 96
+    },
+    "signature_move": "wind_panoptic_night_veil",
+    "trait": "trait_bh_chorus_echo",
+    "field_utility": "none",
+    "affix_category": "accessory",
+    "concept": {
+      "name_zh": "超載齊鳴合唱羊",
+      "name_en": "Overload Chorus Sovereign",
+      "name_ja": "過負荷斉鳴合唱羊",
+      "faction": "black_hole_party",
+      "paired_character_id": null,
+      "no_weapon_verified": true
+    }
+  },
+  {
+    "id": "metal_anvil_calf",
+    "line_id": "line_metal_anvil_rhino",
+    "stage": "juvenile",
+    "size_class": "S",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "metal_forge_charger",
+    "evolution": {
+      "level": 25,
+      "materials": [
+        {
+          "element": "metal",
+          "tier": 1,
+          "qty": 3
+        }
+      ]
+    },
+    "resist": {
+      "metal": 140,
+      "wood": 100,
+      "water": 80,
+      "fire": 70,
+      "earth": 130,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 100,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "fire": 100,
+      "earth": 75
+    },
+    "stats": {
+      "hp": 88,
+      "speed": 46,
+      "yin_atk": 36,
+      "yang_atk": 80,
+      "yin_def": 66,
+      "yang_def": 84
+    },
+    "signature_move": "metal_anvil_drop",
+    "trait": "trait_fire_furnace_escalation",
+    "field_utility": "none",
+    "concept": {
+      "base": "重裝四足犀牛 × 鍛造鐵砧鼻角、熔爐散熱裝甲",
+      "role": "重裝破陣衝鋒坦克：高生命與陽攻陽防，蓄熱衝撞並以鐵砧重擊震裂敵陣",
+      "palette": "鍛鋼岩灰、拉絲暗鋼、亮鍛鐵砧鋼、古銅鉚釘、熔爐餘燼橘",
+      "design_prototypes": [
+        "重裝四足犀牛",
+        "鐵匠鐵砧",
+        "高溫地熱熔爐"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-artifact",
+      "morphology_secondary": [
+        "bio-nature"
+      ],
+      "name_zh": "小砧幼犀",
+      "name_en": "Anvilcalf",
+      "stage_look": "圓滾敦實的幼年鍛鋼犀牛，鼻端豎立迷你鐵匠砧座短角與古銅鉚環，臉頰帶暖橘散熱氣孔。"
+    }
+  },
+  {
+    "id": "metal_forge_charger",
+    "line_id": "line_metal_anvil_rhino",
+    "stage": "adolescent",
+    "size_class": "M",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": "metal_anvil_rhino",
+    "evolution": {
+      "level": 45,
+      "materials": [
+        {
+          "element": "metal",
+          "tier": 2,
+          "qty": 5
+        }
+      ]
+    },
+    "resist": {
+      "metal": 140,
+      "wood": 100,
+      "water": 80,
+      "fire": 70,
+      "earth": 130,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 100,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "fire": 100,
+      "earth": 75
+    },
+    "stats": {
+      "hp": 110,
+      "speed": 58,
+      "yin_atk": 45,
+      "yang_atk": 100,
+      "yin_def": 82,
+      "yang_def": 105
+    },
+    "signature_move": "metal_anvil_drop",
+    "trait": "trait_fire_furnace_escalation",
+    "field_utility": "none",
+    "concept": {
+      "base": "重裝四足犀牛 × 鍛造鐵砧鼻角、熔爐散熱裝甲",
+      "role": "重裝破陣衝鋒坦克：高生命與陽攻陽防，蓄熱衝撞並以鐵砧重擊震裂敵陣",
+      "palette": "鍛鋼岩灰、拉絲暗鋼、亮鍛鐵砧鋼、古銅鉚釘、熔爐餘燼橘",
+      "design_prototypes": [
+        "重裝四足犀牛",
+        "鐵匠鐵砧",
+        "高溫地熱熔爐"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-artifact",
+      "morphology_secondary": [
+        "bio-nature"
+      ],
+      "name_zh": "鍛甲衝鋒犀",
+      "name_en": "Forgecharger",
+      "stage_look": "低重心突擊姿態，鼻橋演化為前後雙連鍛造鐵砧角，雙肩覆古銅鉚釘重板與胸前熔爐散熱格柵。"
+    }
+  },
+  {
+    "id": "metal_anvil_rhino",
+    "line_id": "line_metal_anvil_rhino",
+    "stage": "adult",
+    "size_class": "L",
+    "body_plan": "beast",
+    "overload_of": null,
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 140,
+      "wood": 100,
+      "water": 80,
+      "fire": 70,
+      "earth": 130,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 100,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "fire": 100,
+      "earth": 75
+    },
+    "stats": {
+      "hp": 132,
+      "speed": 70,
+      "yin_atk": 54,
+      "yang_atk": 120,
+      "yin_def": 98,
+      "yang_def": 126
+    },
+    "signature_move": "metal_anvil_drop",
+    "trait": "trait_fire_furnace_escalation",
+    "field_utility": "none",
+    "concept": {
+      "base": "重裝四足犀牛 × 鍛造鐵砧鼻角、熔爐散熱裝甲",
+      "role": "重裝破陣衝鋒坦克：高生命與陽攻陽防，蓄熱衝撞並以鐵砧重擊震裂敵陣",
+      "palette": "鍛鋼岩灰、拉絲暗鋼、亮鍛鐵砧鋼、古銅鉚釘、熔爐餘燼橘",
+      "design_prototypes": [
+        "重裝四足犀牛",
+        "鐵匠鐵砧",
+        "高溫地熱熔爐"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-artifact",
+      "morphology_secondary": [
+        "bio-nature"
+      ],
+      "name_zh": "重鍛鐵砧犀牛",
+      "name_en": "Anvilrhino",
+      "stage_look": "完全體熔爐重裝巨犀，鼻端塑形為標準鐵匠鐵砧冠，肩背覆蓋四節交疊鍛鋼鞍甲與雙鑄鐵排氣煙囪。"
+    }
+  },
+  {
+    "id": "metal_anvil_rhino_overload",
+    "line_id": "line_metal_anvil_rhino",
+    "stage": "overload",
+    "size_class": "XL",
+    "body_plan": "beast",
+    "overload_of": "metal_anvil_rhino",
+    "ai_style": "charge",
+    "niches": [
+      {
+        "niche": "niche_mineral_feeder",
+        "weight": 5
+      },
+      {
+        "niche": "niche_ambient_energy_feeder",
+        "weight": 3
+      },
+      {
+        "niche": "niche_opportunistic_omnivore",
+        "weight": 2
+      }
+    ],
+    "evolves_to": null,
+    "evolution": null,
+    "resist": {
+      "metal": 140,
+      "wood": 100,
+      "water": 80,
+      "fire": 70,
+      "earth": 130,
+      "ice": 95,
+      "wind": 95,
+      "thunder": 100,
+      "light": 95,
+      "shadow": 95
+    },
+    "mastery": {
+      "metal": 125,
+      "fire": 100,
+      "earth": 75
+    },
+    "stats": {
+      "hp": 158,
+      "speed": 84,
+      "yin_atk": 65,
+      "yang_atk": 144,
+      "yin_def": 118,
+      "yang_def": 151
+    },
+    "signature_move": "metal_anvil_drop",
+    "trait": "trait_fire_furnace_escalation",
+    "field_utility": "none",
+    "concept": {
+      "base": "重裝四足犀牛 × 鍛造鐵砧鼻角、熔爐散熱裝甲",
+      "role": "重裝破陣衝鋒坦克：高生命與陽攻陽防，蓄熱衝撞並以鐵砧重擊震裂敵陣",
+      "palette": "鍛鋼岩灰、拉絲暗鋼、亮鍛鐵砧鋼、古銅鉚釘、熔爐餘燼橘",
+      "design_prototypes": [
+        "重裝四足犀牛",
+        "鐵匠鐵砧",
+        "高溫地熱熔爐"
+      ],
+      "base_entity": "natural-bio",
+      "morphology_primary": "bio-artifact",
+      "morphology_secondary": [
+        "bio-nature"
+      ],
+      "name_zh": "超載巨砧熔鍛犀",
+      "name_en": "Anvilrhino Overload",
+      "stage_look": "突破熱力臨界的超載巨獸，肩後懸浮亮鋼巨砧神環與六片幾何散熱鰭陣列，正面臉部視線完全暢通。"
+    }
+  }
+]

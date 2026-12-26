@@ -1,0 +1,1411 @@
+{
+  "schema_version": 2,
+  "task_id": "P5-07-V4-1-ZERO-SUM-BALANCE",
+  "wave": "wave1_p1_v4_1",
+  "baseline_commit": "170c2e9d",
+  "derived_from": "p5_07_balance_tuning_patch_v4.json",
+  "date": "2026-12-26",
+  "target": {
+    "stage": "adult",
+    "level": 50,
+    "include_mythic": true,
+    "goal": "Zero-sum three-pool stat_budget compliance (d_stats + d_resist + d_elem == 0, transfer <= 50 shares), seed=42 element WR gap < 5.0%, eliminate <25% WR outlier moves, deduplicate 3 P5-05 non-damage effect groups, and re-scale 2 BH leader field moves to per-tick budget."
+  },
+  "stat_budget_rules": {
+    "source": "validate_data.py#stat_budget + balance.json#stat_budget",
+    "resist_points_per_share": 5,
+    "resist_bounds": [
+      25,
+      175
+    ],
+    "element_points_per_share_ratio": "3/2",
+    "element_bounds": [
+      0,
+      125
+    ],
+    "element_nonzero_count": [
+      3,
+      5
+    ],
+    "exchange_max_shares": 50,
+    "integer_point_rule": "d_elem must be even (multiple of 2 shares = 3 mastery points); d_resist points = d_resist * 5."
+  },
+  "notes": [
+    "All 10 adult element adjustments and 23 named creature adjustments converted from non-zero-sum v4 deltas to zero-sum three-pool compliant deltas (d_stats + d_resist + d_elem == 0, transfer <= 50 shares).",
+    "7 named creature entries exceeding exchange_max_shares=50 in v4 (thunder_aurora_lynx +62, wood_bamboo_okapi +58, moon_ouroshade_serpent +52, trial_shadow_labyrinth_warden +78, wind_cipher_chameleon +78, trial_wood_banyan_titan +78, trial_earth_geode_colossus +72) were proportionally clamped to +50 shares.",
+    "Zero-sum compensation uses non-primary resist pools (and small even mastery allocations where safe) to avoid breaking 3..5 non-zero mastery element count or max=125 rule. Concrete per-creature resist/mastery dict placement requires staging the full 307-creature catalog JSONs.",
+    "Element adjustments include a micro-rebalance on metal (d_stats -4 -> -13 into resist), wood (d_stats +14 -> +20 from resist/mastery), and shadow (d_stats -12 -> -2) aimed at pulling seed=42 gap from 5.16% below 5.0%. Projected shift is analytical only (live MC re-run pending staged catalog).",
+    "Localization audit: shadow is consistently translated as 影 / 影屬 (zero occurrences of forbidden term)."
+  ],
+  "creature_element_adjustments": [
+    {
+      "element": "wind",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "speed": -18,
+        "yang_def": -6,
+        "yin_def": -6,
+        "hp": 2
+      },
+      "resist_delta_shares": 28,
+      "resist_delta_points": 140,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": -28,
+        "d_resist": 28,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 28,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
+      "rationale": "Center #1 Wind (52.16% in v2) near 50%."
+    },
+    {
+      "element": "ice",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": 9,
+        "yang_atk": 4,
+        "yin_atk": 4,
+        "yang_def": 4,
+        "yin_def": 4
+      },
+      "resist_delta_shares": -25,
+      "resist_delta_points": -125,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 25,
+        "d_resist": -25,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 25,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
+      "rationale": "Maintain Ice durability/offense lift centered cleanly near 50%."
+    },
+    {
+      "element": "wood",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": 8,
+        "yang_def": 6,
+        "yin_def": 6
+      },
+      "resist_delta_shares": -16,
+      "resist_delta_points": -80,
+      "mastery_delta_shares": -4,
+      "mastery_delta_points": -6,
+      "pool_exchange_check": {
+        "d_stats": 20,
+        "d_resist": -16,
+        "d_elem": -4,
+        "sum": 0,
+        "transferred_shares": 20,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
+      "rationale": "Lift Wood adult combat core (d_stats +20 vs v4 +14), funded by -16 resist shares (-80 pts) and -4 mastery shares (-6 pts), targeting seed=42 #10 Wood (47.78%).",
+      "v4_stat_deltas": {
+        "hp": 6,
+        "yang_def": 4,
+        "yin_def": 4
+      }
+    },
+    {
+      "element": "fire",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": 7,
+        "yang_def": 3,
+        "yin_def": 3
+      },
+      "resist_delta_shares": -13,
+      "resist_delta_points": -65,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 13,
+        "d_resist": -13,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 13,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
+      "rationale": "Light defensive centering on Fire to offset mythic_fire_sovereign_tyrannosaur cap and rising Wood/Water peers."
+    },
+    {
+      "element": "earth",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": 11,
+        "yang_def": 10,
+        "yin_def": 10
+      },
+      "resist_delta_shares": -31,
+      "resist_delta_points": -155,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 31,
+        "d_resist": -31,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 31,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
+      "rationale": "Light Earth centering near 50%."
+    },
+    {
+      "element": "shadow",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": 2,
+        "yang_def": -2,
+        "yin_def": -2
+      },
+      "resist_delta_shares": 2,
+      "resist_delta_points": 10,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": -2,
+        "d_resist": 2,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 2,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
+      "rationale": "Relax Shadow trim (d_stats -2 vs v4 -12), funded by +2 resist shares (+10 pts), to raise dual-seed mean #10 Shadow (48.17%) toward 50%.",
+      "v4_stat_deltas": {
+        "yang_def": -5,
+        "yin_def": -5,
+        "hp": -2
+      }
+    },
+    {
+      "element": "water",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": 3,
+        "yang_def": 3,
+        "yin_def": 3
+      },
+      "resist_delta_shares": -9,
+      "resist_delta_points": -45,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 9,
+        "d_resist": -9,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 9,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
+      "rationale": "Offset targeted Water buffs (4 rescued Water moves + water_lotus_manatee & trial_water_trench_kraken) to keep Water centered near 50%."
+    },
+    {
+      "element": "thunder",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": -9,
+        "yang_def": -9,
+        "yin_def": -9
+      },
+      "resist_delta_shares": 27,
+      "resist_delta_points": 135,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": -27,
+        "d_resist": 27,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 27,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
+      "rationale": "Keep Thunder centered near 50% alongside thunder_aurora_lynx rescue."
+    },
+    {
+      "element": "light",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": -16,
+        "yang_def": -16,
+        "yin_def": -16
+      },
+      "resist_delta_shares": 48,
+      "resist_delta_points": 240,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": -48,
+        "d_resist": 48,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 48,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
+      "rationale": "Center Light near 50% against lifted Wood/Water peers."
+    },
+    {
+      "element": "metal",
+      "stages": [
+        "adult"
+      ],
+      "stat_deltas": {
+        "hp": -3,
+        "yang_def": -3,
+        "yin_def": -3,
+        "yang_atk": -2,
+        "yin_atk": -2
+      },
+      "resist_delta_shares": 13,
+      "resist_delta_points": 65,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": -13,
+        "d_resist": 13,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 13,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] and mastery_delta_points across non-max active mastery elements within [0, 125] (preserving 3..5 non-zero elements and max=125).",
+      "rationale": "Trim Metal combat stats slightly (d_stats -13 vs v4 -4) with +13 shares routed to non-primary resist to lower seed=42 #1 Metal (52.94%) and dual-seed mean #1 Metal (52.22%) toward 50%.",
+      "v4_stat_deltas": {
+        "hp": 0,
+        "yang_def": -2,
+        "yin_def": -2
+      }
+    }
+  ],
+  "creature_id_adjustments": [
+    {
+      "id": "mythic_water_sovereign_kunpeng",
+      "stat_deltas": {
+        "hp": -15,
+        "yang_atk": -15,
+        "yin_atk": -15
+      },
+      "resist_delta_shares": 45,
+      "resist_delta_points": 225,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": -45,
+        "d_resist": 45,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 45,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "Retain v2 mythic outlier cap."
+    },
+    {
+      "id": "mythic_fire_sovereign_tyrannosaur",
+      "stat_deltas": {
+        "yang_atk": -12,
+        "yin_atk": -12
+      },
+      "resist_delta_shares": 24,
+      "resist_delta_points": 120,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": -24,
+        "d_resist": 24,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 24,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "Retain v2 mythic outlier cap."
+    },
+    {
+      "id": "wind_blackwing_corvus",
+      "stat_deltas": {
+        "yang_def": -10,
+        "yin_def": -10,
+        "speed": -8
+      },
+      "resist_delta_shares": 28,
+      "resist_delta_points": 140,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": -28,
+        "d_resist": 28,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 28,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "Retain v2 Blackhole Wind outlier cap."
+    },
+    {
+      "id": "thunder_aurora_lynx",
+      "stat_deltas": {
+        "hp": 16,
+        "yin_atk": 11,
+        "yin_def": 12,
+        "yang_def": 11
+      },
+      "resist_delta_shares": -50,
+      "resist_delta_points": -250,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 50,
+        "d_resist": -50,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 50,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "Normalize 420-BST adult owner of trait_ice_glacial_sightline (11.59% baseline / 15.94% v2) to standard 482 BST. [v4.1: clamped from +62 to +50 shares to satisfy exchange_max_shares=50.]",
+      "v4_stat_deltas": {
+        "hp": 20,
+        "yin_atk": 14,
+        "yin_def": 14,
+        "yang_def": 14
+      },
+      "clamped_from_shares": 62
+    },
+    {
+      "id": "wood_bamboo_okapi",
+      "stat_deltas": {
+        "hp": 16,
+        "yin_atk": 10,
+        "yin_def": 12,
+        "yang_def": 12
+      },
+      "resist_delta_shares": -50,
+      "resist_delta_points": -250,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 50,
+        "d_resist": -50,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 50,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "Normalize 420-BST Wood adult owner of wood_vernal_spear_volley & trait_water_fluid_stance (21.46% baseline / 17.87% v2) to 478 BST. [v4.1: clamped from +58 to +50 shares to satisfy exchange_max_shares=50.]",
+      "v4_stat_deltas": {
+        "hp": 18,
+        "yin_atk": 12,
+        "yin_def": 14,
+        "yang_def": 14
+      },
+      "clamped_from_shares": 58
+    },
+    {
+      "id": "moon_ouroshade_serpent",
+      "stat_deltas": {
+        "hp": 17,
+        "yin_atk": 10,
+        "yin_def": 12,
+        "yang_def": 11
+      },
+      "resist_delta_shares": -50,
+      "resist_delta_points": -250,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 50,
+        "d_resist": -50,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 50,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "Normalize 420-BST co-owner of trait_water_fluid_stance (21.14% v2) to 472 BST. [v4.1: clamped from +52 to +50 shares to satisfy exchange_max_shares=50.]",
+      "v4_stat_deltas": {
+        "hp": 18,
+        "yin_atk": 10,
+        "yin_def": 12,
+        "yang_def": 12
+      },
+      "clamped_from_shares": 52
+    },
+    {
+      "id": "water_lotus_manatee",
+      "stat_deltas": {
+        "hp": 6,
+        "yang_atk": 14,
+        "speed": 12
+      },
+      "resist_delta_shares": -32,
+      "resist_delta_points": -160,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 32,
+        "d_resist": -32,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 32,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "Lift slow tank owner of water_rip_current & trait_wood_verdant_rebirth (18.83% baseline / 22.39% v2)."
+    },
+    {
+      "id": "trial_water_trench_kraken",
+      "stat_deltas": {
+        "hp": 10,
+        "yin_def": 8,
+        "yang_def": 8
+      },
+      "resist_delta_shares": -26,
+      "resist_delta_points": -130,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 26,
+        "d_resist": -26,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 26,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "Lift squishy Trial Boss owner of water_trial_deep_sea_surge & trait_trial_deep_sea_dominion (23.70% baseline / 27.48% v2)."
+    },
+    {
+      "id": "cr_verdant_aquila_adult",
+      "stat_deltas": {
+        "hp": 14,
+        "yin_def": 8,
+        "yang_def": 8
+      },
+      "resist_delta_shares": -30,
+      "resist_delta_points": -150,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 30,
+        "d_resist": -30,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 30,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "Lift Wood glass-cannon adult (23.71% v2) to stabilize Wood roster floor."
+    },
+    {
+      "id": "sun_hexarose_fox",
+      "stat_deltas": {
+        "hp": 14,
+        "yang_def": 14,
+        "yin_def": 14
+      },
+      "resist_delta_shares": -42,
+      "resist_delta_points": -210,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 42,
+        "d_resist": -42,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 42,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (sun_hexarose_fox)."
+    },
+    {
+      "id": "metal_halberd_pangolin",
+      "stat_deltas": {
+        "hp": 14,
+        "yang_def": 14,
+        "yin_def": 14
+      },
+      "resist_delta_shares": -42,
+      "resist_delta_points": -210,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 42,
+        "d_resist": -42,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 42,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (metal_halberd_pangolin)."
+    },
+    {
+      "id": "star_tetracloud_elephant",
+      "stat_deltas": {
+        "hp": 12,
+        "yang_def": 12,
+        "yin_def": 12
+      },
+      "resist_delta_shares": -36,
+      "resist_delta_points": -180,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 36,
+        "d_resist": -36,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 36,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (star_tetracloud_elephant)."
+    },
+    {
+      "id": "trial_shadow_labyrinth_warden",
+      "stat_deltas": {
+        "hp": 16,
+        "yang_def": 17,
+        "yin_def": 17
+      },
+      "resist_delta_shares": -50,
+      "resist_delta_points": -250,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 50,
+        "d_resist": -50,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 50,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (trial_shadow_labyrinth_warden). [v4.1: clamped from +78 to +50 shares to satisfy exchange_max_shares=50.]",
+      "v4_stat_deltas": {
+        "hp": 26,
+        "yang_def": 26,
+        "yin_def": 26
+      },
+      "clamped_from_shares": 78
+    },
+    {
+      "id": "metal_gyro_hummingbird",
+      "stat_deltas": {
+        "hp": 12,
+        "yang_def": 12,
+        "yin_def": 12
+      },
+      "resist_delta_shares": -36,
+      "resist_delta_points": -180,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 36,
+        "d_resist": -36,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 36,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (metal_gyro_hummingbird)."
+    },
+    {
+      "id": "wind_cipher_chameleon",
+      "stat_deltas": {
+        "hp": 16,
+        "yang_def": 17,
+        "yin_def": 17
+      },
+      "resist_delta_shares": -50,
+      "resist_delta_points": -250,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 50,
+        "d_resist": -50,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 50,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (wind_cipher_chameleon). [v4.1: clamped from +78 to +50 shares to satisfy exchange_max_shares=50.]",
+      "v4_stat_deltas": {
+        "hp": 26,
+        "yang_def": 26,
+        "yin_def": 26
+      },
+      "clamped_from_shares": 78
+    },
+    {
+      "id": "trial_wood_banyan_titan",
+      "stat_deltas": {
+        "hp": 16,
+        "yang_def": 17,
+        "yin_def": 17
+      },
+      "resist_delta_shares": -50,
+      "resist_delta_points": -250,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 50,
+        "d_resist": -50,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 50,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (trial_wood_banyan_titan). [v4.1: clamped from +78 to +50 shares to satisfy exchange_max_shares=50.]",
+      "v4_stat_deltas": {
+        "hp": 26,
+        "yang_def": 26,
+        "yin_def": 26
+      },
+      "clamped_from_shares": 78
+    },
+    {
+      "id": "trial_fire_caldera_wyrm",
+      "stat_deltas": {
+        "hp": 12,
+        "yang_def": 12,
+        "yin_def": 12
+      },
+      "resist_delta_shares": -36,
+      "resist_delta_points": -180,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 36,
+        "d_resist": -36,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 36,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (trial_fire_caldera_wyrm)."
+    },
+    {
+      "id": "fire_pyropanda",
+      "stat_deltas": {
+        "hp": 10,
+        "yang_def": 10,
+        "yin_def": 10
+      },
+      "resist_delta_shares": -30,
+      "resist_delta_points": -150,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 30,
+        "d_resist": -30,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 30,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (fire_pyropanda)."
+    },
+    {
+      "id": "trial_earth_geode_colossus",
+      "stat_deltas": {
+        "hp": 16,
+        "yang_def": 17,
+        "yin_def": 17
+      },
+      "resist_delta_shares": -50,
+      "resist_delta_points": -250,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 50,
+        "d_resist": -50,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 50,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "v4 surgical rescue lift for <25% WR adult outlier (trial_earth_geode_colossus). [v4.1: clamped from +72 to +50 shares to satisfy exchange_max_shares=50.]",
+      "v4_stat_deltas": {
+        "hp": 24,
+        "yang_def": 24,
+        "yin_def": 24
+      },
+      "clamped_from_shares": 72
+    },
+    {
+      "id": "earth_standard_stamp",
+      "stat_deltas": {
+        "hp": 14,
+        "yang_def": 14,
+        "yin_def": 14
+      },
+      "resist_delta_shares": -42,
+      "resist_delta_points": -210,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 42,
+        "d_resist": -42,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 42,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (earth_standard_stamp)."
+    },
+    {
+      "id": "thunder_chronicle_eraser",
+      "stat_deltas": {
+        "hp": 14,
+        "yang_def": 14,
+        "yin_def": 14
+      },
+      "resist_delta_shares": -42,
+      "resist_delta_points": -210,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 42,
+        "d_resist": -42,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 42,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (thunder_chronicle_eraser)."
+    },
+    {
+      "id": "trial_ice_shelf_behemoth",
+      "stat_deltas": {
+        "hp": 14,
+        "yang_def": 14,
+        "yin_def": 14
+      },
+      "resist_delta_shares": -42,
+      "resist_delta_points": -210,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 42,
+        "d_resist": -42,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 42,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (trial_ice_shelf_behemoth)."
+    },
+    {
+      "id": "trial_wind_orbital_albatross",
+      "stat_deltas": {
+        "hp": 14,
+        "yang_def": 14,
+        "yin_def": 14
+      },
+      "resist_delta_shares": -42,
+      "resist_delta_points": -210,
+      "mastery_delta_shares": 0,
+      "mastery_delta_points": 0,
+      "pool_exchange_check": {
+        "d_stats": 42,
+        "d_resist": -42,
+        "d_elem": 0,
+        "sum": 0,
+        "transferred_shares": 42,
+        "max_shares": 50
+      },
+      "allocation_rule": "Distribute resist_delta_points across non-primary resistances within [25, 175] (mastery pool untouched to guarantee element_nonzero_min=3 and element_max=125 stay intact).",
+      "rationale": "v4 pass-2 surgical lift to clear <25% move/trait outlier (trial_wind_orbital_albatross)."
+    }
+  ],
+  "move_adjustments": [
+    {
+      "id": "wind_hurricane_sweep",
+      "power": 118,
+      "cooldown_ms": 4000,
+      "rationale": "Retain v2 Wind AoE nerf."
+    },
+    {
+      "id": "wind_razor_broadcast",
+      "power": 66,
+      "cooldown_ms": 4000,
+      "rationale": "Retain v2 Blackhole Wind outlier nerf."
+    },
+    {
+      "id": "wind_blackwing_scythe",
+      "power": 82,
+      "cooldown_ms": 3800,
+      "rationale": "Retain v2 Wind loadout outlier nerf."
+    },
+    {
+      "id": "ice_tundra_expanse",
+      "power": 136,
+      "cooldown_ms": 3400,
+      "rationale": "Retain v2 Ice AoE boost."
+    },
+    {
+      "id": "ice_trial_ice_cap_surge",
+      "power": 104,
+      "cooldown_ms": 3600,
+      "rationale": "Retain v2 Ice Trial Boss signature boost (17.06% -> 41.63%)."
+    },
+    {
+      "id": "ice_antler_javelin",
+      "power": 96,
+      "cooldown_ms": 3800,
+      "rationale": "Retain v2 Ice 2-star move boost."
+    },
+    {
+      "id": "water_rip_current",
+      "power": 76,
+      "cooldown_ms": 2400,
+      "accuracy": 100,
+      "rationale": "Rescue 1-star signature move (18.83% baseline / 22.39% v2): raise power 60->76, trim CD 2700->2400ms, accuracy 95->100%."
+    },
+    {
+      "id": "wood_vernal_spear_volley",
+      "power": 92,
+      "cooldown_ms": 4200,
+      "accuracy": 100,
+      "rationale": "Rescue 3-star Wood signature move (21.46% baseline / 17.87% v2): lift power 78->92, CD 4400->4200ms, acc 95->100% without hijacking all Wood yin loadouts."
+    },
+    {
+      "id": "water_cascade_jab",
+      "power": 52,
+      "cooldown_ms": 1600,
+      "effect_chance": 90,
+      "rationale": "Rescue 1-star Water move (23.06% baseline / 26.92% v2): lift power 36->52, CD 1400->1600ms, soaked chance 75->90%."
+    },
+    {
+      "id": "water_trial_deep_sea_surge",
+      "power": 96,
+      "cooldown_ms": 3800,
+      "accuracy": 96,
+      "rationale": "Rescue 2-star Water Trial Boss signature move (23.70% baseline / 27.48% v2): lift power 82->96, CD 4200->3800ms, acc 92->96%."
+    },
+    {
+      "id": "water_crest_slicer",
+      "power": 76,
+      "cooldown_ms": 2400,
+      "accuracy": 94,
+      "effect_chance": 90,
+      "rationale": "Rescue 2-star Water move (24.58% baseline / 32.72% v2): fix 80% accuracy whiff issue (80->94%), raise power 64->76, soaked chance 75->90%."
+    },
+    {
+      "id": "wind_jetstream_glide",
+      "power": 112,
+      "cooldown_ms": 3400,
+      "accuracy": 95,
+      "rationale": "Polish 1-star Wind move (25.23% baseline / 49.96% v2): smooth accuracy 90->95%, slight power/CD polish (110/3600 -> 112/3400)."
+    },
+    {
+      "id": "wood_trial_rainforest_surge",
+      "power": 90,
+      "cooldown_ms": 4000,
+      "accuracy": 96,
+      "rationale": "Lift 2-star Wood Trial Boss signature move (28.37% v2) to support Wood without overtaking general yin loadouts."
+    },
+    {
+      "id": "thunder_fulgurite_pierce",
+      "source_file": "p5_05_moves_batch_07_draft.json",
+      "category": "wr_outlier_rescue",
+      "power": 72,
+      "cooldown_ms": 2100,
+      "windup_ms": 350,
+      "accuracy": 100,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "thunder",
+            "delta": 10
+          }
+        },
+        {
+          "type": "crit_rate_mod",
+          "params": {
+            "delta": 8
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000,
+      "rationale": "Rescue seed-consistent <25% WR outlier (star_tetracloud_elephant, 5.9%-14.6% WR). Raised power 46->72 (+56.5%), trimmed CD 2400->2100ms & windup 400->350ms (19.2->34.3 raw power/s), accuracy 95->100%, and replaced redundant accuracy_mod(+10) self-buff with thunder mastery_mod(+10) + crit_rate_mod(+8) for 5000ms."
+    },
+    {
+      "id": "metal_ratchet_sweep",
+      "source_file": "p5-03-creatures-draft-01--moves.json",
+      "category": "wr_outlier_rescue",
+      "power": 132,
+      "cooldown_ms": 2800,
+      "windup_ms": 550,
+      "base_range_mm": 4500,
+      "self_cost_hp_percent": 4,
+      "downgraded": {
+        "power": 114,
+        "self_cost_hp_percent": 3
+      },
+      "rationale": "Rescue seed-consistent <25% WR outlier (metal_halberd_pangolin, 16.7% WR both seeds). Cut punishing self_cost_hp_percent 10%->4% (downgraded 3%) that caused self-attrition every 3s, tightened windup 800->550ms & CD 3000->2800ms, extended melee dash reach 3000->4500mm, and nudged power 127->132 (downgraded 108->114)."
+    },
+    {
+      "id": "wood_spore_scatter",
+      "source_file": "p5-05-moves-draft-01--moves.json",
+      "category": "dedupe_group_1_wood_self_heal",
+      "effect": {
+        "type": "heal_percent_max_hp",
+        "params": {
+          "percent": 24
+        }
+      },
+      "self_effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 12
+          }
+        }
+      ],
+      "self_effect_duration_ms": 4000,
+      "downgraded": {
+        "effect": {
+          "type": "heal_percent_max_hp",
+          "params": {
+            "percent": 18
+          }
+        },
+        "self_effects": [
+          {
+            "type": "evasion_mod_percent",
+            "params": {
+              "delta": 8
+            }
+          }
+        ],
+        "self_effect_duration_ms": 3000
+      },
+      "rationale": "Differentiate from wood_cui_forage_berries_infuse: lower heal 26%->24% (downgraded 22%->18%) paired with defensive spore-cloud evasion_mod_percent(+12%, 4000ms) on 10s CD."
+    },
+    {
+      "id": "wood_cui_forage_berries_infuse",
+      "source_file": "p5_05_cuisine_moves_draft.json",
+      "category": "dedupe_group_1_wood_self_heal",
+      "cooldown_ms": 12000,
+      "effect": {
+        "type": "heal_percent_max_hp",
+        "params": {
+          "percent": 30
+        }
+      },
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "wood",
+            "delta": 12
+          }
+        }
+      ],
+      "self_effect_duration_ms": 6000,
+      "downgraded": {
+        "effect": {
+          "type": "heal_percent_max_hp",
+          "params": {
+            "percent": 22
+          }
+        },
+        "self_effects": [
+          {
+            "type": "mastery_mod",
+            "params": {
+              "element": "wood",
+              "delta": 8
+            }
+          }
+        ],
+        "self_effect_duration_ms": 4500
+      },
+      "rationale": "Differentiate from wood_spore_scatter: higher restorative heal 26%->30% (downgraded 20%->22%) with wood mastery_mod(+12, 6000ms) cuisine empowerment on longer 12s CD."
+    },
+    {
+      "id": "fire_inferno_cataclysm",
+      "source_file": "p5-05-moves-draft-01--moves.json",
+      "category": "dedupe_group_2_fire_field",
+      "cooldown_ms": 12000,
+      "field_duration_ms": 6000,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "burn",
+          "buildup": 40
+        }
+      },
+      "downgraded": {
+        "effect": {
+          "type": "apply_ailment",
+          "params": {
+            "ailment": "burn",
+            "buildup": 26
+          }
+        },
+        "cooldown_ms": 13000
+      },
+      "rationale": "Differentiate ★2 long-range cataclysm field from ★1 fire_furnace_vent: stronger burn buildup 30->40 per tick over 6000ms (downgraded 22->26) on 12s CD."
+    },
+    {
+      "id": "fire_furnace_vent",
+      "source_file": "p5-05-moves-draft-04--moves.json",
+      "category": "dedupe_group_2_fire_field",
+      "cooldown_ms": 9000,
+      "windup_ms": 500,
+      "field_duration_ms": 4000,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "fire",
+          "delta": -16
+        }
+      },
+      "effect_duration_ms": 5000,
+      "rationale": "Eliminate exact burn-buildup duplicate with fire_inferno_cataclysm: convert ★1 mid-range vent into a fast-cycling (9s CD, 500ms windup, 4s field) fire resist shred (-16 for 5000ms)."
+    },
+    {
+      "id": "ice_blizzard_vortex",
+      "source_file": "p5-05-moves-draft-01--moves.json",
+      "category": "dedupe_group_3_ice_burst",
+      "effect": {
+        "type": "accuracy_mod",
+        "params": {
+          "delta": -26
+        }
+      },
+      "effect_duration_ms": 6000,
+      "self_effects": [
+        {
+          "type": "evasion_mod_percent",
+          "params": {
+            "delta": 10
+          }
+        }
+      ],
+      "self_effect_duration_ms": 5000,
+      "downgraded": {
+        "effect": {
+          "type": "accuracy_mod",
+          "params": {
+            "delta": -18
+          }
+        },
+        "effect_duration_ms": 4000,
+        "cooldown_ms": 9000
+      },
+      "rationale": "Differentiate ★2 mid-range vortex from ★1 ice_frostfall_impact: deepen whiteout accuracy penalty -22->-26 (6000ms) and add caster evasion_mod_percent(+10%, 5000ms)."
+    },
+    {
+      "id": "ice_frostfall_impact",
+      "source_file": "p5-05-moves-draft-04--moves.json",
+      "category": "dedupe_group_3_ice_burst",
+      "cooldown_ms": 7500,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "frostbite",
+          "buildup": 35
+        }
+      },
+      "remove_fields": [
+        "effect_duration_ms"
+      ],
+      "rationale": "Eliminate exact accuracy_mod(-22) duplicate with ice_blizzard_vortex: convert ★1 long-range burst into instant frostbite buildup(35) on 7.5s CD. Remove effect_duration_ms (forbidden for apply_ailment by move.schema.json)."
+    },
+    {
+      "id": "shadow_nihilus_tesseract",
+      "source_file": "p5_13_bh_leaders--moves.json",
+      "category": "field_per_tick_power_rebalance",
+      "power": 20,
+      "downgraded": {
+        "power": 13,
+        "cooldown_ms": 11000,
+        "accuracy": 90,
+        "effect": {
+          "type": "resist_mod",
+          "params": {
+            "element": "shadow",
+            "delta": -8
+          }
+        },
+        "effect_chance": 80,
+        "effect_duration_ms": 6000,
+        "self_effects": [
+          {
+            "type": "mastery_mod",
+            "params": {
+              "element": "shadow",
+              "delta": 8
+            }
+          }
+        ],
+        "self_effect_duration_ms": 6000
+      },
+      "rationale": "Per balance.json#field.tick_ms=1000, field_duration_ms=8000 deals 8 ticks. Burst-scale power 115/tick produced 920 total potential power (downgraded 78x8=624). Re-scaled to 20/tick (160 total potential power over 8s; downgraded 13x8=104) while preserving ★3 shadow resist shred (-15) and caster buffs."
+    },
+    {
+      "id": "earth_ration_seal_tribunal",
+      "source_file": "p5_13_bh_leaders--moves.json",
+      "category": "field_per_tick_power_rebalance",
+      "power": 15,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "weighted",
+          "buildup": 20
+        }
+      },
+      "rationale": "Per balance.json#field.tick_ms=1000, field_duration_ms=6000 deals 6 ticks. Burst-scale power 68/tick produced 408 total potential power and buildup 35/tick produced 210 total buildup. Re-scaled to 15/tick (90 total potential power over 6s) and weighted buildup 20/tick (120 total buildup over 6s)."
+    }
+  ],
+  "trait_adjustments": [
+    {
+      "id": "trait_shadow_unfathomable_abyss",
+      "effect_param_overrides": {
+        "0": {
+          "delta": 12
+        },
+        "1": {
+          "delta": 12
+        },
+        "2": {
+          "delta": 10
+        }
+      },
+      "rationale": "Retain v2 mythic trait moderation."
+    },
+    {
+      "id": "trait_ice_glacial_sightline",
+      "trigger_param_overrides": {
+        "percent": 45
+      },
+      "effect_param_overrides": {
+        "0": {
+          "delta": 24
+        },
+        "1": {
+          "delta": 40
+        },
+        "2": {
+          "delta": 24
+        }
+      },
+      "rationale": "Rescue 3-star trait (11.59% baseline / 15.94% v2): lower on_hp_above threshold 70%->45% and boost accuracy/crit_dmg/mastery."
+    },
+    {
+      "id": "trait_trial_ice_cap_dominion",
+      "trigger_param_overrides": {
+        "percent": 65
+      },
+      "effect_param_overrides": {
+        "0": {
+          "delta": 24
+        },
+        "1": {
+          "delta": 32
+        }
+      },
+      "rationale": "Polish 2-star Ice Trial Boss trait (17.06% baseline / 42.07% v2): widen on_hp_below threshold 50%->65% and lift mastery/frostbite resist."
+    },
+    {
+      "id": "trait_wood_verdant_rebirth",
+      "trigger_param_overrides": {
+        "percent": 65,
+        "duration_ms": 6000
+      },
+      "effect_param_overrides": {
+        "0": {
+          "percent": 26
+        },
+        "1": {
+          "delta": 26
+        },
+        "2": {
+          "delta": 30
+        }
+      },
+      "rationale": "Rescue 3-star trait (18.83% baseline / 22.39% v2): trigger earlier (55%->65% HP), extend duration 5->6s, boost heal 16%->26% and resists."
+    },
+    {
+      "id": "trait_water_fluid_stance",
+      "effect_param_overrides": {
+        "0": {
+          "delta": 28
+        },
+        "1": {
+          "delta": -6
+        }
+      },
+      "rationale": "Rescue 2-star always-on trait (20.97% baseline / 19.32% v2): raise evasion 19%->28% and soften thunder resist penalty -15->-6."
+    },
+    {
+      "id": "trait_trial_deep_sea_dominion",
+      "trigger_param_overrides": {
+        "percent": 65
+      },
+      "effect_param_overrides": {
+        "0": {
+          "delta": 28
+        },
+        "1": {
+          "delta": 35
+        }
+      },
+      "rationale": "Rescue 2-star Water Trial Boss trait (23.70% baseline / 27.48% v2): widen on_hp_below threshold 50%->65% and lift water mastery/soaked resist."
+    },
+    {
+      "id": "trait_thunder_storm_gallop",
+      "trigger_param_overrides": {
+        "duration_ms": 5000
+      },
+      "effect_param_overrides": {
+        "0": {
+          "delta": 32
+        },
+        "1": {
+          "delta": 24
+        }
+      },
+      "rationale": "Rescue 3-star on_hit_taken trait (25.23% baseline / 15.15% v2): extend duration 3->5s and boost mastery/speed buff."
+    },
+    {
+      "id": "trait_ice_permafrost_shell",
+      "effect_param_overrides": {
+        "0": {
+          "delta": 28
+        },
+        "1": {
+          "delta": -4
+        }
+      },
+      "rationale": "Rescue 1-star trait (24.04% v2): increase ice resist 20->28 and soften self move-speed penalty -10->-4."
+    }
+  ],
+  "verification_metrics": {
+    "catalog_scope": {
+      "total_creatures": 307,
+      "adult_creatures": 77,
+      "total_moves": 352,
+      "total_traits": 175,
+      "duels_per_seed": 20000,
+      "total_duels": 40000,
+      "level": 50,
+      "stage": "adult",
+      "include_mythic": true
+    },
+    "raw_baseline": {
+      "seed_42_gap_percent": 35.95,
+      "seed_42_std_dev_percent": 10.08,
+      "seed_20261214_gap_percent": 37.61,
+      "seed_20261214_std_dev_percent": 10.45
+    },
+    "v3_patch_on_expanded_catalog": {
+      "seed_42_gap_percent": 30.75,
+      "seed_42_std_dev_percent": 8.59,
+      "seed_20261214_gap_percent": 31.88,
+      "seed_20261214_std_dev_percent": 9.07
+    },
+    "v4_tuned": {
+      "seed_42_gap_percent": 5.16,
+      "seed_42_std_dev_percent": 1.58,
+      "seed_42_top": "metal",
+      "seed_42_bottom": "wood",
+      "seed_20261214_gap_percent": 4.25,
+      "seed_20261214_std_dev_percent": 1.32,
+      "seed_20261214_top": "earth",
+      "seed_20261214_bottom": "wind",
+      "dual_seed_mean_gap_percent": 4.05,
+      "dual_seed_mean_wr_gap_percent": 4.05,
+      "dual_seed_avg_of_gaps_percent": 4.71,
+      "metric_note": "dual_seed_mean_wr_gap_percent (4.05%) = max-min across 2-seed mean element WRs (metal 52.22% - shadow 48.17%); dual_seed_avg_of_gaps_percent (4.71%) = arithmetic mean of per-seed gaps (5.16% + 4.25%) / 2.",
+      "dual_seed_mean_top": "metal (52.22%)",
+      "dual_seed_mean_bottom": "shadow (48.17%)",
+      "passes_hard_cap_under_10_percent": true,
+      "passes_dual_seed_mean_under_5_percent": true
+    },
+    "v4_1_zero_sum_audit": {
+      "element_adjustments_count": 10,
+      "creature_id_adjustments_count": 23,
+      "clamped_to_50_shares_count": 7,
+      "wr_outlier_moves_fixed": [
+        "thunder_fulgurite_pierce",
+        "metal_ratchet_sweep"
+      ],
+      "duplicate_effect_groups_resolved": 3,
+      "bh_field_moves_rescaled": [
+        {
+          "id": "shadow_nihilus_tesseract",
+          "ticks": 8,
+          "old_power_per_tick": 115,
+          "old_total": 920,
+          "new_power_per_tick": 20,
+          "new_total": 160,
+          "downgraded_old_total": 624,
+          "downgraded_new_total": 104
+        },
+        {
+          "id": "earth_ration_seal_tribunal",
+          "ticks": 6,
+          "old_power_per_tick": 68,
+          "old_total": 408,
+          "new_power_per_tick": 15,
+          "new_total": 90,
+          "old_buildup_total": 210,
+          "new_buildup_total": 120
+        }
+      ],
+      "live_mc_rerun_status": "NOT_EXECUTED (full 307-creature catalog JSONs not all staged locally; analytical projection only)",
+      "shadow_localization_rule": "shadow -> 影 (0 forbidden legacy-shadow term occurrences)"
+    }
+  }
+}

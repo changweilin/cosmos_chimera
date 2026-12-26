@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "task_id": "P5-13-CATALOG-130-AND-LOCOMOTION-CLOSEOUT",
+  "source_catalog": "p5_13_catalog_131_anim_alignment.json",
+  "total_lines": 131,
+  "total_forms": 524,
+  "grip_mode_line_counts": {
+    "two_handed": 45,
+    "one_hand_shield": 10,
+    "dual_wield": 76
+  },
+  "grip_modes_summary": {
+    "grip_anim_two_handed": {
+      "grip_mode": "two_handed",
+      "clips": 28,
+      "fps": 30,
+      "max_bones": 120
+    },
+    "grip_anim_dual_wield": {
+      "grip_mode": "dual_wield",
+      "clips": 40,
+      "fps": 30,
+      "max_bones": 120
+    },
+    "grip_anim_one_hand_shield": {
+      "grip_mode": "one_hand_shield",
+      "clips": 28,
+      "fps": 30,
+      "max_bones": 120
+    }
+  },
+  "policy": {
+    "name": "POLICY-3D-PIPELINE-20261215",
+    "required_sockets": 9,
+    "weapon_meshes": 0,
+    "animations_per_form": 10
+  },
+  "target_lines": {
+    "line_metal_anvil_rhino": {
+      "folder_id": "line_metal_anvil_rhino",
+      "element": "metal",
+      "body_plan": "beast",
+      "default_grip_mode": "two_handed",
+      "default_grip_anim_id": "grip_anim_two_handed",
+      "rig_type": "unity_generic",
+      "max_bones": 120,
+      "fps": 30,
+      "seven_socket_qa": "✅ PASS（9 Socket／0 透視／0 反向面）",
+      "forms": [
+        {
+          "stage": "juvenile",
+          "creature_id": "metal_anvil_calf",
+          "glb_filename": "line_metal_anvil_rhino_model_form1.glb",
+          "clip_prefix": "cr_juvenile_",
+          "required_clip_count": 28
+        },
+        {
+          "stage": "adolescent",
+          "creature_id": "metal_forge_charger",
+          "glb_filename": "line_metal_anvil_rhino_model_form2.glb",
+          "clip_prefix": "cr_adolescent_",
+          "required_clip_count": 28
+        },
+        {
+          "stage": "adult",
+          "creature_id": "metal_anvil_rhino",
+          "glb_filename": "line_metal_anvil_rhino_model_form3.glb",
+          "clip_prefix": "cr_adult_",
+          "required_clip_count": 28
+        },
+        {
+          "stage": "overload",
+          "creature_id": "metal_anvil_rhino_overload",
+          "glb_filename": "line_metal_anvil_rhino_model_form4.glb",
+          "clip_prefix": "cr_overload_",
+          "required_clip_count": 28
+        }
+      ]
+    },
+    "line_shadow_needlebat": {
+      "folder_id": "line_shadow_needlebat",
+      "element": "shadow",
+      "body_plan": "spirit",
+      "default_grip_mode": "dual_wield",
+      "default_grip_anim_id": "grip_anim_dual_wield",
+      "rig_type": "unity_generic",
+      "max_bones": 120,
+      "fps": 30,
+      "seven_socket_qa": "✅ PASS（7+2 Socket／BIN 無損／0 武器違規）",
+      "forms": [
+        {
+          "stage": "juvenile",
+          "creature_id": "line_shadow_needlebat_form1",
+          "glb_filename": "line_shadow_needlebat_model_form1.glb",
+          "clip_prefix": "cr_juvenile_",
+          "required_clip_count": 40
+        },
+        {
+          "stage": "adolescent",
+          "creature_id": "line_shadow_needlebat_form2",
+          "glb_filename": "line_shadow_needlebat_model_form2.glb",
+          "clip_prefix": "cr_adolescent_",
+          "required_clip_count": 40
+        },
+        {
+          "stage": "adult",
+          "creature_id": "line_shadow_needlebat_form3",
+          "glb_filename": "line_shadow_needlebat_model_form3.glb",
+          "clip_prefix": "cr_adult_",
+          "required_clip_count": 40
+        },
+        {
+          "stage": "overload",
+          "creature_id": "line_shadow_needlebat_form4",
+          "glb_filename": "line_shadow_needlebat_model_form4.glb",
+          "clip_prefix": "cr_overload_",
+          "required_clip_count": 40
+        }
+      ]
+    }
+  }
+}

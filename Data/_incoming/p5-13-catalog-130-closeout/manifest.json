@@ -1,0 +1,109 @@
+{
+  "task_id": "P5-13-CATALOG-130-AND-LOCOMOTION-CLOSEOUT",
+  "encoding": "utf-8-nobom",
+  "counts": {
+    "catalog_total_lines": 131,
+    "catalog_total_forms": 524,
+    "creatures_p5_13_14": 32,
+    "moves_p5_13": 8,
+    "traits_p5_13": 7,
+    "edges_p5_13_14": 45,
+    "added_intra_line_edges": 33,
+    "folder_to_game_id_folders": 111,
+    "l10n_creatures_and_moves_per_locale": 80
+  },
+  "fixes_applied": {
+    "shadow_terminology": "Standardized shadow element wording to 影 across creatures_p5_13_14.json.",
+    "edge_ordering": "Verified strict a < b ordering across all 45 edges and added 33 intra-line evolution_family edges for degree >= 2.",
+    "shadow_obsidian_king_bst": "Applied legal three-pool share transfer (+50 stats / -50 resist shares) to shadow_obsidian_king (adult): 420 -> 470, resist 1000 -> 750 (-25 each, all in [25,175]). Monotonicity restored: 360 < 450 < 470 < 504 with shadow_nihilus_tesseract kept at 3★.",
+    "l10n_metal_anvil_rhino": "Added 4 missing line_metal_anvil_rhino creatures (name + desc = 8 keys per locale) in zh-TW, en, ja with 0 shadow-term violations.",
+    "no_armor_prose": "Updated metal_forge_charger concept & zh-TW desc from 雙肩配古銅鉚釘護甲 to 雙肩覆古銅鉚釘重板 (0 armor-prose hits)."
+  },
+  "external_star_assumptions": {
+    "trait_water_fluid_stance": 2,
+    "shadow_nightpaw_swipe": 2,
+    "thunder_starblaze_charge": 2,
+    "shadow_tidal_pendulum": 2
+  },
+  "validation": {
+    "schema": {
+      "out/p5_13/creatures_p5_13_14.json": {
+        "kind": "creature",
+        "errors": 0,
+        "sample": []
+      },
+      "out/p5_13/moves_p5_13.json": {
+        "kind": "move",
+        "errors": 0,
+        "sample": []
+      },
+      "out/p5_13/traits_p5_13.json": {
+        "kind": "trait",
+        "errors": 0,
+        "sample": []
+      },
+      "out/p5_13/edges_p5_13_14.json": {
+        "kind": "relation",
+        "errors": 0,
+        "sample": []
+      }
+    },
+    "relation_graph": {
+      "total_creatures": 32,
+      "total_edges": 45,
+      "min_degree": 2,
+      "isolated_nodes": 0,
+      "degree_lt_2": 0,
+      "bad_order": 0,
+      "self_edges": 0,
+      "dup_edges": 0
+    },
+    "stat_budget": {
+      "passed": 32,
+      "failed": 0,
+      "total": 32,
+      "failed_ids": []
+    }
+  },
+  "files": {
+    "catalog_131_anim_alignment.json": {
+      "bytes": 433475,
+      "sha256": "b5b514383a2a13888a7c12bcf7f0f9af7fa26e087d82dadc32435eeeaa16c917"
+    },
+    "locomotion_parity_table.json": {
+      "bytes": 3702,
+      "sha256": "916fd8091b88820796fbef200c2f331eee16a65d7603d026a8db695a6bc329f4"
+    },
+    "creatures_p5_13_14.json": {
+      "bytes": 49129,
+      "sha256": "f1fd3050d6fe0b997c21544e6b2b997a4dfa1e0e92ae4d31c2da17663b58fe90"
+    },
+    "moves_p5_13.json": {
+      "bytes": 5572,
+      "sha256": "cd6c4ca81e618030cf0de3133681fb6e74e8821ed2e4bc4efdddcde90cabe8fc"
+    },
+    "traits_p5_13.json": {
+      "bytes": 4633,
+      "sha256": "8c77e10400264b7435745faff6514ad7bab0e3fe47f2fb9768ac86e7e813a4c6"
+    },
+    "edges_p5_13_14.json": {
+      "bytes": 7549,
+      "sha256": "1abf6b237ef665d0fed7d1c86ee94b85f361c05763356e5907b5e1513ba5ad17"
+    },
+    "l10n_p5_13.json": {
+      "bytes": 32728,
+      "sha256": "7b39532122909ce1d1bf07191bf3110ed2c8bd58043921dd9d6e8aa08f1036eb"
+    },
+    "folder_to_game_id_mapping.json": {
+      "bytes": 33960,
+      "sha256": "04f31d57350e336054b57d9b69ff79fd77b592af28d39edde2f7d61bda03d490"
+    },
+    "asset_manifests_parity.json": {
+      "bytes": 6379,
+      "sha256": "e8cecf94cae79a96639bc37d4bd060bcab1d097c4d0b0d9599e5f73684796123"
+    }
+  },
+  "missing": [],
+  "forge_rev": 87,
+  "updated_at": "2026-12-26T21:25:00+08:00"
+}

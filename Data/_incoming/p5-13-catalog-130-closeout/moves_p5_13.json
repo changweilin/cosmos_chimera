@@ -1,0 +1,274 @@
+[
+  {
+    "id": "ice_zero_order_decree",
+    "star": 1,
+    "polarity": "yin",
+    "element": "ice",
+    "kind": "both",
+    "power": 65,
+    "cooldown_ms": 5000,
+    "windup_ms": 550,
+    "accuracy": 95,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 16000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "frostbite",
+        "buildup": 35
+      }
+    },
+    "effect_chance": 85
+  },
+  {
+    "id": "shadow_nihilus_tesseract",
+    "star": 3,
+    "polarity": "yin",
+    "element": "shadow",
+    "kind": "both",
+    "power": 20,
+    "cooldown_ms": 9500,
+    "windup_ms": 950,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "field",
+    "base_range_mm": 12000,
+    "field_duration_ms": 8000,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "shadow",
+        "delta": -15
+      }
+    },
+    "effect_chance": 100,
+    "effect_duration_ms": 8000,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "shadow",
+          "delta": 15
+        }
+      },
+      {
+        "type": "cd_mod_percent",
+        "params": {
+          "element": "shadow",
+          "delta": -10
+        }
+      }
+    ],
+    "self_effect_duration_ms": 8000,
+    "downgraded": {
+      "power": 13,
+      "cooldown_ms": 11000,
+      "accuracy": 90,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "shadow",
+          "delta": -8
+        }
+      },
+      "effect_chance": 80,
+      "effect_duration_ms": 6000,
+      "self_effects": [
+        {
+          "type": "mastery_mod",
+          "params": {
+            "element": "shadow",
+            "delta": 8
+          }
+        }
+      ],
+      "self_effect_duration_ms": 6000
+    }
+  },
+  {
+    "id": "fire_mobilization_siren_edict",
+    "star": 2,
+    "polarity": "yang",
+    "element": "fire",
+    "kind": "both",
+    "power": 92,
+    "cooldown_ms": 7500,
+    "windup_ms": 750,
+    "accuracy": 92,
+    "range_class": "mid",
+    "shape": "burst",
+    "origin": "caster",
+    "base_range_mm": 10000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "burn",
+        "buildup": 45
+      }
+    },
+    "effect_chance": 90,
+    "self_effects": [
+      {
+        "type": "mastery_mod",
+        "params": {
+          "element": "fire",
+          "delta": 12
+        }
+      }
+    ],
+    "self_effect_duration_ms": 6000,
+    "downgraded": {
+      "power": 64,
+      "cooldown_ms": 8500,
+      "accuracy": 88,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "burn",
+          "buildup": 25
+        }
+      },
+      "effect_chance": 75
+    }
+  },
+  {
+    "id": "earth_ration_seal_tribunal",
+    "star": 1,
+    "polarity": "yang",
+    "element": "earth",
+    "kind": "both",
+    "power": 15,
+    "cooldown_ms": 5500,
+    "windup_ms": 600,
+    "accuracy": 94,
+    "range_class": "mid",
+    "shape": "field",
+    "base_range_mm": 10000,
+    "field_duration_ms": 6000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "weighted",
+        "buildup": 20
+      }
+    },
+    "effect_chance": 85
+  },
+  {
+    "id": "water_archive_developer_mist",
+    "star": 1,
+    "polarity": "yin",
+    "element": "water",
+    "kind": "both",
+    "power": 64,
+    "cooldown_ms": 5000,
+    "windup_ms": 550,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "cone",
+    "base_range_mm": 11000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "soaked",
+        "buildup": 35
+      }
+    },
+    "effect_chance": 85
+  },
+  {
+    "id": "thunder_chronicle_redaction_bar",
+    "star": 2,
+    "polarity": "yin",
+    "element": "thunder",
+    "kind": "both",
+    "power": 90,
+    "cooldown_ms": 7500,
+    "windup_ms": 700,
+    "accuracy": 94,
+    "range_class": "long",
+    "shape": "line",
+    "base_range_mm": 16500,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "shock",
+        "buildup": 45
+      }
+    },
+    "effect_chance": 90,
+    "downgraded": {
+      "power": 62,
+      "cooldown_ms": 8500,
+      "accuracy": 88,
+      "effect": {
+        "type": "apply_ailment",
+        "params": {
+          "ailment": "shock",
+          "buildup": 25
+        }
+      },
+      "effect_chance": 75
+    }
+  },
+  {
+    "id": "wood_talisman_wiretap_mesh",
+    "star": 1,
+    "polarity": "yin",
+    "element": "wood",
+    "kind": "both",
+    "power": 62,
+    "cooldown_ms": 5000,
+    "windup_ms": 550,
+    "accuracy": 95,
+    "range_class": "mid",
+    "shape": "cone",
+    "base_range_mm": 11000,
+    "effect": {
+      "type": "apply_ailment",
+      "params": {
+        "ailment": "toxin",
+        "buildup": 35
+      }
+    },
+    "effect_chance": 85
+  },
+  {
+    "id": "wind_panoptic_night_veil",
+    "star": 2,
+    "polarity": "yang",
+    "element": "wind",
+    "kind": "both",
+    "power": 88,
+    "cooldown_ms": 7000,
+    "windup_ms": 600,
+    "accuracy": 96,
+    "range_class": "melee",
+    "shape": "sweep",
+    "base_range_mm": 6500,
+    "effect": {
+      "type": "resist_mod",
+      "params": {
+        "element": "wind",
+        "delta": -12
+      }
+    },
+    "effect_chance": 90,
+    "effect_duration_ms": 6000,
+    "downgraded": {
+      "power": 60,
+      "cooldown_ms": 8000,
+      "accuracy": 90,
+      "effect": {
+        "type": "resist_mod",
+        "params": {
+          "element": "wind",
+          "delta": -6
+        }
+      },
+      "effect_chance": 75,
+      "effect_duration_ms": 4500
+    }
+  }
+]
