@@ -381,6 +381,9 @@ namespace Cosmimera.WorldGen
         private readonly int _baseBiome;
         private readonly Func<float3, uint, int> _biomeAt;
         private readonly Func<float3, uint, Geology> _geologyAt;
+        private readonly Func<float3, SurfaceSubstrateKind> _substrateAt;
+        private readonly Func<float3, bool> _isInteriorIceDome;
+        private readonly string _planetTypeId;
         private readonly float _maxCanopyBlockRadiusM;
         private readonly float _maxCanopyBlockingRadiusM;
         private readonly float _maxUnderstoryBlockingRadiusM;
@@ -413,6 +416,7 @@ namespace Cosmimera.WorldGen
             Contract.Requires(math.isfinite(placeChance) && placeChance >= 0f && placeChance <= 1f, "placeChance must be in [0, 1]");
             _config = config;
             _seed = seed;
+            _planetTypeId = planetTypeId ?? DefaultType;
             _kinds = ScatterBiomes.KindsFor(planetTypeId);
             _canopyKinds = ScatterBiomes.CanopySpeciesCount;
             // Between landform stamps (and without a biome map) the planet type's own surface landform grows.
@@ -497,6 +501,24 @@ namespace Cosmimera.WorldGen
         {
             Contract.Requires(geologyAt != null, "geologyAt is required");
             _geologyAt = geologyAt;
+        }
+
+        /// <summary>Creates the planner with density, biome, bedrock, and optional P3-43..48 micro-substrate filtering.</summary>
+        /// <remarks>
+        /// Pre: as the geology constructor; substrateAt and isInteriorIceDome may be null (behaves identically to v8).
+        /// Post: when substrateAt is non-null, every placed candidate is gated by <see cref="GeneralLandformRules.EvaluateScatterPlacement"/>
+        ///       (keeping ice_field/glacier ice strictly vegetation-free, fresh lava bare, salt crust/sea ice sterile,
+        ///       and basalt_terrace flora restricted to rock crevices), and ice spires thin inside dome centres.
+        /// Side effects: none.
+        /// </remarks>
+        public ScatterPlanner(in PlanetConfig config, ulong seed, string planetTypeId, Func<float3, float> groundAltitude,
+            Func<float3, bool> isSea, Func<float3, bool> isClear, Func<float3, float> placeChanceAt,
+            Func<float3, uint, int> biomeAt, Func<float3, uint, Geology> geologyAt,
+            Func<float3, SurfaceSubstrateKind> substrateAt, Func<float3, bool> isInteriorIceDome = null)
+            : this(config, seed, planetTypeId, groundAltitude, isSea, isClear, placeChanceAt, biomeAt, geologyAt)
+        {
+            _substrateAt = substrateAt;
+            _isInteriorIceDome = isInteriorIceDome;
         }
 
         /// <summary>The species this planner picks from (ScatterBiomes.KindsFor): canopy species, then understory species.</summary>
@@ -848,7 +870,8 @@ namespace Cosmimera.WorldGen
 
             float alt = _groundAltitude(dir);
             PlanetFrame frame = PlanetFrame.FromUp(dir);
-            if (SlopeAt(dir, frame, alt) > MaxSlope)
+            float slopeVal = SlopeAt(dir, frame, alt);
+            if (slopeVal > MaxSlope)
             {
                 return false;
             }
@@ -894,6 +917,11 @@ namespace Cosmimera.WorldGen
             }
 
             ScatterKind kind = _kinds[kindIndex];
+            if (_substrateAt != null && !PassesLandformSubstrate(biome, kind, dir, alt, slopeVal, kindRoll))
+            {
+                return false;
+            }
+
             item = new ScatterItem(key, kindIndex, kind.Shape, dir, alt, math.lerp(kind.MinSizeM, kind.MaxSizeM, sizeT),
                 yaw, kind.SubstanceId, (int)(sizeT * 1000f), health);
             return true;
@@ -947,7 +975,8 @@ namespace Cosmimera.WorldGen
             }
 
             float alt = _groundAltitude(dir);
-            if (SlopeAt(dir, PlanetFrame.FromUp(dir), alt) > MaxSlope)
+            float slopeVal = SlopeAt(dir, PlanetFrame.FromUp(dir), alt);
+            if (slopeVal > MaxSlope)
             {
                 return false;
             }
@@ -955,9 +984,66 @@ namespace Cosmimera.WorldGen
             // Resolved after every draw: the habitat reads the altitude, and the stream must not depend on it.
             int kindIndex = ScatterBiomes.PickUnderstory(biome, roll, alt >= HighlandFractionOfRadius * _config.Radius);
             ScatterKind kind = _kinds[kindIndex];
+            if (_substrateAt != null && !PassesLandformSubstrate(biome, kind, dir, alt, slopeVal, roll))
+            {
+                return false;
+            }
+
             item = new ScatterItem(key, kindIndex, kind.Shape, dir, alt, math.lerp(kind.MinSizeM, kind.MaxSizeM, sizeT),
                 yaw, kind.SubstanceId);
             return !TouchesCanopy(item);
+        }
+
+        private bool PassesLandformSubstrate(int biome, in ScatterKind kind, float3 dir, float alt, float slope, uint roll)
+        {
+            string landformId = ScatterBiomes.BiomeIds[biome];
+            SurfaceSubstrateKind substrate = _substrateAt(dir);
+            ScatterCandidateKind candKind = MapCandidateKind(kind);
+
+            if (landformId == "ice_field" && kind.Id == "ice_spire" &&
+                _isInteriorIceDome != null && _isInteriorIceDome(dir) && (roll & 3u) != 0u)
+            {
+                return false;
+            }
+
+            PlanetBiomeClimate climate = PlanetBiome.ClimateFor(_planetTypeId);
+            LiquidWaterState water = climate.IsFrozen ? LiquidWaterState.Frozen
+                : climate.IsVolcanic ? LiquidWaterState.None
+                : LiquidWaterState.PersistentLiquid;
+            int moisturePermille = (int)math.round(climate.BaseMoisture * 1000f);
+            int tempC = (int)math.round(math.lerp(-18f, 40f, math.saturate(climate.BaseTemperature - math.abs(dir.y) * 0.45f)));
+            int slopePermille = math.clamp((int)math.round(slope * 1000f), 0, 1000);
+            int elevPermille = math.clamp((int)math.round(math.saturate(alt / math.max(1f, _config.Radius * 0.05f)) * 1000f), 0, 1000);
+            bool alpine = alt >= AlpineFractionOfRadius * _config.Radius;
+
+            var ctx = new EnvironmentSiteContext(
+                landformId,
+                _planetTypeId,
+                AtmosphereState.Breathable,
+                water,
+                climate.IsTwilight ? IlluminationRegime.ConstantEternalNight : IlluminationRegime.NormalDayNight,
+                ActiveSourceFlags.None,
+                HistoricalRelicFlags.None,
+                moisturePermille,
+                tempC);
+
+            var candidate = new ScatterCandidate(candKind, substrate, slopePermille, elevPermille, alpine);
+            return GeneralLandformRules.EvaluateScatterPlacement(ctx, candidate).IsAllowed;
+        }
+
+        private static ScatterCandidateKind MapCandidateKind(in ScatterKind kind)
+        {
+            if (kind.Id == "mangrove") return ScatterCandidateKind.Mangrove;
+            if (kind.Id == "snag" || kind.Id == "log") return ScatterCandidateKind.DeadWood;
+            if (kind.Id == "reed") return ScatterCandidateKind.AquaticFlora;
+            if (kind.Id == "cushion_moss" || kind.Id == "cotton_grass") return ScatterCandidateKind.PioneerFlora;
+            return kind.Shape switch
+            {
+                ScatterShape.Tree => ScatterCandidateKind.CanopyTree,
+                ScatterShape.Cactus => ScatterCandidateKind.PioneerFlora,
+                ScatterShape.Rock or ScatterShape.Spire or ScatterShape.Crystal or ScatterShape.OreVein => ScatterCandidateKind.MineralOrRock,
+                _ => ScatterCandidateKind.UnderstoryFlora,
+            };
         }
 
         // Canopy cells never read the understory, so this cannot recurse and the answer is order-independent.

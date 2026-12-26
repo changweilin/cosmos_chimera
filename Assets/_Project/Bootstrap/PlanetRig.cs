@@ -43,6 +43,10 @@ namespace Cosmimera.Bootstrap
         /// <remarks>Pre: none. Post: valid. Side effects: none.</remarks>
         public PlanetHeight Height { get; }
 
+        /// <summary>Placed landform templates (null when running noise-only terrain).</summary>
+        /// <remarks>Pre: none. Post: valid while not disposed. Side effects: none.</remarks>
+        public PlanetTemplates Templates => _templates;
+
         /// <summary>Ground altitude (m above Radius) under <paramref name="direction"/>, templates and walls included.</summary>
         /// <remarks>Pre: not disposed; direction unit. Post: matches the rendered/collided terrain. Side effects: none.</remarks>
         public float SurfaceHeight(float3 direction) =>

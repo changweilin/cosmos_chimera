@@ -1019,6 +1019,78 @@ namespace Cosmimera.Bootstrap.Demo
         internal Cosmimera.Net.Runtime.Model.AuthoritativeDungeonSyncClient DungeonSyncClientForTests => _dungeonSyncClient;
         internal TrialProgress TrialProgressForTests => _trial?.Progress;
         internal bool IsTrialArenaSealedForTests => _trial != null && (_trial.Maze ? _surface.MazeSealed : _surface.InteriorSealed);
+        internal SurfaceFeatureLayout SurfaceFeaturesForTests => _surfaceFeatureLayout;
+        internal LandformFeatureView LandformFeatureViewForTests => _landformFeatureView;
+        internal float LandformFootingScaleForTests => _landformFootingMoveScale;
+        internal CanyonFloodStage CanyonFloodStageForTests => _canyonFloodStage;
+        internal float RiverFordDepthForTests => _riverFordDepthM;
+        internal string TerrainIdAtForTests(float3 dir) => _terrainAt != null ? _terrainAt(dir).Id : null;
+        internal string HabitatAtForTests(float3 dir) => _habitatAt != null ? _habitatAt(dir) : null;
+        internal Cosmimera.Planet.PlanetTemplates TemplatesForTests => _rig != null ? _rig.Templates : null;
+        internal ScatterField ScatterFieldForTests => _scatterField;
+        internal GrassField GrassFieldForTests => _grassField;
+
+        private readonly Dictionary<MeshRenderer, Material> _savedTerrainMaterials = new Dictionary<MeshRenderer, Material>();
+        private readonly List<Renderer> _hiddenVegetationRenderers = new List<Renderer>();
+
+        /// <summary>Toggles vegetation layers and optionally overrides terrain materials for bare-silhouette inspection (P3-46, P3-49).</summary>
+        /// <remarks>
+        /// Pre: Configure ran.
+        /// Post: when overrideTerrainMaterial is null, restores any previously saved chunk materials and hidden scatter renderers.
+        /// Side effects: toggles grass/scatter/far-scenery enabled flags, scatter child renderer visibility, and terrain MeshRenderer materials.
+        /// </remarks>
+        internal void SetVegetationAndMaterialForSilhouetteTests(bool showVegetation, Material overrideTerrainMaterial = null)
+        {
+            if (_grassField != null) _grassField.enabled = showVegetation;
+            if (_scatterField != null) _scatterField.enabled = showVegetation;
+            var far = GetComponent<FarScenery>();
+            if (far != null) far.enabled = showVegetation;
+
+            if (!showVegetation)
+            {
+                _hiddenVegetationRenderers.Clear();
+                for (int i = 0; i < transform.childCount; i++)
+                {
+                    Transform child = transform.GetChild(i);
+                    if (child == null || !child.name.StartsWith("Scatter_")) continue;
+                    foreach (Renderer r in child.GetComponentsInChildren<Renderer>(true))
+                    {
+                        if (r != null && r.enabled)
+                        {
+                            r.enabled = false;
+                            _hiddenVegetationRenderers.Add(r);
+                        }
+                    }
+                }
+            }
+            else if (_hiddenVegetationRenderers.Count > 0)
+            {
+                for (int i = 0; i < _hiddenVegetationRenderers.Count; i++)
+                {
+                    if (_hiddenVegetationRenderers[i] != null) _hiddenVegetationRenderers[i].enabled = true;
+                }
+                _hiddenVegetationRenderers.Clear();
+            }
+
+            if (_rig?.Terrain == null) return;
+            if (overrideTerrainMaterial != null)
+            {
+                foreach (MeshRenderer r in _rig.Terrain.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    if (r == null) continue;
+                    if (!_savedTerrainMaterials.ContainsKey(r)) _savedTerrainMaterials[r] = r.sharedMaterial;
+                    r.sharedMaterial = overrideTerrainMaterial;
+                }
+            }
+            else if (_savedTerrainMaterials.Count > 0)
+            {
+                foreach (KeyValuePair<MeshRenderer, Material> kv in _savedTerrainMaterials)
+                {
+                    if (kv.Key != null) kv.Key.sharedMaterial = kv.Value;
+                }
+                _savedTerrainMaterials.Clear();
+            }
+        }
 
         private void RenderCameraTo(string path)
         {

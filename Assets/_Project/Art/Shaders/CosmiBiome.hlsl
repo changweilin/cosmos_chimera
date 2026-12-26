@@ -69,6 +69,7 @@ float4 _CosmiGeoSnow[COSMI_GEO_MAX];
 float _CosmiGeoCount;
 float _CosmiGeoMinSnow;
 float _CosmiGeoSurface;
+float _CosmiCoastalSaltCrust; // P3-47: global outside UnityPerMaterial to preserve SRP batcher layout
 #define COSMI_DESERT 6
 #define COSMI_CANYON 7
 #define COSMI_KARST 8
@@ -651,7 +652,20 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint = lerp(lerp(heath, sand, beach), stone, rock) * (1.0 - groove * 0.34 - damp * 0.29);
         half3 edge = day ? half3(1.0, 0.68, 0.25) : half3(0.18, 0.79, 0.93);
         paint += edge * ((rim + fringe) * (0.14 + 0.22 * rock) + damp * grazing * grazing * 0.31);
-        if (day) paint += edge * _SolarFlare * (sunlit * 0.11 + rim * 0.64 + fringe * 0.38);
+        if (day)
+        {
+            paint += edge * _SolarFlare * (sunlit * 0.11 + rim * 0.64 + fringe * 0.38);
+            // P3-47: Evaporative polygonal salt crust and bright brine rims on dry eternal_day shores.
+            if (_CosmiCoastalSaltCrust > 0.001)
+            {
+                float saltMask = saturate(_CosmiCoastalSaltCrust) * beach * settle;
+                float saltId;
+                float saltGap = CosmiPebbles(g.up * (_Radius * 1.15), saltId);
+                float saltRidge = 1.0 - smoothstep(0.015, 0.09, saltGap);
+                half3 saltCol = lerp(half3(0.95, 0.92, 0.86), half3(0.84, 0.93, 0.94), saltRidge * 0.35);
+                paint = lerp(paint, saltCol, saltMask * (0.45 + 0.35 * saltRidge));
+            }
+        }
         else paint += half3(0.37, 0.07, 0.53) * _SurfaceWeather.w * (groove + damp * 0.45);
         paint += half3(0.35, 0.59, 0.12) * _RadDust * (fringe + groove * 0.32) * (1.0 - _IceWeather.y);
         turf = 1.0 - snow * settle;

@@ -1208,6 +1208,7 @@ namespace Cosmimera.Bootstrap.Demo
         internal int ForestFloorStandCountForTests => _floor?.StandCount ?? 0;
         internal int ForestFloorUploadCountForTests => _floor?.UploadCount ?? 0;
         internal int PendingCellCountForTests => _pending.Count;
+        internal ScatterPlanner PlannerForTests => _planner;
         internal float3 LastFocusForTests => _lastFocus;
 
         internal void CopyLiveItemsForTests(List<(long key, float3 pos, ScatterShape shape, float size)> dst)

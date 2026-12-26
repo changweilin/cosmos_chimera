@@ -25,6 +25,30 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int RadDustId = Shader.PropertyToID("_RadDust");
         private static readonly int AirborneAshId = Shader.PropertyToID("_AirborneAsh");
         private static readonly int AshCoverId = Shader.PropertyToID("_AshCover");
+        private static readonly int CoastalSaltCrustId = Shader.PropertyToID("_CosmiCoastalSaltCrust");
+
+        private SurfaceFeatureLayout _surfaceFeatureLayout = SurfaceFeatureLayout.Empty;
+        private LandformFeatureView _landformFeatureView;
+        private float _landformFootingMoveScale = 1f;
+        private CanyonFloodStage _canyonFloodStage = CanyonFloodStage.Dry;
+        private float _riverFordDepthM;
+
+        private void InitSurfaceFeatureView(in PlanetConfig config, Func<float3, float> groundAltitude, bool hasScenery)
+        {
+            if (!hasScenery || _surfaceFeatureLayout == null || _surfaceFeatureLayout.Features.Count == 0)
+            {
+                return;
+            }
+
+            _landformFeatureView = new LandformFeatureView(
+                transform,
+                _surfaceFeatureLayout,
+                config,
+                groundAltitude,
+                PlanetLook.SeaLevelM,
+                _sceneryShader,
+                _toonShader);
+        }
 
         private WeatherProfile WeatherAt(float3 direction, long nowMs) =>
             _setup.IsBeginnerQuest || IsInsideAnyInterior ? WeatherProfiles.For(WeatherKind.Clear) : _weather.ProfileAt(direction, nowMs);
@@ -565,6 +589,32 @@ namespace Cosmimera.Bootstrap.Demo
             _stormDarkness = IsInsideAnyInterior ? 0f : math.saturate(math.max(math.max(state.RainPermille, state.ThunderPermille) / 1000f,
                 cyclone * 0.7f));
             _atmosphere.SetSimulationTime(_nowMs);
+            // REQ: weather.md#時段 & landform-identity.md (P3-47) — only twilight-planet eternal coasts fix illumination.
+            bool isTwilight = PlanetBiome.ClimateFor(_setup.PlanetType.Id).IsTwilight;
+            DayPhase? fixedPhase = !IsInsideAnyInterior && isTwilight
+                ? (_playerTerrain.Id == "eternal_day" ? DayPhase.Day : _playerTerrain.Id == "eternal_night" ? DayPhase.Night : (DayPhase?)null)
+                : null;
+            _atmosphere.SetFixedPhaseOverride(fixedPhase);
+            // P3-47: Evaporative salt crust shader global on eternal_day coasts when evaporation > water supply.
+            float saltCrust = 0f;
+            if (!IsInsideAnyInterior && _playerTerrain.Id == "eternal_day")
+            {
+                PlanetBiomeClimate pClimate = PlanetBiome.ClimateFor(_setup.PlanetType.Id);
+                int moistPm = (int)math.round(PlanetBiome.SampleMoisture(_setup.Seed, direction, _setup.PlanetType.Id) * 1000f);
+                int evapPm = (int)math.round(pClimate.BaseTemperature * 950f);
+                var dayCtx = new EnvironmentSiteContext("eternal_day", _setup.PlanetType.Id, AtmosphereState.Breathable,
+                    LiquidWaterState.PersistentLiquid,
+                    isTwilight ? IlluminationRegime.ConstantEternalDay : IlluminationRegime.SeasonalPolar,
+                    isTwilight ? ActiveSourceFlags.OrbitMatchesConstantLight : ActiveSourceFlags.None,
+                    HistoricalRelicFlags.None, moistPm, (int)math.round(math.lerp(-18f, 44f, pClimate.BaseTemperature)));
+                CoastalConditionState coastal = GeneralLandformRules.EvaluateCoastalConditions(dayCtx, evapPm, moistPm);
+                saltCrust = coastal.HasSaltCrust ? 1f : 0f;
+            }
+            Shader.SetGlobalFloat(CoastalSaltCrustId, saltCrust);
+
+            // P3-44/P3-48: Dynamic landform footing, river ford depth, desert slip-face, and canyon flash flood.
+            UpdateLandformTraversalState(direction, groundAltM, state);
+
             // REQ: vision.md#美術投資 第 4 項 — indoors the dungeon keeps its own air (DungeonAtmosphere): no height fog, no shafts.
             _atmosphere.SetFogMedium(_fogMediumForTests ?? (IsInsideAnyInterior ? FogMedium.None : FogMedium.FromWeather(state)));
             ApplyPlayerEnvironment();
@@ -635,8 +685,8 @@ namespace Cosmimera.Bootstrap.Demo
                 sprint *= mud;
             }
             _rig.Character.SetTerrainModifiers(
-                terrain * _geothermalMoveScale * _winterSnowMoveScale * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerMoveSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f),
-                sprint * _geothermalMoveScale * _winterSnowSprintScale * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerSprintSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f), acceleration);
+                terrain * _geothermalMoveScale * _winterSnowMoveScale * _landformFootingMoveScale * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerMoveSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f),
+                sprint * _geothermalMoveScale * _winterSnowSprintScale * _landformFootingMoveScale * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerSprintSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f), acceleration);
             _rig.Character.SetJumpHeightMultiplier(ground);
             bool enforceWater = _hasOcean && (_playerWaterDepthM > 0f || _playerAltitudeM <= PlanetLook.SeaLevelM + 0.5f);
             bool canGlide = _utilities != null && FieldUtilityRules.CanGlide(_utilities);
@@ -656,6 +706,85 @@ namespace Cosmimera.Bootstrap.Demo
                 enforceWater,
                 canGlide,
                 _utilityModifiers.CanCliffClimb));
+        }
+
+        private void UpdateLandformTraversalState(float3 direction, float groundAltM, in WeatherState state)
+        {
+            _landformFootingMoveScale = 1f;
+            _canyonFloodStage = CanyonFloodStage.Dry;
+            _riverFordDepthM = 0f;
+
+            if (IsInsideAnyInterior || _setup.IsBeginnerQuest)
+            {
+                return;
+            }
+
+            bool onRoad = _clearance != null && _clearance.IsOnRoad(direction, 1.5f);
+            bool ignoresSlow = _utilityModifiers.IgnoresTerrainSlow;
+
+            switch (_playerTerrain.Id)
+            {
+                case "river_valley":
+                {
+                    float riverMask = _rig != null && _rig.Templates != null ? _rig.Templates.View.River(direction) : 0f;
+                    if (riverMask > 0.05f)
+                    {
+                        RiverFordState ford = LandformTraversalRules.EvaluateRiverFordState(
+                            state.RainPermille, riverMask, groundAltM, PlanetLook.SeaLevelM, onRoad);
+                        _riverFordDepthM = ford.TotalDepthM;
+                        if (!ignoresSlow) _landformFootingMoveScale = ford.MoveSpeedScale;
+                    }
+                    break;
+                }
+                case "swamp":
+                {
+                    if (!ignoresSlow)
+                    {
+                        float hummock = math.saturate(0.5f + 0.5f * math.sin(direction.x * 140f) * math.cos(direction.z * 140f));
+                        LandformTraversalRules.EvaluateSwampSurface(groundAltM, PlanetLook.SeaLevelM, hummock, onRoad, out _landformFootingMoveScale);
+                    }
+                    break;
+                }
+                case "tundra":
+                {
+                    if (!ignoresSlow)
+                    {
+                        float mound = math.saturate(0.5f + 0.5f * math.sin(direction.x * 120f + direction.y * 90f));
+                        LandformTraversalRules.EvaluateTundraFooting(groundAltM, PlanetLook.SeaLevelM, mound, _planetSeason, out _landformFootingMoveScale);
+                    }
+                    break;
+                }
+                case "desert":
+                {
+                    if (!ignoresSlow && _surface != null)
+                    {
+                        PlanetFrame frame = PlanetFrame.FromUp(direction);
+                        float hE = _surface.GroundAltitude(math.normalize(direction + frame.East * (1.5f / _rig.Config.Radius)));
+                        float hW = _surface.GroundAltitude(math.normalize(direction - frame.East * (1.5f / _rig.Config.Radius)));
+                        float hN = _surface.GroundAltitude(math.normalize(direction + frame.North * (1.5f / _rig.Config.Radius)));
+                        float hS = _surface.GroundAltitude(math.normalize(direction - frame.North * (1.5f / _rig.Config.Radius)));
+                        float gx = (hE - hW) / 3f;
+                        float gy = (hN - hS) / 3f;
+                        float slopeMag = math.sqrt(gx * gx + gy * gy);
+                        float slopeDeg = math.degrees(math.atan(slopeMag));
+                        float3 downSlope = slopeMag > 1e-4f ? -(frame.East * gx + frame.North * gy) / slopeMag : float3.zero;
+                        bool facingDownwind = math.dot(downSlope, _playerDownwind) > 0.25f;
+                        int moisturePm = (int)math.round(PlanetBiome.SampleMoisture(_setup.Seed, direction, _setup.PlanetType.Id) * 1000f);
+                        LiquidWaterState wState = PlanetBiome.ClimateFor(_setup.PlanetType.Id).IsVolcanic ? LiquidWaterState.None : LiquidWaterState.SeasonalOrTrace;
+                        DesertFootingState desert = LandformTraversalRules.EvaluateDesertSurface(slopeDeg, facingDownwind, moisturePm, wState);
+                        _landformFootingMoveScale = desert.MoveSpeedScale;
+                    }
+                    break;
+                }
+                case "canyon":
+                {
+                    float heightAboveFloor = math.max(0f, groundAltM - PlanetLook.SeaLevelM);
+                    CanyonFloodState flood = LandformTraversalRules.EvaluateCanyonFlood(state.RainPermille, heightAboveFloor, onRoad);
+                    _canyonFloodStage = flood.Stage;
+                    if (!ignoresSlow) _landformFootingMoveScale = flood.MoveSpeedScale;
+                    break;
+                }
+            }
         }
     }
 }

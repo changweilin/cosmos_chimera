@@ -315,6 +315,158 @@ namespace Cosmimera.WorldGen
                 : baseGeology;
         }
 
+        /// <summary>Returns true when <paramref name="direction"/> lies near an active volcano/volcano_foothills stamp (P3-43).</summary>
+        /// <remarks>
+        /// Pre: templates may be null; radiusM &gt; 0; proximityM &gt;= 0.
+        /// Post: true iff a volcano or volcano_foothills stamp sits within its half-angle plus proximityM/radiusM.
+        ///       basalt_terrace itself never counts as an ash source.
+        /// Side effects: none.
+        /// </remarks>
+        public static bool HasNearbyVolcanicAshSource(PlanetTemplates templates, float3 direction, float radiusM,
+            float proximityM = 180f)
+        {
+            if (templates == null || radiusM <= 0f || proximityM < 0f) return false;
+            TemplateView view = templates.View;
+            float padRad = proximityM / radiusM;
+            for (int i = 0; i < templates.StampIds.Count; i++)
+            {
+                string kind = LandformSynth.KindOf(templates.StampIds[i]);
+                if (kind != "volcano" && kind != "volcano_foothills") continue;
+                TemplateStamp stamp = view.Stamp(i);
+                float maxAngle = math.atan(stamp.TanHalf * 1.41421356f) + padRad;
+                if (maxAngle >= math.PI) return true;
+                if (math.dot(direction, stamp.Center) >= math.cos(maxAngle)) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Returns true when <paramref name="direction"/> lies inside the inner core of an ice_field dome (P3-44).</summary>
+        /// <remarks>
+        /// Pre: templates may be null; direction unit.
+        /// Post: true inside the inner 45% half-extent of any ice_field stamp so interior ice-spire clutter is reduced.
+        /// Side effects: none.
+        /// </remarks>
+        public static bool IsNearIceDomeCenter(PlanetTemplates templates, float3 direction)
+        {
+            if (templates == null) return false;
+            TemplateView view = templates.View;
+            for (int i = 0; i < templates.StampIds.Count; i++)
+            {
+                if (LandformSynth.KindOf(templates.StampIds[i]) != "ice_field") continue;
+                TemplateStamp stamp = view.Stamp(i);
+                float c = math.dot(direction, stamp.Center);
+                if (c <= 0.5f) continue;
+                float3 p = direction / c;
+                float u = math.dot(p, stamp.Right) / stamp.TanHalf;
+                float v = math.dot(p, stamp.Up) / stamp.TanHalf;
+                if (math.max(math.abs(u), math.abs(v)) <= 0.45f) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Returns a deterministic micro-substrate classifier driving P3-43..48 scatter filtering.</summary>
+        /// <remarks>
+        /// Pre: templates may be null; groundAltitude may be null; planetRadiusM &gt; 0.
+        /// Post: glacier/ice_field cores map to GlacierIce (vegetation-free), glacier flanks to MoraineGravel,
+        ///       active lava strips to FreshLava, basalt_terrace flats to ExposedRock with deterministic RockCrevice
+        ///       pockets, eternal_day salt zones to SaltCrust, eternal_night polynyas/floes to their substrates, desert to Sand.
+        /// Side effects: allocates callback and stamp kind cache; queries allocate nothing.
+        /// </remarks>
+        public static System.Func<float3, SurfaceSubstrateKind> SubstrateAt(
+            PlanetTemplates templates,
+            ulong seed,
+            string planetTypeId,
+            float planetRadiusM,
+            System.Func<float3, float> groundAltitude = null,
+            GeothermalLayout geothermal = null,
+            SurfaceFeatureLayout surfaceFeatures = null)
+        {
+            Contract.Requires(planetRadiusM > 0f, "planetRadiusM must be > 0");
+            string baseLandform = SurfaceTerrainId(LandformOfTerrain(TerrainProfiles.ForPlanetType(planetTypeId).Id));
+            TemplateView view = templates != null ? templates.View : default;
+            var perStamp = new string[templates != null ? templates.StampIds.Count : 0];
+            for (int i = 0; i < perStamp.Length; i++)
+            {
+                perStamp[i] = SurfaceTerrainId(LandformSynth.KindOf(templates.StampIds[i]));
+            }
+
+            return dir =>
+            {
+                if (surfaceFeatures != null)
+                {
+                    if (surfaceFeatures.IsInPolynya(dir, planetRadiusM)) return SurfaceSubstrateKind.GeothermalOpenWater;
+                    if (surfaceFeatures.HasFeatureNear(dir, 0f, SurfaceFeatureKind.SeaIceFloe, planetRadiusM)) return SurfaceSubstrateKind.SeaIce;
+                    if (surfaceFeatures.IsInSaltZone(dir, planetRadiusM)) return SurfaceSubstrateKind.SaltCrust;
+                }
+
+                if (geothermal != null)
+                {
+                    for (int g = 0; g < geothermal.Features.Count; g++)
+                    {
+                        GeothermalFeature gf = geothermal.Features[g];
+                        if (gf.Kind == GeothermalKind.LavaFlow && GeothermalRules.Contains(gf, dir, planetRadiusM, 0.5f))
+                        {
+                            return SurfaceSubstrateKind.FreshLava;
+                        }
+                    }
+                }
+
+                string landform = baseLandform;
+                int stampIdx = -1;
+                float weight = 0f;
+                if (perStamp.Length > 0 && view.TryGetStamp(dir, out stampIdx, out weight) && weight >= 0.45f)
+                {
+                    landform = perStamp[stampIdx];
+                }
+
+                switch (landform)
+                {
+                    case "glacier":
+                        if (stampIdx >= 0)
+                        {
+                            TemplateStamp st = view.Stamp(stampIdx);
+                            float c = math.dot(dir, st.Center);
+                            if (c > 0.5f)
+                            {
+                                float3 p = dir / c;
+                                float m = math.max(math.abs(math.dot(p, st.Right) / st.TanHalf), math.abs(math.dot(p, st.Up) / st.TanHalf));
+                                // Lateral and terminal moraine margins host hardy gravel flora; interior ice stays bare.
+                                return m >= 0.56f ? SurfaceSubstrateKind.MoraineGravel : SurfaceSubstrateKind.GlacierIce;
+                            }
+                        }
+                        return SurfaceSubstrateKind.GlacierIce;
+                    case "ice_field":
+                        if (groundAltitude != null && groundAltitude(dir) >= planetRadiusM * 0.032f)
+                        {
+                            return SurfaceSubstrateKind.ExposedRock;
+                        }
+                        return SurfaceSubstrateKind.GlacierIce;
+                    case "volcano_foothills":
+                        return SurfaceSubstrateKind.OldCooledLava;
+                    case "basalt_terrace":
+                    {
+                        uint h = (uint)(math.floor(dir.x * planetRadiusM * 0.5f) * 73856093f) ^
+                                 (uint)(math.floor(dir.y * planetRadiusM * 0.5f) * 19349663f) ^
+                                 (uint)(math.floor(dir.z * planetRadiusM * 0.5f) * 83492791f) ^
+                                 (uint)(seed & 0xFFFFFFFFUL);
+                        h ^= h >> 15;
+                        h *= 0x85EBCA6Bu;
+                        return (h % 100u) < 28u ? SurfaceSubstrateKind.RockCrevice : SurfaceSubstrateKind.ExposedRock;
+                    }
+                    case "desert":
+                        return SurfaceSubstrateKind.Sand;
+                    case "eternal_day":
+                        return SurfaceSubstrateKind.FreshwaterEdge;
+                    case "eternal_night":
+                        return SurfaceSubstrateKind.ExposedRock;
+                    default:
+                        return SurfaceSubstrateKind.Soil;
+                }
+            };
+        }
+
         // REQ: planet-world.md#1-骨架層程序化地貌 — on the open surface a volcano or cave stamp is the general landform
         // around it (volcano_foothills, cavern_outer); `volcano` and `cave` profiles are the advanced dungeons.
         private static string SurfaceTerrainId(string kind) => kind switch

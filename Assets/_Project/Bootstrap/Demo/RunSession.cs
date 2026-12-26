@@ -1182,7 +1182,9 @@ namespace Cosmimera.Bootstrap.Demo
             _weather = new WeatherService(setup.Seed, config.Radius, setup.PlanetType.Id, weatherSeason,
                 d => RunPlanner.RegionAt(weatherPlan, d), r => weatherPlan.Regions[r].Center, d => _terrainAt(d).Id,
                 _weatherControl, futureVicinity,
-                d => _mazeGeometry?.Dungeon.TerrainId == "volcano" && _mazeGeometry.Contains(d), resourcesAt);
+                d => (_mazeGeometry?.Dungeon.TerrainId == "volcano" && _mazeGeometry.Contains(d)) ||
+                     (templates != null && TemplatePlanner.HasNearbyVolcanicAshSource(templates, d, config.Radius)),
+                resourcesAt);
             // Rule layer (destructibles.md#實作分層): creatures are blocked by and moves hit the same items ScatterField draws,
             // whether or not anything is drawn.
             // REQ: planet-world.md#奇觀地標 — wonders go on land that no wall band owns; scatter then keeps the same
@@ -1281,11 +1283,20 @@ namespace Cosmimera.Bootstrap.Demo
                 geologies = TemplatePlanner.Geologies(templates, setup.Seed, setup.PlanetType.Id, out baseGeology);
             }
 
+            _surfaceFeatureLayout = !setup.IsBeginnerQuest && templates != null
+                ? SurfaceFeaturePlanner.Plan(config, setup.Seed, setup.PlanetType.Id, templates, surface.GroundAltitude,
+                    d => clearance.IsInsideSettlement(d, 2f) || clearance.IsOnRoad(d, 2f) || landmarks.IsBlocked(d, 2f),
+                    geothermal: null, seaLevelM: PlanetLook.SeaLevelM, landingDirection: landingAt)
+                : SurfaceFeatureLayout.Empty;
+
             ScatterPlanner scatter = templates != null
                 ? new ScatterPlanner(config, setup.Seed, setup.PlanetType.Id, surface.GroundAltitude, isSea,
                     isOpenGround, TemplatePlanner.ScatterDensity(templates, terrainProfile.ScatterDensity),
                     TemplatePlanner.ScatterBiome(templates, setup.PlanetType.Id),
-                    TemplatePlanner.ScatterGeologyAt(templates, geologies, baseGeology))
+                    TemplatePlanner.ScatterGeologyAt(templates, geologies, baseGeology),
+                    TemplatePlanner.SubstrateAt(templates, setup.Seed, setup.PlanetType.Id, config.Radius,
+                        surface.GroundAltitude, geothermal: null, surfaceFeatures: _surfaceFeatureLayout),
+                    d => TemplatePlanner.IsNearIceDomeCenter(templates, d))
                 : new ScatterPlanner(config, setup.Seed, setup.PlanetType.Id, surface.GroundAltitude, isSea,
                     isOpenGround, terrainProfile.ScatterDensity);
             List<FieldSpecimen> field = null;
@@ -1573,6 +1584,7 @@ namespace Cosmimera.Bootstrap.Demo
                 2f * config.Radius / math.sqrt(math.max(1, weatherPlan.Regions.Count)), setup.PlanetType.Id == "lava_planet", VolcanicAt);
             InitGeothermal(config, clearance, scenery != null);
             InitUnderwater(config, clearance, scenery != null);
+            InitSurfaceFeatureView(config, surface.GroundAltitude, scenery != null);
             if (objects != null)
             {
                 // REQ: destructibles.md#影素材 — night where the object stands: the sun is below its local horizon.
@@ -2215,6 +2227,7 @@ namespace Cosmimera.Bootstrap.Demo
             UpdateGeothermalModifiers(_rig.Config.ToDirection(player));
             DrawGeothermal(player);
             UpdateUnderwaterState(player);
+            _landformFeatureView?.Sync(_rig.Config, player, _nowMs * 0.001f);
             ApplyObjectEvents();
             CollectGroundPickups(player);
             CollectHarvestPiles(player);
@@ -4253,6 +4266,8 @@ namespace Cosmimera.Bootstrap.Demo
             _underwater?.Dispose();
             _underwaterFeaturesView?.Dispose();
             _seaIcebergView?.Dispose();
+            _landformFeatureView?.Dispose();
+            Shader.SetGlobalFloat(CoastalSaltCrustId, 0f);
             if (_sea != null) SeaWaves.Clear();
             CloseServiceOverlay();
             _serviceOverlay?.Dispose();

@@ -687,6 +687,7 @@ namespace Cosmimera.Bootstrap.Demo
         private float _silentCanopyTarget;
         private float _silentCanopyCurrent;
         private float _silentCanopyMode = 1f;
+        private DayPhase? _fixedPhaseOverride;
 
         private static readonly int PlanetId = Shader.PropertyToID("_CosmiPlanet");
         private static readonly int PoleAxisId = Shader.PropertyToID("_CosmiPoleAxis");
@@ -810,6 +811,21 @@ namespace Cosmimera.Bootstrap.Demo
             _targetStorm = darkness;
             _flash = flash;
         }
+
+        /// <summary>Sets a local constant day/night lighting override (twilight-planet eternal coasts only; P3-47).</summary>
+        /// <remarks>
+        /// Pre: none (null restores real <see cref="SolarClock"/> illumination).
+        /// Post: applied from the next LateUpdate; rotating planets always pass null.
+        /// Side effects: none until LateUpdate.
+        /// </remarks>
+        public void SetFixedPhaseOverride(DayPhase? phase)
+        {
+            _fixedPhaseOverride = phase;
+        }
+
+        /// <summary>The atmosphere's current effective solar elevation override, if fixed (for tests).</summary>
+        /// <remarks>Pre: none. Post: null on normal rotating skies. Side effects: none.</remarks>
+        public DayPhase? FixedPhaseOverride => _fixedPhaseOverride;
 
         /// <summary>Sets the simulation clock the sun position is drawn from.</summary>
         /// <remarks>
@@ -1078,6 +1094,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             float3 up = _planet.ToDirection(cam);
             float e = math.dot(up, -(float3)_sun.transform.forward); // sin(sun elevation)
+            if (_fixedPhaseOverride == DayPhase.Day) e = 0.72f;
+            else if (_fixedPhaseOverride == DayPhase.Night) e = -0.65f;
             Color sky = e > 0.15f ? Color.Lerp(_dusk, _day, math.saturate((e - 0.15f) / 0.35f))
                 : Color.Lerp(_night, _dusk, math.saturate((e + 0.15f) / 0.3f));
             float day = math.saturate((e + 0.05f) / 0.3f);
@@ -1277,6 +1295,7 @@ namespace Cosmimera.Bootstrap.Demo
             Shader.SetGlobalVector(WindId, Vector4.zero);
             Shader.SetGlobalFloat(VortexCountId, 0f);
             Shader.SetGlobalVector(SilentCanopyId, Vector4.zero);
+            _fixedPhaseOverride = null;
         }
     }
 }

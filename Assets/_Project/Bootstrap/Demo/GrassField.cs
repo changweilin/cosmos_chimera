@@ -789,6 +789,12 @@ namespace Cosmimera.Bootstrap.Demo
             slope = cell.GradientU * math.lerp(b - a, d - c, ty) + cell.GradientV * math.lerp(c - a, d - b, tx);
             if (!math.isfinite(altitude) || !math.all(math.isfinite(slope)) || math.lengthsq(slope) > MaxSlopeRise * MaxSlopeRise) return false;
             if (math.abs(dir.y) > _maxLat) return false;
+            // P3-44: Glacier and ice_field surfaces stay strictly vegetation-free on every planet.
+            if (_terrainId != null)
+            {
+                string tid = _terrainId(dir);
+                if (tid == "ice_field" || tid == "glacier") return false;
+            }
             if (altitude < MinAltitudeM + 0.3f || altitude > _maxAltitudeM - 0.3f)
                 altitude = _groundAltitude(dir);
             if (!math.isfinite(altitude) || altitude < MinAltitudeM || altitude > _maxAltitudeM) return false;
