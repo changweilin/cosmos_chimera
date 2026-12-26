@@ -1175,7 +1175,8 @@ namespace Cosmimera.Bootstrap.Demo
                 : null;
             _weather = new WeatherService(setup.Seed, config.Radius, setup.PlanetType.Id, weatherSeason,
                 d => RunPlanner.RegionAt(weatherPlan, d), r => weatherPlan.Regions[r].Center, d => _terrainAt(d).Id,
-                _weatherControl, futureVicinity);
+                _weatherControl, futureVicinity,
+                d => _mazeGeometry?.Dungeon.TerrainId == "volcano" && _mazeGeometry.Contains(d));
             // Rule layer (destructibles.md#實作分層): creatures are blocked by and moves hit the same items ScatterField draws,
             // whether or not anything is drawn.
             // REQ: planet-world.md#奇觀地標 — wonders go on land that no wall band owns; scatter then keeps the same

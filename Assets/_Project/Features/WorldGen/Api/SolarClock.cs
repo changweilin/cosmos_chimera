@@ -137,6 +137,13 @@ namespace Cosmimera.WorldGen
             return SunPhaseAt(direction, timeMs);
         }
 
+        // On rotating worlds the same coastal stamps describe relics, not a fixed sky.
+        internal static DayPhase PhaseAt(float3 direction, long timeMs, string terrainId, string planetTypeId)
+        {
+            bool fixedSky = terrainId is "eternal_day" or "eternal_night" && PlanetBiome.ClimateFor(planetTypeId).IsTwilight;
+            return fixedSky ? PhaseAt(direction, timeMs, terrainId) : SunPhaseAt(direction, timeMs);
+        }
+
         private static void Quantize(float3 direction, out int x, out int z)
         {
             // IEEE multiply and round are exact-rounded everywhere, so quantizing to permille is the last float step.

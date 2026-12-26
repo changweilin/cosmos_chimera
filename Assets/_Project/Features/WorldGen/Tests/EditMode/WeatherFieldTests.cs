@@ -402,6 +402,49 @@ namespace Cosmimera.WorldGen.Tests
             Assert.Throws<ContractException>(() => new WeatherService(1, 640f, "verdant_planet", null, null, _ => float3.zero, _ => "x", control));
         }
 
+        [TestCase("eternal_day", DayPhase.Day)]
+        [TestCase("eternal_night", DayPhase.Night)]
+        public void Only_twilight_coasts_override_the_solar_clock(string terrain, DayPhase fixedPhase)
+        {
+            var here = new float3(1f, 0f, 0f);
+            var control = new WeatherControl(1);
+            var rotating = Service(control, terrain);
+            var locked = new WeatherService(99, 640f, "twilight_planet", null, _ => 0, _ => here, _ => terrain, control);
+            foreach (long time in new[] { 0L, 150000L, 300000L, 450000L })
+            {
+                Assert.That(rotating.PhaseAt(here, time), Is.EqualTo(SolarClock.SunPhaseAt(here, time)));
+                Assert.That(locked.PhaseAt(here, time), Is.EqualTo(fixedPhase));
+            }
+        }
+
+        [Test]
+        public void Basalt_ash_requires_a_source_even_for_a_shared_region_override()
+        {
+            var near = new float3(1f, 0f, 0f);
+            var far = new float3(0f, 0f, 1f);
+            var control = new WeatherControl(1);
+            var service = new WeatherService(42, 640f, "verdant_planet", null, _ => 0, _ => near,
+                _ => "basalt_terrace", control, nearbyAshSource: d => d.x > 0f);
+            const WeatherKind ash = WeatherKind.VolcanicAsh;
+            Assert.That(service.IsNativeExotic(near, ash), Is.True);
+            Assert.That(service.IsNativeExotic(far, ash), Is.False);
+            var values = new int[WeatherField.AttrCount];
+            foreach (bool source in new[] { false, true })
+            {
+                var site = new WeatherSite(42, "verdant_planet", null, 0, near, "basalt_terrace", nearbyAshSource: source);
+                WeatherField.Evaluate(site, 0, null, values);
+                Assert.That(values[(int)ash] > 0, Is.EqualTo(source));
+            }
+
+            Assert.That(control.TryApply(0, ash, 0, true, service.IsNativeExotic(near, ash), false),
+                Is.EqualTo(WeatherControlResult.Applied));
+            Assert.That(service.StateAt(near, 1000).Exotic, Is.EqualTo(ash));
+            Assert.That(service.StateAt(far, 1000).Exotic, Is.Not.EqualTo(ash));
+            var lava = new WeatherService(42, 640f, "lava_planet", null, _ => 0, _ => near,
+                _ => "basalt_terrace", control);
+            Assert.That(lava.IsNativeExotic(far, ash), Is.True);
+        }
+
         // REQ: weather.md#屬性 (P3-34) — RadDust can form around future-era settlements even on non-laboratory terrain.
         [Test]
         public void RadDust_forms_near_future_era_settlements_but_not_outside()

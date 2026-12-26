@@ -567,6 +567,7 @@ namespace Cosmimera.Bootstrap.Demo
         internal int TrialRegularBossUnitForTests => _trial?.RegularBossUnitId ?? -1;
         internal TrialStep TrialStepForTests => _trial.Progress.Step;
         internal bool TrialInsideForTests => TrialInside;
+        internal string ActiveTerrainHazardForTests => _activeTerrainHazard?.TerrainId;
         internal bool TrialTransitPendingForTests => _trial.TransitPending;
         // The polar story encounter precedes the normal entrance interaction.
         internal void EnterPolarTrialForCapture()

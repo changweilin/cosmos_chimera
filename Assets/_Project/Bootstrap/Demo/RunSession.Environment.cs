@@ -262,6 +262,7 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         private AdvancedTerrainHazardSpec? _activeTerrainHazard;
+        private bool _slipperyTerrain;
         private string _lastHazardToastTerrainId;
 
         private string ResolveAdvancedTerrainIdAt(float3 direction)
@@ -302,7 +303,8 @@ namespace Cosmimera.Bootstrap.Demo
                 string.Equals(advTerrainId, _trial.Spec.Id, StringComparison.Ordinal);
             IReadOnlyCollection<FieldUtility> active = (IReadOnlyCollection<FieldUtility>)_utilities ?? Array.Empty<FieldUtility>();
 
-            if (AdvancedTerrainHazardRules.TryResolveActiveHazard(advTerrainId, active, waived, out AdvancedTerrainHazardSpec hazard))
+            if (AdvancedTerrainHazardRules.TryResolveActiveHazard(advTerrainId, active, waived,
+                out AdvancedTerrainHazardSpec hazard, out _slipperyTerrain))
             {
                 _activeTerrainHazard = hazard;
                 _encounter?.SetActiveAdvancedTerrainHazard(hazard);
@@ -603,10 +605,10 @@ namespace Cosmimera.Bootstrap.Demo
                 float hazardSpeed = h.MoveSpeedPermille / 1000f;
                 terrain *= hazardSpeed;
                 sprint *= hazardSpeed;
-                if (h.SlipperyGround && !_utilityModifiers.CanIceStride)
-                {
-                    acceleration *= 0.25f;
-                }
+            }
+            if (_slipperyTerrain && !_utilityModifiers.CanIceStride)
+            {
+                acceleration *= 0.25f;
             }
             // REQ: weather.md#地表累積 — water, snow, sand or ash on the ground slows walking, sprinting and jumping alike.
             float ground = _playerWeather.PlayerGroundMultiplier;

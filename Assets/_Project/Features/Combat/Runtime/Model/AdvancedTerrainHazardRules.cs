@@ -155,16 +155,23 @@ namespace Cosmimera.Combat
             IReadOnlyCollection<FieldUtility> activeUtilities,
             bool waivedByTrial,
             out AdvancedTerrainHazardSpec hazard)
+            => TryResolveActiveHazard(terrainIdOrAlias, activeUtilities, waivedByTrial, out hazard, out _);
+
+        /// <summary>Resolves background exposure separately from physical ground traction.</summary>
+        /// <remarks>Pre: activeUtilities non-null. Post: immunity and guidance suppress only exposure.
+        /// Slippery ground remains active on ice even when the return value is false. Side effects: none.</remarks>
+        public static bool TryResolveActiveHazard(
+            string terrainIdOrAlias,
+            IReadOnlyCollection<FieldUtility> activeUtilities,
+            bool waivedByTrial,
+            out AdvancedTerrainHazardSpec hazard,
+            out bool slipperyGround)
         {
             Contract.Requires(activeUtilities != null, "activeUtilities must not be null");
 
-            if (waivedByTrial || !TryGetSpec(terrainIdOrAlias, out AdvancedTerrainHazardSpec spec))
-            {
-                hazard = default;
-                return false;
-            }
-
-            if (ContainsUtility(activeUtilities, spec.ImmunityUtility))
+            bool known = TryGetSpec(terrainIdOrAlias, out AdvancedTerrainHazardSpec spec);
+            slipperyGround = known && spec.SlipperyGround;
+            if (!known || waivedByTrial || ContainsUtility(activeUtilities, spec.ImmunityUtility))
             {
                 hazard = default;
                 return false;

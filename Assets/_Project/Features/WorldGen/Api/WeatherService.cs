@@ -46,7 +46,8 @@ namespace Cosmimera.WorldGen
         private readonly Func<float3, string> _terrainAt;
         private readonly WeatherControl _control;
         private readonly Func<float3, bool> _isFutureSettlementVicinity;
-        private readonly Dictionary<(int, string, bool), Site> _sites = new Dictionary<(int, string, bool), Site>();
+        private readonly Func<float3, bool> _nearbyAshSource;
+        private readonly Dictionary<(int, string, bool, bool), Site> _sites = new Dictionary<(int, string, bool, bool), Site>();
         private readonly int[] _scratch = new int[WeatherField.AttrCount];
         // Vortices per 200 m block of the query point, for one simulation time: fire and debris ask many nearby points
         // per tick, and each list costs a few hundred stream draws.
@@ -64,7 +65,7 @@ namespace Cosmimera.WorldGen
         /// </remarks>
         public WeatherService(ulong seed, float radiusM, string planetTypeId, Season? season, Func<float3, int> regionAt,
             Func<int, float3> regionCenter, Func<float3, string> terrainAt, WeatherControl control,
-            Func<float3, bool> isFutureSettlementVicinity = null)
+            Func<float3, bool> isFutureSettlementVicinity = null, Func<float3, bool> nearbyAshSource = null)
         {
             Contract.Requires(radiusM > 0f, "radiusM must be > 0");
             Contract.Requires(!string.IsNullOrEmpty(planetTypeId), "planetTypeId required");
@@ -79,6 +80,7 @@ namespace Cosmimera.WorldGen
             _terrainAt = terrainAt;
             _control = control;
             _isFutureSettlementVicinity = isFutureSettlementVicinity;
+            _nearbyAshSource = nearbyAshSource;
         }
 
         /// <summary>The run's weather control (shared cooldown and overrides).</summary>
@@ -94,7 +96,7 @@ namespace Cosmimera.WorldGen
         public WeatherProfile ProfileAt(float3 direction, long timeMs)
         {
             Site site = Refresh(direction, timeMs);
-            DayPhase phase = SolarClock.PhaseAt(direction, timeMs, site.Where.TerrainId);
+            DayPhase phase = SolarClock.PhaseAt(direction, timeMs, site.Where.TerrainId, _planetTypeId);
             int p = (int)phase;
             if (site.ProfileMs[p] < 0)
             {
@@ -109,10 +111,10 @@ namespace Cosmimera.WorldGen
         /// <remarks>Pre: direction a unit vector; timeMs &gt;= 0. Post: as resolved. Side effects: as <see cref="ProfileAt"/>.</remarks>
         public WeatherState StateAt(float3 direction, long timeMs) => Refresh(direction, timeMs).State;
 
-        /// <summary>Local day phase at a surface point (fixed on eternal_day / eternal_night).</summary>
+        /// <summary>Local day phase at a surface point (fixed only on twilight-planet eternal coasts).</summary>
         /// <remarks>Pre: direction a unit vector; timeMs &gt;= 0. Post: defined phase. Side effects: none.</remarks>
         public DayPhase PhaseAt(float3 direction, long timeMs) =>
-            SolarClock.PhaseAt(direction, timeMs, _terrainAt(direction));
+            SolarClock.PhaseAt(direction, timeMs, _terrainAt(direction), _planetTypeId);
 
         /// <summary>Whether <paramref name="kind"/> may appear (and be summoned) at a surface point.</summary>
         /// <remarks>Pre: direction a unit vector; kind exotic. Post: true iff the terrain gives it a nonzero tendency. Side effects: none.</remarks>
@@ -120,7 +122,14 @@ namespace Cosmimera.WorldGen
         {
             Contract.Requires(WeatherProfiles.IsExotic(kind), "kind must be exotic");
             bool futureVicinity = _isFutureSettlementVicinity != null && _isFutureSettlementVicinity(direction);
-            return WeatherTables.ExoticBias(kind, _planetTypeId, _terrainAt(direction), futureVicinity) > 0;
+            string terrain = _terrainAt(direction);
+            return _planetTypeId != "cradle_planet" &&
+                WeatherTables.ExoticBias(kind, _planetTypeId, terrain, futureVicinity, HasNearbyAsh(terrain, direction)) > 0;
+        }
+
+        private bool HasNearbyAsh(string terrain, float3 direction)
+        {
+            return terrain == "basalt_terrace" && _nearbyAshSource != null && _nearbyAshSource(direction);
         }
 
         /// <summary>Whether a surface point is inside a room-module dungeon.</summary>
@@ -237,13 +246,15 @@ namespace Cosmimera.WorldGen
             int region = _regionAt(direction);
             string terrain = _terrainAt(direction);
             bool futureVicinity = _isFutureSettlementVicinity != null && _isFutureSettlementVicinity(direction);
-            if (!_sites.TryGetValue((region, terrain, futureVicinity), out Site site))
+            bool nearbyAsh = HasNearbyAsh(terrain, direction);
+            var key = (region, terrain, futureVicinity, nearbyAsh);
+            if (!_sites.TryGetValue(key, out Site site))
             {
                 site = new Site
                 {
-                    Where = new WeatherSite(_seed, _planetTypeId, _season, region, _regionCenter(region), terrain, futureVicinity),
+                    Where = new WeatherSite(_seed, _planetTypeId, _season, region, _regionCenter(region), terrain, futureVicinity, nearbyAsh),
                 };
-                _sites[(region, terrain, futureVicinity)] = site;
+                _sites[key] = site;
             }
 
             IReadOnlyList<WeatherOverride> overrides = _control.OverridesFor(region);

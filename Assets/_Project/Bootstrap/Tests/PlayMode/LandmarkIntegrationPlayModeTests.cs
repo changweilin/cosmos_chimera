@@ -154,6 +154,7 @@ namespace Cosmimera.Bootstrap.Tests
             var party = db.All.OfType<CreatureDef>().Where(c => c.LineId.StartsWith("starter_") && c.Stage == CreatureStage.Adult).ToList();
             var type = db.All.OfType<PlanetTypeDef>().First(t => t.Id == "verdant_planet");
 
+            party.RemoveAll(c => c.FieldUtility is FieldUtility.ImmuneLaboratory or FieldUtility.ImmuneCave);
             var s = new GameObject("LobbyMultiDungeonTest").AddComponent<RunSession>();
             _live.Add(s.gameObject);
             s.Configure(LoadCopy(), balance, Load<InputActionAsset>("Assets/_Project/Settings/Input/InputSystem_Actions.inputactions"),
@@ -164,6 +165,7 @@ namespace Cosmimera.Bootstrap.Tests
                     Seed = LobbyPlanet.Seed,
                     Radius = LobbyPlanet.RadiusM,
                     IsLobbyPlanet = true,
+                    TrialBadges = new[] { "laboratory" },
                     Landforms = true,
                     BossStage = CreatureStage.Adult,
                     Party = party,
@@ -197,6 +199,10 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(s.InteractTrialForTests(), Is.True, "enter " + terrain);
                 Assert.That(s.TrialInsideForTests, Is.True, terrain + " inside");
                 yield return WaitUntil(() => !s.TrialTransitPendingForTests, 60f, terrain + " floor colliders");
+                bool revisit = terrain == "laboratory";
+                Assert.That(s.TrialModeForTests, Is.EqualTo(revisit ? DungeonBossMode.RegularDungeonBoss : DungeonBossMode.StoryTrial));
+                Assert.That(s.ActiveTerrainHazardForTests, Is.EqualTo(revisit ? terrain : null),
+                    "A badge opens the regular boss route but only guidance waives exposure for this party.");
                 Assert.That(s.DungeonDressingMeshesForTests, Is.GreaterThan(0), terrain + " must have its own wall/ceiling dressing");
                 yield return WaitUntil(() => s.DungeonMoodWeightForTests >= 0.8f, 5f, terrain + " mood faded in");
                 (int planned, int drawn) = s.DungeonPropsForTests;

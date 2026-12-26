@@ -279,7 +279,7 @@ namespace Cosmimera.WorldGen
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public string LandformId { get; }
 
-        /// <summary>Planet type identifier (e.g. verdant_planet, lava_planet, crystal_planet, storm_planet).</summary>
+        /// <summary>Planet type identifier (e.g. verdant_planet, lava_planet, mineral_planet, storm_planet).</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public string PlanetTypeId { get; }
 
@@ -1044,43 +1044,10 @@ namespace Cosmimera.WorldGen
             bool isFutureEraSettlementProximity = false)
         {
             Contract.Requires(Enum.IsDefined(typeof(WeatherAnomalyKind), anomaly), "anomaly must be defined");
-            string lf = landformId ?? string.Empty;
-            string pt = planetTypeId ?? string.Empty;
-
-            switch (anomaly)
-            {
-                case WeatherAnomalyKind.RadDust:
-                    return isFutureEraSettlementProximity ||
-                        (pt == "crystal_planet" && (lf == "laboratory" || lf == "cave" || lf == "cavern_outer"));
-                case WeatherAnomalyKind.SporeHaze:
-                    return pt == "verdant_planet" && (lf == "rainforest" || lf == "forest" || lf == "swamp");
-                case WeatherAnomalyKind.SaltSpray:
-                    return lf == "archipelago" || lf == "fjord" || lf == "deep_sea";
-                case WeatherAnomalyKind.VolcanicAsh:
-                    if (lf == "volcano" || lf == "volcano_foothills" || lf == "rift_valley" || lf == "basalt_terrace")
-                    {
-                        return true;
-                    }
-
-                    return pt == "lava_planet" && !IsIndoorRoomModuleLandform(lf);
-                case WeatherAnomalyKind.CrystalDust:
-                    return pt == "crystal_planet" &&
-                           (lf == "canyon" || lf == "karst" || lf == "granite_domes" || lf == "slate_cliffs" || lf == "cave");
-                case WeatherAnomalyKind.DiamondDust:
-                    return lf == "ice_cap" || lf == "glacier" || lf == "cirque" || lf == "tundra" || lf == "ice_field";
-                case WeatherAnomalyKind.Tornado:
-                    return lf == "plateau" || lf == "desert" || lf == "space" ||
-                           (pt == "storm_planet" && lf == "mountain");
-                case WeatherAnomalyKind.IonStorm:
-                    return lf == "tower" || lf == "space" ||
-                           (pt == "storm_planet" && (lf == "plateau" || lf == "archipelago" || lf == "mountain"));
-                case WeatherAnomalyKind.SolarFlare:
-                    return lf == "eternal_day" || lf == "temple" || lf == "space";
-                case WeatherAnomalyKind.Miasma:
-                    return lf == "eternal_night" || lf == "labyrinth" || lf == "swamp";
-                default:
-                    return false;
-            }
+            // Native habitat only. EvaluateWeatherAnomaly checks the actual local source separately.
+            var kind = (WeatherKind)((int)WeatherKind.RadDust + (int)anomaly);
+            return WeatherTables.ExoticBias(kind, planetTypeId, landformId, isFutureEraSettlementProximity,
+                nearbyAshSource: true) > 0;
         }
 
         /// <summary>

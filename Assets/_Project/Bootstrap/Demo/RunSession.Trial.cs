@@ -462,7 +462,7 @@ namespace Cosmimera.Bootstrap.Demo
         private bool CanEnterTrialDungeon(TrialRun trial)
         {
             if (trial == null) return false;
-            if (trial.Progress.WaivesImmunity) return true;
+            if (_setup.IsLobbyPlanet || trial.Progress.WaivesImmunity) return true;
             return _utilities != null && FieldUtilityRules.CanEnterAdvancedTerrain(_utilities, trial.Spec.Element);
         }
 
@@ -571,6 +571,8 @@ namespace Cosmimera.Bootstrap.Demo
             _rig.Character.GetComponent<Rigidbody>().isKinematic = false;
             _rig.Character.enabled = true;
             _trial.TransitPending = false;
+            // The first combat tick can be later than the frame that restores movement.
+            RefreshAdvancedTerrainHazard(dir);
             return false;
         }
 
@@ -836,12 +838,6 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 if (_setup.IsLobbyPlanet && _trial.BadgeHeld)
                 {
-                    if (_utilities == null || !FieldUtilityRules.CanEnterAdvancedTerrain(_utilities, _trial.Spec.Element))
-                    {
-                        Toast($"需隊伍（含副手）持有【{_copy.Ui("utility." + _trial.Spec.Immunity)}】才能進入 {TrialTerrainName}！");
-                        return true;
-                    }
-
                     ResetTrialForRegularReentry();
                 }
                 else

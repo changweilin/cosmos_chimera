@@ -89,7 +89,8 @@ namespace Cosmimera.WorldGen
         };
 
         /// <summary>Exotic tendency (0..100) of <paramref name="kind"/> on a terrain; 0 = never appears there.</summary>
-        internal static int ExoticBias(WeatherKind kind, string planetTypeId, string terrainId, bool futureSettlementVicinity = false)
+        internal static int ExoticBias(WeatherKind kind, string planetTypeId, string terrainId, bool futureSettlementVicinity = false,
+            bool nearbyAshSource = false)
         {
             bool verdant = planetTypeId == "verdant_planet";
             bool mineral = planetTypeId == "mineral_planet";
@@ -97,7 +98,7 @@ namespace Cosmimera.WorldGen
             switch (kind)
             {
                 case WeatherKind.RadDust:
-                    if (terrainId == "laboratory") return 80;
+                    if (mineral && terrainId == "laboratory") return 80;
                     if (futureSettlementVicinity) return 70;
                     return mineral && terrainId is "cave" or "cavern_outer" ? 70 : 0;
                 case WeatherKind.SporeHaze:
@@ -108,9 +109,10 @@ namespace Cosmimera.WorldGen
                 case WeatherKind.VolcanicAsh:
                     int ash = terrainId switch
                     {
-                        "volcano" => 80, "volcano_foothills" => 70, "rift_valley" => 60, "basalt_terrace" => 60, _ => 0,
+                        "volcano" => 80, "volcano_foothills" => 70, "rift_valley" => 60,
+                        "basalt_terrace" when nearbyAshSource => 60, _ => 0,
                     };
-                    return ash == 0 && planetTypeId == "lava_planet" ? 45 : ash;
+                    return ash == 0 && planetTypeId == "lava_planet" && !EnvironmentCompatibilityRules.IsIndoorRoomModuleLandform(terrainId) ? 45 : ash;
                 case WeatherKind.CrystalDust:
                     return mineral && terrainId is "canyon" or "karst" or "granite_domes" or "slate_cliffs" or "cave" ? 70 : 0;
                 case WeatherKind.DiamondDust:

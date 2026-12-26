@@ -9,6 +9,20 @@ namespace Cosmimera.Combat.Tests
 {
     public sealed class AdvancedTerrainHazardTests
     {
+        [TestCase(false, false, true)]
+        [TestCase(true, false, false)]
+        [TestCase(false, true, false)]
+        public void Ice_traction_survives_exposure_waivers(bool immune, bool guided, bool exposed)
+        {
+            var utilities = immune ? new[] { FieldUtility.ImmuneIceCap } : Array.Empty<FieldUtility>();
+            Assert.That(AdvancedTerrainHazardRules.TryResolveActiveHazard("ice_cap", utilities, guided,
+                out _, out bool slippery), Is.EqualTo(exposed));
+            Assert.That(slippery, Is.True);
+            Assert.That(AdvancedTerrainHazardRules.TryResolveActiveHazard("grassland", utilities, guided,
+                out _, out slippery), Is.False);
+            Assert.That(slippery, Is.False);
+        }
+
         [Test]
         public void All_ten_advanced_terrains_and_aliases_resolve_to_matching_immunity_and_hazard()
         {
