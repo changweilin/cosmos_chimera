@@ -40,7 +40,7 @@ D0 is playable end-to-end. Remaining open work:
 
 1. **Manual Playtest (`Bootstrap/Demo.unity`, see `../demo-runbook.md`)**:
    - P1-02/03/13/18 · Check full-loop LOD transitions for cracks or popping (P1-02), verify ocean frame pacing and GPU time in Player during coastal traversal, review `Logs/bedrock-*_planet.png` and check twilight cliff orbits on a cold start (seed 2 and additional seeds). Check navigation around the new talus and flanking ridges.
-   - World & visuals: 10 planet types x 15 eras, seasons/snowlines, geology & 12 landforms, `SettlementPlanner` v12 roads, R=1280 load, far scenery, props/mining/pickups.
+   - World & visuals: 10 planet types x 15 eras, seasons/snowlines, geology & 24 landforms, `SettlementPlanner` v12 roads, R=1280 load, far scenery, props/mining/pickups.
    - Weather & hazards: review snow banks, ice, updrafts, puddles and steam in `Logs/Squall/index.html`, then cloud contours, wet ground, firelit grass and rainbows in `Logs/WeatherLight/index.html`, then rain shafts, steam dissipation and fire growth (`Logs/front-*.png`, `Logs/front-fire/spread-*.png`), ice, updraft and puddle readability (`Logs/elements-*.png`), check Deck frame time during storms, weather cycling/lightning, bush stealth, wind vortices/fire spread, sea waves, seismic/geothermal features, underwater diving/oxygen/combat, moons.
    - Settlements & life: walls/gates, factories, NPCs/props, vehicles, wild ecology.
    - Combat, dungeons & UX: Z-A/PLA/BotW mechanics, GLB creatures & VFX, hit feel/stagger/telegraphs/BOSS phases, trials & 10 advanced dungeons, cooking/crafting/codex, gamepad & trilingual UI.
@@ -49,6 +49,7 @@ D0 is playable end-to-end. Remaining open work:
 3. **Steam Deck & Performance Profiling**:
    - Measure 800p framerate and memory on Steam Deck for P1-12 grass (target >= 30 fps), P1-13/14/15/17/20 (FXAA), P3-18/20/25/29/30/38 + dungeon walls, and P7-08 LZ4 bundle streaming/shader warmup.
 4. **Remaining Implementation**:
+   - **[一般地貌與進階挑戰](phase-3.md#terrain)**：先做 P3-42 環境相容與 P3-50 免疫分流 → P3-51 場地安全。一般地貌 P3-43–49；地城先火、冰、木、土、水（P3-52–56），再雷、金、影、光（P3-57–60），最後風（P3-61）。P3-62 同步與重載可在 P3-51 後並行，P3-63 整合驗收。
    - **Visual proof ready for pick (`Logs/`)**: P1-17 `Logs/gear-review.html` (`gear-*` 56/`paperdoll-*` 6), P1-19 `objects-runtime-*` (105)/`npc-*` (53)/`settlement-props-*` (7)/`dungeon-*` (14), P2-23 `glb-lineup-*` (4)/`vfx-peak-*` (6).
    - **P7-02 Beginner Quest**: Manual gamepad playtest and `🟨` review.
    - **World & ecology**: P5-10 re-emit draft-02 3-stage trial BOSS lines.

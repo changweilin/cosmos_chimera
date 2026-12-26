@@ -3,6 +3,8 @@
 **Exit Criteria**: Seed + planet type generates landforms, roads/settlements, biomes, region graph, dungeons, and BOSS playable from landing to BOSS clear.
 Docs: `../design/planet-world.md`, `../architecture/planet-tech.md`
 
+新增地形工作見[一般地貌與進階挑戰](#terrain)。依賴以項目編號表示，🟨 可供下游使用。
+
 | ID | Item | Acceptance Criteria | Status |
 |---|---|---|---|
 | P3-02 | Procedural landform synth `LandformSynth` (12 integer-math tags, ADR-0008) | All tags distinct; bit-identical across backends (mandatory review) | 🟨 |
@@ -49,3 +51,37 @@ Docs: `../design/planet-world.md`, `../architecture/planet-tech.md`
 | P3-40 | Latitude x elevation flora & roadside fauna (`ScatterPlanner` v7, `FieldSpecimen` v4; `Logs/scenery-*.png` & `field-*.png` visual pick accepted) | `ClimateFloraTests` / `SceneryMeshesTests`; snapshot updated | 🟨 |
 | P3-41 | Story geography & strongholds (`WORLD_MAP_ATLAS.md`). Done: Cradle landmarks, Singularity Dome (`#9`), Silent Canopy, 4 Black Hole strongholds (ADR-0011), `#3` Bronze Star-Charter Plaza, 9x2 settlement blockade/civil hidden props, 64 trilingual settlement/terrain/stronghold/landmark l10n keys wired (`strings.json`, `SettlementDisplayName`, `CradleLandmarks`) | Preserve base `LobbyPlanetPlanner` topology or re-baseline snapshot; interiors use ADR-0011 (mandatory review) | 🟨 |
 | P3-10 | Cross-machine generation reproducibility (local Mono vs IL2CPP `Q-T6(b) PASS`: 0/150 discrete diffs, max height diff 1.63 mm, landing disp 0.21 mm) | Two Windows machines pass `tools/repro/compare.py --policy b` (ADR-0007) | 🟦 |
+
+## <a id="terrain"></a>一般地貌與進階挑戰
+
+設計依據：[一般地貌辨識與通行](../design/landform-identity.md)、[進階地形挑戰](../design/terrain-challenges.md)。前置欄省略 P3-。42、50、51 為共用基礎；一般地表與地城可分線實作。
+
+共通驗收：規則跑 EditMode，場景、碰撞與移動加 PlayMode，改 Data 加 `tools/validate-data`。涉及生成版本、球面數學、API、連線、存檔或最終平衡按 AGENTS.md 必審。生成異動更新對應快照及重現性驗證。每種地城均須覆蓋帶隊、持免疫、母星硬闖與試煉後重訪，驗證敵我互動、預警、可行反制及 BOSS 安全區。
+
+| ID | 一般地貌 | 前置 | 驗收 | 狀態 |
+|---|---|---|---|---|
+| P3-42 | 環境相容與天氣來源 | 24、28、34 | 現存與古地貌分開；無大氣、無液水、永暗、新熔岩反例通過；自然與召喚異象同判定，母星與任務可達 | ⬜ |
+| P3-43 | 火山外圍、玄武岩階地、裂谷 | 42 | 冷卻脊、柱階、湖盆橫渡各有路線；階地無灰源時無灰，有鄰近火山或熔岩星背景時可降灰 | ⬜ |
+| P3-44 | 冰原、冰川、凍原、冰斗、冰磧丘陵 | 42 | 冰穹連續、坡折裂隙可繞、融湖有乾丘、冰斗有出口、鼓丘有礫帶；冰面無植被 | ⬜ |
+| P3-45 | 岩洞外圍與喀斯特 | 42 | 泉口水平深入與天坑垂直回程可辨；普通洞口不進地城，岩棚有碰撞 | ⬜ |
+| P3-46 | 草原、花崗岩圓丘、高山、台地、板岩斷崖 | 42 | 去植被後仍辨低坡、裸圓頂、尖脊、平頂、單面山；分別實走並驗證坡度與碰撞 | ⬜ |
+| P3-47 | 群島、峽灣、永晝與永夜海岸 | 42 | 礁盤渡水與峽灣登陸不同；鹽殼、海冰與地熱開水區依條件出現，照明符合時鐘 | ⬜ |
+| P3-48 | 河谷、森林、沼澤、沙漠、峽谷 | 42 | 驗證改渡、林窗遮蔽、泥地繞行、背風坡與狹谷避洪；漲水不封死主線 | ⬜ |
+| P3-49 | 24 地貌辨識與交界驗收 | 43–48 | 276 對重疊報告、雙層超過 65% 與單層高重疊複核、同條件近景及 100–200 m 剪影；核對交界通行與實際棲地 | ⬜ |
+
+| ID | 地城共用規則與專屬挑戰 | 前置 | 驗收 | 狀態 |
+|---|---|---|---|---|
+| P3-50 | 暴露、免疫與直接命中分離 | 07、13 | 十地形准入矩陣覆蓋主力、器皿副手與試煉豁免；無重複傷害，保留地表倍率、抗性及移動技限制 | ⬜ |
+| P3-51 | 場地週期、可達性與敵我判定 | 50 | 固定 seed 重現；預警、觸發、恢復可追蹤；過門保護、延後無解攻擊、墜落回收、跟隨者改道與防秒殺測試 | ⬜ |
+| P3-52 | 火山口｜噴發與熔岩改道 | 51、43 | C 字口緣、入口守關、無第二封印；結殼破裂、火山彈與 BOSS 重擊後可換位 | ⬜ |
+| P3-53 | 冰棚｜承載與崩解 | 51、44 | 體型、重擊、融冰及補橋有效；海上浮冰與陸地冰隙分流，崩解後可返回厚冰 | ⬜ |
+| P3-54 | 雨林｜專屬植被與垂直狩獵 | 51、42 | 清空一般散佈後四層可辨；藤網捕敵、暴雨改道、斷橋回程與地面反擊可行 | ⬜ |
+| P3-55 | 礦坑｜岩盤失穩 | 51、45 | 支柱、落石、地下水與氣源條件生效；引敵撞柱可開側路，連續破壞不困隊員 | ⬜ |
+| P3-56 | 深海｜三維洋流 | 51、42 | 獨立房不計氧氣；上下預警、泥幕、側流與熱液上升流可反制，門口可脫流 | ⬜ |
+| P3-57 | 高塔｜導電網路 | 51、42 | 金屬連通、積水、接地、絕緣切換後重畫預警；能引雷使護盾過載 | ⬜ |
+| P3-58 | 研究室｜生產線 | 51 | 壓床、輸送帶、鐵磁物、導電液與斷電連動；手動出口可用，停機可通關 | ⬜ |
+| P3-59 | 迷宮｜光聲感知 | 51 | 強光與聲響影響追蹤；隔牆改道與標記有效，靜音下可辨伏擊方向並通關 | ⬜ |
+| P3-60 | 神廟｜聚光與遮蔽 | 51、42 | 轉鏡、斷能、移柱、掩體破壞與餘熱生效；可阻斷充能，無煙也有預警 | ⬜ |
+| P3-61 | 太空｜高空與軌道動量 | 51、42 | 高空滑翔、反推抓附、旋轉艙、壓差消失與漂移回收；真空無龍捲與空氣傳聲 | ⬜ |
+| P3-62 | 權威同步與戰前重載 | 51、P6-01 | 主機與專服同步週期、破壞及機關，晚加入、重連和戰前讀檔後無重複命中或永久封路 | ⬜ |
+| P3-63 | 十地城跨階整合與平衡 | 52–62 | 各允許尺寸、多 seed、單人及 2–4 人跑通；驗證逐階組合、守關與重訪、重現性、無指定物種通關及低效能裝置預警可讀性；最終平衡待使用者確認 | ⬜ |

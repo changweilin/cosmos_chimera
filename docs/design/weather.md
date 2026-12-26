@@ -32,16 +32,17 @@
 | 輻射塵 | `rad_dust` | `laboratory`、`cave`、`cavern_outer`（晶礦星）；未來時代聚落周邊 | 不限 | 金 +20/−10 · 木 −20/+10 | 每 3 秒對玩家與非金屬性宙獸造成最大 HP 1% 傷害；有效雨量 > 0 時減半 |
 | 孢子霧 | `spore_haze` | `rainforest`、`forest`、`swamp`（翠綠星） | 清晨、白天 | 木 +20/−10 · 風 −10/0 | 視野 30 m；火屬主動技命中點引燃孢子（半徑 3 m 小爆炸，敵我皆傷） |
 | 鹽霧 | `salt_spray` | `archipelago`、`fjord`、`deep_sea` | 不限 | 水 +20/−10 · 雷 +10/0 · 金 −15/0 | 金屬性宙獸防禦 −10%（鏽蝕） |
-| 火山灰 | `volcanic_ash` | `volcano`、`volcano_foothills`、`rift_valley`、`basalt_terrace`；熔岩星全域低量 | 不限 | 火 +20/−10 · 土 +10/0 · 光 −15/0 | 視野 25 m、照度 −30%；有效風 > 0 時加速消散；與雨同時出現改為泥雨（表現層） |
+| 火山灰 | `volcanic_ash` | `volcano`、`volcano_foothills`、`rift_valley`；`basalt_terrace` 限附近有活躍火山灰源；熔岩星全域低量 | 不限 | 火 +20/−10 · 土 +10/0 · 光 −15/0 | 視野 25 m、照度 −30%；有效風 > 0 時加速消散；與雨同時出現改為泥雨（表現層） |
 | 晶塵 | `crystal_dust` | `canyon`、`karst`、`granite_domes`、`slate_cliffs`、`cave`（晶礦星） | 白天 | 土 +15/0 · 光 +15/−10 · 影 −15/0 | 光屬主動技射程 +15%（折射） |
 | 鑽石塵 | `diamond_dust` | `ice_cap`、`glacier`、`cirque`、`tundra`、`ice_field` | 清晨、夜晚 | 冰 +20/−10 · 光 +10/0 · 火 −15/+10 | 玩家衝刺 ×0.9；晴朗時出現光柱（表現層） |
-| 龍捲風 | `tornado` | `plateau`、`desert`、`space`（風暴星另含 `mountain`） | 白天、黃昏 | 風 +25/−15 | 生成 1 個移動漏斗（半徑 6 m，地圖顯示預警）：捲入者擊飛；遠程彈道偏移 15° |
+| 龍捲風 | `tornado` | `plateau`、`desert`、`space` 的有大氣高空區（風暴星另含 `mountain`） | 白天、黃昏 | 風 +25/−15 | 生成 1 個移動漏斗（半徑 6 m，地圖顯示預警）：捲入者擊飛；遠程彈道偏移 15° |
 | 離子風暴 | `ion_storm` | `tower`、`space`；風暴星 `plateau`、`archipelago`、`mountain` | 黃昏、夜晚 | 雷 +25/−15 · 金 −10/0 | 每 4～12 秒隨機落雷（預警圈 1.5 秒，強度隨有效值）；小地圖雜訊；夜晚伴隨極光（表現層） |
 | 太陽閃焰 | `solar_flare` | `eternal_day`、`temple`、`space` | 只在白天 | 光 +25/−15 · 火 +10/0 · 影 −20/+10 | 每 20 秒一次全畫面強光（0.5 秒），面向太陽者致盲 1 秒 |
 | 瘴氣 | `miasma` | `eternal_night`、`labyrinth`、`swamp` | 只在黃昏、夜晚 | 影 +25/−15 · 光 −15/+10 | 迷霧式隱蔽只給影屬性宙獸；非影屬宙獸每 5 秒中毒 1 層 |
 
 - 異象出現處同時受星球類型限制者（標「晶礦星」等）只在該星球上出現；未標者任何擁有該地貌的星球都會出現。
 - **室內型地城**（`DungeonKind.RoomModule`：`laboratory`、`deep_sea`、`cave`、`tower`、`space`、`temple`）：基礎 8 維不生效、不畫天空天氣，只保留該地形的異象作為室內環境；時段的視野與光／影修正也不適用。
+- 生成與主動召喚都須符合[地貌環境條件](landform-identity.md#環境成立條件)。階地本身不產灰；附近活躍灰源或熔岩星背景可提供降灰。真空區停用空氣渦流、風雨與大氣放電，離子風暴改以帶電粒子及設備干擾呈現。室內光束、電弧與水流依[地城局部來源](terrain-challenges.md#獨立房間挑戰)判定。
 - 搖籃星天氣固定晴朗（向量恆為晴朗預設），時段照常運轉。
 
 ## <a id="演化"></a>演化（規則層，必須可重現）
