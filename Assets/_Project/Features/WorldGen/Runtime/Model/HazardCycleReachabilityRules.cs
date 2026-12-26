@@ -927,6 +927,27 @@ namespace Cosmimera.WorldGen
             return _destroyedObstacles.Contains(obstacleId);
         }
 
+        /// <summary>Checks escape from a room centre through actual doors during the warning interval.</summary>
+        /// <remarks>Pre: geometry, activeWindows and zoneRooms non-null, zoneRooms maps up to 64 valid room
+        /// indices to mask bits, valid actor and blocked rooms, speed finite and nonnegative, lead nonnegative.
+        /// Post: a reachable refuge must remain safe throughout the attack. Side effects: records deferrals.</remarks>
+        public ReachabilityCheckResult EvaluateRoomHazard(RoomDungeonGeometry geometry, int actorRoom,
+            IReadOnlyList<int> zoneRooms, bool arenaSealed, IReadOnlyCollection<int> blocked, float speedMps,
+            IReadOnlyList<HazardAttackWindow> activeWindows, in HazardAttackWindow candidate, int reTelegraphLeadMs)
+        {
+            Contract.Requires(geometry != null && zoneRooms != null, "geometry and zone rooms required");
+            Contract.Requires(zoneRooms.Count > 0 && zoneRooms.Count <= 64, "expected 1..64 zones");
+            Contract.Requires(speedMps >= 0f && !float.IsInfinity(speedMps), "finite nonnegative speed required");
+            float budget = speedMps * ((candidate.TriggerStartMs - candidate.TelegraphStartMs) * 0.001f);
+            ulong reachable = 0;
+            for (int i = 0; i < zoneRooms.Count; i++)
+            {
+                if (geometry.TryRoute(actorRoom, zoneRooms[i], arenaSealed, blocked, out _, budget))
+                    reachable |= 1UL << i;
+            }
+            return EvaluateAndMaybeDefer(activeWindows, candidate, 0, reTelegraphLeadMs, reachable);
+        }
+
         /// <summary>
         /// Evaluates a candidate hazard window against active terrain hazards and BOSS attacks,
         /// automatically deferring and shifting its offset when combining them leaves no solvable safe zone.
@@ -940,7 +961,8 @@ namespace Cosmimera.WorldGen
             IReadOnlyList<HazardAttackWindow> activeWindows,
             in HazardAttackWindow candidate,
             ulong currentSafeZoneMask,
-            int reTelegraphLeadMs)
+            int reTelegraphLeadMs,
+            ulong? reachableZones = null)
         {
             Contract.Requires(activeWindows != null, "activeWindows must not be null");
             Contract.Requires(reTelegraphLeadMs >= 0, "reTelegraphLeadMs must be >= 0");
@@ -951,7 +973,8 @@ namespace Cosmimera.WorldGen
                 activeWindows,
                 candidate,
                 _maxSimultaneousHazards,
-                reTelegraphLeadMs);
+                reTelegraphLeadMs,
+                reachableZones);
 
             if (!result.IsSolvable && _deferOffsetsMs.ContainsKey(candidate.HazardId))
             {
@@ -1169,7 +1192,8 @@ namespace Cosmimera.WorldGen
             IReadOnlyList<HazardAttackWindow> activeWindows,
             in HazardAttackWindow candidate,
             int maxSimultaneousHazards,
-            int reTelegraphLeadMs)
+            int reTelegraphLeadMs,
+            ulong? reachableZones = null)
         {
             Contract.Requires(allSafeZonesMask != 0UL, "allSafeZonesMask must be non-zero");
             Contract.Requires(activeWindows != null, "activeWindows must not be null");
@@ -1197,6 +1221,7 @@ namespace Cosmimera.WorldGen
             boundaries.Sort();
             ulong candCovered = candidate.CoveredZoneMask & allSafeZonesMask;
             ulong remainingSafe = allSafeZonesMask & ~candCovered;
+            ulong refuge = reachableZones.GetValueOrDefault() & remainingSafe;
             HazardDeferReason reason = HazardDeferReason.None;
             long earliestOverlapEndMs = long.MaxValue;
             int minSafeBits = int.MaxValue;
@@ -1239,6 +1264,13 @@ namespace Cosmimera.WorldGen
                 {
                     segReason = HazardDeferReason.NoSafeZoneRemaining;
                 }
+                else if (reachableZones.HasValue)
+                {
+                    // Changing refuge mid-trigger cannot be assumed safe without another travel window.
+                    refuge &= segRemaining;
+                    segRemaining = refuge;
+                    if (refuge == 0UL) segReason = HazardDeferReason.NoEscapePathFromCurrentZone;
+                }
                 else if (currentSafeZoneMask != 0UL && (currentSafeZoneMask & segRemaining) == 0UL)
                 {
                     ulong reachableMask = ExpandOneStep(currentSafeZoneMask, allSafeZonesMask);
@@ -1273,6 +1305,7 @@ namespace Cosmimera.WorldGen
 
             if (reason == HazardDeferReason.None)
             {
+                if (reachableZones.HasValue) remainingSafe = refuge;
                 return new ReachabilityCheckResult(
                     true,
                     remainingSafe,

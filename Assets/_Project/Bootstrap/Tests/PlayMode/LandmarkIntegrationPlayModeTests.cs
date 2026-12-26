@@ -209,6 +209,14 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(planned, Is.GreaterThan(0), terrain + " props planned");
                 Assert.That(drawn, Is.EqualTo(planned), terrain + " props drawn");
 
+                s.DropBelowInteriorForTests();
+                yield return null;
+                yield return WaitUntil(() => !s.TrialTransitPendingForTests &&
+                    s.AltitudeForTests(s.PlayerPositionForTests) >= 0f, 10f, terrain + " fall recovery");
+                Assert.That(s.TrialInsideForTests, Is.True);
+                Assert.That(s.TrialGeometryForTests.RoomAt(s.DirectionForTests(s.PlayerPositionForTests)),
+                    Is.EqualTo(s.TrialGeometryForTests.Dungeon.EntranceRoom));
+
                 s.PlaceOnCurrentGroundForTests(s.TrialGeometryForTests.Exit);
                 yield return null;
                 Assert.That(s.InteractTrialForTests(), Is.True, "exit " + terrain);

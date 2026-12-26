@@ -160,6 +160,26 @@ namespace Cosmimera.Combat.Tests
             Assert.That(burns, Is.InRange(3, 8), "one lava burn per second, plus any bombs that hit");
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Crack_hits_once_at_grace_expiry_even_when_background_is_waived(bool protectedOnImpact)
+        {
+            Encounter e = Volcanic(out _);
+            long start = FirstStart();
+            Quake q = Build(e, start - 500);
+            float3 player = Beside(q.Cracks[0], 0f);
+            e.SetActiveAdvancedTerrainHazard(null);
+            long graceStart = q.CrackMs - DoorTransitionGracePolicy.Default.DoorTransitionGraceMs;
+            e.BeginTerrainDoorGrace(graceStart + (protectedOnImpact ? 1 : 0));
+            e.Tick(q.CrackMs, Dt, player, Free, CombatAi.NoTarget);
+            var events = new List<EncounterEvent>(e.Events);
+            e.Tick(q.CrackMs + Dt, Dt, player, Free, CombatAi.NoTarget);
+            events.AddRange(e.Events);
+            int hits = events.FindAll(ev => ev.Kind == EncounterEventKind.Quaked && ev.TargetId == Encounter.PlayerCharacterId).Count;
+            Assert.That(hits, Is.EqualTo(protectedOnImpact ? 0 : 1));
+            Assert.That(events.Exists(ev => ev.Kind == EncounterEventKind.WeatherHazard), Is.False);
+        }
+
         [Test]
         public void Bombs_fall_within_reach_of_their_crack_during_the_eruption()
         {

@@ -83,6 +83,8 @@ namespace Cosmimera.WorldGen
         private readonly WallRing _arena;
         private readonly float _bossSpawnRingM;
         private List<WallRun> _wallRuns;
+        private int[] _routeQueue;
+        private int[] _routeParents;
 
         private RoomDungeonGeometry(RoomDungeon dungeon, float radius, float3 anchor, float3 east, float3 north,
             float3[] sites, bool[] openPairs, float3x2[] corridors, WallRing arena, float bossSpawnRingM)
@@ -485,6 +487,68 @@ namespace Cosmimera.WorldGen
 
         private static float3 ToDirection(float3 up, float3 east, float3 north, float radius, float2 local) =>
             math.normalize(up * radius + east * local.x + north * local.y);
+
+        /// <summary>Finds the next passable doorway, excluding sealed arenas and temporarily unsafe rooms.</summary>
+        /// <remarks>Pre: valid room indices, nonnegative travel budget. Post: false when no route fits, otherwise waypoint is a unit
+        /// direction through the first door or the current room centre. Side effects: reuses per-geometry BFS buffers.</remarks>
+        public bool TryRoute(int from, int goal, bool arenaSealed, IReadOnlyCollection<int> blocked, out float3 waypoint,
+            float travelBudgetM = float.PositiveInfinity)
+        {
+            Contract.Requires(travelBudgetM >= 0f, "travel budget must be nonnegative");
+            int count = Dungeon.Rooms.Count;
+            Contract.Requires(from >= 0 && from < count && goal >= 0 && goal < count, "invalid room");
+            waypoint = RoomCenter(from);
+            if (arenaSealed && (goal == Dungeon.BossRoom || from == Dungeon.BossRoom)) return false;
+
+            _routeQueue ??= new int[count];
+            _routeParents ??= new int[count];
+            System.Array.Fill(_routeParents, -1);
+            if (blocked != null)
+            {
+                foreach (int room in blocked)
+                {
+                    Contract.Requires(room >= 0 && room < count, "invalid blocked room");
+                    _routeParents[room] = -2;
+                }
+            }
+            if (_routeParents[goal] == -2) return false;
+            if (from == goal) return true;
+
+            // Search backwards so the first edge from the actor is available without reconstructing a path.
+            _routeQueue[0] = goal;
+            _routeParents[goal] = goal;
+            int tail = 1;
+            for (int head = 0; head < tail; head++)
+            {
+                int room = _routeQueue[head];
+                for (int side = RoomDungeon.North; side <= RoomDungeon.West; side <<= 1)
+                {
+                    int next = Dungeon.Neighbour(room, side);
+                    if (next < 0 || (arenaSealed && next == Dungeon.BossRoom)) continue;
+                    if (next == from)
+                    {
+                        // The boss plaza occupies multiple cells. Count metres along door axes, not rooms.
+                        if (math.isfinite(travelBudgetM))
+                        {
+                            int previous = from;
+                            for (int node = room; previous != goal; node = _routeParents[node])
+                            {
+                                travelBudgetM -= math.distance(RoomCenterLocal(previous), RoomCenterLocal(node));
+                                if (travelBudgetM < 0f) return false;
+                                previous = node;
+                            }
+                        }
+                        float2 step = new float2(RoomDungeon.DeltaX(side), RoomDungeon.DeltaY(side));
+                        waypoint = Direction(DoorBorder(Dungeon, room, side) - step * DoorReachM);
+                        return true;
+                    }
+                    if (_routeParents[next] != -1) continue;
+                    _routeParents[next] = room;
+                    _routeQueue[tail++] = next;
+                }
+            }
+            return false;
+        }
 
         private static float2 CellLocal(RoomDungeon dungeon, int x, int y) =>
             new float2(x + 0.5f - 0.5f * dungeon.Width, y + 0.5f - 0.5f * dungeon.Height) * dungeon.CellSizeM;

@@ -27,6 +27,61 @@ namespace Cosmimera.WorldGen.Tests
             math.normalize(math.lerp(from, to, t));
 
         [Test]
+        public void Warning_time_and_seals_constrain_escape_even_with_an_uncovered_room()
+        {
+            var dungeon = RoomDungeonPlanner.Generate(42, "laboratory", PlanetSize.Supergiant, Affixes);
+            var geometry = RoomDungeonGeometry.Build(dungeon, RadiusFor(PlanetSize.Supergiant), Anchors[0]);
+            int guard = dungeon.GuardRoom;
+            int boss = dungeon.BossRoom;
+            int[] zones = { guard, boss };
+            var scheduler = new HazardTimelineScheduler(42, 2, 3UL, 2);
+            scheduler.RegisterHazard(new HazardCycleSpec("press", "laboratory", "guard", HazardEventChannel.MechanicalImpact,
+                0, 1000, 1000, 500, 500, 0, 100, 0, 1UL, true));
+            var attack = new HazardAttackWindow("press", HazardWindowSource.TerrainHazard, 0, 1000, 1500, 1UL);
+            var none = System.Array.Empty<HazardAttackWindow>();
+            float distance = math.distance(geometry.RoomCenterLocal(guard), geometry.RoomCenterLocal(boss));
+            ReachabilityCheckResult Check(float speed, bool locked, int[] blocked = null) =>
+                scheduler.EvaluateRoomHazard(geometry, guard, zones, locked, blocked, speed, none, attack, 1000);
+
+            Assert.That(Check(distance, false).RemainingSafeZoneMask, Is.EqualTo(2UL));
+            Assert.That(Check(distance - 1f, false).IsSolvable, Is.False);
+            Assert.That(Check(distance, true).IsSolvable, Is.False);
+            Assert.That(Check(distance, false, new[] { boss }).IsSolvable, Is.False);
+            Assert.That(scheduler.GetSnapshots(1500)[0].DeferCount, Is.EqualTo(3));
+            Assert.Throws<ContractException>(() => Check(-1, false));
+            Assert.Throws<ContractException>(() => Check(float.NaN, false));
+            Assert.Throws<ContractException>(() => scheduler.EvaluateRoomHazard(null, guard, zones, false, null, 1, none, attack, 1));
+            Assert.Throws<ContractException>(() => scheduler.EvaluateRoomHazard(geometry, guard, null, false, null, 1, none, attack, 1));
+            Assert.Throws<ContractException>(() => scheduler.EvaluateRoomHazard(geometry, guard, new int[65], false, null, 1, none, attack, 1));
+            Assert.Throws<ContractException>(() => geometry.TryRoute(guard, boss, false, null, out _, -1));
+        }
+
+        [Test]
+        public void Followers_route_through_open_doors_and_cannot_skip_a_blocked_guard()
+        {
+            foreach (AdvancedTerrainSpec spec in AdvancedTerrains.All)
+            {
+                PlanetSize size = SizeFor(spec);
+                RoomDungeon d = RoomDungeonPlanner.Generate(42, spec.Id, size, Affixes);
+                var g = RoomDungeonGeometry.Build(d, RadiusFor(size), Anchors[2]);
+                int room = d.EntranceRoom;
+                Assert.That(g.TryRoute(room, d.BossRoom, true, null, out _), Is.False);
+                Assert.That(g.TryRoute(room, d.BossRoom, false, new[] { d.GuardRoom }, out _), Is.False);
+                for (int step = 0; room != d.BossRoom && step < d.Rooms.Count; step++)
+                {
+                    Assert.That(g.TryRoute(room, d.BossRoom, false, null, out float3 waypoint), Is.True);
+                    int next = g.RoomAt(waypoint);
+                    Assert.That(System.Array.Exists(Sides, side => d.Neighbour(room, side) == next && next >= 0), Is.True, spec.Id);
+                    room = next;
+                }
+                Assert.That(room, Is.EqualTo(d.BossRoom));
+                Assert.Throws<ContractException>(() => g.TryRoute(-1, room, false, null, out _));
+                Assert.Throws<ContractException>(() => g.TryRoute(room, d.Rooms.Count, false, null, out _));
+                Assert.Throws<ContractException>(() => g.TryRoute(room, room, false, new[] { -1 }, out _));
+            }
+        }
+
+        [Test]
         public void Rooms_spawns_arrival_and_exit_sit_in_their_room_clear_of_walls()
         {
             for (ulong seed = 0; seed < 12; seed++)

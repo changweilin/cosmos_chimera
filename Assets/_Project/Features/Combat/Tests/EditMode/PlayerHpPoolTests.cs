@@ -407,6 +407,41 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
+        public void Terrain_tick_bills_the_shared_owner_once_even_during_door_grace()
+        {
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 19);
+            MoveDef move = MakeMove("m", Element.Fire, 100, 1000);
+            var owner = enc.AddCreature(EncounterSide.Player, MakeCreature("owner", 250, 100, 100, move), null, Dir(0f), 50);
+            enc.Field(owner.Id, Dir(0f), false, 0);
+            var vitals = new PlayerVitals(_balance.Player);
+            enc.AttachPlayer(vitals, 100, 100);
+            enc.SetPlayerHpPool(new[] { owner.Id });
+            Assert.That(AdvancedTerrainHazardRules.TryGetSpec("volcano", out var hazard), Is.True);
+            enc.SetActiveAdvancedTerrainHazard(hazard);
+            Assert.Throws<ContractException>(() => enc.BeginTerrainDoorGrace(-1));
+            long period = hazard.TickIntervalSec * 1000L;
+            float3 position = _planet.ToWorld(Dir(0f), 0f);
+            int before = vitals.Hp;
+            enc.Tick(period - Dt, Dt, position, Free, owner.Id);
+            enc.BeginTerrainDoorGrace(period - Dt);
+            enc.Tick(period, Dt, position, Free, owner.Id);
+            int hits = 0;
+            foreach (var hit in enc.Events)
+            {
+                if (hit.Kind != EncounterEventKind.WeatherHazard) continue;
+                Assert.That(hit.TargetId, Is.EqualTo(owner.Id));
+                Assert.That(hit.Amount, Is.Positive);
+                Assert.That(before - vitals.Hp, Is.EqualTo(hit.Amount));
+                hits++;
+            }
+            Assert.That(hits, Is.EqualTo(1));
+            enc.SetActiveAdvancedTerrainHazard(null);
+            enc.Tick(2 * period, Dt, position, Free, owner.Id);
+            foreach (var hit in enc.Events)
+                Assert.That(hit.Kind, Is.Not.EqualTo(EncounterEventKind.WeatherHazard));
+        }
+
+        [Test]
         public void Environment_permille_damage_uses_selected_unit_max_hp()
         {
             var enc = new Encounter(_planet, _balance, new FlatSurface(), 19);

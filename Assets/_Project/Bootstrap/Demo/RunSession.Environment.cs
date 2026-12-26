@@ -71,7 +71,8 @@ namespace Cosmimera.Bootstrap.Demo
             float3 player = PlayerPosition();
             float3 direction = _rig.Config.ToDirection(player);
             int region = _weather.RegionAt(direction);
-            bool native = WeatherProfiles.IsExotic(kind) && _weather.IsNativeExotic(direction, kind);
+            bool native = _weather.CanSummon(direction, kind);
+            if (canControl && !native) return WeatherControlResult.NotHere;
             WeatherControlResult result = _weatherControl.TryApply(region, kind, _nowMs, canControl,
                 native, _weather.IsIndoor(direction));
             if (result == WeatherControlResult.Applied) UpdateEnvironment(player);

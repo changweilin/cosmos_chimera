@@ -207,6 +207,34 @@ namespace Cosmimera.WorldGen
                 : baseKind;
         }
 
+        /// <summary>Samples the current outdoor habitat and water mask for quest placement and weather.</summary>
+        /// <remarks>Pre: habitatAt is deterministic and non-null. Post: water requires a wet stamp, and
+        /// ice surfaces never supply living vegetation. Side effects: allocates the sampler once.</remarks>
+        public static System.Func<float3, SurfaceResources> ResourcesAt(PlanetTemplates templates, ulong seed,
+            string planetTypeId, System.Func<float3, string> habitatAt)
+        {
+            Contract.Requires(habitatAt != null, "habitatAt required");
+            TemplateView view = templates != null ? templates.View : default;
+            return direction =>
+            {
+                string habitat = habitatAt(direction);
+                bool ice = GeneralLandformRules.TryGetProfile(habitat, out var profile) && profile.HasVegetationFreeIceSurface;
+                bool water = !ice && templates != null && (view.IsSea(direction) || view.River(direction) > 0f);
+                // Current outdoor planets have air. Isolated rooms supply their own environment.
+                SurfaceResources result = SurfaceResources.Air;
+                if (water) result |= SurfaceResources.LiquidWater | SurfaceResources.Moisture;
+                if (PlanetBiome.SampleMoisture(seed, direction, planetTypeId) * 1000f >=
+                    EnvironmentCompatibilityRules.DenseWeatherMoistureThresholdPermille)
+                    result |= SurfaceResources.Moisture;
+                int biome = ScatterBiomes.BiomeOf(habitat);
+                if (!ice && (ScatterBiomes.HasTrees(biome) || ScatterBiomes.UnderstoryChance(biome) > 0f))
+                    result |= SurfaceResources.Flora;
+                if (habitat is "volcano" or "volcano_foothills" or "rift_valley")
+                    result |= SurfaceResources.Volcanism;
+                return result;
+            };
+        }
+
         // Inverse of SurfaceTerrainId for the planet types' base surfaces.
         private static string LandformOfTerrain(string terrainId) => terrainId switch
         {

@@ -4,6 +4,19 @@ using Cosmimera.Core.Contracts;
 
 namespace Cosmimera.WorldGen
 {
+    /// <summary>Resources confirmed at a sampled surface point, independent of its historical terrain name.</summary>
+    /// <remarks>Pre: none. Post: flags combine independently. Side effects: none.</remarks>
+    [Flags]
+    public enum SurfaceResources
+    {
+        None = 0,
+        Air = 1,
+        LiquidWater = 2,
+        Moisture = 4,
+        Flora = 8,
+        Volcanism = 16,
+    }
+
     /// <summary>Planetary or local atmospheric density category governing wind, weather, and acoustics (P3-42).</summary>
     /// <remarks>Pre: none. Post: stable integer values 0..3. Side effects: none.</remarks>
     public enum AtmosphereState
@@ -1063,10 +1076,32 @@ namespace Cosmimera.WorldGen
             in EnvironmentSiteContext context,
             in QuestRequirement requirement)
         {
+            SurfaceResources resources = SurfaceResources.None;
+            if (context.Atmosphere != AtmosphereState.None) resources |= SurfaceResources.Air;
+            if (context.LiquidWater == LiquidWaterState.PersistentLiquid) resources |= SurfaceResources.LiquidWater;
+            if ((context.ActiveSources & ActiveSourceFlags.ActiveEruption) != 0) resources |= SurfaceResources.Volcanism;
+            if (context.LiquidWater != LiquidWaterState.None && context.Atmosphere != AtmosphereState.None)
+                resources |= SurfaceResources.Flora;
+            return EvaluateQuestReachability(resources, requirement);
+        }
+
+        internal static SurfaceResources RequiredResources(in QuestRequirement requirement)
+        {
+            SurfaceResources required = SurfaceResources.None;
+            if (requirement.RequiresWater) required |= SurfaceResources.LiquidWater;
+            if (requirement.RequiresActiveVolcanism) required |= SurfaceResources.Volcanism;
+            if (requirement.RequiresFlora) required |= SurfaceResources.Flora;
+            if (requirement.RequiresAtmosphere) required |= SurfaceResources.Air;
+            return required;
+        }
+
+        internal static CompatibilityCheckResult EvaluateQuestReachability(SurfaceResources resources, in QuestRequirement requirement)
+        {
+            SurfaceResources missing = RequiredResources(requirement) & ~resources;
             var violations = new List<CompatibilityViolation>();
             bool relocate = false;
 
-            if (requirement.RequiresWater && context.LiquidWater != LiquidWaterState.PersistentLiquid)
+            if ((missing & SurfaceResources.LiquidWater) != 0)
             {
                 relocate = true;
                 violations.Add(new CompatibilityViolation(
@@ -1075,7 +1110,7 @@ namespace Cosmimera.WorldGen
                     $"Quest target '{requirement.TargetId}' requires persistent liquid water; select a compatible location instead of deleting the target."));
             }
 
-            if (requirement.RequiresActiveVolcanism && (context.ActiveSources & ActiveSourceFlags.ActiveEruption) == 0)
+            if ((missing & SurfaceResources.Volcanism) != 0)
             {
                 relocate = true;
                 violations.Add(new CompatibilityViolation(
@@ -1084,8 +1119,7 @@ namespace Cosmimera.WorldGen
                     $"Quest target '{requirement.TargetId}' requires an active volcanic source; select a compatible location instead of deleting the target."));
             }
 
-            if (requirement.RequiresFlora &&
-                (context.LiquidWater == LiquidWaterState.None || context.Atmosphere == AtmosphereState.None))
+            if ((missing & SurfaceResources.Flora) != 0)
             {
                 relocate = true;
                 violations.Add(new CompatibilityViolation(
@@ -1094,7 +1128,7 @@ namespace Cosmimera.WorldGen
                     $"Quest target '{requirement.TargetId}' requires living flora conditions; select a compatible location instead of deleting the target."));
             }
 
-            if (requirement.RequiresAtmosphere && context.Atmosphere == AtmosphereState.None)
+            if ((missing & SurfaceResources.Air) != 0)
             {
                 relocate = true;
                 violations.Add(new CompatibilityViolation(

@@ -572,8 +572,28 @@ namespace Cosmimera.Bootstrap.Demo
             _rig.Character.enabled = true;
             _trial.TransitPending = false;
             // The first combat tick can be later than the frame that restores movement.
+            _encounter.BeginTerrainDoorGrace(_nowMs);
             RefreshAdvancedTerrainHazard(dir);
             return false;
+        }
+
+        private bool RecoverInteriorFall()
+        {
+            // The interior sphere has a flat floor at altitude zero. Wall heights are not floor heights.
+            if (_trial == null || !_trial.Inside || _rig.Config.Altitude(PlayerPosition()) >= -Encounter.PlayerBodyRadiusM)
+                return false;
+
+            var geometry = _trial.Geometry;
+            int room = geometry.RoomAt(_rig.Config.ToDirection(PlayerPosition()));
+            int entrance = geometry.Dungeon.EntranceRoom;
+            float3 safe = geometry.Arrival;
+            if (room >= 0 && geometry.TryRoute(room, entrance, _trial.Progress.ArenaSealed, null, out _))
+            {
+                float3 center = geometry.RoomCenter(room);
+                if (!_surface.IsBlocked(center, Encounter.PlayerBodyRadiusM)) safe = center;
+            }
+            MoveThroughTrialGate(safe);
+            return true;
         }
 
         private void StepTrial(float3 player)

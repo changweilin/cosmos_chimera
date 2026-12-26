@@ -26,6 +26,28 @@ namespace Cosmimera.WorldGen
         private sealed class Site
         {
             internal WeatherSite Where;
+            internal SurfaceResources? Resources;
+
+            internal void Evaluate(long timeMs, IReadOnlyList<WeatherOverride> overrides, int[] values)
+            {
+                WeatherField.Evaluate(Where, timeMs, overrides, values);
+                if (!Resources.HasValue) return;
+                var sources = Resources.Value;
+                if ((sources & SurfaceResources.Air) == 0)
+                {
+                    for (int i = 0; i < (int)WeatherAttr.Heat; i++) values[i] = 0;
+                }
+                else if ((sources & SurfaceResources.Moisture) == 0)
+                {
+                    values[(int)WeatherAttr.Fog] = 0;
+                    values[(int)WeatherAttr.Rain] = 0;
+                    values[(int)WeatherAttr.Snow] = 0;
+                    values[(int)WeatherAttr.Thunder] = 0;
+                }
+
+                for (int i = WeatherTables.BaseCount; i < WeatherField.AttrCount; i++)
+                    if (values[i] > 0 && !Supports((WeatherKind)i, sources)) values[i] = 0;
+            }
             internal readonly int[] Vector = new int[WeatherField.AttrCount];
             internal long VectorMs = -1;
             internal int OverrideCount = -1;
@@ -47,7 +69,8 @@ namespace Cosmimera.WorldGen
         private readonly WeatherControl _control;
         private readonly Func<float3, bool> _isFutureSettlementVicinity;
         private readonly Func<float3, bool> _nearbyAshSource;
-        private readonly Dictionary<(int, string, bool, bool), Site> _sites = new Dictionary<(int, string, bool, bool), Site>();
+        private readonly Func<float3, SurfaceResources> _resourcesAt;
+        private readonly Dictionary<(int, string, bool, bool, SurfaceResources?), Site> _sites = new();
         private readonly int[] _scratch = new int[WeatherField.AttrCount];
         // Vortices per 200 m block of the query point, for one simulation time: fire and debris ask many nearby points
         // per tick, and each list costs a few hundred stream draws.
@@ -65,7 +88,8 @@ namespace Cosmimera.WorldGen
         /// </remarks>
         public WeatherService(ulong seed, float radiusM, string planetTypeId, Season? season, Func<float3, int> regionAt,
             Func<int, float3> regionCenter, Func<float3, string> terrainAt, WeatherControl control,
-            Func<float3, bool> isFutureSettlementVicinity = null, Func<float3, bool> nearbyAshSource = null)
+            Func<float3, bool> isFutureSettlementVicinity = null, Func<float3, bool> nearbyAshSource = null,
+            Func<float3, SurfaceResources> resourcesAt = null)
         {
             Contract.Requires(radiusM > 0f, "radiusM must be > 0");
             Contract.Requires(!string.IsNullOrEmpty(planetTypeId), "planetTypeId required");
@@ -81,6 +105,7 @@ namespace Cosmimera.WorldGen
             _control = control;
             _isFutureSettlementVicinity = isFutureSettlementVicinity;
             _nearbyAshSource = nearbyAshSource;
+            _resourcesAt = resourcesAt;
         }
 
         /// <summary>The run's weather control (shared cooldown and overrides).</summary>
@@ -123,8 +148,34 @@ namespace Cosmimera.WorldGen
             Contract.Requires(WeatherProfiles.IsExotic(kind), "kind must be exotic");
             bool futureVicinity = _isFutureSettlementVicinity != null && _isFutureSettlementVicinity(direction);
             string terrain = _terrainAt(direction);
-            return _planetTypeId != "cradle_planet" &&
+            return _planetTypeId != "cradle_planet" && (_resourcesAt == null || Supports(kind, _resourcesAt(direction))) &&
                 WeatherTables.ExoticBias(kind, _planetTypeId, terrain, futureVicinity, HasNearbyAsh(terrain, direction)) > 0;
+        }
+
+        /// <summary>Whether a local weather command has the necessary sources before consuming its cooldown.</summary>
+        /// <remarks>Pre: direction unit length, kind defined. Post: true only where the command can take effect.
+        /// Side effects: none.</remarks>
+        public bool CanSummon(float3 direction, WeatherKind kind)
+        {
+            Contract.Requires(kind >= WeatherKind.Clear && kind <= WeatherKind.Miasma, "invalid weather");
+            if (WeatherProfiles.IsExotic(kind)) return IsNativeExotic(direction, kind);
+            if (IsIndoor(direction) || _planetTypeId == "cradle_planet") return false;
+            if (_resourcesAt == null || kind is WeatherKind.Clear or WeatherKind.Heatwave) return true;
+            var resources = _resourcesAt(direction);
+            if ((resources & SurfaceResources.Air) == 0) return false;
+            return kind is WeatherKind.Gale or WeatherKind.Sandstorm || (resources & SurfaceResources.Moisture) != 0;
+        }
+
+        private static bool Supports(WeatherKind kind, SurfaceResources resources)
+        {
+            if ((resources & SurfaceResources.Air) == 0)
+                return kind is WeatherKind.IonStorm or WeatherKind.SolarFlare;
+            return kind switch
+            {
+                WeatherKind.SaltSpray => (resources & SurfaceResources.LiquidWater) != 0,
+                WeatherKind.SporeHaze => (resources & SurfaceResources.Moisture) != 0,
+                _ => true,
+            };
         }
 
         private bool HasNearbyAsh(string terrain, float3 direction)
@@ -218,6 +269,7 @@ namespace Cosmimera.WorldGen
 
         private bool AllowVortex(VortexKind kind, float3 center)
         {
+            if (_resourcesAt != null && (_resourcesAt(center) & SurfaceResources.Air) == 0) return false;
             if (kind == VortexKind.Cyclone || kind == VortexKind.Eddy) return !IsIndoor(center);
             if (IsIndoor(center)) return false;
             WeatherState state = StateAt(center, _vortexMs);
@@ -247,11 +299,14 @@ namespace Cosmimera.WorldGen
             string terrain = _terrainAt(direction);
             bool futureVicinity = _isFutureSettlementVicinity != null && _isFutureSettlementVicinity(direction);
             bool nearbyAsh = HasNearbyAsh(terrain, direction);
-            var key = (region, terrain, futureVicinity, nearbyAsh);
+            var resources = _resourcesAt?.Invoke(direction) &
+                (SurfaceResources.Air | SurfaceResources.Moisture | SurfaceResources.LiquidWater);
+            var key = (region, terrain, futureVicinity, nearbyAsh, resources);
             if (!_sites.TryGetValue(key, out Site site))
             {
                 site = new Site
                 {
+                    Resources = resources,
                     Where = new WeatherSite(_seed, _planetTypeId, _season, region, _regionCenter(region), terrain, futureVicinity, nearbyAsh),
                 };
                 _sites[key] = site;
@@ -269,7 +324,7 @@ namespace Cosmimera.WorldGen
 
             bool firstEval = site.VectorMs < 0;
             bool coverChanged = Integrate(site, timeMs, overrides);
-            WeatherField.Evaluate(site.Where, timeMs, overrides, site.Vector);
+            site.Evaluate(timeMs, overrides, site.Vector);
             WeatherState nextState = WeatherDynamics.Resolve(site.Vector);
             bool stateChanged = firstEval || !StateEquals(site.State, nextState);
             site.State = nextState;
@@ -320,7 +375,7 @@ namespace Cosmimera.WorldGen
 
             for (long s = site.IntegratedS + 1; s <= target; s++)
             {
-                WeatherField.Evaluate(site.Where, s * 1000, overrides, _scratch);
+                site.Evaluate(s * 1000, overrides, _scratch);
                 int wind = WeatherDynamics.Effective(_scratch, (int)WeatherAttr.Wind);
                 Step(site.Deposit, (int)GroundDeposit.Water, WeatherDynamics.Effective(_scratch, (int)WeatherAttr.Rain), 1000);
                 int snow = WeatherDynamics.Effective(_scratch, (int)WeatherAttr.Snow);

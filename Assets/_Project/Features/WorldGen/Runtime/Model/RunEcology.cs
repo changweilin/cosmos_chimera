@@ -44,6 +44,7 @@ namespace Cosmimera.WorldGen
         ///      habitatAt deterministic, mapping unit directions to landform ids; isLand null (all land) or the predicate
         ///      the plan was generated with; isInsideSettlement null or a pure predicate `(direction, marginM) => bool`
         ///      identifying inhabited settlements (non-boss wild spawns keep outside them).
+        ///      Optional requirements are keyed by explicit quest target spawn index and require a pure resource sampler.
         /// Post: same spawn count, order, regions, groups, ids and roles; Individual non-null with its drawn Look
         ///       (WildIndividual.DrawLook, injury only for SpawnRole.Normal: bosses and elites are never injured,
         ///       planet-world.md#自然生物); no non-boss spawn lies inside
@@ -55,10 +56,23 @@ namespace Cosmimera.WorldGen
         ///          or no clear point exists (data / configuration errors, creature-ecology.md).
         /// </remarks>
         public static RunPlan Apply(RunPlan plan, IReadOnlyList<CreatureDef> wildPool, float planetRadius,
-            Func<float3, string> habitatAt, Func<float3, bool> isLand, Func<float3, float, bool> isInsideSettlement = null)
+            Func<float3, string> habitatAt, Func<float3, bool> isLand, Func<float3, float, bool> isInsideSettlement = null,
+            IReadOnlyDictionary<int, QuestRequirement> requirements = null, Func<float3, SurfaceResources> resourcesAt = null)
         {
             Contract.Requires(plan != null && wildPool != null && habitatAt != null, "plan, wildPool and habitatAt are required");
             Contract.Requires(planetRadius > 0f, "planetRadius must be > 0");
+            if (requirements != null && requirements.Count != 0)
+            {
+                if (resourcesAt == null) throw new ContractException("Quest placement requires a surface sampler");
+                foreach (var pair in requirements)
+                {
+                    bool targeted = false;
+                    foreach (RunQuestStep step in plan.Quest)
+                        if (step.TargetSpawn >= 0 && step.TargetSpawn == pair.Key) targeted = true;
+                    if (!targeted || string.IsNullOrWhiteSpace(pair.Value.TargetId))
+                        throw new ContractException($"Invalid quest target spawn {pair.Key}");
+                }
+            }
             var byId = new Dictionary<string, CreatureDef>(StringComparer.Ordinal);
             foreach (CreatureDef c in wildPool)
             {
@@ -78,17 +92,25 @@ namespace Cosmimera.WorldGen
                 float capRad = ind.Niche.ActivityRadiusMm * 0.001f / planetRadius;
                 float3 dir = s.Direction;
                 bool inTown = s.Role != SpawnRole.Boss && isInsideSettlement != null && isInsideSettlement(dir, 1f);
-                if (inTown || Conflicts(placed, dir, capRad, ind.Niche, form.LineId))
+                QuestRequirement requirement = default;
+                requirements?.TryGetValue(i, out requirement);
+                SurfaceResources required = EnvironmentCompatibilityRules.RequiredResources(requirement);
+                bool Compatible(float3 p) => required == SurfaceResources.None ||
+                    (RunPlanner.RegionAt(plan, p) == s.Region && (resourcesAt(p) & required) == required);
+                if (inTown || !Compatible(dir) || Conflicts(placed, dir, capRad, ind.Niche, form.LineId))
                 {
                     NicheDef niche = ind.Niche;
                     string line = form.LineId;
                     bool checkTown = s.Role != SpawnRole.Boss && isInsideSettlement != null;
                     bool Clear(float3 p) => (isLand == null || isLand(p)) &&
                         (!checkTown || !isInsideSettlement(p, 1f)) &&
-                        niche.Allows(habitatAt(p)) &&
+                        niche.Allows(habitatAt(p)) && Compatible(p) &&
                         !Conflicts(placed, p, capRad, niche, line);
-                    if (!RunPlanner.FirstInRings(dir, Clear, out dir))
+                    int budget = required == SurfaceResources.None ? int.MaxValue : RunPlanner.DefaultNearestLandProbeBudget;
+                    if (!RunPlanner.FirstInRings(dir, Clear, budget, out dir, out _))
                     {
+                        if (required != SurfaceResources.None)
+                            throw new ContractException($"QuestReachabilityConflict: {requirement.TargetId} needs {required} in {niche.Id} at spawn {i}");
                         throw new ContractException(new StringBuilder("no clear spawn point for ").Append(form.Id)
                             .Append(" (").Append(niche.Id).Append(") near spawn ").Append(i).ToString());
                     }

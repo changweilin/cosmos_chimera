@@ -284,6 +284,34 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         [Test]
+        public void Explicit_quest_targets_relocate_in_ring_order_or_report_a_conflict()
+        {
+            var raw = RunPlanner.Generate(new PlanetConfig(Radius, float3.zero), 12345, _type,
+                CreatureStage.Adult, _pool, _vocab, null);
+            int boss = raw.Quest[raw.Quest.Count - 1].TargetSpawn;
+            float3 origin = raw.Spawns[boss].Direction;
+            var requirements = new Dictionary<int, QuestRequirement>
+            {
+                [boss] = new QuestRequirement("spring", requiresWater: true, requiresFlora: true),
+            };
+            SurfaceResources Site(float3 p) => math.distance(p, origin) > 0.01f
+                ? SurfaceResources.LiquidWater | SurfaceResources.Flora : SurfaceResources.Flora;
+            RunPlan Generate() => RunEcology.Apply(raw, _pool, Radius, Habitat, null,
+                requirements: requirements, resourcesAt: Site);
+            var moved = Generate();
+            Assert.That(moved.Quest[moved.Quest.Count - 1].TargetSpawn, Is.EqualTo(boss));
+            Assert.That(moved.Spawns[boss].CreatureId, Is.EqualTo(raw.Spawns[boss].CreatureId));
+            Assert.That(Site(moved.Spawns[boss].Direction) & SurfaceResources.LiquidWater, Is.Not.EqualTo(SurfaceResources.None));
+            Assert.That(RunEcology.Hash(moved), Is.EqualTo(RunEcology.Hash(Generate())));
+            Assert.Throws<ContractException>(() => RunEcology.Apply(raw, _pool, Radius, Habitat, null, requirements: requirements));
+            var conflict = Assert.Throws<ContractException>(() => RunEcology.Apply(raw, _pool, Radius, Habitat, null,
+                requirements: requirements, resourcesAt: _ => SurfaceResources.Flora));
+            StringAssert.Contains("spring", conflict.Message);
+            requirements[-1] = new QuestRequirement("orphan");
+            Assert.Throws<ContractException>(() => Generate());
+        }
+
+        [Test]
         public void Same_niche_different_species_never_share_an_activity_area()
         {
             for (ulong seed = 0; seed < 40; seed++)

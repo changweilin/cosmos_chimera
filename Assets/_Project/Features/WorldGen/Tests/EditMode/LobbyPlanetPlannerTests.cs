@@ -62,6 +62,33 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         [Test]
+        public void Mother_planet_surface_exposes_compatible_quest_sites_without_losing_any_stamp()
+        {
+            using PlanetTemplates templates = LobbyPlanetPlanner.BuildTemplates(_lobbyConfig);
+            var terrain = TemplatePlanner.SurfaceProfile(templates, "verdant_planet");
+            var habitat = TemplatePlanner.HabitatAt(templates, "verdant_planet");
+            var sample = TemplatePlanner.ResourcesAt(templates, LobbyPlanet.Seed, "verdant_planet", habitat);
+            var seen = new HashSet<string>();
+            SurfaceResources available = SurfaceResources.None;
+            for (int i = 0; i < templates.StampIds.Count; i++)
+            {
+                float3 center = templates.View.Stamp(i).Center;
+                seen.Add(terrain(center).Id);
+                var resources = sample(center);
+                available |= resources;
+                if (habitat(center) is "glacier" or "ice_field")
+                    Assert.That(resources & (SurfaceResources.Flora | SurfaceResources.LiquidWater), Is.EqualTo(SurfaceResources.None));
+                if (habitat(center) == "basalt_terrace")
+                    Assert.That(resources & SurfaceResources.Volcanism, Is.EqualTo(SurfaceResources.None));
+            }
+
+            Assert.That(EnvironmentCompatibilityRules.EvaluateHomePlanetCoverage(seen).IsCompatible, Is.True);
+            Assert.That(available & SurfaceResources.Flora, Is.EqualTo(SurfaceResources.Flora));
+            Assert.That(available & SurfaceResources.Volcanism, Is.EqualTo(SurfaceResources.Volcanism));
+            Assert.Throws<ContractException>(() => TemplatePlanner.ResourcesAt(templates, LobbyPlanet.Seed, "verdant_planet", null));
+        }
+
+        [Test]
         public void BuildTemplates_includes_all_24_landforms_with_polar_kinds_at_poles_and_is_deterministic()
         {
             using PlanetTemplates a = LobbyPlanetPlanner.BuildTemplates(_lobbyConfig);

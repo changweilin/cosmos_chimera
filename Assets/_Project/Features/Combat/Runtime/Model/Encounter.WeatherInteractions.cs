@@ -21,6 +21,17 @@ namespace Cosmimera.Combat
         private float3 _pendingTornadoTangentVel;
         private float _pendingTornadoUpSpeed;
         private AdvancedTerrainHazardSpec? _activeTerrainHazard;
+        private long _terrainGraceUntilMs;
+
+        /// <summary>Protects the party from direct terrain hits while control returns after a gate transition.</summary>
+        /// <remarks>Pre: nowMs nonnegative. Post: protection lasts at least the default door grace.
+        /// Side effects: extends this encounter's terrain grace deadline.</remarks>
+        public void BeginTerrainDoorGrace(long nowMs)
+        {
+            Contract.Requires(nowMs >= 0, "nowMs must be nonnegative");
+            _terrainGraceUntilMs = Math.Max(_terrainGraceUntilMs, HazardCycleReachabilityRules.ComputeGraceUntilMs(
+                nowMs, ActorInteractionState.DoorTransition, DoorTransitionGracePolicy.Default));
+        }
 
         /// <summary>True while a SolarFlare exotic flash pulse (0.5 s every 20 s) is active for presentation glare.</summary>
         /// <remarks>Pre: none. Post: boolean. Side effects: none.</remarks>
@@ -425,6 +436,11 @@ namespace Cosmimera.Combat
                 return;
             }
 
+            // Snapshot the shared HP owner before a faint can switch the selected unit mid-tick.
+            int selected = SelectedPlayerUnitId();
+            bool playerSharesExposure = selected >= 0 && _units[selected].IsActive &&
+                !IsInSafeSettlement(_units[selected].Position, _units[selected].CollisionRadiusM);
+
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit u = _units[i];
@@ -455,7 +471,7 @@ namespace Cosmimera.Combat
                 }
             }
 
-            if (!_playerMasterMode && _player != null && !_player.IsDowned &&
+            if (!playerSharesExposure && !_playerMasterMode && _player != null && !_player.IsDowned &&
                 h.HpDamagePermillePerTick > 0 && !IsInSafeSettlement(playerPosition, PlayerBodyRadiusM))
             {
                 int amount = (int)(((long)PlayerDamageBasisMaxHp() * h.HpDamagePermillePerTick + 500) / 1000);

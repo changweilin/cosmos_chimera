@@ -999,12 +999,9 @@ namespace Cosmimera.Bootstrap.Demo
             ui.Label(remaining == 0 ? _copy.Ui("ui.hud.cd_ready") : _copy.Ui("ui.weather.cooldown")
                 .Replace("{seconds}", Math.Ceiling(remaining / 1000d).ToString(System.Globalization.CultureInfo.InvariantCulture)));
             float3 here = _rig.Config.ToDirection(PlayerPosition());
-            bool indoor = _weather.IsIndoor(here);
             foreach (WeatherProfile weather in WeatherProfiles.All)
             {
-                // REQ: weather.md#天氣操縱 — exotics only where native; indoors only exotics.
-                bool exotic = WeatherProfiles.IsExotic(weather.Kind);
-                if (exotic ? !_weather.IsNativeExotic(here, weather.Kind) : indoor) continue;
+                if (!_weather.CanSummon(here, weather.Kind)) continue;
                 if (!ui.Button(WeatherName(weather.Kind), remaining == 0)) continue;
                 ShowControlResult(ui, TryControlWeather(weather.Kind), WeatherName(weather.Kind), "ui.weather.applied");
             }

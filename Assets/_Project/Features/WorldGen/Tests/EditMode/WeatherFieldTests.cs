@@ -418,6 +418,31 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         [Test]
+        public void Coastal_weather_respects_local_water_and_air_in_one_region()
+        {
+            var shore = new float3(1, 0, 0);
+            var dry = new float3(0, 0, 1);
+            var control = new WeatherControl(1);
+            var service = new WeatherService(42, 640f, "verdant_planet", null, _ => 0, _ => shore,
+                _ => "fjord", control, resourcesAt: d => d.x > 0f
+                    ? SurfaceResources.Air | SurfaceResources.Moisture | SurfaceResources.LiquidWater
+                    : d.z > 0f ? SurfaceResources.Air : SurfaceResources.None);
+            Assert.That(service.CanSummon(shore, WeatherKind.Rain), Is.True);
+            Assert.That(service.CanSummon(dry, WeatherKind.Rain), Is.False);
+            Assert.That(service.CanSummon(dry, WeatherKind.Gale), Is.True);
+            Assert.That(service.CanSummon(-shore, WeatherKind.Gale), Is.False);
+            Assert.Throws<ContractException>(() => service.CanSummon(shore, (WeatherKind)99));
+            Assert.That(service.CanSummon(shore, WeatherKind.SaltSpray), Is.True);
+            Assert.That(service.IsNativeExotic(dry, WeatherKind.SaltSpray), Is.False);
+            Assert.That(control.TryApply(0, WeatherKind.SaltSpray, 0, true, true, false), Is.EqualTo(WeatherControlResult.Applied));
+            Assert.That(service.StateAt(shore, 1000).Exotic, Is.EqualTo(WeatherKind.SaltSpray));
+            Assert.That(service.StateAt(dry, 1000).Exotic, Is.Not.EqualTo(WeatherKind.SaltSpray));
+            Assert.That(service.StateAt(-shore, 1000).WindPermille, Is.Zero);
+            Assert.That(service.StateAt(-shore, 1000).ThunderPermille, Is.Zero);
+            Assert.That(service.StateAt(-shore, 1000).Exotic, Is.Not.EqualTo(WeatherKind.SaltSpray));
+        }
+
+        [Test]
         public void Basalt_ash_requires_a_source_even_for_a_shared_region_override()
         {
             var near = new float3(1f, 0f, 0f);

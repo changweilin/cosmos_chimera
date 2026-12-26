@@ -566,6 +566,11 @@ namespace Cosmimera.Bootstrap.Demo
         internal DungeonBossMode TrialModeForTests => _trial.Progress.Mode;
         internal int TrialRegularBossUnitForTests => _trial?.RegularBossUnitId ?? -1;
         internal TrialStep TrialStepForTests => _trial.Progress.Step;
+        internal void DropBelowInteriorForTests()
+        {
+            _rig.Character.Teleport(_rig.Config.ToWorld(_trial.Geometry.Arrival, -2f * Encounter.PlayerBodyRadiusM));
+        }
+
         internal bool TrialInsideForTests => TrialInside;
         internal string ActiveTerrainHazardForTests => _activeTerrainHazard?.TerrainId;
         internal bool TrialTransitPendingForTests => _trial.TransitPending;

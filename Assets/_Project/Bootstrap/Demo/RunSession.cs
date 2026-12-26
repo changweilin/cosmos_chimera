@@ -359,6 +359,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>REQ: docs/design/trainer-battles.md#地形試煉. Pre: null or canonical terrain ids. Post: never mutated by the run. Side effects: none.</remarks>
         public IReadOnlyCollection<string> TrialBadges;
 
+        /// <summary>Explicit habitat requirements of targeted quest spawns, keyed by plan spawn index.</summary>
+        /// <remarks>Pre: null or valid targeted spawn indices. Post: unchanged during play. Side effects: none.</remarks>
+        public IReadOnlyDictionary<int, QuestRequirement> QuestSiteRequirements;
+
         /// <summary>True when the beginner quest is already completed in the player's save (allows cross-body Migratory Return).</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public bool TutorialDone;
@@ -1148,7 +1152,9 @@ namespace Cosmimera.Bootstrap.Demo
             _clearance = clearance;
             // REQ: creature-ecology.md — niche, habit, wander means and out-of-settlement relocation per spawn.
             _habitatAt = TemplatePlanner.HabitatAt(templates, setup.PlanetType.Id);
-            _plan = RunEcology.Apply(_plan, wildPool, config.Radius, _habitatAt, isLand, clearance.IsInsideSettlement);
+            var resourcesAt = TemplatePlanner.ResourcesAt(templates, setup.Seed, setup.PlanetType.Id, _habitatAt);
+            _plan = RunEcology.Apply(_plan, wildPool, config.Radius, _habitatAt, isLand, clearance.IsInsideSettlement,
+                setup.QuestSiteRequirements, resourcesAt);
             PlanetWalls walls = null;
             if (setup.Dungeon)
             {
@@ -1176,7 +1182,7 @@ namespace Cosmimera.Bootstrap.Demo
             _weather = new WeatherService(setup.Seed, config.Radius, setup.PlanetType.Id, weatherSeason,
                 d => RunPlanner.RegionAt(weatherPlan, d), r => weatherPlan.Regions[r].Center, d => _terrainAt(d).Id,
                 _weatherControl, futureVicinity,
-                d => _mazeGeometry?.Dungeon.TerrainId == "volcano" && _mazeGeometry.Contains(d));
+                d => _mazeGeometry?.Dungeon.TerrainId == "volcano" && _mazeGeometry.Contains(d), resourcesAt);
             // Rule layer (destructibles.md#實作分層): creatures are blocked by and moves hit the same items ScatterField draws,
             // whether or not anything is drawn.
             // REQ: planet-world.md#奇觀地標 — wonders go on land that no wall band owns; scatter then keeps the same
@@ -1539,7 +1545,18 @@ namespace Cosmimera.Bootstrap.Demo
             _encounter.SetTerrainMoveSpeedMultiplier(d => _terrainAt(d).MoveSpeedMultiplier);
             _encounter.SetSettlementCheck(clearance.IsInsideSettlement);
             // REQ: settlement-structures.md#城牆 — the party's creatures come and go through the gates.
-            _encounter.SetRouteWaypoint(new WallRoutes(config, _layout).Via);
+            var outdoorRoutes = new WallRoutes(config, _layout);
+            _encounter.SetRouteWaypoint((from, to) =>
+            {
+                if (_trial == null || (!_trial.Inside && !_trial.Maze)) return outdoorRoutes.Via(from, to);
+                var geometry = _trial.Geometry;
+                int origin = geometry.RoomAt(from);
+                int goal = geometry.RoomAt(to);
+                if (origin < 0 || goal < 0) return _trial.Inside ? from : outdoorRoutes.Via(from, to);
+                if (origin == goal) return to;
+                return geometry.TryRoute(origin, goal, _trial.Progress.ArenaSealed, null, out float3 waypoint)
+                    ? waypoint : from;
+            });
             _nearSettlement = d => clearance.IsInsideSettlement(d, DebrisSettlementMarginM);
             _encounter.SetWeatherProvider(WeatherAt);
             // REQ: weather.md#落雷 — region radius from the region count: a cap holding 1/N of the sphere has arc 2R/√N.
@@ -1805,7 +1822,7 @@ namespace Cosmimera.Bootstrap.Demo
             // Unscaled and ahead of the journal-pause return: rumble and slow-mo must still time out while paused.
             _hitFeel?.Update(Time.unscaledDeltaTime);
             // Combat time stands still while the ground under a dungeon gate swap has no colliders yet.
-            if (StepTrialTransit())
+            if (StepTrialTransit() || RecoverInteriorFall())
             {
                 SyncViews();
                 return;
