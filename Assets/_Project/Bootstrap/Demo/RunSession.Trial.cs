@@ -97,6 +97,7 @@ namespace Cosmimera.Bootstrap.Demo
             public GameObject ArenaSeal;
             public GameObject OuterSeal;
             public GameObject MovingBarrier;
+            public GameObject[] VineSpans;
             public int DressingMeshes;
             public int LandmarkIndex = -1;
             public DungeonAtmosphere Mood;
@@ -464,8 +465,14 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void SyncMovingBarrier()
         {
-            if (_trial == null || !_trial.Maze) return;
-            float3? gate = _encounter.ClosedPassage;
+            if (_trial == null || (!_trial.Maze && !TrialInside)) return;
+            if (_trial.VineSpans != null)
+            {
+                int room = _trial.Geometry.RoomAt(_rig.Config.ToDirection(PlayerPosition()));
+                if (room >= 0 && _trial.VineSpans[room] != null && _encounter.VineCut(room))
+                    _trial.VineSpans[room].SetActive(false);
+            }
+            float3? gate = _encounter.OreGate ?? _encounter.ClosedPassage;
             _surface.ClosedPassage = gate;
             if (!gate.HasValue)
             {
@@ -473,12 +480,14 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
             float3 dir = gate.Value;
-            _surface.PassageRadius = _encounter.DungeonWarningRadius;
+            _surface.PassageRadius = _encounter.OreGate.HasValue
+                ? _trial.Geometry.Dungeon.Style.DoorInnerM + RoomDungeonGeometry.DoorRampM : _encounter.DungeonWarningRadius;
             if (_trial.MovingBarrier == null)
             {
-                if (_trial.ArenaSeal == null || _trial.SealRoot == null) return;
+                var parent = _trial.Maze ? _trial.SealRoot : _trial.InteriorRoot;
+                if (_trial.ArenaSeal == null || parent == null) return;
                 Material mat = _trial.ArenaSeal.GetComponentInChildren<MeshRenderer>(true).sharedMaterial;
-                _trial.MovingBarrier = BuildSeal("MovingBarrier", dir, _surface.PassageRadius, mat, _trial.SealRoot.transform);
+                _trial.MovingBarrier = BuildSeal("MovingBarrier", dir, _surface.PassageRadius, mat, parent.transform);
             }
             var barrier = _trial.MovingBarrier;
             float mid = _surface.GroundAltitude(dir) + (RoomDungeonGeometry.WallHeightM - SealSinkM) * 0.5f;
@@ -1109,6 +1118,43 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        private void BuildForestRoads(Transform parent, System.Func<float3, float> floor, Material[] materials)
+        {
+            RoomDungeonGeometry g = _trial.Geometry;
+            var spans = new GameObject[g.Dungeon.Rooms.Count];
+            _trial.VineSpans = spans;
+            var deck = DungeonDressing.BuildForestCrossing(true, 0f, 0f);
+            _trial.Owned.Add(deck);
+            for (int room = 0; room < spans.Length; room++)
+            {
+                if (room == g.Dungeon.EntranceRoom) continue;
+                float3 up = Encounter.RoomFeatureCenter(g, room);
+                float3 east = math.normalize(math.cross(up, g.RoomCenter(room)));
+                float3 north = math.normalize(math.cross(east, up));
+                float altitude = floor(up);
+                float3 at = _rig.Config.ToWorld(up, altitude);
+                float Foot(float sign)
+                {
+                    float3 dir = _rig.Config.ToDirection(at + east * sign * 8f);
+                    return math.dot(_rig.Config.ToWorld(dir, floor(dir)) - at, up);
+                }
+                Mesh roots = DungeonDressing.BuildForestCrossing(false, Foot(-1), Foot(1));
+                _trial.Owned.Add(roots);
+                GameObject Piece(Mesh mesh)
+                {
+                    var go = new GameObject(mesh.name);
+                    go.transform.SetParent(parent, false);
+                    go.transform.SetPositionAndRotation((Vector3)at, Quaternion.LookRotation((Vector3)north, (Vector3)up));
+                    go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    go.AddComponent<MeshRenderer>().sharedMaterials = materials;
+                    go.AddComponent<MeshCollider>().sharedMesh = mesh;
+                    return go;
+                }
+                Piece(roots);
+                spans[room] = Piece(deck);
+            }
+        }
+
         private void BuildDungeonDressing(Transform parent, System.Func<float3, float> floor)
         {
             if (_trial.SealShader == null)
@@ -1140,6 +1186,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _trial.DressingMeshes++;
             }
 
+            if (id == "rainforest") BuildForestRoads(parent, floor, mats);
             BuildTrialPropViews(parent, floor, mats);
         }
 
@@ -1270,6 +1317,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _trial.Suspended.Clear();
+            _surface.ClosedPassage = null;
             _surface.Interior = null;
             _trial.Inside = false;
             SyncSilentCanopyState(immediate: false);

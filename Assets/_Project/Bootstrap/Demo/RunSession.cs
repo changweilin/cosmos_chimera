@@ -575,7 +575,8 @@ namespace Cosmimera.Bootstrap.Demo
             // Same footprints SettlementView gives colliders, so creatures stop at the walls the character bumps into.
             // Room walls (and locked gates) block the same way: the terrain stops the character, this stops creatures.
             public bool IsBlocked(float3 direction, float clearanceM) =>
-                Interior != null ? Interior.View.IsBlocked(math.normalize(direction), clearanceM / _radius, InteriorSealed) ||
+                Interior != null ? (ClosedPassage.HasValue && math.distance(direction, ClosedPassage.Value) * _radius <= PassageRadius + clearanceM) ||
+                                   Interior.View.IsBlocked(math.normalize(direction), clearanceM / _radius, InteriorSealed) ||
                                    (Objects != null && Objects.IsBlockedByDungeonProps(direction, clearanceM, true)) :
                 (Objects != null ? Objects.IsBlocked(direction, clearanceM) : _layout.IsInsideBuilding(direction, clearanceM)) ||
                 (_walls != null && _walls.View.IsBlocked(math.normalize(direction), clearanceM / _radius, LocksClosed)) ||
@@ -2191,7 +2192,8 @@ namespace Cosmimera.Bootstrap.Demo
                 _encounter.SetPlayerForward((float3)_rig.Character.transform.forward);
                 bool maze = _trial?.Maze == true;
                 _encounter.SetHazardNavigation(TrialInside || maze ? _trial.Geometry : null,
-                    maze ? _surface.MazeSealed : TrialInside && _trial.Progress.ArenaSealed, _rig.Character.WalkSpeedMps);
+                    maze ? _surface.MazeSealed : TrialInside && _trial.Progress.ArenaSealed, _rig.Character.WalkSpeedMps,
+                    _setup.IsLobbyPlanet && _trial != null ? _trial.Spec.MinSize : CurrentPlanetSize());
                 _encounter.SetLabyrinthLight(_utilityModifiers.CanIlluminate);
                 WarnActiveRoom(player);
             }

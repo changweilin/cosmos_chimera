@@ -215,6 +215,12 @@ namespace Cosmimera.Bootstrap.Demo
                 _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
                     ground + up * 0.06f, up, _encounter.DungeonWarningRadius, phase, true, true, safe));
             }
+            if (_encounter.DungeonRefuge is float3 landing)
+            {
+                float3 up = _rig.Config.ToDirection(landing);
+                _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                    landing + up * 0.06f, up, 0.65f, 1f, false, terrain: true, safe: true));
+            }
             _feedback?.SyncWindupTelegraphs(_windupTelegraphBuffer);
             SyncCharacterFollowerView();
         }

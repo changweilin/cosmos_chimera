@@ -31,7 +31,7 @@ namespace Cosmimera.Combat
             return 1000 * math.max(light.EnemyDetectionRadiusM, noise.SensingRadiusM);
         }
 
-        private void DungeonImpact(int caster, float3 point, int damage, int maxHp, int resist, bool knockout,
+        internal void DungeonImpact(int caster, float3 point, int damage, int maxHp, int resist, bool knockout,
             bool critical, long nowMs)
         {
             if (_surfaceHitResolved || _hazardRooms == null || damage <= 0 ||
@@ -43,14 +43,16 @@ namespace Cosmimera.Combat
             switch (_hazardRooms.Dungeon.TerrainId)
             {
                 case "volcano":
-                    if (_pulseLive && InsidePulse(point, 0f)) _lava?.TryBreakCrust(1, true);
-                    else if (!boss || _pulseRoom >= 0) return;
-                    if (boss && _pulseRoom < 0)
-                        WarnDungeonRoom(room, dir, nowMs, QuakeSchedule.ForeshockMs, QuakeSchedule.SlotMs * 2, PlanetSize.Planet);
+                    bool broke = _pulseLive && InsidePulse(point, 0f) && _lava?.TryBreakCrust(1, true) == true;
+                    if (!boss && !broke) return;
+                    if (boss) _pendingEruption = dir;
                     break;
                 case "ice_cap":
                     if (!_pulseLive || !InsidePulse(point, 0f)) return;
                     _ice.ApplyLoad(1, 0, true);
+                    break;
+                case "rainforest":
+                    if (!CutVine(room, point, false, nowMs)) return;
                     break;
                 case "cave":
                     if (!ImpactNearestSupport(room, dir, nowMs)) return;
@@ -74,27 +76,139 @@ namespace Cosmimera.Combat
             _surfaceHitResolved = true;
         }
 
+        private RoomDungeonGeometry _forestGeometry;
+        private RainforestDungeonStateMachine[] _crossings;
+
+        /// <summary>Local centre of an optional room feature, inset from walls and the spawn point.</summary>
+        /// <remarks>Pre: valid room in geometry. Post: unit direction. Side effects: none.</remarks>
+        public static float3 RoomFeatureCenter(RoomDungeonGeometry geometry, int room)
+        {
+            Contract.Requires(geometry != null && room >= 0 && room < geometry.Dungeon.Rooms.Count, "invalid feature room");
+            float inset = geometry.Dungeon.CellSizeM * 0.22f;
+            return geometry.LocalToDirection(geometry.RoomCenterLocal(room) +
+                new float2(geometry.Dungeon.TerrainId == "rainforest" ? 0f : inset, inset));
+        }
+
+        /// <summary>True after the optional central span has been severed.</summary>
+        /// <remarks>Pre: none. Post: false outside initialized forest rooms. Side effects: none.</remarks>
+        public bool VineCut(int room) => _hazardRooms != null && _hazardRooms == _forestGeometry &&
+            room >= 0 && room < _crossings.Length && _crossings[room]?.GetBridgeState(0) == VineBridgeState.Cut;
+
+        private bool CutVine(int room, float3 point, bool fire, long nowMs)
+        {
+            if (room < 0 || room == _hazardRooms.Dungeon.EntranceRoom || VineCut(room)) return false;
+            float3 center = RoomFeatureCenter(_hazardRooms, room);
+            if (SurfaceDistanceM(point, center) > DungeonPulseRadius) return false;
+            if (_forestGeometry != _hazardRooms)
+            {
+                _forestGeometry = _hazardRooms;
+                _crossings = new RainforestDungeonStateMachine[_hazardRooms.Dungeon.Rooms.Count];
+            }
+            // Both banks descend to the same open floor. Cutting the span never removes a ramp.
+            bool rain = IsRainAt(center, nowMs);
+            var bridge = _crossings[room] ??= new RainforestDungeonStateMachine(0, new[] { 0, 1, 2 },
+                new[] { 1, 2 }, new[]
+                {
+                    new RainforestBridgeEdge(0, 1, 2, RainforestLayer.Trunk, true),
+                    new RainforestBridgeEdge(1, 0, 1, RainforestLayer.RootSystem, false),
+                    new RainforestBridgeEdge(2, 0, 2, RainforestLayer.RootSystem, false)
+                }, rain, 0);
+            bridge.SetRainState(rain, rain ? (int)(PlayerBodyRadiusM * 10) : 0);
+            if (fire && !bridge.TryIgniteBridge(0)) return false;
+            return bridge.TryCutBridge(0);
+        }
+
+        private EncounterUnit _perchedBoss;
+        private float3 _leapFrom;
+
+        private void StepCanopy(long nowMs)
+        {
+            if (_passageTo >= 0 || _pulseLive || _hazardRooms.Dungeon.TerrainId != "rainforest") return;
+            if (VineCut(_pulseRoom))
+            {
+                LandFromCanopy(nowMs, true);
+                return;
+            }
+            float3 canopy = RoomFeatureCenter(_hazardRooms, _pulseRoom);
+            if (_perchedBoss == null)
+            {
+                for (int i = 0; i < _units.Count; i++)
+                {
+                    EncounterUnit u = _units[i];
+                    if (!u.IsActive || !u.IsBoss || u.IsStaggered(nowMs) || _hazardRooms.RoomAt(Up(u.Position)) != _pulseRoom ||
+                        _surface.IsBlocked(canopy, u.BodyRadiusM)) continue;
+                    _perchedBoss = u;
+                    _leapFrom = Up(u.Position);
+                    break;
+                }
+            }
+            if (_perchedBoss == null) return;
+            float t = math.saturate(1f - (_pulseStart - nowMs) / (float)_pulseLead);
+            float3 dir = math.normalize(math.lerp(_leapFrom, canopy, math.saturate(t * 2f)));
+            _perchedBoss.Position = GroundPoint(dir, _perchedBoss.BodyRadiusM + DungeonPulseRadius * math.sin(math.PI * t) * 2f);
+        }
+
+        private void LandFromCanopy(long nowMs, bool vulnerable)
+        {
+            EncounterUnit boss = _perchedBoss;
+            _perchedBoss = null;
+            if (boss == null || !boss.IsActive) return;
+            Place(boss, _leapFrom);
+            if (vulnerable && !boss.IsStaggered(nowMs)) Stagger(boss, NoSource, nowMs);
+        }
+
+        private float3? _oreGate;
+        private int _gateSupport = -1;
+        private int _fallingSupport = -1;
+
+        /// <summary>Optional mine passage blocked by a destructible support until the rockfall.</summary>
+        /// <remarks>Pre: none. Post: null if there is no loop or it was opened. Side effects: none.</remarks>
+        public float3? OreGate => _hazardRooms == _mineGeometry && _oreGate.HasValue &&
+            !_mine.IsShortcutUnlocked(_gateSupport) ? _oreGate : null;
+
+        private void PrepareMine(RoomDungeonGeometry g)
+        {
+            if (g?.Dungeon.TerrainId != "cave" || _mineGeometry == g) return;
+            _mineGeometry = g;
+            _supports.Clear();
+            _oreGate = null;
+            _gateSupport = -1;
+            var d = g.Dungeon;
+            var pillars = new List<CavePillarNode>();
+            // Reserve only a loop edge. The spanning route remains open even with the boss door locked.
+            for (int room = 0; room < d.Rooms.Count && !_oreGate.HasValue; room++)
+            {
+                if (room == d.EntranceRoom || room == d.GuardRoom || room == d.BossRoom) continue;
+                for (int side = RoomDungeon.North; side <= RoomDungeon.East; side <<= 1)
+                {
+                    int other = d.Neighbour(room, side);
+                    if (other < 0 || other == d.EntranceRoom || other == d.GuardRoom || other == d.BossRoom) continue;
+                    float2 mid = (g.RoomCenterLocal(room) + g.RoomCenterLocal(other)) * 0.5f;
+                    float3 gate = g.LocalToDirection(mid);
+                    if (!g.TryRoute(room, other, true, null, out _, doorBlocked:
+                        dir => math.distance(gate, dir) * g.Radius <= d.Style.DoorInnerM + RoomDungeonGeometry.DoorRampM)) continue;
+                    _oreGate = gate;
+                    _gateSupport = pillars.Count;
+                    _supports.Add(mid, _gateSupport);
+                    pillars.Add(new CavePillarNode(_gateSupport, _gateSupport, false));
+                    break;
+                }
+            }
+            foreach (var wall in g.WallRuns)
+            {
+                for (int end = 0; end < 2; end++)
+                {
+                    float2 local = end == 0 ? wall.From : wall.To;
+                    if (_supports.ContainsKey(local)) continue;
+                    _supports.Add(local, pillars.Count);
+                    pillars.Add(new CavePillarNode(pillars.Count, -1, false));
+                }
+            }
+            _mine = new CaveDungeonStateMachine(pillars, Array.Empty<CaveCellConfig>());
+        }
+
         private bool ImpactNearestSupport(int room, float3 dir, long nowMs)
         {
-            // The dressing puts a support at each wall-run endpoint. Shared corners are a single support.
-            if (_mineGeometry != _hazardRooms)
-            {
-                _mineGeometry = _hazardRooms;
-                _supports.Clear();
-                var walls = _hazardRooms.WallRuns;
-                var pillars = new List<CavePillarNode>();
-                for (int i = 0; i < walls.Count; i++)
-                {
-                    for (int end = 0; end < 2; end++)
-                    {
-                        float2 local = end == 0 ? walls[i].From : walls[i].To;
-                        if (_supports.ContainsKey(local)) continue;
-                        _supports.Add(local, pillars.Count);
-                        pillars.Add(new CavePillarNode(pillars.Count, -1, false));
-                    }
-                }
-                _mine = new CaveDungeonStateMachine(pillars, Array.Empty<CaveCellConfig>());
-            }
             float best = RoomDungeonGeometry.WallHalfWidthM + DungeonPulseRadius;
             int nearest = -1;
             foreach (var pair in _supports)
@@ -104,14 +218,26 @@ namespace Cosmimera.Combat
                 best = distance;
                 nearest = pair.Value;
             }
+            if (OreGate.HasValue && math.distance(dir, OreGate.Value) * _planet.Radius <=
+                _hazardRooms.Dungeon.Style.DoorInnerM + RoomDungeonGeometry.DoorRampM + DungeonPulseRadius)
+                nearest = _gateSupport;
             if (nearest < 0) return false;
             CavePillarState state = _mine.GetPillarState(nearest);
             if (state == CavePillarState.Collapsed) return false;
             if (state == CavePillarState.Cracked)
             {
                 if (_pulseRoom >= 0) return false;
-                WarnDungeonRoom(room, dir, nowMs, QuakeSchedule.BombWarningMs, _balance.Stagger.DurationMs, PlanetSize.Planet);
+                float3 site = dir;
+                if (_surface.IsBlocked(site, DungeonPulseRadius))
+                {
+                    float3 toward = _hazardRooms.RoomCenter(room);
+                    site = Offset(dir, Tangent(dir, toward), DungeonPulseRadius);
+                    if (_hazardRooms.RoomAt(site) != room) return false;
+                }
+                WarnDungeonRoom(room, site, nowMs, QuakeSchedule.BombWarningMs, _balance.Stagger.DurationMs, _dungeonSize);
                 if (_pulseRoom != room) return false;
+                _fallingSupport = nearest;
+                return true;
             }
             return _mine.ApplyPillarImpact(nearest, true);
         }
@@ -188,7 +314,16 @@ namespace Cosmimera.Combat
             return true;
         }
 
+        private float3? _pendingEruption;
+        private PlanetSize _dungeonSize;
         private int _pulseRoom = -1;
+
+        /// <summary>Reachable footing outside a crater or ice hazard, in world coordinates.</summary>
+        /// <remarks>Pre: none. Post: absent if no safe path is known. Side effects: none.</remarks>
+        public float3? DungeonRefuge { get; private set; }
+
+        private AttackArea PulseArea() =>
+            new AttackArea(new VolcanicBomb(_pulseDirection, _pulseDirection, _pulseStart), _pulseStart, _pulseEnd);
         private long _pulseStart, _pulseEnd;
         private int _pulseLead;
         private float3 _pulseDirection;
@@ -279,8 +414,9 @@ namespace Cosmimera.Combat
                     break;
                 case "ice_cap":
                     bool sea = _surface.IsSea(target);
-                    bool bridge = (nowMs / (leadMs + (long)durationMs)) % 2 == 0;
-                    var tile = bridge ? IceTileKind.SnowBridge : sea ? IceTileKind.DriftingFloe : IceTileKind.IceFissure;
+                    long cycle = nowMs / (leadMs + (long)durationMs);
+                    var tile = cycle % 2 != 0 ? (sea ? IceTileKind.DriftingFloe : IceTileKind.IceFissure) :
+                        cycle % 4 == 0 ? IceTileKind.SnowBridge : IceTileKind.ThinIce;
                     _ice = new IceCapDungeonStateMachine(sea ? IceCapDomain.SeaIceShelf : IceCapDomain.LandIceCap,
                         new[]
                         {
@@ -303,6 +439,7 @@ namespace Cosmimera.Combat
                     if (IsRainAt(target, nowMs) && SelectBypass(room, nowMs)) target = _pulseDirection;
                     break;
                 case "deep_sea":
+                    if (NearFlowExit(room, target, DungeonPulseRadius)) return;
                     int extent = (int)(DungeonPulseRadius * 10);
                     // A countercurrent carries swimmers towards the middle of the water column.
                     int vertical = _planet.Altitude(_playerCenter) > DungeonPulseRadius ? -1000 : 1000;
@@ -316,6 +453,7 @@ namespace Cosmimera.Combat
                     return;
             }
 
+            _dungeonSize = size;
             _pulseRoom = room;
             _pulseDirection = target;
             _pulseLead = leadMs;
@@ -325,6 +463,9 @@ namespace Cosmimera.Combat
 
         private void ClearDungeonPulse()
         {
+            LandFromCanopy(_lastTickMs, false);
+            DungeonRefuge = null;
+            _fallingSupport = -1;
             _pulseRoom = -1;
             _passageTo = -1;
             _pulseLive = false;
@@ -345,6 +486,16 @@ namespace Cosmimera.Combat
 
         private void AffectDungeonSurface(Element element, in HitVolume volume, float3 anchor, float3 forward, long nowMs)
         {
+            if (volume.Kind == HitVolumeKind.Caster || volume.Kind == HitVolumeKind.Ally) return;
+            if (element == Element.Fire && _hazardRooms?.Dungeon.TerrainId == "rainforest")
+            {
+                int room = _hazardRooms.RoomAt(Up(anchor));
+                if (room >= 0)
+                {
+                    var vine = GroundPoint(RoomFeatureCenter(_hazardRooms, room), DungeonPulseRadius * 0.5f);
+                    if (MoveGeometry.Overlaps(volume, _planet, anchor, forward, vine, DungeonPulseRadius * 0.5f)) CutVine(room, vine, true, nowMs);
+                }
+            }
             if (!_pulseLive || nowMs >= _pulseEnd ||
                 !MoveGeometry.Overlaps(volume, _planet, anchor, forward, GroundPoint(_pulseDirection, 0f), DungeonPulseRadius)) return;
             if (element == Element.Fire) _ice?.ApplyFireToBridge(1);
@@ -359,18 +510,35 @@ namespace Cosmimera.Combat
 
         private void StepDungeonPulse(long previousMs, long nowMs, int dtMs, float3 player)
         {
-            if (_pulseRoom < 0) return;
+            if (_pulseRoom < 0 && !_pendingEruption.HasValue) return;
             int here = _hazardRooms.RoomAt(Up(player));
             if (nowMs >= _pulseEnd || here < 0 || (here != _pulseRoom && here != _passageTo))
-            {
                 ClearDungeonPulse();
+            if (_pendingEruption.HasValue && (here < 0 || here != _hazardRooms.RoomAt(_pendingEruption.Value)))
+                _pendingEruption = null;
+            if (_pulseRoom < 0 && _pendingEruption.HasValue)
+            {
+                float3 target = _pendingEruption.Value;
+                _pendingEruption = null;
+                WarnDungeonRoom(here, target, nowMs, QuakeSchedule.ForeshockMs, QuakeSchedule.SlotMs * 2, _dungeonSize);
+            }
+            if (_pulseRoom < 0) return;
+
+            if (_ice != null || _hazardRooms.Dungeon.IsCrater)
+            {
+                CollectAttacks(PulseArea(), null);
+                DungeonRefuge = FindFooting(player, PlayerBodyRadiusM);
+            }
+            if (nowMs < _pulseStart)
+            {
+                StepCanopy(nowMs);
                 return;
             }
-            if (nowMs < _pulseStart) return;
             bool first = !_pulseLive;
+            LandFromCanopy(nowMs, true);
             if (first)
             {
-                var area = new AttackArea(new VolcanicBomb(_pulseDirection, _pulseDirection, nowMs), nowMs, _pulseEnd);
+                var area = PulseArea();
                 if ((_passageTo >= 0 && !PassageClear(player)) || !PartyCanEscape(area, _pulseLead))
                 {
                     _pulseEnd += nowMs + _pulseLead - _pulseStart;
@@ -378,6 +546,7 @@ namespace Cosmimera.Combat
                     return;
                 }
                 _pulseLive = true;
+                if (_fallingSupport >= 0) _mine.ApplyPillarImpact(_fallingSupport, true);
             }
             if (_passageTo >= 0) return;
             if (first) _lava?.Advance(nowMs - _pulseStart + _pulseLead);
@@ -412,6 +581,9 @@ namespace Cosmimera.Combat
             }
             bool press = _line?.EvaluatePressPhase(nowMs - _pulseStart + _pulseLead) == Wave2CyclePhase.Trigger;
             bool trap = first && (terrain == "rainforest" || terrain == "cave" || press);
+            // Root nets can be crossed from above along the buttress road.
+            if (terrain == "rainforest" && _planet.Altitude(player) - _surface.GroundAltitude(Up(player)) > PlayerBodyRadiusM)
+                hitPlayer = false;
             if (trap && hitPlayer)
             {
                 _restrainedUntil = Math.Min(_pulseEnd, nowMs + _balance.Stagger.DurationMs);
@@ -446,11 +618,14 @@ namespace Cosmimera.Combat
             }
             if (moving && hitPlayer) _playerPush += CurrentStep(player, PlayerBodyRadiusM, dtMs, driftDm);
             if (_ice?.GetTileState(1).Stability != IceTileStability.Broken) return;
-            if (hitPlayer) _playerPush += IceRecovery(player, PlayerBodyRadiusM);
+            if (hitPlayer && DungeonRefuge.HasValue)
+                _playerPush = DungeonRefuge.Value - GroundPoint(Up(player), 0f);
             for (int i = 0; i < _units.Count; i++)
             {
                 EncounterUnit u = _units[i];
-                if (_onIce[i]) PlaceIfAllowed(u, Up(u.Position + IceRecovery(u.Position, u.BodyRadiusM)));
+                if (!_onIce[i]) continue;
+                float3? landing = FindFooting(u.Position, u.BodyRadiusM);
+                if (landing.HasValue) PlaceIfAllowed(u, Up(landing.Value));
             }
         }
 
@@ -460,8 +635,24 @@ namespace Cosmimera.Combat
             return elapsed >= 0 && elapsed < _balance.CreatureRoll.InvulnerableMs;
         }
 
+        // Use the same door centre as routing, including the multi-cell boss gate.
+        private bool NearFlowExit(int room, float3 dir, float margin)
+        {
+            RoomDungeon d = _hazardRooms.Dungeon;
+            for (int side = RoomDungeon.North; side <= RoomDungeon.West; side <<= 1)
+            {
+                int next = d.Neighbour(room, side);
+                if (next < 0) continue;
+                float3 door = room == d.BossRoom || next == d.BossRoom ? _hazardRooms.ArenaGate :
+                    _hazardRooms.LocalToDirection((_hazardRooms.RoomCenterLocal(room) + _hazardRooms.RoomCenterLocal(next)) * 0.5f);
+                if (math.distance(dir, door) * _planet.Radius <= d.Style.DoorInnerM + margin) return true;
+            }
+            return false;
+        }
+
         private IntVec3 SampleFlow(float3 position)
         {
+            if (NearFlowExit(_pulseRoom, Up(position), 0f)) return IntVec3.Zero;
             PlanetFrame frame = PlanetFrame.FromUp(_pulseDirection);
             float3 delta = (Up(position) - _pulseDirection) * (_planet.Radius * 10f);
             var local = new IntVec3((int)math.round(math.dot(delta, frame.East)),
@@ -479,18 +670,31 @@ namespace Cosmimera.Combat
             return _hazardRooms.RoomAt(next) == _pulseRoom && !_surface.IsBlocked(next, radius) ? step : float3.zero;
         }
 
-        private float3 IceRecovery(float3 position, float radius)
+        private float3? FindFooting(float3 position, float radius)
         {
-            PlanetFrame frame = PlanetFrame.FromUp(_pulseDirection);
-            for (int i = 0; i < 8; i++)
+            if (!InsidePulse(position, radius)) return null;
+            float budget = math.max(DungeonPulseRadius + radius * 2f, _escapeSpeedMps * _pulseLead * 0.001f);
+            int count = SampleRefuges(position, radius, budget, _pulseRoom);
+            float best = float.PositiveInfinity;
+            float3? result = null;
+            for (int i = 1; i < count; i++)
             {
-                float angle = i * math.PI / 4f;
-                float3 next = Offset(_pulseDirection, frame.East * math.cos(angle) + frame.North * math.sin(angle),
-                    DungeonPulseRadius + radius + PlayerBodyRadiusM);
-                if (_hazardRooms.RoomAt(next) != _pulseRoom || _surface.IsBlocked(next, radius) || ActiveDoorBlocked(next)) continue;
-                return GroundPoint(next, 0f) - GroundPoint(Up(position), 0f);
+                float3 point = _refuges[i];
+                float3 dir = Up(point);
+                if (_hazardRooms.RoomAt(dir) != _pulseRoom || InsidePulse(point, radius) || ActiveDoorBlocked(dir)) continue;
+                bool threatened = false;
+                for (int j = 0; j < _otherAttacks.Count; j++)
+                {
+                    if (_otherAttacks[j].End <= _lastTickMs || !Covers(_otherAttacks[j], point, radius)) continue;
+                    threatened = true;
+                    break;
+                }
+                float distance = math.distancesq(position, point);
+                if (threatened || distance >= best) continue;
+                best = distance;
+                result = GroundPoint(dir, 0f);
             }
-            return float3.zero;
+            return result;
         }
     }
 }

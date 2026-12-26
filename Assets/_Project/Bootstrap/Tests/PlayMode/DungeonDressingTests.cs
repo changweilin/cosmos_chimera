@@ -40,6 +40,28 @@ namespace Cosmimera.Bootstrap.Tests
             yield return null;
         }
 
+        [UnityTest]
+        public IEnumerator Severing_the_span_keeps_both_buttress_ramps()
+        {
+            _stage = new GameObject("buttress-test");
+            var roots = DungeonDressing.BuildForestCrossing(false, 0f, 0f);
+            var span = DungeonDressing.BuildForestCrossing(true, 0f, 0f);
+            _owned.Add(roots);
+            _owned.Add(span);
+            var ramps = _stage.AddComponent<MeshCollider>();
+            ramps.sharedMesh = roots;
+            var deck = _stage.AddComponent<MeshCollider>();
+            deck.sharedMesh = span;
+            yield return new WaitForFixedUpdate();
+            bool Walkable(Collider collider, float x) => collider.Raycast(
+                new Ray(new Vector3(x, 4f, 0f), new Vector3(0f, -1f, 0f)), out _, 5f);
+            Assert.IsTrue(Walkable(deck, 0.1f));
+            deck.enabled = false;
+            Assert.IsFalse(Walkable(ramps, 0.1f));
+            Assert.IsTrue(Walkable(ramps, -5f));
+            Assert.IsTrue(Walkable(ramps, 5f));
+        }
+
         [Test]
         public void Every_terrain_builds_walls_and_a_lamp_with_three_sub_meshes_and_16_bit_indices()
         {

@@ -443,6 +443,45 @@ namespace Cosmimera.Bootstrap.Demo
             return meshes[0];
         }
 
+        // Two permanent buttress ramps meet a removable vine span. All dimensions are local metres.
+        internal static Mesh BuildForestCrossing(bool span, float leftFootM, float rightFootM)
+        {
+            var s = new Sculptor(span ? "VineSpan" : "ButtressRoad", l => l);
+            float3 x = new float3(1, 0, 0), y = new float3(0, 1, 0), z = new float3(0, 0, 1);
+            const float deck = Cosmimera.Combat.Encounter.DungeonPulseRadius;
+            if (span)
+            {
+                for (int i = 0; i < 10; i++)
+                {
+                    float3 at = x * ((i - 4.5f) * 0.5f) + y * (deck - 0.1f);
+                    s.Box(TrimSub, at, x, y, z, new float3(0.25f, 0.1f, 1.25f), 1, 1, 0.8f + 0.05f * (i % 4));
+                }
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    s.Prism(GlowSub, -x * deck + z * side * 1.15f + y * deck, x, 0.04f, 0.04f, 5, 6, 0.8f);
+                    s.Prism(TrimSub, z * side * 1.15f + y * 0.25f, y, 0.04f, 0.07f, deck - 0.25f, 6, 0.85f);
+                }
+            }
+            else for (int side = -1; side <= 1; side += 2)
+            {
+                float3 bank = x * (side * deck) + y * deck;
+                float3 foot = x * (side * 8f) + y * ((side < 0 ? leftFootM : rightFootM) - 0.1f);
+                float3 slope = math.normalize(bank - foot) * -side;
+                s.Box(BodySub, (foot + bank) * 0.5f - y * 0.22f, slope, y, z,
+                    new float3(math.distance(foot, bank) * 0.5f, 0.22f, 1.45f), 1, 1, 0.94f);
+                float3 trunk = x * (side * 3.3f) + z * 2f;
+                s.Prism(BodySub, trunk - y, y, 1.15f, 0.42f, 7.5f, 9, 0.8f);
+                for (int n = 0; n < 6; n++)
+                {
+                    float3 radial = x * math.cos(n * math.PI / 3) + z * math.sin(n * math.PI / 3);
+                    s.Prism(TrimSub, trunk + y * (5f + (n % 2) * 0.65f) + radial, y, 1.75f, 0.38f, 1.6f, 7, 1f);
+                    s.Prism(GlowSub, trunk + radial * 0.8f + y * (0.6f + n * 0.16f), y, 0.26f, 0.05f, 0.19f, 6, 0.75f);
+                    s.Prism(TrimSub, trunk + radial * 1.7f + y * (2f + n * 0.32f), y, 0.045f, 0.06f, 3f, 5, 1f);
+                }
+            }
+            return s.Finish()[0];
+        }
+
         // ---- walls ----------------------------------------------------------------------------------------------
 
         private enum Style

@@ -23,10 +23,16 @@ namespace Cosmimera.Combat
         /// <summary>Supplies current dungeon locks and walking capacity before the next simulation tick.</summary>
         /// <remarks>Pre: finite nonnegative speed. Post: null geometry disables dungeon routing.
         /// Side effects: replaces navigation inputs.</remarks>
-        public void SetHazardNavigation(RoomDungeonGeometry geometry, bool arenaSealed, float walkSpeedMps)
+        public void SetHazardNavigation(RoomDungeonGeometry geometry, bool arenaSealed, float walkSpeedMps, PlanetSize size = PlanetSize.Planet)
         {
             Contract.Requires(math.isfinite(walkSpeedMps) && walkSpeedMps >= 0f, "invalid walking speed");
-            if (_hazardRooms != geometry) ClearDungeonPulse();
+            if (_hazardRooms != geometry)
+            {
+                ClearDungeonPulse();
+                _pendingEruption = null;
+                PrepareMine(geometry);
+            }
+            _dungeonSize = size;
             _hazardRooms = geometry;
             _arenaSealed = arenaSealed;
             _escapeSpeedMps = walkSpeedMps;
@@ -80,6 +86,8 @@ namespace Cosmimera.Combat
 
         private bool ActiveDoorBlocked(float3 direction)
         {
+            if (OreGate is float3 ore && math.distance(direction, ore) * _planet.Radius <=
+                _hazardRooms.Dungeon.Style.DoorInnerM + RoomDungeonGeometry.DoorRampM) return true;
             if (ClosedPassage.HasValue && math.distance(direction, _pulseDirection) * _planet.Radius <= DungeonWarningRadius)
                 return true;
             for (int i = 0; i < _fields.Count; i++)
@@ -150,6 +158,27 @@ namespace Cosmimera.Combat
         private bool PartyCanEscape(in AttackArea candidate, int leadMs, EncounterUnit caster = null)
         {
             _proposedClosure = candidate;
+            CollectAttacks(candidate, caster);
+            if (_pulseRoom >= 0 && _pulseStart < candidate.End && _pulseEnd > candidate.Start &&
+                !(candidate.Bomb && math.all(candidate.Anchor == _pulseDirection) && candidate.Start == _pulseStart))
+                _otherAttacks.Add(PulseArea());
+            if (_player != null && !_player.IsDowned &&
+                !CanEscape(_playerCenter, PlayerBodyRadiusM,
+                    _playerCombatant != null && _playerCombatant.Ailments.IsFrozen(candidate.Start) ? 0f : _escapeSpeedMps,
+                    leadMs)) return false;
+            for (int i = 0; i < _units.Count; i++)
+            {
+                EncounterUnit u = _units[i];
+                if (!u.IsActive || u.Side != EncounterSide.Player) continue;
+                float speed = u.Combatant.Ailments.IsFrozen(candidate.Start) ? 0f :
+                    GroundSpeedMps(u, Up(u.Position), candidate.Start, 1000);
+                if (!CanEscape(u.Position, u.BodyRadiusM, speed, leadMs)) return false;
+            }
+            return true;
+        }
+
+        private void CollectAttacks(in AttackArea candidate, EncounterUnit caster)
+        {
             _otherAttacks.Clear();
             _otherAttacks.AddRange(_resolvedBossAttacks);
             for (int i = 0; i < _fields.Count; i++)
@@ -180,19 +209,6 @@ namespace Cosmimera.Combat
                     u.WindupSlot != EncounterUnit.NoWindup && u.WindupEndsAtMs < candidate.End)
                     _otherAttacks.Add(PreviewAttack(u, candidate.Start));
             }
-            if (_player != null && !_player.IsDowned &&
-                !CanEscape(_playerCenter, PlayerBodyRadiusM,
-                    _playerCombatant != null && _playerCombatant.Ailments.IsFrozen(candidate.Start) ? 0f : _escapeSpeedMps,
-                    leadMs)) return false;
-            for (int i = 0; i < _units.Count; i++)
-            {
-                EncounterUnit u = _units[i];
-                if (!u.IsActive || u.Side != EncounterSide.Player) continue;
-                float speed = u.Combatant.Ailments.IsFrozen(candidate.Start) ? 0f :
-                    GroundSpeedMps(u, Up(u.Position), candidate.Start, 1000);
-                if (!CanEscape(u.Position, u.BodyRadiusM, speed, leadMs)) return false;
-            }
-            return true;
         }
 
         private ulong Coverage(in AttackArea area, int count, float radius)
@@ -229,10 +245,31 @@ namespace Cosmimera.Combat
                 if (!threatened) return true;
             }
 
+            int count = SampleRefuges(position, radius, math.min(speed * (leadMs * 0.001f), math.PI * _planet.Radius), room);
+            ulong covered = Coverage(_proposedClosure, count, radius);
+            if (covered == 0) return true;
+            _windows.Clear();
+            for (int i = 0; i < _otherAttacks.Count; i++)
+            {
+                AttackArea a = _otherAttacks[i];
+                ulong mask = Coverage(a, count, radius);
+                if (mask != 0) _windows.Add(new HazardAttackWindow("active", a.Rift == null && !a.Bomb ?
+                    HazardWindowSource.BossAttack : HazardWindowSource.TerrainHazard, a.Start, a.Start, a.End, mask));
+            }
+            var attack = new HazardAttackWindow("candidate", HazardWindowSource.TerrainHazard,
+                _proposedClosure.Start - leadMs, _proposedClosure.Start, _proposedClosure.End, covered);
+            ulong zones = (1UL << count) - 1;
+            return HazardCycleReachabilityRules.EvaluateCombinedReachability(zones, 0, _windows, attack,
+                int.MaxValue, leadMs, zones).IsSolvable;
+        }
+
+        private int SampleRefuges(float3 position, float radius, float budget, int room)
+        {
+            float3 up = Up(position);
             // Check swept ground paths, not just endpoints across a thin wall or height discontinuity.
             _refuges[0] = position;
             int count = 1;
-            float budget = math.min(speed * (leadMs * 0.001f), math.PI * _planet.Radius);
+
             PlanetFrame frame = PlanetFrame.FromUp(up);
             for (int i = 0; i < 8 && budget > 0f; i++)
             {
@@ -262,21 +299,7 @@ namespace Cosmimera.Combat
                 }
             }
 
-            ulong covered = Coverage(_proposedClosure, count, radius);
-            if (covered == 0) return true;
-            _windows.Clear();
-            for (int i = 0; i < _otherAttacks.Count; i++)
-            {
-                AttackArea a = _otherAttacks[i];
-                ulong mask = Coverage(a, count, radius);
-                if (mask != 0) _windows.Add(new HazardAttackWindow("active", a.Rift == null && !a.Bomb ?
-                    HazardWindowSource.BossAttack : HazardWindowSource.TerrainHazard, a.Start, a.Start, a.End, mask));
-            }
-            var attack = new HazardAttackWindow("candidate", HazardWindowSource.TerrainHazard,
-                _proposedClosure.Start - leadMs, _proposedClosure.Start, _proposedClosure.End, covered);
-            ulong zones = (1UL << count) - 1;
-            return HazardCycleReachabilityRules.EvaluateCombinedReachability(zones, 0, _windows, attack,
-                int.MaxValue, leadMs, zones).IsSolvable;
+            return count;
         }
     }
 }

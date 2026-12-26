@@ -198,6 +198,119 @@ namespace Cosmimera.Combat.Tests
             e.WarnDungeonRoom(d.BossRoom, arena, 3500, 1500, 2000, PlanetSize.Planet);
             e.Tick(5000, Dt, _planet.ToWorld(arena, 0), Free, -1);
             Assert.That(e.DungeonIce?.Kind, Is.EqualTo(kind));
+            Assert.That(e.DungeonRefuge.HasValue, Is.True);
+            var destination = e.DungeonRefuge.Value;
+            Assert.That(g.RoomAt(_planet.ToDirection(destination)), Is.EqualTo(d.BossRoom));
+            Assert.That(math.distance(destination, _planet.ToWorld(arena, 0)), Is.GreaterThan(Encounter.DungeonPulseRadius));
+            e.SetHazardNavigation(null, false, 5f);
+            Assert.That(e.DungeonRefuge, Is.Null);
+        }
+
+        [Test]
+        public void Sea_currents_leave_the_arena_threshold_calm()
+        {
+            var d = RoomDungeonPlanner.Generate(42, "deep_sea", PlanetSize.Supergiant,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" });
+            var g = RoomDungeonGeometry.Build(d, R, AtMeters(0));
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            e.SetHazardNavigation(g, false, 5f);
+            float3 dir = math.normalize(math.lerp(g.ArenaGate, g.RoomCenter(d.BossRoom), 0.02f));
+            Assert.That(g.RoomAt(dir), Is.EqualTo(d.BossRoom));
+            e.WarnDungeonRoom(d.BossRoom, dir, 0, 1500, 2000, PlanetSize.Planet);
+            Assert.That(e.DungeonDepthCue, Is.Zero);
+            Assert.IsFalse(e.TryDungeonPulse(out _, out _, out _));
+        }
+
+        [Test]
+        public void Mine_only_barricades_a_loop_while_guard_and_return_remain_reachable()
+        {
+            int loops = 0;
+            for (ulong seed = 1; seed <= 24; seed++)
+            {
+                var d = RoomDungeonPlanner.Generate(seed, "cave", PlanetSize.Supergiant,
+                    new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" });
+                var g = RoomDungeonGeometry.Build(d, R, AtMeters(0));
+                var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+                e.SetHazardNavigation(g, true, 5f);
+                if (e.OreGate is not float3 gate) continue;
+                loops++;
+                Assert.IsTrue(e.HazardBlocksDoor(gate));
+                for (int room = 0; room < d.Rooms.Count; room++)
+                {
+                    if (room == d.BossRoom) continue;
+                    Assert.IsTrue(g.TryRoute(room, d.GuardRoom, true, null, out _, doorBlocked: e.HazardBlocksDoor));
+                    Assert.IsTrue(g.TryRoute(room, d.EntranceRoom, true, null, out _, doorBlocked: e.HazardBlocksDoor));
+                }
+                e.SetHazardNavigation(null, false, 5f);
+                Assert.IsNull(e.OreGate);
+            }
+            Assert.Positive(loops);
+        }
+
+        [Test]
+        public void Mine_support_opens_only_after_two_heavy_hits_and_a_complete_warning()
+        {
+            for (ulong seed = 1; seed <= 24; seed++)
+            {
+                var d = RoomDungeonPlanner.Generate(seed, "cave", PlanetSize.Supergiant,
+                    new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" });
+                var g = RoomDungeonGeometry.Build(d, R, AtMeters(0));
+                var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+                e.SetHazardNavigation(g, true, 5f);
+                if (e.OreGate is not float3 gate) continue;
+                int room = g.RoomAt(gate);
+                float3 site = math.normalize(math.lerp(gate, g.RoomCenter(room), 0.45f));
+                float3 east = PlanetFrame.FromUp(site).East;
+                for (int n = 0; n < 2; n++)
+                {
+                    var caster = e.AddCreature(EncounterSide.Player, Creature("m" + n, Move("slam", 300, 5000, 0)), null,
+                        math.normalize(site - east / R), 30);
+                    e.Field(caster.Id, math.normalize(site - east / R), false, 0);
+                    caster.Combatant.Book.Apply("acc", 0, new EffectSpec(EffectType.AccuracyMod, false, default, 100, 0, 1), 10000, 0);
+                    float3 casterUp = _planet.ToDirection(caster.Position);
+                    caster.Forward = math.normalize(east - casterUp * math.dot(east, casterUp));
+                    var target = e.AddWildT(Creature("t" + n, Move("tap", 1, 5000, 0)), null, site, 1);
+                    Assert.IsTrue(e.TryDirectCast(caster.Id, 0, target.Id, 0));
+                    Assert.IsTrue(Has(e, EncounterEventKind.Hit, caster.Id, target.Id));
+                    Assert.AreEqual(n == 1, e.TryDungeonPulse(out _, out _, out _));
+                    Assert.IsTrue(e.OreGate.HasValue);
+                }
+                float3 feet = _planet.ToWorld(g.RoomCenter(room), 0);
+                e.Tick(QuakeSchedule.BombWarningMs - 1, Dt, feet, Free, CombatAi.NoTarget);
+                Assert.IsTrue(e.OreGate.HasValue);
+                e.Tick(QuakeSchedule.BombWarningMs, Dt, feet, Free, CombatAi.NoTarget);
+                Assert.IsNull(e.OreGate);
+                Assert.IsFalse(e.HazardBlocksDoor(gate));
+                return;
+            }
+            Assert.Fail("No loop generated");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Rainforest_only_dry_spans_burn_without_an_active_room_warning(bool wet)
+        {
+            var d = RoomDungeonPlanner.GenerateSurfaceMaze(42, "rainforest", PlanetSize.Supergiant,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" }, 20f);
+            var g = RoomDungeonGeometry.Build(d, R, AtMeters(0), 20f);
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            e.SetHazardNavigation(g, false, 5f);
+            Assert.Throws<ContractException>(() => Encounter.RoomFeatureCenter(null, 0));
+            Assert.Throws<ContractException>(() => Encounter.RoomFeatureCenter(g, -1));
+            float3 center = Encounter.RoomFeatureCenter(g, d.BossRoom);
+            Assert.AreEqual(d.BossRoom, g.RoomAt(center));
+            if (wet) e.SetWeather(WeatherProfiles.For(WeatherKind.Rain));
+            var fire = Move("burn", 1, 5000, 0);
+            fire.Set(Element.Fire, MoveKind.Damage, 1, null, 0, 0, 5000, 100, RangeClass.Melee,
+                MoveShape.Burst, 4000, MoveMovement.None, BurstOrigin.Caster);
+            var caster = e.AddCreature(EncounterSide.Player, Creature("caster", fire), null, center, 30);
+            e.Field(caster.Id, center, false, 0);
+            Assert.IsFalse(e.VineCut(d.BossRoom));
+            Assert.IsTrue(e.TryDirectCast(caster.Id, 0, CombatAi.NoTarget, 0));
+            Assert.AreEqual(!wet, e.VineCut(d.BossRoom));
+            Assert.IsFalse(e.VineCut(d.EntranceRoom));
+            e.SetHazardNavigation(null, false, 5f);
+            Assert.IsFalse(e.VineCut(d.BossRoom));
         }
 
         [Test]
@@ -234,6 +347,82 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
+        public void Crater_boss_landing_a_heavy_windup_telegraphs_an_eruption_at_the_hit()
+        {
+            var d = RoomDungeonPlanner.GenerateSurfaceMaze(42, "volcano", PlanetSize.Planet,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" }, 20f);
+            var g = RoomDungeonGeometry.Build(d, R, AtMeters(0), 20f);
+            float3 arena = g.RoomCenter(d.BossRoom);
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            var ally = e.AddCreature(EncounterSide.Player, Creature("a", Move("tap", 1, 5000, 0)), null, arena, 30);
+            var boss = e.AddBossT(Creature("b", Move("slam", 400, 5000, 1600), Habit.Aggressive),
+                null, math.normalize(arena + PlanetFrame.FromUp(arena).East * (2f / R)), 30);
+            e.Field(ally.Id, arena, false, 0);
+            boss.Combatant.Book.Apply("acc", 0, new EffectSpec(EffectType.AccuracyMod, false, default, 100, 0, 1), 10000, 0);
+            e.SetHazardNavigation(g, false, 5f);
+            for (long t = Dt; t <= 5000; t += Dt)
+            {
+                e.Tick(t, Dt, _planet.ToWorld(arena, 0f), Free, ally.Id);
+                if (!Has(e, EncounterEventKind.Hit, boss.Id, ally.Id)) continue;
+                Assert.GreaterOrEqual(DamageFrom(e, boss.Id, ally.Id) * 1000, ally.Combatant.MaxHp * DamageModel.HeavyImpactPermille);
+                Assert.IsTrue(e.TryDungeonPulse(out float3 impact, out float progress, out _));
+                Assert.AreEqual(0f, progress);
+                Assert.Less(math.distance(impact, ally.Position), Encounter.DungeonPulseRadius);
+                return;
+            }
+            Assert.Fail($"Boss did not connect. Engaged={boss.Engaged}, windup={boss.WindupSlot}, distance={math.distance(boss.Position, ally.Position)}");
+        }
+
+        [Test]
+        public void Crater_boss_heavy_hit_during_a_pulse_gets_a_new_full_warning()
+        {
+            var d = RoomDungeonPlanner.GenerateSurfaceMaze(42, "volcano", PlanetSize.Planet,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" }, 20f);
+            var g = RoomDungeonGeometry.Build(d, R, AtMeters(0), 20f);
+            float3 arena = g.RoomCenter(d.BossRoom);
+            float3 feet = _planet.ToWorld(arena, 0);
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            e.SetHazardNavigation(g, false, 5f);
+            e.WarnDungeonRoom(d.BossRoom, arena, 0, 1500, 2000, PlanetSize.Planet);
+            e.Tick(1500, Dt, feet, Free, CombatAi.NoTarget);
+            var boss = e.AddBossT(Creature("b", Move("slam", 100, 60000, 0)), null,
+                math.normalize(arena + PlanetFrame.FromUp(arena).East * (2f / R)), 30);
+            // Supply a resolved heavy hit. Wild targeting and accuracy are independent of eruption scheduling.
+            e.DungeonImpact(boss.Id, feet, 150, 1000, 100, false, false, 1550);
+            e.Tick(1550, Dt, feet, Free, CombatAi.NoTarget);
+            Assert.IsTrue(e.TryDungeonPulse(out _, out float active, out _));
+            Assert.AreEqual(1f, active);
+            e.Tick(3500, Dt, feet, Free, CombatAi.NoTarget);
+            Assert.IsTrue(e.TryDungeonPulse(out _, out float progress, out _));
+            Assert.AreEqual(0f, progress);
+            e.Tick(3500 + QuakeSchedule.ForeshockMs / 2, Dt, feet, Free, CombatAi.NoTarget);
+            Assert.IsTrue(e.TryDungeonPulse(out _, out progress, out _));
+            Assert.AreEqual(0.5f, progress);
+        }
+
+        [Test]
+        public void Ice_fissure_returns_player_to_the_previewed_stable_footing()
+        {
+            var d = RoomDungeonPlanner.GenerateSurfaceMaze(42, "ice_cap", PlanetSize.Supergiant,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" }, 20f);
+            var g = RoomDungeonGeometry.Build(d, R, AtMeters(0), 20f);
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            e.AttachPlayer(new PlayerVitals(new PlayerVitalsConfig(1000, 600, 400, 800)), 100, 100);
+            e.SetHazardNavigation(g, false, 5f);
+            float3 arena = g.RoomCenter(d.BossRoom);
+            float3 feet = _planet.ToWorld(arena, 0f);
+            e.WarnDungeonRoom(d.BossRoom, arena, 3500, 1500, 2000, PlanetSize.Planet);
+            e.Tick(4500, Dt, feet, Free, CombatAi.NoTarget);
+            Assert.IsTrue(e.DungeonRefuge.HasValue);
+            float3 target = e.DungeonRefuge.Value;
+            Assert.AreEqual(float3.zero, e.PlayerPush);
+            e.Tick(5000, Dt, feet, Free, CombatAi.NoTarget);
+            Assert.Less(math.distance(feet + e.PlayerPush, target), 0.01f);
+            e.Tick(5050, Dt, target, Free, CombatAi.NoTarget);
+            Assert.AreEqual(float3.zero, e.PlayerPush);
+        }
+
+        [Test]
         public void Water_cools_lava_until_a_heavy_hit_breaks_the_crust()
         {
             var d = RoomDungeonPlanner.GenerateSurfaceMaze(42, "volcano", PlanetSize.Planet,
@@ -245,6 +434,7 @@ namespace Cosmimera.Combat.Tests
             e.WarnDungeonRoom(d.BossRoom, arena, 0, 1500, 2000, PlanetSize.Planet);
             e.Tick(1500, Dt, _planet.ToWorld(arena, 0), Free, CombatAi.NoTarget);
             Assert.That(e.TryDungeonPulse(out _, out _, out bool safe) && !safe, Is.True);
+            Assert.That(e.DungeonRefuge.HasValue, Is.True);
             var water = Move("water", 1, 5000, 0);
             water.Set(Element.Water, MoveKind.Damage, 1, null, 0, 0, 5000, 100, RangeClass.Melee,
                 MoveShape.Burst, 4000, MoveMovement.None, BurstOrigin.Caster);
