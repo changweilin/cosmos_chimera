@@ -172,6 +172,7 @@ namespace Cosmimera.Bootstrap.Tests
                             // casting geometry shadows onto the same pixels.
                             var forest = new ForestFloor(Season.Summer);
                             Vector4 previousPlayer = Shader.GetGlobalVector("_CosmiPlayer");
+                            Vector4 previousWind = Shader.GetGlobalVector("_CosmiWind");
                             try
                             {
                                 camera.transform.position = clearing + frame.Up * 2.8f + new float3(0f, 0f, 6.5f);
@@ -184,11 +185,15 @@ namespace Cosmimera.Bootstrap.Tests
                                 CapturePoolMotion(camera, feet, frame);
                                 forest.Add(1, clearing + new float3(0f, 1.8f, 1.3f), ScatterShape.Tree, 4f, false);
                                 forest.Refresh(clearing, in _planet);
+                                Shader.SetGlobalVector("_CosmiWind", Vector4.zero);
                                 ScatterFieldTests.Shoot(camera, "Logs/front-pools-forest.png");
+                                Shader.SetGlobalVector("_CosmiWind", new Vector4(1f, 0.33f, 9f, 1.57f));
+                                ScatterFieldTests.Shoot(camera, "Logs/front-pools-gust.png");
                             }
                             finally
                             {
                                 forest.Release();
+                                Shader.SetGlobalVector("_CosmiWind", previousWind);
                                 Shader.SetGlobalVector("_CosmiPlayer", previousPlayer);
                                 camera.transform.position = clearing + frame.Up * 2f + new float3(0f, 0f, 12f);
                                 camera.transform.LookAt(clearing - frame.Up * 1.5f, frame.Up);

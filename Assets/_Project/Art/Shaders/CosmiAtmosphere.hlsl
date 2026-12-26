@@ -268,8 +268,11 @@ float CosmiCloudDensity(float3 up)
 {
     float cell = max(_CosmiCloud.w, 1.0);
     float3 p = up * (_CosmiPlanet.w / cell) + CosmiCloudDrift();
-    float n = CosmiFbm2(p);
     float edge = 1.0 - _CosmiCloud.x;
+    // The fine octave adds [0, 0.35]. Once opaque, neither it nor a cyclone can increase density.
+    float n = CosmiNoise(p) * 0.65;
+    UNITY_BRANCH if (n < edge + 0.08)
+        n += CosmiNoise(p * 2.13 + 17.0) * 0.35;
     float d = smoothstep(edge - 0.08, edge + 0.08, n);
     return (_CosmiVortexCount > 0.5 && _CosmiVortexB[0].w >= 2.5)
         ? max(d, CosmiCycloneCloud(up) * smoothstep(0.3, 0.6, n + 0.25))
@@ -495,20 +498,29 @@ half3 CosmiFogColor(float3 viewDir, half3 fogColor, float3 sunDir)
 half3 CosmiRainCurtain(half3 color, float3 ray, float dist)
 {
     float rain = smoothstep(0.24, 0.92, _CosmiWeatherActive.x);
-    if (rain <= 0.0 || _CosmiPlanet.w <= 0.0 || _CosmiUnderwater.x > 0.0 || dist < 24.0)
-        return color;
-    float cell = max(32.0, _CosmiCloud.w);
-    float3 up = CosmiUp(_WorldSpaceCameraPos);
-    float elevation = dot(ray, up);
-    float height = elevation * cell;
-    float3 sampleWS = _WorldSpaceCameraPos + (ray - elevation * up) * cell;
-    // Trace the streak back upwind to its parent cloud.
-    sampleWS -= CosmiWindDir(up) * (cell * 0.6 - height) * saturate(_CosmiWind.x * 0.18);
-    float3 p = CosmiUp(sampleWS) * (_CosmiPlanet.w / cell) + CosmiCloudDrift();
-    float shaft = smoothstep(0.28, 0.59, CosmiNoise(p * 3.6));
-    float threads = CosmiNoise(p * 41.0 + up * (height * 0.05 + _Time.y * 1.2));
-    float veil = rain * shaft * (0.54 + 0.43 * threads) * smoothstep(24.0, cell, dist)
-        * (1.0 - smoothstep(0.32, 0.61, elevation));
+    float veil = 0.0;
+    UNITY_BRANCH if (rain > 0.0 && _CosmiPlanet.w > 0.0 && _CosmiUnderwater.x <= 0.0 && dist > 24.0)
+    {
+        float3 up = CosmiUp(_WorldSpaceCameraPos);
+        float elevation = dot(ray, up);
+        // Above the curtain or outside the shaft the veil is exactly zero.
+        UNITY_BRANCH if (elevation < 0.61)
+        {
+            float cell = max(32.0, _CosmiCloud.w);
+            float height = elevation * cell;
+            float3 sampleWS = _WorldSpaceCameraPos + (ray - elevation * up) * cell;
+            // Trace the streak back upwind to its parent cloud.
+            sampleWS -= CosmiWindDir(up) * (cell * 0.6 - height) * saturate(_CosmiWind.x * 0.18);
+            float3 p = CosmiUp(sampleWS) * (_CosmiPlanet.w / cell) + CosmiCloudDrift();
+            float shaft = smoothstep(0.28, 0.59, CosmiNoise(p * 3.6));
+            UNITY_BRANCH if (shaft > 0.0)
+            {
+                float threads = CosmiNoise(p * 41.0 + up * (height * 0.05 + _Time.y * 1.2));
+                veil = rain * shaft * (0.54 + 0.43 * threads) * smoothstep(24.0, cell, dist)
+                    * (1.0 - smoothstep(0.32, 0.61, elevation));
+            }
+        }
+    }
     return lerp(color, _CosmiSkyHorizon.rgb * half3(0.31, 0.43, 0.63), veil);
 }
 

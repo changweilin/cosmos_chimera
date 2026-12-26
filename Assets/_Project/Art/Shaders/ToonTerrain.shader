@@ -596,7 +596,7 @@ Shader "Cosmimera/ToonTerrain"
                 return lerp(ground, ice, mask);
             }
 
-            float4 _CosmiPoolPose[15];
+            float4 _CosmiPoolPose[19];
             float _CosmiPoolPoseValid;
 
             // Project the segment onto the plane perpendicular to the unit reflection ray.
@@ -620,6 +620,10 @@ Shader "Cosmimera/ToonTerrain"
                     edge = min(edge, PoolBone(ws, ray, i, i + 1, i < 9 ? 0.078 : 0.102));
                     edge = min(edge, PoolBone(ws, ray, i + 1, i + 2, i < 9 ? 0.057 : 0.073));
                 }
+                edge = min(edge, PoolBone(ws, ray, 5, 15, 0.045));
+                edge = min(edge, PoolBone(ws, ray, 8, 16, 0.045));
+                edge = min(edge, PoolBone(ws, ray, 11, 17, 0.063));
+                edge = min(edge, PoolBone(ws, ray, 14, 18, 0.063));
                 return edge;
             }
 
@@ -631,6 +635,14 @@ Shader "Cosmimera/ToonTerrain"
                 half2 trunk = CosmiFloorMask(ws + stepWS * 1.05);
                 float3 bough = ws + stepWS * 2.85;
                 float3 top = ws + stepWS * 4.6;
+                // Inverse sample displacement follows the canopy, leaving the bole fixed.
+                float3 wind = CosmiWindDir(up);
+                float3 rel = top - _CosmiPlanet.xyz;
+                float along = dot(rel, wind);
+                float sway = CosmiCrownSway(along, dot(rel, cross(up, wind)));
+                float3 bend = wind * (_CosmiWind.x * (0.09 + 0.21 * sway));
+                bough -= bend * 0.43;
+                top -= bend;
                 float lower = CosmiFloorMask(bough).y;
                 float crown = CosmiFloorMask(top).y;
                 float trees = smoothstep(0.42, 0.92, trunk.x) * trunk.y;
@@ -639,7 +651,8 @@ Shader "Cosmimera/ToonTerrain"
                     // World-anchored gaps keep the leaf edge stable during a camera orbit.
                     float leaves = CosmiNoise(lerp(bough, top, smoothstep(-0.15, 0.15, crown - lower)) * 3.8);
                     // Separate the low fork from the fine leaf clusters above it.
-                    float tuft = CosmiNoise(top * 8.1);
+                    float flutter = sin(_Time.y * 4.6 + along * 1.7) * _CosmiWind.x;
+                    float tuft = CosmiNoise((top + up * (0.036 * flutter)) * 8.1);
                     float fork = CosmiFloorMask(ws + stepWS * 1.95).x;
                     trees = max(trees, smoothstep(0.38, 0.85, fork) * lower * 0.87);
                     float canopy = max(lower * (0.72 + 0.23 * leaves), crown * (0.83 + 0.29 * tuft));
@@ -797,7 +810,7 @@ Shader "Cosmimera/ToonTerrain"
                     float silhouette = 0;
                     float3 toEye = _WorldSpaceCameraPos - i.positionWS;
                     float rangeSq = dot(toEye, toEye);
-                    UNITY_BRANCH if (rangeSq < 324.0)
+                    UNITY_BRANCH if (rangeSq < 324.0 && elevation > 0.03)
                     {
                         silhouette = PoolSilhouette(i.positionWS, reflected, g.up, elevation)
                             * (1.0 - smoothstep(144.0, 324.0, rangeSq));

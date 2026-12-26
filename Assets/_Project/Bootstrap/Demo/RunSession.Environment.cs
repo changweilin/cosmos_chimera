@@ -622,6 +622,9 @@ namespace Cosmimera.Bootstrap.Demo
             _rig.Character.SetJumpHeightMultiplier(ground);
             bool enforceWater = _hasOcean && (_playerWaterDepthM > 0f || _playerAltitudeM <= PlanetLook.SeaLevelM + 0.5f);
             bool canGlide = _utilities != null && FieldUtilityRules.CanGlide(_utilities);
+#if UNITY_EDITOR || COSMI_PERF
+            canGlide |= ProbeGlide;
+#endif
             _rig.Character.SetTraversalEnvelope(new TraversalEnvelope(
                 altitude.CanLiftOff,
                 altitude.MaxAltitudeM,

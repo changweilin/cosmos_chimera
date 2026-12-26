@@ -59,8 +59,11 @@ namespace Cosmimera.Bootstrap.Demo
             HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand,
             HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot,
             HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot,
+            HumanBodyBones.LeftMiddleIntermediate, HumanBodyBones.RightMiddleIntermediate,
+            HumanBodyBones.LeftToes, HumanBodyBones.RightToes,
         };
         private Transform[] _joints;
+        private float _glideReach;
         private readonly Vector4[] _pose = new Vector4[PoolBones.Length];
 
         private void BindPoolPose(Animator animator)
@@ -72,6 +75,8 @@ namespace Cosmimera.Bootstrap.Demo
             for (int i = 0; i < joints.Length; i++)
             {
                 joints[i] = animator.GetBoneTransform(PoolBones[i]);
+                // Optional digits collapse to their wrist/ankle on simpler humanoid avatars.
+                if (!joints[i] && i >= 15) joints[i] = joints[5 + (i - 15) * 3];
                 if (!joints[i]) return;
             }
             _joints = joints;
@@ -89,13 +94,48 @@ namespace Cosmimera.Bootstrap.Demo
                     Shader.SetGlobalFloat(PoseValidId, 0f);
                     return;
                 }
+            }
+
+            // The airborne clip ends after one second. Reach for the carrier while airborne,
+            // preserving Mecanim's hand twist and blending back to the landing pose.
+            _glideReach = Mathf.MoveTowards(_glideReach, _character.IsGliding ? 1f : 0f, Time.deltaTime * 6f);
+            if (_glideReach > 0f)
+            {
+                float lift = 0.08f * Mathf.Sin(Time.time * 4.2f);
+                ReachForGlider(3, -1f, lift);
+                ReachForGlider(6, 1f, lift);
+            }
+            for (int i = 0; i < _joints.Length; i++)
+            {
                 _pose[i] = _joints[i].position;
             }
             Shader.SetGlobalVectorArray(PoseId, _pose);
             Shader.SetGlobalFloat(PoseValidId, 1f);
         }
 
-        private void OnDisable() => Shader.SetGlobalFloat(PoseValidId, 0f);
+        private void ReachForGlider(int shoulder, float side, float lift)
+        {
+            Quaternion bank = Quaternion.AngleAxis(-_character.GlideBankAngleDeg, transform.forward);
+            Vector3 outward = transform.right * side;
+            Vector3 upper = bank * (transform.up + outward * (0.42f + lift) + transform.forward * 0.24f);
+            Vector3 lower = bank * (transform.up - outward * 0.12f - transform.forward * (0.18f + lift));
+            AimBone(shoulder, upper);
+            AimBone(shoulder + 1, lower);
+        }
+
+        private void AimBone(int index, Vector3 direction)
+        {
+            Transform joint = _joints[index];
+            Vector3 axis = _joints[index + 1].position - joint.position;
+            Quaternion turn = Quaternion.FromToRotation(axis, direction);
+            joint.rotation = Quaternion.Slerp(Quaternion.identity, turn, _glideReach) * joint.rotation;
+        }
+
+        private void OnDisable()
+        {
+            _glideReach = 0f;
+            Shader.SetGlobalFloat(PoseValidId, 0f);
+        }
         private Quaternion _baseVisualLocalRot;
         private bool _hasVisualChild;
         private bool _hasGliding;

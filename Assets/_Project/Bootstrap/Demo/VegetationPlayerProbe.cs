@@ -17,8 +17,16 @@ using UnityEngine.Rendering;
 
 namespace Cosmimera.Bootstrap.Demo
 {
+    public sealed partial class RunSession
+    {
+        internal PlanetRig ProbeRig => _rig;
+        internal bool ProbeGlide;
+        internal bool ProbeEnded => _ended;
+    }
+
     internal sealed class VegetationPlayerProbe : MonoBehaviour
     {
+        [SerializeField] private CharacterModelTable _models;
         [SerializeField] private Object[] _assets;
         private const string Copy = "Assets/_Project/Data/Copy/";
         private const string Shaders = "Assets/_Project/Art/Shaders/";
@@ -41,13 +49,14 @@ namespace Cosmimera.Bootstrap.Demo
         }
 #if UNITY_EDITOR
         /// <summary>Build the isolated Windows vegetation probe in batch mode.</summary>
-        /// <remarks>Pre: Windows Editor in batch mode. Post: Mono Player under Builds/V39.
+        /// <remarks>Pre: Windows Editor in batch mode. Post: Mono Player under Builds/V40.
         /// Side effects: creates a temporary scene and restores the project scripting backend.</remarks>
         public static void Build()
         {
             if (!Application.isBatchMode) throw new System.InvalidOperationException("Requires batch mode");
             var scene = UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene);
             var probe = new GameObject("Vegetation Probe").AddComponent<VegetationPlayerProbe>();
+            probe._models = UnityEditor.AssetDatabase.LoadAssetAtPath<CharacterModelTable>(CharacterModelTableBuilder.TableAssetPath);
             probe._assets = new[]
             {
                 UnityEditor.AssetDatabase.LoadMainAssetAtPath("Assets/_Project/Data/GameDatabase.asset"),
@@ -83,7 +92,7 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     scenes = new[] { path },
                     target = UnityEditor.BuildTarget.StandaloneWindows64,
-                    locationPathName = "Builds/V39/Probe.exe",
+                    locationPathName = "Builds/V40/Probe.exe",
                     extraScriptingDefines = new[] { "COSMI_PERF" },
                 });
                 if (result.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
@@ -178,18 +187,32 @@ namespace Cosmimera.Bootstrap.Demo
                 ("dense_forest", forestSeed, Season.Summer, forestDir, forestRight, false, false),
                 ("flower_meadow", meadowSeed, Season.Spring, meadowDir, meadowRight, false, false),
                 ("storm_forest", forestSeed, Season.Autumn, forestDir, forestRight, true, false),
+                ("storm_run", forestSeed, Season.Autumn, forestDir, forestRight, true, false),
                 ("high_altitude_glide", forestSeed, Season.Summer, forestDir, forestRight, false, true),
             };
             if (forestSeed == 0 || meadowSeed == 0) throw new System.InvalidOperationException("Missing benchmark biome");
-            var csv = new StringBuilder("route,frame,ms,rain,threadBytes,driveMs,toRenderMs\n");
+            const string id = "chr_amemori_sumiha";
+            var prefab = _models.FindPrefab(id);
+            if (!prefab) throw new System.InvalidOperationException(id);
+            int cycles = 1;
+            string requested = System.Environment.GetEnvironmentVariable("COSMI_CYCLES");
+            if (requested != null && (!int.TryParse(requested, out cycles) || cycles < 1 || cycles > 500))
+                throw new System.ArgumentOutOfRangeException("COSMI_CYCLES");
+            int samples = cycles * 120;
+            int weatherPeriod = cycles >= 4 && cycles % 4 == 0 ? 480 : 120;
+            int clearing = weatherPeriod == 480 ? 220 : 72;
+            var csv = new StringBuilder("route,frame,ms,rain,threadBytes,driveMs,toRenderMs,state,gliding,handAngle\n");
             foreach (var route in routes)
             {
-                var session = new GameObject($"RunV39_{preset}_{route.name}").AddComponent<RunSession>();
+                if (cycles > 1 && route.name == "flower_meadow") continue;
+                var session = new GameObject($"RunV40_{preset}_{route.name}").AddComponent<RunSession>();
+                session.ProbeGlide = route.glide;
                 session.Configure(copy, CombatBalance.FromJson(balanceJson),
                     (InputActionAsset)_assets[8],
                     (Material)_assets[9],
                     new RunSetup
                     {
+                        CharacterModelPrefab = prefab, PlayerCharacterId = id, CharacterModels = _models,
                         PlanetType = type, Seed = route.seed, Season = route.season, Radius = RadiusM, BossStage = Stage,
                         Party = party, PartyIds = Enumerable.Range(1, party.Count).ToList(),
                         PartyExp = Enumerable.Repeat(progression.XpThreshold(progression.StarterLevel), party.Count).ToList(),
@@ -244,6 +267,37 @@ namespace Cosmimera.Bootstrap.Demo
                 while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < deadline) yield return null;
                 if (!session.TerrainSettledForTests) throw new System.TimeoutException();
                 for (int i = 0; i < 60; i++) yield return null;
+                var character = session.ProbeRig.Character;
+                var animator = character.GetComponentInChildren<Animator>();
+                if (!animator || !animator.isHuman || !animator.runtimeAnimatorController ||
+                    !character.GetComponentInChildren<SkinnedMeshRenderer>())
+                    throw new System.InvalidOperationException("Missing animated player");
+                var hand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+                bool transit = route.name == "dense_forest";
+                bool run = transit || route.name == "storm_run";
+                if (route.glide && !character.TryToggleGlide()) throw new System.InvalidOperationException("Cannot deploy glider");
+                // Frame-stepped placement clears motor velocity. Keep the full humanoid graph
+                // on the route's authored clip, including the airborne state used by the glider.
+                string motion = route.glide ? "Jump" : run ? "Run" : "Idle";
+                int expected = Animator.StringToHash(motion);
+                int state = Animator.StringToHash("Base Layer." + motion);
+                if (!animator.HasState(0, state)) throw new System.InvalidOperationException(motion);
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                void Animate()
+                {
+                    animator.ResetTrigger("Defeated");
+                    animator.SetBool("IsGrounded", !route.glide);
+                    animator.SetFloat("Speed", run ? 48f : 0f);
+                    animator.Play(state, 0);
+                }
+                animator.Play(state, 0, 0f);
+                for (int i = 0; i < 60; i++)
+                {
+                    if (route.glide) session.PlaceCharacterForTests(route.dir, 14f);
+                    Animate();
+                    yield return null;
+                }
+                var angles = new float[samples];
                 var front = new int[WeatherField.AttrCount];
                 front[(int)WeatherAttr.Clouds] = 1000;
                 front[(int)WeatherAttr.Rain] = 950;
@@ -252,13 +306,13 @@ namespace Cosmimera.Bootstrap.Demo
                 var clear = WeatherDynamics.Resolve(new int[WeatherField.AttrCount]);
                 var wet = new[] { 650, 0, 0, 0 };
                 var dry = new[] { 350, 0, 0, 0 };
-                var ms = new float[120];
-                var rainLevel = new float[120];
-                var bytes = new long[120];
-                bool transit = route.name == "dense_forest";
+                var ms = new float[samples];
+                var rainLevel = new float[samples];
+                var bytes = new long[samples];
+
                 int renders = 0;
-                var drive = new double[120];
-                var render = new double[120];
+                var drive = new double[samples];
+                var render = new double[samples];
                 var timer = new System.Diagnostics.Stopwatch();
                 void Count(ScriptableRenderContext context, Camera camera)
                 {
@@ -270,25 +324,33 @@ namespace Cosmimera.Bootstrap.Demo
                 System.GC.KeepAlive(new byte[64]);
                 long previous = System.GC.GetAllocatedBytesForCurrentThread();
                 bool validCounter = previous > check;
-                for (int i = 0; i < 120; i++)
+                for (int i = 0; i < samples; i++)
                 {
                     timer.Restart();
-                    if (transit)
+                    int phase = i % 120;
+                    Animate();
+                    if (run)
                     {
-                        if (i == 10) session.PreviewClimateForTests(rain, wet, blend: true);
-                        if (i == 72) session.PreviewClimateForTests(clear, dry, blend: true);
-                        float dist = i < 60 ? i * 0.8f : (120 - i) * 0.8f;
+                        if (transit && i % weatherPeriod == 10) session.PreviewClimateForTests(rain, wet, blend: true);
+                        if (transit && i % weatherPeriod == clearing) session.PreviewClimateForTests(clear, dry, blend: true);
+                        float dist = phase < 60 ? phase * 0.8f : (120 - phase) * 0.8f;
                         float3 pdir = math.normalize(route.dir + tangent * (dist / RadiusM));
                         session.PlaceCharacterForTests(pdir, 1.0f);
                         session.AimGroundForTests(tangent, 12f, 5f);
                     }
                     else if (route.glide)
                     {
-                        session.PlaceCharacterForTests(math.normalize(route.dir + tangent * (i * 0.333f / RadiusM)), 14f);
+                        session.PlaceCharacterForTests(math.normalize(route.dir + tangent * ((i / 120 % 2 == 0 ? phase : 120 - phase) * 0.333f / RadiusM)), 14f);
                         session.AimGroundForTests(tangent, 14f, 9f);
                     }
                     drive[i] = timer.Elapsed.TotalMilliseconds;
                     yield return null;
+                    if (session.ProbeEnded || character.IsGliding != route.glide || Shader.GetGlobalFloat("_CosmiPoolPoseValid") < 0.5f)
+                        throw new System.InvalidOperationException($"Invalid pose/glide {route.name} {i}");
+                    int observed = animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+                    if (observed != expected)
+                        throw new System.InvalidOperationException($"Expected {motion}, observed {observed} on frame {i}");
+                    angles[i] = Quaternion.Angle(hand.rotation, character.transform.rotation);
                     ms[i] = Time.unscaledDeltaTime * 1000f;
                     rainLevel[i] = Shader.GetGlobalVector("_CosmiWeatherActive").x;
                     long now = System.GC.GetAllocatedBytesForCurrentThread();
@@ -296,10 +358,18 @@ namespace Cosmimera.Bootstrap.Demo
                     previous = now;
                 }
                 RenderPipelineManager.beginCameraRendering -= Count;
-                if (renders != 120 || (transit && rainLevel.Max() <= rainLevel[119]))
+                if (transit)
+                {
+                    for (int i = 0; i < samples; i += weatherPeriod)
+                        if (rainLevel[i + clearing - 1] <= rainLevel[i + 10] ||
+                            rainLevel[i + clearing - 1] <= rainLevel[i + weatherPeriod - 1] ||
+                            (weatherPeriod == 480 && rainLevel[i + weatherPeriod - 1] > 0.01f))
+                            throw new System.InvalidOperationException($"Missing weather transition at {i}");
+                }
+                if (renders != samples || (run && angles.Max() - angles.Min() < 1f))
                     throw new System.InvalidOperationException($"Invalid route {route.name}, renders {renders}");
-                for (int i = 0; i < 120; i++)
-                    csv.AppendLine(System.FormattableString.Invariant($"{route.name},{i},{ms[i]:F4},{rainLevel[i]:F3},{bytes[i]},{drive[i]:F3},{render[i]:F3}"));
+                for (int i = 0; i < samples; i++)
+                    csv.AppendLine(System.FormattableString.Invariant($"{route.name},{i},{ms[i]:F4},{rainLevel[i]:F3},{bytes[i]},{drive[i]:F3},{render[i]:F3},{motion},{route.glide},{angles[i]:F2}"));
                 File.WriteAllText("frames.csv", csv.ToString());
                 Debug.Log($"Completed {route.name}");
                 Destroy(session.gameObject);

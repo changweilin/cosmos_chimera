@@ -193,7 +193,11 @@ namespace Cosmimera.Bootstrap.Tests.PlayMode
                 Assert.That(Shader.GetGlobalFloat("_CosmiPoolPoseValid"), Is.EqualTo(1f));
                 Vector4[] pose = Shader.GetGlobalVectorArray("_CosmiPoolPose");
                 var animator = player.GetComponentInChildren<Animator>();
-                Assert.That(pose.Length, Is.EqualTo(15));
+                Assert.That(pose.Length, Is.EqualTo(19));
+                var toe = animator.GetBoneTransform(HumanBodyBones.LeftToes);
+                var finger = animator.GetBoneTransform(HumanBodyBones.RightMiddleIntermediate);
+                Assert.That((Vector3)pose[17], Is.EqualTo(toe ? toe.position : (Vector3)pose[11]));
+                Assert.That((Vector3)pose[16], Is.EqualTo(finger ? finger.position : (Vector3)pose[8]));
                 Assert.That((Vector3)pose[5], Is.EqualTo(animator.GetBoneTransform(HumanBodyBones.LeftHand).position));
                 player.GetComponent<CharacterAnimatorDriver>().enabled = false;
                 Assert.That(Shader.GetGlobalFloat("_CosmiPoolPoseValid"), Is.Zero);
