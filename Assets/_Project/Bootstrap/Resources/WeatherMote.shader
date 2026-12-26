@@ -13,6 +13,8 @@ Shader "Cosmimera/WeatherMote"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            float4 _CosmiSunDir;
+            float4 _CosmiSunDisc;
             CBUFFER_START(UnityPerMaterial)
                 float _Precipitation;
             CBUFFER_END
@@ -37,7 +39,12 @@ Shader "Cosmimera/WeatherMote"
                     float2 p = i.uv;
                     float curl = sin(p.x * 7.0 + _Time.y * 1.8) * cos(p.y * 9.0 - _Time.y);
                     radius *= 1.28 + 0.26 * curl + 0.15 * sin(p.y * 15.0 + p.x * 5.0 + _Time.y);
-                    i.color.rgb *= 0.91 + 0.11 * p.y + 0.06 * curl;
+                    float3 light = TransformWorldToViewDir(_CosmiSunDir.xyz);
+                    float facing = dot(float3(p, sqrt(saturate(1.0 - radius))), light);
+                    float crest = smoothstep(-0.12, 0.32, facing + curl * 0.16);
+                    float rim = smoothstep(0.25, 0.68, radius) * saturate(0.58 + dot(p, light.xy) - light.z);
+                    i.color.rgb *= lerp(half3(0.65, 0.78, 0.89), half3(1, 0.98, 0.93), crest * _CosmiSunDisc.a);
+                    i.color.rgb += _CosmiSunDisc.rgb * (0.42 * rim);
                 }
                 else if (_Precipitation > 1.5)
                 {

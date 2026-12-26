@@ -728,11 +728,14 @@ namespace Cosmimera.Bootstrap.Demo
             main.maxParticles = 36;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.8f, 1.3f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.22f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(1.4f, 2.2f);
+            // The circle emits radially. Its local Z points along the updraft after rotation.
+            main.startSpeed = 0f;
             main.startColor = new Color(0.8f, 1f, 0.92f, 0.72f);
             var vel = ps.velocityOverLifetime;
             vel.enabled = true;
-            vel.orbitalY = 3.2f;
+            vel.space = ParticleSystemSimulationSpace.Local;
+            vel.z = 1.55f;
+            vel.orbitalZ = 2.6f;
             var em = ps.emission;
             em.rateOverTime = 24f;
             var shape = ps.shape;
@@ -769,7 +772,7 @@ namespace Cosmimera.Bootstrap.Demo
             main.maxParticles = 48;
             main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
             main.startLifetime = new ParticleSystem.MinMaxCurve(1.1f, 1.9f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.65f, 1.35f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.92f, 1.55f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.14f, 0.48f);
             var velocity = ps.velocityOverLifetime;
             velocity.enabled = true;
@@ -781,7 +784,7 @@ namespace Cosmimera.Bootstrap.Demo
             curl.strength = 0.36f;
             curl.frequency = 0.8f;
             curl.scrollSpeed = 0.45f;
-            main.startColor = new Color(0.92f, 0.96f, 1f, 0.48f);
+            main.startColor = new Color(0.98f, 0.99f, 1f, 0.42f);
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Sphere;
             shape.radius = 1.4f;

@@ -494,19 +494,36 @@ half3 CosmiFogColor(float3 viewDir, half3 fogColor, float3 sunDir)
 
 #include "CosmiVolumetric.hlsl"
 
-// Sample the same rain shaft on sky and scenery. The near ramp keeps the combat space clear.
-half3 CosmiRainCurtain(half3 color, float3 ray, float dist)
+// Share shafts and drifting snow banks across sky and scenery, outside the combat space.
+half3 CosmiPrecipitation(half3 color, float3 ray, float dist)
 {
     float rain = smoothstep(0.24, 0.92, _CosmiWeatherActive.x);
-    float veil = 0.0;
-    UNITY_BRANCH if (rain > 0.0 && _CosmiPlanet.w > 0.0 && _CosmiUnderwater.x <= 0.0 && dist > 24.0)
+    float snow = smoothstep(0.08, 0.95, _CosmiWeatherActive.y);
+    if (rain + snow <= 0.0 || _CosmiPlanet.w <= 0.0 || _CosmiUnderwater.x > 0.0 || dist <= 16.0)
+        return color;
+
+    float3 up = CosmiUp(_WorldSpaceCameraPos);
+    float elevation = dot(ray, up);
+    float cell = max(32.0, _CosmiCloud.w);
+    UNITY_BRANCH if (snow > 0.0 && elevation < 0.72)
     {
-        float3 up = CosmiUp(_WorldSpaceCameraPos);
-        float elevation = dot(ray, up);
+        // Compress vertically so wind carries long, low folds across the skyline.
+        float3 bank = (_WorldSpaceCameraPos - _CosmiPlanet.xyz) / cell + ray;
+        bank += up * (elevation * 2.4 + _Time.y * 0.035) + CosmiCloudDrift();
+        bank -= CosmiWindDir(up) * (0.18 * sin(_Time.y * 0.45 + elevation * 6.0) * saturate(_CosmiWind.x));
+        float folds = CosmiNoise(bank * 3.2);
+        float wisp = CosmiNoise(bank * 8.0 + up * (folds + _Time.y * 0.13));
+        float depth = smoothstep(16.0, cell * 0.85, dist) * (1.0 - smoothstep(0.06, 0.72, abs(elevation)));
+        half3 ice = lerp(_CosmiSkyZenith.rgb, _CosmiSkyHorizon.rgb, 0.46) * half3(0.72, 0.89, 1.12);
+        color = lerp(color, ice + _CosmiSunDisc.rgb * (0.09 * wisp),
+            snow * depth * (0.26 + 0.48 * smoothstep(0.29, 0.76, folds * 0.7 + wisp * 0.3)));
+    }
+    float veil = 0.0;
+    UNITY_BRANCH if (rain > 0.0 && dist > 24.0)
+    {
         // Above the curtain or outside the shaft the veil is exactly zero.
         UNITY_BRANCH if (elevation < 0.61)
         {
-            float cell = max(32.0, _CosmiCloud.w);
             float height = elevation * cell;
             float3 sampleWS = _WorldSpaceCameraPos + (ray - elevation * up) * cell;
             // Trace the streak back upwind to its parent cloud.
@@ -560,7 +577,7 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
 #if defined(FOG_LINEAR) || defined(FOG_EXP) || defined(FOG_EXP2)
     color = lerp(fogColor, color, ComputeFogIntensity(fogFactor));
 #endif
-    return CosmiRainCurtain(color, viewDir, dist);
+    return CosmiPrecipitation(color, viewDir, dist);
 }
 
 #endif

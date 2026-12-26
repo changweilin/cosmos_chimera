@@ -71,6 +71,37 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        [Test]
+        public void Snow_drifts_downwind_without_tilting_the_emission_plane()
+        {
+            var frame = PlanetFrame.FromUp(new float3(1f, 0f, 0f));
+            var view = new LocalWeatherView(_root.transform);
+            try
+            {
+                var snow = _root.transform.Find("Local weather/Snow").GetComponent<ParticleSystem>();
+                var vec = new int[WeatherField.AttrCount];
+                vec[(int)WeatherAttr.Clouds] = vec[(int)WeatherAttr.Snow] = 950;
+                foreach (int wind in new[] { 850, 0 })
+                {
+                    vec[(int)WeatherAttr.Wind] = wind;
+                    view.Apply(_planet.ToWorld(frame.Up, 0f), frame, WeatherDynamics.Resolve(vec),
+                        false, frame.North, 0.8f, false, false);
+                    Assert.That(snow.isEmitting, Is.True);
+                    Assert.That(Vector3.Dot(snow.transform.forward, -frame.Up), Is.GreaterThan(0.999f));
+                    var velocity = snow.velocityOverLifetime;
+                    Assert.That(velocity.enabled, Is.True);
+                    Assert.That(velocity.space, Is.EqualTo(ParticleSystemSimulationSpace.Local));
+                    float drift = Vector3.Dot(snow.transform.right, frame.North) * velocity.x.constant;
+                    if (wind == 0) Assert.That(drift, Is.Zero);
+                    else Assert.That(drift, Is.Positive);
+                }
+            }
+            finally
+            {
+                view.Dispose();
+            }
+        }
+
         [UnityTest]
         public IEnumerator Capture_element_surfaces_in_weather_when_requested()
         {

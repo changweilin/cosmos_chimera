@@ -284,7 +284,7 @@ Shader "Cosmimera/ToonSky"
                     col += spectrum * visibility * (0.33 - 0.12 * cloudD);
                 }
                 col = SilentCanopyArcs(dir, up, e, cloudD, col);
-                return half4(CosmiRainCurtain(col, dir, 1e5), 1);
+                return half4(CosmiPrecipitation(col, dir, 1e5), 1);
             }
             ENDHLSL
         }

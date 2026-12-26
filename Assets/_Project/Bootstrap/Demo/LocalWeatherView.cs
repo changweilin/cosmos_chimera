@@ -610,7 +610,7 @@ namespace Cosmimera.Bootstrap.Demo
 
 
             Set(_rain, rain * (250f + 260f * thunder), 8f, 0.16f + 0.26f * math.max(thunder, wind), -1f);
-            Set(_snow, snow * 84f, 5f, 0.62f, -1f);
+            SetDrift(_snow, snow * 104f, 5f, wind * (1.6f + 1.2f * gust));
             Set(_dust, sand * 80f, 3f, 1f, -0.24f);
             // Volcanic ground keeps its light ash fall in any weather; an ash-fall phenomenon thickens it.
             Set(_ash, (volcanic ? 34f : 0f) + ash * 120f, 5f, 0.36f, -1f);
