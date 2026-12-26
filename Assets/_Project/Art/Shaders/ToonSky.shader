@@ -258,7 +258,20 @@ Shader "Cosmimera/ToonSky"
                             shoulder = lerp(shoulder, 0.25 * rounded * (1.0 - d), crown);
                             cloud *= 0.76 + 0.14 * rounded + 0.15 * billow;
                         }
-                        cloud *= 1.0 - rain * (0.36 - 0.23 * crest);
+                        // In a closed deck the silhouette no longer describes the light.
+                        // Break the underside into overlapping blue shelves and sunlit lips.
+                        UNITY_BRANCH if (rain > 0.0)
+                        {
+                            float relief = billow;
+                            if (_CosmiSkyMotion.z > 0.0)
+                                relief += 0.32 * (CosmiNoise((cell + drift) * 13.0 + billow) - 0.5);
+                            float shelf = smoothstep(0.38, 0.49, relief);
+                            float gap = smoothstep(0.58, 0.70, relief);
+                            float lip = saturate(1.0 - abs(relief - 0.63) * 16.0);
+                            half3 shadow = half3(0.18, 0.29, 0.49) + shelf * half3(0.21, 0.23, 0.22);
+                            cloud *= lerp(1.0, lerp(shadow, half3(0.84, 0.87, 0.96), gap), rain);
+                            cloud += rain * lip * _CosmiSunDisc.rgb * (0.035 + 0.16 * toSun);
+                        }
                         float rim = smoothstep(0.22, 0.58, shoulder + (1.0 - d) * 0.55);
                         cloud += _CosmiSunDisc.rgb * rim * (0.12 + 0.95 * pow(toSun, 9.0));
                         if (_CosmiSkyMotion.z > 0.0)

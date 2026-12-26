@@ -527,14 +527,19 @@ half3 CosmiPrecipitation(half3 color, float3 ray, float dist)
             float height = elevation * cell;
             float3 sampleWS = _WorldSpaceCameraPos + (ray - elevation * up) * cell;
             // Trace the streak back upwind to its parent cloud.
-            sampleWS -= CosmiWindDir(up) * (cell * 0.6 - height) * saturate(_CosmiWind.x * 0.18);
+            float3 wind = CosmiWindDir(up);
+            sampleWS -= wind * (cell * 0.6 - height) * saturate(_CosmiWind.x * 0.36);
             float3 p = CosmiUp(sampleWS) * (_CosmiPlanet.w / cell) + CosmiCloudDrift();
-            float shaft = smoothstep(0.28, 0.59, CosmiNoise(p * 3.6));
+            float bank = CosmiNoise(p * 3.6);
+            float shaft = smoothstep(0.28, 0.59, bank);
             UNITY_BRANCH if (shaft > 0.0)
             {
                 float threads = CosmiNoise(p * 41.0 + up * (height * 0.05 + _Time.y * 1.2));
-                veil = rain * shaft * (0.54 + 0.43 * threads) * smoothstep(24.0, cell, dist)
-                    * (1.0 - smoothstep(0.32, 0.61, elevation));
+                // Low scud breaks up the foot of each shaft without moving its cloud anchor.
+                float scud = CosmiNoise(p * 9.0 + up * (elevation * 7.0 + _Time.y * 0.21) + bank);
+                float curtain = smoothstep(0.26, 0.68, scud * 0.62 + bank * 0.38);
+                veil = rain * shaft * (0.24 + 0.48 * curtain + 0.26 * threads) * smoothstep(24.0, cell, dist)
+                    * (1.0 - smoothstep(0.16 + 0.18 * scud, 0.61, elevation));
             }
         }
     }
