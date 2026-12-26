@@ -113,7 +113,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            float massKg = ObjectImpulse.MassKg(c.Composition, c.VolumeL);
+            float massKg = ObjectMassKg(c);
             float3 impulse = ImpulseFor(ev, c, source, massKg);
             if (math.lengthsq(impulse) == 0f)
             {
@@ -136,7 +136,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            float massKg = ObjectImpulse.MassKg(c.Composition, c.VolumeL);
+            float massKg = ObjectMassKg(c);
             float3 impulse = TryCasterPosition(ev.SourceId, out float3 source) ? ImpulseFor(ev, c, source, massKg) : float3.zero;
             GameObject woken = _objectPhysics.WokenRoot(ev.ObjectId);
             GameObject root = ObjectRoot(ev.ObjectId);
@@ -146,6 +146,13 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 Destroy(root);
             }
+        }
+
+        private float ObjectMassKg(in DestructibleCandidate c)
+        {
+            float massKg = ObjectImpulse.MassKg(c.Composition, c.VolumeL);
+            int index = _objectTable?.IndexOf(c.Id) ?? -1;
+            return index >= 0 ? massKg * _objectTable.MassMultiplier(index) : massKg;
         }
 
         private float3 ImpulseFor(in ObjectEvent ev, in DestructibleCandidate c, float3 source, float massKg)

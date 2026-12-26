@@ -51,6 +51,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<SparkSlot> _sparks = new List<SparkSlot>(MaxSparkObjects);
         private readonly ParticleSystem _shatterBurst;
         private readonly ParticleSystem _steamBurst;
+        private readonly ParticleSystem _soilBurst;
         private readonly ParticleSystem _splashBurst;
         private readonly ParticleSystem _gustBurst;
         private readonly ParticleSystem _prismBurst;
@@ -71,6 +72,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             _shatterBurst = CreateBurst("ShatterBurst", new Color(0.75f, 0.96f, 1f, 0.95f), 0.22f, 7f, 0.55f, 24);
             _steamBurst = CreateBurst("MeltSteamBurst", new Color(0.92f, 0.97f, 1f, 0.72f), 0.75f, 2.4f, 1.3f, 20);
+            _soilBurst = CreateBurst("SoilBurst", new Color(0.46f, 0.28f, 0.14f, 0.94f), 0.23f, 3f, 0.55f, 18);
             _splashBurst = CreateBurst("WaterSplashBurst", new Color(0.32f, 0.72f, 1f, 0.85f), 0.18f, 4.5f, 0.55f, 18);
             _gustBurst = CreateBurst("GustWindBurst", new Color(0.72f, 0.98f, 0.8f, 0.7f), 0.34f, 6.5f, 0.45f, 18);
             _prismBurst = CreateBurst("PrismLightBurst", new Color(1f, 0.96f, 0.62f, 0.95f), 0.28f, 5.5f, 0.42f, 16);
@@ -121,6 +123,11 @@ namespace Cosmimera.Bootstrap.Demo
             if ((reactions & ObjectReaction.Gust) != 0)
             {
                 EmitBurst(_gustBurst, center, orient, 16);
+            }
+
+            if ((reactions & (ObjectReaction.MudCoated | ObjectReaction.Buried)) != 0)
+            {
+                EmitBurst(_soilBurst, center, orient, 16);
             }
 
             if ((reactions & ObjectReaction.Wetted) != 0)

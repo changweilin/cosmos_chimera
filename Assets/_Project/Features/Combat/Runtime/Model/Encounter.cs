@@ -1622,6 +1622,10 @@ namespace Cosmimera.Combat
         private Func<float3, float3, float3> _routeVia;
         private WeatherProfile _weather = WeatherProfiles.Clear;
         private Func<float3, long, WeatherProfile> _weatherProvider;
+        /// <summary>Whether the player is off the ground and outside water for Heavy Slam.</summary>
+        /// <remarks>Pre: update before combat. Post: used by subsequent hits. Side effects: none.</remarks>
+        public bool PlayerAirborne { get; set; }
+
         private float _playerMoveSpeedMs = 5.0f;
         private Func<float3, bool> _grassCoverAt;
         private Func<float3, float3, bool> _treeCoverBetween;
@@ -5559,7 +5563,7 @@ namespace Cosmimera.Combat
             Contract.Requires(math.isfinite(terrainScale) && terrainScale > 0f, "terrain move speed multiplier must be finite and > 0");
             WeatherProfile weather = WeatherAt(up, nowMs);
             float weatherScale = WeatherMoveSpeedScale(u, weather);
-            float geothermalScale = GeothermalCreatureMoveSpeedScale(up);
+            float geothermalScale = math.min(GeothermalCreatureMoveSpeedScale(up), MudSpeedScale(up, nowMs));
             float underwaterScale = UnderwaterCreatureMoveSpeedScale(u, up);
             float speedMs = u.Combatant.MoveSpeedMmS(nowMs) * 0.001f * speedPermille / 1000f * terrainScale * weatherScale * geothermalScale * underwaterScale;
             u.LastMoveSpeedMs = speedMs;

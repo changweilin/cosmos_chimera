@@ -1668,7 +1668,7 @@ namespace Cosmimera.Combat
         /// Side effects: as the five-argument overload; no rng draw when invulnerable.
         /// </remarks>
         public HitReport ReceiveHostile(in CastContext cast, bool geometricContact, ref Pcg32 rng, long nowMs,
-            int damageTakenBonusPercent, int blockPermille, bool invulnerable)
+            int damageTakenBonusPercent, int blockPermille, bool invulnerable, bool airborne = false)
         {
             Contract.Requires(!IsFainted, "a fainted combatant is not a target");
             Contract.Requires(blockPermille >= 0 && blockPermille <= 1000, "blockPermille must be 0..1000");
@@ -1783,16 +1783,30 @@ namespace Cosmimera.Combat
                 applied = true;
             }
 
+            // A hit reaction also goes into the report, but its damage is already applied below.
+            int buildupDamage = ailmentResult.BonusDamage;
             if (move.DealsDamage && Hp > 0)
             {
                 int hitElemResist = EffectMath.EffectiveResist(_resist[(int)move.Element], _totals.ResistDelta(move.Element));
+                if (move.Element == Element.Earth && blockPermille < 1000 &&
+                    (!move.HasEffect || move.Effect.Type != EffectType.ApplyAilment))
+                {
+                    int resistDelta = (int)ClampLong(_totals.AilmentResistDelta(Ailment.Weighted), -100, 100);
+                    ailmentResult = Ailments.ApplyBuildup(Ailment.Weighted, 35, hitElemResist, resistDelta,
+                        blockPermille > 0, false, cast.AilmentBuildupPermille, cast.AilmentDurationPermille,
+                        cast.MasteryPercent, cast.Attack, cast.AttackerLevelPpm, MaxHp, nowMs);
+                    applied |= ailmentResult.Triggered;
+                }
+
                 AilmentActionResult hitReaction = Ailments.OnElementalHit(
-                    move.Element, hitElemResist, MaxHp, cast.MasteryPercent, cast.Attack, cast.AttackerLevelPpm, nowMs);
+                    move.Element, hitElemResist, MaxHp, cast.MasteryPercent, cast.Attack, cast.AttackerLevelPpm, nowMs, airborne);
                 if (hitReaction.Reaction != AilmentReactionKind.None)
                 {
                     if (ailmentResult.Reaction == AilmentReactionKind.None)
                     {
-                        ailmentResult = hitReaction;
+                        ailmentResult = new AilmentActionResult(ailmentResult.Triggered, ailmentResult.TriggeredAilment,
+                            hitReaction.Reaction, hitReaction.BonusDamage, hitReaction.StaggerDamage,
+                            ailmentResult.SpreadTriggered, hitReaction.BonusElement, hitReaction.BonusPolarity);
                     }
                     if (hitReaction.BonusDamage > 0)
                     {
@@ -1806,9 +1820,9 @@ namespace Cosmimera.Combat
                 }
             }
 
-            if (ailmentResult.BonusDamage > 0 && Hp > 0 && move.HasEffect && move.Effect.Type == EffectType.ApplyAilment)
+            if (buildupDamage > 0 && Hp > 0)
             {
-                int extra = ApplyDirectDamage(ailmentResult.BonusDamage, nowMs);
+                int extra = ApplyDirectDamage(buildupDamage, nowMs);
                 damage += extra;
                 if (Hp == 0)
                 {

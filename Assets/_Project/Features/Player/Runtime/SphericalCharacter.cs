@@ -158,6 +158,23 @@ namespace Cosmimera.Player
         private MotorState _state;
         private MotorInput _input;
         private JumpBuffer _jump;
+        private bool _slamming;
+
+        /// <summary>Suppresses jumping and aerial traversal while under Earth pressure.</summary>
+        /// <remarks>Pre: set before physics. Post: blocks lift while true. Side effects: none.</remarks>
+        public bool Weighted { get; set; }
+
+        /// <summary>Forces an airborne character down along local gravity until landing.</summary>
+        /// <remarks>Pre: configured. Post: no effect on land or in water. Side effects: cancels pending launch and glide.</remarks>
+        public void HeavySlam()
+        {
+            Cosmimera.Core.Contracts.Contract.Requires(_configured, "Configure first");
+            if (_state.Grounded || _inWaterTraversal) return;
+            _slamming = true;
+            _glideRequested = false;
+            _pendingLaunchUp = 0f;
+            _pendingLaunch = float3.zero;
+        }
         private bool _configured;
 
         /// <summary>True while standing on walkable ground (updated each FixedUpdate).</summary>
@@ -550,6 +567,8 @@ namespace Cosmimera.Player
             _crouch = default;
             _roll = default;
             _inWaterTraversal = false;
+            Weighted = false;
+            _slamming = false;
             _body.useGravity = false;
             _body.freezeRotation = true;
             _body.interpolation = RigidbodyInterpolation.Interpolate;
@@ -647,7 +666,8 @@ namespace Cosmimera.Player
             GroundContact ground = ProbeGround(position, up);
             _lastGround = ground;
 
-            if (_traversal.AerialActive)
+            if (_state.Grounded || _inWaterTraversal) _slamming = false;
+            if (_traversal.AerialActive && !Weighted && !_slamming)
             {
                 _inWaterTraversal = false;
                 _roll = default;
@@ -721,9 +741,16 @@ namespace Cosmimera.Player
             }
 
             // Expiry is decided before the step, so a stale press can never reach the motor (sol P1-05 F1).
-            _input.Jump = _jump.IsPending(Time.time);
+            bool forcedDown = Weighted || _slamming;
+            if (forcedDown)
+            {
+                _jump.Consume();
+                _glideRequested = false;
+                if (_slamming) _state.VerticalSpeed = math.min(-12f, _state.VerticalSpeed);
+            }
+            _input.Jump = !forcedDown && _jump.IsPending(Time.time);
             bool isRolling = _roll.Step(up, Time.fixedDeltaTime, out float3 rollVelocity);
-            if (_traversal.CanGlide && _updraftLiftSpeed > 0f && !_state.Grounded && !isRolling && _verticalInput > 0.5f && !_traversal.AerialActive && !_inWaterTraversal)
+            if (!forcedDown && _traversal.CanGlide && _updraftLiftSpeed > 0f && !_state.Grounded && !isRolling && _verticalInput > 0.5f && !_traversal.AerialActive && !_inWaterTraversal)
             {
                 _glideRequested = true;
             }
@@ -735,7 +762,7 @@ namespace Cosmimera.Player
                 UpdraftLiftSpeed = _updraftLiftSpeed,
             };
             ClimbInput climbInput = default;
-            if (_traversal.CanCliffClimb && !_traversal.AerialActive && !_inWaterTraversal && !isRolling && !glideInput.Gliding)
+            if (!forcedDown && _traversal.CanCliffClimb && !_traversal.AerialActive && !_inWaterTraversal && !isRolling && !glideInput.Gliding)
             {
                 float3 probeDir = TangentMoveDirection(up);
                 if (math.lengthsq(probeDir) <= 1e-6f)
@@ -784,6 +811,7 @@ namespace Cosmimera.Player
                 _jump.Consume();
             }
 
+            if (_slamming) _pendingLaunchUp = 0f;
             if (_pendingLaunchUp > 0f)
             {
                 // Thrown like a jump the player did not ask for: airborne at once, the shove decays under air control.

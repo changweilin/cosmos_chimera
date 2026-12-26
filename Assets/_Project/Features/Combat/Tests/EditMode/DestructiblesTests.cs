@@ -221,6 +221,27 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
+        public void Earth_coats_once_and_burial_blocks_all_ignition_until_expiry()
+        {
+            DestructibleTable t = Table();
+            int i = t.Register(1, Composition.Of(Wood), 1_000_000, float3.zero);
+            Assert.AreEqual(1, t.MassMultiplier(i));
+            t.ApplyHit(i, Element.Water, 10, 0, 0);
+            Assert.AreEqual(ObjectReaction.MudCoated, t.ApplyHit(i, Element.Earth, 10, 0, 1).Reactions);
+            t.ApplyHit(i, Element.Earth, 10, 0, 2);
+            Assert.AreEqual(2, t.MassMultiplier(i));
+            t.Ignite(i, 3);
+            Assert.AreEqual(ObjectReaction.Buried, t.ApplyHit(i, Element.Earth, 10, 0, 4).Reactions);
+            Assert.IsFalse(t.IsBurning(i));
+            Assert.AreEqual(ObjectReaction.None, t.Ignite(i, 5).Reactions);
+            t.ApplyHit(i, Element.Thunder, 10, 0, 6, lightning: true);
+            t.ApplyHit(i, Element.Fire, 10, 0, 5003);
+            Assert.IsFalse(t.IsBurning(i));
+            Assert.AreEqual(ObjectReaction.Ignited, t.Ignite(i, 5004).Reactions);
+            Assert.Throws<ContractException>(() => t.MassMultiplier(-1));
+        }
+
+        [Test]
         public void Freeze_makes_stone_brittle_only_inside_the_window()
         {
             DestructibleTable t = Table();
@@ -230,7 +251,8 @@ namespace Cosmimera.Combat.Tests
             ObjectHitResult freeze = t.ApplyHit(i, Element.Ice, 10, 0, 100);
             Assert.IsTrue((freeze.Reactions & ObjectReaction.Froze) != 0);
             Assert.IsTrue(t.IsFrozen(i, 100));
-            ObjectHitResult shatter = t.ApplyHit(i, Element.Earth, 10, 0, 5099);
+            Assert.AreEqual(ObjectReaction.None, t.ApplyHit(i, Element.Earth, 10, 0, 5098).Reactions);
+            ObjectHitResult shatter = t.ApplyHit(i, Element.Metal, 10, 0, 5099);
             Assert.IsTrue((shatter.Reactions & ObjectReaction.Shattered) != 0);
             Assert.AreEqual(DamageModel.Compute(10, 0, 0) * 2, shatter.Damage);
             Assert.AreEqual(ObjectReaction.None, t.ApplyHit(i, Element.Metal, 10, 0, 5100).Reactions);
@@ -242,6 +264,7 @@ namespace Cosmimera.Combat.Tests
             DestructibleTable t = Table();
             int g = t.Register(1, Composition.Of(Glass), 1_000_000, float3.zero);
             Assert.IsTrue((t.ApplyHit(g, Element.Ice, 10, 0, 0).Reactions & ObjectReaction.Froze) == 0);
+            Assert.AreEqual(ObjectReaction.None, t.ApplyHit(g, Element.Earth, 10, 0, 0).Reactions);
             Assert.IsTrue((t.ApplyHit(g, Element.Metal, 10, 0, 0).Reactions & ObjectReaction.Shattered) != 0);
         }
 

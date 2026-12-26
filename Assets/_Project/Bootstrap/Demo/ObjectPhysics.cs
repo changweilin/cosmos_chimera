@@ -375,12 +375,12 @@ namespace Cosmimera.Bootstrap.Demo
                     body = root.AddComponent<Rigidbody>();
                 }
 
-                body.mass = massKg;
                 body.interpolation = RigidbodyInterpolation.Interpolate;
                 body.maxDepenetrationVelocity = MaxDepenetrationMs;
                 _byId[id] = body;
             }
 
+            body.mass = massKg;
             if (body.isKinematic || IndexOfAwake(id) < 0)
             {
                 body.isKinematic = false;

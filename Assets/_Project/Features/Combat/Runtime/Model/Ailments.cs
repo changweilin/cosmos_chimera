@@ -567,21 +567,21 @@ namespace Cosmimera.Combat
         /// Side effects: mutates active windows on reaction.
         /// </remarks>
         public AilmentActionResult OnElementalHit(Element element, int targetResist, int targetMaxHp,
-            int attackerMastery, int attackerAttack, int attackerLevelPpm, long nowMs)
+            int attackerMastery, int attackerAttack, int attackerLevelPpm, long nowMs, bool airborne = false)
         {
             Contract.Requires(element >= Element.Metal && element <= Element.Shadow, "undefined Element");
             Contract.Requires(nowMs >= _watermarkMs, "nowMs must not move backwards");
             _watermarkMs = nowMs;
 
-            // Freeze + Earth/Metal -> Shatter.
-            if (IsFrozen(nowMs) && (element == Element.Earth || element == Element.Metal))
+            // Freeze + Metal -> Shatter.
+            if (IsFrozen(nowMs) && element == Element.Metal)
             {
                 _activeUntilMs[(int)Ailment.Frostbite] = 0;
                 _isFrozen = false;
                 int dmg = Math.Max(1, DamageModel.Compute(65, attackerMastery, targetResist, attackerAttack, 100, 0, attackerLevelPpm));
-                int stagger = element == Element.Earth ? Math.Max(1, targetMaxHp * 15 / 100) : Math.Max(1, targetMaxHp * 8 / 100);
+                int stagger = Math.Max(1, targetMaxHp * 8 / 100);
                 return new AilmentActionResult(false, default, AilmentReactionKind.Shatter, dmg, stagger, false,
-                    element, element == Element.Metal ? Polarity.Yang : Polarity.Yin);
+                    element, Polarity.Yang);
             }
 
             // Freeze + Fire -> Melt Burst + 3s Soaked.
@@ -595,8 +595,8 @@ namespace Cosmimera.Combat
                     Element.Fire, Polarity.Yang);
             }
 
-            // Turbulent + Earth -> Heavy Slam.
-            if (IsActive(Ailment.Turbulent, nowMs) && element == Element.Earth)
+            // Airborne or Turbulent + Earth -> Heavy Slam.
+            if (element == Element.Earth && (airborne || IsActive(Ailment.Turbulent, nowMs)))
             {
                 _activeUntilMs[(int)Ailment.Turbulent] = 0;
                 int dmg = Math.Max(1, DamageModel.Compute(50, attackerMastery, targetResist, attackerAttack, 100, 0, attackerLevelPpm));

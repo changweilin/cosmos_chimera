@@ -37,6 +37,19 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public IReadOnlyList<WaterPuddle> ActiveWaterPuddles => _chemistry.ActiveWaterPuddles;
 
+        /// <summary>Temporary mud and frozen soil on land.</summary>
+        /// <remarks>Pre: none. Post: live read-only view. Side effects: none.</remarks>
+        public IReadOnlyList<MudPatch> ActiveMud => _chemistry.Mud;
+
+        /// <summary>Ground movement scale for a position on the planet.</summary>
+        /// <remarks>Pre: unit direction, nonnegative time. Post: normal speed outside live soft mud. Side effects: none.</remarks>
+        public float MudSpeedScale(float3 direction, long nowMs)
+        {
+            Contract.Requires(math.abs(math.lengthsq(direction) - 1f) <= 2e-3f, "direction must be unit length");
+            Contract.Requires(nowMs >= 0, "nowMs must be >= 0");
+            return _chemistry.OnMud(_planet, direction, nowMs) ? GeothermalRules.MudMoveSpeedScale : 1f;
+        }
+
         /// <summary>Currently active steam clouds from Fire+Water reactions.</summary>
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public IReadOnlyList<SteamCloud> ActiveSteamClouds => _chemistry.ActiveSteamClouds;
@@ -227,6 +240,12 @@ namespace Cosmimera.Combat
                 return;
             }
 
+            if (elem == Element.Earth)
+            {
+                _chemistry.MuddyPuddles(_planet, anchorDir, volume.ReachMm * 0.001f, nowMs);
+                return;
+            }
+
             if (elem == Element.Ice)
             {
                 float radiusM = chem.IceBridgeRadiusMm * 0.001f;
@@ -248,7 +267,9 @@ namespace Cosmimera.Combat
                     }
                 }
 
-                _chemistry.FreezePuddlesAt(_planet, anchorDir, math.max(radiusM, volume.ReachMm * 0.001f), expiresAt);
+                float freezeRadius = math.max(radiusM, volume.ReachMm * 0.001f);
+                _chemistry.FreezeMud(_planet, anchorDir, freezeRadius, nowMs, expiresAt);
+                _chemistry.FreezePuddlesAt(_planet, anchorDir, freezeRadius, expiresAt);
                 return;
             }
 

@@ -223,6 +223,42 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
+        public void Earth_consumes_water_and_only_ice_hardens_mud()
+        {
+            var e = new Encounter(_planet, _balance, new LandSurface(), 51UL);
+            e.AttachPlayer(new PlayerVitals(_balance.Player), 100, 100);
+            e.SetPlayerMasterMode(true);
+            float3 origin = AtMeters(0f);
+            long now = 100;
+            void Cast(Element element)
+            {
+                MoveDef move = MakeMove("mud_" + element, element, MoveKind.Damage, 20, MoveShape.Burst, 3000);
+                EncounterUnit u = e.AddCreature(EncounterSide.Player, MakeCreature("u" + element, move), null, origin, 20);
+                e.Field(u.Id, origin, false, now);
+                u.Forward = new float3(1f, 0f, 0f);
+                Assert.IsTrue(e.TryDirectCast(u.Id, 0, CombatAi.NoTarget, ++now));
+            }
+
+            Cast(Element.Water);
+            WaterPuddle p = e.ActiveWaterPuddles[0];
+            Cast(Element.Earth);
+            Assert.IsEmpty(e.ActiveWaterPuddles);
+            Assert.AreEqual(1, e.ActiveMud.Count);
+            Cast(Element.Fire);
+            Assert.Less(e.MudSpeedScale(p.CenterDirection, now), 1f);
+            Assert.AreEqual(1f, e.MudSpeedScale(-p.CenterDirection, now));
+            Assert.AreEqual(1f, e.MudSpeedScale(p.CenterDirection, p.ExpiresAtMs));
+            Cast(Element.Ice);
+            Assert.IsTrue(e.ActiveMud[0].Frozen);
+            Assert.IsEmpty(e.ActiveIceBridges);
+            Assert.AreEqual(1f, e.MudSpeedScale(p.CenterDirection, now));
+            Assert.Throws<ContractException>(() => e.MudSpeedScale(float3.zero, now));
+            Assert.Throws<ContractException>(() => e.MudSpeedScale(p.CenterDirection, -1));
+            e.Tick(e.ActiveMud[0].ExpiresAtMs, 100, _planet.ToWorld(AtMeters(0f), 0f), Free, CombatAi.NoTarget);
+            Assert.IsEmpty(e.ActiveMud);
+        }
+
+        [Test]
         public void Thunder_conducts_through_water_puddle_emitting_ConductionArc()
         {
             MoveDef waterMove = MakeMove("wat_f", Element.Water, MoveKind.Damage, 20, MoveShape.Front, 3000);
@@ -250,13 +286,13 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
-        public void Light_refracts_Crystal_and_Shadow_pulses_Bulb_and_Wood_overgrows_Wet_and_Earth_shatters()
+        public void Light_refracts_Crystal_and_Shadow_pulses_Bulb_and_Wood_overgrows_Wet_and_Metal_shatters()
         {
             MoveDef lightMove = MakeMove("lt", Element.Light, MoveKind.Damage, 35, MoveShape.Front, 4000);
             MoveDef shadowMove = MakeMove("sh", Element.Shadow, MoveKind.Damage, 35, MoveShape.Front, 4000);
             MoveDef waterMove = MakeMove("wt", Element.Water, MoveKind.Damage, 10, MoveShape.Front, 4000);
             MoveDef woodMove = MakeMove("wd", Element.Wood, MoveKind.Damage, 25, MoveShape.Front, 4000);
-            MoveDef earthMove = MakeMove("ea", Element.Earth, MoveKind.Damage, 35, MoveShape.Front, 4000);
+            MoveDef metalMove = MakeMove("ea", Element.Metal, MoveKind.Damage, 35, MoveShape.Front, 4000);
 
             var e = new Encounter(_planet, _balance, new LandSurface(), 53UL);
             var table = new DestructibleTable(_env);
@@ -273,7 +309,7 @@ namespace Cosmimera.Combat.Tests
             EncounterUnit uShadow = e.AddCreature(EncounterSide.Player, MakeCreature("us", shadowMove), null, AtMeters(0f), 20);
             EncounterUnit uWater = e.AddCreature(EncounterSide.Player, MakeCreature("uw", waterMove), null, AtMeters(0f), 20);
             EncounterUnit uWood = e.AddCreature(EncounterSide.Player, MakeCreature("uwd", woodMove), null, AtMeters(0f), 20);
-            EncounterUnit uEarth = e.AddCreature(EncounterSide.Player, MakeCreature("uea", earthMove), null, AtMeters(0f), 20);
+            EncounterUnit uMetal = e.AddCreature(EncounterSide.Player, MakeCreature("uea", metalMove), null, AtMeters(0f), 20);
             e.Field(uLight.Id, AtMeters(0f), false, 0);
             float3 plusX = new float3(1f, 0f, 0f);
             uLight.Forward = plusX;
@@ -294,7 +330,7 @@ namespace Cosmimera.Combat.Tests
             e.Field(uShadow.Id, AtMeters(0f), false, 200);
             e.Field(uWater.Id, AtMeters(0f), false, 200);
             e.Field(uWood.Id, AtMeters(0f), false, 200);
-            e.Field(uEarth.Id, AtMeters(0f), false, 200);
+            e.Field(uMetal.Id, AtMeters(0f), false, 200);
             uShadow.Forward = TangentToward(in _planet, uShadow.Position, bulbCand.Center);
             Assert.That(e.TryDirectCast(uShadow.Id, 0, CombatAi.NoTarget, 200), Is.True);
             bool hasShadowBurst = false;
@@ -320,12 +356,12 @@ namespace Cosmimera.Combat.Tests
             Assert.That(hasWoodBurst, Is.True);
             Assert.That(nearWild.Combatant.Ailments.Gauge(Ailment.Toxin) > 0 || nearWild.Combatant.Ailments.IsActive(Ailment.Toxin, 350), Is.True);
 
-            // Freeze stone object via Ice hit and Shatter with Earth.
+            // Freeze stone object via Ice hit and Shatter with Metal.
             int sIdx = table.IndexOf(stoneCand.Id);
             table.ApplyHit(sIdx, Element.Ice, 10, 100, 400);
             Assert.That(table.IsFrozen(sIdx, 400), Is.True);
-            uEarth.Forward = TangentToward(in _planet, uEarth.Position, stoneCand.Center);
-            Assert.That(e.TryDirectCast(uEarth.Id, 0, CombatAi.NoTarget, 450), Is.True);
+            uMetal.Forward = TangentToward(in _planet, uMetal.Position, stoneCand.Center);
+            Assert.That(e.TryDirectCast(uMetal.Id, 0, CombatAi.NoTarget, 450), Is.True);
             bool hasShatterBurst = false;
             for (int i = 0; i < e.ActiveReactionBursts.Count; i++)
             {
@@ -340,19 +376,19 @@ namespace Cosmimera.Combat.Tests
             var frostEffect = new EffectDef(EffectType.ApplyAilment, false, default, 0, 0, 1, false, Ailment.Frostbite, 200);
 
             MoveDef iceMove = MakeMove("frost_h", Element.Ice, MoveKind.Both, 25, MoveShape.Front, 4000, frostEffect, 5000);
-            MoveDef earthMove = MakeMove("shat_h", Element.Earth, MoveKind.Damage, 35, MoveShape.Front, 4000);
+            MoveDef metalMove = MakeMove("shat_h", Element.Metal, MoveKind.Damage, 35, MoveShape.Front, 4000);
 
             var e = new Encounter(_planet, _balance, new LandSurface(), 54UL);
             EncounterUnit uIce = e.AddCreature(EncounterSide.Player, MakeCreature("uice", iceMove), null, AtMeters(0f), 30);
-            EncounterUnit uEarth = e.AddCreature(EncounterSide.Player, MakeCreature("uear", earthMove), null, AtMeters(0f), 30);
+            EncounterUnit uMetal = e.AddCreature(EncounterSide.Player, MakeCreature("uear", metalMove), null, AtMeters(0f), 30);
             e.Field(uIce.Id, AtMeters(0f), false, 0);
-            e.Field(uEarth.Id, AtMeters(0f), false, 0);
-            uIce.Forward = uEarth.Forward = new float3(1f, 0f, 0f);
+            e.Field(uMetal.Id, AtMeters(0f), false, 0);
+            uIce.Forward = uMetal.Forward = new float3(1f, 0f, 0f);
 
-            EncounterUnit wild = e.AddWildT(MakeCreature("wtgt", earthMove), null, AtMeters(2.0f), 30);
+            EncounterUnit wild = e.AddWildT(MakeCreature("wtgt", metalMove), null, AtMeters(2.0f), 30);
             // Guarantee hit accuracy in test.
             uIce.Combatant.Book.Apply("acc", 0, new EffectSpec(EffectType.AccuracyMod, false, default, 100, 0, 1), 10000, 0);
-            uEarth.Combatant.Book.Apply("acc", 0, new EffectSpec(EffectType.AccuracyMod, false, default, 100, 0, 1), 10000, 0);
+            uMetal.Combatant.Book.Apply("acc", 0, new EffectSpec(EffectType.AccuracyMod, false, default, 100, 0, 1), 10000, 0);
 
             // Soak first so Frostbite becomes Freeze immediately, then Ice hit emits AilmentTriggered.
             wild.Combatant.Ailments.ApplyBuildup(Ailment.Soaked, 200, 100, 0, false, false, 1000, 1000,
@@ -370,8 +406,18 @@ namespace Cosmimera.Combat.Tests
             }
             Assert.That(sawTrigger, Is.True);
 
-            // Earth follow-up triggers Shatter reaction event.
-            Assert.That(e.TryDirectCast(uEarth.Id, 0, CombatAi.NoTarget, 200), Is.True);
+            MoveDef earth = MakeMove("earth_h", Element.Earth, MoveKind.Damage, 5, MoveShape.Front, 4000);
+            EncounterUnit uEarth = e.AddCreature(EncounterSide.Player, MakeCreature("ue", earth), null, AtMeters(0f), 30);
+            e.Field(uEarth.Id, AtMeters(0f), false, 150);
+            uEarth.Forward = uMetal.Forward;
+            uEarth.Combatant.Book.Apply("acc", 0, new EffectSpec(EffectType.AccuracyMod, false, default, 100, 0, 1), 10000, 150);
+            Assert.IsTrue(e.TryDirectCast(uEarth.Id, 0, CombatAi.NoTarget, 150));
+            Assert.IsTrue(wild.Combatant.Ailments.IsFrozen(150));
+            // The fixture has zero Earth resistance, so this hit crosses the threshold and resets the gauge.
+            Assert.IsTrue(wild.Combatant.Ailments.IsActive(Ailment.Weighted, 150));
+
+            // Metal follow-up triggers Shatter reaction event.
+            Assert.That(e.TryDirectCast(uMetal.Id, 0, CombatAi.NoTarget, 200), Is.True);
             bool sawReaction = false;
             foreach (EncounterEvent ev in e.Events)
             {

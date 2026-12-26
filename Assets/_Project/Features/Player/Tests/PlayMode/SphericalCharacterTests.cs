@@ -135,6 +135,27 @@ namespace Cosmimera.Player.Tests
         }
 
         [UnityTest]
+        public IEnumerator Weighted_blocks_jump_and_heavy_slam_cancels_ascent()
+        {
+            float3 dir = math.normalize(new float3(0.3f, 0.9f, -0.2f));
+            yield return Spawn(dir, math.cross(dir, new float3(1f, 0f, 0f)));
+            for (int i = 0; i < 40; i++) yield return new WaitForFixedUpdate();
+            _character.Weighted = true;
+            _character.SetInput(Vector2.zero, _character.Facing, false, true);
+            yield return new WaitForFixedUpdate();
+            Assert.IsTrue(_character.IsGrounded);
+            _character.Weighted = false;
+            _character.SetInput(Vector2.zero, _character.Facing, false, true);
+            for (int i = 0; i < 4; i++) yield return new WaitForFixedUpdate();
+            Assert.IsFalse(_character.IsGrounded);
+            _character.HeavySlam();
+            yield return new WaitForFixedUpdate();
+            Assert.Less(math.dot((float3)_character.GetComponent<Rigidbody>().linearVelocity, dir), 0f);
+            for (int i = 0; i < 20; i++) yield return new WaitForFixedUpdate();
+            Assert.IsTrue(_character.IsGrounded);
+        }
+
+        [UnityTest]
         public IEnumerator Jump_leaves_and_returns_to_ground()
         {
             float3 dir = math.normalize(new float3(0.3f, 0.9f, -0.2f));

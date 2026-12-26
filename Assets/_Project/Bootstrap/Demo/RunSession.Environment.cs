@@ -616,6 +616,21 @@ namespace Cosmimera.Bootstrap.Demo
                               !_utilityModifiers.CanSwim && !_utilityModifiers.CanDive
                 ? water.SurfaceSpeedPermille / 1000f
                 : 1f;
+            _rig.Character.Weighted = _encounter?.PlayerCombatant != null &&
+                _encounter.PlayerCombatant.Ailments.IsActive(Ailment.Weighted, _nowMs);
+            if (_rig.Character.Weighted)
+            {
+                terrain *= 0.8f;
+                sprint *= 0.8f;
+            }
+
+            if (_encounter != null && _encounter.ActiveMud.Count > 0 && _rig.Character.IsGrounded &&
+                !_rig.Character.IsAerial && !_utilityModifiers.IgnoresTerrainSlow)
+            {
+                float mud = _encounter.MudSpeedScale(_rig.Config.ToDirection(PlayerPosition()), _nowMs);
+                terrain *= mud;
+                sprint *= mud;
+            }
             _rig.Character.SetTerrainModifiers(
                 terrain * _geothermalMoveScale * _winterSnowMoveScale * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerMoveSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f),
                 sprint * _geothermalMoveScale * _winterSnowSprintScale * wadeScale * _utilityModifiers.MoveSpeedPermille / 1000f * _playerWeather.PlayerSprintSpeedMultiplier * ground * (1f + _playerEquipment.PlayerSpeedPercent * 0.01f), acceleration);

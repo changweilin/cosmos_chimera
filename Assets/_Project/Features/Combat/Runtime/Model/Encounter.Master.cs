@@ -1089,7 +1089,8 @@ namespace Cosmimera.Combat
                 effectiveCtx = effectiveCtx.WithAccuracyDeltaOffset(-15);
             }
 
-            HitReport r = _playerCombatant.ReceiveHostile(effectiveCtx, true, ref _rng, nowMs, bonus, math.min(1000, blockTotal), invulnerable);
+            HitReport r = _playerCombatant.ReceiveHostile(effectiveCtx, true, ref _rng, nowMs, bonus,
+                math.min(1000, blockTotal), invulnerable, PlayerAirborne);
             CommitPlayerHp(hpUnit, nowMs);
             bool hit = r.Outcome == HitOutcome.Hit;
             _events.Add(new EncounterEvent(hit ? EncounterEventKind.Hit : EncounterEventKind.Miss,

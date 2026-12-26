@@ -1862,7 +1862,7 @@ namespace Cosmimera.Bootstrap.Demo
                     _encounter.ActiveConductionArcs, _encounter.ActiveRefractionBeams,
                     _encounter.ActiveReactionBursts, _encounter.ActiveBattleRing,
                     _rig.Config, _groundAltitudeAt, _playerDownwind, _encounter.IsSolarFlareFlashing,
-                    _nowMs, Time.deltaTime);
+                    _nowMs, Time.deltaTime, _encounter.ActiveMud);
             }
 
             if (_ailmentVfxView != null && _encounter != null)
@@ -2099,6 +2099,8 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
             _encounter.SetPlayerMoveSpeedMs(math.length(velocity - playerUp * math.dot(velocity, playerUp)));
+            _encounter.PlayerAirborne = _rig != null && _rig.Character != null &&
+                !_rig.Character.IsGrounded && !_rig.Character.IsInWater;
             _encounter.SetPlayerCrouching(_rig != null && _rig.Character != null && _rig.Character.IsCrouching);
             if (_rig != null && _rig.Character != null &&
                 _rig.Character.TickStandUpAction(_nowMs, out PostureActionKind readyAction))

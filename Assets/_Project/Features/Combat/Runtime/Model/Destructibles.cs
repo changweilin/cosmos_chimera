@@ -30,6 +30,8 @@ namespace Cosmimera.Combat
         Overgrown = 1 << 10,
         /// <summary>Shadow hit on bulb or fiber: dims/implodes illumination.</summary>
         ShadowDimmed = 1 << 11,
+        MudCoated = 1 << 12,
+        Buried = 1 << 13,
     }
 
     /// <summary>Why an object was destroyed; decides the material element conversion.</summary>
@@ -145,6 +147,8 @@ namespace Cosmimera.Combat
             public long NextBurnTickMs;
             public long FrozenUntilMs;
             public long WetUntilMs;
+            public long BuriedUntilMs;
+            public bool MudCoated;
             public bool Destroyed;
             public DestroyCause Cause;
             public bool Registered;
@@ -259,6 +263,10 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: 0 &lt;= index &lt; Count. Post: false once destroyed. Side effects: none.</remarks>
         public bool IsBurning(int index) => Get(index).Burning;
 
+        /// <summary>Mass multiplier for a mud-coated object.</summary>
+        /// <remarks>Pre: valid slot. Post: 2 when coated, otherwise 1. Side effects: none.</remarks>
+        public int MassMultiplier(int index) => Get(index).MudCoated ? 2 : 1;
+
         /// <summary>Whether slot <paramref name="index"/> is frozen at <paramref name="nowMs"/>.</summary>
         /// <remarks>Pre: 0 &lt;= index &lt; Count; nowMs &gt;= 0. Post: true iff an ice hit's window covers nowMs. Side effects: none.</remarks>
         public bool IsFrozen(int index, long nowMs)
@@ -318,7 +326,7 @@ namespace Cosmimera.Combat
         ///       min 1 unless immune);
         ///       brittleness is judged before this hit's own freeze; Destroyed iff Hp reached 0. A thunder hit with
         ///       <paramref name="lightning"/> also ignites a flammable object (weather.md#落雷) as a fire hit would.
-        /// Side effects: mutates the slot (HP, burning, frozen window); on destruction adds the id to the destroyed set.
+        /// Side effects: mutates the slot (HP, burning, wet/frozen windows, mud coating and burial); on destruction adds the id to the destroyed set.
         /// </remarks>
         public ObjectHitResult ApplyHit(int index, Element element, int power, int masteryPercent, long nowMs,
             int harvestPermille = 1000, bool lightning = false)
@@ -343,7 +351,7 @@ namespace Cosmimera.Combat
                         percent = _env.MeltPercent;
                         reactions |= ObjectReaction.Melted;
                     }
-                    else if (sub.Flammable != Flammability.None && !s.Burning)
+                    else if (sub.Flammable != Flammability.None && !s.Burning && nowMs >= s.BuriedUntilMs)
                     {
                         reactions |= ObjectReaction.Ignited;
                     }
@@ -376,6 +384,20 @@ namespace Cosmimera.Combat
 
                     break;
                 case Element.Earth:
+                    if (s.Burning)
+                    {
+                        s.Burning = false;
+                        s.BuriedUntilMs = nowMs + 5000;
+                        reactions |= ObjectReaction.Buried;
+                    }
+
+                    if (s.WetUntilMs > nowMs && !s.MudCoated)
+                    {
+                        s.MudCoated = true;
+                        reactions |= ObjectReaction.MudCoated;
+                    }
+
+                    break;
                 case Element.Metal:
                     if (brittle)
                     {
@@ -391,7 +413,7 @@ namespace Cosmimera.Combat
                         reactions |= ObjectReaction.Conducted;
                     }
 
-                    if (lightning && sub.Flammable != Flammability.None && !s.Burning)
+                    if (lightning && sub.Flammable != Flammability.None && !s.Burning && nowMs >= s.BuriedUntilMs)
                     {
                         reactions |= ObjectReaction.Ignited;
                     }
@@ -471,7 +493,7 @@ namespace Cosmimera.Combat
         /// <summary>Sets a flammable object alight without a hit (spreading fire, blasts). REQ: destructibles.md#延燒.</summary>
         /// <remarks>
         /// Pre: 0 &lt;= index &lt; Count; the slot is not destroyed; nowMs &gt;= 0.
-        /// Post: not flammable or already burning → no change, Reactions None. Kerosene (Blast) → destroyed with
+        /// Post: not flammable, buried or already burning → no change, Reactions None. Kerosene (Blast) → destroyed with
         ///       DestroyCause.Burnt, Reactions Ignited | Blasted, Damage = the HP it had. Otherwise burning from now
         ///       (first burn tick after 1 s), Reactions Ignited, Damage 0.
         /// Side effects: mutates the slot; a blast adds the id to the destroyed set.
@@ -483,7 +505,7 @@ namespace Cosmimera.Combat
             Contract.Requires(nowMs >= 0, "nowMs must be >= 0");
             Slot s = _slots[index];
             Flammability flammable = s.Composition.Dominant.Flammable;
-            if (flammable == Flammability.None || s.Burning)
+            if (flammable == Flammability.None || s.Burning || nowMs < s.BuriedUntilMs)
             {
                 return new ObjectHitResult(0, ObjectReaction.None, false, DestroyCause.Damage);
             }

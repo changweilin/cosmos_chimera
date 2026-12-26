@@ -189,14 +189,22 @@ namespace Cosmimera.Combat.Tests
         {
             var book = new AilmentBook();
 
-            // 1. Freeze + Earth -> Shatter (clears freeze, deals damage + stagger).
+            // 1. Freeze + Metal -> Shatter (clears freeze, deals damage + stagger).
             book.ApplyBuildup(Ailment.Frostbite, 100, 100, 0, false, false, 1000, 1000, 100, 100, LevelCurve.PpmOne, 1000, 100);
             Assert.That(book.IsFrozen(200), Is.True);
-            AilmentActionResult shatter = book.OnElementalHit(Element.Earth, 100, 1000, 100, 100, LevelCurve.PpmOne, 200);
+            Assert.That(book.OnElementalHit(Element.Earth, 100, 1000, 100, 100, LevelCurve.PpmOne, 199).Reaction,
+                Is.EqualTo(AilmentReactionKind.None));
+            Assert.That(book.IsFrozen(200), Is.True);
+            AilmentActionResult shatter = book.OnElementalHit(Element.Metal, 100, 1000, 100, 100, LevelCurve.PpmOne, 200);
             Assert.That(shatter.Reaction, Is.EqualTo(AilmentReactionKind.Shatter));
             Assert.That(shatter.BonusDamage, Is.GreaterThan(0));
             Assert.That(shatter.StaggerDamage, Is.GreaterThan(0));
             Assert.That(book.IsFrozen(300), Is.False);
+
+            AilmentActionResult slam = book.OnElementalHit(Element.Earth, 100, 1000, 100, 100,
+                LevelCurve.PpmOne, 301, airborne: true);
+            Assert.AreEqual(AilmentReactionKind.HeavySlam, slam.Reaction);
+            Assert.Greater(slam.StaggerDamage, 0);
 
             // 2. Freeze + Fire -> Melt Burst (clears freeze, applies Soaked).
             book.Clear();

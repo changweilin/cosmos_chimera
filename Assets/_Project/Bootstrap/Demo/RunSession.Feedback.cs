@@ -24,6 +24,12 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            if (ev.Kind == EncounterEventKind.AilmentReaction && ev.TargetId == Encounter.PlayerCharacterId &&
+                ev.Slot == (int)AilmentReactionKind.HeavySlam && _rig?.Character != null)
+            {
+                _rig.Character.HeavySlam();
+            }
+
             if (_feedback == null)
             {
                 return;

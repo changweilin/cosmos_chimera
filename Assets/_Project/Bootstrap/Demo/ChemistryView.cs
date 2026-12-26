@@ -149,7 +149,8 @@ namespace Cosmimera.Bootstrap.Demo
             float3 downwind,
             bool solarFlareFlashing,
             long nowMs,
-            float dt)
+            float dt,
+            IReadOnlyList<MudPatch> mud = null)
         {
             Contract.Requires(bridges != null && updrafts != null && groundAltitudeAt != null,
                 "bridges, updrafts, and groundAltitudeAt required");
@@ -164,7 +165,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             SyncIceBridges(bridges, in planet, nowMs);
             SyncUpdrafts(updrafts, in planet, groundAltitudeAt, nowMs);
-            SyncPuddles(puddles, in planet, groundAltitudeAt, nowMs);
+            SyncPuddles(puddles, mud, in planet, groundAltitudeAt, nowMs);
             SyncSteamClouds(steamClouds, in planet, groundAltitudeAt, downwind, nowMs);
             SyncConductionArcs(conductionArcs, dt);
             SyncRefractionBeams(refractionBeams, dt);
@@ -305,9 +306,10 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private void SyncPuddles(IReadOnlyList<WaterPuddle> puddles, in PlanetConfig planet, Func<float3, float> groundAltitudeAt, long nowMs)
+        private void SyncPuddles(IReadOnlyList<WaterPuddle> puddles, IReadOnlyList<MudPatch> mud, in PlanetConfig planet, Func<float3, float> groundAltitudeAt, long nowMs)
         {
-            int count = puddles != null ? math.min(puddles.Count, MaxPuddles) : 0;
+            int waterCount = math.min(puddles?.Count ?? 0, MaxPuddles);
+            int count = waterCount + math.min(mud?.Count ?? 0, MaxPuddles);
             while (_puddles.Count < count)
             {
                 _puddles.Add(CreateDisc("WaterPuddle_" + _puddles.Count, new Color(0.22f, 0.68f, 0.98f, 0.56f), withCollider: false, shader: _surfaceShader));
@@ -322,19 +324,24 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
-                WaterPuddle p = puddles[i];
+                bool isMud = i >= waterCount;
+                MudPatch patch = isMud ? mud[i - waterCount] : default;
+                WaterPuddle p = isMud ? patch.Footprint : puddles[i];
                 float3 up = p.CenterDirection;
                 float3 north = PlanetFrame.FromUp(up).North;
                 float groundAlt = groundAltitudeAt(up);
-                float ripple = 1f + 0.04f * math.sin(_clock * 5f + i * 1.3f);
+                float ripple = isMud ? 1f : 1f + 0.04f * math.sin(_clock * 5f + i * 1.3f);
                 slot.Go.transform.SetPositionAndRotation(
                     (Vector3)planet.ToWorld(up, groundAlt + 0.04f),
                     quaternion.LookRotationSafe(north, up));
                 float d = p.RadiusM * 2f * ripple;
                 slot.Go.transform.localScale = new Vector3(d, 0.025f, d);
-                long remMs = math.max(0L, p.ExpiresAtMs - nowMs);
+                long remMs = math.max(0L, (isMud ? patch.ExpiresAtMs : p.ExpiresAtMs) - nowMs);
                 float fade = remMs < 1500L ? math.clamp(remMs / 1500f, 0.2f, 1f) : 1f;
-                SetColor(slot.Mat, new Color(0.22f, 0.68f, 0.98f, 0.56f * fade));
+                Color color = !isMud ? new Color(0.22f, 0.68f, 0.98f, 0.56f) :
+                    patch.Frozen ? new Color(0.60f, 0.68f, 0.72f, 0.90f) : new Color(0.38f, 0.21f, 0.10f, 0.86f);
+                color.a *= fade;
+                SetColor(slot.Mat, color);
                 if (!slot.Go.activeSelf) slot.Go.SetActive(true);
             }
         }

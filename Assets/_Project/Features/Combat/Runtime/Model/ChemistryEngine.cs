@@ -6,6 +6,30 @@ using Unity.Mathematics;
 
 namespace Cosmimera.Combat
 {
+    /// <summary>Land surface left after Earth consumes a puddle.</summary>
+    /// <remarks>Pre: created by ChemistryEngine. Post: immutable snapshot. Side effects: none.</remarks>
+    public readonly struct MudPatch
+    {
+        internal MudPatch(WaterPuddle footprint, long expiresAtMs, bool frozen)
+        {
+            Footprint = footprint;
+            ExpiresAtMs = expiresAtMs;
+            Frozen = frozen;
+        }
+
+        /// <summary>Original puddle providing the center and radius.</summary>
+        /// <remarks>Pre: none. Post: unchanged geometry. Side effects: none.</remarks>
+        public WaterPuddle Footprint { get; }
+
+        /// <summary>Exclusive expiry of the current surface.</summary>
+        /// <remarks>Pre: none. Post: nonnegative combat time. Side effects: none.</remarks>
+        public long ExpiresAtMs { get; }
+
+        /// <summary>Frozen soil is firm and no longer slows movement.</summary>
+        /// <remarks>Pre: none. Post: true after an ice hit. Side effects: none.</remarks>
+        public bool Frozen { get; }
+    }
+
     /// <summary>
     /// Temporary walkable ice disc spawned when an Ice move freezes sea water or a water puddle.
     /// REQ: docs/design/destructibles.md#進階元素環境互動.
@@ -234,6 +258,8 @@ namespace Cosmimera.Combat
     {
         private readonly List<IceBridge> _iceBridges = new List<IceBridge>(16);
         private readonly List<UpdraftZone> _updrafts = new List<UpdraftZone>(32);
+        private readonly List<MudPatch> _mud = new List<MudPatch>(16);
+        internal IReadOnlyList<MudPatch> Mud => _mud;
         private readonly List<WaterPuddle> _puddles = new List<WaterPuddle>(16);
         private readonly List<SteamCloud> _steamClouds = new List<SteamCloud>(16);
         private readonly List<ConductionArc> _conductionArcs = new List<ConductionArc>(24);
@@ -462,6 +488,42 @@ namespace Cosmimera.Combat
             return converted;
         }
 
+        internal void MuddyPuddles(in PlanetConfig planet, float3 dir, float radiusM, long nowMs)
+        {
+            for (int i = _puddles.Count - 1; i >= 0; i--)
+            {
+                WaterPuddle p = _puddles[i];
+                if (nowMs >= p.ExpiresAtMs || SurfaceDistM(planet, p.CenterDirection, dir) > p.RadiusM + radiusM) continue;
+                _puddles.RemoveAt(i);
+                _mud.Add(new MudPatch(p, p.ExpiresAtMs, false));
+            }
+        }
+
+        internal void FreezeMud(in PlanetConfig planet, float3 dir, float radiusM, long nowMs, long expiresAtMs)
+        {
+            for (int i = 0; i < _mud.Count; i++)
+            {
+                MudPatch patch = _mud[i];
+                WaterPuddle p = patch.Footprint;
+                if (patch.Frozen || nowMs >= patch.ExpiresAtMs ||
+                    SurfaceDistM(planet, p.CenterDirection, dir) > p.RadiusM + radiusM) continue;
+                _mud[i] = new MudPatch(p, expiresAtMs, true);
+            }
+        }
+
+        internal bool OnMud(in PlanetConfig planet, float3 dir, long nowMs)
+        {
+            for (int i = 0; i < _mud.Count; i++)
+            {
+                MudPatch patch = _mud[i];
+                WaterPuddle p = patch.Footprint;
+                if (!patch.Frozen && nowMs < patch.ExpiresAtMs &&
+                    SurfaceDistM(planet, p.CenterDirection, dir) <= p.RadiusM) return true;
+            }
+
+            return false;
+        }
+
         /// <summary>Creates or refreshes a thermal/wind updraft zone.</summary>
         /// <remarks>
         /// Pre: centerDirection unit length; radiusM &gt; 0; expiresAtMs &gt;= 0.
@@ -624,7 +686,7 @@ namespace Cosmimera.Combat
         /// <summary>Prunes expired ice bridges, updraft zones, water puddles, and steam clouds at <paramref name="nowMs"/>.</summary>
         /// <remarks>
         /// Pre: nowMs &gt;= 0.
-        /// Post: every remaining bridge, updraft, puddle, and steam cloud has ExpiresAtMs &gt; nowMs.
+        /// Post: every remaining bridge, updraft, puddle, mud patch and steam cloud has ExpiresAtMs &gt; nowMs.
         /// Side effects: mutates internal lists.
         /// </remarks>
         public void PruneExpired(long nowMs)
@@ -644,6 +706,11 @@ namespace Cosmimera.Combat
                 {
                     _updrafts.RemoveAt(i);
                 }
+            }
+
+            for (int i = _mud.Count - 1; i >= 0; i--)
+            {
+                if (nowMs >= _mud[i].ExpiresAtMs) _mud.RemoveAt(i);
             }
 
             for (int i = _puddles.Count - 1; i >= 0; i--)

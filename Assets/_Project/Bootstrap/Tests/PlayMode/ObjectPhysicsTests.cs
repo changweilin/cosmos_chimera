@@ -86,6 +86,25 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
+        public IEnumerator Mud_mass_reduces_displacement_even_after_waking()
+        {
+            ObjectPhysics physics = Rig(R, ObjectPhysicsTuning.Default);
+            GameObject dry = Block(Dir(-3f), 2f);
+            GameObject coated = Block(Dir(3f), 2f);
+            float3 a = (float3)dry.transform.position;
+            float3 b = (float3)coated.transform.position;
+            float3 push = math.normalize(math.cross(a, b)) * 200f;
+            physics.Wake(1, dry, 100f, push, a);
+            physics.Wake(2, coated, 100f, push, b);
+            yield return new WaitForFixedUpdate();
+            physics.Wake(1, dry, 100f, push, a);
+            physics.Wake(2, coated, 200f, push, b);
+            yield return new WaitForSeconds(0.2f);
+            Assert.Less(math.dot((float3)coated.transform.position - b, push),
+                math.dot((float3)dry.transform.position - a, push));
+        }
+
+        [UnityTest]
         public IEnumerator A_heavy_block_never_wakes()
         {
             ObjectPhysics physics = Rig(R, ObjectPhysicsTuning.Default);

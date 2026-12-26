@@ -25,7 +25,7 @@ Docs: `../design/creatures.md`, `../design/combat.md`
 | P2-18 | Shared trainer battle rules (2v2 refill, no flee/capture, post-heal, `XpSource.Trainer`) | Win/loss/refill tests; wild excluded (mandatory review) | 🟨 |
 | P2-19 | Z-A move mode (post-cast CD, 4-bar `OverloadGauge`, Plus Move bonuses, free overload cast) | EditMode tests for CD, gauge, Plus Move contracts | 🟨 |
 | P2-20 | PLA encounter & anytime capture (3-stage alert, backstab crit+stagger, alpha x1.25, `BattleRing`, BOSS non-capturable) | EditMode tests for alert, backstab, alpha, ring, exceptions | 🟨 |
-| P2-21 | BotW chemistry engine (lightning conduction BFS, ice bridges, fire updrafts, wind spread) | EditMode tests for topology, ice walk, updrafts, wind | 🟨 |
+| P2-21 | BotW chemistry engine (lightning conduction BFS, ice bridges, fire updrafts, wind spread) | EditMode tests for topology, ice walk, updrafts, wind, Metal-only shatter and Earth reactions; PlayMode for mud mass and heavy slam | 🟨 |
 | P2-22 | Presentation wiring for Z-A / PLA / BotW fusion | Tests green; manual feel playtest tracked in `README.md` | ✅ |
 | P2-23 | GLB creature factory (`PlayableGraph`) & pooled VFX FBX player wired | EditMode & PlayMode table/view tests pass | ✅ |
 | P2-24 | Companion follower & 2v2 doubles (`complete` codex unlock, AI follower, swap control, 4-pair cap, save v28, HUD dual HP) | Tests green; mandatory review (rules + save v28) | 🟨 |

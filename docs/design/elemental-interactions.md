@@ -10,10 +10,10 @@
 |---|---|---|---|
 | **金** `metal` | 對易碎／凍結物件觸發 `Shattered`（×2.0 傷） | 自身為高導電流體節點 | 擊碎凍結目標造成粉碎爆裂與失衡；金屬物件與金屬宙獸在 `SaltSpray` 受鏽蝕（受傷 +10%） |
 | **木** `wood` | 潮濕物件觸發 `Overgrown`（植物／木質附生催發） | 接觸海面、水窪（`WaterPuddle`）或 `Rain` 時產生過生長湧動 | 對水窪／海中／`Soaked`／雨中目標命中追加 `+35` `Toxin` 累積並釋放木屬孢子爆裂 |
-| **水** `water` | 熄滅燃燒中物件（`Extinguished`）；濕潤非冰物件 `8 s`（`Wetted`） | 陸地著彈點生成半徑 `2.5 m`、壽命 `15 s` 之 `WaterPuddle` | 滅火同時生成 `3 m` `SteamCloud`；水窪與水面可被冰凍結、被雷傳導、被火蒸發 |
+| **水** `water` | 熄滅燃燒中物件（`Extinguished`）；濕潤非冰物件 `8 s`（`Wetted`） | 陸地著彈點生成半徑 `2.5 m`、壽命 `15 s` 之 `WaterPuddle` | 滅火同時生成 `3 m` `SteamCloud`；水窪與水面可被冰凍結、被雷傳導、被火蒸發；僅水窪可被土轉成泥地 |
 | **火** `fire` | 點燃可燃物（`Ignited`）；煤油觸發 `4 m` 爆燃（`Blasted`）；融化冰塊（`Melted`） | 融化重疊 `IceBridge`、蒸發重疊 `WaterPuddle`（皆產生 `SteamCloud`） | 草原型火焰產生 `4 m` 上升熱氣流（熄滅後殘留 `2 s`）；`SporeHaze` 中引發 `3 m` 孢子引燃爆炸 |
-| **土** `earth` | 對易碎／凍結物件觸發 `Shattered`（×2.0 傷） | 凍結粉碎時於目標周圍 `2.5 m` 造成碎裂飛濺（25 威力） | 對 `Turbulent` 目標觸發 `HeavySlam` 重墜＋高失衡；與 `CrystalDust` 協同 |
-| **冰** `ice` | 凍結非冰非玻璃物件 `5 s`（`Froze`）；濕潤物件凍結時間 ×1.5 | 命中海面或 `WaterPuddle` 生成半徑 `2.5 m`、壽命 `20 s` 之可步行 `IceBridge` | `Soaked` 目標受 `Frostbite` 累積 ×1.5（急凍）；凍結中怕土／金粉碎與火融爆 |
+| **土** `earth` | 潮濕物件裹泥，燃燒物件掩埋（見 [物質反應](destructibles.md#物質反應)） | 命中水窪將整灘轉為泥地，沿用原半徑與剩餘壽命；地面移速沿用泥火山倍率（×0.75） | 對一般目標累積重壓，對紊流目標觸發重墜；不解除凍結 |
+| **冰** `ice` | 凍結非冰非玻璃物件 `5 s`（`Froze`）；濕潤物件凍結時間 ×1.5 | 命中海面或 `WaterPuddle` 生成半徑 `2.5 m`、壽命 `20 s` 之可步行 `IceBridge` | `Soaked` 目標受 `Frostbite` 累積 ×1.5（急凍）；泥地受冰化為堅硬凍土，解除減速，持續時間沿用冰橋；凍結目標怕金粉碎與火融爆 |
 | **風** `wind` | 衝量加倍（`Gust`，×2.0 擊飛輕物件） | 吹散 `SteamCloud`；下風 `6 m` 推送 `+600`‰ 熱量助燃並生成 `4 s` 風力上升氣流 | 將 `Burn`/`Toxin`/`Soaked`/`Frostbite`/`Shock` 向下風 `6 m` 擴散 50% 累積值；增強滑翔乘風 |
 | **雷** `thunder` | 導電或濕潤物件觸發 `Conducted`（×1.5 傷） | 以確定性 BFS（半徑 `6 m`，雷暴／離子風暴 `+2 m`；最多 `4` 跳，每跳 `-20%`）傳導 | 經金屬、電線、晶片、燈泡、濕潤物件、海面、`WaterPuddle`、`Soaked` 單位跳電並附加 `45` `Shock` |
 | **光** `light` | 命中 `crystal`／`glass`／`ice` 觸發 `Refracted`（稜鏡折射） | 折射次級光束至 `8 m` 內最近敵方單位（50% 威力光傷＋`35` `Dazzle`） | 與 `Eclipse` 互觸引發 `LightShadowClash`；在 `CrystalDust` 下射程 `+15%` |
