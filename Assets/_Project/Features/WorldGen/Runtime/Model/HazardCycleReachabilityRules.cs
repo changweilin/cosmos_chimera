@@ -1200,25 +1200,6 @@ namespace Cosmimera.WorldGen
             Contract.Requires(maxSimultaneousHazards >= 1, "maxSimultaneousHazards must be >= 1");
             Contract.Requires(reTelegraphLeadMs >= 0, "reTelegraphLeadMs must be >= 0");
 
-            var overlapping = new List<HazardAttackWindow>();
-            var boundaries = new List<long> { candidate.TriggerStartMs, candidate.TriggerEndMs };
-
-            for (int i = 0; i < activeWindows.Count; i++)
-            {
-                HazardAttackWindow w = activeWindows[i];
-                if (!WindowsOverlap(w, candidate))
-                {
-                    continue;
-                }
-
-                overlapping.Add(w);
-                long s = w.TriggerStartMs > candidate.TriggerStartMs ? w.TriggerStartMs : candidate.TriggerStartMs;
-                long e = w.TriggerEndMs < candidate.TriggerEndMs ? w.TriggerEndMs : candidate.TriggerEndMs;
-                boundaries.Add(s);
-                boundaries.Add(e);
-            }
-
-            boundaries.Sort();
             ulong candCovered = candidate.CoveredZoneMask & allSafeZonesMask;
             ulong remainingSafe = allSafeZonesMask & ~candCovered;
             ulong refuge = reachableZones.GetValueOrDefault() & remainingSafe;
@@ -1226,24 +1207,26 @@ namespace Cosmimera.WorldGen
             long earliestOverlapEndMs = long.MaxValue;
             int minSafeBits = int.MaxValue;
 
-            for (int b = 0; b + 1 < boundaries.Count; b++)
+            // Sweep half-open intervals without allocating sorted boundary/overlap lists per actor.
+            long segEnd = candidate.TriggerStartMs;
+            while (segEnd < candidate.TriggerEndMs)
             {
-                long segStart = boundaries[b];
-                long segEnd = boundaries[b + 1];
-                if (segStart >= segEnd)
-                {
-                    continue;
-                }
-
+                long segStart = segEnd;
+                segEnd = candidate.TriggerEndMs;
                 ulong segCovered = candCovered;
                 int segOverlaps = 0;
                 long segEarliestEnd = long.MaxValue;
 
-                for (int i = 0; i < overlapping.Count; i++)
+                for (int i = 0; i < activeWindows.Count; i++)
                 {
-                    HazardAttackWindow w = overlapping[i];
-                    if (w.TriggerStartMs < segEnd && w.TriggerEndMs > segStart)
+                    HazardAttackWindow w = activeWindows[i];
+                    if (w.TriggerStartMs > segStart)
                     {
+                        segEnd = Math.Min(segEnd, w.TriggerStartMs);
+                    }
+                    else if (w.TriggerEndMs > segStart)
+                    {
+                        segEnd = Math.Min(segEnd, w.TriggerEndMs);
                         segOverlaps++;
                         segCovered |= (w.CoveredZoneMask & allSafeZonesMask);
                         if (w.TriggerEndMs < segEarliestEnd)
@@ -1525,11 +1508,6 @@ namespace Cosmimera.WorldGen
                 HazardDeferReason.None,
                 spec.CoveredZoneMask,
                 warningActive);
-        }
-
-        private static bool WindowsOverlap(in HazardAttackWindow a, in HazardAttackWindow b)
-        {
-            return a.TriggerStartMs < b.TriggerEndMs && b.TriggerStartMs < a.TriggerEndMs;
         }
 
         private static ulong ExpandOneStep(ulong mask, ulong validMask)

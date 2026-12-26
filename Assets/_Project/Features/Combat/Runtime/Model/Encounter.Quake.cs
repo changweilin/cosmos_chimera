@@ -77,6 +77,9 @@ namespace Cosmimera.Combat
         /// <summary>The cracks (1–4: placements off volcanic ground were dropped).</summary>
         /// <remarks>Pre: none. Post: non-empty; do not modify. Side effects: none.</remarks>
         public IReadOnlyList<QuakeCrack> Cracks { get; }
+
+        internal Quake RestartWarning(long nowMs) =>
+            new Quake(Region, Window, nowMs, (int)(EruptEndMs - CrackMs), (QuakeCrack[])Cracks);
     }
 
     /// <summary>A volcanic bomb in flight: thrown from a crack, landing after its warning.</summary>
@@ -173,7 +176,6 @@ namespace Cosmimera.Combat
 
         private void StepQuakes(long previousMs, long nowMs, float3 playerPosition)
         {
-            _landedBombs.Clear();
             _playerLaunch = float3.zero;
             _playerLaunchUpMps = 0f;
             _playerLaunchSideMps = 0f;
@@ -192,7 +194,15 @@ namespace Cosmimera.Combat
             for (int q = 0; q < _quakes.Count; q++)
             {
                 Quake quake = _quakes[q];
-                if (from < quake.CrackMs && quake.CrackMs <= nowMs) OpenCracks(quake, nowMs);
+                if (from < quake.CrackMs && quake.CrackMs <= nowMs)
+                {
+                    if (!PartyCanEscape(new AttackArea(quake, nowMs), QuakeSchedule.ForeshockMs))
+                    {
+                        _quakes[q] = quake.RestartWarning(nowMs);
+                        continue;
+                    }
+                    OpenCracks(quake, nowMs);
+                }
                 long firstSlot = math.max(from / QuakeSchedule.SlotMs + 1, quake.CrackMs / QuakeSchedule.SlotMs);
                 for (long slot = firstSlot; slot <= nowMs / QuakeSchedule.SlotMs; slot++)
                 {
@@ -207,6 +217,11 @@ namespace Cosmimera.Combat
             {
                 VolcanicBomb bomb = _pendingBombs[i];
                 if (bomb.LandsAtMs > nowMs) continue;
+                if (!PartyCanEscape(new AttackArea(bomb, nowMs), QuakeSchedule.BombWarningMs))
+                {
+                    _pendingBombs[i] = new VolcanicBomb(bomb.From, bomb.Direction, nowMs + QuakeSchedule.BombWarningMs);
+                    continue;
+                }
                 LandBomb(bomb, nowMs);
                 _landedBombs.Add(bomb);
                 _pendingBombs.RemoveAt(i);

@@ -201,6 +201,10 @@ namespace Cosmimera.Player
         /// <remarks>Pre: none. Post: non-negative, zero at rest. Side effects: none.</remarks>
         public float PlanarSpeed => math.length(_state.PlanarVelocity);
 
+        /// <summary>Current walking speed budget for ground escape, including terrain and crouch.</summary>
+        /// <remarks>Pre: none. Post: metres per second. Side effects: none.</remarks>
+        public float WalkSpeedMps => _configured ? _settings.WalkSpeed : _walkSpeed;
+
         /// <summary>Gravity acceleration (m/s²) the motor applies; loose objects (PlanetGravity) fall at the same rate.</summary>
         /// <remarks>Pre: none. Post: &gt; 0 (the motor default before Configure). Side effects: none.</remarks>
         public float Gravity => _configured ? _settings.Gravity : MotorSettings.Default.Gravity;

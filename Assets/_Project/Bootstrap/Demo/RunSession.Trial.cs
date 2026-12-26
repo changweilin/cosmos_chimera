@@ -587,10 +587,11 @@ namespace Cosmimera.Bootstrap.Demo
             int room = geometry.RoomAt(_rig.Config.ToDirection(PlayerPosition()));
             int entrance = geometry.Dungeon.EntranceRoom;
             float3 safe = geometry.Arrival;
-            if (room >= 0 && geometry.TryRoute(room, entrance, _trial.Progress.ArenaSealed, null, out _))
+            if (room >= 0 && geometry.TryRoute(room, entrance, _trial.Progress.ArenaSealed, null, out _,
+                doorBlocked: _encounter.HazardBlocksDoor))
             {
                 float3 center = geometry.RoomCenter(room);
-                if (!_surface.IsBlocked(center, Encounter.PlayerBodyRadiusM)) safe = center;
+                if (!_surface.IsBlocked(center, Encounter.PlayerBodyRadiusM) && !_encounter.HazardBlocksDoor(center)) safe = center;
             }
             MoveThroughTrialGate(safe);
             return true;

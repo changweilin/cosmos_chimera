@@ -93,6 +93,23 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
+        public void Follower_waits_at_a_closed_route_and_resumes_when_it_reopens()
+        {
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            bool closed = true;
+            e.SetRouteWaypoint((from, to) => closed ? from : to);
+            e.AttachPlayer(new PlayerVitals(new PlayerVitalsConfig(1000, 600, 400, 800)), 100, 100);
+            EncounterUnit ally = e.AddCreature(EncounterSide.Player, Creature("follower", Habit.Tolerant), null, At(0f), 10);
+            e.Field(ally.Id, At(0f), false, 0);
+            float3 start = ally.Position;
+            for (long t = Dt; t <= 1000; t += Dt) e.Tick(t, Dt, Feet(25f), Free, ally.Id);
+            Assert.That(ally.Position, Is.EqualTo(start));
+            closed = false;
+            for (long t = 1000 + Dt; t <= 2000; t += Dt) e.Tick(t, Dt, Feet(25f), Free, ally.Id);
+            Assert.That(math.distance(start, ally.Position), Is.GreaterThan(1f));
+        }
+
+        [Test]
         public void Party_creatures_head_for_the_route_waypoint_and_wilds_do_not()
         {
             // REQ: settlement-structures.md#城牆 — a follower aims at the gate a waypoint gives, not straight at the player.

@@ -174,15 +174,20 @@ namespace Cosmimera.Bootstrap.Demo
                     u.WindupSlot != EncounterUnit.NoWindup && u.WindupEndsAtMs > _nowMs)
                 {
                     MoveDef windupMove = u.WindupSlot >= 0 && u.WindupSlot < u.Moves.Count ? u.MoveDefAt(u.WindupSlot) : null;
-                    float totalMs = windupMove != null && windupMove.WindupMs > 0
-                        ? (u.IsBoss ? windupMove.WindupMs * 1.5f : windupMove.WindupMs)
-                        : 300f;
+                    float totalMs = math.max(1L, u.WindupEndsAtMs - u.WindupStartedAtMs);
                     float progress = math.clamp(1f - (u.WindupEndsAtMs - _nowMs) / totalMs, 0f, 1f);
                     float radiusM = windupMove != null
                         ? math.clamp(windupMove.BaseRangeMm * 0.0005f, math.max(1.0f, u.BodyRadiusM * 1.2f), 8f)
                         : math.max(1.2f, u.BodyRadiusM * 1.5f);
+                    float3 center = u.Position;
+                    if (_encounter.TryFieldWarning(u.Id, out float3 anchor, out float fieldRadius))
+                    {
+                        center = anchor;
+                        radiusM = fieldRadius;
+                    }
+                    float3 warningUp = _rig.Config.ToDirection(center);
                     _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
-                        u.Position + up * 0.06f, up, radiusM, progress, u.IsBoss));
+                        center + warningUp * 0.06f, warningUp, radiusM, progress, u.IsBoss));
                 }
             }
 

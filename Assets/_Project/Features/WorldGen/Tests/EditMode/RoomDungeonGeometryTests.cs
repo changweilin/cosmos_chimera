@@ -66,6 +66,11 @@ namespace Cosmimera.WorldGen.Tests
                 var g = RoomDungeonGeometry.Build(d, RadiusFor(size), Anchors[2]);
                 int room = d.EntranceRoom;
                 Assert.That(g.TryRoute(room, d.BossRoom, true, null, out _), Is.False);
+                bool closed = true;
+                bool BlockGate(float3 direction) => closed && math.distance(direction, g.ArenaGate) * g.Radius < 1f;
+                Assert.That(g.TryRoute(room, d.BossRoom, false, null, out _, doorBlocked: BlockGate), Is.False, spec.Id);
+                closed = false;
+                Assert.That(g.TryRoute(room, d.BossRoom, false, null, out _, doorBlocked: BlockGate), Is.True, spec.Id);
                 Assert.That(g.TryRoute(room, d.BossRoom, false, new[] { d.GuardRoom }, out _), Is.False);
                 for (int step = 0; room != d.BossRoom && step < d.Rooms.Count; step++)
                 {

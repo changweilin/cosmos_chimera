@@ -1554,7 +1554,9 @@ namespace Cosmimera.Bootstrap.Demo
                 int goal = geometry.RoomAt(to);
                 if (origin < 0 || goal < 0) return _trial.Inside ? from : outdoorRoutes.Via(from, to);
                 if (origin == goal) return to;
-                return geometry.TryRoute(origin, goal, _trial.Progress.ArenaSealed, null, out float3 waypoint)
+                return geometry.TryRoute(origin, goal, _trial.Maze ? _surface.MazeSealed : _trial.Progress.ArenaSealed,
+                    null, out float3 waypoint,
+                    doorBlocked: _encounter.HazardBlocksDoor)
                     ? waypoint : from;
             });
             _nearSettlement = d => clearance.IsInsideSettlement(d, DebrisSettlementMarginM);
@@ -2168,7 +2170,13 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            if (_rig != null && _rig.Character != null) _encounter.SetPlayerForward((float3)_rig.Character.transform.forward);
+            if (_rig != null && _rig.Character != null)
+            {
+                _encounter.SetPlayerForward((float3)_rig.Character.transform.forward);
+                bool maze = _trial?.Maze == true;
+                _encounter.SetHazardNavigation(TrialInside || maze ? _trial.Geometry : null,
+                    maze ? _surface.MazeSealed : TrialInside && _trial.Progress.ArenaSealed, _rig.Character.WalkSpeedMps);
+            }
             _encounter.Tick(_nowMs, TickMs, player, _command, _mainId);
             // REQ: combat.md#格擋 (Q-A41) — a planted pavise (or frozen ailment synced from the selected creature) roots the character.
             bool rooted = _encounter.IsPlayerRooted ||

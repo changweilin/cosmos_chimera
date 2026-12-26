@@ -97,6 +97,30 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
+        public void Trapped_player_gets_a_full_new_foreshock_before_any_damage()
+        {
+            Encounter e = Volcanic(out PlayerVitals vitals);
+            Quake initial = Build(e, FirstStart() - Dt);
+            float3 on = Beside(initial.Cracks[0], 0f);
+            Assert.Throws<ContractException>(() => e.SetHazardNavigation(null, false, -1f));
+            Assert.Throws<ContractException>(() => e.SetHazardNavigation(null, false, float.NaN));
+            Assert.Throws<ContractException>(() => e.SetHazardNavigation(null, false, float.PositiveInfinity));
+            e.SetHazardNavigation(null, false, 0f);
+            e.Tick(initial.CrackMs, Dt, on, Free, CombatAi.NoTarget);
+            Quake retry = e.Quakes[0];
+            Assert.That(retry.StartMs, Is.EqualTo(initial.CrackMs));
+            Assert.That(retry.Cracks, Is.SameAs(initial.Cracks));
+            Assert.That(retry.CrackMs - retry.StartMs, Is.EqualTo(QuakeSchedule.ForeshockMs));
+            Assert.That(e.PendingBombs, Is.Empty);
+            Assert.That(vitals.Hp, Is.EqualTo(1000));
+            e.SetHazardNavigation(null, false, 5f);
+            e.Tick(retry.CrackMs - 1, Dt, on, Free, CombatAi.NoTarget);
+            Assert.That(vitals.Hp, Is.EqualTo(1000));
+            e.Tick(retry.CrackMs, Dt, on, Free, CombatAi.NoTarget);
+            Assert.That(vitals.Hp, Is.LessThan(1000));
+        }
+
+        [Test]
         public void Standing_on_a_crack_as_it_opens_throws_and_hurts_the_player()
         {
             Encounter e = Volcanic(out PlayerVitals vitals);
@@ -178,6 +202,29 @@ namespace Cosmimera.Combat.Tests
             int hits = events.FindAll(ev => ev.Kind == EncounterEventKind.Quaked && ev.TargetId == Encounter.PlayerCharacterId).Count;
             Assert.That(hits, Is.EqualTo(protectedOnImpact ? 0 : 1));
             Assert.That(events.Exists(ev => ev.Kind == EncounterEventKind.WeatherHazard), Is.False);
+        }
+
+        [Test]
+        public void A_deferred_bomb_keeps_its_landing_site_and_restarts_the_warning_once()
+        {
+            Encounter e = Volcanic(out _);
+            Quake q = Build(e, FirstStart() - Dt);
+            float3 away = _planet.ToWorld(PlanetFrame.FromUp(Origin).East, 0f);
+            for (long now = q.CrackMs; now < q.EruptEndMs && e.PendingBombs.Count == 0; now += Dt)
+                e.Tick(now, Dt, away, Free, CombatAi.NoTarget);
+            Assert.That(e.PendingBombs, Is.Not.Empty);
+            VolcanicBomb b = e.PendingBombs[0];
+            float3 target = _planet.ToWorld(b.Direction, 0f);
+            e.SetHazardNavigation(null, false, 0f);
+            e.Tick(b.LandsAtMs, Dt, target, Free, CombatAi.NoTarget);
+            Assert.That(e.PendingBombs[0].Direction, Is.EqualTo(b.Direction));
+            long retry = b.LandsAtMs + QuakeSchedule.BombWarningMs;
+            Assert.That(e.PendingBombs[0].LandsAtMs, Is.EqualTo(retry));
+            foreach (var landed in e.LandedBombs) Assert.That(landed.Direction, Is.Not.EqualTo(b.Direction));
+            e.Tick(retry, Dt, away, Free, CombatAi.NoTarget);
+            Assert.That(e.LandedBombs[0].Direction, Is.EqualTo(b.Direction));
+            e.Tick(retry + Dt, Dt, away, Free, CombatAi.NoTarget);
+            Assert.That(e.LandedBombs, Is.Empty);
         }
 
         [Test]

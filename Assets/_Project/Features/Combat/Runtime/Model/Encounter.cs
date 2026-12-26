@@ -380,7 +380,7 @@ namespace Cosmimera.Combat
 
         /// <summary>When the current windup started; meaningless while WindupSlot == NoWindup.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
-        internal long WindupStartedAtMs { get; set; }
+        public long WindupStartedAtMs { get; internal set; }
 
         /// <summary>When the current windup resolves; meaningless while WindupSlot == NoWindup.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
@@ -970,6 +970,8 @@ namespace Cosmimera.Combat
                 "combat needs R >= MoveGeometry.MinSupportedRadiusM");
             Contract.Requires(balance != null && surface != null, "balance and surface must not be null");
             _planet = planet;
+            HazardBlocksDoor = ActiveDoorBlocked;
+            _proposedDoorBlocked = ProposedDoorBlocked;
             _balance = balance;
             _surface = surface;
             _rng = new Pcg32(seed, 'C');
@@ -1693,7 +1695,7 @@ namespace Cosmimera.Combat
         /// <remarks>
         /// REQ: docs/design/settlement-structures.md#城牆 (宙獸移動要認得城門).
         /// Pre: via may be null (straight steering); otherwise pure and deterministic for (unit ground direction,
-        ///      destination direction), returning a non-zero direction.
+        ///      destination direction), returning a non-zero direction. Return the exact origin to wait for reopening.
         /// Post: subsequent player-side steering heads for via(from, destination) instead of the destination; arrival is
         ///       still judged on the destination. Wild steering is unchanged.
         /// Side effects: stores the callback.
@@ -3435,6 +3437,8 @@ namespace Cosmimera.Combat
             Contract.Requires(dtMs > 0 && dtMs <= 1000, "dtMs must be 1..1000");
             long previousMs = _lastTickMs;
             _lastTickMs = nowMs;
+            _resolvedBossAttacks.Clear();
+            _landedBombs.Clear();
             _events.Clear();
             _objectEvents.Clear();
             // Units stand with their body centre one radius above the ground (GroundPoint); the character's position is
@@ -4052,6 +4056,8 @@ namespace Cosmimera.Combat
             bool guardAttack = u.IsBlocking && u.Combatant.CanAttackWhileBlocking;
             int damageScalePermille = guardAttack ? _balance.Block.GuardAttackDamagePermille : 1000;
             int windupMs = WindupMsFor(u, slot, nowMs);
+            if (windupMs == 0 && IsDungeonAttack(u, slot))
+                windupMs = _balance.Effects.FieldTickMs;
             bool freePlus = src.Combatant.IsOverloaded;
             OverloadGauge gauge = u.Side == EncounterSide.Player ? PlayerOverloadGauge : u.Combatant.OverloadGauge;
             bool isPlusMove = freePlus || (requestPlusMove && gauge.AvailableSegments > 0);
@@ -4113,9 +4119,6 @@ namespace Cosmimera.Combat
             int slot = u.WindupSlot;
             int targetId = u.WindupTargetId;
             CastContext ctx = u.WindupContext;
-            u.WindupSlot = EncounterUnit.NoWindup;
-            u.WindupIsGuardAttack = false;
-            CooldownsOf(u).Start(slot, nowMs, ctx.CooldownMs);
             bool targetAlive = targetId == ObjectTargetId ? ObjectFocusIntact() : IsValidEnemy(u, targetId);
             if (!targetAlive)
             {
@@ -4126,6 +4129,18 @@ namespace Cosmimera.Combat
                 u.Forward = TangentToward(u.Position, TargetPosition(targetId), u.Forward);
             }
 
+            if (IsDungeonAttack(u, slot) && !CanResolveDungeonAttack(u, nowMs))
+            {
+                // The cast remains interruptible. Resources were paid once, cooldown starts only on resolution.
+                u.WindupStartedAtMs = nowMs;
+                u.WindupEndsAtMs = nowMs + u.WindupDurationMs;
+                _events.Add(new EncounterEvent(EncounterEventKind.Cast, u.Id, targetId, slot, 0));
+                return;
+            }
+
+            u.WindupSlot = EncounterUnit.NoWindup;
+            u.WindupIsGuardAttack = false;
+            CooldownsOf(u).Start(slot, nowMs, ctx.CooldownMs);
             ResolveCast(u, partner, slot, targetId, ctx, WeatherAt(Up(u.Position), nowMs), nowMs);
         }
 
@@ -4143,8 +4158,7 @@ namespace Cosmimera.Combat
             _events.Add(new EncounterEvent(EncounterEventKind.Interrupted, u.Id, CombatAi.NoTarget, slot, 0));
         }
 
-        private void ResolveCast(EncounterUnit u, EncounterUnit partner, int slot, int targetId, in CastContext ctx,
-            in WeatherProfile weather, long nowMs)
+        private HitVolume CastVolume(EncounterUnit u, int slot, in CastContext ctx)
         {
             EncounterUnit src = SourceUnitOf(u);
             // u.Volumes stays unbounded so range modifiers scale the raw value; the planet cap comes last (Q-D1).
@@ -4164,8 +4178,40 @@ namespace Cosmimera.Combat
                 }
             }
 
-            volume = MoveGeometry.ApplyPlanetCap(volume, src.RangeClasses[slot], _rangeCapMm);
+            return MoveGeometry.ApplyPlanetCap(volume, src.RangeClasses[slot], _rangeCapMm);
+        }
 
+        private void AimCast(EncounterUnit u, int slot, int targetId, in HitVolume volume,
+            in WeatherProfile weather, ref Pcg32 rng, out float3 anchor, out float3 castForward)
+        {
+            castForward = u.Forward;
+            if (weather.ProjectileDriftDegrees > 0f && SourceUnitOf(u).RangeClasses[slot] != RangeClass.Melee)
+            {
+                float maxRad = math.radians(weather.ProjectileDriftDegrees);
+                float angleRad = ((rng.NextInt(0, 2001) - 1000) / 1000f) * maxRad;
+                castForward = math.normalize(math.mul(quaternion.AxisAngle(Up(u.Position), angleRad), castForward));
+            }
+
+            anchor = u.Position;
+            if (volume.Anchor == HitVolumeAnchor.AimPoint)
+            {
+                float3 aim = targetId >= 0 ? TargetPosition(targetId) : u.Position + castForward * (volume.CastDistanceMm * 0.001f);
+                anchor = MoveGeometry.ResolveAnchor(volume, _planet, u.Position, aim);
+            }
+        }
+
+        private static int FieldLifetime(MoveDef move, in CastContext ctx)
+        {
+            if (!ctx.IsPlusMove || ctx.PlusDurationBonusPercent <= 0) return move.FieldDurationMs;
+            long scaled = ((long)move.FieldDurationMs * (100 + ctx.PlusDurationBonusPercent) + 50L) / 100L;
+            return (int)Math.Min(scaled, EffectBook.MaxDurationMs);
+        }
+
+        private void ResolveCast(EncounterUnit u, EncounterUnit partner, int slot, int targetId, in CastContext ctx,
+            in WeatherProfile weather, long nowMs)
+        {
+            EncounterUnit src = SourceUnitOf(u);
+            HitVolume volume = CastVolume(u, slot, ctx);
             if (volume.Kind == HitVolumeKind.Caster)
             {
                 Support(u, u, ctx, slot, nowMs);
@@ -4183,30 +4229,11 @@ namespace Cosmimera.Combat
                 return;
             }
 
-            float3 castForward = u.Forward;
-            if (weather.ProjectileDriftDegrees > 0f && src.RangeClasses[slot] != RangeClass.Melee)
-            {
-                float maxRad = math.radians(weather.ProjectileDriftDegrees);
-                float angleRad = ((_rng.NextInt(0, 2001) - 1000) / 1000f) * maxRad;
-                castForward = math.normalize(math.mul(quaternion.AxisAngle(Up(u.Position), angleRad), castForward));
-            }
-
-            float3 anchor = u.Position;
-            if (volume.Anchor == HitVolumeAnchor.AimPoint)
-            {
-                float3 aim = targetId >= 0 ? TargetPosition(targetId) : u.Position + castForward * (volume.CastDistanceMm * 0.001f);
-                anchor = MoveGeometry.ResolveAnchor(volume, _planet, u.Position, aim);
-            }
+            AimCast(u, slot, targetId, volume, weather, ref _rng, out float3 anchor, out float3 castForward);
 
             if (src.MoveDefs[slot].Shape == MoveShape.Field)
             {
-                int fieldLifeMs = src.MoveDefs[slot].FieldDurationMs;
-                if (ctx.IsPlusMove && ctx.PlusDurationBonusPercent > 0)
-                {
-                    long scaled = ((long)fieldLifeMs * (100 + ctx.PlusDurationBonusPercent) + 50L) / 100L;
-                    fieldLifeMs = scaled > EffectBook.MaxDurationMs ? EffectBook.MaxDurationMs : (int)scaled;
-                }
-
+                int fieldLifeMs = FieldLifetime(src.MoveDefs[slot], ctx);
                 var timeline = new FieldTimeline(nowMs, fieldLifeMs, _balance.Effects.FieldTickMs);
                 var field = new PlacedField(u.Id, u.Side, slot, ctx, volume, anchor, castForward, timeline);
                 _fields.Add(field);
@@ -4220,6 +4247,8 @@ namespace Cosmimera.Combat
                 return;
             }
 
+            if (u.IsBoss && u.Side == EncounterSide.Wild)
+                _resolvedBossAttacks.Add(new AttackArea(volume, anchor, castForward, nowMs, nowMs + 1));
             ResolveVolume(u.Id, u.Side, slot, ctx, volume, anchor, castForward, nowMs);
 
             if (volume.DashDistanceMm > 0)
@@ -5535,6 +5564,20 @@ namespace Cosmimera.Combat
             return null;
         }
 
+        private float GroundSpeedMps(EncounterUnit u, float3 up, long nowMs, int speedPermille)
+        {
+            // REQ: combat.md#效果疊加 (tech-debt D0-E3): move_speed_mod_percent scales both combat and wander steps.
+            // REQ: planet-world.md#地貌行動影響: landform movement multiplier scales creature ground speed.
+            // REQ: planet-world.md#天氣影響: weather scales creature speed (adapted creatures ignore penalties).
+            float terrainScale = _terrainMoveSpeedMultiplier != null ? _terrainMoveSpeedMultiplier(up) : 1f;
+            Contract.Requires(math.isfinite(terrainScale) && terrainScale > 0f, "terrain move speed multiplier must be finite and > 0");
+            WeatherProfile weather = WeatherAt(up, nowMs);
+            float weatherScale = WeatherMoveSpeedScale(u, weather);
+            float geothermalScale = math.min(GeothermalCreatureMoveSpeedScale(up), MudSpeedScale(up, nowMs));
+            float underwaterScale = UnderwaterCreatureMoveSpeedScale(u, up);
+            return u.Combatant.MoveSpeedMmS(nowMs) * 0.001f * speedPermille / 1000f * terrainScale * weatherScale * geothermalScale * underwaterScale;
+        }
+
         private enum SteerResult
         {
             Moving,
@@ -5556,23 +5599,16 @@ namespace Cosmimera.Combat
                 return SteerResult.Arrived;
             }
 
-            // REQ: combat.md#效果疊加 (tech-debt D0-E3): move_speed_mod_percent scales both combat and wander steps.
-            // REQ: planet-world.md#地貌行動影響: landform movement multiplier scales creature ground speed.
-            // REQ: planet-world.md#天氣影響: weather scales creature speed (adapted creatures ignore penalties).
-            float terrainScale = _terrainMoveSpeedMultiplier != null ? _terrainMoveSpeedMultiplier(up) : 1f;
-            Contract.Requires(math.isfinite(terrainScale) && terrainScale > 0f, "terrain move speed multiplier must be finite and > 0");
-            WeatherProfile weather = WeatherAt(up, nowMs);
-            float weatherScale = WeatherMoveSpeedScale(u, weather);
-            float geothermalScale = math.min(GeothermalCreatureMoveSpeedScale(up), MudSpeedScale(up, nowMs));
-            float underwaterScale = UnderwaterCreatureMoveSpeedScale(u, up);
-            float speedMs = u.Combatant.MoveSpeedMmS(nowMs) * 0.001f * speedPermille / 1000f * terrainScale * weatherScale * geothermalScale * underwaterScale;
+            float speedMs = GroundSpeedMps(u, up, nowMs, speedPermille);
             u.LastMoveSpeedMs = speedMs;
             // REQ: settlement-structures.md#城牆 — round a wall ring through its gate rather than slide along it.
             float3 aim = dest;
             float aimAngle = angle;
             if (_routeVia != null && u.Side == EncounterSide.Player)
             {
-                aim = math.normalize(_routeVia(up, dest));
+                float3 waypoint = _routeVia(up, dest);
+                if (math.all(waypoint == up)) return SteerResult.Blocked;
+                aim = math.normalize(waypoint);
                 aimAngle = math.acos(math.clamp(math.dot(up, aim), -1f, 1f));
                 if (aimAngle * r < 1e-3f)
                 {

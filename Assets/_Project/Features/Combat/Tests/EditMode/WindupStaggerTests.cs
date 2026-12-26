@@ -4,6 +4,7 @@ using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
 using Cosmimera.GameData;
 using Cosmimera.Planet;
+using Cosmimera.WorldGen;
 using NUnit.Framework;
 using Unity.Mathematics;
 using UnityEngine;
@@ -135,6 +136,102 @@ namespace Cosmimera.Combat.Tests
             }
 
             Assert.Fail("mine never cast");
+        }
+
+        [Test]
+        public void Boss_rechecks_a_live_hostile_field_and_resolves_after_expiry()
+        {
+            var dungeon = RoomDungeonPlanner.Generate(42, "volcano", PlanetSize.Supergiant,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" });
+            var geometry = RoomDungeonGeometry.Build(dungeon, R, AtMeters(0));
+            float3 arena = geometry.RoomCenter(dungeon.BossRoom);
+            float3 feet = _planet.ToWorld(arena, 0f);
+            float3 offset = PlanetFrame.FromUp(arena).East * (2f / R);
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            MoveDef field = Move("fire_field", 1, 60000, 0);
+            field.Set(Element.Fire, MoveKind.Damage, 1, null, 0, 3500, 60000, 100, RangeClass.Mid,
+                MoveShape.Field, 12000, MoveMovement.None, BurstOrigin.Caster);
+            EncounterUnit mine = e.AddCreature(EncounterSide.Player, Creature("m", Move("tap", 1, 5000, 0)), null, arena, 30);
+            e.Field(mine.Id, arena, false, 0);
+            e.AddWildT(Creature("caster", field, Habit.Aggressive), null, math.normalize(arena - offset), 30);
+            e.Tick(Dt, Dt, feet, Free, mine.Id);
+            Assert.That(e.ActiveFieldCount, Is.EqualTo(1));
+            EncounterUnit boss = e.AddBossT(Creature("b", Move("slam", 1, 5000, 400), Habit.Aggressive),
+                null, math.normalize(arena + offset), 30);
+            e.SetHazardNavigation(geometry, false, 5f);
+            e.Tick(2 * Dt, Dt, feet, Free, mine.Id);
+            Assert.That(boss.WindupSlot, Is.Not.EqualTo(EncounterUnit.NoWindup));
+            long first = boss.WindupEndsAtMs;
+            e.Tick(first, Dt, feet, Free, mine.Id);
+            Assert.That(boss.WindupStartedAtMs, Is.EqualTo(first), "the field covers the escape route");
+            Assert.That(Has(e, EncounterEventKind.Hit, boss.Id), Is.False);
+            for (int retry = 0; retry < 10 && boss.WindupSlot != EncounterUnit.NoWindup; retry++)
+                e.Tick(boss.WindupEndsAtMs, Dt, feet, Free, mine.Id);
+            Assert.That(e.ActiveFieldCount, Is.Zero);
+            Assert.That(boss.WindupSlot, Is.EqualTo(EncounterUnit.NoWindup));
+            Assert.That(Has(e, EncounterEventKind.Hit, boss.Id) || Has(e, EncounterEventKind.Miss, boss.Id), Is.True);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Separated_party_defers_boss_until_a_full_new_warning_after_unlock(bool field)
+        {
+            var dungeon = RoomDungeonPlanner.Generate(42, "volcano", PlanetSize.Supergiant,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" });
+            var geometry = RoomDungeonGeometry.Build(dungeon, R, AtMeters(0));
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            float3 arena = geometry.RoomCenter(dungeon.BossRoom);
+            float3 guard = geometry.RoomCenter(dungeon.GuardRoom);
+            float3 feet = _planet.ToWorld(guard, 0f);
+            MoveDef move = Move("slam", 1, 5000, 1600);
+            if (field)
+            {
+                move.Set(Element.Fire, MoveKind.Damage, 1, null, 0, 3500, 60000, 100, RangeClass.Mid,
+                    MoveShape.Field, 12000, MoveMovement.None, BurstOrigin.Caster);
+                move.SetWindup(1600);
+            }
+            EncounterUnit mine = e.AddCreature(EncounterSide.Player, Creature("m", Move("tap", 1, 5000, 0)), null, arena, 30);
+            EncounterUnit boss = e.AddBossT(Creature("b", move, Habit.Aggressive), null,
+                math.normalize(arena + PlanetFrame.FromUp(arena).East * (2f / R)), 30);
+            e.Field(mine.Id, arena, false, 0);
+            e.SetHazardNavigation(geometry, false, 5f);
+            for (long t = Dt; t <= 3000; t += Dt)
+            {
+                e.Tick(t, Dt, _planet.ToWorld(arena, 0f), Free, mine.Id);
+                if (boss.WindupSlot == EncounterUnit.NoWindup) continue;
+                Assert.Throws<ContractException>(() => e.TryFieldWarning(-1, out _, out _));
+                Assert.Throws<ContractException>(() => e.TryFieldWarning(e.Units.Count, out _, out _));
+                Assert.That(e.TryFieldWarning(boss.Id, out float3 anchor, out float radius), Is.EqualTo(field));
+                if (field)
+                {
+                    Assert.That(geometry.RoomAt(_planet.ToDirection(anchor)), Is.EqualTo(dungeon.BossRoom));
+                    Assert.That(radius, Is.Positive);
+                }
+                long first = boss.WindupEndsAtMs;
+                long lead = first - boss.WindupStartedAtMs;
+                e.SetHazardNavigation(geometry, true, 5f);
+                e.Tick(first, Dt, feet, Free, mine.Id);
+                Assert.That(boss.WindupStartedAtMs, Is.EqualTo(first));
+                Assert.That(boss.WindupEndsAtMs, Is.EqualTo(first + lead));
+                Assert.That(Has(e, EncounterEventKind.Cast, boss.Id), Is.True);
+                Assert.That(Has(e, EncounterEventKind.Hit, boss.Id), Is.False);
+                Assert.That(e.ActiveFieldCount, Is.Zero);
+                e.SetHazardNavigation(geometry, false, 5f);
+                e.Tick(first + lead - 1, Dt, _planet.ToWorld(arena, 0f), Free, mine.Id);
+                Assert.That(boss.WindupSlot, Is.Not.EqualTo(EncounterUnit.NoWindup));
+                e.Tick(first + lead, Dt, _planet.ToWorld(arena, 0f), Free, mine.Id);
+                Assert.That(boss.WindupSlot, Is.EqualTo(EncounterUnit.NoWindup));
+                Assert.That(e.ActiveFieldCount, Is.EqualTo(field ? 1 : 0));
+                Assert.That(e.TryFieldWarning(boss.Id, out _, out _), Is.False);
+                if (field)
+                {
+                    Assert.That(e.HazardBlocksDoor(arena), Is.True);
+                    e.Tick(first + lead + move.FieldDurationMs, Dt, feet, Free, mine.Id);
+                    Assert.That(e.HazardBlocksDoor(arena), Is.False);
+                }
+                return;
+            }
+            Assert.Fail("boss never cast");
         }
 
         [Test]

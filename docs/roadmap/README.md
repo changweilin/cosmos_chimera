@@ -49,7 +49,7 @@ D0 is playable end-to-end. Remaining open work:
 3. **Steam Deck & Performance Profiling**:
    - Measure 800p framerate and memory on Steam Deck for P1-12 grass (target >= 30 fps), P1-13/14/15/17/20 (FXAA), P3-18/20/25/29/30/38 + dungeon walls, and P7-08 LZ4 bundle streaming/shader warmup.
 4. **Remaining Implementation**:
-   - **[一般地貌與進階挑戰](phase-3.md#terrain)**：P3-42 待審局部環境取樣與任務選址。P3-51 將可達性檢查接入 BOSS 與場地攻擊排程，整合動態封路、隊員分隔與重發預警。一般地貌 P3-43–49；地城先火、冰、木、土、水（P3-52–56），再雷、金、影、光（P3-57–60），最後風（P3-61）。P3-62 同步與重載可在 P3-51 後並行，P3-63 整合驗收。
+   - **[一般地貌與進階挑戰](phase-3.md#terrain)**：P3-42 待審局部環境取樣與任務選址。P3-51 待審球面避難取樣與動態封路判定。一般地貌 P3-43–49；地城先火、冰、木、土、水（P3-52–56），再雷、金、影、光（P3-57–60），最後風（P3-61）。P3-62 同步與重載可並行，P3-63 整合驗收。
    - **Visual proof ready for pick (`Logs/`)**: P1-17 `Logs/gear-review.html` (`gear-*` 56/`paperdoll-*` 6), P1-19 `objects-runtime-*` (105)/`npc-*` (53)/`settlement-props-*` (7)/`dungeon-*` (14), P2-23 `glb-lineup-*` (4)/`vfx-peak-*` (6).
    - **P7-02 Beginner Quest**: Manual gamepad playtest and `🟨` review.
    - **World & ecology**: P5-10 re-emit draft-02 3-stage trial BOSS lines.

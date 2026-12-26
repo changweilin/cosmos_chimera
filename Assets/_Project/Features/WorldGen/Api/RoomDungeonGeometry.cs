@@ -488,11 +488,11 @@ namespace Cosmimera.WorldGen
         private static float3 ToDirection(float3 up, float3 east, float3 north, float radius, float2 local) =>
             math.normalize(up * radius + east * local.x + north * local.y);
 
-        /// <summary>Finds the next passable doorway, excluding sealed arenas and temporarily unsafe rooms.</summary>
+        /// <summary>Finds the next passable doorway, excluding sealed arenas, unsafe rooms and dynamically blocked doors.</summary>
         /// <remarks>Pre: valid room indices, nonnegative travel budget. Post: false when no route fits, otherwise waypoint is a unit
         /// direction through the first door or the current room centre. Side effects: reuses per-geometry BFS buffers.</remarks>
         public bool TryRoute(int from, int goal, bool arenaSealed, IReadOnlyCollection<int> blocked, out float3 waypoint,
-            float travelBudgetM = float.PositiveInfinity)
+            float travelBudgetM = float.PositiveInfinity, System.Func<float3, bool> doorBlocked = null)
         {
             Contract.Requires(travelBudgetM >= 0f, "travel budget must be nonnegative");
             int count = Dungeon.Rooms.Count;
@@ -525,6 +525,12 @@ namespace Cosmimera.WorldGen
                 {
                     int next = Dungeon.Neighbour(room, side);
                     if (next < 0 || (arenaSealed && next == Dungeon.BossRoom)) continue;
+                    if (doorBlocked != null)
+                    {
+                        float3 door = room == Dungeon.BossRoom || next == Dungeon.BossRoom
+                            ? ArenaGate : Direction(DoorBorder(Dungeon, room, side));
+                        if (doorBlocked(door)) continue;
+                    }
                     if (next == from)
                     {
                         // The boss plaza occupies multiple cells. Count metres along door axes, not rooms.
