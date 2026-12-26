@@ -17,6 +17,7 @@ Done = relevant tests green (EditMode; add PlayMode for scene/physics; add `tool
 1. **Commit message is the handoff**: what changed, why, verification numbers, remaining/next.
 2. Set item status to `✅`, or `🟨` for mandatory-review categories (ADR/`Api/` contract, spherical math, gen reproducibility, netcode, save format/migration, security, final balance). Only high-severity findings block; med/low go to `docs/tech-debt.md`. `🟨` does not block downstream work; finalized balance/design requires user confirmation.
 3. Update `docs/roadmap/README.md` ("Now") and table statuses when next steps or blockers (`🟦`/`⛔`) change.
+4. Register all visual proof / image-pick reviews as `<article id="VP-*">` cards with matching `SPEC` entries in `docs/open-questions.html#visual-proofs` (never only raw `Logs/` links or separate review lists).
 
 ## 4. Output
 - Code-first; explain only non-obvious decisions.

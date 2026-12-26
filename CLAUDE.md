@@ -56,4 +56,4 @@ Engine: Unity 6 LTS (`6000.3.28f1`), URP toon rendering, C#. Workflow: `AGENTS.m
 | `cosmos_chimera_forge` asset/data handoff | `docs/forge-handoff.md` |
 | Art style, rendering, immersion | `docs/design/vision.md` |
 | HUD, journal menu, quests, dialogue UI | `docs/design/ui.md` |
-| Ambiguous requirements | `docs/open-questions.html` |
+| Ambiguous requirements & visual proof picks | `docs/open-questions.html` |

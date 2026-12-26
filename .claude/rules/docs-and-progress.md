@@ -23,4 +23,5 @@ Never write progress logs into `CLAUDE.md` or `AGENTS.md`.
 ## Decisions & ADRs
 - `docs/design/` holds finalized current specs only (no decision history); ask the user before altering them.
 - When `docs/open-questions.answers.json` contains unprocessed answers, write finalized parts into design docs (and add an ADR if needed), remove answered cards/`SPEC` from `docs/open-questions.html`, and delete handled keys from `answers.json` (`{}` when empty). Keep or open follow-up cards for incomplete answers or new ambiguities.
+- Visual proof picks (`VP-*`) live under `<section id="visual-proofs">` in `docs/open-questions.html`: optional `../Logs/.../index.html` link, up to 4 visible `.shots` thumbnails + `<details class="shot-fold">` for remaining images, and a matching `SPEC` entry (`R('verdict', ...)`, `T('picks', ...)`). Remove completed `VP-*` cards/`SPEC` and update roadmap links when digesting answers.
 - ADR format (`docs/decisions/ADR-XXXX-<slug>.md`): Status / Context / Decision / Consequences / Alternatives.
