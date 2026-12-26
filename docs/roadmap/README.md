@@ -36,7 +36,7 @@ P1 and P2 can run in parallel (separate features).
 ## Now
 D0 is playable end-to-end. Remaining open work:
 
-- **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。V41 待追蹤首次操作與零星超時幀（`Logs/V41/summary.md`），另待人工選圖（統一見 `../open-questions.html#visual-proofs`：`VP-V27-32`、`VP-V36`、`VP-V38`、`VP-V39`、`VP-V40`、`VP-V42`）、`V39-STEER-1`（見 `../tech-debt.md`）與跨面快取必審與 Steam Deck 800p 30／40 fps 實機驗收。
+- **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。V41 待追蹤首次操作與零星超時幀（`Logs/V41/summary.md`）、V42 待實景效能驗收，另待 `V39-STEER-1`（見 `../tech-debt.md`）與跨面快取必審及 Steam Deck 800p 30／40 fps 實機驗收。
 
 1. **Manual Playtest (`Bootstrap/Demo.unity`, see `../demo-runbook.md`)**:
    - P1-02/03/13/18 · Check full-loop LOD transitions for cracks or popping (P1-02), verify ocean frame pacing and GPU time in Player during coastal traversal, review `Logs/bedrock-*_planet.png` and check twilight cliff orbits on a cold start (seed 2 and additional seeds). Check navigation around the new talus and flanking ridges.
@@ -49,8 +49,7 @@ D0 is playable end-to-end. Remaining open work:
 3. **Steam Deck & Performance Profiling**:
    - Measure 800p framerate and memory on Steam Deck for P1-12 grass (target >= 30 fps), P1-13/14/15/17/20 (FXAA), P3-18/20/25/29/30/38 + dungeon walls, and P7-08 LZ4 bundle streaming/shader warmup.
 4. **Remaining Implementation**:
-   - **[一般地貌與進階挑戰](phase-3.md#terrain)**：P3-42 待審局部環境取樣與任務選址；P3-43–49 待審 API 契約、球面地表特徵與 276 對重疊視覺複核（`VP-P3-49`，見 `../open-questions.html#visual-proofs`）。P3-51 待審球面避難取樣與動態封路判定。P3-62 待審權威同步與戰前重載（網碼／存檔邊界／API 契約）。地城先火、冰、木、土、水（P3-52–56），再雷、金、影、光（P3-57–60），最後風（P3-61），完成後 P3-63 整合驗收。
-   - **Visual proof ready for pick (`../open-questions.html#visual-proofs`)**: P1-17 (`VP-P1-17`, 62 PNG), P1-19 (`VP-P1-19`, 179 PNG), P2-23 (`VP-P2-23`, 10 PNG), P3-49 (`VP-P3-49`, 72 PNG + `Logs/landform-identity/overlap-276.{json,md}`).
+   - **[一般地貌與進階挑戰](phase-3.md#terrain)**：P3-42 待審局部環境取樣與任務選址；P3-43–49 待審 API 契約與球面地表特徵（`VP-P3-49` 選圖已通過）。P3-51 待審球面避難取樣與動態封路判定。P3-62 待審權威同步與戰前重載（網碼／存檔邊界／API 契約）。地城先火、冰、木、土、水（P3-52–56），再雷、金、影、光（P3-57–60），最後風（P3-61），完成後 P3-63 整合驗收。
    - **P7-02 Beginner Quest**: Manual gamepad playtest and `🟨` review.
    - **World & ecology**: P5-10 re-emit draft-02 3-stage trial BOSS lines.
    - **Content, MP & release**: P5-11..13 promote draft data into `Data/_catalog/`; P6-02 two-PC LAN test & P6-08 Linux headless build test; P7-05/P7-12 first CI Nightly/Release & soak threshold tuning; P7-07 Deck Verified & accessibility; P7-13 Steamworks SDK native bindings.

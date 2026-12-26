@@ -78,16 +78,16 @@
 
 各組沿用現有地形 ID、散佈遮罩與季節規則。先查 [地表圖集](terrain-art.md) 和 ScatterBiomes，再決定補足哪些局部造型。每組至少保留代表地形、相鄰地形交界及一種不利天氣的對照。
 
-V27–V32 本機對照見 `Logs/V27-32/index.html`（審查修正與無遮擋近景重拍於 `rev2-borders/`、`rev2-habitats/`）。重拍時依下方共通流程設定獨立的 `COSMIMERA_CAPTURE_DIR`，以 `LandformCaptureTests` 執行兩次 PlayMode。將 `COSMIMERA_CAPTURE` 設為 `habitats` 拍攝日夜、遠近與地表，再設為 `habitat-edges` 拍攝交界晴天與不利天氣。檔名包含地形、星球與種子。
+V27–V32 本機對照見 `Logs/V27-32/index.html`（審查修正與無遮擋近景重拍於 `rev2-borders/`、`rev2-habitats/`，人工選圖通過）。重拍時依下方共通流程設定獨立的 `COSMIMERA_CAPTURE_DIR`，以 `LandformCaptureTests` 執行兩次 PlayMode。將 `COSMIMERA_CAPTURE` 設為 `habitats` 拍攝日夜、遠近與地表，再設為 `habitat-edges` 拍攝交界晴天與不利天氣。檔名包含地形、星球與種子。
 
 | ID | 目標與修改入口 | 前置 | 驗收證據 | 狀態 |
 |---|---|---|---|---|
-| V27 | 溫帶森林、草原、喀斯特與洞口。林窗、蕨叢、菌菇、枯木及迎光花帶 | V13、V14 | 林內外密度和色溫漸變，菌菇與可採集素材能分辨，洞內不長露天花海 | 🟨 |
-| V28 | 沼澤、河谷、河口與群島。水位帶、蘆葦、板根、漂流木、潮線碎屑 | V06、V19 | 岸邊、浪湧與雨後近照，避免水面穿插、河床堵塞、潮線漂浮和整圈等距排列 | 🟨 |
-| V29 | 山地、峽灣、凍原、冰磧與雪線。風剪矮樹、地衣、蓮座與殘雪斑塊 | V11、V24 | 高差與迎背風面有區別。冰原、冰川和冰斗保留禁草規則，積雪不把整座岩壁刷白 | 🟨 |
-| V30 | 高原、峽谷、裂谷、沙漠與日照地區。乾草、耐旱灌叢、礫石與枯枝群 | V12、V19 | 綠洲與乾地交界自然，保留沙漠禁草規則。辨識沙暴方向、沉積面與背風碎屑 | 🟨 |
-| V31 | 火山麓、玄武岩台地、花崗岩丘及板岩崖。焦木、石隙、碎石裙和灰燼斑 | V19、V26 | 熔岩旁不長普通草，岩種尺度與風化方向可讀，灰燼和降雪有區別，陡坡物件不懸空 | 🟨 |
-| V32 | 晨昏、晶礦、永夜、鋼鐵等特殊環境。用剪影、礦脈共生、低亮度發光與稀疏帶建立辨識度 | V15、V20 | 日夜與遠近對照可辨星球。發光不掩蓋技能、可採集礦脈或敵人，不把無季節環境套上四季 | 🟨 |
+| V27 | 溫帶森林、草原、喀斯特與洞口。林窗、蕨叢、菌菇、枯木及迎光花帶 | V13、V14 | 林內外密度和色溫漸變，菌菇與可採集素材能分辨，洞內不長露天花海 | ✅ |
+| V28 | 沼澤、河谷、河口與群島。水位帶、蘆葦、板根、漂流木、潮線碎屑 | V06、V19 | 岸邊、浪湧與雨後近照，避免水面穿插、河床堵塞、潮線漂浮和整圈等距排列 | ✅ |
+| V29 | 山地、峽灣、凍原、冰磧與雪線。風剪矮樹、地衣、蓮座與殘雪斑塊 | V11、V24 | 高差與迎背風面有區別。冰原、冰川和冰斗保留禁草規則，積雪不把整座岩壁刷白 | ✅ |
+| V30 | 高原、峽谷、裂谷、沙漠與日照地區。乾草、耐旱灌叢、礫石與枯枝群 | V12、V19 | 綠洲與乾地交界自然，保留沙漠禁草規則。辨識沙暴方向、沉積面與背風碎屑 | ✅ |
+| V31 | 火山麓、玄武岩台地、花崗岩丘及板岩崖。焦木、石隙、碎石裙和灰燼斑 | V19、V26 | 熔岩旁不長普通草，岩種尺度與風化方向可讀，灰燼和降雪有區別，陡坡物件不懸空 | ✅ |
+| V32 | 晨昏、晶礦、永夜、鋼鐵等特殊環境。用剪影、礦脈共生、低亮度發光與稀疏帶建立辨識度 | V15、V20 | 日夜與遠近對照可辨星球。發光不掩蓋技能、可採集礦脈或敵人，不把無季節環境套上四季 | ✅ |
 
 ## F　整合、效能與交付
 
@@ -96,13 +96,13 @@ V27–V32 本機對照見 `Logs/V27-32/index.html`（審查修正與無遮擋近
 | V33 | 路旁、聚落、遺跡與戰鬥區的背景物件。檢查 isOpenGround、建築邊界、匯入模型和程序化替代品 | V01–V32 現行版本，地形候選待審 | 徒步和戰鬥鏡頭驗證路口、門、採集點、敵人與導引可讀，無近景遮滿鏡頭或模型重疊。入口正面、戰鬥與模型對照見 `shots/v33-*.png`、`shots/v33-audit.json` | ✅ |
 | V34 | PC、Deck 與低畫質分級。RuntimePerformanceMonitor、既有品質預設、串流及材質初始化 | V02、V08，採用效果後重測 | 相同路線比較分級成本、冷啟動、首次施放與進出森林。先降非必要細節，不改世界分布或碰撞。每幀確認一次 URP 渲染（`warmCameraSubmissions: 120`）。2026-12-23 最佳化後（`Logs/V34/20261223-211122/v34-tiers.md`）：`Desktop60` 1080p `high_altitude_glide` med `8.49 ms`／p95 `16.42 ms`／`>16.67` `3/120`（基準 `17.34 ms`／`9/120`）；`SteamDeck800p` glide med `7.12 ms`／p95 `15.75 ms`／`3/120`；`LowSpec` glide `0/120`；`forest_transit` p95 `22.27 ms`／max `25.30 ms`（`27/120` >16.67）。待獨立 Player 驗證、`forest_transit` 進一步評估、Steam Deck 800p 實機與必審 | 🟨 |
 | V35 | 長時間回歸。跨面、兩極、高速繞行、傳送、切星、進出室內、摧毀物件、讀檔與連線 | V03、V04、V26、V34 | 無持續記憶體成長、舊遮蔽圖、粒子殘留或失效物件。相同種子與生成版本的規則快照一致。見 `shots/v35-report.md`、`shots/results.xml`。連線為獨立模擬測試（`edit/results.xml`），未做跨機長測 | ✅ |
-| V36 | 最終美術選圖與實機驗收。整理已採用項目的原圖、移動證據、測試與效能報告 | V01、V33–V35 | 同機位比較第三輪與最終版，附已知限制、未測裝置及待使用者決定的風格選項，依母項規則送審。冬柳三變體、近遠冠幅與移動對照見 `index.html`、`acceptance-report.md`、`shots/lod-audit.md`。待人工選圖、必審與 Deck 實機驗收 | 🟨 |
-| V37 | 雨後積水的主角與樹木輪廓、森林穿越及晴雨轉換 | V24、V34、V35 | 固定機位比較 `Logs/front-pools{-sky,-player,-forest}.png`（`COSMIMERA_CAPTURE=elements`）。V34 的 Desktop60 穿林路線於第 10 幀降雨、第 72 幀放晴，核對 `v34-forest-transit.csv` 的雨量、地表濕度與幀時間。實景見 `Logs/wetforest3/v34-forest-after-rain.png`。待人工選圖與實機驗收 | 🟨 |
-| V38 | 高速穿林與滑翔的串流排程、折返快取、積水中的四肢與分層樹冠 | V34、V37 | Desktop60 1080p 沿用 V34 的 120 幀滑翔與晴雨穿林路線。檢查 16.67 ms 超時幀、模擬與植被建置耗時，並以固定機位對照 V37。見 `Logs/V38-motion/index.html`。獨立 Player 短程驗證見 V39，待跨面快取必審與人工選圖 | 🟦 |
-| V39 | 首雨字形預載、冷網格排程、骨架與分層樹木倒影、獨立 Player 量測 | V38 | V39 舊版四段各 120 幀，現行獨立建置見 V41。對照及步態圖見 `Logs/V39/index.html`。`V39-STEER-1` 已收斂 `ScatterPlanner.IsBlockedLayer`、`Encounter.Steer/TrySlide` `from` 快取與 `HeightSurface` 乾燥高度快取（`storm_forest` max `12.02→8.94 ms`／top-8 mean `8.73→7.91 ms`，四段全 `0/120` 超 16.67 ms，EditMode `114/114`；`Logs/V39/v39-steer-1/frames.csv`），待必審；實際角色滑翔見 V40，待人工選圖 | 🟦 |
-| V40 | 雨森澄羽 Humanoid 全身動畫、滑翔伸臂、動態手足與風動樹冠倒影、暴雨森林長測 | V39 | V40 舊版 Windows x64 以 `-executeMethod Cosmimera.Bootstrap.Demo.VegetationPlayerProbe.Build` 建置。在獨立工作目錄設 `COSMI_CYCLES=100`，執行 `Builds/V40/Probe.exe -screen-width 1920 -screen-height 1080 -screen-fullscreen 0 -force-d3d11`，保持視窗可見。四段各 12,000 幀，逐幀核對 Animator 狀態、滑翔與骨架，檢查 25 輪晴雨、p95 與超過 1000/60 ms 的幀數。固定路線每幀位移 0.8 m，滑翔 0.333 m，指定 Run／Idle／Jump。見 `Logs/V40/summary.md` 與 `Logs/V40/index.html`。待人工選圖 | 🟦 |
+| V36 | 最終美術選圖與實機驗收。整理已採用項目的原圖、移動證據、測試與效能報告 | V01、V33–V35 | 同機位比較第三輪與最終版，附已知限制、未測裝置及待使用者決定的風格選項，依母項規則送審。冬柳三變體、近遠冠幅與移動對照見 `index.html`、`acceptance-report.md`、`shots/lod-audit.md`。人工選圖通過；待必審與 Deck 實機驗收 | 🟨 |
+| V37 | 雨後積水的主角與樹木輪廓、森林穿越及晴雨轉換 | V24、V34、V35 | 固定機位比較 `Logs/front-pools{-sky,-player,-forest}.png`（`COSMIMERA_CAPTURE=elements`）。V34 的 Desktop60 穿林路線於第 10 幀降雨、第 72 幀放晴，核對 `v34-forest-transit.csv` 的雨量、地表濕度與幀時間。實景見 `Logs/wetforest3/v34-forest-after-rain.png`。人工選圖通過；待實機驗收 | 🟨 |
+| V38 | 高速穿林與滑翔的串流排程、折返快取、積水中的四肢與分層樹冠 | V34、V37 | Desktop60 1080p 沿用 V34 的 120 幀滑翔與晴雨穿林路線。檢查 16.67 ms 超時幀、模擬與植被建置耗時，並以固定機位對照 V37。見 `Logs/V38-motion/index.html`。獨立 Player 短程驗證見 V39，人工選圖通過；待跨面快取必審 | 🟦 |
+| V39 | 首雨字形預載、冷網格排程、骨架與分層樹木倒影、獨立 Player 量測 | V38 | V39 舊版四段各 120 幀，現行獨立建置見 V41。對照及步態圖見 `Logs/V39/index.html`。`V39-STEER-1` 已收斂 `ScatterPlanner.IsBlockedLayer`、`Encounter.Steer/TrySlide` `from` 快取與 `HeightSurface` 乾燥高度快取（`storm_forest` max `12.02→8.94 ms`／top-8 mean `8.73→7.91 ms`，四段全 `0/120` 超 16.67 ms，EditMode `114/114`；`Logs/V39/v39-steer-1/frames.csv`），待必審；實際角色滑翔見 V40；人工選圖通過 | 🟦 |
+| V40 | 雨森澄羽 Humanoid 全身動畫、滑翔伸臂、動態手足與風動樹冠倒影、暴雨森林長測 | V39 | V40 舊版 Windows x64 以 `-executeMethod Cosmimera.Bootstrap.Demo.VegetationPlayerProbe.Build` 建置。在獨立工作目錄設 `COSMI_CYCLES=100`，執行 `Builds/V40/Probe.exe -screen-width 1920 -screen-height 1080 -screen-fullscreen 0 -force-d3d11`，保持視窗可見。四段各 12,000 幀，逐幀核對 Animator 狀態、滑翔與骨架，檢查 25 輪晴雨、p95 與超過 1000/60 ms 的幀數。固定路線每幀位移 0.8 m，滑翔 0.333 m，指定 Run／Idle／Jump。見 `Logs/V40/summary.md` 與 `Logs/V40/index.html`；人工選圖通過，待 Deck 實機驗收 | 🟦 |
 | V41 | 暴雨折返、自由移動與滑翔轉場 | V40 | 沿用 V40 建置方法與視窗參數，執行 `Builds/V41/Probe.exe`。各輪使用獨立工作目錄。固定壓測設 `COSMI_CYCLES=20`，折返取每 60 幀後第 1 幀（索引 1、61…）。`COSMI_INPUT=1 COSMI_CYCLES=600` 透過 Input System 操作 WASD、Shift 與空白鍵，`COSMI_INPUT=manual` 使用實體鍵盤，兩者每 12 秒切換晴雨。每輪幀數為 `COSMI_CYCLES × 120`。檢查 `input.csv` 的移動、滑翔、動畫、焦點與超過 1000/60 ms 的幀數。截圖另設 `COSMI_PROOF=1`，不納入計時。見 `Logs/V41/summary.md` | 🟦 |
-| V42 | 風雨雲底、遠方雨帶與冰、水、上升氣流的天候反應 | V37 | 設 `COSMIMERA_CAPTURE=elements` 執行 `ElementalVfxAndGlidePlayModeTests`，比較多雲、降雨、降雪下的裂紋、反光與霧氣。固定機位對照見 `Logs/V42/index.html`，待人工選圖與實景效能驗收 | 🟦 |
+| V42 | 風雨雲底、遠方雨帶與冰、水、上升氣流的天候反應 | V37 | 設 `COSMIMERA_CAPTURE=elements` 執行 `ElementalVfxAndGlidePlayModeTests`，比較多雲、降雨、降雪下的裂紋、反光與霧氣。固定機位對照見 `Logs/V42/index.html`，人工選圖通過；待實景效能驗收 | 🟦 |
 
 V33–V36 本機證據根目錄為 `Logs/V36/willow60/`。保留 `Logs/flora-round3/`、`Logs/V11-14/captures/v11-winter-skeletons.png` 與報告列出的分次輸出，以 `python tools/repro/vegetation_gallery.py Logs/V36/willow60` 重建選圖頁。舊版 `Logs/V36/3ed2ed89/` 的 V34 重複渲染，勿直接與單次渲染比較。
 
