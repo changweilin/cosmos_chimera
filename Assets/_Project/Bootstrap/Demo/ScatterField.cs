@@ -816,27 +816,38 @@ namespace Cosmimera.Bootstrap.Demo
                 // REQ: destructibles.md#碰撞 — grass, ferns, reeds and flowers never block (ScatterItem.Blocks).
             }
 
-            // Keep both imported silhouettes and local bedrock finishes in a stand, stable across cell reloads.
+            // Mix imported GLBs 50/50 with the 8 varied procedural variants so consecutive items never stamp one GLB.
             StoneFinish finish = look.RoleA == Role.Rock ? FinishFor(_planner.Kinds[item.KindIndex].Id) : StoneFinish.None;
-            bool useImported = finish == StoneFinish.None || (hash & 0x80000000u) == 0;
+            bool useImported = (hash & 0x80000000u) == 0;
             if (useImported && _assetOverrides != null &&
                 _assetOverrides.TryResolveVariant(AssetDomain.FloraRocks, look.Archetype.ToString(), _regionHint,
                     AssetOverrideTable.AnyHint, 0, hash, out AssetOverrideEntry ov) &&
                 ov.prefab != null)
             {
-                GameObject model = AssetOverrideTable.InstantiateVisual(ov, parent, "Model", size,
+                float heightJitter = item.Shape == ScatterShape.Tree
+                    ? 1f
+                    : 0.90f + (((hash >> 16) & 0xFFu) / 255f) * 0.22f;
+                GameObject model = AssetOverrideTable.InstantiateVisual(ov, parent, "Model", size * heightJitter,
                     MaxOverrideRadiusM(item.Shape, size));
-                ApplyDeterministicTilt(parent, model.transform);
+                ApplyDeterministicTilt(parent, model.transform, item.Shape);
                 return;
             }
 
             Mesh mesh = MeshFor(look.Archetype, hash, look.Bare);
-            // Rocks keep the rule layer's size on every axis; everything that grows varies a little in girth.
-            // Living trees also express age (sapling slender → ancient full) and health (ailing sparser canopy).
-            float visualGirth = VisualGirth(item);
-            Vector3 scale = item.Shape == ScatterShape.Rock || item.Shape == ScatterShape.OreVein
-                ? Vector3.one * size
-                : new Vector3(size * visualGirth, size, size * visualGirth);
+            // Keep living trees' girth/height aligned with FarScenery; give rocks/flora/mushrooms subtle aspect variety.
+            Vector3 scale;
+            if (item.Shape == ScatterShape.Tree)
+            {
+                float visualGirth = VisualGirth(item);
+                scale = new Vector3(size * visualGirth, size, size * visualGirth);
+            }
+            else
+            {
+                float sx = 0.90f + (((hash >> 8) & 0xFFu) / 255f) * 0.20f;
+                float sy = 0.90f + (((hash >> 16) & 0xFFu) / 255f) * 0.22f;
+                float sz = 0.90f + (((hash >> 24) & 0xFFu) / 255f) * 0.20f;
+                scale = new Vector3(size * sx, size * sy, size * sz);
+            }
             Palette firstPalette = item.Shape == ScatterShape.Tree && look.RoleA == Role.Bark && item.Health > 0
                 ? AgedBark(look.A, item.Age)
                 : look.A;
@@ -923,7 +934,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             var go = new GameObject("Model");
             go.transform.SetParent(parent, false);
-            ApplyDeterministicTilt(parent, go.transform);
+            ApplyDeterministicTilt(parent, go.transform, shape);
             go.transform.localScale = scale;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = go.AddComponent<MeshRenderer>();
@@ -933,9 +944,9 @@ namespace Cosmimera.Bootstrap.Demo
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
-        private static void ApplyDeterministicTilt(Transform parent, Transform modelTransform)
+        private static void ApplyDeterministicTilt(Transform parent, Transform modelTransform, ScatterShape shape)
         {
-            // PA-01 v2 (P2): Cross-platform deterministic Wang-hash visual-only tilt (±3°) from quantized position; colliders untouched.
+            // PA-01 v2 (P2): Cross-platform deterministic Wang-hash visual-only tilt from quantized position; colliders untouched.
             int3 q = (int3)math.round((float3)parent.position * 100f);
             uint h = (uint)(q.x * 73856093 ^ q.y * 19349663 ^ q.z * 83492791);
             h = (h ^ 61u) ^ (h >> 16);
@@ -943,8 +954,10 @@ namespace Cosmimera.Bootstrap.Demo
             h ^= h >> 4;
             h *= 0x27d4eb2du;
             h ^= h >> 15;
-            float tiltX = (((h & 0xFFu) / 255f) - 0.5f) * 6f;
-            float tiltZ = ((((h >> 8) & 0xFFu) / 255f) - 0.5f) * 6f;
+            float rangeDeg = shape is ScatterShape.Rock or ScatterShape.Mushroom or ScatterShape.Crystal
+                or ScatterShape.Spire or ScatterShape.Shrub or ScatterShape.OreVein ? 14f : 8f;
+            float tiltX = (((h & 0xFFu) / 255f) - 0.5f) * rangeDeg;
+            float tiltZ = ((((h >> 8) & 0xFFu) / 255f) - 0.5f) * rangeDeg;
             modelTransform.localRotation = Quaternion.Euler(tiltX, 0f, tiltZ);
         }
 
@@ -952,7 +965,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             using var _ = MeshForMarker.Auto();
             int variant = (int)(hash % (uint)SceneryMeshes.VariantCount(archetype));
-            int id = (int)archetype * 16 + variant + (bare ? 1024 : 0);
+            int id = (int)archetype * 32 + variant + (bare ? 2048 : 0);
             if (!_meshes.TryGetValue(id, out Mesh mesh))
             {
                 mesh = bare ? SceneryMeshes.BuildBare(archetype, variant) : SceneryMeshes.Build(archetype, variant);

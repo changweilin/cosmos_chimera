@@ -72,8 +72,10 @@ Shader "Cosmimera/LavaFlow"
             half4 Frag(Varyings i) : SV_Target
             {
                 float across = abs(i.uv.y - 0.5) * 2.0;
-                // Ragged lobes: the lava front is not a straight edge.
-                float edge = _Spread * (0.75 + 0.35 * Noise(float2(i.uv.x * 22.0 + _Seed, 3.0)));
+                float centerShift = (Noise(float2(i.uv.x * 14.0 + _Seed, 7.0)) - 0.5) * 0.24;
+                float acrossCore = abs(i.uv.y - (0.5 + centerShift)) * 2.0;
+                // Two noise octaves keep the lava front organically jagged instead of ruled.
+                float edge = _Spread * (0.58 + 0.46 * Noise(float2(i.uv.x * 18.0 + _Seed, 3.0)) + 0.18 * Noise(float2(i.uv.x * 42.0 + _Seed, 11.0)));
                 float inside = 1.0 - smoothstep(edge - 0.06, edge, across);
                 clip(inside - 0.01);
 
@@ -81,9 +83,9 @@ Shader "Cosmimera/LavaFlow"
                 float plates = Noise(q) * 0.65 + Noise(q * 2.7 + 9.0) * 0.35;
                 float t = _Time.y;
                 // Molten where the plates have not crusted yet; the fissure itself stays hottest longest.
-                float molten = smoothstep(0.0, 0.08, _Heat * 1.25 * (1.0 - across * 0.4) - plates);
-                float flow = Noise(float2(i.uv.x * 30.0 - t * 0.6, across * 6.0 + _Seed));
-                half3 hot = lerp(half3(1.0, 0.32, 0.05), half3(1.0, 0.85, 0.35), saturate(flow * _Heat * (1.0 - across)));
+                float molten = smoothstep(0.0, 0.08, _Heat * 1.25 * (1.0 - acrossCore * 0.4) - plates);
+                float flow = Noise(float2(i.uv.x * 30.0 - t * 0.6, acrossCore * 6.0 + _Seed));
+                half3 hot = lerp(half3(1.0, 0.32, 0.05), half3(1.0, 0.85, 0.35), saturate(flow * _Heat * (1.0 - acrossCore)));
 
                 Light light = GetMainLight();
                 half lit = saturate(dot(normalize(i.normalWS), light.direction)) * 0.7 + 0.3;
@@ -91,7 +93,7 @@ Shader "Cosmimera/LavaFlow"
                 // Linear-space values: basalt ~0.12 in sRGB. Cooling rock glows dull red through its cracks before it goes black.
                 half3 ember = half3(0.55, 0.08, 0.02) * smoothstep(0.55, 0.8, plates) * saturate(_Heat * 3.0);
                 half3 col = lerp(rock + ember, hot * (1.4 + 0.6 * _Heat), molten);
-                float fissure = (1.0 - smoothstep(0.0, 0.08, across)) * saturate(_Heat * 2.0);
+                float fissure = (1.0 - smoothstep(0.0, 0.08, acrossCore)) * saturate(_Heat * 2.0);
                 col = lerp(col, half3(1.0, 0.95, 0.7) * 1.6, fissure);
                 col = MixFog(col, i.fog);
                 return half4(col, inside);

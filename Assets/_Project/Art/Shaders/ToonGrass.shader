@@ -144,6 +144,10 @@ Shader "Cosmimera/ToonGrass"
                     float winterScale = earOrStem ? 0.04 : -0.21;
                     size *= (1.0 + bank * 0.32 - upland * 0.29 + _GrassSeason.y * 0.09 + _GrassSeason.w * winterScale)
                         * (1.0 - weather.x * 0.28 - weather.y * 0.06);
+                    if (i.bloom.x > 0.5 && i.bloom.x < 1.5)
+                    {
+                        size *= 1.0 - smoothstep(0.08, 0.32, weather.x);
+                    }
                     // Open space around trunks and favour ferns & shade bushes over sun-loving grass under the crown.
                     float shadeLove = (1.0 - step(0.5, abs(i.bloom.x + 2.0))) + (isShadeBush ? 1.0 : 0.0);
                     float clearing = smoothstep(0.06, 0.72, floorMask.x + floorMask.y * (0.19 + 0.08 * _GrassSeason.z));

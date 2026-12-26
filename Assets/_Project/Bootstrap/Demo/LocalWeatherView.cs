@@ -25,7 +25,8 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly ParticleSystem _leaves, _twigs, _wreckage;
         private readonly ParticleSystem _ambientLeaves, _ambientPetals, _rainSplashes, _canopyDrips, _snowShake;
         private readonly ParticleSystem _stepLeaves, _treeBurst;
-        private readonly Mesh _quad, _leaf, _petal;
+        private readonly Mesh _quad, _leaf, _petal, _twigMesh, _plankMesh, _shingleMesh;
+        private readonly Material _debrisMaterial;
         private bool _sheltered;
         private readonly ParticleSystem.MinMaxGradient _rainClearGradient;
         private readonly ParticleSystem.MinMaxGradient _rainMudGradient;
@@ -223,18 +224,33 @@ namespace Cosmimera.Bootstrap.Demo
             _quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
             _leaf = FoldedBlade(false);
             _petal = FoldedBlade(true);
+            _twigMesh = VortexView.BuildTwigBranchMesh();
+            _plankMesh = VortexView.BuildWoodPlankMesh();
+            _shingleMesh = VortexView.BuildRoofShingleMesh();
+            Shader debrisShader = Resources.Load<Shader>("DebrisMote") ?? shader;
+            _debrisMaterial = new Material(debrisShader) { enableInstancing = true };
+            if (_debrisMaterial.HasProperty("_BaseColor")) _debrisMaterial.SetColor("_BaseColor", Color.white);
+            if (_debrisMaterial.HasProperty("_Emissive")) _debrisMaterial.SetFloat("_Emissive", 0.08f);
             // REQ: weather.md#風向 暴風碎片 — leaves, snapped twigs and, near settlements, bits of broken buildings.
             // PA-23: Sunlit emerald & warm autumn-gold leaves with cool blue-violet shadow contrast.
-            _leaves = Debris("Storm leaves", new Vector3(0.17f, 0.095f, 1f), 0.38f,
-                new Color(0.42f, 0.76f, 0.24f), new Color(0.98f, 0.74f, 0.22f),
+            _leaves = Debris("Storm leaves", new Vector3(0.24f, 0.14f, 1f), 0.34f,
+                new Color(0.42f, 0.78f, 0.24f), new Color(0.98f, 0.74f, 0.22f),
                 new Color(1.00f, 0.97f, 0.84f), new Color(0.50f, 0.60f, 0.80f));
             _leaves.GetComponent<ParticleSystemRenderer>().mesh = _leaf;
-            _twigs = Debris("Storm twigs", new Vector3(0.42f, 0.048f, 1f), 0.55f,
-                new Color(0.44f, 0.30f, 0.18f), new Color(0.64f, 0.48f, 0.30f),
-                new Color(1.00f, 0.94f, 0.84f), new Color(0.46f, 0.52f, 0.68f));
-            _wreckage = Debris("Storm wreckage", new Vector3(0.38f, 0.2f, 1f), 0.65f,
-                new Color(0.62f, 0.46f, 0.30f), new Color(0.70f, 0.74f, 0.80f),
-                new Color(1.00f, 0.96f, 0.88f), new Color(0.46f, 0.54f, 0.70f));
+            _twigs = Debris("Storm twigs", new Vector3(0.48f, 0.26f, 1f), 0.30f,
+                Color.white, Color.white, Color.white, Color.white);
+            var twigColor = _twigs.colorOverLifetime;
+            twigColor.enabled = false;
+            var twigRen = _twigs.GetComponent<ParticleSystemRenderer>();
+            twigRen.sharedMaterial = _debrisMaterial;
+            twigRen.mesh = _twigMesh;
+            _wreckage = Debris("Storm wreckage", new Vector3(0.52f, 0.36f, 1f), 0.32f,
+                Color.white, Color.white, Color.white, Color.white);
+            var wreckColor = _wreckage.colorOverLifetime;
+            wreckColor.enabled = false;
+            var wreckRen = _wreckage.GetComponent<ParticleSystemRenderer>();
+            wreckRen.sharedMaterial = _debrisMaterial;
+            wreckRen.SetMeshes(new[] { _plankMesh, _shingleMesh });
 
             // V22: Calm ambient falling leaves & drifting flower petals (strictly gated outdoors above ground/water).
             _leafSpringGrad = new ParticleSystem.MinMaxGradient(new Color(0.56f, 0.84f, 0.30f), new Color(0.88f, 0.92f, 0.48f));
@@ -446,8 +462,12 @@ namespace Cosmimera.Bootstrap.Demo
         {
             if (_root != null) Object.Destroy(_root.gameObject);
             if (_material != null) Object.Destroy(_material);
+            if (_debrisMaterial != null) Object.Destroy(_debrisMaterial);
             Object.Destroy(_leaf);
             Object.Destroy(_petal);
+            Object.Destroy(_twigMesh);
+            Object.Destroy(_plankMesh);
+            Object.Destroy(_shingleMesh);
         }
 
 

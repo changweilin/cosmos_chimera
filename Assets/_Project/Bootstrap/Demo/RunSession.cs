@@ -1993,6 +1993,7 @@ namespace Cosmimera.Bootstrap.Demo
             StepSingularityDome(player);
             StepStoryStrongholds(player);
             StepCradleLandmarks(player);
+            StepLandmarks(player);
             StepRoadCampNpcs(TickMs / 1000f);
             if (_nowMs >= _nextAffixMs)
             {

@@ -530,6 +530,13 @@ namespace Cosmimera.Bootstrap.Demo
                     _ => 0.25f,
                 };
             }
+
+            _landmarkLodQualityScale = preset switch
+            {
+                PerformancePreset.Desktop60 => 1f,
+                PerformancePreset.SteamDeck800p => 0.75f,
+                _ => 0.55f,
+            };
         }
 
         internal void ApplyUserSettings(UserSettings settings)

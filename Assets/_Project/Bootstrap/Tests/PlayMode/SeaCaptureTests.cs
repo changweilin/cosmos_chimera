@@ -107,15 +107,7 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             var planet = new PlanetConfig(Radius, new float3(0f, -Radius, 0f));
-            GameObject stage = BuildStage(out Camera camera);
-            // A drop-off past the beach's end (x = 60, 4.9 m deep) to a shelf 14 m down: deep water and its edge.
-            Material bed = PlanetLook.SceneryMaterial(Shader.Find("Cosmimera/ToonScenery"), new Color(0.7f, 0.66f, 0.52f), Color.white, 0f, 0f, 0f, 0f);
-            _owned.Add(bed);
-            GameObject shelf = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            shelf.transform.SetParent(stage.transform, false);
-            shelf.transform.position = new Vector3(160f, -15f, 0f);
-            shelf.transform.localScale = new Vector3(200f, 2f, 200f);
-            shelf.GetComponent<Renderer>().sharedMaterial = bed;
+            GameObject stage = BuildStage(out Camera camera, deepDropOff: true);
             var water = stage.AddComponent<WaterSurface>();
             water.Configure(planet, PlanetLook.WaterMaterial(Shader.Find("Cosmimera/ToonWater"), "verdant_planet", planet, 30f), 400f);
             _owned.Add(water.Root);
@@ -192,20 +184,33 @@ namespace Cosmimera.Bootstrap.Tests
             ScatterFieldTests.Shoot(camera, path);
         }
 
-        private GameObject BuildStage(out Camera camera)
+        private GameObject BuildStage(out Camera camera, bool deepDropOff = false)
         {
             var stage = new GameObject("sea-stage");
             _owned.Add(stage);
-            Material sand = PlanetLook.SceneryMaterial(Shader.Find("Cosmimera/ToonScenery"), new Color(0.86f, 0.8f, 0.6f), Color.white, 0f, 0f, 0f, 0f);
+            Material sand = PlanetLook.SceneryMaterial(Shader.Find("Cosmimera/ToonScenery"),
+                deepDropOff ? Color.white : new Color(0.86f, 0.8f, 0.6f), Color.white, 0f, 0f, 0f, 0f);
             Material rock = PlanetLook.SceneryMaterial(Shader.Find("Cosmimera/ToonScenery"), new Color(0.45f, 0.42f, 0.4f), Color.white, 0f, 0f, 0f, 0f);
             _owned.Add(sand);
             _owned.Add(rock);
-            GameObject beach = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            beach.transform.SetParent(stage.transform, false);
-            beach.transform.localScale = new Vector3(12f, 1f, 12f);
-            beach.transform.position = new Vector3(0f, -0.12f, 0f);
-            beach.transform.rotation = Quaternion.Euler(0f, 0f, -math.degrees(math.atan(0.08f)));
-            beach.GetComponent<Renderer>().sharedMaterial = sand;
+            if (deepDropOff)
+            {
+                Mesh seabedMesh = BuildContinuousSeabedMesh();
+                _owned.Add(seabedMesh);
+                var beach = new GameObject("seabed");
+                beach.transform.SetParent(stage.transform, false);
+                beach.AddComponent<MeshFilter>().sharedMesh = seabedMesh;
+                beach.AddComponent<MeshRenderer>().sharedMaterial = sand;
+            }
+            else
+            {
+                GameObject beach = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                beach.transform.SetParent(stage.transform, false);
+                beach.transform.localScale = new Vector3(12f, 1f, 12f);
+                beach.transform.position = new Vector3(0f, -0.12f, 0f);
+                beach.transform.rotation = Quaternion.Euler(0f, 0f, -math.degrees(math.atan(0.08f)));
+                beach.GetComponent<Renderer>().sharedMaterial = sand;
+            }
             GameObject cliff = GameObject.CreatePrimitive(PrimitiveType.Cube);
             cliff.transform.SetParent(stage.transform, false);
             cliff.transform.position = new Vector3(-12f, 1f, 25f);
@@ -229,6 +234,73 @@ namespace Cosmimera.Bootstrap.Tests
             camera.fieldOfView = 55f;
             camera.farClipPlane = 1000f;
             return stage;
+        }
+
+        private static Mesh BuildContinuousSeabedMesh()
+        {
+            const int cols = 96;
+            const int rows = 64;
+            const float xMin = -60f, xMax = 420f;
+            const float zMin = -260f, zMax = 260f;
+            var shallowColor = new Color(0.86f, 0.8f, 0.6f, 1f);
+            var deepColor = new Color(0.62f, 0.58f, 0.46f, 1f);
+
+            var vertices = new Vector3[(cols + 1) * (rows + 1)];
+            var colors = new Color[vertices.Length];
+            var indices = new int[cols * rows * 6];
+            for (int r = 0; r <= rows; r++)
+            {
+                float z = math.lerp(zMin, zMax, r / (float)rows);
+                for (int c = 0; c <= cols; c++)
+                {
+                    float x = math.lerp(xMin, xMax, c / (float)cols);
+                    float beachY = -0.12f - x * 0.08f;
+                    float y = beachY;
+                    float tintT = 0f;
+                    if (x > 48f)
+                    {
+                        float contourX = x + 14f * math.sin(z * 0.035f) + 6f * math.cos(z * 0.082f + 1.1f);
+                        float t = math.smoothstep(48f, 125f, contourX);
+                        y = math.lerp(beachY, -14.0f, t) + t * (0.45f * math.sin(x * 0.05f + z * 0.04f));
+                        if (x > 50f)
+                        {
+                            y = math.min(y, -4.0f);
+                        }
+                        tintT = t;
+                    }
+
+                    int idx = r * (cols + 1) + c;
+                    float sag = (x * x + z * z) / (2f * Radius) * math.smoothstep(20f, 60f, x);
+                    vertices[idx] = new Vector3(x, y - sag, z);
+                    colors[idx] = Color.Lerp(shallowColor, deepColor, tintT);
+                }
+            }
+
+            int k = 0;
+            for (int r = 0; r < rows; r++)
+            {
+                for (int c = 0; c < cols; c++)
+                {
+                    int i0 = r * (cols + 1) + c;
+                    int i1 = i0 + 1;
+                    int i2 = i0 + cols + 1;
+                    int i3 = i2 + 1;
+                    indices[k++] = i0;
+                    indices[k++] = i2;
+                    indices[k++] = i1;
+                    indices[k++] = i1;
+                    indices[k++] = i2;
+                    indices[k++] = i3;
+                }
+            }
+
+            var mesh = new Mesh { name = "ContinuousSeabed" };
+            mesh.vertices = vertices;
+            mesh.colors = colors;
+            mesh.triangles = indices;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         // Beach rising toward −x out of a sea at +x, and a sea cliff wall along z ≈ 25.

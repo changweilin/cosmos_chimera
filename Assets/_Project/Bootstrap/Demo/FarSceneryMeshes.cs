@@ -61,9 +61,11 @@ namespace Cosmimera.Bootstrap.Demo
 
 
         private const int Sides = 5;
+        private const int VariantCount = 4;
         // Aligned with Wave 16–17 Clash Royale crease threshold (~49.5°): smooth sculpted blobs vs crisp stepped ridges.
         private const float FacetCos = 0.65f;
-        private static readonly Template[] Templates = BuildTemplates();
+        private static readonly Template[][] Variants = BuildAllVariants();
+        private static readonly Template[] Templates = Variants[0];
 
 
         /// <summary>Number of vertices <see cref="Append"/> adds for <paramref name="shape"/>.</summary>
@@ -85,7 +87,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         public static void Append(FarShape shape, List<Vector3> vertices, List<Vector3> normals, List<Color32> colors,
             List<Vector3> anchors, List<int> triangles, Vector3 origin, Quaternion rotation, Vector3 scale, Color body,
-            Color accent, Color top)
+            Color accent, Color top, uint variantHash = 0u)
         {
             Contract.Requires(shape > FarShape.None && (int)shape < Templates.Length, "shape must be a drawable far shape");
             Contract.Requires(vertices != null && normals != null && colors != null && anchors != null && triangles != null,
@@ -93,7 +95,7 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(vertices.Count == normals.Count && vertices.Count == colors.Count && vertices.Count == anchors.Count,
                 "vertex buffers must be the same length");
             Contract.Requires(scale.x > 0f && scale.y > 0f && scale.z > 0f, "scale must be positive");
-            Template t = Templates[(int)shape];
+            Template t = Variants[(int)(variantHash % (uint)VariantCount)][(int)shape];
             int first = vertices.Count;
             var inverse = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
             for (int i = 0; i < t.Positions.Count; i++)
@@ -143,6 +145,77 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
 
+        private static Template[][] BuildAllVariants()
+        {
+            var allVariants = new Template[VariantCount][];
+            allVariants[0] = BuildTemplates();
+            for (int v = 1; v < VariantCount; v++)
+            {
+                var set = new Template[allVariants[0].Length];
+                for (int s = 0; s < set.Length; s++)
+                {
+                    set[s] = PerturbTemplate(allVariants[0][s], (FarShape)s, v);
+                }
+                allVariants[v] = set;
+            }
+            return allVariants;
+        }
+
+        // Same-topology deterministic perturbation so VertexCount(shape) stays invariant across variants.
+        private static Template PerturbTemplate(Template src, FarShape shape, int variant)
+        {
+            var dst = new Template();
+            dst.Triangles.AddRange(src.Triangles);
+            dst.Paint.AddRange(src.Paint);
+            float seedA = variant * 2.13f + (int)shape * 1.37f;
+            float leanX = Mathf.Sin(seedA) * (shape is FarShape.Boulder or FarShape.Column or FarShape.Mushroom ? 0.03f : 0.07f);
+            float leanZ = Mathf.Cos(seedA * 1.3f) * (shape is FarShape.Boulder or FarShape.Column or FarShape.Mushroom ? 0.03f : 0.07f);
+            float sx = 0.88f + 0.22f * (0.5f + 0.5f * Mathf.Sin(seedA * 0.9f));
+            float sz = 0.88f + 0.22f * (0.5f + 0.5f * Mathf.Cos(seedA * 1.1f));
+            float sy = 0.94f + 0.06f * Mathf.Sin(seedA * 1.7f);
+            float invX = 1f / sx, invY = 1f / sy, invZ = 1f / sz;
+            bool bareOrSnag = shape is FarShape.Snag or FarShape.BareBroadleaf or FarShape.BareBirch or FarShape.BareWillow;
+
+            for (int i = 0; i < src.Positions.Count; i++)
+            {
+                Vector3 p = src.Positions[i];
+                Vector3 n = src.Normals[i];
+                float h = Mathf.Clamp01(p.y);
+                if (!bareOrSnag)
+                {
+                    float sway = h * h;
+                    float radial = Mathf.Sqrt(p.x * p.x + p.z * p.z);
+                    float ang = Mathf.Atan2(p.z, p.x);
+                    float wobble = 1f + 0.12f * Mathf.Sin(ang * 3f + seedA + h * 4f);
+                    if (radial > 0.09f)
+                    {
+                        p.x *= sx * wobble;
+                        p.z *= sz * wobble;
+                    }
+                    else
+                    {
+                        p.x *= sx;
+                        p.z *= sz;
+                    }
+                    p.x += leanX * sway;
+                    p.z += leanZ * sway;
+                    p.y *= sy;
+                    n = new Vector3(n.x * invX, n.y * invY, n.z * invZ).normalized;
+                }
+                else
+                {
+                    p.x = p.x * (0.94f + 0.12f * Mathf.Sin(seedA)) + leanX * 0.45f * h;
+                    p.z = p.z * (0.94f + 0.12f * Mathf.Cos(seedA)) + leanZ * 0.45f * h;
+                    p.y *= 0.96f + 0.04f * Mathf.Cos(seedA * 1.4f);
+                }
+
+                dst.Positions.Add(p);
+                dst.Normals.Add(n);
+            }
+
+            return dst;
+        }
+
         private static Template[] BuildTemplates()
         {
             var all = new Template[(int)FarShape.Willow + 1];
@@ -156,7 +229,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             var birch = new Template();
             Prism(birch, 0.042f, 0.024f, 0f, 0.62f, 0);
-            Ellipsoid(birch, 0.69f, 0.19f, 0.31f, 0.16f, 0.04f);
+            ScallopedTier(birch, 0.175f, 0.11f, 0.42f, 0.63f, 0f, 0.18f, 40, 95);
+            ScallopedTier(birch, 0.155f, 0.085f, 0.61f, 0.84f, Mathf.PI / 6f, 0.19f, 95, 165);
+            ScallopedTier(birch, 0.11f, 0f, 0.81f, 1.00f, 0.5f * Mathf.PI / 6f, 0.18f, 165, 225);
             all[(int)FarShape.Birch] = birch;
 
             // Leave sky between the drooping fronds instead of capping the whole trunk.
@@ -181,36 +256,38 @@ namespace Cosmimera.Bootstrap.Demo
             all[(int)FarShape.Palm] = palm;
 
 
-            // Sturdy trunk + three chunky stepped tiers: reads as a sculpted Clash conifer from any angle.
+            // Sturdy trunk + three jagged scalloped spruce skirts (41 tris total <= 60).
             var conifer = new Template();
             Prism(conifer, 0.075f, 0.055f, 0f, 0.28f, 0);
-            Prism(conifer, 0.34f, 0.10f, 0.20f, 0.54f, 35);
-            Prism(conifer, 0.27f, 0.07f, 0.44f, 0.78f, 95);
-            Prism(conifer, 0.19f, 0f, 0.68f, 1f, 185);
+            ScallopedTier(conifer, 0.34f, 0.10f, 0.20f, 0.54f, 0f, 0.22f, 35, 90);
+            ScallopedTier(conifer, 0.27f, 0.07f, 0.44f, 0.78f, Mathf.PI / 6f, 0.24f, 95, 155);
+            ScallopedTier(conifer, 0.19f, 0f, 0.68f, 1f, 0.5f * Mathf.PI / 6f, 0.22f, 175, 235);
             all[(int)FarShape.Conifer] = conifer;
 
 
-            // Sturdy trunk + terraced broadleaf canopy + sunlit upper crown tuft.
+            // Sturdy trunk + three deeply scalloped rotating canopy tiers (41 tris <= 60).
             var broadleaf = new Template();
             Prism(broadleaf, 0.085f, 0.06f, 0f, 0.5f, 0);
-            Ellipsoid(broadleaf, 0.68f, 0.33f, 0.26f, 0.33f, 0.09f);
-            Prism(broadleaf, 0.20f, 0f, 0.88f, 1f, 210);
+            ScallopedTier(broadleaf, 0.295f, 0.22f, 0.44f, 0.67f, 0f, 0.15f, 32, 96);
+            ScallopedTier(broadleaf, 0.26f, 0.16f, 0.64f, 0.86f, Mathf.PI / 6f, 0.16f, 96, 175);
+            ScallopedTier(broadleaf, 0.185f, 0f, 0.83f, 1.00f, 0.4f * Mathf.PI / 6f, 0.15f, 175, 232);
             all[(int)FarShape.Broadleaf] = broadleaf;
 
-            // A low dome and uneven pendants keep a willow recognisable at the near/far handoff.
+            // Two scalloped open tiers + 8 jagged drooping leaf-curtain fronds (40 tris <= 60, no solid dome blob).
             var willow = new Template();
             Prism(willow, 0.079f, 0.05f, 0f, 0.59f, 0);
-            Ellipsoid(willow, 0.68f, 0.44f, 0.24f, 0.44f);
+            ScallopedTier(willow, 0.43f, 0.34f, 0.50f, 0.72f, 0f, 0.25f, 45, 118);
+            ScallopedTier(willow, 0.33f, 0f, 0.70f, 0.90f, Mathf.PI / 6f, 0.24f, 118, 210);
             for (int i = 0; i < 8; i++)
             {
                 float angle = i * (Mathf.PI / 4f);
                 var ray = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
                 var side = new Vector3(-ray.z, 0f, ray.x);
-                Vector3 shoulder = ray * 0.401f + new Vector3(0f, 0.70f, 0f);
+                Vector3 shoulder = ray * 0.38f + new Vector3(0f, 0.66f, 0f);
                 int first = willow.Positions.Count;
-                willow.Positions.Add(shoulder - side * 0.116f);
-                willow.Positions.Add(shoulder + side * 0.116f);
-                willow.Positions.Add(ray * 0.45f + new Vector3(0f, 0.14f + 0.12f * (i % 3), 0f));
+                willow.Positions.Add(shoulder - side * 0.11f);
+                willow.Positions.Add(shoulder + side * 0.11f);
+                willow.Positions.Add(ray * 0.46f + new Vector3(0f, 0.14f + 0.12f * (i % 3), 0f));
                 willow.Triangles.AddRange(new[] { first, first + 1, first + 2 });
                 willow.Normals.AddRange(new[] { ray, ray, ray });
                 willow.Paint.AddRange(new byte[] { 87, 68, 24 });
@@ -218,11 +295,12 @@ namespace Cosmimera.Bootstrap.Demo
             all[(int)FarShape.Willow] = willow;
 
 
-            // Sturdy trunk + wide terraced umbrella crown + crisp sunlit top ridge cap.
+            // Sturdy trunk + three wide deeply scalloped horizontal leaf pads (41 tris <= 60).
             var umbrella = new Template();
             Prism(umbrella, 0.075f, 0.05f, 0f, 0.8f, 0);
-            Ellipsoid(umbrella, 0.84f, 0.49f, 0.14f, 0.49f, 0.08f);
-            Prism(umbrella, 0.30f, 0f, 0.93f, 1f, 220);
+            ScallopedTier(umbrella, 0.41f, 0.34f, 0.72f, 0.83f, 0f, 0.22f, 40, 110);
+            ScallopedTier(umbrella, 0.36f, 0.23f, 0.82f, 0.93f, Mathf.PI / 6f, 0.23f, 110, 185);
+            ScallopedTier(umbrella, 0.25f, 0f, 0.91f, 1.00f, 0.4f * Mathf.PI / 6f, 0.20f, 185, 236);
             all[(int)FarShape.Umbrella] = umbrella;
 
 
@@ -275,9 +353,9 @@ namespace Cosmimera.Bootstrap.Demo
             Prism(crystal, 0.165f, 0f, 0.70f, 1f, 245);
             all[(int)FarShape.Crystal] = crystal;
             // Fit the mean near-variant footprint before age and health scale both LODs.
-            FitCrown(broadleaf, 1.27f, 1f);
+            FitCrown(broadleaf, 1.30f, 1f);
             FitCrown(conifer, 1.28f, 1f);
-            FitCrown(cypress, 1.36f, 1f);
+            FitCrown(cypress, 1.42f, 1f);
             FitCrown(birch, 1.24f, 1f);
             FitCrown(palm, 1f, 0.88f);
 
@@ -352,6 +430,48 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
+        // Axis-centered open frustum/cone with alternating radial lobes so crowns stay scalloped and outward-facing.
+        private static void ScallopedTier(Template t, float r0, float r1, float y0, float y1, float phase,
+            float lobeAmp, byte paintLow, byte paintHigh, Vector3 offset = default)
+        {
+            const int sides = 6;
+            for (int s = 0; s < sides; s++)
+            {
+                float a0 = phase + s * Mathf.PI * 2f / sides;
+                float a1 = phase + (s + 1) * Mathf.PI * 2f / sides;
+                float k0 = (s & 1) == 0 ? 1f + lobeAmp : 1f - lobeAmp;
+                float k1 = (s & 1) == 0 ? 1f - lobeAmp : 1f + lobeAmp;
+                float yj0 = (s & 1) == 0 ? 0f : -0.08f * (y1 - y0);
+                float yj1 = (s & 1) == 0 ? -0.08f * (y1 - y0) : 0f;
+                var d0 = new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0));
+                var d1 = new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1));
+                Vector3 b0 = offset + d0 * (r0 * k0) + Vector3.up * (y0 + yj0);
+                Vector3 b1 = offset + d1 * (r0 * k1) + Vector3.up * (y0 + yj1);
+                Vector3 c0 = offset + d0 * (r1 * k0) + Vector3.up * y1;
+                Vector3 c1 = offset + d1 * (r1 * k1) + Vector3.up * y1;
+                Vector3 normal = Vector3.Cross(c0 - b0, b1 - b0).normalized;
+                if (r1 == 0f) normal = (normal + Vector3.up * 0.45f).normalized;
+                int first = t.Positions.Count;
+                t.Positions.Add(b0);
+                t.Positions.Add(b1);
+                t.Positions.Add(c0);
+                t.Triangles.Add(first);
+                t.Triangles.Add(first + 2);
+                t.Triangles.Add(first + 1);
+                t.Normals.Add(normal); t.Paint.Add(paintLow);
+                t.Normals.Add(normal); t.Paint.Add(paintLow);
+                t.Normals.Add(normal); t.Paint.Add(paintHigh);
+                if (r1 > 0f)
+                {
+                    t.Positions.Add(c1);
+                    t.Triangles.Add(first + 1);
+                    t.Triangles.Add(first + 2);
+                    t.Triangles.Add(first + 3);
+                    t.Normals.Add(normal); t.Paint.Add(paintHigh);
+                }
+            }
+        }
 
         // Open frustum (a cone when r1 == 0) with flat-shaded sides: a facet per side keeps the silhouette crisp.
         private static void Prism(Template t, float r0, float r1, float y0, float y1, byte paint, Vector3 offset = default)

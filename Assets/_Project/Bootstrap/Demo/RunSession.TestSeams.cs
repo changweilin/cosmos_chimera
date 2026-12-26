@@ -998,6 +998,18 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal int CaptureSamplesForTests { get; set; } = 1;
 
+        internal bool InteractLandmarkForTests() => TryLandmarkInteract();
+        internal int NearestLandmarkForTests => _nearestLandmarkIndex;
+        internal LandmarkInteractionKind NearestLandmarkKindForTests => _nearestLandmarkKind;
+        internal bool IsLandmarkDiscoveredForTests(int index) => _landmarkDiscovery.IsDiscovered(index);
+        internal bool IsLandmarkSurveyedForTests(int index) => _landmarkDiscovery.IsSurveyed(index);
+        internal float MinimapRangeForTests => _landmarks != null && _rig != null
+            ? _landmarkDiscovery.MinimapRangeM(110f, _rig.Config.ToDirection(PlayerPosition()), _landmarks, _rig.Config.Radius)
+            : 110f;
+        internal string LandmarkPromptForTests => LandmarkInteractPromptText();
+        internal void SetLandmarkLodQualityForTests(float scale) => _landmarkLodQualityScale = scale;
+        internal void StepLandmarksForTests() => StepLandmarks(PlayerPosition());
+
         private void RenderCameraTo(string path)
         {
             var rt = new RenderTexture(1280, 720, 24) { antiAliasing = CaptureSamplesForTests };

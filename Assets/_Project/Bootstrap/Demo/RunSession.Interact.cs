@@ -13,7 +13,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (TryBeginnerVillageInteract() || TryLobbyGatekeeperInteract() || TrySingularityDomeInteract() ||
                 TryStoryStrongholdsInteract() || TryCradleLandmarkInteract() || TryMainWorldNpcInteract() ||
                 TryFieldReviveInteract() || TryStarRiftInteract() || TryTrialInteract() ||
-                TryTunnelInteract() || TryResidentOrRoadCampInteract())
+                TryTunnelInteract() || TryLandmarkInteract() || TryResidentOrRoadCampInteract())
             {
                 return;
             }

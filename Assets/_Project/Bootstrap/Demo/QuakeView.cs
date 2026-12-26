@@ -22,7 +22,8 @@ namespace Cosmimera.Bootstrap.Demo
     /// </remarks>
     internal sealed class QuakeView
     {
-        private const int RibbonPoints = 28;
+        private const int RibbonPoints = 44;
+        private const int BranchPoints = 12;
         private const int RibbonCols = 6;
         private const int RingPoints = 36;
         private const int MaxBombs = 16;
@@ -33,15 +34,35 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
 
 
+        private struct Vent
+        {
+            public float3 WorldPos;
+            public float3 Up;
+            public float3 East;
+            public float3 North;
+            public float NextBurstAt;
+            public float BurstUntil;
+            public float PeakSpeed;
+            public float SpreadDeg;
+            public float TiltEast;
+            public float TiltNorth;
+            public int LightIndex;
+        }
+
+
         private sealed class Scar
         {
             public int Region;
             public long Key;
             public Quake Quake;
+            public System.Random Rng;
             public readonly List<GameObject> Objects = new List<GameObject>();
             public readonly List<Material> Materials = new List<Material>();
             public readonly List<ParticleSystem> Jets = new List<ParticleSystem>();
             public readonly List<ParticleSystem> Smoke = new List<ParticleSystem>();
+            public readonly List<ParticleSystem> MagmaBlobs = new List<ParticleSystem>();
+            public readonly List<ParticleSystem> MagmaSparks = new List<ParticleSystem>();
+            public readonly List<Vent> Vents = new List<Vent>();
             public readonly List<Light> Glows = new List<Light>();
             public bool Opened;
         }
@@ -53,10 +74,14 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Material _smokeMote;
         private readonly Material _ringMat;
         private readonly Material _bombMat;
+        private readonly Material _magmaMat;
         private readonly Mesh _bombMesh;
+        private readonly Mesh _magmaBlobMesh;
         private readonly int _bombColorPropId;
         private readonly MaterialPropertyBlock _bombMpb = new MaterialPropertyBlock();
         private readonly List<Scar> _scars = new List<Scar>();
+        private readonly List<float3> _lastVentWorlds = new List<float3>(8);
+        private readonly List<float3> _lastVentUps = new List<float3>(8);
         private readonly ParticleSystem _dust;
         private readonly ParticleSystem _trail;
         private readonly LineRenderer[] _rings = new LineRenderer[MaxBombs];
@@ -67,7 +92,12 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly float3[] _bombFromWorld = new float3[MaxBombs];
         private readonly float3[] _bombToWorld = new float3[MaxBombs];
         private readonly bool[] _bombCached = new bool[MaxBombs];
-        private readonly Vector3[] _ribbon = new Vector3[RibbonPoints * RibbonCols];
+        private readonly List<Vector3> _ribbonVerts = new List<Vector3>(1024);
+        private readonly List<Vector2> _ribbonUvs = new List<Vector2>(1024);
+        private readonly List<Color> _ribbonColors = new List<Color>(1024);
+        private readonly List<int> _ribbonTris = new List<int>(4096);
+        private readonly float2[] _centerline = new float2[RibbonPoints];
+        private readonly float2[] _branchline = new float2[BranchPoints];
         private float _clock;
 
 
@@ -90,6 +120,22 @@ namespace Cosmimera.Bootstrap.Demo
             _bombMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = new Color(1f, 0.55f, 0.15f), enableInstancing = true };
             _bombColorPropId = _bombMat.HasProperty(BaseColorId) ? BaseColorId : LegacyColorId;
             _bombMesh = BuildVolcanicBombMesh();
+            _magmaBlobMesh = BuildMagmaBlobMesh();
+            Shader debrisShader = Resources.Load<Shader>("DebrisMote");
+            if (debrisShader != null)
+            {
+                _magmaMat = new Material(debrisShader) { enableInstancing = true };
+                _magmaMat.SetColor("_BaseColor", new Color(1f, 0.85f, 0.55f, 1f));
+                _magmaMat.SetFloat("_Emissive", 1.65f);
+            }
+            else
+            {
+                _magmaMat = new Material(Shader.Find("Universal Render Pipeline/Unlit"))
+                {
+                    color = new Color(1f, 0.55f, 0.12f, 1f),
+                    enableInstancing = true,
+                };
+            }
             _dust = Emitter("Foreshock dust", _root, _smokeMote, 300, 2.4f, new Color(0.55f, 0.48f, 0.4f, 0.5f), 0.4f, 1.4f,
                 new Color(1f, 0.94f, 0.84f), new Color(0.72f, 0.72f, 0.78f));
             _trail = Emitter("Bomb trails", _root, _smokeMote, 400, 2.2f, new Color(0.22f, 0.17f, 0.15f, 0.72f), 0.5f, 1.2f,
@@ -139,7 +185,9 @@ namespace Cosmimera.Bootstrap.Demo
             Object.Destroy(_smokeMote);
             Object.Destroy(_ringMat);
             Object.Destroy(_bombMat);
+            Object.Destroy(_magmaMat);
             Object.Destroy(_bombMesh);
+            Object.Destroy(_magmaBlobMesh);
         }
 
 
@@ -233,10 +281,12 @@ namespace Cosmimera.Bootstrap.Demo
         private void Open(Scar s, in PlanetConfig planet, Func<float3, float> groundAltitude)
         {
             s.Opened = true;
+            s.Rng = new System.Random(unchecked((int)(s.Key * 197 + 17)));
             int index = 0;
             foreach (QuakeCrack crack in s.Quake.Cracks)
             {
                 // Presentation-only jitter: a stable per-crack seed so the zigzag does not shimmer between frames.
+                int lightIdx = index;
                 var random = new System.Random(unchecked((int)(s.Key * 31 + index++)));
                 Material lava = new Material(_lavaTemplate);
                 lava.SetFloat("_Seed", (float)random.NextDouble() * 100f);
@@ -281,6 +331,68 @@ namespace Cosmimera.Bootstrap.Demo
                 s.Objects.Add(smoke.gameObject);
 
 
+                // Randomized geyser magma pools (3D glowing chunks + high-velocity bright arcs).
+                ParticleSystem blobs = Emitter("Magma blobs", _root, _magmaMat, 320, 2.2f, Color.white, 0.42f, 1.05f,
+                    new Color(1f, 0.92f, 0.45f), new Color(1f, 0.28f, 0.04f));
+                Place(blobs, mid, along, crack.LengthM);
+                var bm = blobs.main;
+                bm.startRotation3D = true;
+                bm.startRotationX = new ParticleSystem.MinMaxCurve(0f, 2f * math.PI);
+                bm.startRotationY = new ParticleSystem.MinMaxCurve(0f, 2f * math.PI);
+                bm.startRotationZ = new ParticleSystem.MinMaxCurve(0f, 2f * math.PI);
+                bm.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.92f, 0.45f), new Color(1f, 0.28f, 0.04f));
+                var bSpin = blobs.rotationOverLifetime;
+                bSpin.enabled = true;
+                bSpin.separateAxes = true;
+                bSpin.x = new ParticleSystem.MinMaxCurve(-6f, 6f);
+                bSpin.y = new ParticleSystem.MinMaxCurve(-5f, 5f);
+                bSpin.z = new ParticleSystem.MinMaxCurve(-6f, 6f);
+                var bGrow = blobs.sizeOverLifetime;
+                bGrow.enabled = true;
+                bGrow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                    new Keyframe(0f, 0.35f), new Keyframe(0.28f, 1.0f), new Keyframe(1f, 0.25f)));
+                SetForce(blobs, -crack.Center * 13.5f);
+                var bRen = blobs.GetComponent<ParticleSystemRenderer>();
+                bRen.renderMode = ParticleSystemRenderMode.Mesh;
+                bRen.mesh = _magmaBlobMesh;
+                bRen.alignment = ParticleSystemRenderSpace.Local;
+                bRen.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                bRen.receiveShadows = false;
+                s.MagmaBlobs.Add(blobs);
+                s.Objects.Add(blobs.gameObject);
+
+                ParticleSystem sparks = Emitter("Magma geyser sparks", _root, _fireMote, 480, 1.6f, new Color(1f, 0.72f, 0.22f, 1f), 0.35f, 1.05f,
+                    new Color(1f, 0.98f, 0.74f), new Color(0.95f, 0.26f, 0.04f));
+                Place(sparks, mid, along, crack.LengthM);
+                SetForce(sparks, -crack.Center * 13f);
+                var spRen = sparks.GetComponent<ParticleSystemRenderer>();
+                spRen.renderMode = ParticleSystemRenderMode.Stretch;
+                spRen.velocityScale = 0.16f;
+                spRen.lengthScale = 1.4f;
+                s.MagmaSparks.Add(sparks);
+                s.Objects.Add(sparks.gameObject);
+
+                // Register 3-5 randomized magma vents captured while building the fissure ribbon.
+                for (int vi = 0; vi < _lastVentWorlds.Count; vi++)
+                {
+                    float3 vUp = _lastVentUps[vi];
+                    PlanetFrame vf = PlanetFrame.FromUp(vUp);
+                    float immediate = vi < 2 ? (float)s.Rng.NextDouble() * 0.4f : 0.4f + (float)s.Rng.NextDouble() * 1.8f;
+                    s.Vents.Add(new Vent
+                    {
+                        WorldPos = _lastVentWorlds[vi] + vUp * 0.25f,
+                        Up = vUp,
+                        East = vf.East,
+                        North = vf.North,
+                        NextBurstAt = _clock + immediate,
+                        BurstUntil = -1f,
+                        PeakSpeed = 15f + (float)s.Rng.NextDouble() * 12f,
+                        SpreadDeg = 12f + (float)s.Rng.NextDouble() * 14f,
+                        LightIndex = lightIdx,
+                    });
+                }
+
+
                 var light = new GameObject("Lava glow").AddComponent<Light>();
                 light.transform.SetParent(_root, false);
                 light.transform.position = (Vector3)(mid + crack.Center * 2f);
@@ -323,11 +435,78 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
 
+            float burstBoost = 0f;
+            if (erupting && s.Rng != null && s.MagmaBlobs.Count > 0)
+            {
+                var emit = new ParticleSystem.EmitParams();
+                for (int vi = 0; vi < s.Vents.Count; vi++)
+                {
+                    Vent v = s.Vents[vi];
+                    if (_clock >= v.NextBurstAt)
+                    {
+                        float dur = 0.45f + (float)s.Rng.NextDouble() * 0.70f;
+                        v.BurstUntil = _clock + dur;
+                        v.NextBurstAt = v.BurstUntil + 0.55f + (float)s.Rng.NextDouble() * 1.45f;
+                        v.PeakSpeed = 15f + (float)s.Rng.NextDouble() * 12f;
+                        v.SpreadDeg = 12f + (float)s.Rng.NextDouble() * 14f;
+                        v.TiltEast = ((float)s.Rng.NextDouble() - 0.5f) * 0.30f;
+                        v.TiltNorth = ((float)s.Rng.NextDouble() - 0.5f) * 0.30f;
+                        s.Vents[vi] = v;
+                    }
+
+                    if (_clock > v.BurstUntil) continue;
+                    burstBoost = 0.55f;
+                    int ci = math.clamp(v.LightIndex, 0, s.MagmaBlobs.Count - 1);
+                    ParticleSystem blobs = s.MagmaBlobs[ci];
+                    ParticleSystem sparks = s.MagmaSparks[ci];
+                    ParticleSystem smoke = s.Smoke[ci];
+                    float spreadTan = math.tan(math.radians(v.SpreadDeg));
+
+                    int blobCount = 3 + s.Rng.Next(5);
+                    for (int k = 0; k < blobCount; k++)
+                    {
+                        float a = (float)s.Rng.NextDouble() * 2f * math.PI;
+                        float r = (float)s.Rng.NextDouble() * spreadTan;
+                        float3 dir = math.normalize(v.Up + v.East * (v.TiltEast + math.cos(a) * r) + v.North * (v.TiltNorth + math.sin(a) * r));
+                        emit.position = v.WorldPos + (v.East * math.cos(a) + v.North * math.sin(a)) * ((float)s.Rng.NextDouble() * 0.6f);
+                        emit.velocity = dir * (v.PeakSpeed * (0.58f + 0.42f * (float)s.Rng.NextDouble()));
+                        emit.startSize = 0.42f + 0.63f * (float)s.Rng.NextDouble();
+                        emit.startColor = Color.Lerp(new Color(1f, 0.92f, 0.45f, 1f), new Color(1f, 0.28f, 0.04f, 1f), (float)s.Rng.NextDouble());
+                        blobs.Emit(emit, 1);
+                    }
+
+                    int sparkCount = 6 + s.Rng.Next(7);
+                    for (int k = 0; k < sparkCount; k++)
+                    {
+                        float a = (float)s.Rng.NextDouble() * 2f * math.PI;
+                        float r = (float)s.Rng.NextDouble() * spreadTan * 1.15f;
+                        float3 dir = math.normalize(v.Up + v.East * (v.TiltEast + math.cos(a) * r) + v.North * (v.TiltNorth + math.sin(a) * r));
+                        emit.position = v.WorldPos;
+                        emit.velocity = dir * (v.PeakSpeed * (0.70f + 0.45f * (float)s.Rng.NextDouble()));
+                        emit.startSize = 0.35f + 0.70f * (float)s.Rng.NextDouble();
+                        emit.startColor = Color.Lerp(new Color(1f, 0.96f, 0.68f, 1f), new Color(1f, 0.45f, 0.08f, 1f), (float)s.Rng.NextDouble());
+                        sparks.Emit(emit, 1);
+                    }
+
+                    int smokeCount = 1 + s.Rng.Next(2);
+                    for (int k = 0; k < smokeCount; k++)
+                    {
+                        emit.position = v.WorldPos + v.Up * 0.6f;
+                        emit.velocity = v.Up * (3.5f + 3.0f * (float)s.Rng.NextDouble())
+                            + (v.East * ((float)s.Rng.NextDouble() - 0.5f) + v.North * ((float)s.Rng.NextDouble() - 0.5f)) * 2.2f;
+                        emit.startSize = 1.6f + 1.8f * (float)s.Rng.NextDouble();
+                        emit.startColor = new Color(0.18f, 0.14f, 0.14f, 0.72f);
+                        smoke.Emit(emit, 1);
+                    }
+                }
+            }
+
+
             foreach (Light glow in s.Glows)
             {
                 // Bright pools only where the scene is dark: by day a toon-shaded point light reads as a hard disc.
                 float flicker = 0.85f + 0.15f * math.sin(_clock * 13f + glow.range);
-                glow.intensity = heat * (0.4f + 2.6f * darkness) * flicker;
+                glow.intensity = heat * (0.4f + 2.6f * darkness + burstBoost) * flicker;
                 glow.enabled = heat > 0.02f;
             }
         }
@@ -338,68 +517,108 @@ namespace Cosmimera.Bootstrap.Demo
             // PA-21: 6-column 1-tier beveled volcanic rock upheaval flanking a recessed white-hot molten core.
             float3 across = math.normalize(math.cross(crack.Center, crack.Along));
             float halfWidth = QuakeSchedule.LavaHalfWidthM;
-            float wander = 0f;
-            var uvs = new Vector2[RibbonPoints * RibbonCols];
-            var colors = new Color[RibbonPoints * RibbonCols];
+            _ribbonVerts.Clear();
+            _ribbonUvs.Clear();
+            _ribbonColors.Clear();
+            _ribbonTris.Clear();
 
+            // Piecewise-fractured main fissure centerline: 4-6 random kink nodes (endpoints anchored) + tectonic jag.
+            int kinks = 4 + random.Next(3);
+            var kinkT = new float[kinks + 2];
+            var kinkOff = new float[kinks + 2];
+            kinkT[0] = 0f;
+            kinkOff[0] = 0f;
+            kinkT[kinks + 1] = 1f;
+            kinkOff[kinks + 1] = 0f;
+            float sign = random.Next(2) == 0 ? 1f : -1f;
+            float maxAmp = 2.6f + (float)random.NextDouble() * 1.6f;
+            for (int k = 1; k <= kinks; k++)
+            {
+                float baseT = math.lerp(0.10f, 0.90f, (k - 0.5f) / kinks);
+                float span = 0.80f / kinks;
+                kinkT[k] = math.clamp(baseT + ((float)random.NextDouble() - 0.5f) * span * 0.45f, kinkT[k - 1] + 0.04f, 0.94f);
+                float env = math.sin(kinkT[k] * math.PI);
+                kinkOff[k] = sign * env * maxAmp * (0.55f + 0.45f * (float)random.NextDouble());
+                sign = -sign;
+            }
 
-            // Cross-section profile (left-to-right): outer basalt skirt -> 1-tier sharp basalt ridge -> molten core trench -> mirror.
-            var basaltSkirt = new Color(0.11f, 0.13f, 0.19f, 1f);
-            var basaltRidge = new Color(0.24f, 0.27f, 0.36f, 1f);
-            var moltenCore = new Color(1.00f, 0.94f, 0.72f, 1f);
-
-
+            int seg = 0;
             for (int i = 0; i < RibbonPoints; i++)
             {
                 float t = i / (float)(RibbonPoints - 1);
+                while (seg < kinks && t > kinkT[seg + 1]) seg++;
+                float u = math.saturate((t - kinkT[seg]) / math.max(1e-4f, kinkT[seg + 1] - kinkT[seg]));
+                float baseOff = math.lerp(kinkOff[seg], kinkOff[seg + 1], u);
+                float jag = (i == 0 || i == RibbonPoints - 1) ? 0f : ((float)random.NextDouble() - 0.5f) * (0.90f + 0.80f * (float)random.NextDouble());
                 float alongM = (t - 0.5f) * crack.LengthM;
-                // The fissure zigzags a little either side of the rule-layer line.
-                wander = math.clamp(wander + ((float)random.NextDouble() - 0.5f) * 0.8f, -1f, 1f);
-                float taper = math.sqrt(math.max(0.05f, 1f - math.pow(math.abs(2f * t - 1f), 3f)));
-                float endPinch = (i == 0 || i == RibbonPoints - 1) ? 0f : taper;
-                float leftSlabH = 0.04f + endPinch * (0.30f + 0.22f * (float)random.NextDouble());
-                float rightSlabH = 0.04f + endPinch * (0.30f + 0.22f * (float)random.NextDouble());
-                float jitterW = 0.94f + 0.14f * (float)random.NextDouble();
-
-
-                float w = halfWidth * taper * jitterW;
-                int row = i * RibbonCols;
-
-
-                SetRibbonVertex(row + 0, crack, planet, groundAltitude, across, alongM, wander - w * 1.12f, 0.04f, t, 0.00f, basaltSkirt, uvs, colors);
-                SetRibbonVertex(row + 1, crack, planet, groundAltitude, across, alongM, wander - w * 0.78f, leftSlabH, t, 0.18f, basaltRidge, uvs, colors);
-                SetRibbonVertex(row + 2, crack, planet, groundAltitude, across, alongM, wander - w * 0.36f, 0.10f, t, 0.36f, moltenCore, uvs, colors);
-                SetRibbonVertex(row + 3, crack, planet, groundAltitude, across, alongM, wander + w * 0.36f, 0.10f, t, 0.64f, moltenCore, uvs, colors);
-                SetRibbonVertex(row + 4, crack, planet, groundAltitude, across, alongM, wander + w * 0.78f, rightSlabH, t, 0.82f, basaltRidge, uvs, colors);
-                SetRibbonVertex(row + 5, crack, planet, groundAltitude, across, alongM, wander + w * 1.12f, 0.04f, t, 1.00f, basaltSkirt, uvs, colors);
+                _centerline[i] = new float2(alongM, baseOff + jag);
             }
 
+            AppendFractureStrip(_centerline, RibbonPoints, crack, planet, groundAltitude, across, halfWidth, random);
 
-            var indices = new int[(RibbonPoints - 1) * (RibbonCols - 1) * 6];
-            int k = 0;
-            for (int i = 0; i < RibbonPoints - 1; i++)
+            // Two short jagged secondary fracture branches off interior points (acute angles, merged into same mesh).
+            int[] branchRoots =
             {
-                int rowA = i * RibbonCols;
-                int rowB = (i + 1) * RibbonCols;
-                for (int c = 0; c < RibbonCols - 1; c++)
+                Mathf.Clamp((int)(RibbonPoints * (0.28f + 0.14f * (float)random.NextDouble())), 4, RibbonPoints - 5),
+                Mathf.Clamp((int)(RibbonPoints * (0.56f + 0.16f * (float)random.NextDouble())), 4, RibbonPoints - 5),
+            };
+            float branchSide = random.Next(2) == 0 ? 1f : -1f;
+            for (int b = 0; b < branchRoots.Length; b++)
+            {
+                int rootIdx = branchRoots[b];
+                float2 origin = _centerline[rootIdx];
+                float branchLen = crack.LengthM * (0.22f + 0.14f * (float)random.NextDouble());
+                float dirAlongSign = (b == 0 ? 1f : -1f) * (random.Next(2) == 0 ? 1f : -1f);
+                float angleRad = math.radians(28f + 20f * (float)random.NextDouble());
+                var bDir = new float2(math.cos(angleRad) * dirAlongSign, math.sin(angleRad) * branchSide);
+                var bPerp = new float2(-bDir.y, bDir.x);
+                float bWander = 0f;
+                for (int i = 0; i < BranchPoints; i++)
                 {
-                    int a = rowA + c;
-                    int b = rowB + c;
-                    indices[k++] = a;
-                    indices[k++] = b;
-                    indices[k++] = a + 1;
-                    indices[k++] = a + 1;
-                    indices[k++] = b;
-                    indices[k++] = b + 1;
+                    float t = i / (float)(BranchPoints - 1);
+                    if (i > 0 && i < BranchPoints - 1)
+                    {
+                        bWander = math.clamp(bWander + ((float)random.NextDouble() - 0.5f) * 1.15f, -1.6f, 1.6f);
+                    }
+                    else
+                    {
+                        bWander = 0f;
+                    }
+                    _branchline[i] = origin + bDir * (t * branchLen) + bPerp * bWander;
                 }
+
+                float bHalfWidth = halfWidth * (0.45f + 0.20f * (float)random.NextDouble());
+                AppendFractureStrip(_branchline, BranchPoints, crack, planet, groundAltitude, across, bHalfWidth, random);
+                branchSide = -branchSide;
             }
 
+            // Record 3-5 randomized vent mouths along the main centerline and branch roots.
+            _lastVentWorlds.Clear();
+            _lastVentUps.Clear();
+            int ventCount = 3 + random.Next(3);
+            for (int v = 0; v < ventCount; v++)
+            {
+                float2 lp;
+                if (v < branchRoots.Length)
+                {
+                    lp = _centerline[branchRoots[v]];
+                }
+                else
+                {
+                    int idx = Mathf.Clamp(3 + random.Next(RibbonPoints - 6), 2, RibbonPoints - 3);
+                    lp = _centerline[idx];
+                }
+
+                float3 vd = math.normalize(crack.Center + (crack.Along * lp.x + across * lp.y) / planet.Radius);
+                _lastVentUps.Add(vd);
+                _lastVentWorlds.Add(planet.ToWorld(vd, groundAltitude(vd)));
+            }
 
             var mesh = new Mesh { name = "LavaRibbon" };
-            mesh.vertices = _ribbon;
-            mesh.colors = colors;
-            mesh.uv = uvs;
-            mesh.triangles = indices;
+            mesh.SetVertices(_ribbonVerts);
+            mesh.SetColors(_ribbonColors);
+            mesh.SetUVs(0, _ribbonUvs);
+            mesh.SetTriangles(_ribbonTris, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             if (Application.isPlaying)
@@ -409,14 +628,121 @@ namespace Cosmimera.Bootstrap.Demo
             return mesh;
         }
 
-
-        private void SetRibbonVertex(int idx, in QuakeCrack crack, in PlanetConfig planet, Func<float3, float> groundAltitude,
-            float3 across, float alongM, float acrossM, float liftM, float u, float v, Color color, Vector2[] uvs, Color[] colors)
+        private void AppendFractureStrip(float2[] points, int count, in QuakeCrack crack, in PlanetConfig planet,
+            Func<float3, float> groundAltitude, float3 across, float halfWidth, System.Random random)
         {
-            float3 d = math.normalize(crack.Center + (crack.Along * alongM + across * acrossM) / planet.Radius);
-            _ribbon[idx] = planet.ToWorld(d, groundAltitude(d) + liftM);
-            uvs[idx] = new Vector2(u, v);
-            colors[idx] = color;
+            var basaltSkirt = new Color(0.11f, 0.13f, 0.19f, 1f);
+            var basaltRidge = new Color(0.24f, 0.27f, 0.36f, 1f);
+            var moltenCore = new Color(1.00f, 0.94f, 0.72f, 1f);
+            int baseVertex = _ribbonVerts.Count;
+
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)(count - 1);
+                float2 pPrev = points[math.max(0, i - 1)];
+                float2 pNext = points[math.min(count - 1, i + 1)];
+                float2 tan2 = pNext - pPrev;
+                float len2 = math.length(tan2);
+                tan2 = len2 > 1e-4f ? tan2 / len2 : new float2(1f, 0f);
+                var perp2 = new float2(-tan2.y, tan2.x);
+
+                float taper = math.sqrt(math.max(0.05f, 1f - math.pow(math.abs(2f * t - 1f), 3f)));
+                float endPinch = (i == 0 || i == count - 1) ? 0f : taper;
+                float leftSlabH = 0.04f + endPinch * (0.30f + 0.22f * (float)random.NextDouble());
+                float rightSlabH = 0.04f + endPinch * (0.30f + 0.22f * (float)random.NextDouble());
+                float wL = halfWidth * taper * (0.65f + 0.70f * (float)random.NextDouble());
+                float wR = halfWidth * taper * (0.65f + 0.70f * (float)random.NextDouble());
+
+                float2 c = points[i];
+                AddRibbonVertex(c - perp2 * (wL * 1.12f), crack, planet, groundAltitude, across, 0.04f, t, 0.00f, basaltSkirt);
+                AddRibbonVertex(c - perp2 * (wL * 0.78f), crack, planet, groundAltitude, across, leftSlabH, t, 0.18f, basaltRidge);
+                AddRibbonVertex(c - perp2 * (wL * 0.36f), crack, planet, groundAltitude, across, 0.10f, t, 0.36f, moltenCore);
+                AddRibbonVertex(c + perp2 * (wR * 0.36f), crack, planet, groundAltitude, across, 0.10f, t, 0.64f, moltenCore);
+                AddRibbonVertex(c + perp2 * (wR * 0.78f), crack, planet, groundAltitude, across, rightSlabH, t, 0.82f, basaltRidge);
+                AddRibbonVertex(c + perp2 * (wR * 1.12f), crack, planet, groundAltitude, across, 0.04f, t, 1.00f, basaltSkirt);
+            }
+
+            for (int i = 0; i < count - 1; i++)
+            {
+                int rowA = baseVertex + i * RibbonCols;
+                int rowB = rowA + RibbonCols;
+                for (int c = 0; c < RibbonCols - 1; c++)
+                {
+                    int a = rowA + c;
+                    int b = rowB + c;
+                    _ribbonTris.Add(a);
+                    _ribbonTris.Add(b);
+                    _ribbonTris.Add(a + 1);
+                    _ribbonTris.Add(a + 1);
+                    _ribbonTris.Add(b);
+                    _ribbonTris.Add(b + 1);
+                }
+            }
+        }
+
+        private void AddRibbonVertex(float2 local, in QuakeCrack crack, in PlanetConfig planet, Func<float3, float> groundAltitude,
+            float3 across, float liftM, float u, float v, Color color)
+        {
+            float3 d = math.normalize(crack.Center + (crack.Along * local.x + across * local.y) / planet.Radius);
+            _ribbonVerts.Add(planet.ToWorld(d, groundAltitude(d) + liftM));
+            _ribbonUvs.Add(new Vector2(u, v));
+            _ribbonColors.Add(color);
+        }
+
+
+        private static Mesh BuildMagmaBlobMesh()
+        {
+            // 14-vertex irregular teardrop/lava-splatter chunk with bright molten vertex tint.
+            var mesh = new Mesh { name = "MagmaBlobChunk" };
+            mesh.vertices = new[]
+            {
+                new Vector3( 0.02f,  0.66f,  0.00f),
+                new Vector3( 0.42f,  0.22f,  0.04f),
+                new Vector3( 0.20f,  0.24f,  0.38f),
+                new Vector3(-0.24f,  0.18f,  0.35f),
+                new Vector3(-0.44f,  0.26f, -0.04f),
+                new Vector3(-0.18f,  0.22f, -0.39f),
+                new Vector3( 0.26f,  0.18f, -0.34f),
+                new Vector3( 0.34f, -0.18f,  0.06f),
+                new Vector3( 0.14f, -0.24f,  0.32f),
+                new Vector3(-0.22f, -0.20f,  0.28f),
+                new Vector3(-0.34f, -0.22f, -0.06f),
+                new Vector3(-0.14f, -0.18f, -0.30f),
+                new Vector3( 0.22f, -0.22f, -0.26f),
+                new Vector3(-0.04f, -0.46f,  0.02f),
+            };
+            // ParticleSystemRenderer reads mesh colors as UNorm8 (Color32), not Float32 (Color).
+            mesh.colors32 = new[]
+            {
+                new Color32(255, 245, 184, 255),
+                new Color32(255, 194,  61, 255),
+                new Color32(255, 158,  36, 255),
+                new Color32(255, 214,  82, 255),
+                new Color32(245, 122,  26, 255),
+                new Color32(255, 184,  51, 255),
+                new Color32(250, 143,  31, 255),
+                new Color32(235,  92,  20, 255),
+                new Color32(255, 138,  31, 255),
+                new Color32(224,  77,  15, 255),
+                new Color32(242, 107,  20, 255),
+                new Color32(230,  87,  18, 255),
+                new Color32(245, 117,  26, 255),
+                new Color32(191,  46,  10, 255),
+            };
+            mesh.triangles = new[]
+            {
+                0, 2, 1,   0, 3, 2,   0, 4, 3,   0, 5, 4,   0, 6, 5,   0, 1, 6,
+                1, 2, 8,   1, 8, 7,   2, 3, 9,   2, 9, 8,   3, 4, 10,  3, 10, 9,
+                4, 5, 11,  4, 11, 10, 5, 6, 12,  5, 12, 11, 6, 1, 7,   6, 7, 12,
+                13, 7, 8,  13, 8, 9,  13, 9, 10, 13, 10, 11, 13, 11, 12, 13, 12, 7,
+            };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            if (Application.isPlaying)
+            {
+                mesh.UploadMeshData(true);
+            }
+            return mesh;
         }
 
 
@@ -572,6 +898,12 @@ namespace Cosmimera.Bootstrap.Demo
             foreach (Material m in s.Materials) Object.Destroy(m);
             s.Objects.Clear();
             s.Materials.Clear();
+            s.Jets.Clear();
+            s.Smoke.Clear();
+            s.MagmaBlobs.Clear();
+            s.MagmaSparks.Clear();
+            s.Vents.Clear();
+            s.Glows.Clear();
         }
 
 
@@ -585,7 +917,7 @@ namespace Cosmimera.Bootstrap.Demo
             // A box emits along its own +z; turned −90° about x that is the transform's up (out of the ground), and
             // its y (now running along the crack) and z (now vertical) are the crack's length and a thin slab.
             shape.rotation = new Vector3(-90f, 0f, 0f);
-            shape.scale = new Vector3(0.6f, lengthM * 0.85f, 0.1f);
+            shape.scale = new Vector3(2.6f, lengthM * 0.85f, 0.1f);
             var main = ps.main;
             main.startRotation = new ParticleSystem.MinMaxCurve(0f, 2f * math.PI);
         }

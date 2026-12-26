@@ -351,7 +351,7 @@ namespace Cosmimera.Bootstrap.Demo
                     // V20: Keep authored planet palette colours intact so CosmiAtmosphere applies unified live sky fog.
                     int startVert = _vertices.Count;
                     FarSceneryMeshes.Append(shape, _vertices, _normals, _colors, _anchors, _triangles,
-                        new Vector3(world.x, world.y, world.z), rotation, new Vector3(width, scaledSize, width), body, accent, top);
+                        new Vector3(world.x, world.y, world.z), rotation, new Vector3(width, scaledSize, width), body, accent, top, h);
                     BakeNeutralRidgeValue(startVert, _vertices.Count, world, frame, scaledSize);
                     var maskUv = new Vector2((i + 0.5f) / n, (face * n + j + 0.5f) / (6f * n));
                     for (int v = startVert; v < _vertices.Count; v++) _slots.Add(maskUv);

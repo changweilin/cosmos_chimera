@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
+using Cosmimera.GameData;
 using Cosmimera.Planet;
 using Cosmimera.WorldGen;
 using Unity.Mathematics;
@@ -34,6 +35,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly Color WarmSunCrownTint = new Color(1.11f, 1.05f, 0.92f, 1f);
         private static readonly Color WarmGoldTrimTint = new Color(0.98f, 0.84f, 0.50f, 1f);
         private static readonly Color WarmBeaconGold = new Color(1.00f, 0.84f, 0.42f, 1f);
+        private static readonly Color SurveyedBeaconTint = new Color(0.56f, 0.96f, 1.00f, 1f);
         private static readonly Color GroundIndigoAoTint = new Color(0.64f, 0.65f, 0.78f, 1f);
         private static readonly Color FloatingVioletUnderTint = new Color(0.54f, 0.48f, 0.84f, 1f);
 
@@ -41,24 +43,49 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly struct BeaconPulse
         {
             public readonly Material Material;
+            public readonly Color OriginalColor;
             public readonly Color BaseColor;
             public readonly float Phase;
+            public readonly float OriginalAmplitude;
             public readonly float Amplitude;
             public readonly float Speed;
 
 
-            public BeaconPulse(Material material, Color baseColor, float phase, float amplitude, float speed)
+            public BeaconPulse(Material material, Color originalColor, Color baseColor, float phase,
+                float originalAmplitude, float amplitude, float speed)
             {
                 Material = material;
+                OriginalColor = originalColor;
                 BaseColor = baseColor;
                 Phase = phase;
+                OriginalAmplitude = originalAmplitude;
                 Amplitude = amplitude;
                 Speed = speed;
             }
         }
 
 
+        private sealed class LandmarkSlot
+        {
+            public RunLandmark Landmark;
+            public GameObject Root;
+            public Renderer[] DetailRenderers;
+            public ShadowCastingMode[] BaseShadowModes;
+            public GameObject FarLod;
+            public GameObject BeaconCrown;
+            public Vector3 BaseCrownScale;
+            public GameObject EntrancePortal;
+            public GameObject WalkableDeck;
+            public LandmarkLodBand Band;
+            public bool Surveyed;
+            public int BeaconIndex;
+        }
+
+
+        private PlanetConfig _config;
+        private Material _farMaterial;
         private readonly List<GameObject> _roots = new List<GameObject>();
+        private readonly List<LandmarkSlot> _slots = new List<LandmarkSlot>();
         private readonly List<Mesh> _meshes = new List<Mesh>();
         private readonly List<Material> _materials = new List<Material>();
         private readonly List<BeaconPulse> _beacons = new List<BeaconPulse>();
@@ -91,9 +118,20 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(layout != null && groundAltitude != null && shader != null,
                 "layout, groundAltitude and shader are required");
             Contract.Requires(_roots.Count == 0, "Configure must be called once");
+            _config = config;
+            _farMaterial = sceneryShader != null
+                ? PlanetLook.SceneryMaterial(sceneryShader, Color.white, Color.white, 0f, 0f, 0f, 0f)
+                : PlanetLook.CreatureMaterial(shader, Color.white, 0f);
+            if (_farMaterial != null)
+            {
+                _farMaterial.enableInstancing = true;
+                _materials.Add(_farMaterial);
+            }
+
             ArchPlanetStyle style = ArchitectureMeshes.PlanetStyleFor(planetTypeId, seed);
             float elevatorOrigin = 0f;
             int index = 0;
+            var detailList = new List<Renderer>(8);
             foreach (RunLandmark landmark in layout.Landmarks)
             {
                 LandmarkSpec spec = LandmarkMeshes.SpecFor(style, landmark, seed);
@@ -127,6 +165,9 @@ namespace Cosmimera.Bootstrap.Demo
                 ulong landmarkSeed = seed ^ ((ulong)(uint)index * 0x9E3779B97F4A7C15UL) ^ ((ulong)landmark.Kind << 32);
                 string overrideKey = LandmarkOverrideKey(landmark.Kind);
                 float bodyHeight;
+                GameObject beaconCrown = null;
+                int beaconIndex = -1;
+                detailList.Clear();
                 if (assetOverrides != null && !string.IsNullOrEmpty(overrideKey) &&
                     assetOverrides.TryResolve(AssetDomain.Landmarks, overrideKey, spec.Region.ToString(),
                         spec.Era.ToString(), 0, out AssetOverrideEntry ov) &&
@@ -135,12 +176,14 @@ namespace Cosmimera.Bootstrap.Demo
                     bodyHeight = landmark.Solid ? LandmarkMeshes.BodyHeightM(spec) : math.max(8f, landmark.FootprintRadiusM * 2f);
                     GameObject model = AssetOverrideTable.InstantiateVisual(ov, root.transform, "Model", bodyHeight,
                         landmark.FootprintRadiusM);
-                    if (!landmark.Solid && landmark.AltitudeM >= HighAltitudeShadowCullM)
+                    foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
                     {
-                        foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
+                        if (!landmark.Solid && landmark.AltitudeM >= HighAltitudeShadowCullM)
                         {
                             r.shadowCastingMode = ShadowCastingMode.Off;
                         }
+
+                        detailList.Add(r);
                     }
                 }
                 else
@@ -149,7 +192,11 @@ namespace Cosmimera.Bootstrap.Demo
                     GradeLandmarkSculpture(mesh, isFloating, landmarkSeed);
                     Bounds meshBounds = mesh.bounds;
                     // Runtime wonders use CapsuleCollider (never MeshCollider), so drop CPU mesh copies to save RAM.
-                    if (Application.isPlaying)
+                    if (Application.isPlaying
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+                        && !LandmarkMeshes.KeepMeshReadableForTests
+#endif
+                       )
                     {
                         mesh.UploadMeshData(true);
                     }
@@ -158,7 +205,7 @@ namespace Cosmimera.Bootstrap.Demo
                     _meshes.Add(mesh);
                     root.AddComponent<MeshFilter>().sharedMesh = mesh;
                     MeshRenderer meshRenderer = root.AddComponent<MeshRenderer>();
-                    Material[] mats = MaterialsFor(spec, landmark, shader, sceneryShader, index, landmarkSeed);
+                    Material[] mats = MaterialsFor(spec, landmark, shader, sceneryShader, index, landmarkSeed, out beaconIndex);
                     meshRenderer.sharedMaterials = mats;
                     meshRenderer.lightProbeUsage = LightProbeUsage.Off;
                     meshRenderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
@@ -168,11 +215,11 @@ namespace Cosmimera.Bootstrap.Demo
                         meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
                     }
 
-
+                    detailList.Add(meshRenderer);
                     bodyHeight = landmark.Solid ? LandmarkMeshes.BodyHeightM(spec) : meshBounds.size.y;
                     if (isFloating || bodyHeight >= HeroicCrownMinHeightM)
                     {
-                        AttachBeaconCrown(root, meshBounds, landmark.FootprintRadiusM, mats[ArchitectureMeshes.GlowSubMesh]);
+                        beaconCrown = AttachBeaconCrown(root, meshBounds, landmark.FootprintRadiusM, mats[ArchitectureMeshes.GlowSubMesh]);
                     }
                 }
 
@@ -189,9 +236,323 @@ namespace Cosmimera.Bootstrap.Demo
                     capsule.center = new Vector3(0f, (bodyHeight - LandmarkMeshes.SinkM) * 0.5f, 0f);
                 }
 
+                // Low-polygon horizon silhouette mesh (initially hidden; SyncLod toggles it in the Far band).
+                GameObject farLod = BuildFarLodChild(root.transform, spec);
 
+                // Walkable deck collider lives on a child so root keeps CapsuleCollider strictly for Solid landmarks.
+                GameObject walkableDeck = isFloating ? BuildWalkableDeckChild(root.transform, landmark) : null;
+
+                // Glowing threshold ring + twin pylons for landmarks bound as advanced terrain dungeon entrances.
+                GameObject entrancePortal = null;
+                if (LandmarkInteractionRules.TryFindEntrance(layout, index, out DungeonEntranceSite site) &&
+                    AdvancedTerrains.TryGet(site.TerrainId, out AdvancedTerrainSpec terrainSpec))
+                {
+                    entrancePortal = BuildEntrancePortalChild(root.transform, landmark, terrainSpec.Element, shader, sceneryShader);
+                }
+
+                Renderer[] detailRenderers = detailList.ToArray();
+                var baseShadows = new ShadowCastingMode[detailRenderers.Length];
+                for (int r = 0; r < detailRenderers.Length; r++)
+                {
+                    baseShadows[r] = detailRenderers[r].shadowCastingMode;
+                }
+
+                _slots.Add(new LandmarkSlot
+                {
+                    Landmark = landmark,
+                    Root = root,
+                    DetailRenderers = detailRenderers,
+                    BaseShadowModes = baseShadows,
+                    FarLod = farLod,
+                    BeaconCrown = beaconCrown,
+                    BaseCrownScale = beaconCrown != null ? beaconCrown.transform.localScale : Vector3.one,
+                    EntrancePortal = entrancePortal,
+                    WalkableDeck = walkableDeck,
+                    Band = LandmarkLodBand.Near,
+                    Surveyed = false,
+                    BeaconIndex = beaconIndex,
+                });
                 _roots.Add(root);
                 index++;
+            }
+        }
+
+
+        /// <summary>Updates every landmark's LOD band against <paramref name="focusWorldPos"/> with horizon culling.</summary>
+        /// <remarks>
+        /// REQ: docs/design/planet-world.md#奇觀地標, docs/architecture/planet-tech.md#地平線.
+        /// Pre: focusWorldPos finite; qualityScale finite and &gt; 0.
+        /// Post: each slot transitions cleanly between Near, Mid, Far and Hidden with hysteresis.
+        /// Side effects: toggles child GameObjects, renderer visibility and shadow casting modes on band change.
+        /// </remarks>
+        public void SyncLod(float3 focusWorldPos, float qualityScale = 1f)
+        {
+            Contract.Requires(math.all(math.isfinite(focusWorldPos)), "focusWorldPos must be finite");
+            Contract.Requires(math.isfinite(qualityScale) && qualityScale > 0f, "qualityScale must be finite and > 0");
+            if (!_config.IsValid)
+            {
+                return;
+            }
+
+            float radius = _config.Radius;
+            float eyeHeight = math.max(LandmarkLodRules.DefaultEyeHeightM,
+                math.length(focusWorldPos - _config.Center) - radius);
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                LandmarkSlot slot = _slots[i];
+                if (slot.Root == null)
+                {
+                    continue;
+                }
+
+                Vector3 lp = slot.Root.transform.position;
+                float dist = math.distance(focusWorldPos, new float3(lp.x, lp.y, lp.z));
+                LandmarkLodBand next = LandmarkLodRules.EvaluateBand(
+                    slot.Landmark, dist, radius, slot.Band, qualityScale, eyeHeight);
+                if (next == slot.Band)
+                {
+                    continue;
+                }
+
+                ApplyBand(slot, next);
+            }
+        }
+
+
+        /// <summary>Marks landmark <paramref name="landmarkIndex"/> surveyed, shifting its beacon to golden-cyan.</summary>
+        /// <remarks>
+        /// Pre: 0 &lt;= landmarkIndex &lt; Landmarks.Count.
+        /// Post: IsSurveyed(landmarkIndex) == surveyed; beacon color and crown scale reflect surveyed state.
+        /// Side effects: updates material tint and crown transform scale.
+        /// </remarks>
+        public void SetSurveyed(int landmarkIndex, bool surveyed)
+        {
+            Contract.Requires(landmarkIndex >= 0 && landmarkIndex < _slots.Count, "landmarkIndex out of range");
+            LandmarkSlot slot = _slots[landmarkIndex];
+            if (slot.Surveyed == surveyed)
+            {
+                return;
+            }
+
+            slot.Surveyed = surveyed;
+            if (slot.BeaconCrown != null)
+            {
+                slot.BeaconCrown.transform.localScale = surveyed ? slot.BaseCrownScale * 1.35f : slot.BaseCrownScale;
+            }
+
+            if (slot.BeaconIndex >= 0 && slot.BeaconIndex < _beacons.Count)
+            {
+                BeaconPulse prev = _beacons[slot.BeaconIndex];
+                Color nextBase = surveyed
+                    ? Color.Lerp(prev.OriginalColor, SurveyedBeaconTint, 0.62f)
+                    : prev.OriginalColor;
+                float nextAmp = surveyed ? math.max(prev.OriginalAmplitude, 0.14f) : prev.OriginalAmplitude;
+                _beacons[slot.BeaconIndex] = new BeaconPulse(
+                    prev.Material, prev.OriginalColor, nextBase, prev.Phase,
+                    prev.OriginalAmplitude, nextAmp, prev.Speed);
+                if (prev.Material != null && prev.Material.HasProperty(BaseColorId))
+                {
+                    prev.Material.SetColor(BaseColorId, nextBase);
+                }
+            }
+        }
+
+
+        /// <summary>Current LOD band of landmark <paramref name="index"/>.</summary>
+        /// <remarks>Pre: 0 &lt;= index &lt; Landmarks.Count. Post: defined LandmarkLodBand. Side effects: none.</remarks>
+        public LandmarkLodBand GetLodBand(int index)
+        {
+            Contract.Requires(index >= 0 && index < _slots.Count, "index out of range");
+            return _slots[index].Band;
+        }
+
+
+        /// <summary>Far-LOD silhouette child GameObject of landmark <paramref name="index"/>, or null.</summary>
+        /// <remarks>Pre: 0 &lt;= index &lt; Landmarks.Count. Post: child root or null. Side effects: none.</remarks>
+        public GameObject FarLodRoot(int index)
+        {
+            Contract.Requires(index >= 0 && index < _slots.Count, "index out of range");
+            return _slots[index].FarLod;
+        }
+
+
+        /// <summary>Walkable deck child GameObject of floating landmark <paramref name="index"/>, or null for solid wonders.</summary>
+        /// <remarks>Pre: 0 &lt;= index &lt; Landmarks.Count. Post: non-null iff !Solid. Side effects: none.</remarks>
+        public GameObject WalkableDeckRoot(int index)
+        {
+            Contract.Requires(index >= 0 && index < _slots.Count, "index out of range");
+            return _slots[index].WalkableDeck;
+        }
+
+
+        /// <summary>Dungeon entrance portal marker child of landmark <paramref name="index"/>, or null if not an entrance.</summary>
+        /// <remarks>Pre: 0 &lt;= index &lt; Landmarks.Count. Post: child root or null. Side effects: none.</remarks>
+        public GameObject EntrancePortalRoot(int index)
+        {
+            Contract.Requires(index >= 0 && index < _slots.Count, "index out of range");
+            return _slots[index].EntrancePortal;
+        }
+
+
+        /// <summary>Whether landmark <paramref name="index"/> is currently styled as surveyed.</summary>
+        /// <remarks>Pre: 0 &lt;= index &lt; Landmarks.Count. Post: current surveyed flag. Side effects: none.</remarks>
+        public bool IsSurveyed(int index)
+        {
+            Contract.Requires(index >= 0 && index < _slots.Count, "index out of range");
+            return _slots[index].Surveyed;
+        }
+
+
+        private static void ApplyBand(LandmarkSlot slot, LandmarkLodBand next)
+        {
+            slot.Band = next;
+            bool showDetail = next == LandmarkLodBand.Near || next == LandmarkLodBand.Mid;
+            bool castShadows = next == LandmarkLodBand.Near;
+            for (int r = 0; r < slot.DetailRenderers.Length; r++)
+            {
+                Renderer rend = slot.DetailRenderers[r];
+                if (rend == null)
+                {
+                    continue;
+                }
+
+                rend.enabled = showDetail;
+                if (showDetail)
+                {
+                    rend.shadowCastingMode = castShadows ? slot.BaseShadowModes[r] : ShadowCastingMode.Off;
+                }
+            }
+
+            if (slot.FarLod != null)
+            {
+                bool showFar = next == LandmarkLodBand.Far;
+                if (slot.FarLod.activeSelf != showFar)
+                {
+                    slot.FarLod.SetActive(showFar);
+                }
+            }
+
+            if (slot.BeaconCrown != null)
+            {
+                bool showCrown = next != LandmarkLodBand.Hidden;
+                if (slot.BeaconCrown.activeSelf != showCrown)
+                {
+                    slot.BeaconCrown.SetActive(showCrown);
+                }
+            }
+
+            if (slot.EntrancePortal != null)
+            {
+                bool showPortal = next == LandmarkLodBand.Near || next == LandmarkLodBand.Mid;
+                if (slot.EntrancePortal.activeSelf != showPortal)
+                {
+                    slot.EntrancePortal.SetActive(showPortal);
+                }
+            }
+        }
+
+
+        private GameObject BuildFarLodChild(Transform parent, in LandmarkSpec spec)
+        {
+            Mesh farMesh = LandmarkMeshes.BuildFarSilhouette(spec);
+            _meshes.Add(farMesh);
+            var farGo = new GameObject("FarLod");
+            farGo.transform.SetParent(parent, false);
+            farGo.AddComponent<MeshFilter>().sharedMesh = farMesh;
+            MeshRenderer mr = farGo.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = _farMaterial;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            mr.lightProbeUsage = LightProbeUsage.Off;
+            mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            mr.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+            farGo.SetActive(false);
+            return farGo;
+        }
+
+
+        private static GameObject BuildWalkableDeckChild(Transform parent, in RunLandmark landmark)
+        {
+            var deck = new GameObject("WalkableDeck");
+            deck.transform.SetParent(parent, false);
+            var box = deck.AddComponent<BoxCollider>();
+            if (landmark.Kind == LandmarkKind.SpaceStation)
+            {
+                float span = math.max(12f, landmark.HeightM * 1.15f);
+                box.size = new Vector3(span, 2f, span);
+                box.center = new Vector3(0f, -1.0f, 0f);
+            }
+            else
+            {
+                float width = math.max(6f, landmark.FootprintRadiusM * 1.65f);
+                box.size = new Vector3(width, 2f, width);
+                box.center = new Vector3(0f, -0.8f, 0f);
+            }
+
+            return deck;
+        }
+
+
+        private GameObject BuildEntrancePortalChild(Transform parent, in RunLandmark landmark, Element element,
+            Shader shader, Shader sceneryShader)
+        {
+            Color elemColor = PlaceholderCreatureViewFactory.ColorOf(element);
+            Material portalMat = sceneryShader != null
+                ? PlanetLook.SceneryMaterial(sceneryShader, elemColor, Color.white, 0f, 0f, 0f, 1.55f)
+                : PlanetLook.CreatureMaterial(shader, elemColor, 0.02f);
+            Material pylonMat = sceneryShader != null
+                ? PlanetLook.SceneryMaterial(sceneryShader, Color.Lerp(elemColor, Color.white, 0.25f), Color.white, 0f, 0f, 0f, 0.85f)
+                : PlanetLook.CreatureMaterial(shader, Color.Lerp(elemColor, Color.white, 0.25f), 0.02f);
+            if (portalMat != null)
+            {
+                portalMat.enableInstancing = true;
+                _materials.Add(portalMat);
+            }
+
+            if (pylonMat != null)
+            {
+                pylonMat.enableInstancing = true;
+                _materials.Add(pylonMat);
+            }
+
+            var portal = new GameObject("EntrancePortal");
+            portal.transform.SetParent(parent, false);
+            portal.transform.localPosition = new Vector3(0f, 0.06f, landmark.FootprintRadiusM + 1.8f);
+
+            AddPortalPart(portal.transform, "ThresholdRing", PrimitiveType.Cylinder,
+                Vector3.zero, new Vector3(3.4f, 0.06f, 3.4f), portalMat);
+            AddPortalPart(portal.transform, "RunePylon_L", PrimitiveType.Cube,
+                new Vector3(-1.8f, 1.45f, 0f), new Vector3(0.45f, 2.9f, 0.45f), pylonMat);
+            AddPortalPart(portal.transform, "RunePylon_R", PrimitiveType.Cube,
+                new Vector3(1.8f, 1.45f, 0f), new Vector3(0.45f, 2.9f, 0.45f), pylonMat);
+            AddPortalPart(portal.transform, "RuneLintel", PrimitiveType.Cube,
+                new Vector3(0f, 3.0f, 0f), new Vector3(4.2f, 0.4f, 0.55f), portalMat);
+            return portal;
+        }
+
+
+        private static void AddPortalPart(Transform parent, string name, PrimitiveType type,
+            Vector3 localPos, Vector3 localScale, Material material)
+        {
+            GameObject go = GameObject.CreatePrimitive(type);
+            Collider col = go.GetComponent<Collider>();
+            if (col != null)
+            {
+                Destroy(col);
+            }
+
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localScale = localScale;
+            Renderer r = go.GetComponent<Renderer>();
+            if (r != null)
+            {
+                r.sharedMaterial = material;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                r.lightProbeUsage = LightProbeUsage.Off;
+                r.reflectionProbeUsage = ReflectionProbeUsage.Off;
             }
         }
 
@@ -350,11 +711,11 @@ namespace Cosmimera.Bootstrap.Demo
 
 
         // PA-23-02: Shared cached chamfered lantern finial crowning heroic wonders using the existing GlowSubMesh material.
-        private void AttachBeaconCrown(GameObject root, Bounds meshBounds, float footprintRadiusM, Material glowMaterial)
+        private GameObject AttachBeaconCrown(GameObject root, Bounds meshBounds, float footprintRadiusM, Material glowMaterial)
         {
             if (glowMaterial == null)
             {
-                return;
+                return null;
             }
 
 
@@ -373,6 +734,7 @@ namespace Cosmimera.Bootstrap.Demo
             mr.lightProbeUsage = LightProbeUsage.Off;
             mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
             mr.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+            return crown;
         }
 
 
@@ -471,8 +833,9 @@ namespace Cosmimera.Bootstrap.Demo
 
 
         private Material[] MaterialsFor(in LandmarkSpec spec, in RunLandmark landmark, Shader shader, Shader sceneryShader,
-            int index, ulong landmarkSeed)
+            int index, ulong landmarkSeed, out int beaconIndex)
         {
+            beaconIndex = -1;
             ArchPalette p = LandmarkMeshes.PaletteFor(spec);
             bool isFloating = !landmark.Solid;
             Color roofColor = Color.Lerp(p.Roof, new Color(1.0f, 0.94f, 0.80f, 1f), 0.08f);
@@ -515,7 +878,8 @@ namespace Cosmimera.Bootstrap.Demo
                 float phase = ((uint)(landmarkSeed & 0xFFFFu) / 65535f) * (2f * math.PI) + index * 0.73f;
                 float amp = isFloating ? 0.10f : 0.075f;
                 float speed = isFloating ? 2.15f : 1.65f;
-                _beacons.Add(new BeaconPulse(glowMat, beaconColor, phase, amp, speed));
+                beaconIndex = _beacons.Count;
+                _beacons.Add(new BeaconPulse(glowMat, beaconColor, beaconColor, phase, amp, amp, speed));
             }
 
 
@@ -527,6 +891,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void OnDestroy()
         {
             _beacons.Clear();
+            _slots.Clear();
             foreach (Material m in _materials)
             {
                 if (m != null)

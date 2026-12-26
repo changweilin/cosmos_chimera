@@ -116,14 +116,23 @@ namespace Cosmimera.Bootstrap.Tests
                     yield return new WaitForSeconds(0.05f);
                 }
 
-                ParticleSystem[] vps = stage.transform.Find("Wind vortices").GetComponentsInChildren<ParticleSystem>(true);
+                Transform vortexRoot = stage.transform.Find("Wind vortices");
+                ParticleSystem[] vps = vortexRoot.GetComponentsInChildren<ParticleSystem>(true);
                 int liveParticles = 0;
-                for (int i = 0; i < 3 && i < vps.Length; i++)
+                for (int i = 0; i < vps.Length; i++)
                 {
                     liveParticles += vps[i].particleCount;
                 }
 
+                MeshRenderer[] funnelRenderers = vortexRoot.GetComponentsInChildren<MeshRenderer>(true);
+                int activeFunnels = 0;
+                for (int i = 0; i < funnelRenderers.Length; i++)
+                {
+                    if (funnelRenderers[i].enabled) activeFunnels++;
+                }
+
                 Assert.That(liveParticles, Is.GreaterThan(0), "VortexView must emit live particles for DustDevil/Tornado/Eddy");
+                Assert.That(activeFunnels, Is.GreaterThanOrEqualTo(6), "Expected outer+inner helical funnel renderers for all 3 vortices");
 
                 string vortexPath = Path.Combine(outDir, "wind-vortices.png");
                 ScatterFieldTests.Shoot(camera, vortexPath);

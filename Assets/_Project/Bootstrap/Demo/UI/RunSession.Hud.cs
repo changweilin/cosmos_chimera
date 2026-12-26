@@ -1030,12 +1030,14 @@ namespace Cosmimera.Bootstrap.Demo
             float3 playerUp = _rig.Config.ToDirection(playerPos);
             PlanetFrame frame = PlanetFrame.FromUp(playerUp);
             float3 camFwd = _rig.Camera != null ? (float3)_rig.Camera.transform.forward : frame.North;
-            const float MinimapRangeM = 110f;
+            float minimapRangeM = _landmarks != null
+                ? _landmarkDiscovery.MinimapRangeM(110f, playerUp, _landmarks, _rig.Config.Radius)
+                : 110f;
 
             if (_nowMs - _hudMinimapLastRenderMs >= 100L || _hudMinimapLastRenderMs > _nowMs)
             {
                 _hudMinimapLastRenderMs = _nowMs;
-                _minimapRenderer.Render(playerUp, camFwd, _rig.Config.Radius, MinimapRangeM, _layout, IsPlayerInSafeZone(), _clearance);
+                _minimapRenderer.Render(playerUp, camFwd, _rig.Config.Radius, minimapRangeM, _layout, IsPlayerInSafeZone(), _clearance);
             }
 
             _hudMinimapMarkers.Clear();
@@ -1051,7 +1053,7 @@ namespace Cosmimera.Bootstrap.Demo
                 bool isBoss = RoleOf(w) == SpawnRole.Boss;
                 if (!DemoNavigation.TryProjectToMinimap(
                         playerUp, _rig.Config.ToDirection(u.Position), camFwd,
-                        _rig.Config.Radius, MinimapRangeM,
+                        _rig.Config.Radius, minimapRangeM,
                         out float nx, out float ny, out _, out bool clamped))
                 {
                     continue;
@@ -1071,7 +1073,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (rift.Cleared || math.lengthsq(rift.Direction) < 0.5f) continue;
                 if (DemoNavigation.TryProjectToMinimap(
                         playerUp, rift.Direction, camFwd,
-                        _rig.Config.Radius, MinimapRangeM,
+                        _rig.Config.Radius, minimapRangeM,
                         out float rnx, out float rny, out _, out bool rClamped) && !rClamped)
                 {
                     _hudMinimapMarkers.Add(new GameHudView.MinimapMarkerDisplay(rnx, rny, GameHudView.MinimapMarkerKind.StarRift));
@@ -1086,7 +1088,7 @@ namespace Cosmimera.Bootstrap.Demo
                     if (!LayoutClearance.IsInhabited(s.Kind)) continue;
                     if (DemoNavigation.TryProjectToMinimap(
                             playerUp, s.Center, camFwd,
-                            _rig.Config.Radius, MinimapRangeM,
+                            _rig.Config.Radius, minimapRangeM,
                             out float snx, out float sny, out _, out bool sClamped) && !sClamped)
                     {
                         _hudMinimapMarkers.Add(new GameHudView.MinimapMarkerDisplay(snx, sny, GameHudView.MinimapMarkerKind.Settlement));
@@ -1094,10 +1096,39 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            if (_landmarks != null && _landmarks.Landmarks != null)
+            {
+                float radius = _rig.Config.Radius;
+                for (int i = 0; i < _landmarks.Landmarks.Count; i++)
+                {
+                    RunLandmark l = _landmarks.Landmarks[i];
+                    if (l.Kind == LandmarkKind.SpaceStation) continue;
+                    bool isEntrance = LandmarkInteractionRules.TryFindEntrance(_landmarks, i, out _);
+                    bool known = _landmarkDiscovery.IsDiscovered(i) ||
+                                 _landmarkDiscovery.IsRevealed(l.Direction, _landmarks, radius);
+                    if (!DemoNavigation.TryProjectToMinimap(
+                            playerUp, l.Direction, camFwd,
+                            radius, minimapRangeM,
+                            out float lnx, out float lny, out _, out bool lClamped))
+                    {
+                        continue;
+                    }
+
+                    if (isEntrance && (known || !lClamped))
+                    {
+                        _hudMinimapMarkers.Add(new GameHudView.MinimapMarkerDisplay(lnx, lny, GameHudView.MinimapMarkerKind.DungeonEntrance));
+                    }
+                    else if (!lClamped)
+                    {
+                        _hudMinimapMarkers.Add(new GameHudView.MinimapMarkerDisplay(lnx, lny, GameHudView.MinimapMarkerKind.Landmark));
+                    }
+                }
+            }
+
             if (_worldObjects != null && _utilities != null && _utilities.Contains(FieldUtility.SenseTreasure))
             {
                 _hudTreasureScratch.Clear();
-                _worldObjects.Query(playerPos, MinimapRangeM, _hudTreasureScratch);
+                _worldObjects.Query(playerPos, minimapRangeM, _hudTreasureScratch);
                 int added = 0;
                 for (int i = 0; i < _hudTreasureScratch.Count && added < 12; i++)
                 {
@@ -1105,7 +1136,7 @@ namespace Cosmimera.Bootstrap.Demo
                     if (!c.Mineral) continue;
                     if (DemoNavigation.TryProjectToMinimap(
                             playerUp, _rig.Config.ToDirection(c.Center), camFwd,
-                            _rig.Config.Radius, MinimapRangeM,
+                            _rig.Config.Radius, minimapRangeM,
                             out float tnx, out float tny, out _, out bool tClamped) && !tClamped)
                     {
                         _hudMinimapMarkers.Add(new GameHudView.MinimapMarkerDisplay(tnx, tny, GameHudView.MinimapMarkerKind.Treasure));
@@ -1130,7 +1161,7 @@ namespace Cosmimera.Bootstrap.Demo
                 questIsMain = navDetail.Kind == QuestCategoryKind.MainStory;
                 hasQuestArrow = DemoNavigation.TryProjectToMinimap(
                     playerUp, navTargetDir, camFwd,
-                    _rig.Config.Radius, MinimapRangeM,
+                    _rig.Config.Radius, minimapRangeM,
                     out questNx, out questNy, out _, out _);
             }
 
@@ -1349,7 +1380,8 @@ namespace Cosmimera.Bootstrap.Demo
             bool interactMenuOpen = _interactTarget >= 0;
             bool hasCapture = capture >= 0;
             bool hasCustomInteract = _interactTarget < 0 &&
-                (HasBeginnerVillagePrompt() || HasLobbyGatekeeperPrompt() || _nearestMainWorldNpcIndex >= 0 || _nearestStarRiftIndex >= 0);
+                (HasBeginnerVillagePrompt() || HasLobbyGatekeeperPrompt() || _nearestMainWorldNpcIndex >= 0 ||
+                 _nearestStarRiftIndex >= 0 || !string.IsNullOrEmpty(LandmarkInteractPromptText()));
             bool hasInteractable = _interactTarget < 0 && (_interactable >= 0 || hasCustomInteract);
             bool inSafeZone = IsPlayerInSafeZone();
 
@@ -1647,6 +1679,9 @@ namespace Cosmimera.Bootstrap.Demo
                 int stars = StarRiftRules.StarRating(_starRifts[_nearestStarRiftIndex].Size);
                 return _copy.Ui("ui.star_rift.prompt").Replace("{stars}", stars.ToString());
             }
+
+            string landmark = LandmarkInteractPromptText();
+            if (!string.IsNullOrEmpty(landmark)) return landmark;
 
             return null;
         }

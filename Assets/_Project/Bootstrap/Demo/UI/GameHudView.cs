@@ -212,6 +212,8 @@ namespace Cosmimera.Bootstrap.Demo.UI
             StarRift = 4,
             Settlement = 5,
             Treasure = 6,
+            Landmark = 7,
+            DungeonEntrance = 8,
         }
 
         internal readonly struct MinimapMarkerDisplay
@@ -1659,6 +1661,8 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 dot.RemoveFromClassList("hud-minimap-dot-rift");
                 dot.RemoveFromClassList("hud-minimap-dot-settlement");
                 dot.RemoveFromClassList("hud-minimap-dot-treasure");
+                dot.RemoveFromClassList("hud-minimap-dot-landmark");
+                dot.RemoveFromClassList("hud-minimap-dot-dungeon");
                 string cls = m.Kind switch
                 {
                     MinimapMarkerKind.WildAlert => "hud-minimap-dot-alert",
@@ -1667,10 +1671,13 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     MinimapMarkerKind.StarRift => "hud-minimap-dot-rift",
                     MinimapMarkerKind.Settlement => "hud-minimap-dot-settlement",
                     MinimapMarkerKind.Treasure => "hud-minimap-dot-treasure",
+                    MinimapMarkerKind.Landmark => "hud-minimap-dot-landmark",
+                    MinimapMarkerKind.DungeonEntrance => "hud-minimap-dot-dungeon",
                     _ => "hud-minimap-dot-wild",
                 };
                 dot.AddToClassList(cls);
-                float half = m.Kind == MinimapMarkerKind.Boss ? 4.5f : (m.Kind == MinimapMarkerKind.KnockedOut ? 4f : 3f);
+                float half = m.Kind == MinimapMarkerKind.Boss ? 4.5f
+                    : (m.Kind == MinimapMarkerKind.KnockedOut || m.Kind == MinimapMarkerKind.DungeonEntrance || m.Kind == MinimapMarkerKind.Landmark ? 4f : 3f);
                 dot.style.left = centerPx + Mathf.Clamp(m.Nx, -1f, 1f) * plotRadius - half;
                 dot.style.top = centerPx - Mathf.Clamp(m.Ny, -1f, 1f) * plotRadius - half;
             }

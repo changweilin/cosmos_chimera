@@ -158,7 +158,7 @@ namespace Cosmimera.Bootstrap.Tests
         {
             AssetOverrideTable built = AssetOverrideTableBuilder.Build();
             Assert.That(built, Is.Not.Null);
-            Assert.That(built.Entries.Count, Is.GreaterThanOrEqualTo(62));
+            Assert.That(built.Entries.Count, Is.EqualTo(67));
 
             var domains = new HashSet<AssetDomain>();
             int lod1Count = 0;
@@ -242,10 +242,21 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
-        public void BuiltTable_ResolvesEraAndTraditionOverridesAndHas144Entries()
+        public void BuiltTable_ResolvesEraAndTraditionOverridesAndHas67CleanGeometryEntries()
         {
             AssetOverrideTable built = AssetOverrideTableBuilder.Build();
-            Assert.That(built.Entries.Count, Is.EqualTo(144));
+            Assert.That(built.Entries.Count, Is.EqualTo(67));
+            Assert.That(AssetOverrideTableBuilder.IsSolidBlobCanopyGlb(
+                "Assets/_Project/Art/WorldProps/flora_rocks/bush_flowering_cluster.glb"), Is.True);
+            Assert.That(built.TryResolve(AssetDomain.FloraRocks, "Shrub", "Verdant", AssetOverrideTable.AnyHint, 0, out _), Is.False);
+            for (int i = 0; i < built.Entries.Count; i++)
+            {
+                string path = UnityEditor.AssetDatabase.GetAssetPath(built.Entries[i].prefab);
+                Assert.That(AssetOverrideTableBuilder.HasEmbeddedGlbImages(path), Is.False,
+                    $"Legacy UV-projected image GLB should be excluded: {path}");
+                Assert.That(AssetOverrideTableBuilder.IsSolidBlobCanopyGlb(path), Is.False,
+                    $"Solid-blob-canopy GLB should be excluded: {path}");
+            }
 
             Assert.That(built.TryResolve(AssetDomain.Landmarks, "Stargate", "Verdant", "Ancient", 0, out AssetOverrideEntry stargate), Is.True);
             Assert.That(stargate.regionHint, Is.EqualTo(AssetOverrideTable.AnyHint));
@@ -259,7 +270,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(built.TryResolve(AssetDomain.Landmarks, "Observatory", "Metropolis", "Future", 0, out _), Is.True);
             Assert.That(built.TryResolve(AssetDomain.Landmarks, "SunAltar", "Radiant", "Agrarian", 0, out _), Is.True);
 
-            Assert.That(built.TryResolve(AssetDomain.FloraRocks, "Baobab", "Gale", AssetOverrideTable.AnyHint, 0, out _), Is.True);
+            Assert.That(built.TryResolve(AssetDomain.FloraRocks, "Baobab", "Gale", AssetOverrideTable.AnyHint, 0, out _), Is.False);
             Assert.That(built.TryResolve(AssetDomain.FloraRocks, "CaneClump", "Ocean", AssetOverrideTable.AnyHint, 0, out _), Is.True);
         }
     }

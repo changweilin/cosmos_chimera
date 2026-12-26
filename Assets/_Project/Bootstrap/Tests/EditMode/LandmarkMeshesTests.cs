@@ -136,6 +136,71 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void Sky_island_underside_is_watertight_with_closed_pole_and_outward_normals()
+        {
+            for (int v = 0; v < LandmarkPlanner.VariantCount(LandmarkKind.SkyIsland); v++)
+            {
+                Mesh mesh = Build(Spec(LandmarkKind.SkyIsland, v, ArchEra.Mercantile, seed: 17 + (ulong)v));
+                Vector3[] verts = mesh.vertices;
+                int[] wallTris = mesh.GetTriangles(ArchitectureMeshes.WallSubMesh);
+                Assert.That(wallTris.Length, Is.GreaterThan(0));
+
+                float minY = float.MaxValue;
+                foreach (int idx in wallTris)
+                {
+                    if (verts[idx].y < minY) minY = verts[idx].y;
+                }
+
+                // Bottom-most underside apex vertices must coincide at one watertight pole point.
+                var polePositions = new List<Vector3>();
+                foreach (int idx in wallTris)
+                {
+                    if (verts[idx].y <= minY + 0.05f)
+                    {
+                        polePositions.Add(verts[idx]);
+                    }
+                }
+
+                Assert.That(polePositions.Count, Is.GreaterThan(0));
+                Vector3 refPole = polePositions[0];
+                foreach (Vector3 p in polePositions)
+                {
+                    Assert.That(Vector3.Distance(p, refPole), Is.LessThan(1e-3f),
+                        $"SkyIsland variant {v} underside apex is split (gap detected)");
+                }
+
+                // Verify the rock belly shell shares vertices continuously down to the apex (no cracked open seam)
+                // and verify the turf rim fully overhangs the rock rim (max rock rim y overlaps turf bottom y = -0.75).
+                int[] roofTris = mesh.GetTriangles(ArchitectureMeshes.RoofSubMesh);
+                float turfMinY = float.MaxValue;
+                foreach (int idx in roofTris)
+                {
+                    if (verts[idx].y < turfMinY && verts[idx].y > -1.0f) turfMinY = verts[idx].y;
+                }
+                Assert.That(turfMinY, Is.LessThanOrEqualTo(-0.70f), $"SkyIsland variant {v} turf skirt must overlap rock rim");
+
+                float poleRadius = 0f;
+                int poleFanTris = 0;
+                for (int i = 0; i < wallTris.Length; i += 3)
+                {
+                    Vector3 a = verts[wallTris[i]];
+                    Vector3 b = verts[wallTris[i + 1]];
+                    Vector3 c = verts[wallTris[i + 2]];
+                    if (a.y <= minY + 0.05f || b.y <= minY + 0.05f || c.y <= minY + 0.05f)
+                    {
+                        poleFanTris++;
+                        // Verify apex triangle normal points downward (-Y) instead of inverted into the belly.
+                        Vector3 n = Vector3.Cross(b - a, c - a);
+                        Assert.That(n.y, Is.LessThan(0f), $"SkyIsland variant {v} apex triangle inverted");
+                        poleRadius = Mathf.Max(poleRadius, new Vector2(a.x - refPole.x, a.z - refPole.z).magnitude * (a.y <= minY + 0.05f ? 1f : 0f));
+                    }
+                }
+                Assert.That(poleFanTris, Is.EqualTo(28), $"SkyIsland variant {v} underside pole fan must close all 28 sectors");
+                Assert.That(poleRadius, Is.LessThan(1e-3f), $"SkyIsland variant {v} underside pole must stay watertight");
+            }
+        }
+
+        [Test]
         public void Floating_wonders_are_built_around_their_origin()
         {
             foreach (LandmarkKind kind in new[] { LandmarkKind.SkyIsland, LandmarkKind.SpaceStation })
@@ -262,6 +327,51 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.Throws<ContractException>(() => new LandmarkSpec(LandmarkKind.Tower, 0, ArchRegion.Verdant, ArchEra.Future, 1.5f, 6f, 30f, 1));
             Assert.Throws<ContractException>(() => new LandmarkSpec(LandmarkKind.Tower, 0, ArchRegion.Verdant, ArchEra.Future, 0.5f, 6f, 0f, 1));
             Assert.Throws<ContractException>(() => new LandmarkSpec((LandmarkKind)99, 0, ArchRegion.Verdant, ArchEra.Future, 0.5f, 6f, 30f, 1));
+        }
+
+        [Test]
+        public void Far_silhouette_builds_deterministically_with_fewer_triangles_for_every_kind()
+        {
+            foreach (LandmarkKind kind in Enum.GetValues(typeof(LandmarkKind)))
+            {
+                LandmarkSpec spec = Spec(kind, 0, ArchEra.Mercantile);
+                Mesh detail = Build(spec);
+                Mesh farA = LandmarkMeshes.BuildFarSilhouette(spec);
+                Mesh farB = LandmarkMeshes.BuildFarSilhouette(spec);
+                _meshes.Add(farA);
+                _meshes.Add(farB);
+
+                Assert.That(farA.subMeshCount, Is.EqualTo(1), kind + " single submesh");
+                Assert.That(farB.vertices, Is.EqualTo(farA.vertices), kind + " deterministic verts");
+                Assert.That(farB.triangles, Is.EqualTo(farA.triangles), kind + " deterministic tris");
+
+                int detailTris = detail.triangles.Length / 3;
+                int farTris = farA.triangles.Length / 3;
+                Assert.That(farTris, Is.GreaterThan(0).And.LessThan(detailTris),
+                    $"{kind}: far ({farTris}) must have fewer tris than detail ({detailTris})");
+
+                Vector3[] verts = farA.vertices;
+                Vector3[] norms = farA.normals;
+                Color[] cols = farA.colors;
+                Assert.That(norms.Length, Is.EqualTo(verts.Length));
+                Assert.That(cols.Length, Is.EqualTo(verts.Length));
+                float minY = float.MaxValue;
+                float maxY = float.MinValue;
+                for (int i = 0; i < verts.Length; i++)
+                {
+                    Assert.That(float.IsFinite(verts[i].x + verts[i].y + verts[i].z), Is.True, $"{kind} vert {i}");
+                    Assert.That(norms[i].magnitude, Is.EqualTo(1f).Within(1e-3f), $"{kind} norm {i}");
+                    Assert.That(cols[i].a, Is.EqualTo(1f).Within(1e-3f), $"{kind} alpha {i}");
+                    minY = Mathf.Min(minY, verts[i].y);
+                    maxY = Mathf.Max(maxY, verts[i].y);
+                }
+
+                if (spec.Kind != LandmarkKind.SkyIsland && spec.Kind != LandmarkKind.SpaceStation)
+                {
+                    Assert.That(minY, Is.LessThanOrEqualTo(-LandmarkMeshes.SinkM + 0.05f), kind + " sunk base");
+                    Assert.That(maxY, Is.InRange(spec.HeightM * 0.7f, spec.HeightM + 4f), kind + " height envelope");
+                }
+            }
         }
 
         // mesh.bounds is padded for wind sway (SceneryMeshes.MeshData.ToMesh); measure the vertices themselves.

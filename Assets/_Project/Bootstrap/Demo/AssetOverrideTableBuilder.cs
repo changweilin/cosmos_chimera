@@ -172,6 +172,75 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        internal static bool HasEmbeddedGlbImages(string assetPath)
+        {
+            if (string.IsNullOrEmpty(assetPath) ||
+                !assetPath.EndsWith(".glb", StringComparison.OrdinalIgnoreCase) ||
+                !File.Exists(assetPath))
+            {
+                return false;
+            }
+
+            try
+            {
+                using var stream = File.OpenRead(assetPath);
+                if (stream.Length < 20)
+                {
+                    return false;
+                }
+
+                using var reader = new BinaryReader(stream);
+                uint magic = reader.ReadUInt32();
+                reader.ReadUInt32(); // version
+                reader.ReadUInt32(); // total length
+                uint chunkLength = reader.ReadUInt32();
+                uint chunkType = reader.ReadUInt32();
+                if (magic != 0x46546C67u || chunkType != 0x4E4F534Au || chunkLength == 0u ||
+                    20L + chunkLength > stream.Length)
+                {
+                    return false;
+                }
+
+                byte[] jsonBytes = reader.ReadBytes((int)chunkLength);
+                JObject root = JObject.Parse(System.Text.Encoding.UTF8.GetString(jsonBytes));
+                return root["images"] is JArray images && images.Count > 0;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static readonly HashSet<string> SolidBlobCanopyGlbNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            // FloraRocks trees (5) + solid-blob flowering bushes (2)
+            "tree_temperate_oak.glb",
+            "tree_pine_snow.glb",
+            "tree_rainforest_banyan.glb",
+            "tree_crystal_willow.glb",
+            "tree_desert_baobab.glb",
+            "bush_flowering_cluster.glb",
+            "bush_flowering_cluster_lod1.glb",
+            // Landmarks world tree (2)
+            "landmark_world_banyan_pillar.glb",
+            "landmark_world_banyan_pillar_lod1.glb",
+            // Crops blobby tree/bush props (4)
+            "crop_volt_citrus.glb",
+            "crop_ember_pepper.glb",
+            "crop_frost_berry.glb",
+            "crop_gale_tea.glb",
+        };
+
+        internal static bool IsSolidBlobCanopyGlb(string assetPath)
+        {
+            if (string.IsNullOrEmpty(assetPath))
+            {
+                return false;
+            }
+
+            return SolidBlobCanopyGlbNames.Contains(Path.GetFileName(assetPath));
+        }
+
         private static void TryAddEntry(
             List<AssetOverrideEntry> entries,
             HashSet<string> seenPaths,
@@ -183,6 +252,11 @@ namespace Cosmimera.Bootstrap.Demo
             string assetPath)
         {
             if (string.IsNullOrEmpty(assetPath) || !File.Exists(assetPath) || !seenPaths.Add(assetPath))
+            {
+                return;
+            }
+
+            if (HasEmbeddedGlbImages(assetPath) || IsSolidBlobCanopyGlb(assetPath))
             {
                 return;
             }

@@ -17,7 +17,7 @@ Status: ⬜ Not started · 🟦 In progress · 🟨 Pending review · ✅ Done �
 | P1 Planet Slice | Walk full loop on R=640 m procedural cube-sphere with toon rendering | 🟨 | [phase-1.md](phase-1.md) |
 | P2 Creatures & Combat | Starters summon, switch, cast moves against dummy/enemies | 🟨 | [phase-2.md](phase-2.md) |
 | P3 World Generation | Procedural landforms, roads/settlements, regions, dungeons, BOSS for full run | 🟦 | [phase-3.md](phase-3.md) |
-| P4 Meta Loop | Earth lobby, star select, codex, capture/eggs/evolution, saves | 🟦 | [phase-4.md](phase-4.md) |
+| P4 Meta Loop | Earth lobby, star select, codex, capture/eggs/evolution, saves | 🟨 | [phase-4.md](phase-4.md) |
 | P5 Content Scale | AI batch pipeline >= 60 evolution lines, balanced | 🟦 | [phase-5.md](phase-5.md) |
 | P6 Multiplayer | 1–4P LAN / dedicated server co-op + arena | 🟨 | [phase-6.md](phase-6.md) |
 | P7 Polish & Release | Performance, audio, onboarding, release builds | 🟦 | [phase-7.md](phase-7.md) |
@@ -49,7 +49,7 @@ D0 is playable end-to-end. Remaining open work:
 3. **Steam Deck & Performance Profiling**:
    - Measure 800p framerate and memory on Steam Deck for P1-12 grass (target >= 30 fps), P1-13/14/15/17/20 (FXAA), P3-18/20/25/29/30/38 + dungeon walls, and P7-08 LZ4 bundle streaming/shader warmup.
 4. **Remaining Implementation**:
-   - **Visual proof ready for pick (`Logs/`)**: P1-07/08/14/20 `Logs/volfog-review.html` (`style-*` 6, `volfog-*` 21), P3-04 `Logs/biome-planets-review.html` (`biome-*.png`, 10 planet types), P1-12 `meadow-*` (14, including clear/rain/snow/sand) and `cover-*` (5 isolated groundcover meshes), P1-13 `sea-*` (18), P1-16 `p1-16-*` (13), P1-17 `Logs/gear-review.html` (`gear-*` 56/`paperdoll-*` 6), P1-18 `cliff-*.png` (12, `cliff-compare.html`)/`riverbed-*` (6)/`prop-*` (6), P1-19 `objects-runtime-*` (105)/`npc-*` (53)/`settlement-props-*` (7)/`dungeon-*` (14), P2-23 `glb-lineup-*` (4)/`vfx-peak-*` (6), P3-22 `quake-*` (4), P3-23 `dive-*` (3), P3-24 `geology-*` (8) and `stone-*.png` close-ups, P3-26 `season-*` (24, including tree, root, forest floor and grass close-ups), P3-28 `iceberg-polar-sea.png` (1), P3-29 `landmark-*` (17), P3-35/38 `wind-*` (2), P3-37 `fire-kinds-*` (2)/`lightning-strike-night.png` (1), P3-39 `road-*` (7)/`arch-*` (40)/`walls-*` (10)/`factory-*` (8), P3-40 `scenery-*` (35)/`field-*` (1).
+   - **Visual proof ready for pick (`Logs/`)**: P1-17 `Logs/gear-review.html` (`gear-*` 56/`paperdoll-*` 6), P1-19 `objects-runtime-*` (105)/`npc-*` (53)/`settlement-props-*` (7)/`dungeon-*` (14), P2-23 `glb-lineup-*` (4)/`vfx-peak-*` (6).
    - **P7-02 Beginner Quest**: Manual gamepad playtest and `🟨` review.
    - **World & ecology**: P5-10 re-emit draft-02 3-stage trial BOSS lines.
    - **Content, MP & release**: P5-11..13 promote draft data into `Data/_catalog/`; P6-02 two-PC LAN test & P6-08 Linux headless build test; P7-05/P7-12 first CI Nightly/Release & soak threshold tuning; P7-07 Deck Verified & accessibility; P7-13 Steamworks SDK native bindings.

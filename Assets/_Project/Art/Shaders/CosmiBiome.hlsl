@@ -272,7 +272,8 @@ half3 CosmiBloomColor(float3 up, float jitter)
 // dappled wash under the drawn blossoms. Not applied to grass blades, which keep the plain turf colour.
 half3 CosmiMeadowTint(half3 c, float3 positionWS, CosmiGround g, float turf)
 {
-    float m = CosmiMeadow(g.up) * turf;
+    float snowSuppress = 1.0 - smoothstep(0.08, 0.32, max(_CosmiSceneryWeather.x, _IceWeather.x));
+    float m = CosmiMeadow(g.up) * turf * snowSuppress;
     if (m <= 0.001)
     {
         return c;

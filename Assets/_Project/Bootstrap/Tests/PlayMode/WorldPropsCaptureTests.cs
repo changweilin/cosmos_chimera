@@ -18,7 +18,7 @@ using Object = UnityEngine.Object;
 namespace Cosmimera.Bootstrap.Tests
 {
     /// <summary>
-    /// PlayMode verification and GPU screenshot capture for P1-16 (WorldProps 144 GLB override pipeline).
+    /// PlayMode verification and GPU screenshot capture for P1-16 (WorldProps 80 clean-geometry GLB override pipeline).
     /// </summary>
     public sealed class WorldPropsCaptureTests
     {
@@ -58,7 +58,7 @@ namespace Cosmimera.Bootstrap.Tests
 
             var table = (AssetOverrideTable)typeof(DemoGame).GetField("_assetOverrides", PrivateInstance)?.GetValue(game);
             Assert.That(table, Is.Not.Null, "DemoGame._assetOverrides must be wired in Demo.unity");
-            Assert.That(table.Entries.Count, Is.EqualTo(144), "Expected all 144 WorldProps GLB override entries");
+            Assert.That(table.Entries.Count, Is.EqualTo(67), "Expected all 67 clean-geometry WorldProps GLB override entries");
 
             var domains = new HashSet<AssetDomain>();
             for (int i = 0; i < table.Entries.Count; i++)
@@ -203,9 +203,9 @@ namespace Cosmimera.Bootstrap.Tests
 
             (AssetDomain domain, string key, string region, float targetH)[] pairs =
             {
-                (AssetDomain.FloraRocks, "Broadleaf", "Verdant", 5f),
-                (AssetDomain.FloraRocks, "Conifer", "Ice", 5f),
-                (AssetDomain.FloraRocks, "Boulder", "Verdant", 3f),
+                (AssetDomain.Landmarks, "Spire", "Ice", 6f),
+                (AssetDomain.FloraRocks, "TreeFern", "Verdant", 2.5f),
+                (AssetDomain.DungeonWalls, "cave", "any", 4f),
                 (AssetDomain.DungeonWalls, "laboratory", "any", 4f),
                 (AssetDomain.Landmarks, "Observatory", "Metropolis", 6f),
                 (AssetDomain.Landmarks, "SunAltar", "Radiant", 5f),

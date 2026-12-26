@@ -7711,7 +7711,7 @@
   },
   "world.settlement.00_cradle.desc": {
     "zh-TW": "無圍牆的教學聚落，位於天氣固定晴朗的搖籃星（半徑 320 公尺）。聚落內涵蓋觀測站草坡與星海鍛爐廣場，古星門則位於聚落邊界之外。",
-    "en": "An unwalled starter tribe on Cradle Planet (320 m radius) under perpetually clear skies. The observatory slope and forge plaza sit within the settlement, while the Ancient Stargate stands beyond its boundary.",
+    "en": "An unwalled starter tribe on Cradle Planet (320 m radius) under clear skies, covering the observatory slope and forge plaza; the Ancient Stargate lies outside.",
     "ja": "常に晴天が続く揺籃星（半径320m）にある壁のない集落。観測所の草坂と星海鍛造広場を内包し、古星門は集落の境界外に位置する。"
   },
   "world.settlement.01_tidewatch.name": {
@@ -7721,7 +7721,7 @@
   },
   "world.settlement.01_tidewatch.desc": {
     "zh-TW": "坐落於低中緯溫帶河口海岸的木柵小鎮（木柵高 3 至 4.5 公尺），是旅人自古星門抵達母星的第一站，以潮汐渡口與漁市聞名。",
-    "en": "A coastal estuary town ringed by a 3–4.5 m wooden palisade. As the first stop after stepping through the Ancient Stargate onto the Mother Planet, it bustles with tidal ferries and fish markets.",
+    "en": "A coastal estuary town behind a 3–4.5 m palisade. The first stop past the Ancient Stargate on the Mother Planet, famed for tidal ferries and fish markets.",
     "ja": "低中緯度の温帯河口海岸に佇み、高さ3〜4.5mの木柵で囲まれた宿場町。古星門から母星へ降り立った旅人が最初に訪れる地で、潮汐の渡し場と魚市場で賑わう。"
   },
   "world.settlement.02_frostfjord.name": {
@@ -7731,7 +7731,7 @@
   },
   "world.settlement.02_frostfjord.desc": {
     "zh-TW": "建於寒溫交界峽灣林緣的無圍牆聚落。居民以長屋禦寒、依林而居；聚落外緣藏有通往獨立地下轉播設施的地表入口。",
-    "en": "An unwalled tribe nestled along the forest edge of a subarctic fjord. Residents gather in timber longhouses against the chill; a surface doorway on the outskirts transitions into an independent subterranean relay vault.",
+    "en": "An unwalled tribe on a subarctic fjord forest edge. Timber longhouses shelter residents; a surface hatch on the outskirts opens to a subterranean relay vault.",
     "ja": "寒帯と温帯の境にあるフィヨルドの林縁に築かれた囲いのない集落。住民は長屋で寒さをしのぎ、集落の外縁には独立した地下中継施設へ切り替わる地表入口が潜む。"
   },
   "world.settlement.03_andes_highland.name": {
@@ -7741,7 +7741,7 @@
   },
   "world.settlement.03_andes_highland.desc": {
     "zh-TW": "座落於中高緯度山麓盆地的無城牆古都，順應梯田與石階依山而建，保存著母星最悠久的典籍與星象檔案。",
-    "en": "An unwalled ancient city set in a high-latitude mountain basin. Terraced plazas and stone steps climb the slope, safeguarding the Mother Planet's oldest chronicles and astrometric archives.",
+    "en": "An unwalled ancient city in a high-latitude mountain basin. Terraced plazas climb the slope, preserving the Mother Planet's oldest chronicles and star archives.",
     "ja": "中高緯度の山麓盆地に広がる城壁のない古都。山の斜面に沿った段丘と石段が連なり、母星最古の典籍と星象記録が保管されている。"
   },
   "world.settlement.04_windward_terrace.name": {
@@ -7751,7 +7751,7 @@
   },
   "world.settlement.04_windward_terrace.desc": {
     "zh-TW": "屹立於中緯度西風斷崖台地的木柵小鎮（木柵高 3 至 4.5 公尺）。迎風處豎立著成排布帆與風向標，引導航行者穿梭山風走廊。",
-    "en": "A cliffside plateau town braced against mid-latitude westerlies behind a 3–4.5 m wooden palisade. Rows of canvas sails and wind vanes line the terrace to guide travelers along the gale corridors.",
+    "en": "A cliffside plateau town braced against westerlies behind a 3–4.5 m palisade. Canvas sails and wind vanes line the terrace along the gale corridors.",
     "ja": "中緯度の偏西風が吹く断崖台地に建つ、高さ3〜4.5mの木柵に囲まれた町。風上には布帆と風見が並び、風の回廊を行き交う旅人を導く。"
   },
   "world.settlement.05_ironhearth_rampart.name": {
@@ -7761,7 +7761,7 @@
   },
   "world.settlement.05_ironhearth_rampart.desc": {
     "zh-TW": "母星唯一築有厚實石牆（高 7 至 10 公尺、厚 1.5 公尺）的城邦，扼守中低緯內陸張裂地塹與礦山峽谷，熔爐晝夜不息。",
-    "en": "The sole city-state on the Mother Planet fortified by massive stone walls (7–10 m high, 1.5 m thick). Built across an inland rift valley and mining gorge, its smelters burn day and night.",
+    "en": "The Mother Planet's only city-state behind massive stone walls (7–10 m tall, 1.5 m thick), spanning an inland rift gorge whose smelters burn day and night.",
     "ja": "母星で唯一、堅牢な石壁（高さ7〜10m・厚さ1.5m）を持つ都市国家。中低緯度の内陸地溝と鉱山峡谷を押さえ、溶鉱炉の火が昼夜を問わず燃え続ける。"
   },
   "world.settlement.06_bloomweave_court.name": {
@@ -7771,7 +7771,7 @@
   },
   "world.settlement.06_bloomweave_court.desc": {
     "zh-TW": "被溫帶花海草原與次生林濕地環抱的木柵小鎮（木柵高 3 至 4.5 公尺），工坊善於以花瓣草木染織出鮮明布匹與飾帶。",
-    "en": "A wooden-palisaded town (3–4.5 m) nestled among temperate wildflower meadows and woodland wetlands, famed for artisans who dye vivid textiles from seasonal blossoms.",
+    "en": "A wooden-palisaded town (3–4.5 m) amid temperate wildflower meadows and wetlands, known for artisans who dye vivid textiles with seasonal blossoms.",
     "ja": "温帯の花畑草原と二次林湿地に抱かれた、高さ3〜4.5mの木柵の町。季節の花草で鮮やかな布や飾り帯を染め上げる工房で知られる。"
   },
   "world.settlement.07_sunkenstar_port.name": {
@@ -7781,7 +7781,7 @@
   },
   "world.settlement.07_sunkenstar_port.desc": {
     "zh-TW": "位於赤道高原沙海的無城牆星際自由港，來自各星域的商隊、傭兵與旅人在此匯聚，帳篷與碼頭沿著沙岩臺地鋪展。",
-    "en": "An unwalled interstellar free port on the equatorial desert plateau. Caravans, mercenaries, and wayfarers from distant sectors mingle across its sprawling docks and sandstone markets.",
+    "en": "An unwalled interstellar free port on the equatorial desert plateau. Caravans, mercenaries, and wayfarers gather across its docks and sandstone markets.",
     "ja": "赤道高原の砂海に開かれた城壁のない星間自由港。各地の隊商や傭兵、旅人が集い、砂岩の台地に露店と船着き場が広がっている。"
   },
   "world.settlement.08_everday_sundial.name": {
@@ -7791,7 +7791,7 @@
   },
   "world.settlement.08_everday_sundial.desc": {
     "zh-TW": "北極永晝海岸的無圍牆聚落。居民圍繞著巨型石製日晷生活，以日光斜影刻度區分作息與祭典。",
-    "en": "An unwalled tribe along the perpetually sunlit northern polar coast. Life revolves around a colossal stone sundial whose creeping shadow marks work, rest, and rite.",
+    "en": "An unwalled tribe on the sunlit north polar coast. Life centers on a colossal stone sundial whose shadow marks daily work, rest, and ritual.",
     "ja": "北極の永昼海岸に暮らす囲いのない集落。巨大な石製日時計を中心に、斜めに伸びる影の目盛りで日々の営みと祭事を測っている。"
   },
   "world.settlement.09_evernight_monolith.name": {
@@ -7801,7 +7801,7 @@
   },
   "world.settlement.09_evernight_monolith.desc": {
     "zh-TW": "南極永夜斷崖上的無圍牆聚落。高聳巨石在極光與微弱星輝下投射長影，斷崖一側藏有通往獨立暗影秘道場景的地表洞口。",
-    "en": "An unwalled tribe perched upon the eternally dark southern polar cliffs. Towering monoliths catch faint starlight and aurora, while a cliffside cave mouth serves as the surface portal to an independent shadow-passage interior.",
+    "en": "An unwalled tribe on the dark south polar cliffs. Monoliths catch faint aurora and starlight; a cliffside cave mouth leads to a shadow-passage interior.",
     "ja": "南極の永夜断崖に佇む囲いのない集落。そびえ立つ巨石がオーロラと星明かりを受け、崖の一角には独立した暗影の秘道シーンへ切り替わる地表の洞口がある。"
   },
   "world.terrain.laboratory.name": {
@@ -7961,7 +7961,7 @@
   },
   "world.stronghold.02_silent_relay.desc": {
     "zh-TW": "黑洞黨「白夜・蒼」分窖的地表入口。自寒峽長屋外緣的隱蔽窖門踏入，即可傳送切換至獨立的地下轉播室場景。",
-    "en": "Surface entrance to the Black Hole Party's Pale-Night Cobalt relay cellar. Stepping through the hidden hatch outside Frostfjord Longhouse transitions to an independent subterranean interior scene.",
+    "en": "Surface entry to the Black Hole Party's Pale-Night Cobalt cellar. A hidden hatch outside Frostfjord Longhouse leads into a subterranean relay interior.",
     "ja": "黒洞党「白夜・蒼」分窖の地表入口。寒峡の長屋の外縁にある隠し扉から入ると、独立した地下中継室シーンへ切り替わる。"
   },
   "world.stronghold.03_inktide_vault.name": {
@@ -7981,7 +7981,7 @@
   },
   "world.stronghold.07_crimson_horn.desc": {
     "zh-TW": "黑洞黨於沉星雜港沙岩邊陲設立的堡壘地表入口，經由大門傳送切換至獨立堡壘內部場景。",
-    "en": "Surface entrance to the Black Hole Party bastion on the sandstone rim of Sunkenstar Bazaar Port, transitioning through its gate to an independent fortress interior.",
+    "en": "Surface entry to the Black Hole Party bastion on Sunkenstar Bazaar Port's sandstone rim; its gate transitions into an independent fortress interior.",
     "ja": "沈星雑港の砂岩外縁に築かれた黒洞党の砦の地表入口。正門から独立した砦の内部シーンへ切り替わる。"
   },
   "world.stronghold.09_singularity_dome.name": {
@@ -8021,7 +8021,162 @@
   },
   "world.landmark.cradle_ancient_stargate.desc": {
     "zh-TW": "矗立於搖籃星聚落邊界之外的古老星門，選定初始夥伴宙獸後即會啟封，踏入即可前往母星潮見宿場。",
-    "en": "An ancient gateway standing beyond the Cradle Settlement boundary. It unlocks once you choose your first partner chimera, leading directly to Tidewatch Post on the Mother Planet.",
+    "en": "An ancient gateway beyond the Cradle Settlement boundary. It unlocks after choosing your first partner chimera, leading to Tidewatch Post.",
     "ja": "揺籃の集落の境界外に佇む古の星門。最初の相棒宙獣を選ぶと解放され、くぐり抜けると母星の潮見宿場へと辿り着く。"
+  },
+  "ui.landmark.kind.Tower": {
+    "zh-TW": "高塔",
+    "en": "Tower",
+    "ja": "高塔"
+  },
+  "ui.landmark.kind.Temple": {
+    "zh-TW": "神廟",
+    "en": "Temple",
+    "ja": "神殿"
+  },
+  "ui.landmark.kind.SkyIsland": {
+    "zh-TW": "空島",
+    "en": "Sky Island",
+    "ja": "浮島"
+  },
+  "ui.landmark.kind.SpaceElevator": {
+    "zh-TW": "太空電梯",
+    "en": "Space Elevator",
+    "ja": "軌道エレベーター"
+  },
+  "ui.landmark.kind.SpaceStation": {
+    "zh-TW": "太空站",
+    "en": "Space Station",
+    "ja": "宇宙ステーション"
+  },
+  "ui.landmark.kind.Labyrinth": {
+    "zh-TW": "迷宮",
+    "en": "Labyrinth",
+    "ja": "迷宮"
+  },
+  "ui.landmark.kind.MineShaft": {
+    "zh-TW": "坑道",
+    "en": "Mine Shaft",
+    "ja": "坑道"
+  },
+  "ui.landmark.kind.DungeonGate": {
+    "zh-TW": "地城巨門",
+    "en": "Dungeon Gate",
+    "ja": "ダンジョン門"
+  },
+  "ui.landmark.kind.ComputeCenter": {
+    "zh-TW": "運算中心",
+    "en": "Compute Center",
+    "ja": "演算センター"
+  },
+  "ui.landmark.kind.GiantTree": {
+    "zh-TW": "雨林神木",
+    "en": "Giant Tree",
+    "ja": "密林の神木"
+  },
+  "ui.landmark.kind.TrenchMouth": {
+    "zh-TW": "深海海溝口",
+    "en": "Trench Mouth",
+    "ja": "深海海溝口"
+  },
+  "ui.landmark.kind.Crater": {
+    "zh-TW": "火山口",
+    "en": "Crater",
+    "ja": "火口"
+  },
+  "ui.landmark.kind.IceCastle": {
+    "zh-TW": "冰冠城堡",
+    "en": "Ice Castle",
+    "ja": "氷冠城"
+  },
+  "ui.landmark.prompt.survey": {
+    "zh-TW": "觀測{landmark}（揭露周邊地圖）",
+    "en": "Survey {landmark} (reveal nearby map)",
+    "ja": "{landmark}を観測（周辺マップを解放）"
+  },
+  "ui.landmark.prompt.surveyed": {
+    "zh-TW": "遠眺{landmark}（已完成觀測）",
+    "en": "Overlook {landmark} (surveyed)",
+    "ja": "{landmark}を眺める（観測済み）"
+  },
+  "ui.landmark.prompt.tether_ride": {
+    "zh-TW": "搭乘{landmark}前往太空站",
+    "en": "Ride {landmark} to the space station",
+    "ja": "{landmark}で宇宙ステーションへ昇る"
+  },
+  "ui.landmark.prompt.tether_locked": {
+    "zh-TW": "查看{landmark}（需浮空能力才能登站）",
+    "en": "Inspect {landmark} (requires Levitate to ascend)",
+    "ja": "{landmark}を調べる（浮遊能力が必要）"
+  },
+  "ui.landmark.prompt.sky_platform": {
+    "zh-TW": "觀測{landmark}（揭露空域與地面）",
+    "en": "Survey {landmark} (reveal sky and ground)",
+    "ja": "{landmark}を観測（空域と地上を解放）"
+  },
+  "ui.landmark.prompt.station_descend": {
+    "zh-TW": "經由軌道返回地面",
+    "en": "Descend the tether to the surface",
+    "ja": "軌道を通って地上へ戻る"
+  },
+  "ui.landmark.prompt.inspect": {
+    "zh-TW": "查看{landmark}",
+    "en": "Inspect {landmark}",
+    "ja": "{landmark}を調べる"
+  },
+  "ui.landmark.prompt.dungeon_trial": {
+    "zh-TW": "與{master}對話並開啟{terrain}試煉",
+    "en": "Speak with {master} to begin the {terrain} trial",
+    "ja": "{master}と話して{terrain}試練を始める"
+  },
+  "ui.landmark.prompt.dungeon_enter": {
+    "zh-TW": "進入{terrain}地城",
+    "en": "Enter the {terrain} dungeon",
+    "ja": "{terrain}ダンジョンに入る"
+  },
+  "ui.landmark.prompt.dungeon_exit": {
+    "zh-TW": "離開{terrain}地城",
+    "en": "Leave the {terrain} dungeon",
+    "ja": "{terrain}ダンジョンから出る"
+  },
+  "ui.landmark.prompt.dungeon_done": {
+    "zh-TW": "查看{terrain}地城入口（試煉已完成）",
+    "en": "Inspect {terrain} entrance (trial complete)",
+    "ja": "{terrain}ダンジョン入口（試練達成済み）"
+  },
+  "ui.landmark.toast.discovered": {
+    "zh-TW": "發現奇觀地標：{landmark}",
+    "en": "Landmark discovered: {landmark}",
+    "ja": "奇観ランドマークを発見：{landmark}"
+  },
+  "ui.landmark.toast.surveyed": {
+    "zh-TW": "已觀測{landmark}：揭露周邊 {radius} m 範圍，新發現 {count} 處地標。",
+    "en": "Surveyed {landmark}: revealed {radius} m around it ({count} new landmarks).",
+    "ja": "{landmark}を観測：周囲 {radius} m を解放（新規発見 {count} 件）。"
+  },
+  "ui.landmark.toast.surveyed_again": {
+    "zh-TW": "{landmark}周邊區域已完成觀測，小地圖已擴大顯示。",
+    "en": "The area around {landmark} is already surveyed.",
+    "ja": "{landmark}の周辺は観測済みです。"
+  },
+  "ui.landmark.toast.tether_locked": {
+    "zh-TW": "太空電梯通往平流層之外的太空站，需隊伍具備「浮空」能力才能登頂。",
+    "en": "The space elevator rises above the stratosphere; Levitate is required to ascend.",
+    "ja": "軌道エレベーターは成層圏の外へ伸びており、昇るには「浮遊」が必要です。"
+  },
+  "ui.landmark.toast.tether_ascend": {
+    "zh-TW": "已搭乘太空電梯抵達軌道太空站！",
+    "en": "Ascended the space elevator to the orbital station!",
+    "ja": "軌道エレベーターで宇宙ステーションに到着しました！"
+  },
+  "ui.landmark.toast.station_descend": {
+    "zh-TW": "已沿太空電梯返回地面。",
+    "en": "Descended the space elevator to the surface.",
+    "ja": "軌道エレベーターで地上に戻りました。"
+  },
+  "ui.landmark.toast.inspect": {
+    "zh-TW": "矗立在遠方的奇觀地標：{landmark}。",
+    "en": "A monumental wonder stands before you: {landmark}.",
+    "ja": "遥か先からも望める奇観ランドマーク：{landmark}。"
   }
 }

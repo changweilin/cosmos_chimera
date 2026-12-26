@@ -112,7 +112,67 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     Assert.That(altitude, Is.EqualTo(ground + l.AltitudeM).Within(0.05f));
                 }
+
+                Assert.That(view.FarLodRoot(i), Is.Not.Null, "far silhouette child present");
+                Assert.That(view.FarLodRoot(i).activeSelf, Is.False, "far silhouette hidden in Near band");
+                Assert.That(view.WalkableDeckRoot(i) != null, Is.EqualTo(!l.Solid), "floating wonders carry a walkable deck");
+                if (!l.Solid)
+                {
+                    Assert.That(view.WalkableDeckRoot(i).GetComponent<BoxCollider>(), Is.Not.Null);
+                }
+
+                bool isEntrance = LandmarkInteractionRules.TryFindEntrance(layout, i, out _);
+                Assert.That(view.EntrancePortalRoot(i) != null, Is.EqualTo(isEntrance), "portal matches entrance binding");
             }
+        }
+
+        [UnityTest]
+        public IEnumerator SyncLod_transitions_near_mid_far_hidden_and_SetSurveyed_updates_beacon()
+        {
+            LandmarkLayout layout = Layout(7);
+            LandmarkView view = View(layout, _ => 0f, true, "verdant_planet", 7);
+            yield return null;
+
+            RunLandmark l = layout.Landmarks[0];
+            float3 at = Planet.ToWorld(l.Direction, l.AltitudeM);
+            PlanetFrame frame = PlanetFrame.FromUp(l.Direction);
+
+            view.SyncLod(at + frame.East * 20f, 1f);
+            Assert.That(view.GetLodBand(0), Is.EqualTo(LandmarkLodBand.Near));
+            Assert.That(view.Landmarks[0].GetComponent<MeshRenderer>().enabled, Is.True);
+            Assert.That(view.FarLodRoot(0).activeSelf, Is.False);
+
+            view.SyncLod(at + frame.East * 200f, 1f);
+            Assert.That(view.GetLodBand(0), Is.EqualTo(LandmarkLodBand.Mid));
+            Assert.That(view.Landmarks[0].GetComponent<MeshRenderer>().enabled, Is.True);
+            Assert.That(view.Landmarks[0].GetComponent<MeshRenderer>().shadowCastingMode,
+                Is.EqualTo(UnityEngine.Rendering.ShadowCastingMode.Off));
+            Assert.That(view.FarLodRoot(0).activeSelf, Is.False);
+
+            view.SyncLod(at + frame.East * 320f, 1f);
+            Assert.That(view.GetLodBand(0), Is.EqualTo(LandmarkLodBand.Far));
+            Assert.That(view.Landmarks[0].GetComponent<MeshRenderer>().enabled, Is.False);
+            Assert.That(view.FarLodRoot(0).activeSelf, Is.True);
+
+            float maxVis = LandmarkLodRules.MaxVisibleDistanceM(l, Radius);
+            // Place the focus on the sphere surface (not out on the tangent plane, which raises eyeHeight and extends the horizon).
+            float3 hiddenFocus = Planet.ToWorld(-l.Direction, 0f);
+            Assert.That(math.distance(hiddenFocus, at), Is.GreaterThan(maxVis));
+            view.SyncLod(hiddenFocus, 1f);
+            Assert.That(view.GetLodBand(0), Is.EqualTo(LandmarkLodBand.Hidden));
+            Assert.That(view.Landmarks[0].GetComponent<MeshRenderer>().enabled, Is.False);
+            Assert.That(view.FarLodRoot(0).activeSelf, Is.False);
+
+            view.SyncLod(at + frame.East * 20f, 1f);
+            Assert.That(view.GetLodBand(0), Is.EqualTo(LandmarkLodBand.Near));
+            Assert.That(view.Landmarks[0].GetComponent<MeshRenderer>().enabled, Is.True);
+            Assert.That(view.FarLodRoot(0).activeSelf, Is.False);
+
+            Assert.That(view.IsSurveyed(0), Is.False);
+            view.SetSurveyed(0, true);
+            Assert.That(view.IsSurveyed(0), Is.True);
+            view.SetSurveyed(0, false);
+            Assert.That(view.IsSurveyed(0), Is.False);
         }
 
         [UnityTest]

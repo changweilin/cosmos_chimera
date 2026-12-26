@@ -92,10 +92,15 @@ namespace Cosmimera.Bootstrap.Demo
             public bool SealShaderIsProps;
             public GameObject SealRoot;
             public List<DungeonProp> Props;
+            public List<WorldObjects.PropBody> PropBodies;
             public GameObject[] PropRoots;
             public GameObject ArenaSeal;
             public GameObject OuterSeal;
             public int DressingMeshes;
+            public int LandmarkIndex = -1;
+            public DungeonAtmosphere Mood;
+            public DungeonAudioDirector Audio;
+            public bool InteriorDressed;
         }
 
         private const float SealSinkM = 4f;
@@ -276,6 +281,7 @@ namespace Cosmimera.Bootstrap.Demo
                 Maze = maze,
                 SealShader = propsShader ?? toonShader,
                 SealShaderIsProps = propsShader != null,
+                LandmarkIndex = _landmarks.EntranceIndex,
             };
             if (maze)
             {
@@ -324,6 +330,10 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     SystemSettingsApplier.ApplyAudioBuses(_setup.Services.Settings, dungeonAudio: _dungeonAudio);
                 }
+
+                trial.Mood = _dungeonMood;
+                trial.Audio = _dungeonAudio;
+                trial.InteriorDressed = true;
             }
         }
 
@@ -377,6 +387,7 @@ namespace Cosmimera.Bootstrap.Demo
                     Maze = false,
                     SealShader = propsShader ?? toonShader,
                     SealShaderIsProps = propsShader != null,
+                    LandmarkIndex = entry.LandmarkIndex,
                     Geometry = RoomDungeonGeometry.Build(dungeon, radius, gate.Direction),
                     MasterDir = FindClearTrialGround(rawMaster, gate.Direction, gate.FootprintRadiusM + 1.5f),
                     MasterFacing = gate.Facing,
@@ -685,6 +696,72 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        private bool IsWithinTrialEntranceReach(float3 dir, float radius)
+        {
+            if (math.distance(dir, _trial.MasterDir) * radius <= TrialMasterReachM)
+            {
+                return true;
+            }
+
+            if (_landmarks != null && _trial.LandmarkIndex >= 0 && _trial.LandmarkIndex < _landmarks.Landmarks.Count)
+            {
+                RunLandmark gate = _landmarks.Landmarks[_trial.LandmarkIndex];
+                float3 doorDir = LandmarkInteractionRules.EntrancePoint(gate, radius, 1.8f);
+                if (math.distance(dir, doorDir) * radius <= 5f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private string TrialInteractPromptText()
+        {
+            if (_trial == null || _trial.TransitPending || TunnelInside || SingularityDomeInside || StrongholdInside ||
+                (_team != null && _team.InCombat) || _encounter.HasActiveTrainerBattle ||
+                HasActiveBeginnerTrainerBattle || _activeEncounterTrainerId >= 0)
+            {
+                return null;
+            }
+
+            float3 dir = _rig.Config.ToDirection(PlayerPosition());
+            float radius = _rig.Config.Radius;
+            if (_trial.Inside)
+            {
+                if (math.distance(dir, _trial.Geometry.Exit) * radius <= TrialExitReachM)
+                {
+                    return _copy.Ui("ui.landmark.prompt.dungeon_exit").Replace("{terrain}", TrialTerrainName);
+                }
+
+                return null;
+            }
+
+            if (!IsWithinTrialEntranceReach(dir, radius))
+            {
+                return null;
+            }
+
+            if (_trial.Progress.Mode == DungeonBossMode.RegularDungeonBoss)
+            {
+                return _copy.Ui("ui.landmark.prompt.dungeon_enter").Replace("{terrain}", TrialTerrainName);
+            }
+
+            if (_trial.Progress.Step == TrialStep.Won)
+            {
+                return _copy.Ui("ui.landmark.prompt.dungeon_done").Replace("{terrain}", TrialTerrainName);
+            }
+
+            if (_trial.Progress.Step == TrialStep.NotStarted)
+            {
+                return _copy.Ui("ui.landmark.prompt.dungeon_trial")
+                    .Replace("{master}", TrialMasterName)
+                    .Replace("{terrain}", TrialTerrainName);
+            }
+
+            return _copy.Ui("ui.landmark.prompt.dungeon_enter").Replace("{terrain}", TrialTerrainName);
+        }
+
         // Called from OpenInteract before wild and trainer interactions: the master and the exit pad are fixed points.
         private bool TryTrialInteract()
         {
@@ -698,7 +775,7 @@ namespace Cosmimera.Bootstrap.Demo
             float radius = _rig.Config.Radius;
             if (_trial.Maze)
             {
-                if (math.distance(dir, _trial.MasterDir) * radius > TrialMasterReachM)
+                if (!IsWithinTrialEntranceReach(dir, radius))
                 {
                     return false;
                 }
@@ -750,7 +827,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return true;
             }
 
-            if (math.distance(dir, _trial.MasterDir) * radius > TrialMasterReachM)
+            if (!IsWithinTrialEntranceReach(dir, radius))
             {
                 return false;
             }
@@ -888,6 +965,7 @@ namespace Cosmimera.Bootstrap.Demo
                 ConfigureRoomLight(_terrainMaterial, grid, PlanetFrame.FromUp(_trial.Geometry.Anchor));
             }
 
+            SyncActiveTrialPropsToWorldObjects();
             EnterDungeonMood();
             if (_trial.ArenaSeal == null)
             {
@@ -925,19 +1003,34 @@ namespace Cosmimera.Bootstrap.Demo
 
         // REQ: combat-feel.md#地城氛圍, planet-world.md#進階地形地城 牆與頂的美術 — built on the first entry, under the
         // interior root so walls, ceiling and lamps hide with it on the way out. The interior floor is flat (altitude 0).
+        // Mood and audio stay on the RunSession object so LateUpdate fades them cleanly after InteriorRoot deactivates;
+        // switching between Mother Planet trials disables the previous trial's mood so only one overrides RenderSettings.
         private void EnterDungeonMood()
         {
-            if (_dungeonMood == null)
+            if (_dungeonMood != null && _dungeonMood != _trial.Mood)
             {
+                _dungeonMood.SetInside(false);
+                _dungeonMood.enabled = false;
+            }
+
+            if (_dungeonAudio != null && _dungeonAudio != _trial.Audio)
+            {
+                _dungeonAudio.enabled = false;
+            }
+
+            if (!_trial.InteriorDressed)
+            {
+                _trial.InteriorDressed = true;
                 BuildDungeonDressing(_trial.InteriorRoot.transform, _ => 0f);
-                _dungeonMood = gameObject.AddComponent<DungeonAtmosphere>();
-                _dungeonMood.Configure(_rig.Camera, _rig.Sun, _rig.Character.transform, DungeonMood.For(_trial.Spec.Id));
-                _dungeonAudio = gameObject.AddComponent<DungeonAudioDirector>();
-                _dungeonAudio.Configure(_rig.Character.transform, _dungeonMood, _setup.SfxTable, AudioMixerPipeline.Instance);
+                _trial.Mood = gameObject.AddComponent<DungeonAtmosphere>();
+                _trial.Mood.Configure(_rig.Camera, _rig.Sun, _rig.Character.transform, DungeonMood.For(_trial.Spec.Id));
+                _trial.Audio = gameObject.AddComponent<DungeonAudioDirector>();
+                _trial.Audio.Configure(_rig.Character.transform, _trial.Mood, _setup.SfxTable, AudioMixerPipeline.Instance);
                 if (_setup.Services?.Settings != null)
                 {
-                    SystemSettingsApplier.ApplyAudioBuses(_setup.Services.Settings, dungeonAudio: _dungeonAudio);
+                    SystemSettingsApplier.ApplyAudioBuses(_setup.Services.Settings, dungeonAudio: _trial.Audio);
                 }
+
                 Mesh lamp = null;
                 float lightHeight = 3f;
                 Material[] mats = null;
@@ -948,11 +1041,22 @@ namespace Cosmimera.Bootstrap.Demo
                     mats = DressingMaterials(DungeonDressing.PaletteFor(_trial.Spec.Id, TrialCulture()));
                 }
 
-                _dungeonMood.BuildRoomLights(_trial.Geometry, _surface.GroundAltitude, _rig.Config, lamp, mats, lightHeight,
+                _trial.Mood.BuildRoomLights(_trial.Geometry, _surface.GroundAltitude, _rig.Config, lamp, mats, lightHeight,
                     _trial.InteriorRoot.transform);
             }
 
-            _dungeonMood.SetInside(true);
+            _dungeonMood = _trial.Mood;
+            _dungeonAudio = _trial.Audio;
+            if (_dungeonMood != null)
+            {
+                _dungeonMood.enabled = true;
+                _dungeonMood.SetInside(true);
+            }
+
+            if (_dungeonAudio != null)
+            {
+                _dungeonAudio.enabled = true;
+            }
         }
 
         private void BuildDungeonDressing(Transform parent, System.Func<float3, float> floor)
@@ -1018,7 +1122,18 @@ namespace Cosmimera.Bootstrap.Demo
                     p.Substance, p.VolumeL, interior, p.NameKey));
             }
 
-            _worldObjects.AttachDungeonProps(bodies);
+            _trial.PropBodies = bodies;
+            SyncActiveTrialPropsToWorldObjects();
+        }
+
+        private void SyncActiveTrialPropsToWorldObjects()
+        {
+            if (_worldObjects == null || _trial?.PropBodies == null)
+            {
+                return;
+            }
+
+            _worldObjects.AttachDungeonProps(_trial.PropBodies);
         }
 
         private void BuildTrialPropViews(Transform parent, System.Func<float3, float> floor, Material[] mats)
@@ -1786,6 +1901,8 @@ namespace Cosmimera.Bootstrap.Demo
 
                 _lobbyTrials.Clear();
                 _trial = null;
+                _dungeonMood = null;
+                _dungeonAudio = null;
                 return;
             }
 
@@ -1793,11 +1910,25 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 DisposeOneTrial(_trial);
                 _trial = null;
+                _dungeonMood = null;
+                _dungeonAudio = null;
             }
         }
 
         private static void DisposeOneTrial(TrialRun trial)
         {
+            if (trial.Audio != null)
+            {
+                Destroy(trial.Audio);
+                trial.Audio = null;
+            }
+
+            if (trial.Mood != null)
+            {
+                Destroy(trial.Mood);
+                trial.Mood = null;
+            }
+
             if (trial.InteriorRoot != null)
             {
                 // Immediate so its OnDestroy completes the mesh jobs reading the wall buffers before they are freed.

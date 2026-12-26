@@ -1260,6 +1260,24 @@
     background-color: rgb(246, 218, 108);
 }
 
+.hud-minimap-dot-landmark {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background-color: rgb(252, 212, 104);
+    border-width: 1px;
+    border-color: rgb(32, 28, 22);
+}
+
+.hud-minimap-dot-dungeon {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background-color: rgb(168, 122, 252);
+    border-width: 1px;
+    border-color: rgb(120, 236, 252);
+}
+
 /* PLA Dual-Track Quick Dock */
 .hud-quick-dock {
     width: 232px;

@@ -12,7 +12,7 @@ Docs: `../design/lobby-meta.md`, `../design/creatures.md`
 | P4-05 | Egg hatchery (BOSS drops, auto/manual hatch, legacy save migration, inheritance) | Matches data tables (mandatory review: save format) | 🟨 |
 | P4-06 | Save format, versioning & migration (`LobbySave` v1–v29, retired ID sanitizer) | Old saves migrate cleanly; retired IDs never corrupt | 🟨 |
 | P4-07 | Party UI: 6 main, 4 active pool, assistant pair validation | Clear rejection reasons for invalid pairs | ✅ |
-| P4-08 | Trilingual localization (`zh-TW`/`en`/`ja`), CJK glyph scan, Deck 800p truncation check | All strings externalized; 0 coverage/layout errors | 🟦 |
+| P4-08 | Trilingual localization (`zh-TW`/`en`/`ja`), CJK glyph scan, Deck 800p truncation check | All strings externalized; 0 coverage/layout errors | ✅ |
 | P4-09 | Character/creature/move codex with tiered unlocks & Forge/Drive traceability | Encounter/talk/sight and capture/quest/acquire tiers work | 🟨 |
 | P4-10 | Traveler job codex & trial stamps (`LobbySave` v15, abandoned runs excluded) | Cross-run counts persist; migrations tested | 🟨 |
 | P4-11 | Quest-gated field utilities (80 skills: 60 side, 10 trial, 10 main) | Locked skills inert outside combat; unlock persists (mandatory review: save) | 🟨 |
