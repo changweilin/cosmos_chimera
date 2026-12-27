@@ -252,22 +252,29 @@ namespace Cosmimera.Bootstrap.Demo
                         mark, hole, 1.5f, _leaking ? 1f : 0.5f, true, terrain: true));
                 }
             }
-            if (_encounter.TryDungeonPulse(out float3 ground, out float phase, out bool safe))
+            if (_netClient != null && _netHost == null)
             {
-                float3 up = _rig.Config.ToDirection(ground);
-                _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
-                    ground + up * 0.06f, up, _encounter.DungeonWarningRadius, phase, true, true, safe));
-                // Inner metal plate / press and outer conductive liquid share one warning clock.
-                if (!safe && _encounter.DungeonWarningRadius == Encounter.DungeonPulseRadius &&
-                    _trial?.Spec.Id is "tower" or "laboratory")
-                    _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
-                        ground + up * 0.08f, up, Encounter.DungeonPulseRadius * 0.5f, phase, false, terrain: true));
+                AppendSyncedRemoteDungeonWarnings(_windupTelegraphBuffer);
             }
-            if (_encounter.DungeonRefuge is float3 landing)
+            else
             {
-                float3 up = _rig.Config.ToDirection(landing);
-                _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
-                    landing + up * 0.06f, up, 0.65f, 1f, false, terrain: true, safe: true));
+                if (_encounter.TryDungeonPulse(out float3 ground, out float phase, out bool safe))
+                {
+                    float3 up = _rig.Config.ToDirection(ground);
+                    _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                        ground + up * 0.06f, up, _encounter.DungeonWarningRadius, phase, true, true, safe));
+                    // Inner metal plate / press and outer conductive liquid share one warning clock.
+                    if (!safe && _encounter.DungeonWarningRadius == Encounter.DungeonPulseRadius &&
+                        _trial?.Spec.Id is "tower" or "laboratory")
+                        _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                            ground + up * 0.08f, up, Encounter.DungeonPulseRadius * 0.5f, phase, false, terrain: true));
+                }
+                if (_encounter.DungeonRefuge is float3 landing)
+                {
+                    float3 up = _rig.Config.ToDirection(landing);
+                    _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                        landing + up * 0.06f, up, 0.65f, 1f, false, terrain: true, safe: true));
+                }
             }
             _feedback?.SyncWindupTelegraphs(_windupTelegraphBuffer);
             SyncCharacterFollowerView();

@@ -587,6 +587,106 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: matches the escape check. Side effects: none.</remarks>
         public const float DungeonPulseRadius = QuakeSchedule.BombRadiusM;
 
+        /// <summary>Snapshot of an active dungeon hazard warning for authoritative replication (P3-63).</summary>
+        /// <remarks>Pre: populated by <see cref="TryGetActiveDungeonWarning"/>. Post: immutable value. Side effects: none.</remarks>
+        public readonly struct DungeonWarningSnapshot
+        {
+            /// <summary>Creates a dungeon warning snapshot.</summary>
+            /// <remarks>
+            /// Pre: room &gt;= 0; direction unit; radiusM &gt; 0; leadMs &gt; 0; startMs &gt;= 0; endMs &gt;= startMs; depthCueSign in -1..1.
+            /// Post: fields copied immutably.
+            /// Side effects: none.
+            /// </remarks>
+            public DungeonWarningSnapshot(
+                int room,
+                float3 direction,
+                float radiusM,
+                int leadMs,
+                long startMs,
+                long endMs,
+                bool isSafe,
+                int depthCueSign,
+                float3? refugeDirection)
+            {
+                Room = room;
+                Direction = direction;
+                RadiusM = radiusM;
+                LeadMs = leadMs;
+                StartMs = startMs;
+                EndMs = endMs;
+                IsSafe = isSafe;
+                DepthCueSign = depthCueSign;
+                RefugeDirection = refugeDirection;
+            }
+
+            /// <summary>Zero-based room index containing the active warning.</summary>
+            /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+            public int Room { get; }
+
+            /// <summary>Unit-sphere direction of the warning center.</summary>
+            /// <remarks>Pre: none. Post: unit vector. Side effects: none.</remarks>
+            public float3 Direction { get; }
+
+            /// <summary>Ground footprint radius in meters.</summary>
+            /// <remarks>Pre: none. Post: &gt; 0. Side effects: none.</remarks>
+            public float RadiusM { get; }
+
+            /// <summary>Telegraph lead duration in milliseconds.</summary>
+            /// <remarks>Pre: none. Post: &gt; 0. Side effects: none.</remarks>
+            public int LeadMs { get; }
+
+            /// <summary>Simulation timestamp when the warning triggers (ms).</summary>
+            /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+            public long StartMs { get; }
+
+            /// <summary>Simulation timestamp when the hazard ends (ms).</summary>
+            /// <remarks>Pre: none. Post: &gt;= StartMs. Side effects: none.</remarks>
+            public long EndMs { get; }
+
+            /// <summary>True when the warned area is currently neutralized/safe.</summary>
+            /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+            public bool IsSafe { get; }
+
+            /// <summary>Vertical depth cue sign (-1 down, 0 none, +1 up).</summary>
+            /// <remarks>Pre: none. Post: in -1..1. Side effects: none.</remarks>
+            public int DepthCueSign { get; }
+
+            /// <summary>Optional unit-sphere direction to the nearest reachable safe refuge.</summary>
+            /// <remarks>Pre: none. Post: null when unavailable. Side effects: none.</remarks>
+            public float3? RefugeDirection { get; }
+        }
+
+        /// <summary>Provides the current active dungeon warning snapshot for multiplayer replication (P3-63).</summary>
+        /// <remarks>
+        /// Pre: none.
+        /// Post: returns false when no room warning is active; otherwise populates warning with exact timing, safe flag, depth cue, and refuge.
+        /// Side effects: none.
+        /// </remarks>
+        public bool TryGetActiveDungeonWarning(out DungeonWarningSnapshot warning)
+        {
+            warning = default;
+            if (_pulseRoom < 0)
+            {
+                return false;
+            }
+
+            bool safe = _grid?.IsNodeGrounded(MetalNode) == true || _pulseLive &&
+                (_lava?.GetZoneState(1) == VolcanoTileState.CoolingCrust ||
+                 _ice?.GetTileState(1).IsPatchedByIce == true);
+            float3? refugeDir = DungeonRefuge.HasValue ? Up(DungeonRefuge.Value) : (float3?)null;
+            warning = new DungeonWarningSnapshot(
+                _pulseRoom,
+                _pulseDirection,
+                DungeonWarningRadius,
+                _pulseLead,
+                _pulseStart,
+                _pulseEnd,
+                safe,
+                DungeonDepthCue,
+                refugeDir);
+            return true;
+        }
+
         /// <summary>Provides the current warning or active surface to the pooled ground indicator.</summary>
         /// <remarks>Pre: none. Post: false outside the cycle, otherwise progress in [0,1]. Side effects: none.</remarks>
         public bool TryDungeonPulse(out float3 center, out float progress, out bool safe)

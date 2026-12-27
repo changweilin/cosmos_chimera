@@ -135,9 +135,17 @@ namespace Cosmimera.Bootstrap.Demo
             _netReconnectClient = null;
             _netCoopBattle = null;
             _netArenaMatch = null;
+            _coopBossUnitId = -1;
+            _coopLastSyncedBossHp = 0;
             _dungeonSyncClient = null;
             _dungeonSyncClientHooked = false;
             _dungeonSyncRequestedForCurrentTrial = false;
+            _dungeonSyncClientAnchorLocalMs = 0L;
+            _hasPublishedDungeonWarning = false;
+            _lastPublishedDungeonWarning = default;
+            _lastRemoteDepthCueHazardId = null;
+            _lastRemoteDepthCueTriggerMs = -1L;
+            _remoteRoomLastWarningMs.Clear();
             _netLaunchHandled = false;
             _netArenaReadyLocal = false;
         }

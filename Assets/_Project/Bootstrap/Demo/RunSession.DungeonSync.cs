@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using Cosmimera.Combat;
 using Cosmimera.Core.Random;
+using Cosmimera.GameData;
+using Cosmimera.Net;
 using Cosmimera.Net.Api;
 using Cosmimera.Net.Runtime.Model;
 using Cosmimera.WorldGen;
@@ -55,13 +58,24 @@ namespace Cosmimera.Bootstrap.Demo
         private const string ArenaSealSwitchId = "arena_seal";
         private const string OuterSealSwitchId = "outer_seal";
         private const string TrialGateRelaySwitchId = "trial_gate_relay";
+        private const string BossClearedSwitchId = "boss_cleared";
+        private const float MicroScale = 1_000_000f;
 
         private AuthoritativeDungeonSyncHost _dungeonSyncHost;
         private AuthoritativeDungeonSyncClient _dungeonSyncClient;
         private readonly List<DungeonSyncDiff> _dungeonSyncDiffScratch = new List<DungeonSyncDiff>(8);
+        private readonly List<(int PeerId, float3 Dir)> _warningTargetCandidates = new List<(int, float3)>(4);
+        private readonly Dictionary<int, long> _remoteRoomLastWarningMs = new Dictionary<int, long>(4);
         private bool _dungeonSyncClientHooked;
         private bool _dungeonSyncRequestedForCurrentTrial;
         private bool _applyingDungeonSync;
+        private long _dungeonSyncClientAnchorLocalMs;
+        private bool _hasPublishedDungeonWarning;
+        private DungeonHazardWarningState _lastPublishedDungeonWarning;
+        private string _lastRemoteDepthCueHazardId;
+        private long _lastRemoteDepthCueTriggerMs = -1L;
+        private int _coopBossUnitId = -1;
+        private int _coopLastSyncedBossHp;
 
         private void EnsureLocalDungeonSyncHost()
         {
@@ -153,6 +167,7 @@ namespace Cosmimera.Bootstrap.Demo
                 new DungeonSwitchState(ArenaSealSwitchId, arenaOpen, true, arenaOpen ? tick : -1L),
                 new DungeonSwitchState(OuterSealSwitchId, outerOpen, true, outerOpen ? tick : -1L),
                 new DungeonSwitchState(TrialGateRelaySwitchId, outerOpen, true, outerOpen ? tick : -1L),
+                new DungeonSwitchState(BossClearedSwitchId, false, true, -1L),
             };
 
             var edges = new List<DungeonRouteEdge>(grid.Rooms.Count * 2 + 1);
@@ -265,11 +280,21 @@ namespace Cosmimera.Bootstrap.Demo
             return _spaceStage == SpaceStage.HighAltitude && radius < _spaceDungeon.CellSizeM * 0.2f ? 1000 : 0;
         }
 
+        private long EstimatedDungeonServerTimeMs(DungeonSyncSnapshot snapshot)
+        {
+            if (_netClient != null && _netHost == null)
+            {
+                return snapshot.ServerTimeMs + Math.Max(0L, _nowMs - _dungeonSyncClientAnchorLocalMs);
+            }
+
+            return Math.Max(snapshot.ServerTimeMs, Math.Max(0L, _nowMs));
+        }
+
         private bool TryRoomTimer(int room, out DungeonHazardTimerState timer)
         {
             timer = default;
             DungeonSyncSnapshot snapshot;
-            if (_netClient != null)
+            if (_netClient != null && _netHost == null)
             {
                 if (_dungeonSyncClient == null ||
                     !_dungeonSyncClient.TryGetSnapshot(_trial.Spec.Id, DungeonSyncRoomId, out snapshot)) return false;
@@ -282,11 +307,14 @@ namespace Cosmimera.Bootstrap.Demo
                 _pulseTerrain = _trial.Spec.Id;
                 _pulseId = "hazard_" + _pulseTerrain + "_r" + room;
             }
+            long elapsedMs = _netClient != null && _netHost == null
+                ? Math.Max(0L, _nowMs - _dungeonSyncClientAnchorLocalMs)
+                : Math.Max(0L, _nowMs - snapshot.ServerTimeMs);
             for (int i = 0; i < snapshot.Hazards.Count; i++)
             {
                 timer = snapshot.Hazards[i];
-                if (timer.HazardId != _pulseId || _nowMs < snapshot.ServerTimeMs) continue;
-                timer = DungeonSyncDataRules.ReconcileHazardTimer(timer, _nowMs - snapshot.ServerTimeMs, snapshot.ServerTick);
+                if (timer.HazardId != _pulseId) continue;
+                timer = DungeonSyncDataRules.ReconcileHazardTimer(timer, elapsedMs, snapshot.ServerTick);
                 return true;
             }
             return false;
@@ -294,18 +322,371 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void WarnActiveRoom(float3 player)
         {
-            if (_trial == null || (!TrialInside && !_trial.Maze) || _netClient != null || _trial.Spec.Id == "space") return;
-            float3 dir = _rig.Config.ToDirection(player);
-            int room = _trial.Geometry.RoomAt(dir);
-            if (room < 0 || !TryRoomTimer(room, out var timer) || timer.Phase != DungeonHazardPhase.Telegraph) return;
-            long start = _nowMs + timer.RemainingPhaseMs - timer.TelegraphDurationMs;
-            // Never deal a partial warning to a late arrival or replay a warning on another room's diff.
-            if (start <= _lastWarningMs || _nowMs - start > TickMs || start > _nowMs) return;
-            _lastWarningMs = start;
-            _encounter.WarnDungeonRoom(room, dir, _nowMs, timer.TelegraphDurationMs, timer.TriggerDurationMs,
-                _setup.IsLobbyPlanet ? _trial.Spec.MinSize : CurrentPlanetSize());
-            if (_encounter.DungeonDepthCue != 0)
-                Toast(_encounter.DungeonDepthCue > 0 ? "↑ 上升流｜下潛或離開流區" : "↓ 下沉流｜上浮或離開流區");
+            if (_trial == null || (!TrialInside && !_trial.Maze) || (_netClient != null && _netHost == null) ||
+                _trial.Spec.Id == "space") return;
+            float3 hostDir = _rig.Config.ToDirection(player);
+            int hostRoom = _trial.Geometry.RoomAt(hostDir);
+            PlanetSize size = _setup.IsLobbyPlanet ? _trial.Spec.MinSize : CurrentPlanetSize();
+            if (hostRoom >= 0 && TryRoomTimer(hostRoom, out var timer) && timer.Phase == DungeonHazardPhase.Telegraph)
+            {
+                long start = _nowMs + timer.RemainingPhaseMs - timer.TelegraphDurationMs;
+                // Never deal a partial warning to a late arrival or replay a warning on another room's diff.
+                if (start > _lastWarningMs && _nowMs - start <= TickMs && start <= _nowMs)
+                {
+                    _lastWarningMs = start;
+                    float3 targetDir = SelectWarningTargetForRoom(hostRoom, hostDir, start, timer.TotalCycleDurationMs);
+                    _encounter.WarnDungeonRoom(hostRoom, targetDir, _nowMs, timer.TelegraphDurationMs,
+                        timer.TriggerDurationMs, size);
+                    if (_encounter.DungeonDepthCue != 0)
+                        Toast(_encounter.DungeonDepthCue > 0 ? "↑ 上升流｜下潛或離開流區" : "↓ 下沉流｜上浮或離開流區");
+                }
+            }
+
+            if (_netHost != null)
+            {
+                WarnRemoteOccupiedRooms(hostRoom);
+            }
+        }
+
+        private float3 SelectWarningTargetForRoom(int room, float3 fallbackDir, long startMs, long totalCycleMs)
+        {
+            _warningTargetCandidates.Clear();
+            _warningTargetCandidates.Add((1, fallbackDir));
+            if (_netHost != null && _netHost.RemotePoses.Count > 0)
+            {
+                foreach (KeyValuePair<int, NetPeerPoseSnapshot> kv in _netHost.RemotePoses)
+                {
+                    if (!TryResolveRemotePeerDirection(kv.Value, out float3 peerDir)) continue;
+                    if (_trial.Geometry.RoomAt(peerDir) == room)
+                    {
+                        _warningTargetCandidates.Add((kv.Key, peerDir));
+                    }
+                }
+            }
+
+            if (_warningTargetCandidates.Count > 1)
+            {
+                _warningTargetCandidates.Sort((a, b) => a.PeerId.CompareTo(b.PeerId));
+            }
+
+            long cycle = Math.Abs(startMs / Math.Max(1L, totalCycleMs) + room);
+            float3 chosen = _warningTargetCandidates[(int)(cycle % _warningTargetCandidates.Count)].Dir;
+            if (_trial.Spec.Id != "temple" && _surface.IsBlocked(chosen, Encounter.DungeonPulseRadius))
+            {
+                chosen = !_surface.IsBlocked(fallbackDir, Encounter.DungeonPulseRadius)
+                    ? fallbackDir
+                    : _trial.Geometry.RoomCenter(room);
+            }
+
+            return chosen;
+        }
+
+        private void WarnRemoteOccupiedRooms(int hostRoom)
+        {
+            if (_dungeonSyncHost == null || _netHost.RemotePoses.Count == 0) return;
+            RoomDungeon grid = _trial.Geometry.Dungeon;
+            string terrain = _trial.Spec.Id;
+            bool arenaSealed = _trial.Maze ? _surface.MazeSealed : _trial.Progress.ArenaSealed;
+            long serverNow = Math.Max(Math.Max(0L, _nowMs), _dungeonSyncHost.CurrentServerTimeMs);
+            long tick = Math.Max(_netTickCounter, _dungeonSyncHost.CurrentServerTick);
+            int radiusMm = Math.Max(1, (int)Math.Round(Encounter.DungeonPulseRadius * 1000f));
+
+            foreach (KeyValuePair<int, NetPeerPoseSnapshot> kv in _netHost.RemotePoses)
+            {
+                if (!TryResolveRemotePeerDirection(kv.Value, out float3 peerDir)) continue;
+                int room = _trial.Geometry.RoomAt(peerDir);
+                if (room < 0 || room == hostRoom) continue;
+                if (room == grid.EntranceRoom && !grid.IsCrater) continue;
+                if (room == grid.BossRoom && arenaSealed) continue;
+                if (!TryRoomTimer(room, out DungeonHazardTimerState timer) ||
+                    timer.Phase != DungeonHazardPhase.Telegraph) continue;
+
+                long triggerAt = serverNow + timer.RemainingPhaseMs;
+                if (_remoteRoomLastWarningMs.TryGetValue(room, out long lastTrigger) && lastTrigger == triggerAt)
+                    continue;
+                _remoteRoomLastWarningMs[room] = triggerAt;
+
+                float3 targetDir = terrain != "temple" && _surface.IsBlocked(peerDir, Encounter.DungeonPulseRadius)
+                    ? _trial.Geometry.RoomCenter(room)
+                    : peerDir;
+                long endAt = triggerAt + Math.Max(0, timer.TriggerDurationMs);
+                var warning = BuildWarningState(
+                    timer.HazardId, room, targetDir, radiusMm,
+                    Math.Max(1, timer.TelegraphDurationMs), triggerAt, endAt,
+                    isSafe: false, depthCueSign: 0, refugeDir: null, tick);
+
+                if (_dungeonSyncHost.TryUpsertHazardWarning(terrain, DungeonSyncRoomId, warning,
+                        out DungeonSyncDiff diff, out _) == DungeonSyncApplyStatus.Applied && diff != null)
+                {
+                    _netHost.BroadcastDungeonDiff(diff);
+                }
+            }
+        }
+
+        private bool TryResolveRemotePeerDirection(in NetPeerPoseSnapshot pose, out float3 dir)
+        {
+            dir = default;
+            if (_rig == null) return false;
+            float3 world = new float3(pose.PosXMm * 0.001f, pose.PosYMm * 0.001f, pose.PosZMm * 0.001f);
+            float3 delta = world - _rig.Config.Center;
+            if (math.lengthsq(delta) < 1f) return false;
+            dir = math.normalize(delta);
+            return true;
+        }
+
+        private static DungeonHazardWarningState BuildWarningState(
+            string hazardId,
+            int roomIndex,
+            float3 targetDir,
+            int radiusMm,
+            int leadMs,
+            long triggerAtServerMs,
+            long endAtServerMs,
+            bool isSafe,
+            int depthCueSign,
+            float3? refugeDir,
+            long tick)
+        {
+            QuantizeDirection(targetDir, out int tx, out int ty, out int tz);
+            bool hasRefuge = refugeDir.HasValue && math.lengthsq(refugeDir.Value) > 1e-6f;
+            int rx = 0, ry = 0, rz = 0;
+            if (hasRefuge)
+            {
+                QuantizeDirection(refugeDir.Value, out rx, out ry, out rz);
+            }
+
+            return new DungeonHazardWarningState(
+                hazardId,
+                roomIndex,
+                tx, ty, tz,
+                Math.Max(1, radiusMm),
+                Math.Max(1, leadMs),
+                Math.Max(0L, triggerAtServerMs),
+                Math.Max(Math.Max(0L, triggerAtServerMs), endAtServerMs),
+                isSafe,
+                Math.Clamp(depthCueSign, -1, 1),
+                hasRefuge,
+                rx, ry, rz,
+                Math.Max(0L, tick));
+        }
+
+        private static void QuantizeDirection(float3 raw, out int x, out int y, out int z)
+        {
+            float3 u = math.normalize(raw);
+            x = (int)math.round(u.x * MicroScale);
+            y = (int)math.round(u.y * MicroScale);
+            z = (int)math.round(u.z * MicroScale);
+            if (x == 0 && y == 0 && z == 0)
+            {
+                y = (int)MicroScale;
+            }
+        }
+
+        private static float3 DequantizeDirection(int x, int y, int z)
+        {
+            float3 v = new float3(x, y, z);
+            return math.lengthsq(v) > 0f ? math.normalize(v) : new float3(0f, 1f, 0f);
+        }
+
+        private void SyncActiveDungeonWarningToHost()
+        {
+            if (_netClient != null && _netHost == null) return;
+            if (_trial == null || _dungeonSyncHost == null)
+            {
+                ClearPublishedDungeonWarning();
+                return;
+            }
+
+            if (_encounter != null && _encounter.TryGetActiveDungeonWarning(out Encounter.DungeonWarningSnapshot active))
+            {
+                string dungeonId = _trial.Spec.Id;
+                string hazardId = "hazard_" + dungeonId + "_r" + active.Room;
+                long clockOffset = Math.Max(0L, _dungeonSyncHost.CurrentServerTimeMs - Math.Max(0L, _nowMs));
+                long tick = Math.Max(_netTickCounter, _dungeonSyncHost.CurrentServerTick);
+                var nextState = BuildWarningState(
+                    hazardId,
+                    active.Room,
+                    active.Direction,
+                    Math.Max(1, (int)Math.Round(active.RadiusM * 1000f)),
+                    Math.Max(1, active.LeadMs),
+                    active.StartMs + clockOffset,
+                    active.EndMs + clockOffset,
+                    active.IsSafe,
+                    active.DepthCueSign,
+                    active.RefugeDirection,
+                    tick);
+
+                if (_hasPublishedDungeonWarning && _lastPublishedDungeonWarning.SemanticEquals(nextState))
+                {
+                    return;
+                }
+
+                if (_hasPublishedDungeonWarning &&
+                    !string.Equals(_lastPublishedDungeonWarning.HazardId, nextState.HazardId, StringComparison.Ordinal))
+                {
+                    ClearPublishedDungeonWarning();
+                }
+
+                if (_dungeonSyncHost.TryUpsertHazardWarning(dungeonId, DungeonSyncRoomId, nextState,
+                        out DungeonSyncDiff diff, out _) == DungeonSyncApplyStatus.Applied && diff != null)
+                {
+                    _netHost?.BroadcastDungeonDiff(diff);
+                }
+
+                _lastPublishedDungeonWarning = nextState;
+                _hasPublishedDungeonWarning = true;
+            }
+            else
+            {
+                ClearPublishedDungeonWarning();
+            }
+        }
+
+        private void ClearPublishedDungeonWarning()
+        {
+            if (!_hasPublishedDungeonWarning) return;
+            if (_trial != null && _dungeonSyncHost != null)
+            {
+                if (_dungeonSyncHost.TryClearHazardWarning(_trial.Spec.Id, DungeonSyncRoomId,
+                        _lastPublishedDungeonWarning.HazardId, out DungeonSyncDiff diff, out _) ==
+                    DungeonSyncApplyStatus.Applied && diff != null)
+                {
+                    _netHost?.BroadcastDungeonDiff(diff);
+                }
+            }
+
+            _hasPublishedDungeonWarning = false;
+            _lastPublishedDungeonWarning = default;
+        }
+
+        private void AppendSyncedRemoteDungeonWarnings(List<CombatFeedback.WindupTelegraphSnapshot> buffer)
+        {
+            if (_trial == null || _dungeonSyncClient == null || _rig == null || _surface == null) return;
+            if (!_dungeonSyncClient.TryGetSnapshot(_trial.Spec.Id, DungeonSyncRoomId, out DungeonSyncSnapshot snapshot)) return;
+            if (snapshot.Warnings.Count == 0) return;
+
+            long serverNow = EstimatedDungeonServerTimeMs(snapshot);
+            for (int i = 0; i < snapshot.Warnings.Count; i++)
+            {
+                DungeonHazardWarningState w = snapshot.Warnings[i];
+                if (serverNow >= w.EndAtServerTimeMs) continue;
+
+                float3 targetDir = DequantizeDirection(w.TargetDirXMicro, w.TargetDirYMicro, w.TargetDirZMicro);
+                float3 ground = _rig.Config.ToWorld(targetDir, _surface.GroundAltitude(targetDir));
+                float radius = w.RadiusMm * 0.001f;
+                float phase = math.saturate(1f - (w.TriggerAtServerTimeMs - serverNow) / (float)w.LeadDurationMs);
+                buffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                    ground + targetDir * 0.06f, targetDir, radius, phase, true, true, w.IsSafe));
+
+                if (!w.IsSafe && Math.Abs(radius - Encounter.DungeonPulseRadius) <= 0.02f &&
+                    _trial.Spec.Id is "tower" or "laboratory")
+                {
+                    buffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                        ground + targetDir * 0.08f, targetDir, Encounter.DungeonPulseRadius * 0.5f, phase, false, terrain: true));
+                }
+
+                if (w.HasRefuge)
+                {
+                    float3 refugeDir = DequantizeDirection(w.RefugeDirXMicro, w.RefugeDirYMicro, w.RefugeDirZMicro);
+                    float3 refugeGround = _rig.Config.ToWorld(refugeDir, _surface.GroundAltitude(refugeDir));
+                    buffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                        refugeGround + refugeDir * 0.06f, refugeDir, 0.65f, 1f, false, terrain: true, safe: true));
+                }
+
+                if (w.DepthCueSign != 0 &&
+                    (!string.Equals(_lastRemoteDepthCueHazardId, w.HazardId, StringComparison.Ordinal) ||
+                     _lastRemoteDepthCueTriggerMs != w.TriggerAtServerTimeMs))
+                {
+                    _lastRemoteDepthCueHazardId = w.HazardId;
+                    _lastRemoteDepthCueTriggerMs = w.TriggerAtServerTimeMs;
+                    Toast(w.DepthCueSign > 0 ? "↑ 上升流｜下潛或離開流區" : "↓ 下沉流｜上浮或離開流區");
+                }
+            }
+        }
+
+        private void StartCoopDungeonBossAuthority(EncounterUnit bossUnit)
+        {
+            if (_netHost == null || bossUnit == null || _netHost.BuildRoomInfo().Mode != RoomGameMode.CoOp)
+            {
+                return;
+            }
+
+            var participants = new List<CoopParticipantSetup>(_netHost.Peers.Count);
+            int maxHp = _vitals != null && _vitals.MaxHp > 0 ? _vitals.MaxHp : 200;
+            int atk = Math.Max(20, bossUnit.Level + 15);
+            int def = Math.Max(10, bossUnit.Level / 3 + 5);
+            for (int i = 0; i < _netHost.Peers.Count; i++)
+            {
+                participants.Add(new CoopParticipantSetup(_netHost.Peers[i].PeerId, maxHp, atk, def));
+            }
+
+            if (participants.Count == 0)
+            {
+                return;
+            }
+
+            _netCoopBattle = new CoopBattleAuthority(
+                _setup.Seed,
+                Math.Max(1, bossUnit.Combatant.MaxHp),
+                Math.Max(5, bossUnit.Level / 2),
+                participants,
+                commandCooldownTicks: 1);
+            _coopBossUnitId = bossUnit.Id;
+            _coopLastSyncedBossHp = _netCoopBattle.BossHp;
+            _netHost.AttachCoopBattle(_netCoopBattle);
+            _netHost.BroadcastCoopBattleState();
+        }
+
+        private void SyncCoopDungeonBossAuthority()
+        {
+            if (_netHost == null || _netCoopBattle == null || _coopBossUnitId < 0)
+            {
+                return;
+            }
+
+            if (_coopBossUnitId >= _encounter.Units.Count)
+            {
+                DetachCoopBossAuthority();
+                return;
+            }
+
+            EncounterUnit bossUnit = _encounter.Units[_coopBossUnitId];
+            int delta = _coopLastSyncedBossHp - _netCoopBattle.BossHp;
+            if (delta > 0 && !bossUnit.Combatant.IsFainted)
+            {
+                bossUnit.Combatant.ApplyAuthoritativeDamage(delta, _nowMs);
+                _coopLastSyncedBossHp = _netCoopBattle.BossHp;
+            }
+
+            if (_netCoopBattle.IsVictory)
+            {
+                if (_trial != null)
+                {
+                    foreach (int id in _trial.FinalUnits)
+                    {
+                        if (id >= 0 && id < _encounter.Units.Count && !_encounter.Units[id].Combatant.IsFainted)
+                        {
+                            _encounter.Units[id].Combatant.ApplyAuthoritativeDamage(
+                                _encounter.Units[id].Combatant.Hp, _nowMs);
+                        }
+                    }
+                }
+
+                NotifyDungeonSwitchState(BossClearedSwitchId, true, true);
+                DetachCoopBossAuthority();
+            }
+            else if (!_netCoopBattle.IsActive)
+            {
+                DetachCoopBossAuthority();
+            }
+        }
+
+        private void DetachCoopBossAuthority()
+        {
+            _netCoopBattle = null;
+            _coopBossUnitId = -1;
+            _coopLastSyncedBossHp = 0;
+            _netHost?.AttachCoopBattle(null);
         }
 
         private void TickDungeonSync()
@@ -359,6 +740,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_dungeonSyncClient.ApplyFullSnapshot(snapshot, isReload) == DungeonSyncApplyStatus.Applied)
             {
+                _dungeonSyncClientAnchorLocalMs = Math.Max(0L, _nowMs);
                 ApplySyncedDungeonStateToRuntime(snapshot, isReload);
             }
         }
@@ -374,6 +756,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (status == DungeonSyncApplyStatus.Applied &&
                 _dungeonSyncClient.TryGetSnapshot(diff.DungeonId, diff.RoomId, out DungeonSyncSnapshot updated))
             {
+                _dungeonSyncClientAnchorLocalMs = Math.Max(0L, _nowMs);
                 ApplySyncedDungeonStateToRuntime(updated, isReload: false);
             }
             else if (status == DungeonSyncApplyStatus.SequenceGapRequiresResync ||
@@ -525,11 +908,32 @@ namespace Cosmimera.Bootstrap.Demo
                         _trial.Progress.Talk();
                         _trial.Progress.OnGuardDefeated();
                     }
+                    else if (string.Equals(sw.SwitchId, BossClearedSwitchId, StringComparison.Ordinal) && sw.IsActivated)
+                    {
+                        _trial.Progress.Talk();
+                        _trial.Progress.OnGuardDefeated();
+                        _trial.Progress.OnArenaReached();
+                        if (_trial.Progress.Step == TrialStep.FinalBattle)
+                        {
+                            if (_trial.Progress.Mode == DungeonBossMode.RegularDungeonBoss)
+                            {
+                                _trial.Progress.OnRegularBossDefeated();
+                            }
+                            else
+                            {
+                                _trial.Progress.OnFinalBattleEnded(true, _trial.BadgeHeld);
+                            }
+                        }
+
+                        _dungeonBossDefeated = true;
+                    }
                 }
 
                 SyncTrialSeals();
                 if (isReload)
                 {
+                    _hasPublishedDungeonWarning = false;
+                    _lastPublishedDungeonWarning = default;
                     _encounter?.BeginTerrainDoorGrace(Math.Max(0L, _nowMs));
                 }
             }

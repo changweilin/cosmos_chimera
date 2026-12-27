@@ -410,5 +410,250 @@ namespace Cosmimera.Net.Tests
             Assert.That(client.GetLastKnownSequence(snap.DungeonId, snap.RoomId), Is.EqualTo(0L));
             Assert.That(client.GetLastKnownStateHash(snap.DungeonId, snap.RoomId), Is.EqualTo(snap.StateHash));
         }
+
+        [Test]
+        public void Remote_warning_targets_converge_across_four_peers_including_late_join_deferral_and_reload()
+        {
+            var syncHost = new AuthoritativeDungeonSyncHost(FixedSeed, FixedGenVersion);
+            syncHost.RegisterRoom(CreateRoomSnapshot(), "entry", "arena", "exit", CreateDualRouteEdges());
+            syncHost.CapturePreBattleCheckpoint("pre_boss", "volcano", "room_main");
+
+            using (var host = new NetRoomHost(NetSessionRole.ListenServer, "WarnSync4P", "Host", 0,
+                RoomGameMode.CoOp, "lava_planet", FixedSeed, 4, 7, "h1"))
+            {
+                host.AttachDungeonSyncHost(syncHost);
+                var req1 = new HandshakeRequest("P2", NetRoomInfo.CurrentProtocolVersion, 7, "h1");
+                var req2 = new HandshakeRequest("P3", NetRoomInfo.CurrentProtocolVersion, 7, "h1");
+                Assert.That(NetRoomClient.TryConnect("127.0.0.1", host.BoundPort, req1, out NetRoomClient c1, out string e1), Is.True, e1);
+                Assert.That(NetRoomClient.TryConnect("127.0.0.1", host.BoundPort, req2, out NetRoomClient c2, out string e2), Is.True, e2);
+                using (c1)
+                using (c2)
+                {
+                    var s1 = new AuthoritativeDungeonSyncClient(FixedSeed, FixedGenVersion);
+                    var s2 = new AuthoritativeDungeonSyncClient(FixedSeed, FixedGenVersion);
+                    WireClient(c1, s1);
+                    WireClient(c2, s2);
+                    PumpUntil(() => c1.HandshakeCompleted && c2.HandshakeCompleted, host, c1, c2);
+                    c1.SendDungeonSyncRequest("volcano", "room_main", -1L, string.Empty);
+                    c2.SendDungeonSyncRequest("volcano", "room_main", -1L, string.Empty);
+                    PumpUntil(() => s1.GetLastKnownSequence("volcano", "room_main") >= 0L &&
+                                    s2.GetLastKnownSequence("volcano", "room_main") >= 0L, host, c1, c2);
+
+                    // Initial warning targeting remote peer position with refuge and depth cue.
+                    var w1 = new DungeonHazardWarningState(
+                        "vent_1", 2, 120000, 990000, 75000, 2500, 1500, 5500, 7500,
+                        false, 1, true, -100000, 995000, 0, 10L);
+                    Assert.That(syncHost.TryUpsertHazardWarning("volcano", "room_main", w1, out DungeonSyncDiff d1, out _),
+                        Is.EqualTo(DungeonSyncApplyStatus.Applied));
+                    host.BroadcastDungeonDiff(d1);
+
+                    // Idempotent duplicate upsert emits no change.
+                    Assert.That(syncHost.TryUpsertHazardWarning("volcano", "room_main", w1, out _, out _),
+                        Is.EqualTo(DungeonSyncApplyStatus.AlreadyAppliedIdempotent));
+
+                    // Defer/safe flip updates all peers.
+                    var w1Safe = new DungeonHazardWarningState(
+                        "vent_1", 2, 120000, 990000, 75000, 2500, 1500, 7000, 9000,
+                        true, 1, true, -100000, 995000, 0, 20L);
+                    Assert.That(syncHost.TryUpsertHazardWarning("volcano", "room_main", w1Safe, out DungeonSyncDiff d2, out _),
+                        Is.EqualTo(DungeonSyncApplyStatus.Applied));
+                    host.BroadcastDungeonDiff(d2);
+
+                    // Late-joining 4th peer receives the active safe warning.
+                    var req3 = new HandshakeRequest("P4", NetRoomInfo.CurrentProtocolVersion, 7, "h1");
+                    Assert.That(NetRoomClient.TryConnect("127.0.0.1", host.BoundPort, req3, out NetRoomClient c3, out string e3), Is.True, e3);
+                    using (c3)
+                    {
+                        var s3 = new AuthoritativeDungeonSyncClient(FixedSeed, FixedGenVersion);
+                        WireClient(c3, s3);
+                        PumpUntil(() => c3.HandshakeCompleted && c3.Handshake.Accepted, host, c1, c2, c3);
+                        c3.SendDungeonSyncRequest("volcano", "room_main", -1L, string.Empty);
+
+                        PumpUntil(() =>
+                            s1.TryGetSnapshot("volcano", "room_main", out DungeonSyncSnapshot a) &&
+                            s2.TryGetSnapshot("volcano", "room_main", out DungeonSyncSnapshot b) &&
+                            s3.TryGetSnapshot("volcano", "room_main", out DungeonSyncSnapshot c) &&
+                            a.Warnings.Count == 1 && b.Warnings.Count == 1 && c.Warnings.Count == 1 &&
+                            a.Warnings[0].IsSafe && b.Warnings[0].IsSafe && c.Warnings[0].IsSafe &&
+                            a.StateHash == b.StateHash && b.StateHash == c.StateHash,
+                            host, c1, c2, c3);
+
+                        // Auto-expiry via AdvanceClock clears warning on all 3 remote clients.
+                        var diffs = new List<DungeonSyncDiff>();
+                        syncHost.AdvanceClock(200L, 9500L, diffs);
+                        for (int i = 0; i < diffs.Count; i++) host.BroadcastDungeonDiff(diffs[i]);
+                        PumpUntil(() =>
+                            s1.TryGetSnapshot("volcano", "room_main", out DungeonSyncSnapshot a) &&
+                            s2.TryGetSnapshot("volcano", "room_main", out DungeonSyncSnapshot b) &&
+                            s3.TryGetSnapshot("volcano", "room_main", out DungeonSyncSnapshot c) &&
+                            a.Warnings.Count == 0 && b.Warnings.Count == 0 && c.Warnings.Count == 0,
+                            host, c1, c2, c3);
+
+                        // Re-arm and confirm pre-battle reload clears warnings.
+                        var w2 = new DungeonHazardWarningState(
+                            "vent_1", 2, 0, 1000000, 0, 2500, 1500, 11000, 13000, false, 0, false, 0, 0, 0, 201L);
+                        Assert.That(syncHost.TryUpsertHazardWarning("volcano", "room_main", w2, out DungeonSyncDiff d3, out _),
+                            Is.EqualTo(DungeonSyncApplyStatus.Applied));
+                        host.BroadcastDungeonDiff(d3);
+                        PumpUntil(() => s3.TryGetSnapshot("volcano", "room_main", out DungeonSyncSnapshot s) && s.Warnings.Count == 1,
+                            host, c1, c2, c3);
+
+                        Assert.That(host.RestoreAndBroadcastDungeonCheckpoint("pre_boss", "volcano", "room_main",
+                            250L, 14000L, out DungeonSyncSnapshot reloaded), Is.EqualTo(DungeonSyncApplyStatus.Applied));
+                        PumpUntil(() =>
+                            s1.GetLastKnownSequence("volcano", "room_main") == reloaded.Sequence &&
+                            s2.GetLastKnownSequence("volcano", "room_main") == reloaded.Sequence &&
+                            s3.GetLastKnownSequence("volcano", "room_main") == reloaded.Sequence,
+                            host, c1, c2, c3);
+                        Assert.That(s1.TryGetSnapshot("volcano", "room_main", out DungeonSyncSnapshot r1) && r1.Warnings.Count == 0, Is.True);
+                        Assert.That(s3.TryGetSnapshot("volcano", "room_main", out DungeonSyncSnapshot r3) && r3.Warnings.Count == 0, Is.True);
+                    }
+                }
+            }
+        }
+
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        public void Coop_two_to_four_players_clear_dungeon_over_tcp_with_warnings_guard_and_boss_victory(int totalPlayers)
+        {
+            var syncHost = new AuthoritativeDungeonSyncHost(FixedSeed, FixedGenVersion);
+            var snap = new DungeonSyncSnapshot(
+                DungeonSyncDataRules.CodecVersion,
+                FixedGenVersion,
+                FixedSeed,
+                "tower",
+                "room_main",
+                serverTick: 0L,
+                sequence: 0L,
+                serverTimeMs: 0L,
+                destructibles: new[] { new DungeonDestructibleState("dprop_0", false, false, false, -1L) },
+                hazards: new[] { new DungeonHazardTimerState("hazard_tower_r1", DungeonHazardPhase.Idle, 2000, 1500, 1500, 1000, 2000, 0, 0L) },
+                switches: new[]
+                {
+                    new DungeonSwitchState("arena_seal", false, true, -1L),
+                    new DungeonSwitchState("boss_cleared", false, true, -1L),
+                });
+            syncHost.RegisterRoom(snap, "entry", "arena", "exit", CreateDualRouteEdges());
+
+            var participants = new List<CoopParticipantSetup>(totalPlayers);
+            for (int p = 1; p <= totalPlayers; p++)
+            {
+                participants.Add(new CoopParticipantSetup(p, 200, 42 + p * 2, 14));
+            }
+            var battle = new CoopBattleAuthority(FixedSeed, bossMaxHp: 420, bossDefense: 8, participants, commandCooldownTicks: 1);
+
+            using (var host = new NetRoomHost(NetSessionRole.ListenServer, "CoopClear", "Host", 0,
+                RoomGameMode.CoOp, "mineral_planet", FixedSeed, 4, 7, "h1"))
+            {
+                host.AttachDungeonSyncHost(syncHost);
+                host.AttachCoopBattle(battle);
+
+                int remoteCount = totalPlayers - 1;
+                var clients = new NetRoomClient[remoteCount];
+                var syncClients = new AuthoritativeDungeonSyncClient[remoteCount];
+                try
+                {
+                    for (int i = 0; i < remoteCount; i++)
+                    {
+                        var req = new HandshakeRequest("Peer" + (i + 2), NetRoomInfo.CurrentProtocolVersion, 7, "h1");
+                        Assert.That(NetRoomClient.TryConnect("127.0.0.1", host.BoundPort, req, out clients[i], out string err), Is.True, err);
+                        syncClients[i] = new AuthoritativeDungeonSyncClient(FixedSeed, FixedGenVersion);
+                        WireClient(clients[i], syncClients[i]);
+                    }
+
+                    PumpUntil(() => Array.TrueForAll(clients, c => c.HandshakeCompleted && c.Handshake.Accepted), host, clients);
+                    for (int i = 0; i < remoteCount; i++)
+                    {
+                        Assert.That(clients[i].SendDungeonSyncRequest("tower", "room_main", -1L, string.Empty), Is.True);
+                        var pose = new NetPeerPoseSnapshot(clients[i].Handshake.AssignedPeerId, (i + 1) * 1000, 640000, 0, 0, 0, 200, 200, 0, 1);
+                        Assert.That(clients[i].SendPeerPose(pose), Is.True);
+                    }
+                    PumpUntil(() => Array.TrueForAll(syncClients, s => s.GetLastKnownSequence("tower", "room_main") >= 0L) &&
+                                    host.RemotePoses.Count == remoteCount, host, clients);
+
+                    // Sync warning target on remote peer 2 + verify duplicate-hit suppression for all players.
+                    var warn = new DungeonHazardWarningState(
+                        "hazard_tower_r1", 1, 1000, 999000, 0, 2500, 1500, 3500, 5000, false, 0, true, 0, 1000000, 0, 2L);
+                    Assert.That(syncHost.TryUpsertHazardWarning("tower", "room_main", warn, out DungeonSyncDiff wd, out _),
+                        Is.EqualTo(DungeonSyncApplyStatus.Applied));
+                    host.BroadcastDungeonDiff(wd);
+                    for (int p = 1; p <= totalPlayers; p++)
+                    {
+                        var hit = new DungeonHitEventKey("hazard_tower_r1", "player_" + p, 0, 35L);
+                        Assert.That(syncHost.TryAcceptHazardHit("tower", "room_main", hit), Is.True);
+                        Assert.That(syncHost.TryAcceptHazardHit("tower", "room_main", hit), Is.False);
+                    }
+
+                    // Guard defeated -> unseal arena.
+                    Assert.That(syncHost.TrySetSwitchState("tower", "room_main", "arena_seal", true, true, out DungeonSyncDiff sd, out _),
+                        Is.EqualTo(DungeonSyncApplyStatus.Applied));
+                    host.BroadcastDungeonDiff(sd);
+                    PumpUntil(() => Array.TrueForAll(syncClients, s =>
+                        s.TryGetSnapshot("tower", "room_main", out DungeonSyncSnapshot st) &&
+                        st.Warnings.Count == 1 && st.Switches[0].IsActivated), host, clients);
+
+                    // Co-op combat with Attack/Skill/Guard/Heal/ReviveAlly until boss defeated.
+                    int seq = 0;
+                    int tick = Math.Max(1, battle.CurrentServerTick + 1);
+                    battle.ApplyBossAttack(tick, 1, 150);
+                    host.BroadcastCoopBattleState();
+                    if (totalPlayers >= 2)
+                    {
+                        Assert.That(clients[0].SendCoopCommand(new CoopCombatCommand(
+                            ++seq, clients[0].Handshake.AssignedPeerId, 1, CoopCommandKind.Heal, ++tick, seq, 40)), Is.True);
+                        PumpUntil(() => battle.CurrentServerTick >= tick, host, clients);
+                    }
+
+                    int guard = 0;
+                    while (battle.IsActive && guard++ < 40)
+                    {
+                        tick = battle.CurrentServerTick + 2;
+                        var hostCmd = new CoopCombatCommand(++seq, 1, -1, CoopCommandKind.Skill, tick, seq, 60);
+                        Assert.That(battle.SubmitCommand(hostCmd).IsAccepted, Is.True);
+                        battle.StepServerTick(tick);
+                        host.BroadcastCoopBattleState();
+
+                        for (int i = 0; i < remoteCount && battle.IsActive; i++)
+                        {
+                            int nextTick = battle.CurrentServerTick + 2;
+                            var kind = i == 0 && guard == 1 ? CoopCommandKind.Guard : CoopCommandKind.Attack;
+                            int power = kind == CoopCommandKind.Guard ? 0 : 55;
+                            Assert.That(clients[i].SendCoopCommand(new CoopCombatCommand(
+                                ++seq, clients[i].Handshake.AssignedPeerId, -1, kind, nextTick, seq, power)), Is.True);
+                            PumpUntil(() => battle.CurrentServerTick >= nextTick || battle.IsVictory, host, clients);
+                        }
+                    }
+
+                    Assert.That(battle.IsVictory, Is.True, "co-op party must defeat boss");
+                    Assert.That(syncHost.TrySetSwitchState("tower", "room_main", "boss_cleared", true, true, out DungeonSyncDiff cd, out _),
+                        Is.EqualTo(DungeonSyncApplyStatus.Applied));
+                    host.BroadcastDungeonDiff(cd);
+
+                    PumpUntil(() => Array.TrueForAll(syncClients, s =>
+                        s.TryGetSnapshot("tower", "room_main", out DungeonSyncSnapshot st) &&
+                        st.Switches[1].IsActivated) &&
+                        Array.TrueForAll(clients, c => c.LastCoopSnapshot != null && c.LastCoopSnapshot.IsVictory),
+                        host, clients);
+
+                    var pool = new CoopRewardPool(totalExp: 1000, totalCurrency: 500, bonusItemCount: 3, baseParticipationShare: 0.25f);
+                    IReadOnlyList<CoopPlayerReward> rewards = battle.DistributeRewards(pool);
+                    int expSum = 0, curSum = 0, itemSum = 0;
+                    for (int i = 0; i < rewards.Count; i++)
+                    {
+                        expSum += rewards[i].Exp;
+                        curSum += rewards[i].Currency;
+                        itemSum += rewards[i].BonusItems;
+                    }
+                    Assert.That(expSum, Is.EqualTo(1000));
+                    Assert.That(curSum, Is.EqualTo(500));
+                    Assert.That(itemSum, Is.EqualTo(3));
+                }
+                finally
+                {
+                    for (int i = 0; i < clients.Length; i++) clients[i]?.Dispose();
+                }
+            }
+        }
     }
 }

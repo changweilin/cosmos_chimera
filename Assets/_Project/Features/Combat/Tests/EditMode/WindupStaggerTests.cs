@@ -778,6 +778,39 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
+        public void TryGetActiveDungeonWarning_and_ApplyAuthoritativeDamage_enforce_contracts_and_bounds()
+        {
+            var d = RoomDungeonPlanner.Generate(42, "deep_sea", PlanetSize.Planet,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" });
+            var g = RoomDungeonGeometry.Build(d, R, AtMeters(0));
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            Assert.That(e.TryGetActiveDungeonWarning(out _), Is.False);
+
+            e.SetHazardNavigation(g, false, 5f);
+            float3 arena = g.RoomCenter(d.BossRoom);
+            e.WarnDungeonRoom(d.BossRoom, arena, 100, 1500, 2000, PlanetSize.Planet);
+            Assert.That(e.TryGetActiveDungeonWarning(out Encounter.DungeonWarningSnapshot w), Is.True);
+            Assert.That(w.Room, Is.EqualTo(d.BossRoom));
+            Assert.That(math.distance(w.Direction, arena), Is.LessThan(0.0001f));
+            Assert.That(w.RadiusM, Is.EqualTo(e.DungeonWarningRadius));
+            Assert.That(w.LeadMs, Is.EqualTo(1500));
+            Assert.That(w.StartMs, Is.EqualTo(1600));
+            Assert.That(w.EndMs, Is.EqualTo(3600));
+            Assert.That(w.IsSafe, Is.False);
+            Assert.That(w.DepthCueSign, Is.InRange(-1, 1));
+
+            EncounterUnit boss = e.AddBossT(Creature("b", Move("tap", 1, 5000, 0)), null, arena, 30);
+            int maxHp = boss.Combatant.MaxHp;
+            Assert.Throws<ContractException>(() => boss.Combatant.ApplyAuthoritativeDamage(-1, 100));
+            Assert.That(boss.Combatant.ApplyAuthoritativeDamage(0, 100), Is.EqualTo(0));
+            Assert.That(boss.Combatant.ApplyAuthoritativeDamage(25, 100), Is.EqualTo(25));
+            Assert.That(boss.Combatant.Hp, Is.EqualTo(maxHp - 25));
+            Assert.That(boss.Combatant.ApplyAuthoritativeDamage(maxHp * 2, 100), Is.EqualTo(maxHp - 25));
+            Assert.That(boss.Combatant.IsFainted, Is.True);
+            Assert.Throws<ContractException>(() => boss.Combatant.ApplyAuthoritativeDamage(1, 100));
+        }
+
+        [Test]
         public void Boss_rechecks_a_live_hostile_field_and_resolves_after_expiry()
         {
             var dungeon = RoomDungeonPlanner.Generate(42, "volcano", PlanetSize.Supergiant,

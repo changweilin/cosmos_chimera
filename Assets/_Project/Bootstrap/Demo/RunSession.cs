@@ -2198,6 +2198,8 @@ namespace Cosmimera.Bootstrap.Demo
                 WarnActiveRoom(player);
             }
             _encounter.Tick(_nowMs, TickMs, player, _command, _mainId);
+            SyncActiveDungeonWarningToHost();
+            SyncCoopDungeonBossAuthority();
             SyncMovingBarrier();
             // REQ: combat.md#格擋 (Q-A41) — a planted pavise (or frozen ailment synced from the selected creature) roots the character.
             bool rooted = _encounter.IsPlayerRooted || _encounter.IsDungeonRestrained ||

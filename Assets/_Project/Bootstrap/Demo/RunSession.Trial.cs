@@ -738,6 +738,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _trial.Progress.OnRegularBossDefeated())
             {
                 _dungeonBossDefeated = true;
+                NotifyDungeonSwitchState(BossClearedSwitchId, true, true);
                 Toast($"{TrialTerrainName} 地城 BOSS 已擊倒！可投擲器皿收服（同屬性進階器皿必定收服）。");
             }
 
@@ -1790,6 +1791,10 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 _trial.Progress.OnArenaReached();
+                if (_trial.RegularBossUnitId >= 0 && _trial.RegularBossUnitId < _encounter.Units.Count)
+                {
+                    StartCoopDungeonBossAuthority(_encounter.Units[_trial.RegularBossUnitId]);
+                }
                 RecordAppearances();
                 Toast($"{TrialTerrainName} · 一般地城 BOSS「{_copy.Name(_trial.Plan.BossCreatureId)}」出現！");
                 return;
@@ -1840,6 +1845,14 @@ namespace Cosmimera.Bootstrap.Demo
             _trial.Progress.OnArenaReached();
             _trial.TrainerId = _trial.PendingTrainerId;
             _trial.PendingTrainerId = -1;
+            foreach (int id in _trial.FinalUnits)
+            {
+                if (id >= 0 && id < _encounter.Units.Count && _encounter.Units[id].IsTrialBoss)
+                {
+                    StartCoopDungeonBossAuthority(_encounter.Units[id]);
+                    break;
+                }
+            }
             if (!_team.InCombat)
             {
                 BeginCombat();
@@ -1907,6 +1920,7 @@ namespace Cosmimera.Bootstrap.Demo
                     InvalidateNavigationCache();
                 }
 
+                NotifyDungeonSwitchState(BossClearedSwitchId, true, true);
                 Toast(TrialLine(v.FirstWin ? "ui.trial.victory_first" : "ui.trial.victory"));
                 CaptureTrialBoss();
                 RefillField(PlayerPosition());

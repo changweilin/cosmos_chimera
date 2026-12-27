@@ -241,31 +241,47 @@ namespace Cosmimera.Net.Runtime.Model
             {
                 RoomState room = _rooms[_orderedRoomKeys[i]];
                 DungeonSyncSnapshot snap = room.CurrentSnapshot;
-                if (snap.Hazards.Count == 0 || nextServerTimeMs <= snap.ServerTimeMs)
+                if (nextServerTimeMs <= snap.ServerTimeMs)
                 {
                     continue;
                 }
 
                 long elapsedMs = nextServerTimeMs - snap.ServerTimeMs;
                 bool phaseChanged = false;
-                for (int h = 0; h < snap.Hazards.Count; h++)
+                if (snap.Hazards.Count > 0)
                 {
-                    DungeonHazardTimerState next = DungeonSyncDataRules.ReconcileHazardTimer(
-                        snap.Hazards[h], elapsedMs, nextServerTick);
-                    if (next.Phase != snap.Hazards[h].Phase)
+                    for (int h = 0; h < snap.Hazards.Count; h++)
                     {
-                        phaseChanged = true;
-                        break;
+                        DungeonHazardTimerState next = DungeonSyncDataRules.ReconcileHazardTimer(
+                            snap.Hazards[h], elapsedMs, nextServerTick);
+                        if (next.Phase != snap.Hazards[h].Phase)
+                        {
+                            phaseChanged = true;
+                            break;
+                        }
                     }
                 }
 
-                if (!phaseChanged)
+                List<string> expiredWarningIds = null;
+                for (int w = 0; w < snap.Warnings.Count; w++)
+                {
+                    if (snap.Warnings[w].EndAtServerTimeMs <= nextServerTimeMs)
+                    {
+                        expiredWarningIds ??= new List<string>(snap.Warnings.Count);
+                        expiredWarningIds.Add(snap.Warnings[w].HazardId);
+                    }
+                }
+
+                if (!phaseChanged && expiredWarningIds == null)
                 {
                     continue;
                 }
 
-                var updatedHazards = ReconcileAllHazards(snap, elapsedMs, nextServerTick);
-                if (CommitRoomDiff(room, null, updatedHazards, null, nextServerTick, nextServerTimeMs, out DungeonSyncDiff diff, out _)
+                var updatedHazards = snap.Hazards.Count > 0
+                    ? ReconcileAllHazards(snap, elapsedMs, nextServerTick)
+                    : null;
+                if (CommitRoomDiff(room, null, updatedHazards, null, nextServerTick, nextServerTimeMs,
+                        out DungeonSyncDiff diff, out _, clearedWarningHazardIds: expiredWarningIds)
                     && emittedDiffs != null)
                 {
                     emittedDiffs.Add(diff);
@@ -405,6 +421,109 @@ namespace Cosmimera.Net.Runtime.Model
                     CurrentServerTimeMs,
                     out diff,
                     out updated))
+            {
+                updated = current;
+                return DungeonSyncApplyStatus.HashMismatchRolledBack;
+            }
+
+            return DungeonSyncApplyStatus.Applied;
+        }
+
+        /// <summary>Upserts an authoritative active hazard warning for remote client synchronization (P3-63).</summary>
+        /// <remarks>
+        /// Pre: dungeonId and roomId non-empty.
+        /// Post: returns InvalidPayload if unregistered, AlreadyAppliedIdempotent if an equal warning is already published,
+        ///       or Applied with atomic diff and updated snapshot.
+        /// Side effects: updates room snapshot and diff log when Applied.
+        /// </remarks>
+        public DungeonSyncApplyStatus TryUpsertHazardWarning(
+            string dungeonId,
+            string roomId,
+            in DungeonHazardWarningState warning,
+            out DungeonSyncDiff diff,
+            out DungeonSyncSnapshot updated)
+        {
+            Contract.Requires(!string.IsNullOrWhiteSpace(dungeonId), "dungeonId is required");
+            Contract.Requires(!string.IsNullOrWhiteSpace(roomId), "roomId is required");
+
+            diff = null;
+            updated = null;
+            if (!_rooms.TryGetValue(RoomKey(dungeonId, roomId), out RoomState room))
+            {
+                return DungeonSyncApplyStatus.InvalidPayload;
+            }
+
+            DungeonSyncSnapshot current = room.CurrentSnapshot;
+            if (TryFindWarning(current.Warnings, warning.HazardId, out DungeonHazardWarningState existing) &&
+                existing.SemanticEquals(warning))
+            {
+                updated = current;
+                return DungeonSyncApplyStatus.AlreadyAppliedIdempotent;
+            }
+
+            DungeonHazardTimerState[] reconciledHazards = BuildReconciledHazardsIfElapsed(current);
+            if (!CommitRoomDiff(
+                    room,
+                    null,
+                    reconciledHazards,
+                    null,
+                    CurrentServerTick,
+                    CurrentServerTimeMs,
+                    out diff,
+                    out updated,
+                    updatedWarnings: new[] { warning }))
+            {
+                updated = current;
+                return DungeonSyncApplyStatus.HashMismatchRolledBack;
+            }
+
+            return DungeonSyncApplyStatus.Applied;
+        }
+
+        /// <summary>Clears an active hazard warning for a room across all remote peers (P3-63).</summary>
+        /// <remarks>
+        /// Pre: dungeonId, roomId, hazardId non-empty.
+        /// Post: returns InvalidPayload if unregistered, AlreadyAppliedIdempotent if warning is already absent,
+        ///       or Applied with atomic diff removing the warning.
+        /// Side effects: updates room snapshot and diff log when Applied.
+        /// </remarks>
+        public DungeonSyncApplyStatus TryClearHazardWarning(
+            string dungeonId,
+            string roomId,
+            string hazardId,
+            out DungeonSyncDiff diff,
+            out DungeonSyncSnapshot updated)
+        {
+            Contract.Requires(!string.IsNullOrWhiteSpace(dungeonId), "dungeonId is required");
+            Contract.Requires(!string.IsNullOrWhiteSpace(roomId), "roomId is required");
+            Contract.Requires(!string.IsNullOrWhiteSpace(hazardId), "hazardId is required");
+
+            diff = null;
+            updated = null;
+            if (!_rooms.TryGetValue(RoomKey(dungeonId, roomId), out RoomState room))
+            {
+                return DungeonSyncApplyStatus.InvalidPayload;
+            }
+
+            string canonicalId = hazardId.Trim();
+            DungeonSyncSnapshot current = room.CurrentSnapshot;
+            if (!TryFindWarning(current.Warnings, canonicalId, out _))
+            {
+                updated = current;
+                return DungeonSyncApplyStatus.AlreadyAppliedIdempotent;
+            }
+
+            DungeonHazardTimerState[] reconciledHazards = BuildReconciledHazardsIfElapsed(current);
+            if (!CommitRoomDiff(
+                    room,
+                    null,
+                    reconciledHazards,
+                    null,
+                    CurrentServerTick,
+                    CurrentServerTimeMs,
+                    out diff,
+                    out updated,
+                    clearedWarningHazardIds: new[] { canonicalId }))
             {
                 updated = current;
                 return DungeonSyncApplyStatus.HashMismatchRolledBack;
@@ -688,13 +807,16 @@ namespace Cosmimera.Net.Runtime.Model
             long targetTick,
             long targetTimeMs,
             out DungeonSyncDiff diff,
-            out DungeonSyncSnapshot updated)
+            out DungeonSyncSnapshot updated,
+            IReadOnlyList<DungeonHazardWarningState> updatedWarnings = null,
+            IReadOnlyList<string> clearedWarningHazardIds = null)
         {
             DungeonSyncSnapshot current = room.CurrentSnapshot;
             long nextSeq = current.Sequence + 1L;
             var dMap = BuildDestructibleMap(current.Destructibles, updatedDestructibles);
             var hMap = BuildHazardMap(current.Hazards, updatedHazards);
             var sMap = BuildSwitchMap(current.Switches, updatedSwitches);
+            var wMap = BuildWarningMap(current.Warnings, updatedWarnings, clearedWarningHazardIds);
 
             var expected = new DungeonSyncSnapshot(
                 current.CodecVersion,
@@ -707,7 +829,8 @@ namespace Cosmimera.Net.Runtime.Model
                 targetTimeMs,
                 new List<DungeonDestructibleState>(dMap.Values),
                 new List<DungeonHazardTimerState>(hMap.Values),
-                new List<DungeonSwitchState>(sMap.Values));
+                new List<DungeonSwitchState>(sMap.Values),
+                new List<DungeonHazardWarningState>(wMap.Values));
 
             diff = new DungeonSyncDiff(
                 current.CodecVersion,
@@ -722,7 +845,9 @@ namespace Cosmimera.Net.Runtime.Model
                 expected.StateHash,
                 updatedDestructibles,
                 updatedHazards,
-                updatedSwitches);
+                updatedSwitches,
+                updatedWarnings,
+                clearedWarningHazardIds);
 
             DungeonSyncApplyStatus status = DungeonSyncDataRules.ApplyDiff(current, diff, out updated);
             if (status != DungeonSyncApplyStatus.Applied)
@@ -827,6 +952,54 @@ namespace Cosmimera.Net.Runtime.Model
             }
 
             return map;
+        }
+
+        private static Dictionary<string, DungeonHazardWarningState> BuildWarningMap(
+            IReadOnlyList<DungeonHazardWarningState> current,
+            IReadOnlyList<DungeonHazardWarningState> updates,
+            IReadOnlyList<string> clearedIds)
+        {
+            var map = new Dictionary<string, DungeonHazardWarningState>(current.Count + (updates?.Count ?? 0), StringComparer.Ordinal);
+            for (int i = 0; i < current.Count; i++)
+            {
+                map[current[i].HazardId] = current[i];
+            }
+
+            if (clearedIds != null)
+            {
+                for (int i = 0; i < clearedIds.Count; i++)
+                {
+                    map.Remove(clearedIds[i]);
+                }
+            }
+
+            if (updates != null)
+            {
+                for (int i = 0; i < updates.Count; i++)
+                {
+                    map[updates[i].HazardId] = updates[i];
+                }
+            }
+
+            return map;
+        }
+
+        private static bool TryFindWarning(
+            IReadOnlyList<DungeonHazardWarningState> list,
+            string hazardId,
+            out DungeonHazardWarningState found)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (string.Equals(list[i].HazardId, hazardId, StringComparison.Ordinal))
+                {
+                    found = list[i];
+                    return true;
+                }
+            }
+
+            found = default;
+            return false;
         }
 
         private static HashSet<string> CollectDestroyedBlockers(

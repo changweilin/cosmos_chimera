@@ -1931,6 +1931,34 @@ namespace Cosmimera.Combat
             return damage;
         }
 
+        /// <summary>Applies host-authoritative damage directly without elemental resistance gating (e.g. co-op boss sync).</summary>
+        /// <remarks>
+        /// Pre: !IsFainted; amount &gt;= 0; nowMs at or after the effect book's clock.
+        /// Post: Hp decreases by min(amount, Hp); if still alive, on_hp_cross_below may fire and its heal resolves. Returns HP removed.
+        /// Side effects: mutates Hp and Book. Does not touch any rng.
+        /// </remarks>
+        public int ApplyAuthoritativeDamage(int amount, long nowMs)
+        {
+            Contract.Requires(!IsFainted, "a fainted combatant takes no authoritative damage");
+            Contract.Requires(amount >= 0, "amount must be >= 0");
+            Book.RequireTime(nowMs);
+            if (amount == 0)
+            {
+                return 0;
+            }
+
+            int hpBefore = Hp;
+            int damage = amount > Hp ? Hp : amount;
+            Hp -= damage;
+            if (Hp > 0)
+            {
+                Book.NotifyHpChanged(hpBefore, Hp, MaxHp, nowMs, out int crossHeal);
+                HealPercent(crossHeal, nowMs);
+            }
+
+            return damage;
+        }
+
         /// <summary>Takes environmental damage (lightning, fire, lava): a share of max HP, reduced by elemental resistance.</summary>
         /// <remarks>
         /// Pre: !IsFainted; 0 &lt;= permilleOfMaxHp &lt;= 1000; element defined; nowMs at or after the effect book's clock.

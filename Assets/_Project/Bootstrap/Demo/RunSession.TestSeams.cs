@@ -282,6 +282,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: Configure ran; direction unit. Post: finite altitude. Side effects: none.</remarks>
         internal float SurfaceHeightForTests(float3 direction) => _rig.SurfaceHeight(direction);
 
+        /// <summary>Samples the active rule-layer ground altitude including indoor dungeon interiors.</summary>
+        /// <remarks>Pre: Configure ran; direction unit. Post: finite altitude. Side effects: none.</remarks>
+        internal float GroundAltitudeForTests(float3 direction) => _surface.GroundAltitude(direction);
+
         /// <summary>Toggles the camera using its normal view-switch operation.</summary>
         /// <remarks>Pre: the run landed. Post: camera mode toggled. Side effects: camera rig state.</remarks>
         internal void ToggleViewForTests() => _rig.CameraRig.ToggleView();
@@ -1021,6 +1025,62 @@ namespace Cosmimera.Bootstrap.Demo
         internal void StepLandmarksForTests() => StepLandmarks(PlayerPosition());
         internal Cosmimera.Net.Runtime.Model.AuthoritativeDungeonSyncHost DungeonSyncHostForTests => _dungeonSyncHost;
         internal Cosmimera.Net.Runtime.Model.AuthoritativeDungeonSyncClient DungeonSyncClientForTests => _dungeonSyncClient;
+        internal Cosmimera.Net.NetRoomHost NetHostForTests => _netHost;
+        internal Cosmimera.Net.NetRoomClient NetClientForTests => _netClient;
+        internal Cosmimera.Net.Runtime.Model.CoopBattleAuthority NetCoopBattleForTests => _netCoopBattle;
+        internal IReadOnlyList<CombatFeedback.WindupTelegraphSnapshot> WindupTelegraphsForTests =>
+            _windupTelegraphBuffer.ToArray();
+
+        internal int StartListenServerForTests(Cosmimera.Net.RoomGameMode mode = Cosmimera.Net.RoomGameMode.CoOp)
+        {
+            string planetId = _setup.PlanetType != null ? _setup.PlanetType.Id : "mineral_planet";
+            _netHost = new Cosmimera.Net.NetRoomHost(
+                Cosmimera.Net.NetSessionRole.ListenServer,
+                "TestCoop",
+                "Host",
+                0,
+                mode,
+                planetId,
+                _setup.Seed,
+                Cosmimera.Net.NetRoomInfo.MaxSupportedPlayers,
+                RunPlanner.GeneratorVersion,
+                RoomDataHash);
+            AttachHostAuthoritativeSubsystems(planetId, _setup.Seed, mode);
+            RegisterActiveTrialDungeonSync();
+            return _netHost.BoundPort;
+        }
+
+        internal bool ConnectClientForTests(string host, int port, string playerName, out string error)
+        {
+            var req = new Cosmimera.Net.HandshakeRequest(
+                playerName,
+                Cosmimera.Net.NetRoomInfo.CurrentProtocolVersion,
+                RunPlanner.GeneratorVersion,
+                RoomDataHash);
+            if (Cosmimera.Net.NetRoomClient.TryConnect(host, port, req, out Cosmimera.Net.NetRoomClient client, out error))
+            {
+                _netClient = client;
+                _dungeonSyncClient = null;
+                _dungeonSyncClientHooked = false;
+                _dungeonSyncRequestedForCurrentTrial = false;
+                _dungeonSyncClientAnchorLocalMs = 0L;
+                return true;
+            }
+
+            return false;
+        }
+
+        internal void WarnDungeonRoomForTests(int room, float3 targetDir, int leadMs = 1500, int durationMs = 2000)
+        {
+            PlanetSize size = _setup.IsLobbyPlanet && _trial != null ? _trial.Spec.MinSize : CurrentPlanetSize();
+            _encounter.SetHazardNavigation(_trial.Geometry,
+                _trial.Maze ? _surface.MazeSealed : _trial.Progress.ArenaSealed,
+                _rig.Character.WalkSpeedMps, size);
+            _encounter.WarnDungeonRoom(room, targetDir, _nowMs, leadMs, durationMs, size);
+            SyncActiveDungeonWarningToHost();
+        }
+
+        internal void DisposeMultiplayerForTests() => DisposeMultiplayerRoom();
         internal TrialProgress TrialProgressForTests => _trial?.Progress;
         internal bool IsTrialArenaSealedForTests => _trial != null && (_trial.Maze ? _surface.MazeSealed : _surface.InteriorSealed);
         internal SurfaceFeatureLayout SurfaceFeaturesForTests => _surfaceFeatureLayout;

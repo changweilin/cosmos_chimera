@@ -297,5 +297,87 @@ namespace Cosmimera.Net.Tests.EditMode
             // h1/a1 was evicted, so a new hit with different cycle at tick 13 is not blocked by stale pair state
             Assert.That(ledger.TryAccept(new DungeonHitEventKey("h1", "a1", 1, 13)), Is.True);
         }
+
+        [Test]
+        public void Hazard_warning_contract_validates_bounds_and_roundtrips_with_diff_clear_and_reload()
+        {
+            Assert.Throws<ContractException>(() => new DungeonHazardWarningState(
+                " ", 0, 1000000, 0, 0, 2500, 1500, 1000, 2500, false, 0, false, 0, 0, 0, 1));
+            Assert.Throws<ContractException>(() => new DungeonHazardWarningState(
+                "h1", -1, 1000000, 0, 0, 2500, 1500, 1000, 2500, false, 0, false, 0, 0, 0, 1));
+            Assert.Throws<ContractException>(() => new DungeonHazardWarningState(
+                "h1", 0, 0, 0, 0, 2500, 1500, 1000, 2500, false, 0, false, 0, 0, 0, 1));
+            Assert.Throws<ContractException>(() => new DungeonHazardWarningState(
+                "h1", 0, 1000000, 0, 0, 0, 1500, 1000, 2500, false, 0, false, 0, 0, 0, 1));
+            Assert.Throws<ContractException>(() => new DungeonHazardWarningState(
+                "h1", 0, 1000000, 0, 0, 2500, 0, 1000, 2500, false, 0, false, 0, 0, 0, 1));
+            Assert.Throws<ContractException>(() => new DungeonHazardWarningState(
+                "h1", 0, 1000000, 0, 0, 2500, 1500, 2500, 2400, false, 0, false, 0, 0, 0, 1));
+            Assert.Throws<ContractException>(() => new DungeonHazardWarningState(
+                "h1", 0, 1000000, 0, 0, 2500, 1500, 1000, 2500, false, 2, false, 0, 0, 0, 1));
+            Assert.Throws<ContractException>(() => new DungeonHazardWarningState(
+                "h1", 0, 1000000, 0, 0, 2500, 1500, 1000, 2500, false, 0, true, 0, 0, 0, 1));
+            Assert.Throws<ContractException>(() => new DungeonHazardWarningState(
+                "h1", 0, 1000000, 0, 0, 2500, 1500, 1000, 2500, false, 0, false, 0, 0, 0, -1));
+
+            var w1 = new DungeonHazardWarningState(
+                "vent_01", 2, 0, 1000000, 0, 2500, 1500, 6500, 8500, false, 1, true, 1000000, 0, 0, 25);
+            var w2 = new DungeonHazardWarningState(
+                "arc_02", 4, 0, 0, 1000000, 1800, 1200, 6200, 8000, true, 0, false, 999, 888, 777, 25);
+            Assert.That(w2.RefugeDirXMicro, Is.EqualTo(0));
+            Assert.That(w2.RefugeDirYMicro, Is.EqualTo(0));
+            Assert.That(w2.RefugeDirZMicro, Is.EqualTo(0));
+
+            DungeonSyncSnapshot b = BuildBaselineSnapshot();
+            var snapA = new DungeonSyncSnapshot(
+                b.CodecVersion, b.GeneratorVersion, b.PlanetSeed, b.DungeonId, b.RoomId,
+                b.ServerTick, b.Sequence, b.ServerTimeMs, b.Destructibles, b.Hazards, b.Switches, new[] { w1, w2 });
+            var snapB = new DungeonSyncSnapshot(
+                b.CodecVersion, b.GeneratorVersion, b.PlanetSeed, b.DungeonId, b.RoomId,
+                b.ServerTick, b.Sequence, b.ServerTimeMs, b.Destructibles, b.Hazards, b.Switches, new[] { w2, w1 });
+
+            Assert.That(snapA.StateHash, Is.EqualTo(snapB.StateHash));
+            byte[] bytes = DungeonSyncDataRules.SerializeSnapshot(snapA);
+            Assert.That(DungeonSyncDataRules.DeserializeSnapshot(bytes, DungeonSyncDataRules.CodecVersion, out DungeonSyncSnapshot decoded),
+                Is.EqualTo(DungeonSyncApplyStatus.Applied));
+            Assert.That(decoded.StateHash, Is.EqualTo(snapA.StateHash));
+            Assert.That(decoded.Warnings.Count, Is.EqualTo(2));
+            Assert.That(decoded.Warnings[0].HazardId, Is.EqualTo("arc_02"));
+            Assert.That(decoded.Warnings[1].HazardId, Is.EqualTo("vent_01"));
+            Assert.That(decoded.Warnings[1].DepthCueSign, Is.EqualTo(1));
+            Assert.That(decoded.Warnings[1].HasRefuge, Is.True);
+
+            // Upsert safe flip + clear w2 via diff round-trip.
+            var w1Safe = new DungeonHazardWarningState(
+                "vent_01", 2, 0, 1000000, 0, 2500, 1500, 6500, 8500, true, 1, true, 1000000, 0, 0, 30);
+            Assert.That(w1Safe.SemanticEquals(w1), Is.False);
+            var target = new DungeonSyncSnapshot(
+                snapA.CodecVersion, snapA.GeneratorVersion, snapA.PlanetSeed, snapA.DungeonId, snapA.RoomId,
+                30, 11, 5500, snapA.Destructibles, snapA.Hazards, snapA.Switches, new[] { w1Safe });
+            var diff = new DungeonSyncDiff(
+                snapA.CodecVersion, snapA.GeneratorVersion, snapA.PlanetSeed, snapA.DungeonId, snapA.RoomId,
+                10, 11, 30, 5500, target.StateHash, null, null, null, new[] { w1Safe }, new[] { "arc_02" });
+            byte[] diffBytes = DungeonSyncDataRules.SerializeDiff(diff);
+            Assert.That(DungeonSyncDataRules.DeserializeDiff(diffBytes, DungeonSyncDataRules.CodecVersion, out DungeonSyncDiff decDiff),
+                Is.EqualTo(DungeonSyncApplyStatus.Applied));
+            Assert.That(DungeonSyncDataRules.ApplyDiff(snapA, decDiff, out DungeonSyncSnapshot applied),
+                Is.EqualTo(DungeonSyncApplyStatus.Applied));
+            Assert.That(applied.StateHash, Is.EqualTo(target.StateHash));
+            Assert.That(applied.Warnings.Count, Is.EqualTo(1));
+            Assert.That(applied.Warnings[0].IsSafe, Is.True);
+
+            // Hash mismatch rolls back atomically.
+            var badDiff = new DungeonSyncDiff(
+                snapA.CodecVersion, snapA.GeneratorVersion, snapA.PlanetSeed, snapA.DungeonId, snapA.RoomId,
+                10, 11, 30, 5500, "1111222233334444", null, null, null, null, new[] { "vent_01" });
+            Assert.That(DungeonSyncDataRules.ApplyDiff(snapA, badDiff, out DungeonSyncSnapshot rolled),
+                Is.EqualTo(DungeonSyncApplyStatus.HashMismatchRolledBack));
+            Assert.That(rolled.Warnings.Count, Is.EqualTo(2));
+
+            // Pre-battle checkpoint captured before warnings clears active warnings on restore.
+            DungeonPreBattleCheckpoint cp = DungeonSyncDataRules.CapturePreBattleCheckpoint("pre_boss", b);
+            DungeonSyncSnapshot restored = DungeonSyncDataRules.RestorePreBattleState(cp, 100, 9000, 20);
+            Assert.That(restored.Warnings.Count, Is.EqualTo(0));
+        }
     }
 }

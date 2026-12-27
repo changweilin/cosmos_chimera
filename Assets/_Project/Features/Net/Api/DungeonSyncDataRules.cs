@@ -328,6 +328,205 @@ namespace Cosmimera.Net.Api
         }
     }
 
+    /// <summary>
+    /// Immutable authoritative active dungeon warning target, footprint, timing, depth cue,
+    /// and refuge direction synchronized from host to all remote peers (P3-63).
+    /// </summary>
+    /// <remarks>
+    /// Pre: hazardId non-whitespace; roomIndex &gt;= 0; non-zero target micro vector; radiusMm &gt; 0;
+    ///      leadDurationMs &gt; 0; triggerAtServerTimeMs &gt;= 0; endAtServerTimeMs &gt;= triggerAtServerTimeMs;
+    ///      depthCueSign in -1..1; non-zero refuge micro vector when hasRefuge is true; lastUpdatedTick &gt;= 0.
+    /// Post: immutable value with zero floating-point fields; refuge vector zeroed when hasRefuge is false.
+    /// Side effects: none.
+    /// </remarks>
+    public readonly struct DungeonHazardWarningState : IEquatable<DungeonHazardWarningState>
+    {
+        /// <summary>Creates a validated authoritative hazard warning state.</summary>
+        /// <remarks>
+        /// Pre: hazardId non-whitespace; roomIndex &gt;= 0; target micro vector non-zero; radiusMm &gt; 0;
+        ///      leadDurationMs &gt; 0; triggerAtServerTimeMs &gt;= 0; endAtServerTimeMs &gt;= triggerAtServerTimeMs;
+        ///      depthCueSign in -1..1; refuge micro vector non-zero when hasRefuge; lastUpdatedTick &gt;= 0.
+        /// Post: HazardId trimmed; refuge coordinates forced to 0 when !hasRefuge.
+        /// Side effects: none.
+        /// </remarks>
+        public DungeonHazardWarningState(
+            string hazardId,
+            int roomIndex,
+            int targetDirXMicro,
+            int targetDirYMicro,
+            int targetDirZMicro,
+            int radiusMm,
+            int leadDurationMs,
+            long triggerAtServerTimeMs,
+            long endAtServerTimeMs,
+            bool isSafe,
+            int depthCueSign,
+            bool hasRefuge,
+            int refugeDirXMicro,
+            int refugeDirYMicro,
+            int refugeDirZMicro,
+            long lastUpdatedTick)
+        {
+            Contract.Requires(!string.IsNullOrWhiteSpace(hazardId), "hazardId must be non-empty");
+            Contract.Requires(roomIndex >= 0, "roomIndex must be >= 0");
+            long targetNormSq = (long)targetDirXMicro * targetDirXMicro +
+                                (long)targetDirYMicro * targetDirYMicro +
+                                (long)targetDirZMicro * targetDirZMicro;
+            Contract.Requires(targetNormSq > 0L, "target direction must be non-zero");
+            Contract.Requires(radiusMm > 0, "radiusMm must be > 0");
+            Contract.Requires(leadDurationMs > 0, "leadDurationMs must be > 0");
+            Contract.Requires(triggerAtServerTimeMs >= 0L, "triggerAtServerTimeMs must be >= 0");
+            Contract.Requires(endAtServerTimeMs >= triggerAtServerTimeMs, "endAtServerTimeMs must be >= triggerAtServerTimeMs");
+            Contract.Requires(depthCueSign >= -1 && depthCueSign <= 1, "depthCueSign must be in -1..1");
+            if (hasRefuge)
+            {
+                long refugeNormSq = (long)refugeDirXMicro * refugeDirXMicro +
+                                    (long)refugeDirYMicro * refugeDirYMicro +
+                                    (long)refugeDirZMicro * refugeDirZMicro;
+                Contract.Requires(refugeNormSq > 0L, "refuge direction must be non-zero when hasRefuge is true");
+            }
+
+            Contract.Requires(lastUpdatedTick >= 0L, "lastUpdatedTick must be >= 0");
+
+            HazardId = hazardId.Trim();
+            RoomIndex = roomIndex;
+            TargetDirXMicro = targetDirXMicro;
+            TargetDirYMicro = targetDirYMicro;
+            TargetDirZMicro = targetDirZMicro;
+            RadiusMm = radiusMm;
+            LeadDurationMs = leadDurationMs;
+            TriggerAtServerTimeMs = triggerAtServerTimeMs;
+            EndAtServerTimeMs = endAtServerTimeMs;
+            IsSafe = isSafe;
+            DepthCueSign = depthCueSign;
+            HasRefuge = hasRefuge;
+            RefugeDirXMicro = hasRefuge ? refugeDirXMicro : 0;
+            RefugeDirYMicro = hasRefuge ? refugeDirYMicro : 0;
+            RefugeDirZMicro = hasRefuge ? refugeDirZMicro : 0;
+            LastUpdatedTick = lastUpdatedTick;
+        }
+
+        /// <summary>Canonical hazard identifier owning this warning.</summary>
+        /// <remarks>Pre: none. Post: trimmed non-empty string. Side effects: none.</remarks>
+        public string HazardId { get; }
+
+        /// <summary>Zero-based room index containing the warning.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int RoomIndex { get; }
+
+        /// <summary>Target unit-sphere direction X component scaled by 1,000,000.</summary>
+        /// <remarks>Pre: none. Post: integer micro-unit. Side effects: none.</remarks>
+        public int TargetDirXMicro { get; }
+
+        /// <summary>Target unit-sphere direction Y component scaled by 1,000,000.</summary>
+        /// <remarks>Pre: none. Post: integer micro-unit. Side effects: none.</remarks>
+        public int TargetDirYMicro { get; }
+
+        /// <summary>Target unit-sphere direction Z component scaled by 1,000,000.</summary>
+        /// <remarks>Pre: none. Post: integer micro-unit. Side effects: none.</remarks>
+        public int TargetDirZMicro { get; }
+
+        /// <summary>Ground warning radius in millimeters.</summary>
+        /// <remarks>Pre: none. Post: &gt; 0. Side effects: none.</remarks>
+        public int RadiusMm { get; }
+
+        /// <summary>Telegraph lead duration in milliseconds.</summary>
+        /// <remarks>Pre: none. Post: &gt; 0. Side effects: none.</remarks>
+        public int LeadDurationMs { get; }
+
+        /// <summary>Authoritative server timestamp when the hazard triggers (ms).</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public long TriggerAtServerTimeMs { get; }
+
+        /// <summary>Authoritative server timestamp when the hazard ends (ms).</summary>
+        /// <remarks>Pre: none. Post: &gt;= TriggerAtServerTimeMs. Side effects: none.</remarks>
+        public long EndAtServerTimeMs { get; }
+
+        /// <summary>True when the warning footprint is currently neutralized/safe.</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool IsSafe { get; }
+
+        /// <summary>Vertical depth cue sign for 3D deep-sea currents (-1 down, 0 none, +1 up).</summary>
+        /// <remarks>Pre: none. Post: in -1..1. Side effects: none.</remarks>
+        public int DepthCueSign { get; }
+
+        /// <summary>True when a reachable safe refuge direction is attached.</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool HasRefuge { get; }
+
+        /// <summary>Refuge unit-sphere direction X component scaled by 1,000,000 (0 when !HasRefuge).</summary>
+        /// <remarks>Pre: none. Post: integer micro-unit. Side effects: none.</remarks>
+        public int RefugeDirXMicro { get; }
+
+        /// <summary>Refuge unit-sphere direction Y component scaled by 1,000,000 (0 when !HasRefuge).</summary>
+        /// <remarks>Pre: none. Post: integer micro-unit. Side effects: none.</remarks>
+        public int RefugeDirYMicro { get; }
+
+        /// <summary>Refuge unit-sphere direction Z component scaled by 1,000,000 (0 when !HasRefuge).</summary>
+        /// <remarks>Pre: none. Post: integer micro-unit. Side effects: none.</remarks>
+        public int RefugeDirZMicro { get; }
+
+        /// <summary>Authoritative server tick when this warning was last updated.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public long LastUpdatedTick { get; }
+
+        /// <summary>Compares all semantic warning fields ignoring <see cref="LastUpdatedTick"/>.</summary>
+        /// <remarks>Pre: none. Post: true iff all non-tick fields match exactly. Side effects: none.</remarks>
+        public bool SemanticEquals(in DungeonHazardWarningState other)
+        {
+            return string.Equals(HazardId, other.HazardId, StringComparison.Ordinal) &&
+                   RoomIndex == other.RoomIndex &&
+                   TargetDirXMicro == other.TargetDirXMicro &&
+                   TargetDirYMicro == other.TargetDirYMicro &&
+                   TargetDirZMicro == other.TargetDirZMicro &&
+                   RadiusMm == other.RadiusMm &&
+                   LeadDurationMs == other.LeadDurationMs &&
+                   TriggerAtServerTimeMs == other.TriggerAtServerTimeMs &&
+                   EndAtServerTimeMs == other.EndAtServerTimeMs &&
+                   IsSafe == other.IsSafe &&
+                   DepthCueSign == other.DepthCueSign &&
+                   HasRefuge == other.HasRefuge &&
+                   RefugeDirXMicro == other.RefugeDirXMicro &&
+                   RefugeDirYMicro == other.RefugeDirYMicro &&
+                   RefugeDirZMicro == other.RefugeDirZMicro;
+        }
+
+        /// <summary>Compares two warning states for exact value equality.</summary>
+        /// <remarks>Pre: none. Post: SemanticEquals and matching LastUpdatedTick. Side effects: none.</remarks>
+        public bool Equals(DungeonHazardWarningState other) =>
+            SemanticEquals(other) && LastUpdatedTick == other.LastUpdatedTick;
+
+        /// <summary>Compares against an arbitrary object.</summary>
+        /// <remarks>Pre: none. Post: true iff object is an equal DungeonHazardWarningState. Side effects: none.</remarks>
+        public override bool Equals(object obj) => obj is DungeonHazardWarningState other && Equals(other);
+
+        /// <summary>Computes a deterministic hash code for this warning state.</summary>
+        /// <remarks>Pre: none. Post: combined field hash. Side effects: none.</remarks>
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                int hash = StringComparer.Ordinal.GetHashCode(HazardId ?? string.Empty);
+                hash = (hash * 397) ^ RoomIndex;
+                hash = (hash * 397) ^ TargetDirXMicro;
+                hash = (hash * 397) ^ TargetDirYMicro;
+                hash = (hash * 397) ^ TargetDirZMicro;
+                hash = (hash * 397) ^ RadiusMm;
+                hash = (hash * 397) ^ LeadDurationMs;
+                hash = (hash * 397) ^ TriggerAtServerTimeMs.GetHashCode();
+                hash = (hash * 397) ^ EndAtServerTimeMs.GetHashCode();
+                hash = (hash * 397) ^ (IsSafe ? 1 : 0);
+                hash = (hash * 397) ^ DepthCueSign;
+                hash = (hash * 397) ^ (HasRefuge ? 1 : 0);
+                hash = (hash * 397) ^ RefugeDirXMicro;
+                hash = (hash * 397) ^ RefugeDirYMicro;
+                hash = (hash * 397) ^ RefugeDirZMicro;
+                hash = (hash * 397) ^ LastUpdatedTick.GetHashCode();
+                return hash;
+            }
+        }
+    }
+
     /// <summary>Canonical full authoritative dungeon room sync snapshot (P3-62).</summary>
     /// <remarks>
     /// Pre: ids non-empty; ticks/sequence/timeMs &gt;= 0.
@@ -339,6 +538,7 @@ namespace Cosmimera.Net.Api
         private readonly DungeonDestructibleState[] _destructibles;
         private readonly DungeonHazardTimerState[] _hazards;
         private readonly DungeonSwitchState[] _switches;
+        private readonly DungeonHazardWarningState[] _warnings;
 
         /// <summary>Creates an immutable canonical dungeon sync snapshot and computes its StateHash.</summary>
         /// <remarks>
@@ -357,7 +557,8 @@ namespace Cosmimera.Net.Api
             long serverTimeMs,
             IReadOnlyList<DungeonDestructibleState> destructibles,
             IReadOnlyList<DungeonHazardTimerState> hazards,
-            IReadOnlyList<DungeonSwitchState> switches)
+            IReadOnlyList<DungeonSwitchState> switches,
+            IReadOnlyList<DungeonHazardWarningState> warnings = null)
         {
             Contract.Requires(codecVersion >= 1, "codecVersion must be >= 1");
             Contract.Requires(generatorVersion >= 1, "generatorVersion must be >= 1");
@@ -379,6 +580,7 @@ namespace Cosmimera.Net.Api
             _destructibles = SortDestructibles(destructibles);
             _hazards = SortHazards(hazards);
             _switches = SortSwitches(switches);
+            _warnings = SortWarnings(warnings);
             StateHash = DungeonSyncDataRules.ComputeSnapshotHash(this);
         }
 
@@ -425,6 +627,10 @@ namespace Cosmimera.Net.Api
         /// <summary>Canonically sorted switch states.</summary>
         /// <remarks>Pre: none. Post: non-null read-only view sorted by SwitchId. Side effects: none.</remarks>
         public IReadOnlyList<DungeonSwitchState> Switches => _switches;
+
+        /// <summary>Canonically sorted active hazard warning states (P3-63).</summary>
+        /// <remarks>Pre: none. Post: non-null read-only view sorted by HazardId. Side effects: none.</remarks>
+        public IReadOnlyList<DungeonHazardWarningState> Warnings => _warnings;
 
         /// <summary>Canonical 16-character lowercase hex FNV-1a 64-bit digest of this snapshot.</summary>
         /// <remarks>Pre: none. Post: deterministic 16-char lowercase hex string. Side effects: none.</remarks>
@@ -495,6 +701,28 @@ namespace Cosmimera.Net.Api
 
             return copy;
         }
+
+        private static DungeonHazardWarningState[] SortWarnings(IReadOnlyList<DungeonHazardWarningState> input)
+        {
+            if (input == null || input.Count == 0)
+            {
+                return Array.Empty<DungeonHazardWarningState>();
+            }
+
+            var copy = new DungeonHazardWarningState[input.Count];
+            for (int i = 0; i < input.Count; i++)
+            {
+                copy[i] = input[i];
+            }
+
+            Array.Sort(copy, (a, b) => string.CompareOrdinal(a.HazardId, b.HazardId));
+            for (int i = 1; i < copy.Length; i++)
+            {
+                Contract.Requires(!string.Equals(copy[i - 1].HazardId, copy[i].HazardId, StringComparison.Ordinal), "duplicate warning HazardId");
+            }
+
+            return copy;
+        }
     }
 
     /// <summary>Incremental diff packet advancing a dungeon room snapshot from BaseSequence to TargetSequence (P3-62).</summary>
@@ -504,6 +732,8 @@ namespace Cosmimera.Net.Api
         private readonly DungeonDestructibleState[] _updatedDestructibles;
         private readonly DungeonHazardTimerState[] _updatedHazards;
         private readonly DungeonSwitchState[] _updatedSwitches;
+        private readonly DungeonHazardWarningState[] _updatedWarnings;
+        private readonly string[] _clearedWarningHazardIds;
 
         /// <summary>Creates a validated incremental dungeon sync diff packet.</summary>
         /// <remarks>
@@ -524,7 +754,9 @@ namespace Cosmimera.Net.Api
             string expectedTargetHash,
             IReadOnlyList<DungeonDestructibleState> updatedDestructibles,
             IReadOnlyList<DungeonHazardTimerState> updatedHazards,
-            IReadOnlyList<DungeonSwitchState> updatedSwitches)
+            IReadOnlyList<DungeonSwitchState> updatedSwitches,
+            IReadOnlyList<DungeonHazardWarningState> updatedWarnings = null,
+            IReadOnlyList<string> clearedWarningHazardIds = null)
         {
             Contract.Requires(codecVersion >= 1, "codecVersion must be >= 1");
             Contract.Requires(generatorVersion >= 1, "generatorVersion must be >= 1");
@@ -550,6 +782,8 @@ namespace Cosmimera.Net.Api
             _updatedDestructibles = CopySort(updatedDestructibles, (a, b) => string.CompareOrdinal(a.ElementId, b.ElementId));
             _updatedHazards = CopySort(updatedHazards, (a, b) => string.CompareOrdinal(a.HazardId, b.HazardId));
             _updatedSwitches = CopySort(updatedSwitches, (a, b) => string.CompareOrdinal(a.SwitchId, b.SwitchId));
+            _updatedWarnings = CopySort(updatedWarnings, (a, b) => string.CompareOrdinal(a.HazardId, b.HazardId));
+            _clearedWarningHazardIds = CopySortIds(clearedWarningHazardIds);
         }
 
         /// <summary>Binary codec schema version.</summary>
@@ -603,6 +837,37 @@ namespace Cosmimera.Net.Api
         /// <summary>Switches inserted or updated by this diff.</summary>
         /// <remarks>Pre: none. Post: sorted read-only view. Side effects: none.</remarks>
         public IReadOnlyList<DungeonSwitchState> UpdatedSwitches => _updatedSwitches;
+
+        /// <summary>Active hazard warnings inserted or updated by this diff (P3-63).</summary>
+        /// <remarks>Pre: none. Post: sorted read-only view. Side effects: none.</remarks>
+        public IReadOnlyList<DungeonHazardWarningState> UpdatedWarnings => _updatedWarnings;
+
+        /// <summary>Hazard identifiers whose active warnings are cleared by this diff (P3-63).</summary>
+        /// <remarks>Pre: none. Post: sorted unique non-empty ids. Side effects: none.</remarks>
+        public IReadOnlyList<string> ClearedWarningHazardIds => _clearedWarningHazardIds;
+
+        private static string[] CopySortIds(IReadOnlyList<string> input)
+        {
+            if (input == null || input.Count == 0)
+            {
+                return Array.Empty<string>();
+            }
+
+            var copy = new string[input.Count];
+            for (int i = 0; i < input.Count; i++)
+            {
+                Contract.Requires(!string.IsNullOrWhiteSpace(input[i]), "cleared warning hazardId must be non-empty");
+                copy[i] = input[i].Trim();
+            }
+
+            Array.Sort(copy, StringComparer.Ordinal);
+            for (int i = 1; i < copy.Length; i++)
+            {
+                Contract.Requires(!string.Equals(copy[i - 1], copy[i], StringComparison.Ordinal), "duplicate cleared warning hazardId in diff");
+            }
+
+            return copy;
+        }
 
         private static T[] CopySort<T>(IReadOnlyList<T> input, Comparison<T> comparison)
         {
@@ -896,8 +1161,8 @@ namespace Cosmimera.Net.Api
     public static class DungeonSyncDataRules
     {
         /// <summary>Current binary codec schema version.</summary>
-        /// <remarks>Pre: none. Post: constant == 1. Side effects: none.</remarks>
-        public const int CodecVersion = 1;
+        /// <remarks>Pre: none. Post: constant == 2. Side effects: none.</remarks>
+        public const int CodecVersion = 2;
         private const int MaxRecordsPerFrame = 4096;
 
         /// <summary>Four-byte magic header ("P362") validating dungeon sync binary frames.</summary>
@@ -964,6 +1229,28 @@ namespace Cosmimera.Net.Api
                 h = MixLong(h, sw.ActivatedAtTick);
             }
 
+            h = MixInt(h, snapshot.Warnings.Count);
+            for (int i = 0; i < snapshot.Warnings.Count; i++)
+            {
+                DungeonHazardWarningState w = snapshot.Warnings[i];
+                h = MixString(h, w.HazardId);
+                h = MixInt(h, w.RoomIndex);
+                h = MixInt(h, w.TargetDirXMicro);
+                h = MixInt(h, w.TargetDirYMicro);
+                h = MixInt(h, w.TargetDirZMicro);
+                h = MixInt(h, w.RadiusMm);
+                h = MixInt(h, w.LeadDurationMs);
+                h = MixLong(h, w.TriggerAtServerTimeMs);
+                h = MixLong(h, w.EndAtServerTimeMs);
+                h = MixBool(h, w.IsSafe);
+                h = MixInt(h, w.DepthCueSign);
+                h = MixBool(h, w.HasRefuge);
+                h = MixInt(h, w.RefugeDirXMicro);
+                h = MixInt(h, w.RefugeDirYMicro);
+                h = MixInt(h, w.RefugeDirZMicro);
+                h = MixLong(h, w.LastUpdatedTick);
+            }
+
             return h.ToString("x16");
         }
 
@@ -1026,6 +1313,8 @@ namespace Cosmimera.Net.Api
                     bw.Write(sw.IsPowered);
                     bw.Write(sw.ActivatedAtTick);
                 }
+
+                WriteWarnings(bw, snapshot.Warnings);
 
                 bw.Flush();
                 byte[] body = ms.ToArray();
@@ -1114,13 +1403,16 @@ namespace Cosmimera.Net.Api
                             ReadUtf8(br), br.ReadBoolean(), br.ReadBoolean(), br.ReadInt64());
                     }
 
+                    if (!TryReadWarnings(br, ms, bodyLength, out DungeonHazardWarningState[] warnings))
+                        return DungeonSyncApplyStatus.InvalidPayload;
+
                     if (ms.Position != bodyLength)
                     {
                         return DungeonSyncApplyStatus.InvalidPayload;
                     }
 
                     var candidate = new DungeonSyncSnapshot(
-                        codecVer, genVer, seed, dungeonId, roomId, tick, seq, timeMs, destructibles, hazards, switches);
+                        codecVer, genVer, seed, dungeonId, roomId, tick, seq, timeMs, destructibles, hazards, switches, warnings);
                     if (!string.Equals(candidate.StateHash, expectedHash, StringComparison.Ordinal))
                     {
                         return DungeonSyncApplyStatus.HashMismatchRolledBack;
@@ -1192,6 +1484,13 @@ namespace Cosmimera.Net.Api
                     bw.Write(sw.IsActivated);
                     bw.Write(sw.IsPowered);
                     bw.Write(sw.ActivatedAtTick);
+                }
+
+                WriteWarnings(bw, diff.UpdatedWarnings);
+                bw.Write(diff.ClearedWarningHazardIds.Count);
+                for (int i = 0; i < diff.ClearedWarningHazardIds.Count; i++)
+                {
+                    WriteUtf8(bw, diff.ClearedWarningHazardIds[i]);
                 }
 
                 bw.Flush();
@@ -1277,6 +1576,18 @@ namespace Cosmimera.Net.Api
                             ReadUtf8(br), br.ReadBoolean(), br.ReadBoolean(), br.ReadInt64());
                     }
 
+                    if (!TryReadWarnings(br, ms, bodyLength, out DungeonHazardWarningState[] warnings))
+                        return DungeonSyncApplyStatus.InvalidPayload;
+
+                    int cwCount = br.ReadInt32();
+                    if (cwCount < 0 || cwCount > MaxRecordsPerFrame || ms.Position + (long)cwCount * 4L > bodyLength)
+                        return DungeonSyncApplyStatus.InvalidPayload;
+                    var clearedWarningIds = new string[cwCount];
+                    for (int i = 0; i < cwCount; i++)
+                    {
+                        clearedWarningIds[i] = ReadUtf8(br);
+                    }
+
                     if (ms.Position != bodyLength)
                     {
                         return DungeonSyncApplyStatus.InvalidPayload;
@@ -1284,7 +1595,7 @@ namespace Cosmimera.Net.Api
 
                     diff = new DungeonSyncDiff(
                         codecVer, genVer, seed, dungeonId, roomId, baseSeq, targetSeq, tick, timeMs, expectedHash,
-                        destructibles, hazards, switches);
+                        destructibles, hazards, switches, warnings, clearedWarningIds);
                     return DungeonSyncApplyStatus.Applied;
                 }
             }
@@ -1371,6 +1682,24 @@ namespace Cosmimera.Net.Api
                 sMap[s.SwitchId] = s;
             }
 
+            var wMap = new Dictionary<string, DungeonHazardWarningState>(StringComparer.Ordinal);
+            for (int i = 0; i < baseSnapshot.Warnings.Count; i++)
+            {
+                DungeonHazardWarningState w = baseSnapshot.Warnings[i];
+                wMap[w.HazardId] = w;
+            }
+
+            for (int i = 0; i < diff.ClearedWarningHazardIds.Count; i++)
+            {
+                wMap.Remove(diff.ClearedWarningHazardIds[i]);
+            }
+
+            for (int i = 0; i < diff.UpdatedWarnings.Count; i++)
+            {
+                DungeonHazardWarningState w = diff.UpdatedWarnings[i];
+                wMap[w.HazardId] = w;
+            }
+
             var candidate = new DungeonSyncSnapshot(
                 baseSnapshot.CodecVersion,
                 baseSnapshot.GeneratorVersion,
@@ -1382,7 +1711,8 @@ namespace Cosmimera.Net.Api
                 diff.ServerTimeMs,
                 new List<DungeonDestructibleState>(dMap.Values),
                 new List<DungeonHazardTimerState>(hMap.Values),
-                new List<DungeonSwitchState>(sMap.Values));
+                new List<DungeonSwitchState>(sMap.Values),
+                new List<DungeonHazardWarningState>(wMap.Values));
 
             if (!string.Equals(candidate.StateHash, diff.ExpectedTargetHash, StringComparison.Ordinal))
             {
@@ -1539,7 +1869,8 @@ namespace Cosmimera.Net.Api
                 Math.Max(snapshot.ServerTimeMs, targetServerTimeMs),
                 snapshot.Destructibles,
                 reconciledHazards,
-                snapshot.Switches);
+                snapshot.Switches,
+                snapshot.Warnings);
         }
 
         /// <summary>
@@ -1666,7 +1997,8 @@ namespace Cosmimera.Net.Api
                 reloadServerTimeMs,
                 baseline.Destructibles,
                 baseline.Hazards,
-                baseline.Switches);
+                baseline.Switches,
+                baseline.Warnings);
         }
 
         private static DungeonHazardPhase NextActivePhase(DungeonHazardPhase current, in DungeonHazardTimerState state)
@@ -1735,6 +2067,74 @@ namespace Cosmimera.Net.Api
             ulong storedChecksum = BitConverter.ToUInt64(payload, bodyLength);
             ulong computed = ComputeBytesHash(payload, bodyLength);
             return storedChecksum == computed;
+        }
+
+        private static void WriteWarnings(BinaryWriter bw, IReadOnlyList<DungeonHazardWarningState> warnings)
+        {
+            bw.Write(warnings.Count);
+            for (int i = 0; i < warnings.Count; i++)
+            {
+                DungeonHazardWarningState w = warnings[i];
+                WriteUtf8(bw, w.HazardId);
+                bw.Write(w.RoomIndex);
+                bw.Write(w.TargetDirXMicro);
+                bw.Write(w.TargetDirYMicro);
+                bw.Write(w.TargetDirZMicro);
+                bw.Write(w.RadiusMm);
+                bw.Write(w.LeadDurationMs);
+                bw.Write(w.TriggerAtServerTimeMs);
+                bw.Write(w.EndAtServerTimeMs);
+                bw.Write(w.IsSafe);
+                bw.Write((sbyte)w.DepthCueSign);
+                bw.Write(w.HasRefuge);
+                bw.Write(w.RefugeDirXMicro);
+                bw.Write(w.RefugeDirYMicro);
+                bw.Write(w.RefugeDirZMicro);
+                bw.Write(w.LastUpdatedTick);
+            }
+        }
+
+        private static bool TryReadWarnings(
+            BinaryReader br,
+            MemoryStream ms,
+            int bodyLength,
+            out DungeonHazardWarningState[] warnings)
+        {
+            warnings = Array.Empty<DungeonHazardWarningState>();
+            int wCount = br.ReadInt32();
+            if (wCount < 0 || wCount > MaxRecordsPerFrame || ms.Position + (long)wCount * 68L > bodyLength)
+            {
+                return false;
+            }
+
+            if (wCount == 0)
+            {
+                return true;
+            }
+
+            warnings = new DungeonHazardWarningState[wCount];
+            for (int i = 0; i < wCount; i++)
+            {
+                warnings[i] = new DungeonHazardWarningState(
+                    ReadUtf8(br),
+                    br.ReadInt32(),
+                    br.ReadInt32(),
+                    br.ReadInt32(),
+                    br.ReadInt32(),
+                    br.ReadInt32(),
+                    br.ReadInt32(),
+                    br.ReadInt64(),
+                    br.ReadInt64(),
+                    br.ReadBoolean(),
+                    br.ReadSByte(),
+                    br.ReadBoolean(),
+                    br.ReadInt32(),
+                    br.ReadInt32(),
+                    br.ReadInt32(),
+                    br.ReadInt64());
+            }
+
+            return true;
         }
 
         private static void WriteUtf8(BinaryWriter bw, string value)
