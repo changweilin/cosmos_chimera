@@ -36,7 +36,7 @@ P1 and P2 can run in parallel (separate features).
 ## Now
 D0 is playable end-to-end. Remaining open work:
 
-- **草原遠景** — [第 45 輪遠山、林群與雲影](../open-questions.html#VP-TERRAIN-45)、[第 44 輪林緣與雙冠](../open-questions.html#VP-TERRAIN-44)、[第 43 輪冬季遠坡與側枝](../open-questions.html#VP-TERRAIN-43)、[第 42 輪向陽谷霧與柏樹剪影](../open-questions.html#VP-TERRAIN-42)、[第 41 輪谷霧與樹冠](../open-questions.html#VP-TERRAIN-41)、[第 40 輪](../open-questions.html#VP-TERRAIN-40)、[第 39 輪](../open-questions.html#VP-TERRAIN-39)待判讀。續查[近戰首次命中與長測 60 Hz 波動](terrain-41/README.md)。
+- **草原遠景** — [第 46 輪山體視差與枝葉](../open-questions.html#VP-TERRAIN-46)、[第 45 輪遠山、林群與雲影](../open-questions.html#VP-TERRAIN-45)、[第 44 輪林緣與雙冠](../open-questions.html#VP-TERRAIN-44)、[第 43 輪冬季遠坡與側枝](../open-questions.html#VP-TERRAIN-43)、[第 42 輪向陽谷霧與柏樹剪影](../open-questions.html#VP-TERRAIN-42)、[第 41 輪谷霧與樹冠](../open-questions.html#VP-TERRAIN-41)、[第 40 輪](../open-questions.html#VP-TERRAIN-40)、[第 39 輪](../open-questions.html#VP-TERRAIN-39)待判讀。續查[近戰首次命中與長測 60 Hz 波動](terrain-41/README.md)。
 
 - **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。V42 已完成 Desktop60 1080p 實景效能驗收（`✅`，`Logs/V42/perf-summary.md`）；V41 跟進已完成尖峰歸因與潛行標籤字形預載（`Logs/V41/summary.md`），待解 `V41-COLD-MESH-1`、`V41-FIRST-INPUT-1`、`V41-SIM-GC-1`、`V39-STEER-1`（見 `../tech-debt.md`）與跨面快取必審及 Steam Deck 800p 30／40 fps 實機驗收。
 

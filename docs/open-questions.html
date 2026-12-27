@@ -106,6 +106,25 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-46">
+  <header><a class="id" href="#VP-TERRAIN-46">VP-TERRAIN-46</a><span class="tag">山體視差與枝葉</span></header>
+  <p>翠綠星種子 1，左為第 45 輪，右為第 46 輪。點開橫移動畫，比較遠峰、前山和樹梢的相對位移。岩面明暗是否能看出山勢？葉脈是否搶眼？</p>
+  <p>固定朝向橫移 12 公尺，每 0.5 公尺擷取一幀，25 個位置原路往返播放。每版取樣期間暫停模擬，兩版的風動與植被載入時序可能略有差異。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-46/track.webp"><img src="roadmap/terrain-46/track.webp" alt="固定朝向橫移的山脊動畫對照">橫移動畫</a>
+    <a href="roadmap/terrain-46/ridge.jpg"><img src="roadmap/terrain-46/ridge.jpg" alt="遠峰岩面及樹線原尺寸對照">岩面與樹線</a>
+    <a href="roadmap/terrain-46/leaves.jpg"><img src="roadmap/terrain-46/leaves.jpg" alt="前景葉片的側脈對照">葉脈局部</a>
+    <a href="roadmap/terrain-46/forest.jpg"><img src="roadmap/terrain-46/forest.jpg" alt="春季溪谷與森林遠景對照">森林全景</a>
+  </div>
+  <details class="shot-fold"><summary>樹冠與季節對照</summary>
+    <div class="shots">
+      <a href="roadmap/terrain-46/birch.jpg"><img src="roadmap/terrain-46/birch.jpg" alt="左坡樹冠原尺寸對照">樹冠局部</a>
+      <a href="roadmap/terrain-46/winter.jpg"><img src="roadmap/terrain-46/winter.jpg" alt="冬季森林對照">冬季森林</a>
+      <a href="roadmap/terrain-46/meadow.jpg"><img src="roadmap/terrain-46/meadow.jpg" alt="春季草原對照">春季草原</a>
+      <a href="roadmap/terrain-46/cold.jpg"><img src="roadmap/terrain-46/cold.jpg" alt="冬季草原對照">冬季草原</a>
+    </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-45">
   <header><a class="id" href="#VP-TERRAIN-45">VP-TERRAIN-45</a><span class="tag">遠山、林群與雲影</span></header>
   <p>翠綠星種子 1。森林及草原左為改動前、右為第 45 輪，風動及載入時序可能略有差異。遠山和樹梢能否分開？疏密交界是否自然？雲影圖另以第 45 輪同幀、雲量 52% 比較，左關右開，請看溪谷兩側的明暗。</p>
@@ -240,6 +259,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-46':[
+    R('verdict','山體視差與枝葉',['保留新版','需調整','偏好原版']),
+    T('picks','視角、位置與原因','例：前山位移自然，右側岩面過亮'),
+  ],
   'VP-TERRAIN-45':[
     R('verdict','遠山、林群與雲影',['保留新版','需調整','偏好原版']),
     T('picks','視角、位置與原因','例：右側山脊與樹梢重疊，溪谷陰影太深'),

@@ -22,6 +22,17 @@ namespace Cosmimera.Bootstrap.Tests
             List<int> t, Vector3 origin, Quaternion rotation, float size) =>
             FarSceneryMeshes.Append(shape, v, n, c, a, t, origin, rotation, Vector3.one * size, Color.green, Color.red, Color.blue);
 
+        [TestCase(FarShape.Broadleaf)]
+        [TestCase(FarShape.Birch)]
+        public void Far_canopy_has_a_lower_bough_opposite_the_leader(FarShape shape)
+        {
+            var vertices = new List<Vector3>();
+            Append(shape, vertices, new List<Vector3>(), new List<Color32>(), new List<Vector3>(),
+                new List<int>(), Vector3.zero, Quaternion.identity, 1f);
+            Vector3 leader = vertices.Find(p => p.y > 0.99f);
+            Assert.That(vertices.Exists(p => p.y > 0.69f && p.y < 0.8f && p.x * leader.x < 0f), Is.True);
+        }
+
         [TestCase(0.41f, 0.15f, 0.35f, SceneryMeshes.WillowBoughSegments)]
         [TestCase(0.26f, -0.38f, 0.18f, SceneryMeshes.WillowTwigSegments)]
         public void Winter_willow_bends_gradually_over_the_crest(float reach, float lift, float rise, int segments)

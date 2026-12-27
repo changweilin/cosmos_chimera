@@ -839,6 +839,16 @@ namespace Cosmimera.Bootstrap.Tests
                 session.CaptureGroundForTests(path + "-vista.png", vista, 32f, 29f);
                 if (kind == "forest" && capturePlanet == "verdant_planet" && session.PlanetSeason == Season.Spring)
                 {
+                    // Translate the vista camera without tracking the player. No simulation ticks between poses.
+                    float3 player = session.PlayerPositionForTests;
+                    float3 forward = math.normalize(vista - math.dot(vista, playerUp) * playerUp);
+                    float3 right = math.normalize(math.cross(playerUp, forward));
+                    for (int frame = 0; frame <= 24; frame++)
+                    {
+                        float3 centre = player + right * ((frame - 12) * 0.5f);
+                        session.CapturePoseForTests($"{path}-track-{frame:D2}.png",
+                            centre - forward * 32f + playerUp * 29f, centre + forward * 32f, playerUp);
+                    }
                     // Hold the sky, wind and camera fixed. Only the cloud shadow changes between renders.
                     Vector4 original = Shader.GetGlobalVector("_CosmiCloud");
                     try

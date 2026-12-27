@@ -290,6 +290,12 @@ Shader "Cosmimera/ToonScenery"
                 float veinPixel = max(fwidth(i.leaf.x), 0.001);
                 float vein = 1.0 - smoothstep(0.0, 0.045 + veinPixel, abs(i.leaf.x));
                 albedo *= 1.0 + half3(0.21, 0.15, 0.045) * vein * saturate(1.0 - veinPixel * 5.0) * step(0.5, i.leaf.y);
+                // Sweep paired secondary veins toward the tip. Fade the pitch before it aliases in motion.
+                float branch = (i.leaf.y - 1.0 - abs(i.leaf.x) * 0.19) * 5.0;
+                float pitch = fwidth(branch);
+                float blade = step(0.5, i.leaf.y) * (1.0 - smoothstep(0.12, 0.38, pitch));
+                float ribs = 1.0 - smoothstep(0.025, 0.075 + pitch, abs(frac(branch + 0.5) - 0.5));
+                albedo *= 1.0 + blade * half3(0.16, 0.12, 0.035) * ribs * (1.0 - vein);
                 // Two flat brush tones (the terrain's own painterly patches, CosmiBiome.hlsl) instead of a gradient.
                 // Far meshes already carry per-crown colour. Keep their silhouettes quiet and skip
                 // both sub-metre noise fields on the entire far material.

@@ -185,41 +185,61 @@ Shader "Cosmimera/ToonSky"
                 return float2(1.0 - transmittance, lighting / max(0.001, 1.0 - transmittance));
             }
 
-            // Continuous bearings avoid a longitude seam. Sample two different belts on the
-            // sphere so the foothills slide past the high range as the observer travels.
+            half3 RidgeLight(float3 p, float3 side, float3 up, float3 bearing, float below, float detail)
+            {
+                // A broad slope faces the sun; narrower gullies run down that slope.
+                float grade = CosmiNoise(p + side * 0.19) - CosmiNoise(p - side * 0.19);
+                float fold = CosmiNoise(p * 6.5 + (side * (grade * 2.8 + 0.48) - up * 0.8) * (below * 34.0));
+                float3 normal = normalize(up * (0.46 + fold * 0.57) - bearing - side * (grade * 4.0 + (fold - 0.5) * 2.1));
+                float light = dot(normal, _CosmiSunDir.xyz);
+                float face = smoothstep(0.32, 0.48, light);
+                float rib = smoothstep(0.46, 0.61, fold + detail * 0.12);
+                float wash = 1.0 - smoothstep(0.015, 0.12, below);
+                return (face * (0.032 + 0.098 * rib) * _CosmiSunDisc.rgb
+                       - (1.0 - rib) * half3(0.056, 0.043, 0.022) * _CosmiSunDisc.a) * wash;
+            }
+
+            // The same tangent distance sets both the bearing shift and the drop when the eye rises.
             half3 DistantRanges(half3 sky, half3 horizon, float3 dir, float3 up, float e)
             {
                 float radius = _CosmiPlanet.w;
                 if (radius <= 0.0 || e > 0.24 || _CosmiUnderwater.x > 0.0) return sky;
                 float3 radial = _WorldSpaceCameraPos - _CosmiPlanet.xyz;
                 float ratio = saturate(radius * radius / max(dot(radial, radial), 1.0));
-                float altitude = e + sqrt(1.0 - ratio);
-                if (altitude > 0.24 || altitude < -0.06) return sky;
+                float height = length(radial) / radius - 1.0;
+                const float farDepth = 1.0, nearDepth = 0.46;
+                float farY = e + 0.251 + height / farDepth;
+                float nearY = e + 0.198 + height / nearDepth;
+                if (min(farY, nearY) > 0.24 || max(farY, nearY) < -0.08) return sky;
 
                 float3 tangent = dir - up * e;
                 float3 bearing = tangent * rsqrt(max(dot(tangent, tangent), 1e-6));
-                float3 farP = up * 7.0 + bearing * 5.0;
-                float3 nearP = up * 18.0 + bearing * 7.0;
+                float3 farP = (up + bearing * farDepth) * 5.0;
+                float3 nearP = (up + bearing * nearDepth) * 15.0;
                 float crest = CosmiFbm2(farP);
                 float spur = CosmiFbm2(nearP);
                 float rock = abs(CosmiNoise(farP * 9.7) - 0.5);
                 float high = 0.044 + 0.18 * crest * crest - 0.052 * rock;
                 float low = -0.008 + 0.15 * spur - 0.033 * abs(CosmiNoise(nearP * 8.1) - 0.5);
-                float air = smoothstep(-0.06, 0.02, altitude) * smoothstep(0.55, 0.94, ratio)
+                float air = smoothstep(0.55, 0.94, ratio)
                           * (1.0 - saturate(_CosmiVolTint.a)) * _CosmiSkyHorizon.a;
-                // Offset the ridge sample downhill so light breaks into slanted spurs below each summit.
                 float3 side = cross(up, bearing);
-                float sunSide = dot(side, _CosmiSunDir.xyz);
-                float relief = CosmiNoise(farP * 3.5 + side * (altitude * 12.0));
-                float face = smoothstep(0.48, 0.55, relief + sunSide * (0.5 - rock));
-                float shoulder = smoothstep(0.015, 0.112, altitude);
-                half3 blue = horizon * half3(0.36, 0.53, 0.75);
-                half3 distant = lerp(horizon, blue, 0.29 + 0.27 * shoulder);
-                distant += _CosmiSunDisc.rgb * (face * shoulder * 0.09);
-                half3 foothill = lerp(horizon, blue, 0.65 + 0.35 * shoulder);
-                foothill += _CosmiSunDisc.rgb * (0.07 * smoothstep(0.5, 0.56, spur - altitude + sunSide * 0.15));
-                sky = lerp(sky, distant, air * smoothstep(-0.0012, 0.0012, high - altitude));
-                return lerp(sky, foothill, air * smoothstep(-0.0008, 0.0008, low - altitude));
+                half3 blue = horizon * half3(0.31, 0.48, 0.72);
+                float farMask = smoothstep(-0.08, 0.015, farY) * smoothstep(-0.0014, 0.0014, high - farY);
+                float nearMask = smoothstep(-0.08, 0.015, nearY) * smoothstep(-0.001, 0.001, low - nearY);
+                UNITY_BRANCH if (farMask > 0.0 && air * nearMask < 1.0)
+                {
+                    half3 distant = lerp(horizon, blue, 0.36 + 0.26 * smoothstep(0.01, 0.12, farY));
+                    distant += RidgeLight(farP, side, up, bearing, high - farY, rock);
+                    sky = lerp(sky, distant, air * farMask);
+                }
+                UNITY_BRANCH if (nearMask > 0.0)
+                {
+                    half3 foothill = lerp(horizon, blue, 0.66 + 0.34 * smoothstep(0.0, 0.1, nearY));
+                    foothill += 0.68 * RidgeLight(nearP, side, up, bearing, low - nearY, spur);
+                    sky = lerp(sky, foothill, air * nearMask);
+                }
+                return sky;
             }
 
             half4 Frag(Varyings i) : SV_Target
