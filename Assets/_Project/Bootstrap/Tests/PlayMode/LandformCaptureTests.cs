@@ -837,6 +837,26 @@ namespace Cosmimera.Bootstrap.Tests
                 }
                 if (phase != DayPhase.Day) continue;
                 session.CaptureGroundForTests(path + "-vista.png", vista, 32f, 29f);
+                if (kind == "forest" && capturePlanet == "verdant_planet" && session.PlanetSeason == Season.Spring)
+                {
+                    // Hold the sky, wind and camera fixed. Only the cloud shadow changes between renders.
+                    Vector4 original = Shader.GetGlobalVector("_CosmiCloud");
+                    try
+                    {
+                        Vector4 cloud = original;
+                        cloud.x = 0.52f;
+                        cloud.y = 0f;
+                        Shader.SetGlobalVector("_CosmiCloud", cloud);
+                        session.CaptureGroundForTests(path + "-unshadowed.png", vista, 32f, 29f);
+                        cloud.y = original.y;
+                        Shader.SetGlobalVector("_CosmiCloud", cloud);
+                        session.CaptureGroundForTests(path + "-shadowed.png", vista, 32f, 29f);
+                    }
+                    finally
+                    {
+                        Shader.SetGlobalVector("_CosmiCloud", original);
+                    }
+                }
                 try
                 {
                     Shader.SetGlobalFloat("_CosmiGeoSurface", -1);

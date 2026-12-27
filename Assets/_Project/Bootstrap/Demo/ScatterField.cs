@@ -835,7 +835,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            Mesh mesh = MeshFor(look.Archetype, hash, look.Bare);
+            Mesh mesh = MeshFor(look.Archetype, hash, look.Bare, item.Direction);
             // Keep living trees' girth/height aligned with FarScenery; give rocks/flora/mushrooms subtle aspect variety.
             Vector3 scale;
             if (item.Shape == ScatterShape.Tree)
@@ -963,10 +963,16 @@ namespace Cosmimera.Bootstrap.Demo
             modelTransform.localRotation = Quaternion.Euler(tiltX, 0f, tiltZ);
         }
 
-        private Mesh MeshFor(SceneryArchetype archetype, uint hash, bool bare = false)
+        private Mesh MeshFor(SceneryArchetype archetype, uint hash, bool bare, float3 direction)
         {
             using var _ = MeshForMarker.Auto();
             int variant = (int)(hash % (uint)SceneryMeshes.VariantCount(archetype));
+            if (!bare && archetype is (SceneryArchetype.Broadleaf or SceneryArchetype.Birch or SceneryArchetype.Umbrella))
+            {
+                // Variants 0 and 4 leave the forest floor open. Thin the fringe without adding mesh variants.
+                if ((hash >> 24) / 255f > 0.18f + 0.82f * GroveDensity(direction))
+                    variant &= ~3;
+            }
             int id = (int)archetype * 32 + variant + (bare ? 2048 : 0);
             if (!_meshes.TryGetValue(id, out Mesh mesh))
             {
@@ -1033,11 +1039,20 @@ namespace Cosmimera.Bootstrap.Demo
             return m;
         }
 
+        internal static float GroveDensity(float3 direction)
+        {
+            // Sample across cube faces in planet space. Smaller lobes break up the edge of each grove.
+            // Classic noise stays continuous even on exact component ties along cube edges.
+            float cover = noise.cnoise(direction * 12f) + 0.42f * noise.cnoise(direction * 33f);
+            return math.smoothstep(-0.48f, 0.34f, cover);
+        }
+
         internal static float VisualGirth(in ScatterItem item)
         {
             float girth = 0.9f + ((Hash(item.CellKey) >> 8) & 0xFF) / 255f * 0.24f;
             return item.Shape == ScatterShape.Tree && item.Health > 0
-                ? girth * TreeVisualGirthFactor(item.Age, item.Health) : girth;
+                ? girth * TreeVisualGirthFactor(item.Age, item.Health) * math.lerp(0.82f, 1.36f, GroveDensity(item.Direction))
+                : girth;
         }
 
         // SplitMix64 finaliser: neighbouring cell keys must not pick neighbouring variants.
@@ -1173,7 +1188,7 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         uint hash = Hash(key);
                         Look look = Form(_looks[item.KindIndex], hash);
-                        MeshFor(look.Archetype, hash, look.Bare);
+                        MeshFor(look.Archetype, hash, look.Bare, item.Direction);
                     }
                 }
                 built++;

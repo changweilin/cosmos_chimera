@@ -15,6 +15,25 @@ namespace Cosmimera.Bootstrap.Tests
     // REQ: docs/design/destructibles.md (碰撞, 狀態保留) — the bridge between generation and the combat rule layer.
     public sealed class WorldObjectsTests
     {
+        [Test]
+        public void Grove_density_has_open_and_closed_patches_and_continuous_cube_edges()
+        {
+            int open = 0, closed = 0;
+            for (int i = -64; i <= 64; i++)
+            {
+                float3 edge = math.normalize(new float3(1f, 1f, i / 64f));
+                float density = ScatterField.GroveDensity(edge);
+                Assert.That(density, Is.InRange(0f, 1f));
+                Assert.That(ScatterField.GroveDensity(edge), Is.EqualTo(density));
+                float3 adjacent = math.normalize(edge + new float3(0.00001f, -0.00001f, 0f));
+                Assert.That(ScatterField.GroveDensity(adjacent), Is.EqualTo(density).Within(0.02f));
+                if (density < 0.2f) open++;
+                if (density > 0.8f) closed++;
+            }
+            Assert.That(open, Is.GreaterThan(5));
+            Assert.That(closed, Is.GreaterThan(5));
+        }
+
         private static readonly PlanetConfig Planet = new PlanetConfig(640f, float3.zero);
         private static readonly float3 VillageAt = new float3(0, 1, 0);
         private static readonly float3 RuinAt = math.normalize(new float3(1, 1, 0));

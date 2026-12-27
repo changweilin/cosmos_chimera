@@ -23,7 +23,6 @@ Shader "Cosmimera/ToonSky"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "CosmiAtmosphere.hlsl"
 
-            float4 _CosmiSunDir;   // xyz = toward the sun (unit); zero outside a run → fall back to the main light
             float4 _CosmiMoon;     // xyz = toward the moon (unit), w = angular radius (rad; 0 = no moon)
             float _CosmiMoonLook;  // SkyBody: 1 = cradle star, 2 = mother planet, 3 + tint = rocky moon (Q-A39)
             float4 _CosmiMoonB;    // a second rocky moon, same layout (w = 0: none)
@@ -186,6 +185,43 @@ Shader "Cosmimera/ToonSky"
                 return float2(1.0 - transmittance, lighting / max(0.001, 1.0 - transmittance));
             }
 
+            // Continuous bearings avoid a longitude seam. Sample two different belts on the
+            // sphere so the foothills slide past the high range as the observer travels.
+            half3 DistantRanges(half3 sky, half3 horizon, float3 dir, float3 up, float e)
+            {
+                float radius = _CosmiPlanet.w;
+                if (radius <= 0.0 || e > 0.24 || _CosmiUnderwater.x > 0.0) return sky;
+                float3 radial = _WorldSpaceCameraPos - _CosmiPlanet.xyz;
+                float ratio = saturate(radius * radius / max(dot(radial, radial), 1.0));
+                float altitude = e + sqrt(1.0 - ratio);
+                if (altitude > 0.24 || altitude < -0.06) return sky;
+
+                float3 tangent = dir - up * e;
+                float3 bearing = tangent * rsqrt(max(dot(tangent, tangent), 1e-6));
+                float3 farP = up * 7.0 + bearing * 5.0;
+                float3 nearP = up * 18.0 + bearing * 7.0;
+                float crest = CosmiFbm2(farP);
+                float spur = CosmiFbm2(nearP);
+                float rock = abs(CosmiNoise(farP * 9.7) - 0.5);
+                float high = 0.044 + 0.18 * crest * crest - 0.052 * rock;
+                float low = -0.008 + 0.15 * spur - 0.033 * abs(CosmiNoise(nearP * 8.1) - 0.5);
+                float air = smoothstep(-0.06, 0.02, altitude) * smoothstep(0.55, 0.94, ratio)
+                          * (1.0 - saturate(_CosmiVolTint.a)) * _CosmiSkyHorizon.a;
+                // Offset the ridge sample downhill so light breaks into slanted spurs below each summit.
+                float3 side = cross(up, bearing);
+                float sunSide = dot(side, _CosmiSunDir.xyz);
+                float relief = CosmiNoise(farP * 3.5 + side * (altitude * 12.0));
+                float face = smoothstep(0.48, 0.55, relief + sunSide * (0.5 - rock));
+                float shoulder = smoothstep(0.015, 0.112, altitude);
+                half3 blue = horizon * half3(0.36, 0.53, 0.75);
+                half3 distant = lerp(horizon, blue, 0.29 + 0.27 * shoulder);
+                distant += _CosmiSunDisc.rgb * (face * shoulder * 0.09);
+                half3 foothill = lerp(horizon, blue, 0.65 + 0.35 * shoulder);
+                foothill += _CosmiSunDisc.rgb * (0.07 * smoothstep(0.5, 0.56, spur - altitude + sunSide * 0.15));
+                sky = lerp(sky, distant, air * smoothstep(-0.0012, 0.0012, high - altitude));
+                return lerp(sky, foothill, air * smoothstep(-0.0008, 0.0008, low - altitude));
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 dir = normalize(i.dir);
@@ -209,10 +245,7 @@ Shader "Cosmimera/ToonSky"
                 float cloudD = 0.0;
                 if (e > 0.0 && _CosmiPlanet.w > 0.0)
                 {
-                    // Where this view ray meets the cloud deck (height `cell`·0.6 above the camera), as a surface
-                    // direction — the same lookup CosmiCloudLight makes from the ground.
-                    float deck = max(_CosmiCloud.w, 1.0) * 0.6;
-                    float3 hit = _WorldSpaceCameraPos + dir * (deck / (e + 0.06));
+                    float3 hit = CosmiCloudHit(_WorldSpaceCameraPos, dir);
                     float3 hitUp = CosmiUp(hit);
                     float d = CosmiCloudDensity(hitUp);
                     // High crowns project above the base silhouette, but only grow over dense cells.
@@ -296,6 +329,7 @@ Shader "Cosmimera/ToonSky"
                     visibility *= smoothstep(0.0, 0.13, dot(up, sun)) * _CosmiAfterRain;
                     col += spectrum * visibility * (0.33 - 0.12 * cloudD);
                 }
+                col = DistantRanges(col, horizon, dir, up, e);
                 col = SilentCanopyArcs(dir, up, e, cloudD, col);
                 return half4(CosmiPrecipitation(col, dir, 1e5), 1);
             }

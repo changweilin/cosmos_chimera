@@ -802,8 +802,7 @@ Shader "Cosmimera/ToonTerrain"
                     float grazing = 1.0 - saturate(dot(normal, view));
                     float fresnel = 0.12 + 0.68 * grazing * grazing * grazing;
                     half3 sky = lerp(_CosmiSkyHorizon.rgb, _CosmiSkyZenith.rgb, sqrt(elevation));
-                    float deck = max(1.0, _CosmiCloud.w) * 0.6;
-                    float3 hit = i.positionWS + reflected * (deck / (elevation + 0.06));
+                    float3 hit = CosmiCloudHit(i.positionWS, reflected);
                     float cloud = CosmiCloudDensity(CosmiUp(hit)) * smoothstep(0.015, 0.12, elevation);
                     sky = lerp(sky, _CosmiSkyHorizon.rgb * 0.55 + _CosmiSunColor.rgb * 0.65, cloud);
                     float glint = pow(saturate(dot(reflected, light.direction)), 144.0);

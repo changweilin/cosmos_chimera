@@ -106,6 +106,24 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-45">
+  <header><a class="id" href="#VP-TERRAIN-45">VP-TERRAIN-45</a><span class="tag">遠山、林群與雲影</span></header>
+  <p>翠綠星種子 1。森林及草原左為改動前、右為第 45 輪，風動及載入時序可能略有差異。遠山和樹梢能否分開？疏密交界是否自然？雲影圖另以第 45 輪同幀、雲量 52% 比較，左關右開，請看溪谷兩側的明暗。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-45/forest.jpg"><img src="roadmap/terrain-45/forest.jpg" alt="春季森林全景對照">森林全景</a>
+    <a href="roadmap/terrain-45/ridge.jpg"><img src="roadmap/terrain-45/ridge.jpg" alt="山線與樹梢原尺寸對照">遠山局部</a>
+    <a href="roadmap/terrain-45/floor.jpg"><img src="roadmap/terrain-45/floor.jpg" alt="近景林下空隙對照">林緣局部</a>
+    <a href="roadmap/terrain-45/cloud.jpg"><img src="roadmap/terrain-45/cloud.jpg" alt="雲影關閉與開啟">雲影開關</a>
+  </div>
+  <details class="shot-fold"><summary>秋冬森林與草原</summary>
+    <div class="shots">
+      <a href="roadmap/terrain-45/autumn.jpg"><img src="roadmap/terrain-45/autumn.jpg" alt="秋季林群對照">秋季森林</a>
+      <a href="roadmap/terrain-45/winter.jpg"><img src="roadmap/terrain-45/winter.jpg" alt="冬季山脊對照">冬季森林</a>
+      <a href="roadmap/terrain-45/meadow.jpg"><img src="roadmap/terrain-45/meadow.jpg" alt="春季草原對照">春季草原</a>
+      <a href="roadmap/terrain-45/cold.jpg"><img src="roadmap/terrain-45/cold.jpg" alt="冬季草坡對照">冬季草原</a>
+    </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-44">
   <header><a class="id" href="#VP-TERRAIN-44">VP-TERRAIN-44</a><span class="tag">林緣葉叢與遠景雙冠</span></header>
   <p>翠綠星種子 1，左為第 43 輪，右為第 44 輪。樹下葉叢和空隙是否自然？遠處樹冠能否分出前後排？冬季草坡是否仍清楚？風動與植被載入時序可能略有差異。</p>
@@ -222,6 +240,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-45':[
+    R('verdict','遠山、林群與雲影',['保留新版','需調整','偏好原版']),
+    T('picks','視角、位置與原因','例：右側山脊與樹梢重疊，溪谷陰影太深'),
+  ],
   'VP-TERRAIN-44':[
     R('verdict','林緣葉叢與遠景雙冠',['保留新版','需調整','偏好原版']),
     T('picks','地貌、位置與原因','例：林間空地合適，右側遠坡樹冠太密'),

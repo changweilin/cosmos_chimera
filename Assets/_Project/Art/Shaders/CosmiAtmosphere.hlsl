@@ -12,6 +12,7 @@ float4 _CosmiPoleAxis;    // xyz = spin axis (wind blows east around it)
 float4 _CosmiSkyHorizon;  // rgb = sky colour at the horizon (== fog colour), a = haze strength
 float4 _CosmiSkyZenith;   // rgb = sky colour overhead
 float4 _CosmiSunColor;    // key light (may be the moon)
+float4 _CosmiSunDir;      // unit vector towards the sun, zero outside a run
 float4 _CosmiSunDisc;     // rgb = sun disc tint × daylight, a = daylight
 float4 _CosmiSkyMotion;   // cloud phase, gust phase, cloud samples, driver active
 float4 _CosmiCloud;       // x = coverage 0..1, y = shadow strength, z = drift speed, w = cloud cell size (m)
@@ -279,6 +280,16 @@ float CosmiCloudDensity(float3 up)
         : d;
 }
 
+// Intersect the same spherical cloud base from the eye, a puddle or a sunlit slope.
+float3 CosmiCloudHit(float3 origin, float3 ray)
+{
+    float3 radial = origin - _CosmiPlanet.xyz;
+    float shell = _CosmiPlanet.w + max(_CosmiCloud.w, 1.0) * 0.6;
+    float along = dot(radial, ray);
+    float gap = max(0.0, shell * shell - dot(radial, radial));
+    return origin + ray * (sqrt(along * along + gap) - along);
+}
+
 // Sunlight left after drifting cloud shadow, 1 = clear. 1 everywhere when no planet is driven.
 float CosmiCloudLight(float3 positionWS)
 {
@@ -287,7 +298,11 @@ float CosmiCloudLight(float3 positionWS)
         return 1.0;
     }
 
-    return 1.0 - CosmiCloudDensity(CosmiUp(positionWS)) * _CosmiCloud.y;
+    float3 sun = _CosmiSunDir.xyz;
+    float3 hit = CosmiCloudHit(positionWS, sun);
+    float belowDeck = saturate((_CosmiPlanet.w + max(_CosmiCloud.w, 1.0) * 0.6
+                              - length(positionWS - _CosmiPlanet.xyz)) * 0.25);
+    return 1.0 - CosmiCloudDensity(CosmiUp(hit)) * _CosmiCloud.y * belowDeck;
 }
 
 // Local forest-floor tangent map shared by terrain, grass, scenery props, and volumetric mist.

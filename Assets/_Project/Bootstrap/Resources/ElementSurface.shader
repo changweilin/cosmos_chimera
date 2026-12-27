@@ -111,8 +111,7 @@ Shader "Cosmimera/ElementSurface"
                     if (_CosmiPlanet.w > 0.0 && _CosmiCloud.x > 0.0)
                     {
                         float3 ray = reflect(-view, up);
-                        float deck = max(_CosmiCloud.w, 1.0) * 0.6;
-                        float3 hit = TransformObjectToWorld(i.local) + ray * (deck / (1.06 - grazing + wave * 0.035));
+                        float3 hit = CosmiCloudHit(TransformObjectToWorld(i.local), ray);
                         float cover = CosmiCloudDensity(CosmiUp(hit));
                         sky = lerp(sky, _CosmiSkyHorizon.rgb * half3(0.34, 0.48, 0.69), cover * rain);
                         sky += _CosmiSunColor.rgb * cover * (1.0 - rain) * 0.25;
