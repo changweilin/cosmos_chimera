@@ -106,6 +106,23 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-47">
+  <header><a class="id" href="#VP-TERRAIN-47">VP-TERRAIN-47</a><span class="tag">岩層、林深與雲影</span></header>
+  <p>翠綠星種子 1，左為本輪修改前，右為第 47 輪。看主峰岩層是否順著坡向、林下暗部能否分出前後排，以及溪岸雲影是否平順。</p>
+  <p>雲影動畫固定鏡位與風，只推進雲層相位。橫移動畫固定朝向移動 12 公尺。兩組各取 25 幀往返播放，速度供比較用。兩次載入的植被可能略有差異。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-47/ridge.jpg"><img src="roadmap/terrain-47/ridge.jpg" alt="主峰與前山岩層比較">山脊岩層</a>
+    <a href="roadmap/terrain-47/grove.jpg"><img src="roadmap/terrain-47/grove.jpg" alt="左坡林下陰影比較">林帶縱深</a>
+    <a href="roadmap/terrain-47/drift.webp"><img src="roadmap/terrain-47/drift.webp" alt="定鏡雲影掃過溪岸">雲影動畫</a>
+    <a href="roadmap/terrain-47/forest.jpg"><img src="roadmap/terrain-47/forest.jpg" alt="春季溪谷全景比較">森林全景</a>
+  </div>
+  <details class="shot-fold"><summary>移動與冬季</summary>
+    <div class="shots">
+      <a href="roadmap/terrain-47/track.webp"><img src="roadmap/terrain-47/track.webp" alt="橫移時的山脊紋理">橫移動畫</a>
+      <a href="roadmap/terrain-47/winter.jpg"><img src="roadmap/terrain-47/winter.jpg" alt="冬季林帶與山勢">冬季全景</a>
+    </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-46">
   <header><a class="id" href="#VP-TERRAIN-46">VP-TERRAIN-46</a><span class="tag">山體視差與枝葉</span></header>
   <p>翠綠星種子 1，左為第 45 輪，右為第 46 輪。點開橫移動畫，比較遠峰、前山和樹梢的相對位移。岩面明暗是否能看出山勢？葉脈是否搶眼？</p>
@@ -259,6 +276,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-47':[
+    R('verdict','岩層、林深與雲影',['保留新版','需調整','偏好原版']),
+    T('picks','視角、位置與原因','例：主峰岩層太密，溪岸陰影自然'),
+  ],
   'VP-TERRAIN-46':[
     R('verdict','山體視差與枝葉',['保留新版','需調整','偏好原版']),
     T('picks','視角、位置與原因','例：前山位移自然，右側岩面過亮'),

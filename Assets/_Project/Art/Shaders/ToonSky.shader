@@ -185,18 +185,26 @@ Shader "Cosmimera/ToonSky"
                 return float2(1.0 - transmittance, lighting / max(0.001, 1.0 - transmittance));
             }
 
-            half3 RidgeLight(float3 p, float3 side, float3 up, float3 bearing, float below, float detail)
+            half3 RidgeLight(float3 p, float3 side, float3 up, float3 bearing, float below, float elevation, float detail)
             {
                 // A broad slope faces the sun; narrower gullies run down that slope.
                 float grade = CosmiNoise(p + side * 0.19) - CosmiNoise(p - side * 0.19);
                 float fold = CosmiNoise(p * 6.5 + (side * (grade * 2.8 + 0.48) - up * 0.8) * (below * 34.0));
-                float3 normal = normalize(up * (0.46 + fold * 0.57) - bearing - side * (grade * 4.0 + (fold - 0.5) * 2.1));
+                // Fractures follow the slope, while tilted beds cut across adjoining gullies.
+                float joint = CosmiNoise(p * 29.0 + (up - side * grade) * (elevation * 54.0));
+                float bed = CosmiNoise(p * 8.0 + up * (elevation * 132.0 + grade * 3.2 + joint * 0.7));
+                float shelf = smoothstep(0.54, 0.78, bed) * smoothstep(0.25, 0.60, fold);
+                float slab = smoothstep(0.38, 0.62, joint + 0.32 * (fold - 0.5));
+                float3 normal = normalize(up * (0.38 + fold * 0.57 + shelf * slab * 0.28)
+                    - bearing - side * (grade * 4.0 + (fold - 0.5) * 2.1 + (slab - 0.5) * 0.82));
                 float light = dot(normal, _CosmiSunDir.xyz);
                 float face = smoothstep(0.32, 0.48, light);
                 float rib = smoothstep(0.46, 0.61, fold + detail * 0.12);
                 float wash = 1.0 - smoothstep(0.015, 0.12, below);
-                return (face * (0.032 + 0.098 * rib) * _CosmiSunDisc.rgb
-                       - (1.0 - rib) * half3(0.056, 0.043, 0.022) * _CosmiSunDisc.a) * wash;
+                float seam = (1.0 - slab) * (0.32 + 0.68 * shelf);
+                float sun = face * (0.022 + 0.088 * rib + 0.056 * slab + 0.062 * shelf * slab);
+                return (sun * _CosmiSunDisc.rgb - (1.0 - rib + seam * 1.4)
+                        * half3(0.065, 0.052, 0.031) * _CosmiSunDisc.a) * wash;
             }
 
             // The same tangent distance sets both the bearing shift and the drop when the eye rises.
@@ -230,13 +238,13 @@ Shader "Cosmimera/ToonSky"
                 UNITY_BRANCH if (farMask > 0.0 && air * nearMask < 1.0)
                 {
                     half3 distant = lerp(horizon, blue, 0.36 + 0.26 * smoothstep(0.01, 0.12, farY));
-                    distant += RidgeLight(farP, side, up, bearing, high - farY, rock);
+                    distant += RidgeLight(farP, side, up, bearing, high - farY, farY, rock);
                     sky = lerp(sky, distant, air * farMask);
                 }
                 UNITY_BRANCH if (nearMask > 0.0)
                 {
                     half3 foothill = lerp(horizon, blue, 0.66 + 0.34 * smoothstep(0.0, 0.1, nearY));
-                    foothill += 0.68 * RidgeLight(nearP, side, up, bearing, low - nearY, spur);
+                    foothill += 0.68 * RidgeLight(nearP, side, up, bearing, low - nearY, nearY, spur);
                     sky = lerp(sky, foothill, air * nearMask);
                 }
                 return sky;

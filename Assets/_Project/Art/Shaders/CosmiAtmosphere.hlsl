@@ -394,10 +394,11 @@ half3 CosmiSaturate(half3 c, float k)
 // P1-20 cel model shared by every lit scenery shader (and the grass, which has no normal of its own: pass up as n).
 // Cost is a handful of ALU on top of the original ramp; no texture, no pass. With _CosmiStyle zero it reduces to the
 // original `albedo * lerp(shade, light, ramp) + albedo * ambient * 0.25`.
-half3 CosmiCel(half3 albedo, float3 normalWS, float3 up, float lambert, float bands, half3 shadowTint, half3 lightColor,
+half3 CosmiCel(half3 albedo, float3 normalWS, float3 up, float lambert, float cloudLight, float bands, half3 shadowTint, half3 lightColor,
     half3 ambient)
 {
-    float ramp = CosmiRamp(lambert, bands);
+    // Quantise the face, then attenuate direct sun continuously across the cloud penumbra.
+    float ramp = CosmiRamp(lambert, bands) * cloudLight;
     half3 shade = lerp(shadowTint * 0.6, shadowTint * 0.8 + _CosmiSkyZenith.rgb * 0.08, _CosmiSkyHorizon.a);
     // Anime shadows are a colour, not a darker grey: take the sky's hue at the shade's own brightness.
     half3 sky = _CosmiSkyZenith.rgb + 1e-3;
@@ -406,7 +407,7 @@ half3 CosmiCel(half3 albedo, float3 normalWS, float3 up, float lambert, float ba
     half3 shadowAlbedo = CosmiSaturate(albedo, 1.0 + 0.35 * _CosmiStyle.w);
     half3 c = lerp(shadowAlbedo * shade, albedo * lightColor, ramp) + albedo * ambient * 0.25;
     // Warm, saturated line where the first band turns off (the 'skin terminator' of cel painting); daylight only.
-    float t = saturate(1.0 - abs(lambert * bands - 0.5) * 4.0);
+    float t = saturate(1.0 - abs(lambert * bands - 0.5) * 4.0) * cloudLight;
     c += CosmiSaturate(albedo, 1.6) * lightColor * half3(1.0, 0.55, 0.35) * (t * 0.22 * _CosmiStyle.z * _CosmiSunColor.a);
     // Two-tone fill: sky colour from above, a warm ground bounce from below, instead of one flat ambient.
     float h = dot(normalWS, up) * 0.5 + 0.5;
@@ -454,9 +455,9 @@ float CosmiCaustics(float3 positionWS, float3 normalWS)
 half3 CosmiToonLit(half3 albedo, float3 normalWS, float3 positionWS, half3 lightColor, float3 lightDir, float shadow,
     float cloudLight, half3 shadowTint, float bands, half3 ambient)
 {
-    float lambert = saturate(dot(normalWS, lightDir)) * shadow * cloudLight;
+    float lambert = saturate(dot(normalWS, lightDir)) * shadow;
     float3 up = _CosmiPlanet.w > 0.0 ? CosmiUp(positionWS) : normalWS;
-    return CosmiCel(albedo, normalWS, up, lambert, bands, shadowTint, lightColor, ambient)
+    return CosmiCel(albedo, normalWS, up, lambert, cloudLight, bands, shadowTint, lightColor, ambient)
         + lightColor * (CosmiCaustics(positionWS, normalWS) * 0.55 * shadow * cloudLight); // focused sun only: none under cloud shadow
 }
 
@@ -585,8 +586,9 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
     float visibility = step(1.0, radius) * (1.0 - _CosmiUnderwater.x) * dayVis * _CosmiSkyHorizon.a;
     // Dry winter air opens up the ridge above the mist. Keep weather extinction,
     // night and submerged views independent of the seasonal palette.
-    float winter = _CosmiSeason.w * saturate(_CosmiSunDisc.a) * visibility
-                 * (1.0 - saturate(_CosmiVolTint.a + dot(_CosmiWeatherActive.xyz, float3(1, 1, 1))));
+    float clearDay = saturate(_CosmiSunDisc.a) * visibility
+                   * (1.0 - saturate(_CosmiVolTint.a + dot(_CosmiWeatherActive.xyz, float3(1, 1, 1))));
+    float winter = _CosmiSeason.w * clearDay;
     float depth = (0.24 * bank + farAir * (0.15 + 0.12 * basin)) * visibility;
     depth *= 1.0 - winter * (0.72 - 0.50 * basin);
     // Hold the middle treeline in front of the last ridge. Retain the valley bank
@@ -612,6 +614,9 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
 #if defined(FOG_LINEAR)
     // Bow the middle of the linear ramp without moving either visibility limit.
     transmission += transmission * (1.0 - transmission) * winter * (0.88 - 0.48 * basin);
+    // Open a clear sightline to the wooded shoulder while leaving low river mist and the last ridge intact.
+    float shoulder = middle * (1.0 - 0.72 * basin) * (1.0 - _CosmiSeason.w);
+    transmission += transmission * (1.0 - transmission) * shoulder * clearDay * 0.84;
 #endif
     color = lerp(fogColor, color, transmission);
 #endif

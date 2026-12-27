@@ -268,7 +268,15 @@ Shader "Cosmimera/ToonScenery"
                 // Apply only a gentle daylight-scaled value compression toward the horizon.
                 if (_FarFade.y > 0.0)
                 {
-                    float range = distance(TransformObjectToWorld(i.anchor), _WorldSpaceCameraPos);
+                    float3 anchor = TransformObjectToWorld(i.anchor);
+                    float range = distance(anchor, _WorldSpaceCameraPos);
+                    // Share a cool understory across neighbouring silhouettes. Keep exposed tips clear.
+                    float height = dot(ws - anchor, SafeNormalize(anchor - _CosmiPlanet.xyz));
+                    float grove = CosmiNoise(anchor * 0.055);
+                    float shelter = 1.0 - smoothstep(0.6, 2.5 + grove * 5.0, height);
+                    float daylight = _CosmiSkyHorizon.a * saturate(_CosmiSunDisc.a) * (1.0 - _CosmiSeason.w * 0.65);
+                    o.color.rgb *= lerp(half3(1, 1, 1), half3(0.38, 0.54, 0.72),
+                        daylight * (shelter * 0.78 + grove * 0.22));
                     float depth = smoothstep(_FarFade.y, _FarFade.w, range) * _CosmiSkyHorizon.a * saturate(_CosmiSunDisc.a);
                     o.color.rgb = lerp(o.color.rgb, _CosmiSkyHorizon.rgb, depth * 0.06);
                 }

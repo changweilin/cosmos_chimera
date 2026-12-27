@@ -851,6 +851,7 @@ namespace Cosmimera.Bootstrap.Tests
                     }
                     // Hold the sky, wind and camera fixed. Only the cloud shadow changes between renders.
                     Vector4 original = Shader.GetGlobalVector("_CosmiCloud");
+                    Vector4 motion = Shader.GetGlobalVector("_CosmiSkyMotion");
                     try
                     {
                         Vector4 cloud = original;
@@ -861,10 +862,19 @@ namespace Cosmimera.Bootstrap.Tests
                         cloud.y = original.y;
                         Shader.SetGlobalVector("_CosmiCloud", cloud);
                         session.CaptureGroundForTests(path + "-shadowed.png", vista, 32f, 29f);
+                        // Sweep only cloud phase, independent of simulation and render frame rate.
+                        for (int frame = 0; frame <= 24; frame++)
+                        {
+                            Vector4 phaseSample = motion;
+                            phaseSample.x += frame * 0.025f;
+                            Shader.SetGlobalVector("_CosmiSkyMotion", phaseSample);
+                            session.CaptureGroundForTests($"{path}-drift-{frame:D2}.png", vista, 32f, 29f);
+                        }
                     }
                     finally
                     {
                         Shader.SetGlobalVector("_CosmiCloud", original);
+                        Shader.SetGlobalVector("_CosmiSkyMotion", motion);
                     }
                 }
                 try

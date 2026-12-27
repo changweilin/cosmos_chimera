@@ -329,8 +329,8 @@ Shader "Cosmimera/ToonGrass"
                 float shadowAtten = light.shadowAttenuation;
                 // V16: Share terrain's shadow-aware contact fusion so grass bases and forest floor never double-crush.
                 half3 albedo = CosmiFloorShadowBlend(i.albedo, i.floorMask.xy, shadowAtten);
-                float lambert = saturate(dot(up, light.direction)) * shadowAtten * i.upAndCloud.w;
-                half3 lit = CosmiCel(albedo, up, up, lambert, _Bands, _Shadow.rgb, light.color, i.sh);
+                float lambert = saturate(dot(up, light.direction)) * shadowAtten;
+                half3 lit = CosmiCel(albedo, up, up, lambert, i.upAndCloud.w, _Bands, _Shadow.rgb, light.color, i.sh);
 
                 // V15: Backlit blade translucency (warm in daylight, cool in moonlight, zero under snow).
                 if (i.fogAndTip.y > 0.01)
