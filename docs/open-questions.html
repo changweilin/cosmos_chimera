@@ -106,6 +106,22 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-40">
+  <header><a class="id" href="#VP-TERRAIN-40">VP-TERRAIN-40</a><span class="tag">遠坡大氣與樹冠剪影</span></header>
+  <p>左為第 39 輪，右為第 40 輪。沿河道看向山脊時，中坡和遠坡能否分開？針葉與闊葉樹輪廓是否容易辨認？</p>
+  <div class="shots">
+    <a href="roadmap/terrain-40/verdant.jpg"><img src="roadmap/terrain-40/verdant.jpg" alt="翠綠星草原春季">翠綠星春季</a>
+    <a href="roadmap/terrain-40/crowns.jpg"><img src="roadmap/terrain-40/crowns.jpg" alt="翠綠星山脊原尺寸裁切">樹冠原尺寸</a>
+    <a href="roadmap/terrain-40/lava.jpg"><img src="roadmap/terrain-40/lava.jpg" alt="熔岩星草原遠坡">熔岩星</a>
+  </div>
+  <details class="shot-fold"><summary>冬景與低光照</summary>
+    <div class="shots">
+      <a href="roadmap/terrain-40/winter.jpg"><img src="roadmap/terrain-40/winter.jpg" alt="翠綠星冬季遠坡">冬季遠坡</a>
+      <a href="roadmap/terrain-40/dusk.jpg"><img src="roadmap/terrain-40/dusk.jpg" alt="翠綠星秋季黃昏">秋季黃昏</a>
+    </div>
+  </details>
+</article>
+
 <article id="VP-TERRAIN-39">
   <header><a class="id" href="#VP-TERRAIN-39">VP-TERRAIN-39</a><span class="tag">九星草原遠坡</span></header>
   <p>左為第 38 輪，右為第 39 輪。遠坡成片的草色能否襯出河道和樹影？哪些星球的遠景變得太平或仍有碎斑？</p>
@@ -150,6 +166,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-40':[
+    R('verdict','遠坡大氣與樹冠剪影',['保留新版','需調整','偏好原版']),
+    T('picks','星球、鏡位與原因','例：翠綠星山脊的樹影太淡'),
+  ],
   'VP-TERRAIN-39':[
     R('verdict','草原遠景層次',['保留新版','需調整','偏好原版']),
     T('picks','星球、鏡位與原因','例：日耀星近河岸的色塊太亮'),

@@ -297,6 +297,20 @@ namespace Cosmimera.Bootstrap.Demo
                     yield return new WaitForFixedUpdate();
                 }
 
+                // Staged cross-planet jumps otherwise leave companions fighting at the landing site.
+                if (grassland)
+                {
+                    session.enabled = false;
+                    try
+                    {
+                        session.RepositionPartyForTests(route.dir);
+                    }
+                    finally
+                    {
+                        session.enabled = true;
+                    }
+                }
+
                 if (route.storm)
                 {
                     var vals = new int[WeatherField.AttrCount];
@@ -332,6 +346,12 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         if (LandformSynth.KindOf(session.TemplatesForTests.StampIds[routeStamp]) != kind)
                             throw new System.InvalidOperationException("Grassland route does not match live terrain");
+                        foreach (int allyId in session.ActiveUnitsForTests)
+                        {
+                            var ally = session.UnitForTests(allyId);
+                            if (!ally.Fielded || math.distance(ally.Position, session.PlayerPositionForTests) > Encounter.DisengageRadiusM)
+                                throw new System.InvalidOperationException($"Party unit {allyId} missing from grassland start");
+                        }
                         var grass = session.GrassFieldForTests;
                         Debug.Log($"Grassland {planetId} seed={routeSeed} stamp={routeStamp} clumps={(grass ? grass.InstanceCount : 0)} season={session.PlanetSeason}");
                     }

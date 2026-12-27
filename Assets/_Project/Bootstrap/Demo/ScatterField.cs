@@ -474,6 +474,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly HashSet<long> _wanted = new HashSet<long>();
         private readonly List<long> _stale = new List<long>();
         private readonly Queue<long> _pending = new Queue<long>();
+        private readonly Queue<long> _warmCanopy = new Queue<long>();
         // Items handed to ObjectPhysics (woken rigidbodies) or explicitly removed: never rebuilt as ghosts.
         private readonly HashSet<long> _detached = new HashSet<long>();
         private readonly HashSet<long> _removed = new HashSet<long>();
@@ -581,6 +582,7 @@ namespace Cosmimera.Bootstrap.Demo
             _configured = true;
             _initialized = false;
             _pending.Clear();
+            _warmCanopy.Clear();
             _lastFocus = new float3(float.NaN);
             _nextRefresh = 0f;
         }
@@ -1059,6 +1061,7 @@ namespace Cosmimera.Bootstrap.Demo
             float3 focus = _focus();
             if (!_initialized)
             {
+                QueueLandingCanopy(focus);
                 _lastFocus = focus;
                 _nextRefresh = Time.time + RefreshSeconds;
                 Refresh(focus);
@@ -1073,6 +1076,8 @@ namespace Cosmimera.Bootstrap.Demo
             bool moved = !math.isfinite(travel) || travel > RefreshMoveM;
             if (moved)
             {
+                _warmCanopy.Clear();
+                if (travel > RadiusM) QueueLandingCanopy(focus);
                 _lastFocus = focus;
                 BeginRefresh(focus);
             }
@@ -1087,6 +1092,15 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         private void OnDisable() => _floor?.Release();
+
+        // Only after landing or teleporting. BeginRefresh immediately replaces this scratch
+        // disc with the live one, so no extra colliders or near/far visibility changes occur.
+        private void QueueLandingCanopy(float3 focus)
+        {
+            _planner.CollectCells(_config.ToDirection(focus), RadiusM + 4f * RefreshMoveM, _wanted);
+            foreach (long key in _wanted)
+                if (!_planner.IsUnderstoryKey(key)) _warmCanopy.Enqueue(key);
+        }
 
         private void BeginRefresh(float3 focus)
         {
@@ -1131,7 +1145,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void DrainPending()
         {
             using var _ = DrainPendingMarker.Auto();
-            if (_staleDestroyedThisFrame || _pending.Count == 0)
+            if (_staleDestroyedThisFrame || (_pending.Count == 0 && _warmCanopy.Count == 0))
             {
                 return;
             }
@@ -1139,15 +1153,26 @@ namespace Cosmimera.Bootstrap.Demo
             int built = 0;
             int meshesBefore = _meshes.Count;
             _drainWatch.Restart();
-            while (built < BuildCellsPerFrame && _pending.Count > 0)
+            while (built < BuildCellsPerFrame && (_pending.Count > 0 || _warmCanopy.Count > 0))
             {
-                long key = _pending.Dequeue();
-                if (!_wanted.Contains(key) || _live.ContainsKey(key))
+                if (_pending.Count > 0)
                 {
-                    continue;
+                    long key = _pending.Dequeue();
+                    if (!_wanted.Contains(key) || _live.ContainsKey(key)) continue;
+                    BuildCell(key);
                 }
-
-                BuildCell(key);
+                else
+                {
+                    long key = _warmCanopy.Dequeue();
+                    if (!_wanted.Contains(key) && _planner.TryGetItem(key, out ScatterItem item) &&
+                        item.Shape == ScatterShape.Tree && !_removed.Contains(key) && !_detached.Contains(key) &&
+                        (_isDestroyed == null || !_isDestroyed(key)))
+                    {
+                        uint hash = Hash(key);
+                        Look look = Form(_looks[item.KindIndex], hash);
+                        MeshFor(look.Archetype, hash, look.Bare);
+                    }
+                }
                 built++;
                 // Cap cold-start mesh synthesis to at most one new procedural mesh per frame to avoid multi-mesh hitches.
                 if (_meshes.Count > meshesBefore)

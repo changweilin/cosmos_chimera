@@ -539,6 +539,37 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
+        public IEnumerator Landing_canopy_warms_at_most_one_mesh_per_frame_without_spawning_extra_objects()
+        {
+            var config = new PlanetConfig(640f, float3.zero);
+            float3 focus = config.ToWorld(math.normalize(new float3(0f, 1f, 0.2f)), 0f);
+            var root = new GameObject("landing-canopy");
+            _roots.Add(root);
+            var field = root.AddComponent<ScatterField>();
+            field.Configure(config, 12345, "verdant_planet", _ => 0f, null, () => focus,
+                Shader.Find("Cosmimera/ToonOutlined"), null, Shader.Find("Cosmimera/ToonScenery"));
+            yield return null;
+
+            var queue = Get<Queue<long>>(field, "_warmCanopy");
+            var meshes = Get<Dictionary<int, Mesh>>(field, "_meshes");
+            int live = field.LiveCount;
+            int children = root.transform.childCount;
+            int initial = meshes.Count;
+            Assert.That(queue.Count, Is.Positive);
+            while (queue.Count > 0)
+            {
+                int pending = queue.Count;
+                int before = meshes.Count;
+                yield return null;
+                Assert.That(queue.Count, Is.LessThan(pending));
+                Assert.That(meshes.Count - before, Is.InRange(0, 1));
+                Assert.That(field.LiveCount, Is.EqualTo(live));
+                Assert.That(root.transform.childCount, Is.EqualTo(children));
+            }
+            Assert.That(meshes.Count, Is.GreaterThan(initial));
+        }
+
+        [UnityTest]
         public IEnumerator Scenery_shader_draws_wind_ready_meshes_and_keeps_one_collider_per_item()
         {
             float3 up = math.normalize(new float3(0f, 1f, 0.2f));

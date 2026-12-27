@@ -564,8 +564,9 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
     float lowland = 1.0 - smoothstep(0.0, 64.0 * radius + 1024.0, dot(radial, radial) - radius * radius);
     // A low saddle loses contrast before the ridge above it. Fade the entire
     // silhouette on the next horizon so distant peaks don't read as one wall.
-    float depth = smoothstep(32.0, 135.0, dist) * (0.035 + 0.18 * lowland)
-                + smoothstep(100.0, 260.0, dist) * 0.16;
+    // Keep the middle ridge legible against a deeper bank of air beyond it.
+    float depth = smoothstep(42.0, 148.0, dist) * (0.015 + 0.14 * lowland)
+                + smoothstep(125.0, 255.0, dist) * (0.21 + 0.10 * lowland);
     depth *= step(1.0, radius) * (1.0 - _CosmiUnderwater.x) * dayVis * _CosmiSkyHorizon.a;
     haze += (1.0 - haze) * depth;
     UNITY_BRANCH if (_CosmiAfterRain > 0.01 && lowland > 0.0 && dist > 6.0 && _CosmiUnderwater.x <= 0.0)

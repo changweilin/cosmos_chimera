@@ -260,8 +260,8 @@ namespace Cosmimera.Bootstrap.Demo
             var conifer = new Template();
             Prism(conifer, 0.075f, 0.055f, 0f, 0.28f, 0);
             ScallopedTier(conifer, 0.34f, 0.10f, 0.20f, 0.54f, 0f, 0.22f, 35, 90);
-            ScallopedTier(conifer, 0.27f, 0.07f, 0.44f, 0.78f, Mathf.PI / 6f, 0.24f, 95, 155);
-            ScallopedTier(conifer, 0.19f, 0f, 0.68f, 1f, 0.5f * Mathf.PI / 6f, 0.22f, 175, 235);
+            ScallopedTier(conifer, 0.27f, 0.055f, 0.47f, 0.78f, Mathf.PI / 6f, 0.24f, 95, 155);
+            ScallopedTier(conifer, 0.18f, 0f, 0.71f, 1f, 0.5f * Mathf.PI / 6f, 0.22f, 175, 235);
             all[(int)FarShape.Conifer] = conifer;
 
 
@@ -269,8 +269,11 @@ namespace Cosmimera.Bootstrap.Demo
             var broadleaf = new Template();
             Prism(broadleaf, 0.085f, 0.06f, 0f, 0.5f, 0);
             ScallopedTier(broadleaf, 0.295f, 0.22f, 0.44f, 0.67f, 0f, 0.15f, 32, 96);
-            ScallopedTier(broadleaf, 0.26f, 0.16f, 0.64f, 0.86f, Mathf.PI / 6f, 0.16f, 96, 175);
-            ScallopedTier(broadleaf, 0.185f, 0f, 0.83f, 1.00f, 0.4f * Mathf.PI / 6f, 0.15f, 175, 232);
+            // Stagger the shoulders so the crown reads as spreading branches even at a few pixels.
+            ScallopedTier(broadleaf, 0.26f, 0.16f, 0.60f, 0.86f, Mathf.PI / 6f, 0.16f, 96, 175,
+                new Vector3(-0.045f, 0f, 0.035f));
+            ScallopedTier(broadleaf, 0.205f, 0f, 0.79f, 1.00f, 0.4f * Mathf.PI / 6f, 0.15f, 175, 232,
+                new Vector3(0.055f, 0f, -0.035f));
             all[(int)FarShape.Broadleaf] = broadleaf;
 
             // Two scalloped open tiers + 8 jagged drooping leaf-curtain fronds (40 tris <= 60, no solid dome blob).
