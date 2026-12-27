@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Cosmimera.WorldGen;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -215,21 +216,42 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     string assetPath = eraFiles[i].Replace('\\', '/');
                     string fileName = Path.GetFileName(assetPath);
-                    if (!TryParseEraOrnamentFileName(fileName, out ArchEra era))
+                    if (!TryParseEraOrnamentFileName(fileName, out string eraHint))
                     {
                         Debug.LogWarning($"[AssetOverrideTableBuilder] Skipping unrecognized era ornament filename: {fileName}");
                         continue;
                     }
 
                     TryAddWithLod1(entries, seenPaths, AssetDomain.Landmarks, "EraOrnament",
-                        AssetOverrideTable.AnyHint, era.ToString(), assetPath);
+                        AssetOverrideTable.AnyHint, eraHint, assetPath);
                 }
             }
         }
 
-        internal static bool TryParseEraOrnamentFileName(string fileName, out ArchEra era)
+        // Forge 15-era ornament slugs mapped explicitly to WorldEra + ArchitectureMeshes.EraLook(WorldEra).
+        // Note: zip numbers 14_void_string and 15_post_apoc are reversed relative to WorldEra (13=PostApocalypse, 14=VoidAscension).
+        private static readonly (string Slug, string EraHint)[] ForgeEraOrnamentHints =
         {
-            era = default;
+            ("01_mythic",        "MythicDawn/Primal/Ancient"),
+            ("02_stone",         "StoneTotem/Primal"),
+            ("03_bronze",        "BronzeHeroic/Agrarian"),
+            ("04_feudal",        "ClassicalEmpire/Agrarian"),
+            ("05_medieval",      "MedievalHighFantasy/Mercantile"),
+            ("06_nautical",      "AgeOfSail/Mercantile"),
+            ("07_aether_steam",  "AetherSteam/Steampunk"),
+            ("08_diesel",        "DieselIron/Industrial"),
+            ("09_neon_electric", "ElectricNeon/Industrial"),
+            ("10_crystal_cyber", "CrystalCyber/Future"),
+            ("11_solarpunk",     "Solarpunk/Future"),
+            ("12_near_future",   "NearOrbit/Future"),
+            ("13_space_opera",   "SpaceOpera/Future"),
+            ("14_void_string",   "VoidAscension/Future"),
+            ("15_post_apoc",     "PostApocalypse/Wasteland"),
+        };
+
+        internal static bool TryParseEraOrnamentFileName(string fileName, out string eraHint)
+        {
+            eraHint = null;
             if (string.IsNullOrEmpty(fileName))
             {
                 return false;
@@ -246,53 +268,26 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             string token = baseName.Substring(prefix.Length, baseName.Length - prefix.Length - suffix.Length);
-            if (int.TryParse(token, out int numericEra))
+            for (int i = 0; i < ForgeEraOrnamentHints.Length; i++)
             {
-                if (!Enum.IsDefined(typeof(ArchEra), numericEra))
+                if (string.Equals(token, ForgeEraOrnamentHints[i].Slug, StringComparison.OrdinalIgnoreCase))
                 {
-                    return false;
+                    eraHint = ForgeEraOrnamentHints[i].EraHint;
+                    return true;
                 }
-
-                era = (ArchEra)numericEra;
-                return true;
             }
 
-            if (Enum.TryParse(token, true, out ArchEra namedEra) && Enum.IsDefined(typeof(ArchEra), namedEra))
+            if (!int.TryParse(token, out _))
             {
-                era = namedEra;
-                return true;
-            }
-
-            int sep = token.IndexOf('_');
-            if (sep > 0 && sep + 1 < token.Length)
-            {
-                string head = token.Substring(0, sep);
-                string tail = token.Substring(sep + 1);
-                bool hasHead = int.TryParse(head, out int headIdx) && Enum.IsDefined(typeof(ArchEra), headIdx);
-                ArchEra tailEra = default;
-                bool hasTail = !int.TryParse(tail, out _) &&
-                               Enum.TryParse(tail, true, out tailEra) &&
-                               Enum.IsDefined(typeof(ArchEra), tailEra);
-                if (hasHead && hasTail)
+                if (Enum.TryParse(token, true, out ArchEra archEra) && Enum.IsDefined(typeof(ArchEra), archEra))
                 {
-                    if ((int)tailEra != headIdx)
-                    {
-                        return false;
-                    }
-
-                    era = tailEra;
+                    eraHint = archEra.ToString();
                     return true;
                 }
 
-                if (hasHead)
+                if (Enum.TryParse(token, true, out WorldEra worldEra) && Enum.IsDefined(typeof(WorldEra), worldEra))
                 {
-                    era = (ArchEra)headIdx;
-                    return true;
-                }
-
-                if (hasTail)
-                {
-                    era = tailEra;
+                    eraHint = $"{worldEra}/{ArchitectureMeshes.EraLook(worldEra)}";
                     return true;
                 }
             }
@@ -370,9 +365,11 @@ namespace Cosmimera.Bootstrap.Demo
             "tree_desert_baobab.glb",
             "bush_flowering_cluster.glb",
             "bush_flowering_cluster_lod1.glb",
-            // Landmarks world tree (2)
+            // Landmarks world tree (2 + modular core)
             "landmark_world_banyan_pillar.glb",
             "landmark_world_banyan_pillar_lod1.glb",
+            "landmark_world_banyan_pillar_core.glb",
+            "landmark_world_banyan_pillar_core_lod1.glb",
             // Crops blobby tree/bush props (4)
             "crop_volt_citrus.glb",
             "crop_ember_pepper.glb",

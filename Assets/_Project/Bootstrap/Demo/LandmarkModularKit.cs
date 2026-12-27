@@ -138,7 +138,8 @@ namespace Cosmimera.Bootstrap.Demo
             List<Mesh> ownedMeshes,
             List<Material> ownedMaterials,
             out GameObject crownRoot,
-            out GameObject midLodRoot)
+            out GameObject midLodRoot,
+            WorldEra? worldEra = null)
         {
             crownRoot = null;
             midLodRoot = null;
@@ -165,7 +166,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (track == LandmarkModularTrack.TrackA_ArchitecturalModular)
             {
-                return TryAssembleTrackA(assetOverrides, overrideKey, regionStr, eraStr, spec, isSolid, ref rng,
+                return TryAssembleTrackA(assetOverrides, overrideKey, regionStr, eraStr, worldEra, spec, isSolid, ref rng,
                     bodyHeightM, eraStyle, regionStyle, cullShadows, shader, sceneryShader, parent,
                     detailList, ownedMeshes, ownedMaterials, mpb, out crownRoot, out midLodRoot);
             }
@@ -180,6 +181,7 @@ namespace Cosmimera.Bootstrap.Demo
             string overrideKey,
             string regionStr,
             string eraStr,
+            WorldEra? worldEra,
             in LandmarkSpec spec,
             bool isSolid,
             ref Pcg32 rng,
@@ -232,16 +234,30 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (hasSplit)
             {
-                float fullNaturalH = math.max(0.01f, ovBase.naturalHeightM + ovMid.naturalHeightM + ovCrown.naturalHeightM);
-                float baseTargetH = math.max(0.5f, bodyHeightM * (ovBase.naturalHeightM / fullNaturalH));
-                float midTargetH = math.max(0.5f, bodyHeightM * (ovMid.naturalHeightM / fullNaturalH) * midScaleY);
-                float crownTargetH = math.max(0.5f, bodyHeightM * (ovCrown.naturalHeightM / fullNaturalH));
+                // Connected-component exports share a common (0,0,0) origin with overlapping Y bounds (e.g. Base/Mid/Crown).
+                bool isSharedOrigin = ovMid.naturalMinY > 0.05f && ovCrown.naturalMinY > ovMid.naturalMinY;
+                float baseTargetH = 0f;
+                float midTargetH = 0f;
+                float crownTargetH = 0f;
 
-                float cursorY = 0f;
-                cursorY = StackSplitPart(ovBase, modelRoot.transform, "Part_Base", baseTargetH, maxUnscaledR, xzScale, 0f, cursorY);
-                cursorY = StackSplitPart(ovMid, modelRoot.transform, "Part_Mid", midTargetH, maxUnscaledR, xzScale, 0f, cursorY);
-                cursorY = StackSplitPart(ovCrown, modelRoot.transform, "Part_Crown", crownTargetH, maxUnscaledR, xzScale, crownRotDeg, cursorY);
-                actualTopY = cursorY;
+                if (isSharedOrigin)
+                {
+                    actualTopY = AssembleSharedOriginSplit(ovBase, ovMid, ovCrown, modelRoot.transform,
+                        bodyHeightM, maxUnscaledR, xzScale, midScaleY, crownRotDeg);
+                }
+                else
+                {
+                    float fullNaturalH = math.max(0.01f, ovBase.naturalHeightM + ovMid.naturalHeightM + ovCrown.naturalHeightM);
+                    baseTargetH = math.max(0.5f, bodyHeightM * (ovBase.naturalHeightM / fullNaturalH));
+                    midTargetH = math.max(0.5f, bodyHeightM * (ovMid.naturalHeightM / fullNaturalH) * midScaleY);
+                    crownTargetH = math.max(0.5f, bodyHeightM * (ovCrown.naturalHeightM / fullNaturalH));
+
+                    float cursorY = 0f;
+                    cursorY = StackSplitPart(ovBase, modelRoot.transform, "Part_Base", baseTargetH, maxUnscaledR, xzScale, 0f, cursorY);
+                    cursorY = StackSplitPart(ovMid, modelRoot.transform, "Part_Mid", midTargetH, maxUnscaledR, xzScale, 0f, cursorY);
+                    cursorY = StackSplitPart(ovCrown, modelRoot.transform, "Part_Crown", crownTargetH, maxUnscaledR, xzScale, crownRotDeg, cursorY);
+                    actualTopY = cursorY;
+                }
 
                 AssetOverrideEntry ovBaseLod1 = default;
                 AssetOverrideEntry ovMidLod1 = default;
@@ -257,10 +273,35 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     var midRoot = new GameObject("MidLod");
                     midRoot.transform.SetParent(parent, false);
-                    float lod1Y = 0f;
-                    lod1Y = StackSplitPart(ovBaseLod1, midRoot.transform, "Part_Base", baseTargetH, maxUnscaledR, xzScale, 0f, lod1Y);
-                    lod1Y = StackSplitPart(ovMidLod1, midRoot.transform, "Part_Mid", midTargetH, maxUnscaledR, xzScale, 0f, lod1Y);
-                    StackSplitPart(ovCrownLod1, midRoot.transform, "Part_Crown", crownTargetH, maxUnscaledR, xzScale, crownRotDeg, lod1Y);
+                    if (isSharedOrigin)
+                    {
+                        AssembleSharedOriginSplit(ovBaseLod1, ovMidLod1, ovCrownLod1, midRoot.transform,
+                            bodyHeightM, maxUnscaledR, xzScale, midScaleY, crownRotDeg);
+                    }
+                    else
+                    {
+                        float lod1Y = 0f;
+                        lod1Y = StackSplitPart(ovBaseLod1, midRoot.transform, "Part_Base", baseTargetH, maxUnscaledR, xzScale, 0f, lod1Y);
+                        lod1Y = StackSplitPart(ovMidLod1, midRoot.transform, "Part_Mid", midTargetH, maxUnscaledR, xzScale, 0f, lod1Y);
+                        StackSplitPart(ovCrownLod1, midRoot.transform, "Part_Crown", crownTargetH, maxUnscaledR, xzScale, crownRotDeg, lod1Y);
+                    }
+
+                    ApplyPaletteTint(midRoot, eraStyle, regionStyle, 0.42f, mpb);
+                    DisableShadowCasting(midRoot);
+                    midRoot.SetActive(false);
+                    midLodRoot = midRoot;
+                }
+                else if (assetOverrides.TryResolve(AssetDomain.Landmarks, overrideKey, regionStr, eraStr, 1, out AssetOverrideEntry ovHeroLod1) &&
+                         ovHeroLod1.prefab != null)
+                {
+                    // Reuse existing single-mesh _lod1.glb in Mid band when split modules have no dedicated LOD1.
+                    var midRoot = new GameObject("MidLod");
+                    midRoot.transform.SetParent(parent, false);
+                    GameObject goHeroLod1 = AssetOverrideTable.InstantiateVisual(ovHeroLod1, midRoot.transform, "Hero_Core",
+                        math.max(0.5f, actualTopY), maxUnscaledR);
+                    Vector3 scaledLod1 = Vector3.Scale(goHeroLod1.transform.localScale, new Vector3(xzScale, 1f, xzScale));
+                    goHeroLod1.transform.localScale = scaledLod1;
+                    goHeroLod1.transform.localPosition = new Vector3(0f, -ovHeroLod1.naturalMinY * scaledLod1.y, 0f);
                     ApplyPaletteTint(midRoot, eraStyle, regionStyle, 0.42f, mpb);
                     DisableShadowCasting(midRoot);
                     midRoot.SetActive(false);
@@ -297,8 +338,20 @@ namespace Cosmimera.Bootstrap.Demo
             ApplyPaletteTint(modelRoot, eraStyle, regionStyle, 0.42f, mpb);
 
             // Parent EraCrown directly to landmark root so Far LOD keeps it visible and SetSurveyed can scale it.
-            if (assetOverrides.TryResolve(AssetDomain.Landmarks, "EraOrnament", AssetOverrideTable.AnyHint,
-                    eraStr, 0, out AssetOverrideEntry ovOrn) && ovOrn.prefab != null)
+            uint ornamentPickHash = rng.NextUInt();
+            AssetOverrideEntry ovOrn = default;
+            bool hasOrn = worldEra.HasValue &&
+                          assetOverrides.TryResolveVariant(AssetDomain.Landmarks, "EraOrnament",
+                              AssetOverrideTable.AnyHint, worldEra.Value.ToString(), 0, ornamentPickHash, out ovOrn) &&
+                          ovOrn.prefab != null;
+            if (!hasOrn)
+            {
+                hasOrn = assetOverrides.TryResolveVariant(AssetDomain.Landmarks, "EraOrnament",
+                             AssetOverrideTable.AnyHint, eraStr, 0, ornamentPickHash, out ovOrn) &&
+                         ovOrn.prefab != null;
+            }
+
+            if (hasOrn)
             {
                 float ornH = math.clamp(spec.FootprintRadiusM * 0.42f, 1.4f, 4.0f);
                 GameObject orn = AssetOverrideTable.InstantiateVisual(ovOrn, parent, "EraCrown", ornH, 0f);
@@ -334,6 +387,58 @@ namespace Cosmimera.Bootstrap.Demo
 
             CollectRenderers(modelRoot, cullShadows, detailList);
             return true;
+        }
+
+        private static float AssembleSharedOriginSplit(
+            in AssetOverrideEntry ovBase,
+            in AssetOverrideEntry ovMid,
+            in AssetOverrideEntry ovCrown,
+            Transform parent,
+            float bodyHeightM,
+            float maxUnscaledR,
+            float xzScale,
+            float midScaleY,
+            float crownRotDeg)
+        {
+            float baseMaxY = ovBase.naturalMinY + ovBase.naturalHeightM;
+            float midMaxY = ovMid.naturalMinY + ovMid.naturalHeightM;
+            float crownMaxY = ovCrown.naturalMinY + ovCrown.naturalHeightM;
+            float combinedMinY = math.min(ovBase.naturalMinY, math.min(ovMid.naturalMinY, ovCrown.naturalMinY));
+            float combinedMaxY = math.max(baseMaxY, math.max(midMaxY, crownMaxY));
+            float combinedH = math.max(0.01f, combinedMaxY - combinedMinY);
+            float combinedR = math.max(ovBase.naturalRadiusM, math.max(ovMid.naturalRadiusM, ovCrown.naturalRadiusM));
+
+            float baseScale = bodyHeightM / combinedH;
+            if (maxUnscaledR > 0f && combinedR > 0.001f)
+            {
+                float maxScaleByRadius = maxUnscaledR / combinedR;
+                if (baseScale > maxScaleByRadius)
+                {
+                    baseScale = maxScaleByRadius;
+                }
+            }
+
+            float dyCrown = ovMid.naturalHeightM * (midScaleY - 1f) * baseScale;
+            float groundOffsetY = -combinedMinY * baseScale;
+
+            GameObject goBase = AssetOverrideTable.InstantiateVisual(ovBase, parent, "Part_Base", 1f, 0f);
+            goBase.transform.localScale = new Vector3(baseScale * xzScale, baseScale, baseScale * xzScale);
+            goBase.transform.localPosition = new Vector3(0f, groundOffsetY, 0f);
+
+            GameObject goMid = AssetOverrideTable.InstantiateVisual(ovMid, parent, "Part_Mid", 1f, 0f);
+            goMid.transform.localScale = new Vector3(baseScale * xzScale, baseScale * midScaleY, baseScale * xzScale);
+            // Keep Mid's bottom anchored at its authored overlap height inside Base as midScaleY varies.
+            goMid.transform.localPosition = new Vector3(0f, baseScale * (ovMid.naturalMinY * (1f - midScaleY) - combinedMinY), 0f);
+
+            GameObject goCrown = AssetOverrideTable.InstantiateVisual(ovCrown, parent, "Part_Crown", 1f, 0f);
+            goCrown.transform.localScale = new Vector3(baseScale * xzScale, baseScale, baseScale * xzScale);
+            goCrown.transform.localPosition = new Vector3(0f, groundOffsetY + dyCrown, 0f);
+            if (crownRotDeg != 0f)
+            {
+                goCrown.transform.localRotation = Quaternion.Euler(0f, crownRotDeg, 0f);
+            }
+
+            return (combinedMaxY - combinedMinY) * baseScale + dyCrown;
         }
 
         private static float StackSplitPart(
@@ -400,8 +505,16 @@ namespace Cosmimera.Bootstrap.Demo
             ApplyPaletteTint(modelRoot, eraStyle, regionStyle, 0.38f, mpb);
 
             string lod1Key = usedCoreKey ? overrideKey + "_Core" : overrideKey;
-            if (assetOverrides.TryResolve(AssetDomain.Landmarks, lod1Key, regionStr, eraStr, 1, out AssetOverrideEntry ovCoreLod1) &&
-                ovCoreLod1.prefab != null)
+            AssetOverrideEntry ovCoreLod1 = default;
+            bool hasLod1 = assetOverrides.TryResolve(AssetDomain.Landmarks, lod1Key, regionStr, eraStr, 1, out ovCoreLod1) &&
+                           ovCoreLod1.prefab != null;
+            if (!hasLod1 && usedCoreKey)
+            {
+                hasLod1 = assetOverrides.TryResolve(AssetDomain.Landmarks, overrideKey, regionStr, eraStr, 1, out ovCoreLod1) &&
+                          ovCoreLod1.prefab != null;
+            }
+
+            if (hasLod1)
             {
                 var midRoot = new GameObject("MidLod");
                 midRoot.transform.SetParent(parent, false);

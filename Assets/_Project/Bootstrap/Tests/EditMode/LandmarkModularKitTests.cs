@@ -388,23 +388,139 @@ namespace Cosmimera.Bootstrap.Tests
 
 #if UNITY_EDITOR
         [Test]
-        public void Builder_TryParseEraOrnamentFileName_parses_names_and_indices_and_rejects_invalid()
+        public void Builder_TryParseEraOrnamentFileName_parses_all_15_forge_slugs_and_rejects_invalid()
         {
-            Assert.That(AssetOverrideTableBuilder.TryParseEraOrnamentFileName("era_steampunk_ornament.glb", out ArchEra era), Is.True);
-            Assert.That(era, Is.EqualTo(ArchEra.Steampunk));
+            (string File, string ExpectedHint)[] cases =
+            {
+                ("era_01_mythic_ornament.glb",        "MythicDawn/Primal/Ancient"),
+                ("era_02_stone_ornament.glb",         "StoneTotem/Primal"),
+                ("era_03_bronze_ornament.glb",        "BronzeHeroic/Agrarian"),
+                ("era_04_feudal_ornament.glb",        "ClassicalEmpire/Agrarian"),
+                ("era_05_medieval_ornament.glb",      "MedievalHighFantasy/Mercantile"),
+                ("era_06_nautical_ornament.glb",      "AgeOfSail/Mercantile"),
+                ("era_07_aether_steam_ornament.glb",  "AetherSteam/Steampunk"),
+                ("era_08_diesel_ornament.glb",        "DieselIron/Industrial"),
+                ("era_09_neon_electric_ornament.glb", "ElectricNeon/Industrial"),
+                ("era_10_crystal_cyber_ornament.glb", "CrystalCyber/Future"),
+                ("era_11_solarpunk_ornament.glb",     "Solarpunk/Future"),
+                ("era_12_near_future_ornament.glb",   "NearOrbit/Future"),
+                ("era_13_space_opera_ornament.glb",   "SpaceOpera/Future"),
+                ("era_14_void_string_ornament.glb",   "VoidAscension/Future"),
+                ("era_15_post_apoc_ornament.glb",     "PostApocalypse/Wasteland"),
+            };
 
-            Assert.That(AssetOverrideTableBuilder.TryParseEraOrnamentFileName("era_05_ornament.glb", out era), Is.True);
-            Assert.That(era, Is.EqualTo(ArchEra.Steampunk));
+            foreach ((string file, string expected) in cases)
+            {
+                Assert.That(AssetOverrideTableBuilder.TryParseEraOrnamentFileName(file, out string hint), Is.True, file);
+                Assert.That(hint, Is.EqualTo(expected), file);
+            }
 
-            Assert.That(AssetOverrideTableBuilder.TryParseEraOrnamentFileName("era_04_ancient_ornament.glb", out era), Is.True);
-            Assert.That(era, Is.EqualTo(ArchEra.Ancient));
+            Assert.That(AssetOverrideTableBuilder.TryParseEraOrnamentFileName("era_steampunk_ornament.glb", out string archHint), Is.True);
+            Assert.That(archHint, Is.EqualTo("Steampunk"));
 
-            Assert.That(AssetOverrideTableBuilder.TryParseEraOrnamentFileName("era_04_steampunk_ornament.glb", out _), Is.False);
+            Assert.That(AssetOverrideTableBuilder.TryParseEraOrnamentFileName("era_05_ornament.glb", out _), Is.False);
             Assert.That(AssetOverrideTableBuilder.TryParseEraOrnamentFileName("era_99_ornament.glb", out _), Is.False);
             Assert.That(AssetOverrideTableBuilder.TryParseEraOrnamentFileName("era_unknown_ornament.glb", out _), Is.False);
             Assert.That(AssetOverrideTableBuilder.TryParseEraOrnamentFileName("random_prop.glb", out _), Is.False);
         }
+
+        [Test]
+        public void RebuiltTable_indexes_modular_kits_15_eras_and_excludes_banyan_core()
+        {
+            AssetOverrideTable realTable = UnityEditor.AssetDatabase.LoadAssetAtPath<AssetOverrideTable>(
+                AssetOverrideTableBuilder.TableAssetPath);
+            Assert.That(realTable, Is.Not.Null);
+
+            // All 15 WorldEra values plus ArchEra.Ancient resolve an EraOrnament.
+            foreach (WorldEra we in Enum.GetValues(typeof(WorldEra)))
+            {
+                Assert.That(realTable.TryResolve(AssetDomain.Landmarks, "EraOrnament",
+                    AssetOverrideTable.AnyHint, we.ToString(), 0, out AssetOverrideEntry orn), Is.True, we.ToString());
+                Assert.That(orn.prefab, Is.Not.Null, we.ToString());
+            }
+
+            Assert.That(realTable.TryResolve(AssetDomain.Landmarks, "EraOrnament",
+                AssetOverrideTable.AnyHint, ArchEra.Ancient.ToString(), 0, out _), Is.True);
+
+            // Track A split kits resolve Base/Mid/Crown and retain MidLod via hero LOD1 fallback.
+            foreach (string key in new[] { "Observatory", "Stargate", "SunAltar", "Spire", "Obelisk" })
+            {
+                Assert.That(realTable.TryResolve(AssetDomain.Landmarks, key + "_Base",
+                    AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out _), Is.True, key + "_Base");
+                Assert.That(realTable.TryResolve(AssetDomain.Landmarks, key + "_Mid",
+                    AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out _), Is.True, key + "_Mid");
+                Assert.That(realTable.TryResolve(AssetDomain.Landmarks, key + "_Crown",
+                    AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out _), Is.True, key + "_Crown");
+            }
+
+            // Track B modular kits resolve Core + Att0..2 (banyan core remains blacklisted under 1A).
+            foreach (string key in new[] { "VolcanicCrater", "AbyssTrench", "OutpostArch" })
+            {
+                Assert.That(realTable.TryResolve(AssetDomain.Landmarks, key + "_Core",
+                    AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out _), Is.True, key + "_Core");
+                for (int a = 0; a < 3; a++)
+                {
+                    Assert.That(realTable.TryResolve(AssetDomain.Landmarks, $"{key}_Att{a}",
+                        AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out _), Is.True, $"{key}_Att{a}");
+                }
+            }
+
+            Assert.That(realTable.TryResolve(AssetDomain.Landmarks, "WorldTreePillar_Core",
+                AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out _), Is.False);
+            Assert.That(AssetOverrideTableBuilder.IsSolidBlobCanopyGlb(
+                "Assets/_Project/Art/WorldProps/landmarks_modular/modules/landmark_world_banyan_pillar/landmark_world_banyan_pillar_core.glb"),
+                Is.True);
+        }
 #endif
+
+        [Test]
+        public void TryAssemble_trackA_shared_origin_split_preserves_overlap_proportions_and_crown()
+        {
+            // Mirrors ancient_stargates native bounds: overlapping Y ranges sharing origin (0,0,0).
+            var entryBase = new AssetOverrideEntry(AssetDomain.Landmarks, "Stargate_Base", "any", "any", 0, MakeBoxPrefab("SG_Base"), 4.25f, 10.30f, 0f);
+            var entryMid = new AssetOverrideEntry(AssetDomain.Landmarks, "Stargate_Mid", "any", "any", 0, MakeBoxPrefab("SG_Mid"), 11.52f, 9.24f, 0.98f);
+            var entryCrown = new AssetOverrideEntry(AssetDomain.Landmarks, "Stargate_Crown", "any", "any", 0, MakeBoxPrefab("SG_Crown"), 3.52f, 4.19f, 9.78f);
+            var entryOrn = new AssetOverrideEntry(AssetDomain.Landmarks, "EraOrnament", "any", "VoidAscension/Future", 0, MakeBoxPrefab("SG_Orn"), 3.6f, 3.23f, 0.30f);
+
+            AssetOverrideTable table = MakeTable(new List<AssetOverrideEntry> { entryBase, entryMid, entryCrown, entryOrn });
+            GameObject host = Track(new GameObject("SharedOriginHost"));
+            var renderers = new List<Renderer>();
+            var meshes = new List<Mesh>();
+            var materials = new List<Material>();
+            var spec = new LandmarkSpec(LandmarkKind.DungeonGate, 0, ArchRegion.Metropolis, ArchEra.Future, 0.2f, 8.0f, 13.3f, 7319UL);
+
+            bool ok = LandmarkModularKit.TryAssemble(table, "Stargate", spec, true, 0f, 7319UL, 13.3f, 60f,
+                Shader.Find("Standard"), null, host.transform, renderers, meshes, materials,
+                out GameObject crownRoot, out _, WorldEra.VoidAscension);
+            foreach (Mesh m in meshes) _cleanup.Add(m);
+            foreach (Material mat in materials) _cleanup.Add(mat);
+
+            Assert.That(ok, Is.True);
+            Assert.That(crownRoot, Is.Not.Null);
+            Transform model = host.transform.Find("Model");
+            Transform partBase = model.Find("Part_Base");
+            Transform partMid = model.Find("Part_Mid");
+            Transform partCrown = model.Find("Part_Crown");
+
+            float baseScale = partBase.localScale.y;
+            Assert.That(partCrown.localScale.y, Is.EqualTo(baseScale).Within(1e-4f));
+            Assert.That(partBase.localPosition.y, Is.EqualTo(0f).Within(1e-4f));
+
+            // Mid bottom stays anchored at 0.98 * baseScale regardless of midScaleY.
+            float midBottomY = partMid.localPosition.y + entryMid.naturalMinY * partMid.localScale.y;
+            Assert.That(midBottomY, Is.EqualTo(entryMid.naturalMinY * baseScale).Within(1e-3f));
+
+            // Crown shifts by exact dyCrown matching Mid's scaled top delta.
+            float midScaleY = partMid.localScale.y / baseScale;
+            float dyCrown = entryMid.naturalHeightM * (midScaleY - 1f) * baseScale;
+            Assert.That(partCrown.localPosition.y, Is.EqualTo(dyCrown).Within(1e-3f));
+
+            // Combined footprint stays inside CapsuleCollider radius and EraCrown tracks actual top.
+            Assert.That(entryBase.naturalRadiusM * partBase.localScale.x, Is.LessThanOrEqualTo(spec.FootprintRadiusM + 1e-3f));
+            float actualTopY = 13.30f * baseScale + dyCrown;
+            float ornBottomY = crownRoot.transform.localPosition.y + entryOrn.naturalMinY * crownRoot.transform.localScale.y;
+            Assert.That(ornBottomY, Is.EqualTo(actualTopY * 0.96f).Within(1e-2f));
+        }
 
         private static void AssertMidLodValid(GameObject midLod, Transform host, List<Renderer> detailList,
             string[] expectedChildren)

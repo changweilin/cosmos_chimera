@@ -174,7 +174,8 @@ namespace Cosmimera.Bootstrap.Demo
                 if (assetOverrides != null && !string.IsNullOrEmpty(overrideKey) &&
                     LandmarkModularKit.TryAssemble(assetOverrides, overrideKey, spec, landmark.Solid, landmark.AltitudeM,
                         landmarkSeed, overrideBodyHeight, HighAltitudeShadowCullM, shader, sceneryShader, root.transform,
-                        detailList, _meshes, _materials, out beaconCrown, out midLod))
+                        detailList, _meshes, _materials, out beaconCrown, out midLod,
+                        spec.Era == style.Era ? style.WorldEra : (WorldEra?)null))
                 {
                     bodyHeight = overrideBodyHeight;
                 }

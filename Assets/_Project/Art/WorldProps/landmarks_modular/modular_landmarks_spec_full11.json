@@ -1,0 +1,1054 @@
+{
+  "schema": "cosmimera-modular-landmarks-spec/1.0",
+  "project": "Cosmos Chimera",
+  "architecture": "Split-Stream + Modular Kitbash (Track A Architectural Modular + Track B Organic Hero Core with Procedural Attachments)",
+  "coordinate_system": {
+    "engine": "Unity",
+    "up": "+Y",
+    "forward": "+Z",
+    "units": "meters",
+    "pivot": "ground_center (0, 0, 0)"
+  },
+  "shared_trim_sheet_ref": "../world_props/landmarks/landmarks_trim_sheet_2048.png",
+  "track_rules": {
+    "A_architectural_modular": {
+      "landmarks": [
+        "landmark_star_observatory",
+        "landmark_ancient_stargates",
+        "landmark_sun_temple_altar",
+        "landmark_glacial_citadel_spire",
+        "landmark_leyline_obelisk",
+        "landmark_space_elevator"
+      ],
+      "strategy": "Connected-component watertight Base/Mid/Crown split + seed proportion scaling + 15-Era crown ornament snap + radial perimeter pylons + Era/Biome PBR tinting"
+    },
+    "B_organic_core_plus_attachments": {
+      "landmarks": [
+        "landmark_world_banyan_pillar",
+        "landmark_skyship_wreckage",
+        "landmark_outpost_campfire_arch",
+        "landmark_volcanic_crater",
+        "landmark_abyss_trench_mouth"
+      ],
+      "strategy": "100% preserved handcrafted hero core GLB + radial grounded procedural attachment kit (front +Z entrance corridor kept clear) + Era/Biome foliage/banner/glow tinting"
+    }
+  },
+  "eras": [
+    {
+      "idx": 0,
+      "id": "01_mythic",
+      "name_zh": "01 神代",
+      "stone": [
+        0.92,
+        0.86,
+        0.74
+      ],
+      "metal": [
+        0.98,
+        0.82,
+        0.34
+      ],
+      "accent": [
+        0.32,
+        0.92,
+        0.96
+      ],
+      "glow": [
+        1.0,
+        0.84,
+        0.35
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_01_mythic_ornament.glb",
+      "tris": 312,
+      "bytes": 41504
+    },
+    {
+      "idx": 1,
+      "id": "02_stone",
+      "name_zh": "02 石器",
+      "stone": [
+        0.68,
+        0.62,
+        0.54
+      ],
+      "metal": [
+        0.58,
+        0.46,
+        0.34
+      ],
+      "accent": [
+        0.76,
+        0.58,
+        0.36
+      ],
+      "glow": [
+        1.0,
+        0.58,
+        0.2
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_02_stone_ornament.glb",
+      "tris": 72,
+      "bytes": 11232
+    },
+    {
+      "idx": 2,
+      "id": "03_bronze",
+      "name_zh": "03 青銅",
+      "stone": [
+        0.78,
+        0.7,
+        0.55
+      ],
+      "metal": [
+        0.8,
+        0.58,
+        0.28
+      ],
+      "accent": [
+        0.28,
+        0.72,
+        0.62
+      ],
+      "glow": [
+        0.96,
+        0.72,
+        0.24
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_03_bronze_ornament.glb",
+      "tris": 416,
+      "bytes": 55508
+    },
+    {
+      "idx": 3,
+      "id": "04_feudal",
+      "name_zh": "04 封建",
+      "stone": [
+        0.72,
+        0.69,
+        0.64
+      ],
+      "metal": [
+        0.68,
+        0.54,
+        0.32
+      ],
+      "accent": [
+        0.78,
+        0.24,
+        0.22
+      ],
+      "glow": [
+        1.0,
+        0.65,
+        0.22
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_04_feudal_ornament.glb",
+      "tris": 76,
+      "bytes": 12580
+    },
+    {
+      "idx": 4,
+      "id": "05_medieval",
+      "name_zh": "05 中世紀",
+      "stone": [
+        0.64,
+        0.66,
+        0.7
+      ],
+      "metal": [
+        0.74,
+        0.72,
+        0.66
+      ],
+      "accent": [
+        0.24,
+        0.44,
+        0.76
+      ],
+      "glow": [
+        0.98,
+        0.76,
+        0.3
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_05_medieval_ornament.glb",
+      "tris": 128,
+      "bytes": 19132
+    },
+    {
+      "idx": 5,
+      "id": "06_nautical",
+      "name_zh": "06 大航海",
+      "stone": [
+        0.8,
+        0.75,
+        0.66
+      ],
+      "metal": [
+        0.85,
+        0.66,
+        0.3
+      ],
+      "accent": [
+        0.22,
+        0.58,
+        0.78
+      ],
+      "glow": [
+        0.35,
+        0.9,
+        0.95
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_06_nautical_ornament.glb",
+      "tris": 244,
+      "bytes": 33792
+    },
+    {
+      "idx": 6,
+      "id": "07_aether_steam",
+      "name_zh": "07 以太蒸汽",
+      "stone": [
+        0.6,
+        0.56,
+        0.52
+      ],
+      "metal": [
+        0.88,
+        0.6,
+        0.26
+      ],
+      "accent": [
+        0.26,
+        0.82,
+        0.78
+      ],
+      "glow": [
+        0.35,
+        0.95,
+        0.88
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_07_aether_steam_ornament.glb",
+      "tris": 360,
+      "bytes": 48444
+    },
+    {
+      "idx": 7,
+      "id": "08_diesel",
+      "name_zh": "08 柴油",
+      "stone": [
+        0.46,
+        0.48,
+        0.5
+      ],
+      "metal": [
+        0.64,
+        0.56,
+        0.44
+      ],
+      "accent": [
+        0.86,
+        0.48,
+        0.18
+      ],
+      "glow": [
+        1.0,
+        0.52,
+        0.14
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_08_diesel_ornament.glb",
+      "tris": 324,
+      "bytes": 44748
+    },
+    {
+      "idx": 8,
+      "id": "09_neon_electric",
+      "name_zh": "09 電氣霓虹",
+      "stone": [
+        0.34,
+        0.38,
+        0.48
+      ],
+      "metal": [
+        0.72,
+        0.78,
+        0.88
+      ],
+      "accent": [
+        0.95,
+        0.28,
+        0.72
+      ],
+      "glow": [
+        0.22,
+        0.96,
+        1.0
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_09_neon_electric_ornament.glb",
+      "tris": 476,
+      "bytes": 63072
+    },
+    {
+      "idx": 9,
+      "id": "10_crystal_cyber",
+      "name_zh": "10 晶石賽博",
+      "stone": [
+        0.38,
+        0.44,
+        0.56
+      ],
+      "metal": [
+        0.68,
+        0.84,
+        0.96
+      ],
+      "accent": [
+        0.45,
+        0.96,
+        0.88
+      ],
+      "glow": [
+        0.42,
+        0.95,
+        1.0
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_10_crystal_cyber_ornament.glb",
+      "tris": 56,
+      "bytes": 9272
+    },
+    {
+      "idx": 10,
+      "id": "11_solarpunk",
+      "name_zh": "11 太陽龐克",
+      "stone": [
+        0.9,
+        0.88,
+        0.8
+      ],
+      "metal": [
+        0.92,
+        0.78,
+        0.38
+      ],
+      "accent": [
+        0.32,
+        0.78,
+        0.46
+      ],
+      "glow": [
+        0.96,
+        0.9,
+        0.34
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_11_solarpunk_ornament.glb",
+      "tris": 328,
+      "bytes": 44388
+    },
+    {
+      "idx": 11,
+      "id": "12_near_future",
+      "name_zh": "12 近未來",
+      "stone": [
+        0.82,
+        0.85,
+        0.9
+      ],
+      "metal": [
+        0.76,
+        0.8,
+        0.86
+      ],
+      "accent": [
+        0.24,
+        0.66,
+        0.96
+      ],
+      "glow": [
+        0.3,
+        0.82,
+        1.0
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_12_near_future_ornament.glb",
+      "tris": 272,
+      "bytes": 37348
+    },
+    {
+      "idx": 12,
+      "id": "13_space_opera",
+      "name_zh": "13 太空歌劇",
+      "stone": [
+        0.86,
+        0.84,
+        0.88
+      ],
+      "metal": [
+        0.94,
+        0.78,
+        0.4
+      ],
+      "accent": [
+        0.58,
+        0.42,
+        0.95
+      ],
+      "glow": [
+        0.74,
+        0.58,
+        1.0
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_13_space_opera_ornament.glb",
+      "tris": 512,
+      "bytes": 67600
+    },
+    {
+      "idx": 13,
+      "id": "14_void_string",
+      "name_zh": "14 虛空超弦",
+      "stone": [
+        0.28,
+        0.26,
+        0.38
+      ],
+      "metal": [
+        0.66,
+        0.54,
+        0.92
+      ],
+      "accent": [
+        0.78,
+        0.34,
+        0.98
+      ],
+      "glow": [
+        0.86,
+        0.42,
+        1.0
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_14_void_string_ornament.glb",
+      "tris": 488,
+      "bytes": 64580
+    },
+    {
+      "idx": 14,
+      "id": "15_post_apoc",
+      "name_zh": "15 後啟示",
+      "stone": [
+        0.56,
+        0.48,
+        0.4
+      ],
+      "metal": [
+        0.62,
+        0.4,
+        0.28
+      ],
+      "accent": [
+        0.84,
+        0.56,
+        0.24
+      ],
+      "glow": [
+        1.0,
+        0.46,
+        0.18
+      ],
+      "ornament_glb": "modules/shared_era_parts/era_15_post_apoc_ornament.glb",
+      "tris": 92,
+      "bytes": 14656
+    }
+  ],
+  "biomes": [
+    {
+      "idx": 0,
+      "id": "emerald_plains",
+      "name_zh": "翠綠星原",
+      "tint": [
+        1.0,
+        1.02,
+        0.98
+      ],
+      "foliage": [
+        0.3,
+        0.72,
+        0.38
+      ],
+      "weather": "moss"
+    },
+    {
+      "idx": 1,
+      "id": "crimson_volcano",
+      "name_zh": "熔岩火山",
+      "tint": [
+        1.04,
+        0.88,
+        0.82
+      ],
+      "foliage": [
+        0.82,
+        0.36,
+        0.22
+      ],
+      "weather": "ash"
+    },
+    {
+      "idx": 2,
+      "id": "glacial_shelf",
+      "name_zh": "極地冰棚",
+      "tint": [
+        0.9,
+        0.98,
+        1.08
+      ],
+      "foliage": [
+        0.48,
+        0.82,
+        0.94
+      ],
+      "weather": "snow"
+    },
+    {
+      "idx": 3,
+      "id": "golden_desert",
+      "name_zh": "永晝砂海",
+      "tint": [
+        1.08,
+        0.98,
+        0.84
+      ],
+      "foliage": [
+        0.84,
+        0.68,
+        0.3
+      ],
+      "weather": "sand"
+    },
+    {
+      "idx": 4,
+      "id": "sakura_highland",
+      "name_zh": "緋櫻高原",
+      "tint": [
+        1.04,
+        0.96,
+        1.0
+      ],
+      "foliage": [
+        0.94,
+        0.56,
+        0.7
+      ],
+      "weather": "petal"
+    },
+    {
+      "idx": 5,
+      "id": "abyss_trench",
+      "name_zh": "深海珊瑚",
+      "tint": [
+        0.84,
+        0.96,
+        1.04
+      ],
+      "foliage": [
+        0.24,
+        0.76,
+        0.78
+      ],
+      "weather": "coral"
+    },
+    {
+      "idx": 6,
+      "id": "shadow_labyrinth",
+      "name_zh": "幽影迷宮",
+      "tint": [
+        0.86,
+        0.84,
+        0.96
+      ],
+      "foliage": [
+        0.52,
+        0.42,
+        0.78
+      ],
+      "weather": "mist"
+    },
+    {
+      "idx": 7,
+      "id": "amber_autumn",
+      "name_zh": "琥珀楓林",
+      "tint": [
+        1.06,
+        0.94,
+        0.84
+      ],
+      "foliage": [
+        0.9,
+        0.52,
+        0.24
+      ],
+      "weather": "leaf"
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "landmark_star_observatory",
+      "title_zh": "觀測站穹頂與星象望遠鏡塔",
+      "track": "A",
+      "track_strategy": "architectural_modular_kitbash",
+      "unity_landmark_kind": "Tower / ComputeCenter",
+      "height_m": 15.9,
+      "footprint_radius_m": 6.14,
+      "socket_landmark_fx": [
+        0.0,
+        12.85,
+        4.2
+      ],
+      "modules": {
+        "base": {
+          "path": "modules/landmark_star_observatory/landmark_star_observatory_base.glb",
+          "tris": 496,
+          "bytes": 40112
+        },
+        "mid": {
+          "path": "modules/landmark_star_observatory/landmark_star_observatory_mid.glb",
+          "tris": 1702,
+          "bytes": 116420
+        },
+        "crown": {
+          "path": "modules/landmark_star_observatory/landmark_star_observatory_crown.glb",
+          "tris": 2176,
+          "bytes": 117052
+        }
+      },
+      "sample_glb": {
+        "path": "samples/landmark_star_observatory_era13_space_opera_shadow_labyrinth_s4201.glb",
+        "era": "13_space_opera",
+        "biome": "shadow_labyrinth",
+        "seed": 4201,
+        "tris": 5110,
+        "bytes": 365512
+      }
+    },
+    {
+      "id": "landmark_ancient_stargates",
+      "title_zh": "遠古星門雙環石碑",
+      "track": "A",
+      "track_strategy": "architectural_modular_kitbash",
+      "unity_landmark_kind": "DungeonGate",
+      "height_m": 13.31,
+      "footprint_radius_m": 7.95,
+      "socket_landmark_fx": [
+        0.0,
+        6.738,
+        0.0
+      ],
+      "modules": {
+        "base": {
+          "path": "modules/landmark_ancient_stargates/landmark_ancient_stargates_base.glb",
+          "tris": 2092,
+          "bytes": 271200
+        },
+        "mid": {
+          "path": "modules/landmark_ancient_stargates/landmark_ancient_stargates_mid.glb",
+          "tris": 1504,
+          "bytes": 196368
+        },
+        "crown": {
+          "path": "modules/landmark_ancient_stargates/landmark_ancient_stargates_crown.glb",
+          "tris": 280,
+          "bytes": 41176
+        }
+      },
+      "sample_glb": {
+        "path": "samples/landmark_ancient_stargates_era07_aether_steam_emerald_plains_s7319.glb",
+        "era": "07_aether_steam",
+        "biome": "emerald_plains",
+        "seed": 7319,
+        "tris": 4572,
+        "bytes": 589372
+      }
+    },
+    {
+      "id": "landmark_sun_temple_altar",
+      "title_zh": "永晝神廟日晷祭壇",
+      "track": "A",
+      "track_strategy": "architectural_modular_kitbash",
+      "unity_landmark_kind": "Temple",
+      "height_m": 12.81,
+      "footprint_radius_m": 7.85,
+      "socket_landmark_fx": [
+        0.0,
+        6.15,
+        1.25
+      ],
+      "modules": {
+        "base": {
+          "path": "modules/landmark_sun_temple_altar/landmark_sun_temple_altar_base.glb",
+          "tris": 1360,
+          "bytes": 177172
+        },
+        "mid": {
+          "path": "modules/landmark_sun_temple_altar/landmark_sun_temple_altar_mid.glb",
+          "tris": 2276,
+          "bytes": 294528
+        },
+        "crown": {
+          "path": "modules/landmark_sun_temple_altar/landmark_sun_temple_altar_crown.glb",
+          "tris": 628,
+          "bytes": 84112
+        }
+      },
+      "sample_glb": {
+        "path": "samples/landmark_sun_temple_altar_era01_mythic_golden_desert_s1088.glb",
+        "era": "01_mythic",
+        "biome": "golden_desert",
+        "seed": 1088,
+        "tris": 4912,
+        "bytes": 631256
+      }
+    },
+    {
+      "id": "landmark_glacial_citadel_spire",
+      "title_zh": "冰冠城堡尖塔",
+      "track": "A",
+      "track_strategy": "architectural_modular_kitbash",
+      "unity_landmark_kind": "IceCastle",
+      "height_m": 21.4,
+      "footprint_radius_m": 7.16,
+      "socket_landmark_fx": [
+        0.0,
+        17.8,
+        0.0
+      ],
+      "modules": {
+        "base": {
+          "path": "modules/landmark_glacial_citadel_spire/landmark_glacial_citadel_spire_base.glb",
+          "tris": 1284,
+          "bytes": 169448
+        },
+        "mid": {
+          "path": "modules/landmark_glacial_citadel_spire/landmark_glacial_citadel_spire_mid.glb",
+          "tris": 1500,
+          "bytes": 195832
+        },
+        "crown": {
+          "path": "modules/landmark_glacial_citadel_spire/landmark_glacial_citadel_spire_crown.glb",
+          "tris": 1220,
+          "bytes": 160524
+        }
+      },
+      "sample_glb": {
+        "path": "samples/landmark_glacial_citadel_spire_era10_crystal_cyber_glacial_shelf_s9012.glb",
+        "era": "10_crystal_cyber",
+        "biome": "glacial_shelf",
+        "seed": 9012,
+        "tris": 4340,
+        "bytes": 559252
+      }
+    },
+    {
+      "id": "landmark_leyline_obelisk",
+      "title_zh": "地脈方尖碑",
+      "track": "A",
+      "track_strategy": "architectural_modular_kitbash",
+      "unity_landmark_kind": "MineShaft",
+      "height_m": 18.25,
+      "footprint_radius_m": 5.3,
+      "socket_landmark_fx": [
+        0.0,
+        12.2,
+        0.0
+      ],
+      "modules": {
+        "base": {
+          "path": "modules/landmark_leyline_obelisk/landmark_leyline_obelisk_base.glb",
+          "tris": 1908,
+          "bytes": 246144
+        },
+        "mid": {
+          "path": "modules/landmark_leyline_obelisk/landmark_leyline_obelisk_mid.glb",
+          "tris": 1944,
+          "bytes": 250788
+        },
+        "crown": {
+          "path": "modules/landmark_leyline_obelisk/landmark_leyline_obelisk_crown.glb",
+          "tris": 328,
+          "bytes": 46224
+        }
+      },
+      "sample_glb": {
+        "path": "samples/landmark_leyline_obelisk_era14_void_string_crimson_volcano_s5507.glb",
+        "era": "14_void_string",
+        "biome": "crimson_volcano",
+        "seed": 5507,
+        "tris": 4948,
+        "bytes": 634816
+      }
+    },
+    {
+      "id": "landmark_world_banyan_pillar",
+      "title_zh": "雨林巨榕聖樹柱",
+      "track": "B",
+      "track_strategy": "organic_hero_core_plus_attachments",
+      "unity_landmark_kind": "GiantTree",
+      "height_m": 20.2,
+      "footprint_radius_m": 8.07,
+      "socket_landmark_fx": [
+        0.0,
+        4.8,
+        2.25
+      ],
+      "modules": {
+        "core": {
+          "path": "modules/landmark_world_banyan_pillar/landmark_world_banyan_pillar_core.glb",
+          "tris": 3936,
+          "bytes": 505492
+        },
+        "attachments": {
+          "spirit_lantern_pillar": {
+            "path": "modules/landmark_world_banyan_pillar/landmark_world_banyan_pillar_att_spirit_lantern_pillar.glb",
+            "tris": 92,
+            "bytes": 15600
+          },
+          "root_shrine_stone": {
+            "path": "modules/landmark_world_banyan_pillar/landmark_world_banyan_pillar_att_root_shrine_stone.glb",
+            "tris": 56,
+            "bytes": 10128
+          },
+          "glow_blossom_cluster": {
+            "path": "modules/landmark_world_banyan_pillar/landmark_world_banyan_pillar_att_glow_blossom_cluster.glb",
+            "tris": 52,
+            "bytes": 9632
+          }
+        }
+      },
+      "sample_glb": {
+        "path": "samples/landmark_world_banyan_pillar_era11_solarpunk_sakura_highland_s3314.glb",
+        "era": "11_solarpunk",
+        "biome": "sakura_highland",
+        "seed": 3314,
+        "tris": 4284,
+        "bytes": 553956
+      }
+    },
+    {
+      "id": "landmark_skyship_wreckage",
+      "title_zh": "空船殘骸隕坑",
+      "track": "B",
+      "track_strategy": "organic_hero_core_plus_attachments",
+      "unity_landmark_kind": "SkyIsland / Wreck",
+      "height_m": 14.09,
+      "footprint_radius_m": 8.35,
+      "socket_landmark_fx": [
+        0.55,
+        5.081,
+        -0.8
+      ],
+      "modules": {
+        "core": {
+          "path": "modules/landmark_skyship_wreckage/landmark_skyship_wreckage_core.glb",
+          "tris": 4550,
+          "bytes": 302904
+        },
+        "attachments": {
+          "crater_debris_rock": {
+            "path": "modules/landmark_skyship_wreckage/landmark_skyship_wreckage_att_crater_debris_rock.glb",
+            "tris": 56,
+            "bytes": 9224
+          },
+          "aether_crystal_shard": {
+            "path": "modules/landmark_skyship_wreckage/landmark_skyship_wreckage_att_aether_crystal_shard.glb",
+            "tris": 40,
+            "bytes": 8152
+          },
+          "copper_vent_beacon": {
+            "path": "modules/landmark_skyship_wreckage/landmark_skyship_wreckage_att_copper_vent_beacon.glb",
+            "tris": 172,
+            "bytes": 24812
+          }
+        }
+      },
+      "sample_glb": {
+        "path": "samples/landmark_skyship_wreckage_era08_diesel_golden_desert_s8821.glb",
+        "era": "08_diesel",
+        "biome": "golden_desert",
+        "seed": 8821,
+        "tris": 5030,
+        "bytes": 367996
+      }
+    },
+    {
+      "id": "landmark_outpost_campfire_arch",
+      "title_zh": "前哨營火拱門",
+      "track": "B",
+      "track_strategy": "organic_hero_core_plus_attachments",
+      "unity_landmark_kind": "Labyrinth",
+      "height_m": 11.75,
+      "footprint_radius_m": 6.07,
+      "socket_landmark_fx": [
+        0.0,
+        1.35,
+        1.8
+      ],
+      "modules": {
+        "core": {
+          "path": "modules/landmark_outpost_campfire_arch/landmark_outpost_campfire_arch_core.glb",
+          "tris": 4206,
+          "bytes": 539232
+        },
+        "attachments": {
+          "faction_banner_pole": {
+            "path": "modules/landmark_outpost_campfire_arch/landmark_outpost_campfire_arch_att_faction_banner_pole.glb",
+            "tris": 72,
+            "bytes": 12156
+          },
+          "brazier_totem": {
+            "path": "modules/landmark_outpost_campfire_arch/landmark_outpost_campfire_arch_att_brazier_totem.glb",
+            "tris": 56,
+            "bytes": 10136
+          },
+          "rune_cairn_stakes": {
+            "path": "modules/landmark_outpost_campfire_arch/landmark_outpost_campfire_arch_att_rune_cairn_stakes.glb",
+            "tris": 72,
+            "bytes": 12164
+          }
+        }
+      },
+      "sample_glb": {
+        "path": "samples/landmark_outpost_campfire_arch_era04_feudal_amber_autumn_s6190.glb",
+        "era": "04_feudal",
+        "biome": "amber_autumn",
+        "seed": 6190,
+        "tris": 4534,
+        "bytes": 585128
+      }
+    },
+    {
+      "id": "landmark_volcanic_crater",
+      "title_zh": "破火山口熔岩祭坑",
+      "track": "B",
+      "track_strategy": "organic_hero_core_plus_attachments",
+      "unity_landmark_kind": "Crater",
+      "height_m": 12.2,
+      "footprint_radius_m": 15.2,
+      "socket_landmark_fx": [
+        0.0,
+        5.4,
+        0.0
+      ],
+      "modules": {
+        "core": {
+          "path": "modules/landmark_volcanic_crater/landmark_volcanic_crater_core.glb",
+          "tris": 1564,
+          "bytes": 202828
+        },
+        "attachments": {
+          "lava_vent_chimney": {
+            "path": "modules/landmark_volcanic_crater/landmark_volcanic_crater_att_lava_vent_chimney.glb",
+            "tris": 64,
+            "bytes": 11148
+          },
+          "obsidian_monolith": {
+            "path": "modules/landmark_volcanic_crater/landmark_volcanic_crater_att_obsidian_monolith.glb",
+            "tris": 176,
+            "bytes": 26088
+          },
+          "magma_brazier_pylon": {
+            "path": "modules/landmark_volcanic_crater/landmark_volcanic_crater_att_magma_brazier_pylon.glb",
+            "tris": 56,
+            "bytes": 10144
+          }
+        }
+      },
+      "sample_glb": {
+        "path": "samples/landmark_volcanic_crater_era02_stone_crimson_volcano_s3104.glb",
+        "era": "02_stone",
+        "biome": "crimson_volcano",
+        "seed": 3104,
+        "tris": 2092,
+        "bytes": 274804
+      }
+    },
+    {
+      "id": "landmark_abyss_trench_mouth",
+      "title_zh": "深海珊瑚海溝裂口",
+      "track": "B",
+      "track_strategy": "organic_hero_core_plus_attachments",
+      "unity_landmark_kind": "TrenchMouth",
+      "height_m": 7.2,
+      "footprint_radius_m": 10.8,
+      "socket_landmark_fx": [
+        0.0,
+        4.2,
+        -2.2
+      ],
+      "modules": {
+        "core": {
+          "path": "modules/landmark_abyss_trench_mouth/landmark_abyss_trench_mouth_core.glb",
+          "tris": 1592,
+          "bytes": 207252
+        },
+        "attachments": {
+          "coral_arch_cluster": {
+            "path": "modules/landmark_abyss_trench_mouth/landmark_abyss_trench_mouth_att_coral_arch_cluster.glb",
+            "tris": 72,
+            "bytes": 13060
+          },
+          "pearl_beacon_pillar": {
+            "path": "modules/landmark_abyss_trench_mouth/landmark_abyss_trench_mouth_att_pearl_beacon_pillar.glb",
+            "tris": 176,
+            "bytes": 26164
+          },
+          "tide_rune_buoy": {
+            "path": "modules/landmark_abyss_trench_mouth/landmark_abyss_trench_mouth_att_tide_rune_buoy.glb",
+            "tris": 44,
+            "bytes": 8628
+          }
+        }
+      },
+      "sample_glb": {
+        "path": "samples/landmark_abyss_trench_mouth_era06_nautical_abyss_trench_s6420.glb",
+        "era": "06_nautical",
+        "biome": "abyss_trench",
+        "seed": 6420,
+        "tris": 2132,
+        "bytes": 281648
+      }
+    },
+    {
+      "id": "landmark_space_elevator",
+      "title_zh": "軌道三纜太空電梯塔",
+      "track": "A",
+      "track_strategy": "architectural_modular_kitbash",
+      "unity_landmark_kind": "SpaceElevator",
+      "height_m": 26.8,
+      "footprint_radius_m": 8.8,
+      "socket_landmark_fx": [
+        0.0,
+        13.1,
+        0.0
+      ],
+      "modules": {
+        "base": {
+          "path": "modules/landmark_space_elevator/landmark_space_elevator_base.glb",
+          "tris": 360,
+          "bytes": 50144
+        },
+        "mid": {
+          "path": "modules/landmark_space_elevator/landmark_space_elevator_mid.glb",
+          "tris": 1508,
+          "bytes": 194940
+        },
+        "crown": {
+          "path": "modules/landmark_space_elevator/landmark_space_elevator_crown.glb",
+          "tris": 776,
+          "bytes": 101756
+        }
+      },
+      "sample_glb": {
+        "path": "samples/landmark_space_elevator_era13_space_opera_glacial_shelf_s8890.glb",
+        "era": "13_space_opera",
+        "biome": "glacial_shelf",
+        "seed": 8890,
+        "tris": 3380,
+        "bytes": 436320
+      }
+    }
+  ]
+}
