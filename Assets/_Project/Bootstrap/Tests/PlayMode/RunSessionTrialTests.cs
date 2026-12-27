@@ -185,7 +185,13 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
-        private IEnumerator RunRoom(string planet, Season? season = null, string terrain = null)
+        [UnityTest]
+        public IEnumerator Mine_sources_match_the_live_rooms() => RunRoom("mineral_planet", null, "cave", true);
+
+        [UnityTest]
+        public IEnumerator Trench_sources_match_the_live_rooms() => RunRoom("ocean_planet", null, "deep_sea", true);
+
+        private IEnumerator RunRoom(string planet, Season? season = null, string terrain = null, bool checkSources = false)
         {
             const string Shaders = "Assets/_Project/Art/Shaders/";
             bool capture = terrain != null;
@@ -297,6 +303,25 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(s.TrialInteriorUnitsForTests.Count, Is.GreaterThan(0));
             // REQ: combat-feel.md#地城氛圍 — the indoor look fades in, one lamp per room (four round the arena).
             yield return WaitUntil(() => s.DungeonMoodWeightForTests >= 1f, 5f, "dungeon mood faded in");
+            if (checkSources)
+            {
+                var sites = s.TrialDressingForTests.GetComponentsInChildren<MeshFilter>()
+                    .Where(m => m.name is "Aquifer_0" or "Gas_0" or "Chimney_0").ToList();
+                Assert.IsNotEmpty(sites);
+                for (int room = 0; room < g.Dungeon.Rooms.Count; room++)
+                {
+                    var source = Encounter.SourceFor(g.Dungeon, room);
+                    if (source == Encounter.RoomSource.None) continue;
+                    var dir = Encounter.RoomFeatureCenter(g, room);
+                    var site = sites.Single(m => math.distance(s.DirectionForTests(m.transform.position), dir) < 0.0001f);
+                    Assert.AreEqual(source + "_0", site.name);
+                    Assert.IsTrue(site.GetComponent<MeshRenderer>().enabled);
+                    Assert.Positive(site.sharedMesh.GetIndexCount(DungeonDressing.GlowSub));
+                    sites.Remove(site);
+                }
+                Assert.IsEmpty(sites);
+                yield break;
+            }
             if (capture)
             {
                 Assert.That(s.PlanetSeason, Is.EqualTo(season));
@@ -603,6 +628,23 @@ namespace Cosmimera.Bootstrap.Tests
                 yield return WaitUntil(() => s.StartedForTests, 60f, "landing");
                 s.SuspendCameraForTests();
                 var maze = s.TrialGeometryForTests;
+                if (rainforest)
+                {
+                    var pieces = s.TrialDressingForTests.GetComponentsInChildren<MeshCollider>();
+                    int count = maze.Dungeon.Rooms.Count - 1;
+                    var roots = pieces.Where(m => m.name == "ButtressRoad_0").ToArray();
+                    Assert.AreEqual(count, roots.Length);
+                    Assert.AreEqual(count, pieces.Count(m => m.name == "VineSpan_0"));
+                    foreach (var root in roots)
+                    {
+                        float3 up = s.DirectionForTests(root.transform.position);
+                        int id = maze.RoomAt(up);
+                        Assert.AreNotEqual(maze.Dungeon.EntranceRoom, id);
+                        Assert.Less(math.distance(up, Encounter.RoomFeatureCenter(maze, id)), 0.0001f);
+                        Assert.Greater(root.sharedMesh.bounds.max.y, 2 * Encounter.DungeonPulseRadius);
+                        Assert.IsTrue(root.GetComponent<MeshRenderer>().enabled);
+                    }
+                }
                 var extent = s.MazeExtentForTests;
                 Assert.That(extent.x, Is.EqualTo(crater ? maze.ArenaRadiusM : maze.Dungeon.Width * maze.Dungeon.CellSizeM * 0.5f));
                 Assert.That(extent.y, Is.EqualTo(crater ? 0f : maze.Dungeon.Height * maze.Dungeon.CellSizeM * 0.5f));

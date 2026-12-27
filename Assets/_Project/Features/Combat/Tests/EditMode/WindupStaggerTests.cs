@@ -206,6 +206,63 @@ namespace Cosmimera.Combat.Tests
             Assert.That(e.DungeonRefuge, Is.Null);
         }
 
+        [TestCase("cave")]
+        [TestCase("deep_sea")]
+        public void Sources_follow_rotated_rooms_and_keep_the_entrance_clear(string terrain)
+        {
+            Assert.Throws<ContractException>(() => Encounter.SourceFor(null, 0));
+            var seen = new System.Collections.Generic.HashSet<RoomShape>();
+            for (ulong seed = 1; seed <= 8; seed++)
+            {
+                var d = RoomDungeonPlanner.Generate(seed, terrain, PlanetSize.Supergiant,
+                    new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" });
+                var g = RoomDungeonGeometry.Build(d, R, AtMeters(0));
+                Assert.Throws<ContractException>(() => Encounter.SourceFor(d, -1));
+                Assert.Throws<ContractException>(() => Encounter.SourceFor(d, d.Rooms.Count));
+                Assert.AreEqual(Encounter.RoomSource.None, Encounter.SourceFor(d, d.EntranceRoom));
+                for (int room = 0; room < d.Rooms.Count; room++)
+                {
+                    var source = Encounter.SourceFor(d, room);
+                    if (source == Encounter.RoomSource.None) continue;
+                    float3 site = Encounter.RoomFeatureCenter(g, room);
+                    Assert.AreEqual(room, g.RoomAt(site));
+                    if (!seen.Add(d.Rooms[room].Shape)) continue;
+                    var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+                    e.SetHazardNavigation(g, false, 5f);
+                    if (source == Encounter.RoomSource.Chimney)
+                    {
+                        e.AttachPlayer(new PlayerVitals(new PlayerVitalsConfig(1000, 600, 400, 800)), 100, 100);
+                        float3 above = _planet.ToWorld(site, 4f);
+                        e.Tick(100, Dt, above, Free, -1);
+                        e.WarnDungeonRoom(room, site, 100, 1500, 2000, PlanetSize.Planet);
+                        Assert.AreEqual(1, e.DungeonDepthCue);
+                        e.Tick(1600, Dt, above, Free, -1);
+                        Assert.Positive(e.DungeonVerticalFlow);
+                        Assert.Positive(math.length(e.PlayerPush));
+                        e.DungeonImpact(-1, _planet.ToWorld(site, 0), 1000, 1000, 100, false, true, 1650);
+                        Assert.IsTrue(e.InDungeonSilt);
+                        e.Tick(1700, Dt, _planet.ToWorld(g.RoomCenter(room), 0), Free, -1);
+                        Assert.IsFalse(e.InDungeonSilt);
+                        Assert.Zero(e.DungeonVerticalFlow);
+                        continue;
+                    }
+                    e.DungeonImpact(-1, _planet.ToWorld(site, 0), 1000, 1000, 100, false, true, 0);
+                    Assert.AreEqual(source == Encounter.RoomSource.Aquifer ? 1 : 0, e.ActiveWaterPuddles.Count);
+                    if (source != Encounter.RoomSource.Gas) continue;
+                    var fire = Move("burn", 1, 5000, 0);
+                    fire.Set(Element.Fire, MoveKind.Damage, 1, null, 0, 0, 5000, 100, RangeClass.Melee,
+                        MoveShape.Burst, 4000, MoveMovement.None, BurstOrigin.Caster);
+                    var caster = e.AddCreature(EncounterSide.Player, Creature("caster", fire), null, site, 30);
+                    e.Field(caster.Id, site, false, 0);
+                    Assert.IsTrue(e.TryDirectCast(caster.Id, 0, CombatAi.NoTarget, 0));
+                    Assert.AreEqual(d.Rooms[room].Shape == RoomShape.Corner, e.TryDungeonPulse(out _, out _, out _));
+                }
+            }
+            Assert.IsTrue(seen.Contains(RoomShape.Corner));
+            Assert.IsTrue(seen.Contains(RoomShape.DeadEnd));
+            Assert.AreEqual(terrain == "cave", seen.Contains(RoomShape.Straight));
+        }
+
         [Test]
         public void Sea_currents_leave_the_arena_threshold_calm()
         {
@@ -344,6 +401,28 @@ namespace Cosmimera.Combat.Tests
                 }
             }
             Assert.Fail("No chamber available for a safe shift.");
+        }
+
+        [Test]
+        public void Severing_the_canopy_returns_the_boss_to_a_ground_counter_window()
+        {
+            var d = RoomDungeonPlanner.GenerateSurfaceMaze(42, "rainforest", PlanetSize.Supergiant,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" }, 20f);
+            var g = RoomDungeonGeometry.Build(d, R, AtMeters(0), 20f);
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            e.SetHazardNavigation(g, false, 5f);
+            float3 arena = g.RoomCenter(d.BossRoom);
+            float3 feet = _planet.ToWorld(arena, 0);
+            var boss = e.AddBossT(Creature("b", Move("slam", 100, 60000, 0)), null, arena, 30);
+            e.WarnDungeonRoom(d.BossRoom, arena, 0, 1500, 2000, PlanetSize.Planet);
+            e.Tick(750, Dt, feet, Free, CombatAi.NoTarget);
+            Assert.Greater(_planet.Altitude(boss.Position), Encounter.DungeonPulseRadius);
+            e.DungeonImpact(-1, boss.Position, 1000, 1000, 100, false, true, 750);
+            e.Tick(800, Dt, feet, Free, CombatAi.NoTarget);
+            Assert.IsTrue(e.VineCut(d.BossRoom));
+            Assert.IsTrue(boss.IsStaggered(800));
+            Assert.AreEqual(boss.BodyRadiusM, _planet.Altitude(boss.Position), 0.01f);
+            Assert.IsTrue(g.TryRoute(d.BossRoom, d.EntranceRoom, false, null, out _, doorBlocked: e.HazardBlocksDoor));
         }
 
         [Test]

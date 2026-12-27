@@ -85,18 +85,6 @@
 <p style="color:var(--muted);font-size:13px">選擇會自動存在這個瀏覽器（localStorage）。agent 讀不到——按「複製決策」貼回對話，或下載 JSON 存成 <code>docs/open-questions.answers.json</code>。</p>
 
 <section>
-<h2>進階地城</h2>
-<div class="cards">
-<article id="Q-W56">
-  <header><a class="id" href="#Q-W56">Q-W56</a><span class="tag">礦坑與深海</span></header>
-  <p><span class="label">問題</span>含水層、氣源與熱源是否按房間格局放置可見礦脈與熱液煙囪？</p>
-  <p><span class="label">影響項目</span>P3-55、P3-56</p>
-  <p><span class="label">暫定</span><span class="none">無</span></p>
-</article>
-</div>
-</section>
-
-<section>
 <h2>主線與神獸劇情</h2>
 <div class="cards">
 <article id="Q-M8">
@@ -126,7 +114,6 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
-  'Q-W56':[R('sources','來源配置',['依格局放置可見礦脈與熱液煙囪，保留安全入口','只在資料明確標記來源時啟用'])],
   'Q-M8':[
     T('pole_pairing_story','兩極配對確認與極點劇情演出／台詞','例：8號北極永晝=雷（好友線）、9號南極永夜=陰（宿敵線）'),
     T('art_of_war','第 7 隻神獸「孫子兵法」登場地點與專屬物種／技能定位','例：登場位置、觸發事件、屬性與造型構想'),

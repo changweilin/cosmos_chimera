@@ -583,6 +583,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal float3 PolarMasterForTests(string terrain) => _lobbyTrials.Find(t => t.Spec.Id == terrain).MasterDir;
         internal float3 TrialMasterDirectionForTests => _trial.MasterDir;
+        internal GameObject TrialDressingForTests => _trial.Maze ? _trial.SealRoot : _trial.InteriorRoot;
         internal RoomDungeonGeometry TrialGeometryForTests => _trial.Geometry;
         internal IReadOnlyList<int> TrialInteriorUnitsForTests => new List<int>(_trial.InteriorUnits).ToArray();
 

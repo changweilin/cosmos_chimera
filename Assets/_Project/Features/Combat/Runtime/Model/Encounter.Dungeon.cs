@@ -55,7 +55,8 @@ namespace Cosmimera.Combat
                     if (!CutVine(room, point, false, nowMs)) return;
                     break;
                 case "cave":
-                    if (!ImpactNearestSupport(room, dir, nowMs)) return;
+                    if (room == _hazardRooms.Dungeon.EntranceRoom) return;
+                    if (!ExcavateVein(room, dir, nowMs) && !ImpactNearestSupport(room, dir, nowMs)) return;
                     break;
                 case "labyrinth":
                     int reach = _labyrinth.EvaluateNoiseEvent(LabyrinthNoiseKind.HeavyAttack).SensingRadiusM;
@@ -79,14 +80,41 @@ namespace Cosmimera.Combat
         private RoomDungeonGeometry _forestGeometry;
         private RainforestDungeonStateMachine[] _crossings;
 
+        /// <summary>Local resource shared by dressing, excavation and current warnings.</summary>
+        /// <remarks>Pre: none. Post: identifies one source or an empty site. Side effects: none.</remarks>
+        public enum RoomSource { None, Aquifer, Gas, Chimney }
+
+        /// <summary>Maps room topology to its exposed resource without consuming generation RNG.</summary>
+        /// <remarks>Pre: valid room in dungeon. Post: entrance always empty. Side effects: none.</remarks>
+        public static RoomSource SourceFor(RoomDungeon dungeon, int room)
+        {
+            Contract.Requires(dungeon != null && room >= 0 && room < dungeon.Rooms.Count, "invalid source room");
+            if (room == dungeon.EntranceRoom) return RoomSource.None;
+            RoomShape shape = dungeon.Rooms[room].Shape;
+            bool pocket = shape is RoomShape.DeadEnd or RoomShape.Corner;
+            return dungeon.TerrainId switch
+            {
+                "cave" => pocket ? RoomSource.Gas : RoomSource.Aquifer,
+                "deep_sea" when pocket => RoomSource.Chimney,
+                _ => RoomSource.None
+            };
+        }
+
         /// <summary>Local centre of an optional room feature, inset from walls and the spawn point.</summary>
         /// <remarks>Pre: valid room in geometry. Post: unit direction. Side effects: none.</remarks>
         public static float3 RoomFeatureCenter(RoomDungeonGeometry geometry, int room)
         {
             Contract.Requires(geometry != null && room >= 0 && room < geometry.Dungeon.Rooms.Count, "invalid feature room");
             float inset = geometry.Dungeon.CellSizeM * 0.22f;
-            return geometry.LocalToDirection(geometry.RoomCenterLocal(room) +
-                new float2(geometry.Dungeon.TerrainId == "rainforest" ? 0f : inset, inset));
+            float2 offset = new float2(0, inset);
+            if (geometry.Dungeon.TerrainId != "rainforest")
+            {
+                // Face away from the canonical north door and rotate with the module.
+                offset = new float2(-inset, -inset);
+                for (int i = 0; i < geometry.Dungeon.Rooms[room].Rotation; i++)
+                    offset = new float2(offset.y, -offset.x);
+            }
+            return geometry.LocalToDirection(geometry.RoomCenterLocal(room) + offset);
         }
 
         /// <summary>True after the optional central span has been severed.</summary>
@@ -159,6 +187,7 @@ namespace Cosmimera.Combat
 
         private float3? _oreGate;
         private int _gateSupport = -1;
+        private bool _gasBlast;
         private int _fallingSupport = -1;
 
         /// <summary>Optional mine passage blocked by a destructible support until the rockfall.</summary>
@@ -204,7 +233,27 @@ namespace Cosmimera.Combat
                     pillars.Add(new CavePillarNode(pillars.Count, -1, false));
                 }
             }
-            _mine = new CaveDungeonStateMachine(pillars, Array.Empty<CaveCellConfig>());
+            var cells = new CaveCellConfig[d.Rooms.Count];
+            for (int room = 0; room < cells.Length; room++)
+            {
+                RoomSource source = SourceFor(d, room);
+                // Only the recessed pocket floods. The through floor and entrance stay dry.
+                bool ventilated = d.Rooms[room].Shape != RoomShape.DeadEnd;
+                cells[room] = new CaveCellConfig(room, source == RoomSource.Aquifer ? -1 : 0,
+                    source == RoomSource.Gas, ventilated, 1000);
+            }
+            _mine = new CaveDungeonStateMachine(pillars, cells);
+        }
+
+        private bool ExcavateVein(int room, float3 dir, long nowMs)
+        {
+            float3 site = RoomFeatureCenter(_hazardRooms, room);
+            if (math.distance(dir, site) * _planet.Radius > DungeonPulseRadius) return false;
+            if (SourceFor(_hazardRooms.Dungeon, room) == RoomSource.Gas)
+                return _mine.AccumulateGas(room, 1000);
+            if (!_mine.TryExcavateAndSeep(room, true)) return false;
+            _chemistry.TrySpawnPuddle(_planet, site, DungeonPulseRadius, nowMs + 15000);
+            return true;
         }
 
         private bool ImpactNearestSupport(int room, float3 dir, long nowMs)
@@ -440,13 +489,21 @@ namespace Cosmimera.Combat
                     break;
                 case "deep_sea":
                     if (NearFlowExit(room, target, DungeonPulseRadius)) return;
+                    float3 vent = RoomFeatureCenter(_hazardRooms, room);
+                    bool heated = SourceFor(d, room) == RoomSource.Chimney &&
+                        math.distance(target, vent) * _planet.Radius <= DungeonPulseRadius;
+                    if (heated)
+                    {
+                        if (NearFlowExit(room, vent, DungeonPulseRadius) || _surface.IsBlocked(vent, DungeonPulseRadius)) return;
+                        target = vent;
+                    }
                     int extent = (int)(DungeonPulseRadius * 10);
                     // A countercurrent carries swimmers towards the middle of the water column.
                     int vertical = _planet.Altitude(_playerCenter) > DungeonPulseRadius ? -1000 : 1000;
                     _current = new DeepSeaDungeonStateMachine(new[]
                     {
                         new DeepSeaCurrentZone(room, -extent, extent, 0, (int)(RoomDungeonGeometry.WallHeightM * 10), -extent, extent,
-                            new IntVec3(1000, vertical, 0), false, false, false, false, 1000)
+                            new IntVec3(1000, heated ? 1000 : vertical, 0), heated, heated, false, false, 1000)
                     });
                     break;
                 default:
@@ -465,6 +522,7 @@ namespace Cosmimera.Combat
         {
             LandFromCanopy(_lastTickMs, false);
             DungeonRefuge = null;
+            _gasBlast = false;
             _fallingSupport = -1;
             _pulseRoom = -1;
             _passageTo = -1;
@@ -487,6 +545,18 @@ namespace Cosmimera.Combat
         private void AffectDungeonSurface(Element element, in HitVolume volume, float3 anchor, float3 forward, long nowMs)
         {
             if (volume.Kind == HitVolumeKind.Caster || volume.Kind == HitVolumeKind.Ally) return;
+            if (element == Element.Fire && _pulseRoom < 0 && _hazardRooms?.Dungeon.TerrainId == "cave")
+            {
+                int room = _hazardRooms.RoomAt(Up(anchor));
+                if (room < 0 || SourceFor(_hazardRooms.Dungeon, room) != RoomSource.Gas) return;
+                float3 site = RoomFeatureCenter(_hazardRooms, room);
+                if (!MoveGeometry.Overlaps(volume, _planet, anchor, forward, GroundPoint(site, 0f), DungeonPulseRadius)) return;
+                if (_arenaSealed && room == _hazardRooms.Dungeon.BossRoom || _surface.IsBlocked(site, DungeonPulseRadius)) return;
+                if (!_mine.TryIgniteGas(room)) return;
+                WarnDungeonRoom(room, site, nowMs, QuakeSchedule.BombWarningMs, _balance.Stagger.DurationMs, _dungeonSize);
+                _gasBlast = true;
+                return;
+            }
             if (element == Element.Fire && _hazardRooms?.Dungeon.TerrainId == "rainforest")
             {
                 int room = _hazardRooms.RoomAt(Up(anchor));
@@ -555,7 +625,7 @@ namespace Cosmimera.Combat
                 InsidePulse(player, PlayerBodyRadiusM);
             int selected = SelectedPlayerUnitId();
             string terrain = _hazardRooms.Dungeon.TerrainId;
-            if (terrain == "volcano")
+            if (terrain == "volcano" || _gasBlast)
             {
                 bool burn = _lava?.GetZoneState(1) == VolcanoTileState.ActiveLava &&
                     (nowMs - _pulseStart) / QuakeSchedule.SlotMs > (previousMs - _pulseStart) / QuakeSchedule.SlotMs;
@@ -567,7 +637,7 @@ namespace Cosmimera.Combat
                     _landedBombs.Add(bomb);
                     return;
                 }
-                int damage = first ? QuakeSchedule.CrackPermille : QuakeSchedule.LavaPermillePerS;
+                int damage = _gasBlast ? GeothermalRules.GasBlastDamagePermille : first ? QuakeSchedule.CrackPermille : QuakeSchedule.LavaPermillePerS;
                 if (hitPlayer) ScorchPlayer(damage, nowMs);
                 for (int i = 0; i < _units.Count; i++)
                 {

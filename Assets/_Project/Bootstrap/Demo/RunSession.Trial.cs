@@ -1155,6 +1155,33 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        private void BuildRoomSources(Transform parent, System.Func<float3, float> floor, Material[] materials)
+        {
+            var g = _trial.Geometry;
+            var kits = new Dictionary<Encounter.RoomSource, (Mesh mesh, Material[] mats)>();
+            for (int room = 0; room < g.Dungeon.Rooms.Count; room++)
+            {
+                var source = Encounter.SourceFor(g.Dungeon, room);
+                if (source == Encounter.RoomSource.None) continue;
+                if (!kits.TryGetValue(source, out var kit))
+                {
+                    kit.mesh = DungeonDressing.BuildRoomSource(source);
+                    kit.mats = source == Encounter.RoomSource.Aquifer
+                        ? DressingMaterials(new DungeonDressing.Palette(0x374957, 0x448BAB, 0x75EAFF, 1.6f))
+                        : materials;
+                    kits.Add(source, kit);
+                    _trial.Owned.Add(kit.mesh);
+                }
+                float3 up = Encounter.RoomFeatureCenter(g, room);
+                var go = new GameObject(kit.mesh.name);
+                go.transform.SetParent(parent, false);
+                go.transform.SetPositionAndRotation((Vector3)_rig.Config.ToWorld(up, floor(up)),
+                    Quaternion.LookRotation((Vector3)PlanetFrame.FromUp(up).North, (Vector3)up));
+                go.AddComponent<MeshFilter>().sharedMesh = kit.mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterials = kit.mats;
+            }
+        }
+
         private void BuildDungeonDressing(Transform parent, System.Func<float3, float> floor)
         {
             if (_trial.SealShader == null)
@@ -1187,6 +1214,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             if (id == "rainforest") BuildForestRoads(parent, floor, mats);
+            if (id is "cave" or "deep_sea") BuildRoomSources(parent, floor, mats);
             BuildTrialPropViews(parent, floor, mats);
         }
 

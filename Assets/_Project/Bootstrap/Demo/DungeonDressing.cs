@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cosmimera.Combat;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
 using Cosmimera.Planet;
@@ -441,6 +442,32 @@ namespace Cosmimera.Bootstrap.Demo
 
             List<Mesh> meshes = s.Finish();
             return meshes[0];
+        }
+
+        internal static Mesh BuildRoomSource(Encounter.RoomSource source)
+        {
+            var s = new Sculptor(source.ToString(), l => l);
+            float3 y = new float3(0, 1, 0);
+            bool vent = source == Encounter.RoomSource.Chimney;
+            s.Prism(BodySub, -y * 0.15f, y, 1.25f, 0.86f, 0.42f, 9, 0.72f);
+            for (int i = -2; i <= 2; i++)
+            {
+                float3 foot = new float3(i * 0.36f, 0.18f, (i % 2) * 0.25f);
+                float3 axis = math.normalize(y + foot * (vent ? 0.18f : 0.65f));
+                float height = (vent ? 2.2f : 1.05f) * (1f - 0.26f * math.abs(i));
+                s.Prism(TrimSub, foot, axis, 0.3f, 0.19f, height, 6, 0.85f);
+                float3 tip = foot + axis * height;
+                s.Prism(GlowSub, tip, axis, 0.19f, vent ? 0.24f : 0.01f, vent ? 0.1f : 0.36f, 6, 1f);
+                if (vent)
+                {
+                    s.Prism(BodySub, tip + axis * 0.1f, axis, 0.16f, 0.16f, 0.015f, 6, 0.25f);
+                    for (int n = 1; n <= 4; n++)
+                        s.Prism(GlowSub, tip + y * (0.36f * n), y, 0.065f, 0.02f, 0.15f, 5, 1f);
+                }
+                else
+                    s.Prism(GlowSub, foot, axis, 0.31f, 0.22f, height * 0.42f, 6, 0.85f);
+            }
+            return s.Finish()[0];
         }
 
         // Two permanent buttress ramps meet a removable vine span. All dimensions are local metres.
