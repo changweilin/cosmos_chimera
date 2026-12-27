@@ -17,8 +17,27 @@ namespace Cosmimera.Bootstrap.Demo
     public static class AssetOverrideTableBuilder
     {
         public const string WorldPropsDirectory = "Assets/_Project/Art/WorldProps";
+        /// <summary>Root directory containing split-stream modular landmark GLB kits.</summary>
+        /// <remarks>Pre: none. Post: constant asset path. Side effects: none.</remarks>
+        public const string ModularLandmarksDirectory = "Assets/_Project/Art/WorldProps/landmarks_modular";
         public const string ContractPath = "Assets/_Project/Art/WorldProps/procedural_override_contract.json";
         public const string TableAssetPath = "Assets/_Project/Bootstrap/Demo/AssetOverrideTable.asset";
+
+        // Split-stream + modular landmark kits (Track A: Base/Mid/Crown; Track B: Core + Attachments).
+        private static readonly (string Folder, string Key, bool IsTrackA, string[] AttFiles)[] ModularLandmarks =
+        {
+            ("landmark_star_observatory",      "Observatory",     true,  Array.Empty<string>()),
+            ("landmark_ancient_stargates",     "Stargate",        true,  Array.Empty<string>()),
+            ("landmark_sun_temple_altar",      "SunAltar",        true,  Array.Empty<string>()),
+            ("landmark_glacial_citadel_spire", "Spire",           true,  Array.Empty<string>()),
+            ("landmark_leyline_obelisk",       "Obelisk",         true,  Array.Empty<string>()),
+            ("landmark_space_elevator",        "SpaceElevator",   true,  Array.Empty<string>()),
+            ("landmark_world_banyan_pillar",   "WorldTreePillar", false, new[] { "spirit_lantern_pillar", "root_shrine_stone", "glow_blossom_cluster" }),
+            ("landmark_skyship_wreckage",      "SkyshipWreck",    false, new[] { "crater_debris_rock", "aether_crystal_shard", "copper_vent_beacon" }),
+            ("landmark_outpost_campfire_arch", "OutpostArch",     false, new[] { "faction_banner_pole", "brazier_totem", "rune_cairn_stakes" }),
+            ("landmark_volcanic_crater",       "VolcanicCrater",  false, new[] { "lava_vent_chimney", "obsidian_monolith", "magma_brazier_pylon" }),
+            ("landmark_abyss_trench_mouth",    "AbyssTrench",     false, new[] { "coral_arch_cluster", "pearl_beacon_pillar", "tide_rune_buoy" }),
+        };
 
         // Expanded flora_rocks GLBs delivered after PROC-02 contract snapshot, mapped to SceneryArchetype names.
         private static readonly (string FileName, string Key, string RegionHint)[] ExtraFloraRocks =
@@ -117,6 +136,8 @@ namespace Cosmimera.Bootstrap.Demo
                     AssetOverrideTable.AnyHint, assetPath);
             }
 
+            IndexModularLandmarks(entries, seenPaths);
+
             var table = AssetDatabase.LoadAssetAtPath<AssetOverrideTable>(TableAssetPath);
             if (table == null)
             {
@@ -149,6 +170,134 @@ namespace Cosmimera.Bootstrap.Demo
                 Debug.LogException(e);
                 EditorApplication.Exit(1);
             }
+        }
+
+        private static void IndexModularLandmarks(List<AssetOverrideEntry> entries, HashSet<string> seenPaths)
+        {
+            string modRoot = $"{ModularLandmarksDirectory}/modules";
+            if (!Directory.Exists(modRoot))
+            {
+                return;
+            }
+
+            foreach ((string folder, string key, bool isTrackA, string[] attFiles) item in ModularLandmarks)
+            {
+                string dir = $"{modRoot}/{item.folder}";
+                if (item.isTrackA)
+                {
+                    TryAddWithLod1(entries, seenPaths, AssetDomain.Landmarks, item.key + "_Base",
+                        AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, $"{dir}/{item.folder}_base.glb");
+                    TryAddWithLod1(entries, seenPaths, AssetDomain.Landmarks, item.key + "_Mid",
+                        AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, $"{dir}/{item.folder}_mid.glb");
+                    TryAddWithLod1(entries, seenPaths, AssetDomain.Landmarks, item.key + "_Crown",
+                        AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, $"{dir}/{item.folder}_crown.glb");
+                }
+                else
+                {
+                    string corePath = $"{dir}/{item.folder}_core.glb";
+                    TryAddWithLod1(entries, seenPaths, AssetDomain.Landmarks, item.key + "_Core",
+                        AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, corePath);
+                    for (int i = 0; i < item.attFiles.Length; i++)
+                    {
+                        TryAddWithLod1(entries, seenPaths, AssetDomain.Landmarks, $"{item.key}_Att{i}",
+                            AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint,
+                            $"{dir}/{item.folder}_att_{item.attFiles[i]}.glb");
+                    }
+                }
+            }
+
+            string eraDir = $"{modRoot}/shared_era_parts";
+            if (Directory.Exists(eraDir))
+            {
+                string[] eraFiles = Directory.GetFiles(eraDir, "era_*_ornament.glb");
+                Array.Sort(eraFiles, StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; i < eraFiles.Length; i++)
+                {
+                    string assetPath = eraFiles[i].Replace('\\', '/');
+                    string fileName = Path.GetFileName(assetPath);
+                    if (!TryParseEraOrnamentFileName(fileName, out ArchEra era))
+                    {
+                        Debug.LogWarning($"[AssetOverrideTableBuilder] Skipping unrecognized era ornament filename: {fileName}");
+                        continue;
+                    }
+
+                    TryAddWithLod1(entries, seenPaths, AssetDomain.Landmarks, "EraOrnament",
+                        AssetOverrideTable.AnyHint, era.ToString(), assetPath);
+                }
+            }
+        }
+
+        internal static bool TryParseEraOrnamentFileName(string fileName, out ArchEra era)
+        {
+            era = default;
+            if (string.IsNullOrEmpty(fileName))
+            {
+                return false;
+            }
+
+            string baseName = Path.GetFileName(fileName);
+            const string prefix = "era_";
+            const string suffix = "_ornament.glb";
+            if (!baseName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
+                !baseName.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) ||
+                baseName.Length <= prefix.Length + suffix.Length)
+            {
+                return false;
+            }
+
+            string token = baseName.Substring(prefix.Length, baseName.Length - prefix.Length - suffix.Length);
+            if (int.TryParse(token, out int numericEra))
+            {
+                if (!Enum.IsDefined(typeof(ArchEra), numericEra))
+                {
+                    return false;
+                }
+
+                era = (ArchEra)numericEra;
+                return true;
+            }
+
+            if (Enum.TryParse(token, true, out ArchEra namedEra) && Enum.IsDefined(typeof(ArchEra), namedEra))
+            {
+                era = namedEra;
+                return true;
+            }
+
+            int sep = token.IndexOf('_');
+            if (sep > 0 && sep + 1 < token.Length)
+            {
+                string head = token.Substring(0, sep);
+                string tail = token.Substring(sep + 1);
+                bool hasHead = int.TryParse(head, out int headIdx) && Enum.IsDefined(typeof(ArchEra), headIdx);
+                ArchEra tailEra = default;
+                bool hasTail = !int.TryParse(tail, out _) &&
+                               Enum.TryParse(tail, true, out tailEra) &&
+                               Enum.IsDefined(typeof(ArchEra), tailEra);
+                if (hasHead && hasTail)
+                {
+                    if ((int)tailEra != headIdx)
+                    {
+                        return false;
+                    }
+
+                    era = tailEra;
+                    return true;
+                }
+
+                if (hasHead)
+                {
+                    era = (ArchEra)headIdx;
+                    return true;
+                }
+
+                if (hasTail)
+                {
+                    era = tailEra;
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static void TryAddWithLod1(

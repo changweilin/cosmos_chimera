@@ -176,6 +176,114 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
+        public IEnumerator SyncLod_switches_to_MidLod_in_mid_band_when_lod1_override_exists()
+        {
+            LandmarkLayout layout = Layout(7);
+            var owned = new List<Object>();
+            var root = new GameObject("landmark-midlod-test");
+            _roots.Add(root);
+            try
+            {
+                var mesh = new Mesh { name = "MidLodTestMesh" };
+                mesh.vertices = new[] { Vector3.zero, Vector3.right, Vector3.up };
+                mesh.triangles = new[] { 0, 1, 2 };
+                mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+                owned.Add(mesh);
+
+                GameObject lod0Prefab = new GameObject("Lod0Prefab");
+                lod0Prefab.AddComponent<MeshFilter>().sharedMesh = mesh;
+                lod0Prefab.AddComponent<MeshRenderer>();
+                owned.Add(lod0Prefab);
+
+                GameObject lod1Prefab = new GameObject("Lod1Prefab");
+                lod1Prefab.AddComponent<MeshFilter>().sharedMesh = mesh;
+                lod1Prefab.AddComponent<MeshRenderer>();
+                owned.Add(lod1Prefab);
+
+                string[] keys =
+                {
+                    "Observatory", "SunAltar", "Stargate", "WorldTreePillar",
+                    "Spire", "OutpostArch", "Obelisk", "VolcanicCrater", "AbyssTrench",
+                };
+                var entries = new List<AssetOverrideEntry>(keys.Length * 2);
+                foreach (string key in keys)
+                {
+                    entries.Add(new AssetOverrideEntry(AssetDomain.Landmarks, key, "any", "any", 0, lod0Prefab, 12f, 5f, 0f));
+                    entries.Add(new AssetOverrideEntry(AssetDomain.Landmarks, key, "any", "any", 1, lod1Prefab, 12f, 5f, 0f));
+                }
+
+                var table = ScriptableObject.CreateInstance<AssetOverrideTable>();
+                table.SetEntries(entries);
+                owned.Add(table);
+
+                LandmarkView view = root.AddComponent<LandmarkView>();
+                Shader shader = Shader.Find("Cosmimera/ToonOutlined");
+                Shader props = Shader.Find("Cosmimera/ToonScenery");
+                Assert.That(shader, Is.Not.Null);
+                Assert.That(props, Is.Not.Null);
+                view.Configure(Planet, layout, _ => 0f, shader, props, "verdant_planet", 7, table);
+                yield return null;
+
+                int idx = -1;
+                for (int i = 0; i < layout.Landmarks.Count; i++)
+                {
+                    if (view.MidLodRoot(i) != null)
+                    {
+                        idx = i;
+                        break;
+                    }
+                }
+
+                Assert.That(idx, Is.GreaterThanOrEqualTo(0), "expected at least one landmark assembled with MidLod");
+                RunLandmark l = layout.Landmarks[idx];
+                float3 at = Planet.ToWorld(l.Direction, l.AltitudeM);
+                PlanetFrame frame = PlanetFrame.FromUp(l.Direction);
+                Renderer[] lod0Renderers = view.Landmarks[idx].transform.Find("Model").GetComponentsInChildren<Renderer>(true);
+                GameObject midLod = view.MidLodRoot(idx);
+                GameObject farLod = view.FarLodRoot(idx);
+
+                view.SyncLod(at + frame.East * 20f, 1f);
+                Assert.That(view.GetLodBand(idx), Is.EqualTo(LandmarkLodBand.Near));
+                Assert.That(lod0Renderers[0].enabled, Is.True);
+                Assert.That(midLod.activeSelf, Is.False);
+                Assert.That(farLod.activeSelf, Is.False);
+
+                view.SyncLod(at + frame.East * 200f, 1f);
+                Assert.That(view.GetLodBand(idx), Is.EqualTo(LandmarkLodBand.Mid));
+                foreach (Renderer r in lod0Renderers) Assert.That(r.enabled, Is.False);
+                Assert.That(midLod.activeSelf, Is.True);
+                Assert.That(farLod.activeSelf, Is.False);
+
+                view.SyncLod(at + frame.East * 320f, 1f);
+                Assert.That(view.GetLodBand(idx), Is.EqualTo(LandmarkLodBand.Far));
+                foreach (Renderer r in lod0Renderers) Assert.That(r.enabled, Is.False);
+                Assert.That(midLod.activeSelf, Is.False);
+                Assert.That(farLod.activeSelf, Is.True);
+
+                float3 hiddenFocus = Planet.ToWorld(-l.Direction, 0f);
+                view.SyncLod(hiddenFocus, 1f);
+                Assert.That(view.GetLodBand(idx), Is.EqualTo(LandmarkLodBand.Hidden));
+                foreach (Renderer r in lod0Renderers) Assert.That(r.enabled, Is.False);
+                Assert.That(midLod.activeSelf, Is.False);
+                Assert.That(farLod.activeSelf, Is.False);
+
+                view.SyncLod(at + frame.East * 20f, 1f);
+                Assert.That(view.GetLodBand(idx), Is.EqualTo(LandmarkLodBand.Near));
+                Assert.That(lod0Renderers[0].enabled, Is.True);
+                Assert.That(midLod.activeSelf, Is.False);
+                Assert.That(farLod.activeSelf, Is.False);
+            }
+            finally
+            {
+                for (int i = owned.Count - 1; i >= 0; i--)
+                {
+                    if (owned[i] != null) Object.Destroy(owned[i]);
+                }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Capture_landmark_lineup_when_requested()
         {
             if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "1")

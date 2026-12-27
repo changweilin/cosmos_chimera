@@ -71,6 +71,7 @@ namespace Cosmimera.Bootstrap.Demo
             public GameObject Root;
             public Renderer[] DetailRenderers;
             public ShadowCastingMode[] BaseShadowModes;
+            public GameObject MidLod;
             public GameObject FarLod;
             public GameObject BeaconCrown;
             public Vector3 BaseCrownScale;
@@ -166,25 +167,16 @@ namespace Cosmimera.Bootstrap.Demo
                 string overrideKey = LandmarkOverrideKey(landmark.Kind);
                 float bodyHeight;
                 GameObject beaconCrown = null;
+                GameObject midLod = null;
                 int beaconIndex = -1;
                 detailList.Clear();
+                float overrideBodyHeight = landmark.Solid ? LandmarkMeshes.BodyHeightM(spec) : math.max(8f, landmark.FootprintRadiusM * 2f);
                 if (assetOverrides != null && !string.IsNullOrEmpty(overrideKey) &&
-                    assetOverrides.TryResolve(AssetDomain.Landmarks, overrideKey, spec.Region.ToString(),
-                        spec.Era.ToString(), 0, out AssetOverrideEntry ov) &&
-                    ov.prefab != null)
+                    LandmarkModularKit.TryAssemble(assetOverrides, overrideKey, spec, landmark.Solid, landmark.AltitudeM,
+                        landmarkSeed, overrideBodyHeight, HighAltitudeShadowCullM, shader, sceneryShader, root.transform,
+                        detailList, _meshes, _materials, out beaconCrown, out midLod))
                 {
-                    bodyHeight = landmark.Solid ? LandmarkMeshes.BodyHeightM(spec) : math.max(8f, landmark.FootprintRadiusM * 2f);
-                    GameObject model = AssetOverrideTable.InstantiateVisual(ov, root.transform, "Model", bodyHeight,
-                        landmark.FootprintRadiusM);
-                    foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
-                    {
-                        if (!landmark.Solid && landmark.AltitudeM >= HighAltitudeShadowCullM)
-                        {
-                            r.shadowCastingMode = ShadowCastingMode.Off;
-                        }
-
-                        detailList.Add(r);
-                    }
+                    bodyHeight = overrideBodyHeight;
                 }
                 else
                 {
@@ -263,6 +255,7 @@ namespace Cosmimera.Bootstrap.Demo
                     Root = root,
                     DetailRenderers = detailRenderers,
                     BaseShadowModes = baseShadows,
+                    MidLod = midLod,
                     FarLod = farLod,
                     BeaconCrown = beaconCrown,
                     BaseCrownScale = beaconCrown != null ? beaconCrown.transform.localScale : Vector3.one,
@@ -367,6 +360,15 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
 
+        /// <summary>Mid-LOD (LOD1 override) child GameObject of landmark <paramref name="index"/>, or null when absent.</summary>
+        /// <remarks>Pre: 0 &lt;= index &lt; Landmarks.Count. Post: child root or null. Side effects: none.</remarks>
+        public GameObject MidLodRoot(int index)
+        {
+            Contract.Requires(index >= 0 && index < _slots.Count, "index out of range");
+            return _slots[index].MidLod;
+        }
+
+
         /// <summary>Far-LOD silhouette child GameObject of landmark <paramref name="index"/>, or null.</summary>
         /// <remarks>Pre: 0 &lt;= index &lt; Landmarks.Count. Post: child root or null. Side effects: none.</remarks>
         public GameObject FarLodRoot(int index)
@@ -406,7 +408,8 @@ namespace Cosmimera.Bootstrap.Demo
         private static void ApplyBand(LandmarkSlot slot, LandmarkLodBand next)
         {
             slot.Band = next;
-            bool showDetail = next == LandmarkLodBand.Near || next == LandmarkLodBand.Mid;
+            bool hasMidLod = slot.MidLod != null;
+            bool showDetail = next == LandmarkLodBand.Near || (next == LandmarkLodBand.Mid && !hasMidLod);
             bool castShadows = next == LandmarkLodBand.Near;
             for (int r = 0; r < slot.DetailRenderers.Length; r++)
             {
@@ -420,6 +423,15 @@ namespace Cosmimera.Bootstrap.Demo
                 if (showDetail)
                 {
                     rend.shadowCastingMode = castShadows ? slot.BaseShadowModes[r] : ShadowCastingMode.Off;
+                }
+            }
+
+            if (hasMidLod)
+            {
+                bool showMid = next == LandmarkLodBand.Mid;
+                if (slot.MidLod.activeSelf != showMid)
+                {
+                    slot.MidLod.SetActive(showMid);
                 }
             }
 
@@ -567,6 +579,9 @@ namespace Cosmimera.Bootstrap.Demo
             LandmarkKind.Labyrinth => "OutpostArch",
             LandmarkKind.ComputeCenter => "Observatory",
             LandmarkKind.MineShaft => "Obelisk",
+            LandmarkKind.Crater => "VolcanicCrater",
+            LandmarkKind.TrenchMouth => "AbyssTrench",
+            // Keep SkyIsland (y=0 top deck) and SpaceElevator (240 m orbital tether) procedural until dedicated overrides exist.
             _ => string.Empty,
         };
 
