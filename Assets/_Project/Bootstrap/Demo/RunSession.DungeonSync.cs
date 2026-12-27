@@ -195,7 +195,10 @@ namespace Cosmimera.Bootstrap.Demo
         private SpaceStage[] _spaceRoute;
         private SpaceStage _spaceStage;
         private bool _arenaDriftWarning;
-        private bool InVacuum => _spaceStage == SpaceStage.Orbit || _spaceStage == SpaceStage.Arena;
+        private bool _cabinVacuum;
+        private bool _leaking;
+        private float3? _recoveryAnchor;
+        private bool InVacuum => _cabinVacuum || _spaceStage == SpaceStage.Orbit || _spaceStage == SpaceStage.Arena;
 
         private int UpdateSpaceMotion(float3 dir)
         {
@@ -210,18 +213,46 @@ namespace Cosmimera.Bootstrap.Demo
 
             SpaceStage previous = _spaceStage;
             _spaceStage = room < 0 ? SpaceStage.Outside : _spaceRoute[room];
-            if (_dungeonAudio != null) _dungeonAudio.InVacuum = InVacuum;
+            bool cabin = _spaceStage == SpaceStage.RotatingCabin;
             float radius = room < 0 ? 0f : math.distance(dir, geometry.RoomCenter(room)) * _rig.Config.Radius;
             float gravity = _spaceStage == SpaceStage.RotatingCabin
                 ? SpaceEnvironmentStateMachine.ComputeApparentGravityMmPerSec2(1000, (int)(radius * 100f)) * 0.001f : -1f;
             bool drift = _spaceStage == SpaceStage.Orbit;
             bool warning = false;
-            if (_spaceStage == SpaceStage.Arena && TryRoomTimer(room, out var timer))
+            bool breach = false;
+            if ((cabin || _spaceStage == SpaceStage.Arena) && TryRoomTimer(room, out var timer))
             {
-                drift = timer.Phase == DungeonHazardPhase.Trigger;
                 warning = timer.Phase == DungeonHazardPhase.Telegraph;
+                breach = cabin && timer.Phase == DungeonHazardPhase.Trigger;
+                drift = !cabin && timer.Phase == DungeonHazardPhase.Trigger;
+                if (!cabin && _encounter.SupportLostAt >= 0)
+                {
+                    long elapsed = _nowMs - _encounter.SupportLostAt;
+                    warning = elapsed < timer.TelegraphDurationMs;
+                    drift = !warning;
+                }
             }
-            if (warning && !_arenaDriftWarning) Toast("支撐即將解除，蹲下抓附地面");
+            var air = _encounter.SetSpaceRoom(_spaceStage == SpaceStage.HighAltitude ? -1 : room, cabin, drift, breach);
+            bool wasVacuum = _cabinVacuum;
+            _cabinVacuum = air?.IsVacuum == true;
+            bool leaking = air?.OutwardThrustPermille > 0;
+            if (leaking && !_leaking) Toast("破艙失壓｜逆向移動，避開破口");
+            if (_cabinVacuum && !wasVacuum) Toast("壓差消失｜艙內真空");
+            _leaking = leaking;
+            if (_dungeonAudio != null) _dungeonAudio.InVacuum = InVacuum;
+            _recoveryAnchor = null;
+            if (drift)
+            {
+                for (int k = 0; k < 8; k++)
+                {
+                    float3 anchor = geometry.SpawnPoint(room, k);
+                    if (_surface.IsBlocked(anchor, Cosmimera.Combat.Encounter.PlayerBodyRadiusM)) continue;
+                    _recoveryAnchor = anchor;
+                    break;
+                }
+            }
+            if (cabin && warning && !_cabinVacuum && !leaking && !_arenaDriftWarning) Toast("艙壁即將破裂｜遠離破口");
+            if (!cabin && warning && !_arenaDriftWarning) Toast("支撐即將解除，蹲下抓附地面");
             else if (previous != _spaceStage && drift) Toast("軌道漂移｜反向推進減速，貼地蹲下抓附");
             else if (previous != _spaceStage && _spaceStage == SpaceStage.HighAltitude) Toast("高空平台｜中央上升流可起飛滑翔");
             _arenaDriftWarning = warning;

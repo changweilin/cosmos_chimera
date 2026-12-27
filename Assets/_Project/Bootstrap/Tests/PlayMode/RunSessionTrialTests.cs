@@ -123,6 +123,18 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
+        public IEnumerator Temple_room_controls_change_the_optical_path()
+        {
+            yield return RunRoom(LobbyPlanet.PlanetTypeId, Season.Spring, "temple", checkBreaker: true);
+        }
+
+        [UnityTest]
+        public IEnumerator Space_guard_room_recovers_drift()
+        {
+            yield return RunRoom("mineral_planet", Season.Spring, "space", checkBreaker: true);
+        }
+
+        [UnityTest]
         public IEnumerator Tower_room_clock_arms_the_interactive_circuit()
         {
             yield return RunRoom("mineral_planet", Season.Spring, "tower", checkBreaker: true);
@@ -315,6 +327,34 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(s.TrialInteriorUnitsForTests.Count, Is.GreaterThan(0));
             // REQ: combat-feel.md#地城氛圍 — the indoor look fades in, one lamp per room (four round the arena).
             yield return WaitUntil(() => s.DungeonMoodWeightForTests >= 1f, 5f, "dungeon mood faded in");
+            if (checkBreaker && terrain == "temple")
+            {
+                int room = Enumerable.Range(0, g.Dungeon.Rooms.Count)
+                    .First(i => g.Dungeon.Rooms[i].Role == DungeonRoomRole.Normal);
+                s.PlaceOnCurrentGroundForTests(g.RoomCenter(room));
+                yield return WaitUntil(() => s.LandmarkPromptForTests == "轉鏡・阻斷充能", 10f, "mirror");
+                Assert.True(s.InteractTrialForTests());
+                Assert.AreEqual("轉鏡・朝向受光器", s.LandmarkPromptForTests);
+                yield break;
+            }
+            if (checkBreaker && space)
+            {
+                var route = SpaceRoute.Build(g.Dungeon);
+                int cabin = System.Array.IndexOf(route, SpaceStage.RotatingCabin);
+                s.PlaceOnCurrentGroundForTests(g.RoomCenter(cabin));
+                yield return WaitUntil(() => s.CabinVacuumForTests, 35f, "cabin pressure equalized");
+                int room = g.Dungeon.GuardRoom;
+                s.PlaceOnCurrentGroundForTests(g.SpawnPoint(room, 2));
+                yield return WaitUntil(() => s.LandmarkPromptForTests == "抓附回收索・返回固定點", 10f, "tether");
+                Assert.False(s.CabinVacuumForTests);
+                float3 anchor = s.RecoveryAnchorForTests.Value;
+                s.OrbitalBodyForTests.linearVelocity = PlanetFrame.FromUp(anchor).East * 4f;
+                Assert.True(s.InteractTrialForTests());
+                Assert.AreEqual(Vector3.zero, s.OrbitalBodyForTests.linearVelocity);
+                Assert.Less(math.distance(anchor, s.DirectionForTests(s.PlayerPositionForTests)), 0.00001f);
+                Assert.AreEqual(room, g.RoomAt(s.DirectionForTests(s.PlayerPositionForTests)));
+                yield break;
+            }
             if (checkBreaker && tower)
             {
                 int room = Enumerable.Range(0, g.Dungeon.Rooms.Count)

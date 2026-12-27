@@ -225,6 +225,33 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
             }
+            if (_encounter.Optics is Encounter.TempleRoom optics)
+            {
+                for (int i = 0; i < 13; i++)
+                {
+                    if (!optics.Sample(i, _nowMs, out float3 dir, out float progress)) continue;
+                    float3 mark = _rig.Config.ToWorld(dir, _surface.GroundAltitude(dir) + 0.06f);
+                    _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                        mark, dir, optics.Radius, progress, true, terrain: true));
+                }
+            }
+            if (_recoveryAnchor is float3 tether)
+            {
+                float3 mark = _rig.Config.ToWorld(tether, _surface.GroundAltitude(tether) + 0.06f);
+                _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                    mark, tether, 1f, 1f, false, terrain: true, safe: true));
+            }
+            if (_spaceStage == SpaceStage.RotatingCabin && (_leaking || _arenaDriftWarning && !_cabinVacuum))
+            {
+                int cabin = _trial.Geometry.RoomAt(_rig.Config.ToDirection(PlayerPosition()));
+                if (cabin >= 0)
+                {
+                    float3 hole = Encounter.RoomFeatureCenter(_trial.Geometry, cabin);
+                    float3 mark = _rig.Config.ToWorld(hole, _surface.GroundAltitude(hole) + 0.06f);
+                    _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                        mark, hole, 1.5f, _leaking ? 1f : 0.5f, true, terrain: true));
+                }
+            }
             if (_encounter.TryDungeonPulse(out float3 ground, out float phase, out bool safe))
             {
                 float3 up = _rig.Config.ToDirection(ground);

@@ -1384,7 +1384,7 @@ namespace Cosmimera.Combat
 
         // REQ: combat.md#失衡與擊退. Pushed away from the volume's anchor (the caster for caster-anchored moves, the
         // impact point for aimed ones); sea and building rules are the same as for any other displacement.
-        private void Knockback(EncounterUnit t, float3 anchor, float3 forward, int damage, long nowMs = 0)
+        internal void Knockback(EncounterUnit t, float3 anchor, float3 forward, int damage, long nowMs = 0)
         {
             StaggerTuning s = _balance.Stagger;
             if (t.IsBoss || s.KnockbackMm == 0 ||
@@ -1401,6 +1401,7 @@ namespace Cosmimera.Combat
                 step *= 1.8f;
             }
 
+            if (ImpartMomentum(t, away * (step * _planet.Radius))) return;
             PlaceIfAllowed(t, math.normalize(up * math.cos(step) + away * math.sin(step)));
         }
 
@@ -3677,6 +3678,8 @@ namespace Cosmimera.Combat
                 RefreshPlayerMasterState(nowMs, emitSwitchEvent: true);
             }
             Separate(playerPosition);
+            if (_cabins != null) StepSpace(playerPosition, dtMs);
+            if (_temples != null) StepTemple(playerPosition, nowMs);
             StepDungeonPulse(previousMs, nowMs, dtMs, playerPosition);
             bool inCombat = AnyActiveEngaged() || _activeTrainer >= 0 || HasActiveConfrontation;
             if (_wasInCombat && !inCombat)

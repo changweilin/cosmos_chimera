@@ -243,8 +243,9 @@ namespace Cosmimera.Player
         public void SetOrbitalMotion(bool drift, float gravity = -1f)
         {
             Cosmimera.Core.Contracts.Contract.Requires(math.isfinite(gravity), "invalid cabin gravity");
-            _orbitalDrift = drift;
-            _cabinGravity = gravity;
+            // At the rotation axis there is no apparent weight. The ground motor requires positive gravity.
+            _orbitalDrift = drift || gravity == 0f;
+            _cabinGravity = gravity == 0f ? -1f : gravity;
         }
         private CrouchPosture _crouch;
         private DodgeRoll _roll;

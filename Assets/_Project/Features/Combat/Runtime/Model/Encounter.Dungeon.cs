@@ -69,6 +69,14 @@ namespace Cosmimera.Combat
             bool boss = caster >= 0 && caster < _units.Count && _units[caster].IsBoss;
             switch (_hazardRooms.Dungeon.TerrainId)
             {
+                case "space":
+                    if (room != _spaceRoom) return;
+                    if (_cabin) _cabins[room].SetHullBreach(true);
+                    else if (room == _hazardRooms.Dungeon.BossRoom && _supportLostAt < 0 &&
+                        (boss || (caster >= 0 && caster < _units.Count && _units[caster].IsTrialBoss)))
+                        _supportLostAt = nowMs;
+                    else return;
+                    break;
                 case "volcano":
                     bool broke = _pulseLive && InsidePulse(point, 0f) && _lava?.TryBreakCrust(1, true) == true;
                     if (!boss && !broke) return;
@@ -604,10 +612,17 @@ namespace Cosmimera.Combat
             Contract.Requires(nowMs >= 0 && leadMs > 0 && durationMs > 0, "invalid warning time");
             RoomDungeon d = _hazardRooms.Dungeon;
             if (_pulseRoom >= 0 || (room == d.EntranceRoom && !d.IsCrater) ||
-                (room == d.BossRoom && _arenaSealed) || _surface.IsBlocked(target, DungeonPulseRadius)) return;
+                (room == d.BossRoom && _arenaSealed) ||
+                (d.TerrainId != "temple" && _surface.IsBlocked(target, DungeonPulseRadius))) return;
 
             switch (d.TerrainId)
             {
+                case "temple":
+                    var optics = TempleAt(room);
+                    optics.Lead = leadMs;
+                    optics.End = nowMs + leadMs + durationMs;
+                    optics.Project(nowMs);
+                    return;
                 case "volcano":
                     if (size >= PlanetSize.Planet)
                     {
@@ -716,9 +731,16 @@ namespace Cosmimera.Combat
                 SurfaceDistanceM(position, _pulseDirection) <= DungeonWarningRadius + radius;
         }
 
-        private void AffectDungeonSurface(Element element, in HitVolume volume, float3 anchor, float3 forward, long nowMs)
+        internal void AffectDungeonSurface(Element element, in HitVolume volume, float3 anchor, float3 forward, long nowMs)
         {
             if (volume.Kind == HitVolumeKind.Caster || volume.Kind == HitVolumeKind.Ally) return;
+            if (Optics?.Controls.cover is float3 cover &&
+                MoveGeometry.Overlaps(volume, _planet, anchor, forward, GroundPoint(cover, Optics.Radius), Optics.Radius))
+            {
+                Optics.Broken = true;
+                Optics.Grid.SetCell(TempleRoom.Cover, default);
+                if (nowMs < Optics.End) Optics.Project(nowMs);
+            }
             if (element == Element.Fire && _pulseRoom < 0 && _hazardRooms?.Dungeon.TerrainId == "cave")
             {
                 int room = _hazardRooms.RoomAt(Up(anchor));

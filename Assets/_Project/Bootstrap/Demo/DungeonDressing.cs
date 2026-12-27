@@ -444,6 +444,33 @@ namespace Cosmimera.Bootstrap.Demo
             return meshes[0];
         }
 
+        internal static Mesh BuildOptic(string part)
+        {
+            var s = new Sculptor(part, l => l);
+            float3 x = new float3(1, 0, 0), y = new float3(0, 1, 0), z = new float3(0, 0, 1);
+            s.Prism(BodySub, -y * 0.1f, y, 0.75f, 0.64f, 0.28f, 8, 0.8f);
+            s.Prism(TrimSub, y * 0.18f, y, 0.64f, 0.64f, 0.08f, 8, 1f);
+            if (part == "Mirror")
+            {
+                s.Box(TrimSub, y, x, y, z, new float3(0.88f, 0.82f, 0.09f), 1f, 1f, 1f);
+                s.Box(GlowSub, y, x, y, z, new float3(0.76f, 0.7f, 0.11f), 1f, 1f, 1f);
+            }
+            else if (part == "Lens" || part == "Receiver")
+            {
+                float3 axis = part == "Lens" ? x : z;
+                s.Prism(TrimSub, y - axis * 0.12f, axis, 0.8f, 0.8f, 0.24f, 12, 1f);
+                s.Prism(GlowSub, y - axis * 0.15f, axis, 0.65f, 0.65f, 0.3f, 12, 1f);
+            }
+            else
+            {
+                float height = part == "Cover" ? 1.4f : 2.3f;
+                s.Prism(BodySub, y * 0.26f, y, 0.6f, 0.48f, height, 8, 0.9f);
+                s.Prism(TrimSub, y * height, y, 0.65f, 0.65f, 0.3f, 8, 1f);
+                s.Prism(GlowSub, y * (height + 0.3f), y, 0.38f, 0.2f, 0.1f, 8, 1f);
+            }
+            return s.Finish()[0];
+        }
+
         internal static Mesh BuildRoomSource(Encounter.RoomSource source)
         {
             var s = new Sculptor(source.ToString(), l => l);

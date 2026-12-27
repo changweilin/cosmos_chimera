@@ -177,6 +177,9 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Observes the player character's feet position.</summary>
         /// <remarks>Pre: the run landed. Post: world position. Side effects: none.</remarks>
         internal float3 PlayerPositionForTests => PlayerPosition();
+        internal Rigidbody OrbitalBodyForTests => _rig.Character.GetComponent<Rigidbody>();
+        internal float3? RecoveryAnchorForTests => _recoveryAnchor;
+        internal bool CabinVacuumForTests => _cabinVacuum;
 
         /// <summary>Observes the idle wild offered by the interaction prompt (combat.md#近身互動, D0-W3).</summary>
         /// <remarks>Pre: Configure ran. Post: a wild unit id, or -1 (none, or a menu is open). Side effects: none.</remarks>

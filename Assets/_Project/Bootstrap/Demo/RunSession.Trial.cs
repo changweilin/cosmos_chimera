@@ -98,6 +98,8 @@ namespace Cosmimera.Bootstrap.Demo
             public GameObject OuterSeal;
             public GameObject MovingBarrier;
             public GameObject[] VineSpans;
+            public Transform[] Optics;
+            public Encounter.TempleRoom ActiveOptics;
             public int DressingMeshes;
             public int LandmarkIndex = -1;
             public DungeonAtmosphere Mood;
@@ -466,6 +468,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void SyncMovingBarrier()
         {
             if (_trial == null || (!_trial.Maze && !TrialInside)) return;
+            if (_trial.Optics != null) SyncOptics();
             if (_trial.VineSpans != null)
             {
                 int room = _trial.Geometry.RoomAt(_rig.Config.ToDirection(PlayerPosition()));
@@ -784,6 +787,11 @@ namespace Cosmimera.Bootstrap.Demo
         private string PowerPrompt()
         {
             if (!TrialInside || _trial.TransitPending || _netClient != null) return null;
+            if (_trial.Spec.Id == "temple") return _encounter.TempleControl(PlayerPosition(), _nowMs, false);
+            if (_trial.Spec.Id == "space" && _recoveryAnchor is float3 tether &&
+                (_rig.Character.PlanarSpeed > 0.1f || math.distance(_rig.Config.ToDirection(PlayerPosition()), tether) *
+                    _rig.Config.Radius > TrialExitReachM || _playerAltitudeM - _surface.GroundAltitude(tether) > TrialExitReachM))
+                return "抓附回收索・返回固定點";
             if (_trial.Spec.Id == "tower" && _encounter.TowerWarning is TowerCircuitSnapshot grid &&
                 _encounter.TryDungeonPulse(out _, out float progress, out _) && progress < 1f)
             {
@@ -849,6 +857,14 @@ namespace Cosmimera.Bootstrap.Demo
         private bool TryTrialInteract()
         {
             string power = PowerPrompt();
+            if (power != null && _trial.Spec.Id == "temple")
+                return _encounter.TempleControl(PlayerPosition(), _nowMs, true) != null;
+            if (power != null && _trial.Spec.Id == "space" && _recoveryAnchor is float3 anchor)
+            {
+                _rig.Character.Teleport(_rig.Config.ToWorld(anchor, _surface.GroundAltitude(anchor) + 0.3f));
+                Toast("已回收至固定抓點");
+                return true;
+            }
             if (power != null && _encounter.SwitchDungeonPower(_nowMs))
             {
                 if (_trial.Spec.Id == "laboratory")
@@ -1189,6 +1205,38 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        private void SyncOptics()
+        {
+            var t = _encounter.Optics;
+            var pieces = _trial.Optics;
+            if (t == null)
+            {
+                if (_trial.ActiveOptics != null)
+                    foreach (var piece in pieces) piece.gameObject.SetActive(false);
+                _trial.ActiveOptics = null;
+                return;
+            }
+            var c = t.Controls;
+            void Position(int i, float3 up, float angle = 0)
+            {
+                float3 east = math.normalizesafe(c.mirror - c.source);
+                float3 forward = math.normalize(math.cross(east, up));
+                pieces[i].SetPositionAndRotation(_rig.Config.ToWorld(up, _surface.GroundAltitude(up)),
+                    Quaternion.LookRotation(forward, up) * Quaternion.Euler(0, angle, 0));
+                pieces[i].gameObject.SetActive(true);
+            }
+            if (_trial.ActiveOptics != t)
+            {
+                _trial.ActiveOptics = t;
+                Position(4, t.Receiver);
+            }
+            Position(0, c.source, t.Powered ? 0 : 90);
+            Position(1, c.mirror, t.FacingReceiver ? -45 : 45);
+            Position(2, c.pillar);
+            if (c.cover is float3 cover) Position(3, cover);
+            else pieces[3].gameObject.SetActive(false);
+        }
+
         private void BuildRoomSources(Transform parent, System.Func<float3, float> floor, Material[] materials)
         {
             var g = _trial.Geometry;
@@ -1247,6 +1295,22 @@ namespace Cosmimera.Bootstrap.Demo
                 _trial.DressingMeshes++;
             }
 
+            if (id == "temple")
+            {
+                string[] parts = { "Lens", "Mirror", "Pillar", "Cover", "Receiver" };
+                _trial.Optics = new Transform[parts.Length];
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    var mesh = DungeonDressing.BuildOptic(parts[i]);
+                    _trial.Owned.Add(mesh);
+                    var go = new GameObject(parts[i]);
+                    go.SetActive(false);
+                    go.transform.SetParent(parent, false);
+                    go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    go.AddComponent<MeshRenderer>().sharedMaterials = mats;
+                    _trial.Optics[i] = go.transform;
+                }
+            }
             if (id == "rainforest") BuildForestRoads(parent, floor, mats);
             if (id is "cave" or "deep_sea") BuildRoomSources(parent, floor, mats);
             BuildTrialPropViews(parent, floor, mats);

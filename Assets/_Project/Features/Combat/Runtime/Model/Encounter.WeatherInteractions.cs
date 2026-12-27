@@ -185,7 +185,8 @@ namespace Cosmimera.Combat
                 }
             }
 
-            StepTornadoVortices(playerPosition, playerDir, nowMs);
+            if (_spaceRoom < 0 || (_cabin && _cabins[_spaceRoom].GetSnapshot().AllowsTornado))
+                StepTornadoVortices(playerPosition, playerDir, nowMs);
 
             long firstStep = previousMs < 0 ? 1 : previousMs / 1000L + 1;
             long lastStep = nowMs / 1000L;

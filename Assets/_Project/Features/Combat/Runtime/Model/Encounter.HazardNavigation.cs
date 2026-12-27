@@ -31,6 +31,7 @@ namespace Cosmimera.Combat
                 ClearDungeonPulse();
                 _pendingEruption = null;
                 PrepareMine(geometry);
+                ResetChambers(geometry);
                 _labSupply.SetPower(true);
             }
             _dungeonSize = size;
