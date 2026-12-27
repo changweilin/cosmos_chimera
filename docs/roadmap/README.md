@@ -36,7 +36,7 @@ P1 and P2 can run in parallel (separate features).
 ## Now
 D0 is playable end-to-end. Remaining open work:
 
-- **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。V41 待追蹤首次操作與零星超時幀（`Logs/V41/summary.md`）、V42 待實景效能驗收，另待 `V39-STEER-1`（見 `../tech-debt.md`）與跨面快取必審及 Steam Deck 800p 30／40 fps 實機驗收。
+- **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。V42 已完成 Desktop60 1080p 實景效能驗收（`✅`，`Logs/V42/perf-summary.md`）；V41 跟進已完成尖峰歸因與潛行標籤字形預載（`Logs/V41/summary.md`），待解 `V41-COLD-MESH-1`、`V41-FIRST-INPUT-1`、`V41-SIM-GC-1`、`V39-STEER-1`（見 `../tech-debt.md`）與跨面快取必審及 Steam Deck 800p 30／40 fps 實機驗收。
 
 1. **Manual Playtest (`Bootstrap/Demo.unity`, see `../demo-runbook.md`)**:
    - P1-02/03/13/18 · Check full-loop LOD transitions for cracks or popping (P1-02), verify ocean frame pacing and GPU time in Player during coastal traversal, review `Logs/bedrock-*_planet.png` and check twilight cliff orbits on a cold start (seed 2 and additional seeds). Check navigation around the new talus and flanking ridges.

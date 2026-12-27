@@ -14,6 +14,9 @@ using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
+#if DEVELOPMENT_BUILD
+using Unity.Profiling;
+#endif
 
 namespace Cosmimera.Bootstrap.Demo
 {
@@ -22,6 +25,7 @@ namespace Cosmimera.Bootstrap.Demo
         internal PlanetRig ProbeRig => _rig;
         internal bool ProbeGlide;
         internal bool ProbeEnded => _ended;
+        internal float ProbeGroundAltitude(float3 dir) => _surface != null ? _surface.GroundAltitude(dir) : 0f;
     }
 
     internal sealed class VegetationPlayerProbe : MonoBehaviour
@@ -84,15 +88,20 @@ namespace Cosmimera.Bootstrap.Demo
             string path = UnityEditor.AssetDatabase.GenerateUniqueAssetPath("Assets/VegetationProbe.unity");
             var target = UnityEditor.Build.NamedBuildTarget.Standalone;
             var backend = UnityEditor.PlayerSettings.GetScriptingBackend(target);
+            bool prevTimingStats = UnityEditor.PlayerSettings.enableFrameTimingStats;
+            bool devBuild = System.Environment.GetEnvironmentVariable("COSMI_PROBE_DEV") == "1";
+            string outputPath = devBuild ? "Builds/V41/ProbeDev.exe" : "Builds/V41/Probe.exe";
             try
             {
                 if (!UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, path)) throw new IOException(path);
                 UnityEditor.PlayerSettings.SetScriptingBackend(target, UnityEditor.ScriptingImplementation.Mono2x);
+                UnityEditor.PlayerSettings.enableFrameTimingStats = true;
                 var result = UnityEditor.BuildPipeline.BuildPlayer(new UnityEditor.BuildPlayerOptions
                 {
                     scenes = new[] { path },
                     target = UnityEditor.BuildTarget.StandaloneWindows64,
-                    locationPathName = "Builds/V41/Probe.exe",
+                    locationPathName = outputPath,
+                    options = devBuild ? UnityEditor.BuildOptions.Development : UnityEditor.BuildOptions.None,
                     extraScriptingDefines = new[] { "COSMI_PERF" },
                 });
                 if (result.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
@@ -100,6 +109,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
             finally
             {
+                UnityEditor.PlayerSettings.enableFrameTimingStats = prevTimingStats;
                 UnityEditor.PlayerSettings.SetScriptingBackend(target, backend);
                 UnityEditor.AssetDatabase.DeleteAsset(path);
                 UnityEditor.AssetDatabase.SaveAssets();
@@ -118,14 +128,24 @@ namespace Cosmimera.Bootstrap.Demo
         {
             Application.runInBackground = true;
             var mon = gameObject.AddComponent<RuntimePerformanceMonitor>();
-            const PerformancePreset preset = PerformancePreset.Desktop60;
+            string presetEnv = System.Environment.GetEnvironmentVariable("COSMI_PRESET");
+            PerformancePreset preset = presetEnv == "SteamDeck800p"
+                ? PerformancePreset.SteamDeck800p
+                : PerformancePreset.Desktop60;
             mon.ApplyPreset(preset);
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
             yield return null;
-            if (Screen.width != 1920 || Screen.height != 1080 || QualitySettings.names[QualitySettings.GetQualityLevel()] != "PC")
-                throw new System.InvalidOperationException("Expected PC 1080p");
-            Debug.Log($"Probe {SystemInfo.graphicsDeviceName} {Screen.width}x{Screen.height}");
+            if (preset == PerformancePreset.SteamDeck800p)
+            {
+                if (Screen.width != 1280 || Screen.height != 800 || QualitySettings.names[QualitySettings.GetQualityLevel()] != "SteamDeck")
+                    throw new System.InvalidOperationException($"Expected SteamDeck 1280x800, got {Screen.width}x{Screen.height} {QualitySettings.names[QualitySettings.GetQualityLevel()]}");
+            }
+            else if (Screen.width != 1920 || Screen.height != 1080 || QualitySettings.names[QualitySettings.GetQualityLevel()] != "PC")
+            {
+                throw new System.InvalidOperationException($"Expected PC 1080p, got {Screen.width}x{Screen.height} {QualitySettings.names[QualitySettings.GetQualityLevel()]}");
+            }
+            Debug.Log($"Probe {preset} {SystemInfo.graphicsDeviceName} {Screen.width}x{Screen.height}");
             const float RadiusM = 640f;
             const CreatureStage Stage = CreatureStage.Adult;
 
@@ -147,6 +167,23 @@ namespace Cosmimera.Bootstrap.Demo
             var config = new PlanetConfig(RadiusM, float3.zero);
             string mode = System.Environment.GetEnvironmentVariable("COSMI_INPUT");
             bool input = mode == "1" || mode == "manual";
+            bool v42 = System.Environment.GetEnvironmentVariable("COSMI_V42") == "1";
+
+            int cycles = 1;
+            string requested = System.Environment.GetEnvironmentVariable("COSMI_CYCLES");
+            if (requested != null && (!int.TryParse(requested, out cycles) || cycles < 1 || cycles > 1200))
+                throw new System.ArgumentOutOfRangeException("COSMI_CYCLES");
+            int samples = cycles * 120;
+            const string id = "chr_amemori_sumiha";
+            var prefab = _models.FindPrefab(id);
+            if (!prefab) throw new System.InvalidOperationException(id);
+
+            if (v42)
+            {
+                yield return RunV42(preset, config, type, party, wild, progression, balanceJson, copy, prefab, id, RadiusM, Stage, samples);
+                Application.Quit();
+                yield break;
+            }
 
             ulong forestSeed = 0;
             float3 forestDir = default, forestRight = default;
@@ -200,17 +237,9 @@ namespace Cosmimera.Bootstrap.Demo
                 ("high_altitude_glide", forestSeed, Season.Summer, forestDir, forestRight, false, true),
             };
             if (forestSeed == 0 || meadowSeed == 0) throw new System.InvalidOperationException("Missing benchmark biome");
-            const string id = "chr_amemori_sumiha";
-            var prefab = _models.FindPrefab(id);
-            if (!prefab) throw new System.InvalidOperationException(id);
-            int cycles = 1;
-            string requested = System.Environment.GetEnvironmentVariable("COSMI_CYCLES");
-            if (requested != null && (!int.TryParse(requested, out cycles) || cycles < 1 || cycles > 1200))
-                throw new System.ArgumentOutOfRangeException("COSMI_CYCLES");
-            int samples = cycles * 120;
             int weatherPeriod = cycles >= 4 && cycles % 4 == 0 ? 480 : 120;
             int clearing = weatherPeriod == 480 ? 220 : 72;
-            var csv = new StringBuilder("route,frame,ms,rain,threadBytes,driveMs,toRenderMs,state,gliding,handAngle\n");
+            var csv = new StringBuilder(FrameCsvHeader);
             foreach (var route in routes)
             {
                 if (input && route.name != "storm_run") continue;
@@ -251,6 +280,7 @@ namespace Cosmimera.Bootstrap.Demo
                         cur = math.normalize(math.mul(quaternion.AxisAngle(math.normalize(axis), math.radians(40f)), cur));
                     }
                     session.PlaceCharacterForTests(cur);
+                    if (input) session.ProbeRig.CameraRig.ResetOrbit();
                     yield return new WaitForFixedUpdate();
                     yield return new WaitForFixedUpdate();
                 }
@@ -326,23 +356,41 @@ namespace Cosmimera.Bootstrap.Demo
                 var ms = new float[samples];
                 var rainLevel = new float[samples];
                 var bytes = new long[samples];
+                var gc0 = new int[samples];
+                var heapDelta = new long[samples];
+                var cpuMs = new double[samples];
+                var gpuMs = new double[samples];
+                var presentWaitMs = new double[samples];
+                var timings = new FrameTiming[1];
 
                 int renders = 0;
+                int endRenders = 0;
                 var drive = new double[samples];
-                var render = new double[samples];
+                var renderStart = new double[samples];
+                var renderDur = new double[samples];
                 var timer = new System.Diagnostics.Stopwatch();
-                void Count(ScriptableRenderContext context, Camera camera)
+                void CountBegin(ScriptableRenderContext context, Camera camera)
                 {
-                    if (renders < render.Length) render[renders] = timer.Elapsed.TotalMilliseconds;
+                    if (renders < renderStart.Length) renderStart[renders] = timer.Elapsed.TotalMilliseconds;
                     renders++;
                 }
-                RenderPipelineManager.beginCameraRendering += Count;
+                void CountEnd(ScriptableRenderContext context, Camera camera)
+                {
+                    if (endRenders < renderDur.Length) renderDur[endRenders] = timer.Elapsed.TotalMilliseconds - renderStart[endRenders];
+                    endRenders++;
+                }
+                RenderPipelineManager.beginCameraRendering += CountBegin;
+                RenderPipelineManager.endCameraRendering += CountEnd;
+                using var devProf = new DevProfilers(samples);
                 long check = System.GC.GetAllocatedBytesForCurrentThread();
                 System.GC.KeepAlive(new byte[64]);
                 long previous = System.GC.GetAllocatedBytesForCurrentThread();
                 bool validCounter = previous > check;
+                int prevGc0 = System.GC.CollectionCount(0);
+                long prevHeap = System.GC.GetTotalMemory(false);
                 for (int i = 0; i < samples; i++)
                 {
+                    FrameTimingManager.CaptureFrameTimings();
                     timer.Restart();
                     int phase = i % 120;
                     Animate();
@@ -373,8 +421,22 @@ namespace Cosmimera.Bootstrap.Demo
                     long now = System.GC.GetAllocatedBytesForCurrentThread();
                     bytes[i] = validCounter ? now - previous : -1;
                     previous = now;
+                    int curGc0 = System.GC.CollectionCount(0);
+                    gc0[i] = curGc0 - prevGc0;
+                    prevGc0 = curGc0;
+                    long curHeap = System.GC.GetTotalMemory(false);
+                    heapDelta[i] = curHeap - prevHeap;
+                    prevHeap = curHeap;
+                    if (FrameTimingManager.GetLatestTimings(1, timings) > 0)
+                    {
+                        cpuMs[i] = timings[0].cpuFrameTime;
+                        gpuMs[i] = timings[0].gpuFrameTime;
+                        presentWaitMs[i] = timings[0].cpuMainThreadPresentWaitTime;
+                    }
+                    devProf.Record(i);
                 }
-                RenderPipelineManager.beginCameraRendering -= Count;
+                RenderPipelineManager.beginCameraRendering -= CountBegin;
+                RenderPipelineManager.endCameraRendering -= CountEnd;
                 if (transit)
                 {
                     for (int i = 0; i < samples; i += weatherPeriod)
@@ -386,7 +448,12 @@ namespace Cosmimera.Bootstrap.Demo
                 if (renders != samples || (run && angles.Max() - angles.Min() < 1f))
                     throw new System.InvalidOperationException($"Invalid route {route.name}, renders {renders}");
                 for (int i = 0; i < samples; i++)
-                    csv.AppendLine(System.FormattableString.Invariant($"{route.name},{i},{ms[i]:F4},{rainLevel[i]:F3},{bytes[i]},{drive[i]:F3},{render[i]:F3},{motion},{route.glide},{angles[i]:F2}"));
+                {
+                    double postMs = ms[i] - renderStart[i] - renderDur[i];
+                    csv.Append(System.FormattableString.Invariant($"{route.name},{i},{ms[i]:F4},{rainLevel[i]:F3},{bytes[i]},{drive[i]:F3},{renderStart[i]:F3},{renderDur[i]:F3},{postMs:F3},{cpuMs[i]:F3},{gpuMs[i]:F3},{presentWaitMs[i]:F3},{gc0[i]},{heapDelta[i]},{motion},{route.glide},{angles[i]:F2}"));
+                    devProf.AppendCsv(csv, i);
+                    csv.AppendLine();
+                }
                 File.WriteAllText("frames.csv", csv.ToString());
                 Debug.Log($"Completed {route.name}");
                 Destroy(session.gameObject);
@@ -422,9 +489,124 @@ namespace Cosmimera.Bootstrap.Demo
         private struct Sample
         {
             internal float Ms, Rain, Speed, Distance;
-            internal int State, Next, Keys;
+            internal double ToRenderMs, RenderMs, PostRenderMs, CpuMs, GpuMs, PresentWaitMs;
+            internal int State, Next, Keys, Gc0;
+            internal long HeapDelta;
             internal bool Ground, Glide, Focus;
         }
+
+        private const string BaseFrameCsvHeader = "route,frame,ms,rain,threadBytes,driveMs,toRenderMs,renderMs,postRenderMs,cpuMs,gpuMs,presentWaitMs,gc0,heapDeltaBytes,state,gliding,handAngle";
+        private const string BaseInputCsvHeader = "ms,rain,speed,distance,keys,state,next,ground,glide,focus,toRenderMs,renderMs,postRenderMs,cpuMs,gpuMs,presentWaitMs,gc0,heapDeltaBytes";
+#if DEVELOPMENT_BUILD
+        private const string DevCsvSuffix = ",gcAllocBytes,gcCollectMs,simMs,grassBuildMs,grassRebatchMs,scatterDrainMs,scatterLateMs,farUpdateMs,floorRefreshMs,physicsMs,behUpdMs,lateUpdMs,meshForMs,grassCellMs,inputMs,animEndMs,canvasMs";
+        private const string FrameCsvHeader = BaseFrameCsvHeader + DevCsvSuffix + "\n";
+        private const string InputCsvHeader = BaseInputCsvHeader + DevCsvSuffix + "\n";
+
+        private sealed class DevProfilers : System.IDisposable
+        {
+            private readonly ProfilerRecorder _gcAlloc, _gcCollect, _sim, _grassBuild, _grassRebatch, _scatterDrain, _scatterLate, _farUpdate, _floorRefresh, _physics;
+            private readonly ProfilerRecorder _behUpd, _lateUpd, _meshFor, _grassCell, _input, _animEnd, _canvas;
+            private readonly long[] _bAlloc;
+            private readonly double[] _bCollect, _bSim, _bGrassBuild, _bGrassRebatch, _bScatterDrain, _bScatterLate, _bFarUpdate, _bFloorRefresh, _bPhysics;
+            private readonly double[] _bBehUpd, _bLateUpd, _bMeshFor, _bGrassCell, _bInput, _bAnimEnd, _bCanvas;
+
+            internal DevProfilers(int count)
+            {
+                _gcAlloc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+                _gcCollect = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC.Collect");
+                _sim = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "RunSession.Simulation");
+                _grassBuild = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "GrassField.BuildPending");
+                _grassRebatch = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "GrassField.Rebatch");
+                _scatterDrain = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "ScatterField.DrainPending");
+                _scatterLate = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "ScatterField.LateUpdate");
+                _farUpdate = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "FarScenery.Update");
+                _floorRefresh = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "ForestFloor.Refresh");
+                _physics = ProfilerRecorder.StartNew(ProfilerCategory.Physics, "FixedUpdate.PhysicsFixedUpdate");
+                _behUpd = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "BehaviourUpdate");
+                _lateUpd = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "LateBehaviourUpdate");
+                _meshFor = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "ScatterField.MeshFor");
+                _grassCell = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "GrassField.BuildCell");
+                _input = ProfilerRecorder.StartNew(ProfilerCategory.Input, "InputSystem.Update");
+                _animEnd = ProfilerRecorder.StartNew(ProfilerCategory.Animation, "PreLateUpdate.DirectorUpdateAnimationEnd");
+                _canvas = ProfilerRecorder.StartNew(ProfilerCategory.Gui, "PostLateUpdate.PlayerUpdateCanvases");
+                _bAlloc = new long[count];
+                _bCollect = new double[count];
+                _bSim = new double[count];
+                _bGrassBuild = new double[count];
+                _bGrassRebatch = new double[count];
+                _bScatterDrain = new double[count];
+                _bScatterLate = new double[count];
+                _bFarUpdate = new double[count];
+                _bFloorRefresh = new double[count];
+                _bPhysics = new double[count];
+                _bBehUpd = new double[count];
+                _bLateUpd = new double[count];
+                _bMeshFor = new double[count];
+                _bGrassCell = new double[count];
+                _bInput = new double[count];
+                _bAnimEnd = new double[count];
+                _bCanvas = new double[count];
+            }
+
+            internal void Record(int i)
+            {
+                _bAlloc[i] = _gcAlloc.LastValue;
+                _bCollect[i] = _gcCollect.LastValue * 1e-6;
+                _bSim[i] = _sim.LastValue * 1e-6;
+                _bGrassBuild[i] = _grassBuild.LastValue * 1e-6;
+                _bGrassRebatch[i] = _grassRebatch.LastValue * 1e-6;
+                _bScatterDrain[i] = _scatterDrain.LastValue * 1e-6;
+                _bScatterLate[i] = _scatterLate.LastValue * 1e-6;
+                _bFarUpdate[i] = _farUpdate.LastValue * 1e-6;
+                _bFloorRefresh[i] = _floorRefresh.LastValue * 1e-6;
+                _bPhysics[i] = _physics.LastValue * 1e-6;
+                _bBehUpd[i] = _behUpd.LastValue * 1e-6;
+                _bLateUpd[i] = _lateUpd.LastValue * 1e-6;
+                _bMeshFor[i] = _meshFor.LastValue * 1e-6;
+                _bGrassCell[i] = _grassCell.LastValue * 1e-6;
+                _bInput[i] = _input.LastValue * 1e-6;
+                _bAnimEnd[i] = _animEnd.LastValue * 1e-6;
+                _bCanvas[i] = _canvas.LastValue * 1e-6;
+            }
+
+            internal void AppendCsv(StringBuilder sb, int i)
+            {
+                sb.Append(System.FormattableString.Invariant($",{_bAlloc[i]},{_bCollect[i]:F3},{_bSim[i]:F3},{_bGrassBuild[i]:F3},{_bGrassRebatch[i]:F3},{_bScatterDrain[i]:F3},{_bScatterLate[i]:F3},{_bFarUpdate[i]:F3},{_bFloorRefresh[i]:F3},{_bPhysics[i]:F3},{_bBehUpd[i]:F3},{_bLateUpd[i]:F3},{_bMeshFor[i]:F3},{_bGrassCell[i]:F3},{_bInput[i]:F3},{_bAnimEnd[i]:F3},{_bCanvas[i]:F3}"));
+            }
+
+            public void Dispose()
+            {
+                _gcAlloc.Dispose();
+                _gcCollect.Dispose();
+                _sim.Dispose();
+                _grassBuild.Dispose();
+                _grassRebatch.Dispose();
+                _scatterDrain.Dispose();
+                _scatterLate.Dispose();
+                _farUpdate.Dispose();
+                _floorRefresh.Dispose();
+                _physics.Dispose();
+                _behUpd.Dispose();
+                _lateUpd.Dispose();
+                _meshFor.Dispose();
+                _grassCell.Dispose();
+                _input.Dispose();
+                _animEnd.Dispose();
+                _canvas.Dispose();
+            }
+        }
+#else
+        private const string FrameCsvHeader = BaseFrameCsvHeader + "\n";
+        private const string InputCsvHeader = BaseInputCsvHeader + "\n";
+
+        private readonly struct DevProfilers : System.IDisposable
+        {
+            internal DevProfilers(int count) { }
+            internal void Record(int i) { }
+            internal void AppendCsv(StringBuilder sb, int i) { }
+            public void Dispose() { }
+        }
+#endif
 
         private static IEnumerator Drive(RunSession session, Animator animator, int count, bool manual, Vector3 heading)
         {
@@ -446,8 +628,22 @@ namespace Cosmimera.Bootstrap.Demo
             Vector3 origin = character.transform.position;
             bool capture = System.Environment.GetEnvironmentVariable("COSMI_PROOF") == "1";
             bool capturedRun = false, capturedGlide = false;
+            var timer = new System.Diagnostics.Stopwatch();
+            var timings = new FrameTiming[1];
+            double curToRender = 0, curRenderDur = 0;
+            void CountBegin(ScriptableRenderContext context, Camera camera) => curToRender = timer.Elapsed.TotalMilliseconds;
+            void CountEnd(ScriptableRenderContext context, Camera camera) => curRenderDur = timer.Elapsed.TotalMilliseconds - curToRender;
+            RenderPipelineManager.beginCameraRendering += CountBegin;
+            RenderPipelineManager.endCameraRendering += CountEnd;
+            using var devProf = new DevProfilers(count);
+            int prevGc0 = System.GC.CollectionCount(0);
+            long prevHeap = System.GC.GetTotalMemory(false);
             for (int i = 0; i < count; i++)
             {
+                FrameTimingManager.CaptureFrameTimings();
+                timer.Restart();
+                curToRender = 0;
+                curRenderDur = 0;
                 int weather = (int)(elapsed / 12f) % 2;
                 if (weather != lastWeather)
                     session.PreviewClimateForTests(weather == 0 ? storm : clear, weather == 0 ? wet : dry, blend: true);
@@ -490,15 +686,33 @@ namespace Cosmimera.Bootstrap.Demo
                 if (session.ProbeEnded) throw new System.InvalidOperationException($"Run ended at {i}");
                 if (Vector3.Distance(session.CameraPositionForTests, character.transform.position) > 12f)
                     throw new System.InvalidOperationException($"Camera lost character at {i}");
+                float frameMs = Time.unscaledDeltaTime * 1000f;
                 elapsed += Time.unscaledDeltaTime;
+                int curGc0 = System.GC.CollectionCount(0);
+                int gc0Delta = curGc0 - prevGc0;
+                prevGc0 = curGc0;
+                long curHeap = System.GC.GetTotalMemory(false);
+                long heapDelta = curHeap - prevHeap;
+                prevHeap = curHeap;
+                double cpuMs = 0, gpuMs = 0, presentWaitMs = 0;
+                if (FrameTimingManager.GetLatestTimings(1, timings) > 0)
+                {
+                    cpuMs = timings[0].cpuFrameTime;
+                    gpuMs = timings[0].gpuFrameTime;
+                    presentWaitMs = timings[0].cpuMainThreadPresentWaitTime;
+                }
+                devProf.Record(i);
                 frames[i] = new Sample
                 {
-                    Ms = Time.unscaledDeltaTime * 1000f, Rain = Shader.GetGlobalVector("_CosmiWeatherActive").x,
+                    Ms = frameMs, Rain = Shader.GetGlobalVector("_CosmiWeatherActive").x,
                     Speed = character.PlanarSpeed,
                     Distance = Vector3.Distance(origin, character.transform.position), Keys = keys,
                     State = animator.GetCurrentAnimatorStateInfo(0).shortNameHash,
                     Next = animator.GetNextAnimatorStateInfo(0).shortNameHash,
                     Ground = character.IsGrounded, Glide = character.IsGliding, Focus = Application.isFocused,
+                    ToRenderMs = curToRender, RenderMs = curRenderDur, PostRenderMs = frameMs - curToRender - curRenderDur,
+                    CpuMs = cpuMs, GpuMs = gpuMs, PresentWaitMs = presentWaitMs,
+                    Gc0 = gc0Delta, HeapDelta = heapDelta,
                 };
                 if (capture && !capturedRun && frames[i].Speed > 6f && elapsed > 2f)
                 {
@@ -511,10 +725,17 @@ namespace Cosmimera.Bootstrap.Demo
                     capturedGlide = true;
                 }
             }
+            RenderPipelineManager.beginCameraRendering -= CountBegin;
+            RenderPipelineManager.endCameraRendering -= CountEnd;
             if (!manual) InputSystem.RemoveDevice(keyboard);
-            var csv = new StringBuilder("ms,rain,speed,distance,keys,state,next,ground,glide,focus\n");
-            foreach (Sample f in frames)
-                csv.AppendLine(System.FormattableString.Invariant($"{f.Ms:F4},{f.Rain:F3},{f.Speed:F3},{f.Distance:F3},{f.Keys},{f.State},{f.Next},{f.Ground},{f.Glide},{f.Focus}"));
+            var csv = new StringBuilder(InputCsvHeader);
+            for (int i = 0; i < frames.Length; i++)
+            {
+                Sample f = frames[i];
+                csv.Append(System.FormattableString.Invariant($"{f.Ms:F4},{f.Rain:F3},{f.Speed:F3},{f.Distance:F3},{f.Keys},{f.State},{f.Next},{f.Ground},{f.Glide},{f.Focus},{f.ToRenderMs:F3},{f.RenderMs:F3},{f.PostRenderMs:F3},{f.CpuMs:F3},{f.GpuMs:F3},{f.PresentWaitMs:F3},{f.Gc0},{f.HeapDelta}"));
+                devProf.AppendCsv(csv, i);
+                csv.AppendLine();
+            }
             File.WriteAllText("input.csv", csv.ToString());
             if (!manual && elapsed >= 24f)
             {
@@ -525,6 +746,271 @@ namespace Cosmimera.Bootstrap.Demo
                     !frames.Any(f => f.Speed == 0f && f.State == Animator.StringToHash("Idle")) ||
                     !frames.Any(f => f.Speed > 5.5f && f.State == Animator.StringToHash("Run")))
                     throw new System.InvalidOperationException("Missing input coverage or unexpected defeat");
+            }
+        }
+
+        private IEnumerator RunV42(
+            PerformancePreset preset, PlanetConfig config, PlanetTypeDef type,
+            List<CreatureDef> party, List<CreatureDef> wild, Progression progression,
+            string balanceJson, DemoCopy copy, GameObject prefab, string charId,
+            float radiusM, CreatureStage stage, int samples)
+        {
+            ulong coastSeed = 0;
+            float3 shoreDir = default, seaTangent = default;
+            for (ulong s = 1; s <= 80 && coastSeed == 0; s++)
+            {
+                using PlanetTemplates t = TemplatePlanner.Build(config, s, type.TerrainTags, BossDraw.SizeFor(stage));
+                for (int i = 0; i < t.StampIds.Count && coastSeed == 0; i++)
+                {
+                    if (LandformSynth.KindOf(t.StampIds[i]) != "forest") continue;
+                    TemplateStamp st = t.View.Stamp(i);
+                    for (int gy = -10; gy <= 10 && coastSeed == 0; gy += 2)
+                    {
+                        for (int gx = -10; gx <= 10 && coastSeed == 0; gx += 2)
+                        {
+                            float3 d = math.normalize(st.Center + (st.Right * gx + st.Up * gy) * (st.TanHalf * 0.6f / 10f));
+                            if (t.View.IsSea(d) || t.View.River(d) > 0f) continue;
+                            float alt = t.View.Apply(d, 0f);
+                            if (alt < PlanetLook.SeaLevelM + 0.25f || alt > PlanetLook.SeaLevelM + 3.0f) continue;
+                            for (int a = 0; a < 8; a++)
+                            {
+                                float ang = a * (math.PI * 0.25f);
+                                float3 h = math.normalize(st.Right * math.cos(ang) + st.Up * math.sin(ang));
+                                h = math.normalize(h - math.dot(h, d) * d);
+                                float3 nearSea = math.normalize(d + h * (10f / radiusM));
+                                float3 midSea = math.normalize(d + h * (16f / radiusM));
+                                if (t.View.IsSea(nearSea) && t.View.IsSea(midSea))
+                                {
+                                    coastSeed = s; shoreDir = d; seaTangent = h; break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (coastSeed == 0)
+            {
+                for (ulong s = 1; s <= 80 && coastSeed == 0; s++)
+                {
+                    using PlanetTemplates t = TemplatePlanner.Build(config, s, type.TerrainTags, BossDraw.SizeFor(stage));
+                    for (int i = 0; i < t.View.Count && coastSeed == 0; i++)
+                    {
+                        TemplateStamp st = t.View.Stamp(i);
+                        for (int gy = -10; gy <= 10 && coastSeed == 0; gy += 2)
+                        {
+                            for (int gx = -10; gx <= 10 && coastSeed == 0; gx += 2)
+                            {
+                                float3 d = math.normalize(st.Center + (st.Right * gx + st.Up * gy) * (st.TanHalf * 0.65f / 10f));
+                                if (t.View.IsSea(d) || t.View.River(d) > 0f) continue;
+                                float alt = t.View.Apply(d, 0f);
+                                if (alt < PlanetLook.SeaLevelM + 0.25f || alt > PlanetLook.SeaLevelM + 3.0f) continue;
+                                for (int a = 0; a < 8; a++)
+                                {
+                                    float ang = a * (math.PI * 0.25f);
+                                    float3 h = math.normalize(st.Right * math.cos(ang) + st.Up * math.sin(ang));
+                                    h = math.normalize(h - math.dot(h, d) * d);
+                                    if (t.View.IsSea(math.normalize(d + h * (10f / radiusM))) &&
+                                        t.View.IsSea(math.normalize(d + h * (16f / radiusM))))
+                                    {
+                                        coastSeed = s; shoreDir = d; seaTangent = h; break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (coastSeed == 0) throw new System.InvalidOperationException("Missing coastal forest biome for V42");
+            bool proof = System.Environment.GetEnvironmentVariable("COSMI_PROOF") == "1";
+            (string name, int clouds, int rain, int snow, int wind, bool thunderstorm, bool withElements)[] routes =
+            {
+                ("v42_cloudy_elements", 460, 0, 0, 400, false, true),
+                ("v42_rain_elements", 915, 950, 0, 760, true, true),
+                ("v42_snow_elements", 915, 0, 950, 550, false, true),
+                ("v42_rain_sky_only", 915, 950, 0, 760, true, false),
+            };
+            var csv = new StringBuilder(FrameCsvHeader);
+            foreach (var route in routes)
+            {
+                var session = new GameObject($"RunV42_{preset}_{route.name}").AddComponent<RunSession>();
+                session.Configure(copy, CombatBalance.FromJson(balanceJson),
+                    (InputActionAsset)_assets[8],
+                    (Material)_assets[9],
+                    new RunSetup
+                    {
+                        CharacterModelPrefab = prefab, PlayerCharacterId = charId, CharacterModels = _models,
+                        PlanetType = type, Seed = coastSeed, Season = Season.Summer, Radius = radiusM, BossStage = stage,
+                        Party = party, PartyIds = Enumerable.Range(1, party.Count).ToList(),
+                        PartyExp = Enumerable.Repeat(progression.XpThreshold(progression.StarterLevel), party.Count).ToList(),
+                        Progression = progression, Materials = MaterialDrops.FromJson(balanceJson),
+                        EnvMaterials = EnvMaterials.FromJson(((TextAsset)_assets[10]).text),
+                    }, wild, _ => { }, (Shader)_assets[11],
+                    (Shader)_assets[12], (Shader)_assets[13],
+                    new SceneryShaders((Shader)_assets[14], (Shader)_assets[15],
+                        (Shader)_assets[16], (Shader)_assets[17]));
+
+                float deadline = Time.realtimeSinceStartup + 60f;
+                while (!session.StartedForTests && Time.realtimeSinceStartup < deadline) yield return null;
+                if (!session.StartedForTests) throw new System.TimeoutException();
+                session.ApplyPerformancePreset(preset);
+                session.SuspendCameraForTests();
+
+                float3 cur = session.DirectionForTests(session.PlayerPositionForTests);
+                for (int h = 0; h < 8 && math.dot(cur, shoreDir) < 0.9999f; h++)
+                {
+                    float angle = math.acos(math.clamp(math.dot(cur, shoreDir), -1f, 1f));
+                    if (angle <= math.radians(40f)) cur = shoreDir;
+                    else
+                    {
+                        float3 axis = math.cross(cur, shoreDir);
+                        if (math.lengthsq(axis) < 1e-6f) axis = math.cross(cur, math.abs(cur.y) < 0.9f ? new float3(0, 1, 0) : new float3(1, 0, 0));
+                        cur = math.normalize(math.mul(quaternion.AxisAngle(math.normalize(axis), math.radians(40f)), cur));
+                    }
+                    session.PlaceCharacterForTests(cur);
+                    session.ProbeRig.CameraRig.ResetOrbit();
+                    yield return new WaitForFixedUpdate();
+                    yield return new WaitForFixedUpdate();
+                }
+
+                var vals = new int[WeatherField.AttrCount];
+                vals[(int)WeatherAttr.Clouds] = route.clouds;
+                vals[(int)WeatherAttr.Rain] = route.rain;
+                vals[(int)WeatherAttr.Snow] = route.snow;
+                vals[(int)WeatherAttr.Wind] = route.wind;
+                int[] cover = route.rain > 0 ? new[] { 420, 0, 0, 0 } : route.snow > 0 ? new[] { 0, 420, 0, 0 } : new int[4];
+                session.PreviewClimateForTests(WeatherDynamics.Resolve(vals), cover);
+                if (route.thunderstorm) session.SummonForCapture(WeatherKind.Thunderstorm);
+                session.SetSimulationTimeForTests(FindNoonMsForV02(shoreDir));
+
+                float3 lateral = math.normalize(math.cross(shoreDir, seaTangent));
+                float3 camDir = math.normalize(shoreDir - seaTangent * (7f / radiusM));
+                float3 lookDir = math.normalize(shoreDir + seaTangent * (12f / radiusM));
+                float shoreAlt = session.ProbeGroundAltitude(shoreDir);
+                float3 camPos = config.ToWorld(camDir, math.max(shoreAlt, PlanetLook.SeaLevelM) + 4.4f);
+                float3 lookPos = config.ToWorld(lookDir, PlanetLook.SeaLevelM + 2.4f);
+                Camera cam = session.ProbeRig.Camera;
+                cam.transform.SetPositionAndRotation(camPos, Quaternion.LookRotation(lookPos - camPos, shoreDir));
+
+                deadline = Time.realtimeSinceStartup + 25f;
+                while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < deadline) yield return null;
+                if (!session.TerrainSettledForTests) throw new System.TimeoutException();
+
+                ChemistryEngine chem = null;
+                ChemistryView chemView = null;
+                if (route.withElements)
+                {
+                    chem = new ChemistryEngine();
+                    long exp = 600_000L;
+                    // 3 ice bridges over visible water, 3 puddles and 3 updrafts on the shore bank.
+                    chem.TryFreezeWater(in config, math.normalize(shoreDir + seaTangent * (12f / radiusM) - lateral * (4.2f / radiusM)), 2.5f, exp);
+                    chem.TryFreezeWater(in config, math.normalize(shoreDir + seaTangent * (14f / radiusM)), 2.7f, exp);
+                    chem.TryFreezeWater(in config, math.normalize(shoreDir + seaTangent * (12f / radiusM) + lateral * (4.2f / radiusM)), 2.5f, exp);
+                    chem.TrySpawnPuddle(in config, math.normalize(shoreDir + seaTangent * (2.5f / radiusM) - lateral * (3.8f / radiusM)), 2.3f, exp);
+                    chem.TrySpawnPuddle(in config, math.normalize(shoreDir + seaTangent * (3.5f / radiusM)), 2.6f, exp);
+                    chem.TrySpawnPuddle(in config, math.normalize(shoreDir + seaTangent * (2.5f / radiusM) + lateral * (3.8f / radiusM)), 2.3f, exp);
+                    chem.RefreshUpdraft(1L, math.normalize(shoreDir + seaTangent * (6f / radiusM) - lateral * (5.2f / radiusM)), 2.8f, exp);
+                    chem.RefreshUpdraft(2L, math.normalize(shoreDir + seaTangent * (7f / radiusM) + lateral * (0.2f / radiusM)), 3.0f, exp);
+                    chem.RefreshUpdraft(3L, math.normalize(shoreDir + seaTangent * (6f / radiusM) + lateral * (5.2f / radiusM)), 2.8f, exp);
+                    chemView = new ChemistryView(session.transform);
+                }
+
+                try
+                {
+                    BattleRing ring = default;
+                    System.Func<float3, float> altFn = session.ProbeGroundAltitude;
+                    for (int i = 0; i < 60; i++)
+                    {
+                        cam.transform.SetPositionAndRotation(camPos, Quaternion.LookRotation(lookPos - camPos, shoreDir));
+                        if (chemView != null)
+                            chemView.Sync(chem.ActiveIceBridges, chem.ActiveUpdrafts, chem.ActiveWaterPuddles,
+                                chem.ActiveSteamClouds, chem.ActiveConductionArcs, chem.ActiveRefractionBeams,
+                                chem.ActiveReactionBursts, in ring, in config, altFn, seaTangent, false, 100L + i * 16L, 0.016f);
+                        yield return null;
+                    }
+
+                    var ms = new float[samples];
+                    var rainLevel = new float[samples];
+                    var gc0 = new int[samples];
+                    var heapDelta = new long[samples];
+                    var drive = new double[samples];
+                    var renderStart = new double[samples];
+                    var renderDur = new double[samples];
+                    var cpuMs = new double[samples];
+                    var gpuMs = new double[samples];
+                    var presentWaitMs = new double[samples];
+                    var timings = new FrameTiming[1];
+                    int renders = 0, endRenders = 0;
+                    var timer = new System.Diagnostics.Stopwatch();
+                    void CountBegin(ScriptableRenderContext context, Camera camera)
+                    {
+                        if (renders < renderStart.Length) renderStart[renders] = timer.Elapsed.TotalMilliseconds;
+                        renders++;
+                    }
+                    void CountEnd(ScriptableRenderContext context, Camera camera)
+                    {
+                        if (endRenders < renderDur.Length) renderDur[endRenders] = timer.Elapsed.TotalMilliseconds - renderStart[endRenders];
+                        endRenders++;
+                    }
+                    RenderPipelineManager.beginCameraRendering += CountBegin;
+                    RenderPipelineManager.endCameraRendering += CountEnd;
+                    using var devProf = new DevProfilers(samples);
+                    int prevGc0 = System.GC.CollectionCount(0);
+                    long prevHeap = System.GC.GetTotalMemory(false);
+                    for (int i = 0; i < samples; i++)
+                    {
+                        FrameTimingManager.CaptureFrameTimings();
+                        timer.Restart();
+                        cam.transform.SetPositionAndRotation(camPos, Quaternion.LookRotation(lookPos - camPos, shoreDir));
+                        if (chemView != null)
+                            chemView.Sync(chem.ActiveIceBridges, chem.ActiveUpdrafts, chem.ActiveWaterPuddles,
+                                chem.ActiveSteamClouds, chem.ActiveConductionArcs, chem.ActiveRefractionBeams,
+                                chem.ActiveReactionBursts, in ring, in config, altFn, seaTangent, false, 1000L + i * 16L, 0.016f);
+                        drive[i] = timer.Elapsed.TotalMilliseconds;
+                        yield return null;
+                        ms[i] = Time.unscaledDeltaTime * 1000f;
+                        rainLevel[i] = Shader.GetGlobalVector("_CosmiWeatherActive").x;
+                        int curGc0 = System.GC.CollectionCount(0);
+                        gc0[i] = curGc0 - prevGc0;
+                        prevGc0 = curGc0;
+                        long curHeap = System.GC.GetTotalMemory(false);
+                        heapDelta[i] = curHeap - prevHeap;
+                        prevHeap = curHeap;
+                        if (FrameTimingManager.GetLatestTimings(1, timings) > 0)
+                        {
+                            cpuMs[i] = timings[0].cpuFrameTime;
+                            gpuMs[i] = timings[0].gpuFrameTime;
+                            presentWaitMs[i] = timings[0].cpuMainThreadPresentWaitTime;
+                        }
+                        devProf.Record(i);
+                    }
+                    RenderPipelineManager.beginCameraRendering -= CountBegin;
+                    RenderPipelineManager.endCameraRendering -= CountEnd;
+                    if (renders != samples) throw new System.InvalidOperationException($"Invalid V42 route {route.name}, renders {renders}");
+                    if (proof)
+                    {
+                        // Screenshot outside timing loop.
+                        yield return new WaitForEndOfFrame();
+                        ScreenCapture.CaptureScreenshot($"v42-{route.name}.png");
+                        yield return null;
+                        yield return null;
+                    }
+                    for (int i = 0; i < samples; i++)
+                    {
+                        double postMs = ms[i] - renderStart[i] - renderDur[i];
+                        csv.Append(System.FormattableString.Invariant($"{route.name},{i},{ms[i]:F4},{rainLevel[i]:F3},-1,{drive[i]:F3},{renderStart[i]:F3},{renderDur[i]:F3},{postMs:F3},{cpuMs[i]:F3},{gpuMs[i]:F3},{presentWaitMs[i]:F3},{gc0[i]},{heapDelta[i]},Idle,False,0.00"));
+                        devProf.AppendCsv(csv, i);
+                        csv.AppendLine();
+                    }
+                    File.WriteAllText("v42-frames.csv", csv.ToString());
+                    Debug.Log($"Completed {route.name} seed={coastSeed}");
+                }
+                finally
+                {
+                    chemView?.Dispose();
+                    Destroy(session.gameObject);
+                }
+                yield return null;
+                yield return null;
             }
         }
     }

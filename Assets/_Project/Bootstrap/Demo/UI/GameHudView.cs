@@ -900,7 +900,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
         internal void PrepareWeatherBadges(string rain, string storm)
         {
             if (_hudRoot == null) return;
-            var glyphs = new Label(rain + storm + "地形減速0123456789.")
+            var glyphs = new Label(rain + storm + "地形減速潛行隱蔽交戰暴露低噪高奔跑一般步伐0123456789.")
             {
                 pickingMode = PickingMode.Ignore,
                 style = { position = Position.Absolute, color = Color.clear },
