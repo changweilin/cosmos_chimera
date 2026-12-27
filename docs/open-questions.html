@@ -106,6 +106,22 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-41">
+  <header><a class="id" href="#VP-TERRAIN-41">VP-TERRAIN-41</a><span class="tag">谷霧與樹冠冷暖</span></header>
+  <p>左為第 40 輪，右為第 41 輪。低地的霧是否蓋住河岸？山脊樹冠的亮面與下層陰影能否分辨？</p>
+  <div class="shots">
+    <a href="roadmap/terrain-41/verdant.jpg"><img src="roadmap/terrain-41/verdant.jpg" alt="翠綠星草原春季">翠綠星春季</a>
+    <a href="roadmap/terrain-41/crowns.jpg"><img src="roadmap/terrain-41/crowns.jpg" alt="翠綠星山脊原尺寸裁切">樹冠原尺寸</a>
+    <a href="roadmap/terrain-41/lava.jpg"><img src="roadmap/terrain-41/lava.jpg" alt="熔岩星草原遠坡">熔岩星</a>
+  </div>
+  <details class="shot-fold"><summary>冬景與低光照</summary>
+    <div class="shots">
+      <a href="roadmap/terrain-41/winter.jpg"><img src="roadmap/terrain-41/winter.jpg" alt="翠綠星冬季遠坡">冬季遠坡</a>
+      <a href="roadmap/terrain-41/dusk.jpg"><img src="roadmap/terrain-41/dusk.jpg" alt="翠綠星秋季黃昏">秋季黃昏</a>
+    </div>
+  </details>
+</article>
+
 <article id="VP-TERRAIN-40">
   <header><a class="id" href="#VP-TERRAIN-40">VP-TERRAIN-40</a><span class="tag">遠坡大氣與樹冠剪影</span></header>
   <p>左為第 39 輪，右為第 40 輪。沿河道看向山脊時，中坡和遠坡能否分開？針葉與闊葉樹輪廓是否容易辨認？</p>
@@ -166,6 +182,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-41':[
+    R('verdict','谷霧與樹冠冷暖',['保留新版','需調整','偏好原版']),
+    T('picks','星球、鏡位與原因','例：熔岩星河岸霧太濃'),
+  ],
   'VP-TERRAIN-40':[
     R('verdict','遠坡大氣與樹冠剪影',['保留新版','需調整','偏好原版']),
     T('picks','星球、鏡位與原因','例：翠綠星山脊的樹影太淡'),

@@ -1097,6 +1097,9 @@ namespace Cosmimera.Bootstrap.Demo
         // disc with the live one, so no extra colliders or near/far visibility changes occur.
         private void QueueLandingCanopy(float3 focus)
         {
+#if COSMI_PERF
+            if (System.Environment.GetEnvironmentVariable("COSMI_COLD") == "1") return;
+#endif
             _planner.CollectCells(_config.ToDirection(focus), RadiusM + 4f * RefreshMoveM, _wanted);
             foreach (long key in _wanted)
                 if (!_planner.IsUnderstoryKey(key)) _warmCanopy.Enqueue(key);

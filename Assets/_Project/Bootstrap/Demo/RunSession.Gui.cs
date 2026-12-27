@@ -10,6 +10,39 @@ namespace Cosmimera.Bootstrap.Demo
 {
     public sealed partial class RunSession
     {
+        private bool _worldLabelsReady;
+
+        // IMGUI and the Toolkit HUD maintain separate font caches. Prime the world labels
+        // during loading, including the bold capture percentage and alert popups.
+        private void PrepareWorldLabels()
+        {
+            var names = new System.Text.StringBuilder("!?0123456789% · 需擊倒後收服失衡 +");
+            names.Append(_copy.Ui("ui.vessel." + VesselKey(_vessel)));
+            var species = new System.Collections.Generic.HashSet<string>();
+            foreach (var spawn in _plan.Spawns)
+                if (species.Add(spawn.CreatureId)) names.Append(_copy.Name(spawn.CreatureId));
+
+            string text = names.ToString();
+            var style = new GUIStyle(_worldBarLabelStyle) { fontSize = 13, fontStyle = FontStyle.Bold };
+            var rect = new Rect(0, 0, Screen.width, 22);
+            Color previous = GUI.color;
+            try
+            {
+                GUI.color = Color.clear;
+                GUI.Label(rect, text, style);
+                GUI.Label(rect, text, _worldBarLabelStyle);
+                style.fontSize = 21;
+                GUI.Label(rect, "!?-0123456789 CRITMISSSTAGGER", style);
+                style.fontSize = 16;
+                GUI.Label(rect, "!?-0123456789 CRITMISSSTAGGER", style);
+                _worldLabelsReady = true;
+            }
+            finally
+            {
+                GUI.color = previous;
+            }
+        }
+
         private void OnGUI()
         {
             if (_rig == null || _ended)
@@ -20,6 +53,8 @@ namespace Cosmimera.Bootstrap.Demo
             _label ??= new GUIStyle(GUI.skin.label) { fontSize = 18, richText = true };
             _weatherLabel ??= new GUIStyle(_label) { fontSize = 14, wordWrap = true };
             _worldBarLabelStyle ??= new GUIStyle(_label) { fontSize = 14, alignment = TextAnchor.MiddleCenter };
+            if (!_worldLabelsReady && _plan != null && Event.current.type == EventType.Repaint)
+                PrepareWorldLabels();
             if (!_started)
             {
                 return;

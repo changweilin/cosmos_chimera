@@ -96,6 +96,8 @@ namespace Cosmimera.Bootstrap.Demo
                 "vertex buffers must be the same length");
             Contract.Requires(scale.x > 0f && scale.y > 0f && scale.z > 0f, "scale must be positive");
             Template t = Variants[(int)(variantHash % (uint)VariantCount)][(int)shape];
+            bool canopy = shape is FarShape.Broadleaf or FarShape.Conifer or FarShape.Cypress
+                or FarShape.Umbrella or FarShape.Birch or FarShape.Willow or FarShape.Palm;
             int first = vertices.Count;
             var inverse = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
             for (int i = 0; i < t.Positions.Count; i++)
@@ -131,6 +133,14 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     float underShade = Mathf.Clamp01((-ny - 0.1f) / 0.9f) * 0.24f;
                     c = Color.Lerp(c, new Color(c.r * 0.72f, c.g * 0.78f, Mathf.Min(1f, c.b * 0.95f + 0.05f), 1f), underShade);
+                }
+                // Bake a cool lower tier and a warm crown into the existing vertex colours.
+                if (canopy && paint != 0)
+                {
+                    float tier = Mathf.Clamp01((hNorm - 0.38f) * 1.8f + ny * 0.18f);
+                    c.r *= 0.74f + 0.39f * tier;
+                    c.g *= 0.82f + 0.25f * tier;
+                    c.b += 0.035f * (1f - tier);
                 }
                 c.a = 1f;
                 colors.Add(c);

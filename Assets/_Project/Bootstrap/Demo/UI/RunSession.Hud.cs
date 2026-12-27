@@ -158,7 +158,16 @@ namespace Cosmimera.Bootstrap.Demo
                     () => TryOpenCreatureBox(),
                     () => TryOpenSafeZoneStarPortal(),
                     () => ToggleHomesteadBuildMode());
-                _hud.PrepareWeatherBadges(WeatherName(WeatherKind.Rain), WeatherName(WeatherKind.Thunderstorm));
+                var labels = new System.Text.StringBuilder(_copy.Ui("ui.hud.command_focus"));
+                labels.Append(BindingLabel(_focusAction)).Append(BindingLabel(_rollAction));
+                labels.Append(BindingLabel(_supportModeAction)).Append(BindingLabel(_plusMoveAction))
+                    .Append(BindingLabel(_blockAction)).Append(BindingLabel(_returnToPlayerAction))
+                    .Append(BindingLabel(_combatCaptureAction));
+                foreach (int id in _partyUnits)
+                {
+                    foreach (var move in _encounter.Units[id].Moves) labels.Append(_copy.Name(move.Id));
+                }
+                _hud.PrepareHudGlyphs(WeatherName(WeatherKind.Rain), WeatherName(WeatherKind.Thunderstorm), labels.ToString());
             }
 
             if (_rig == null || _ended || _journal != null || _creatureBox != null || _serviceOverlayOpen)

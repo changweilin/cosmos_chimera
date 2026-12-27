@@ -157,6 +157,26 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(width / mean.x, Is.InRange(0.85f, 1.15f), shape.ToString());
         }
 
+        [TestCase(FarShape.Conifer)]
+        [TestCase(FarShape.Broadleaf)]
+        public void Crown_tips_are_warmer_than_sheltered_foliage(FarShape shape)
+        {
+            var vertices = new List<Vector3>();
+            var colors = new List<Color32>();
+            FarSceneryMeshes.Append(shape, vertices, new List<Vector3>(), colors, new List<Vector3>(),
+                new List<int>(), Vector3.zero, Quaternion.identity, Vector3.one, Color.gray, Color.black, Color.gray);
+            int coolest = 255, warmest = -255;
+            for (int i = 0; i < vertices.Count; i++)
+            {
+                Color32 c = colors[i];
+                if (c.g < 50) continue; // Ignore the black trunk.
+                if (vertices[i].y < 0.65f) coolest = Math.Min(coolest, c.r - c.b);
+                if (vertices[i].y > 0.8f) warmest = Math.Max(warmest, c.r - c.b);
+            }
+            Assert.That(coolest, Is.Negative);
+            Assert.That(warmest, Is.Positive);
+        }
+
         [Test]
         public void Append_places_scales_and_colours_the_item()
         {

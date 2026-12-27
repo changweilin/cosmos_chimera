@@ -24,6 +24,23 @@ namespace Cosmimera.Bootstrap.Demo
     {
         internal PlanetRig ProbeRig => _rig;
         internal bool ProbeGlide;
+        internal IReadOnlyList<EncounterEvent> ProbeEvents => _encounter.Events;
+
+        internal int StageOpponent(float3 direction)
+        {
+            // Use a local copy of a real wild encounter. Keep the source spawn in its home region.
+            foreach (var pair in _wild)
+            {
+                var source = _encounter.Units[pair.Key];
+                if (RoleOf(pair.Value) != SpawnRole.Normal || source.Individual?.Habit != Habit.Aggressive) continue;
+                var opponent = _encounter.AddWild(source.Def, null, direction, source.Level, source.Individual);
+                _wild[opponent.Id] = new WildInfo { Spawn = pair.Value.Spawn, Level = source.Level };
+                CreateView(opponent, SpawnRole.Normal);
+                Debug.Log($"Opponent {opponent.Id} {source.Def.Id} distance={math.distance(opponent.Position, PlayerPosition())}");
+                return opponent.Id;
+            }
+            throw new System.InvalidOperationException("No aggressive spawn");
+        }
         internal bool ProbeEnded => _ended;
         internal float ProbeGroundAltitude(float3 dir) => _surface != null ? _surface.GroundAltitude(dir) : 0f;
     }
@@ -257,6 +274,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (cycles > 1 && route.name == "flower_meadow") continue;
                 var session = new GameObject($"RunV40_{preset}_{route.name}").AddComponent<RunSession>();
                 session.ProbeGlide = input || route.glide;
+                double landingStart = Time.realtimeSinceStartupAsDouble;
                 session.Configure(copy, CombatBalance.FromJson(balanceJson),
                     (InputActionAsset)_assets[8],
                     (Material)_assets[9],
@@ -355,6 +373,7 @@ namespace Cosmimera.Bootstrap.Demo
                         var grass = session.GrassFieldForTests;
                         Debug.Log($"Grassland {planetId} seed={routeSeed} stamp={routeStamp} clumps={(grass ? grass.InstanceCount : 0)} season={session.PlanetSeason}");
                     }
+                    Debug.Log($"Ready ms={(Time.realtimeSinceStartupAsDouble - landingStart) * 1000:F1}");
                     yield return Drive(session, animator, samples, mode == "manual", tangent, grassland ? routeStamp : -1);
                     Application.Quit();
                     yield break;
@@ -654,6 +673,11 @@ namespace Cosmimera.Bootstrap.Demo
             if (!manual) InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
             for (int i = 0; i < 60; i++) yield return null;
             var character = session.ProbeRig.Character;
+            bool combat = System.Environment.GetEnvironmentVariable("COSMI_COMBAT") == "1";
+            if (combat && (manual || grassStamp < 0))
+                throw new System.ArgumentException("COSMI_COMBAT requires an automated grassland run");
+            int opponent = combat ? session.StageOpponent(math.normalize((float3)(character.transform.position + heading * 4f))) : -1;
+            int cast = -1, hit = -1;
             var frames = new Sample[count];
             var front = new int[WeatherField.AttrCount];
             front[(int)WeatherAttr.Rain] = 900;
@@ -677,6 +701,7 @@ namespace Cosmimera.Bootstrap.Demo
             using var devProf = new DevProfilers(count);
             int prevGc0 = System.GC.CollectionCount(0);
             long prevHeap = System.GC.GetTotalMemory(false);
+            var sampleStart = System.DateTime.UtcNow;
             for (int i = 0; i < count; i++)
             {
                 FrameTimingManager.CaptureFrameTimings();
@@ -703,6 +728,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 if (elapsed % 24f >= 12f && (leg is >= 1.5f and < 1.58f or >= 1.82f and < 1.9f))
                     keys |= 8;
+                if (combat) keys = 0;
                 if (manual)
                 {
                     keys = (keyboard.wKey.isPressed ? 1 : 0) | (keyboard.sKey.isPressed ? 2 : 0) |
@@ -722,6 +748,17 @@ namespace Cosmimera.Bootstrap.Demo
                     lastKeys = keys;
                 }
                 yield return null;
+                if (combat)
+                {
+                    var events = session.ProbeEvents;
+                    for (int j = 0; j < events.Count; j++)
+                    {
+                        var ev = events[j];
+                        if (ev.SourceId != opponent && ev.TargetId != opponent) continue;
+                        if (cast < 0 && ev.Kind == EncounterEventKind.Cast) cast = i;
+                        if (hit < 0 && ev.Kind == EncounterEventKind.Hit) hit = i;
+                    }
+                }
                 if (session.ProbeEnded) throw new System.InvalidOperationException($"Run ended at {i}");
                 if (grassStamp >= 0 &&
                     (!session.TemplatesForTests.View.TryGetStamp(session.DirectionForTests(session.PlayerPositionForTests),
@@ -770,6 +807,8 @@ namespace Cosmimera.Bootstrap.Demo
             }
             RenderPipelineManager.beginCameraRendering -= CountBegin;
             RenderPipelineManager.endCameraRendering -= CountEnd;
+            Debug.Log($"Sampling {sampleStart.ToLocalTime():yyyy/MM/dd HH:mm:ss.fff}");
+            if (combat) Debug.Log($"Combat cast={cast} hit={hit}");
             if (!manual) InputSystem.RemoveDevice(keyboard);
             var csv = new StringBuilder(InputCsvHeader);
             for (int i = 0; i < frames.Length; i++)
@@ -780,7 +819,9 @@ namespace Cosmimera.Bootstrap.Demo
                 csv.AppendLine();
             }
             File.WriteAllText("input.csv", csv.ToString());
-            if (!manual && elapsed >= 24f)
+            if (combat && (cast < 0 || hit < 0))
+                throw new System.InvalidOperationException("Missing close-range cast or hit");
+            if (!manual && !combat && elapsed >= 24f)
             {
                 int defeated = Animator.StringToHash("Defeated");
                 if (frames.Any(f => f.State == defeated || f.Next == defeated) ||

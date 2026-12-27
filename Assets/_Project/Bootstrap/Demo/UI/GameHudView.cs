@@ -897,16 +897,23 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
         // Measurement alone misses TextCore's glyph pair table, built on first repaint.
         // Use the panel's resolved font, without changing layout or showing sample text.
-        internal void PrepareWeatherBadges(string rain, string storm)
+        internal void PrepareHudGlyphs(string rain, string storm, string combat)
         {
             if (_hudRoot == null) return;
-            var glyphs = new Label(rain + storm + "地形減速潛行隱蔽交戰暴露低噪高奔跑一般步伐0123456789.")
+            var glyphs = new Label(rain + storm + combat + "支援:自由集火猛攻超載中強化招戰鬥格擋回角色翻滾投擲收服切器皿可%Plus+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz地形減速潛行隱蔽交戰暴露低噪高奔跑一般步伐0123456789.")
             {
                 pickingMode = PickingMode.Ignore,
                 style = { position = Position.Absolute, color = Color.clear },
             };
             glyphs.RegisterCallback<GeometryChangedEvent>(_ => glyphs.schedule.Execute(glyphs.RemoveFromHierarchy));
             _hudRoot.Add(glyphs);
+            // Initialise focus styling after layout. Never take focus from an open menu.
+            glyphs.schedule.Execute(() =>
+            {
+                if (_journalBtn == null || _hudRoot.panel?.focusController.focusedElement != null) return;
+                _journalBtn.Focus();
+                _journalBtn.schedule.Execute(_journalBtn.Blur);
+            });
         }
 
         /// <summary>Updates the horizontal food-buff / ailment / terrain-hazard badge strip under the HP bar.</summary>
