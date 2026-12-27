@@ -466,6 +466,8 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
 
+        internal bool PowerOff { get; set; }
+
         // Keeps at most MaxLiveLights on: the nearest ones within reach of the player. Selection over ≤ 20 lights,
         // allocation-free.
         private void UpdateLights()
@@ -499,7 +501,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
 
-                bool on = d <= reachSq && closer < MaxLiveLights;
+                bool on = !PowerOff && d <= reachSq && closer < MaxLiveLights;
                 if (_lights[i].enabled != on)
                 {
                     _lights[i].enabled = on;

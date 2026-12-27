@@ -31,6 +31,7 @@ namespace Cosmimera.Combat
                 ClearDungeonPulse();
                 _pendingEruption = null;
                 PrepareMine(geometry);
+                _labSupply.SetPower(true);
             }
             _dungeonSize = size;
             _hazardRooms = geometry;
@@ -49,6 +50,7 @@ namespace Cosmimera.Combat
             internal readonly long Start, End;
             internal readonly Quake Rift;
             internal readonly bool Bomb;
+            internal readonly float RadiusM;
 
             internal AttackArea(HitVolume volume, float3 anchor, float3 forward, long start, long end) : this()
             {
@@ -66,9 +68,10 @@ namespace Cosmimera.Combat
                 End = quake.CoolEndMs;
             }
 
-            internal AttackArea(VolcanicBomb bomb, long start, long? end = null) : this()
+            internal AttackArea(VolcanicBomb bomb, long start, long? end = null, float radiusM = QuakeSchedule.BombRadiusM) : this()
             {
                 Bomb = true;
+                RadiusM = radiusM;
                 Anchor = bomb.Direction;
                 Start = start;
                 End = end ?? start + 1;
@@ -80,7 +83,7 @@ namespace Cosmimera.Combat
             if (area.Rift != null)
                 return NearestCrack(area.Rift, Up(point), QuakeSchedule.LavaHalfWidthM + radius, out _);
             if (area.Bomb)
-                return SurfaceDistanceM(point, area.Anchor) <= QuakeSchedule.BombRadiusM + radius;
+                return SurfaceDistanceM(point, area.Anchor) <= area.RadiusM + radius;
             return MoveGeometry.Overlaps(area.Volume, _planet, area.Anchor, area.Forward, point, radius);
         }
 
@@ -159,7 +162,7 @@ namespace Cosmimera.Combat
         {
             _proposedClosure = candidate;
             CollectAttacks(candidate, caster);
-            if (_pulseRoom >= 0 && _pulseStart < candidate.End && _pulseEnd > candidate.Start &&
+            if (_pulseRoom >= 0 && _grid?.IsNodeGrounded(MetalNode) != true && _pulseStart < candidate.End && _pulseEnd > candidate.Start &&
                 !(candidate.Bomb && math.all(candidate.Anchor == _pulseDirection) && candidate.Start == _pulseStart))
                 _otherAttacks.Add(PulseArea());
             if (_player != null && !_player.IsDowned &&

@@ -472,7 +472,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (room >= 0 && _trial.VineSpans[room] != null && _encounter.VineCut(room))
                     _trial.VineSpans[room].SetActive(false);
             }
-            float3? gate = _encounter.OreGate ?? _encounter.ClosedPassage;
+            float3? gate = _encounter.LaboratoryCover ?? _encounter.OreGate ?? _encounter.ClosedPassage;
             _surface.ClosedPassage = gate;
             if (!gate.HasValue)
             {
@@ -480,7 +480,8 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
             float3 dir = gate.Value;
-            _surface.PassageRadius = _encounter.OreGate.HasValue
+            _surface.PassageRadius = _encounter.LaboratoryCover.HasValue ? Encounter.LaboratoryCoverRadius :
+                _encounter.OreGate.HasValue
                 ? _trial.Geometry.Dungeon.Style.DoorInnerM + RoomDungeonGeometry.DoorRampM : _encounter.DungeonWarningRadius;
             if (_trial.MovingBarrier == null)
             {
@@ -712,7 +713,8 @@ namespace Cosmimera.Bootstrap.Demo
                 if (toExit <= TrialHintRadiusM && !_trial.ExitHintShown)
                 {
                     _trial.ExitHintShown = true;
-                    Toast(TrialLine("ui.trial.exit_hint"));
+                    Toast(_trial.Spec.Id == "laboratory" ? "入口室中央可切換生產線電源，斷電後仍可手動離開" :
+                        TrialLine("ui.trial.exit_hint"));
                 }
                 else if (toExit > 2f * TrialHintRadiusM)
                 {
@@ -779,8 +781,25 @@ namespace Cosmimera.Bootstrap.Demo
             return false;
         }
 
+        private string PowerPrompt()
+        {
+            if (!TrialInside || _trial.TransitPending || _netClient != null) return null;
+            if (_trial.Spec.Id == "tower" && _encounter.TowerWarning is TowerCircuitSnapshot grid &&
+                _encounter.TryDungeonPulse(out _, out float progress, out _) && progress < 1f)
+            {
+                if (grid.GroundedNodes.Count > 0) return "解除接地・隔離積水";
+                return _encounter.TowerPoolLive ? "接地分流" : "接通積水・引雷至護盾";
+            }
+            if (_trial.Spec.Id != "laboratory") return null;
+            float3 center = _trial.Geometry.RoomCenter(_trial.Geometry.Dungeon.EntranceRoom);
+            if (math.distance(center, _rig.Config.ToDirection(PlayerPosition())) * _rig.Config.Radius > TrialExitReachM) return null;
+            return _encounter.LaboratoryOffline ? "恢復生產線電源" : "切斷生產線電源";
+        }
+
         private string TrialInteractPromptText()
         {
+            string power = PowerPrompt();
+            if (power != null) return power;
             if (_trial == null || _trial.TransitPending || TunnelInside || SingularityDomeInside || StrongholdInside ||
                 (_team != null && _team.InCombat) || _encounter.HasActiveTrainerBattle ||
                 HasActiveBeginnerTrainerBattle || _activeEncounterTrainerId >= 0)
@@ -794,6 +813,7 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 if (math.distance(dir, _trial.Geometry.Exit) * radius <= TrialExitReachM)
                 {
+                    if (_encounter.ManualLabExit) return "開啟手動出口";
                     return _copy.Ui("ui.landmark.prompt.dungeon_exit").Replace("{terrain}", TrialTerrainName);
                 }
 
@@ -828,6 +848,19 @@ namespace Cosmimera.Bootstrap.Demo
         // Called from OpenInteract before wild and trainer interactions: the master and the exit pad are fixed points.
         private bool TryTrialInteract()
         {
+            string power = PowerPrompt();
+            if (power != null && _encounter.SwitchDungeonPower(_nowMs))
+            {
+                if (_trial.Spec.Id == "laboratory")
+                {
+                    _trial.Mood.PowerOff = _encounter.LaboratoryOffline;
+                    if (_encounter.LaboratoryOffline) _terrainMaterial.SetVector(LabLightId, Vector4.zero);
+                    else ConfigureRoomLight(_terrainMaterial, _trial.Geometry.Dungeon, PlanetFrame.FromUp(_trial.Geometry.Anchor));
+                    SyncMovingBarrier();
+                }
+                Toast(power);
+                return true;
+            }
             if (_trial == null || _trial.TransitPending || TunnelInside || SingularityDomeInside || StrongholdInside || _team.InCombat || _encounter.HasActiveTrainerBattle ||
                 HasActiveBeginnerTrainerBattle || _activeEncounterTrainerId >= 0)
             {
@@ -1108,6 +1141,7 @@ namespace Cosmimera.Bootstrap.Demo
             _dungeonAudio = _trial.Audio;
             if (_dungeonMood != null)
             {
+                _dungeonMood.PowerOff = false;
                 _dungeonMood.enabled = true;
                 _dungeonMood.SetInside(true);
             }

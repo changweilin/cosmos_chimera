@@ -66,6 +66,12 @@ namespace Cosmimera.Bootstrap.Tests
         public IEnumerator A_room_dungeon_trial_runs_from_the_master_to_the_captured_boss_and_back() => RunRoom("mineral_planet");
 
         [UnityTest]
+        public IEnumerator Laboratory_breaker_darkens_lamps_without_locking_the_exit()
+        {
+            yield return RunRoom("mineral_planet", Season.Spring, "laboratory", checkBreaker: true);
+        }
+
+        [UnityTest]
         public IEnumerator Laboratory_interior_across_seasons()
         {
             if (System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE") != "laboratory")
@@ -114,6 +120,12 @@ namespace Cosmimera.Bootstrap.Tests
 
             yield return RunRoom("metal_planet", null, "space");
             yield return RunRoom("lava_planet", null, "space");
+        }
+
+        [UnityTest]
+        public IEnumerator Tower_room_clock_arms_the_interactive_circuit()
+        {
+            yield return RunRoom("mineral_planet", Season.Spring, "tower", checkBreaker: true);
         }
 
         [UnityTest]
@@ -191,7 +203,7 @@ namespace Cosmimera.Bootstrap.Tests
         [UnityTest]
         public IEnumerator Trench_sources_match_the_live_rooms() => RunRoom("ocean_planet", null, "deep_sea", true);
 
-        private IEnumerator RunRoom(string planet, Season? season = null, string terrain = null, bool checkSources = false)
+        private IEnumerator RunRoom(string planet, Season? season = null, string terrain = null, bool checkSources = false, bool checkBreaker = false)
         {
             const string Shaders = "Assets/_Project/Art/Shaders/";
             bool capture = terrain != null;
@@ -303,6 +315,35 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(s.TrialInteriorUnitsForTests.Count, Is.GreaterThan(0));
             // REQ: combat-feel.md#地城氛圍 — the indoor look fades in, one lamp per room (four round the arena).
             yield return WaitUntil(() => s.DungeonMoodWeightForTests >= 1f, 5f, "dungeon mood faded in");
+            if (checkBreaker && tower)
+            {
+                int room = Enumerable.Range(0, g.Dungeon.Rooms.Count)
+                    .First(i => g.Dungeon.Rooms[i].Role == DungeonRoomRole.Normal);
+                s.PlaceOnCurrentGroundForTests(g.RoomCenter(room));
+                yield return WaitUntil(() => s.LandmarkPromptForTests == "接地分流", 30f, "tower warning");
+                Assert.True(s.InteractTrialForTests());
+                StringAssert.Contains("隔離積水", s.LandmarkPromptForTests);
+                Assert.True(s.InteractTrialForTests());
+                StringAssert.Contains("引雷", s.LandmarkPromptForTests);
+                Assert.True(s.InteractTrialForTests());
+                Assert.AreEqual("接地分流", s.LandmarkPromptForTests);
+                yield break;
+            }
+            if (checkBreaker)
+            {
+                s.PlaceOnCurrentGroundForTests(g.RoomCenter(g.Dungeon.EntranceRoom));
+                yield return null;
+                Assert.Positive(s.DungeonLampsForTests.lit);
+                Assert.True(s.InteractTrialForTests());
+                yield return null;
+                Assert.Zero(s.DungeonLampsForTests.lit);
+                Assert.AreEqual(Vector4.zero, s.LabLightForTests);
+                s.PlaceOnCurrentGroundForTests(g.Exit);
+                yield return null;
+                Assert.True(s.InteractTrialForTests());
+                Assert.False(s.TrialInsideForTests);
+                yield break;
+            }
             if (checkSources)
             {
                 var sites = s.TrialDressingForTests.GetComponentsInChildren<MeshFilter>()

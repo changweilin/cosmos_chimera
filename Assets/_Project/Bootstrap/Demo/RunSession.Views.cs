@@ -191,6 +191,22 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            if (_encounter.LabyrinthAmbush is float3 source)
+            {
+                float3 player = PlayerPosition();
+                float3 up = _rig.Config.ToDirection(player);
+                float3 delta = source - player;
+                float3 bearing = math.normalizesafe(delta - up * math.dot(delta, up));
+                // Increasing rings point towards the attacker even behind the camera.
+                for (int i = 1; i <= 3; i++)
+                {
+                    float3 dir = _rig.Config.ToDirection(player + bearing * (i * 1.15f));
+                    float3 mark = _rig.Config.ToWorld(dir, _surface.GroundAltitude(dir) + 0.08f);
+                    _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                        mark, dir, 0.25f + 0.15f * i, ((_nowMs + i * 150) % 600) / 600f, true, terrain: true));
+                }
+            }
+
             if (_trial?.Spec.Id == "labyrinth" && _trial.Maze)
             {
                 RoomDungeonGeometry geometry = _trial.Geometry;
@@ -214,6 +230,11 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 up = _rig.Config.ToDirection(ground);
                 _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
                     ground + up * 0.06f, up, _encounter.DungeonWarningRadius, phase, true, true, safe));
+                // Inner metal plate / press and outer conductive liquid share one warning clock.
+                if (!safe && _encounter.DungeonWarningRadius == Encounter.DungeonPulseRadius &&
+                    _trial?.Spec.Id is "tower" or "laboratory")
+                    _windupTelegraphBuffer.Add(new CombatFeedback.WindupTelegraphSnapshot(
+                        ground + up * 0.08f, up, Encounter.DungeonPulseRadius * 0.5f, phase, false, terrain: true));
             }
             if (_encounter.DungeonRefuge is float3 landing)
             {

@@ -143,6 +143,7 @@ namespace Cosmimera.Combat.Tests
         [TestCase("ice_cap")]
         [TestCase("rainforest")]
         [TestCase("cave")]
+        [TestCase("tower")]
         [TestCase("laboratory")]
         [TestCase("deep_sea")]
         public void Dungeon_warning_precedes_contact_and_clears_on_exit(string terrain)
@@ -179,10 +180,89 @@ namespace Cosmimera.Combat.Tests
             e.Tick(1500, Dt, feet, Free, mine.Id);
             Assert.That(e.TryDungeonPulse(out _, out progress, out _), Is.True);
             Assert.That(progress, Is.EqualTo(1));
-            if (terrain == "volcano") Assert.That(mine.Combatant.Hp, Is.LessThan(hp));
+            if (terrain is "volcano" or "tower") Assert.That(mine.Combatant.Hp, Is.LessThan(hp));
             if (terrain is "rainforest" or "cave" or "laboratory") Assert.That(mine.IsStaggered(1500), Is.True);
             e.SetHazardNavigation(null, false, 5f);
             Assert.That(e.TryDungeonPulse(out _, out _, out _), Is.False);
+        }
+
+        [Test]
+        public void Tower_reroute_invalidates_old_discharge_and_overloads_only_after_full_lead()
+        {
+            var d = RoomDungeonPlanner.Generate(42, "tower", PlanetSize.Planet, new[] { "elite_swift" });
+            var g = RoomDungeonGeometry.Build(d, R, AtMeters(0));
+            float3 arena = g.RoomCenter(d.BossRoom);
+            float3 feet = _planet.ToWorld(arena, 0);
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            var boss = e.AddBossT(Creature("b", Move("slam", 1, 5000, 0)), null, arena, 30);
+            Assert.Throws<ContractException>(() => e.SwitchDungeonPower(-1));
+            Assert.False(e.SwitchDungeonPower(0));
+            e.SetHazardNavigation(g, false, 5f);
+            e.WarnDungeonRoom(d.BossRoom, arena, 0, 1500, 2000, PlanetSize.Planet);
+            Assert.False(e.TowerWarning.AllowsSkyLightning);
+            float wet = e.DungeonWarningRadius;
+            Assert.True(e.SwitchDungeonPower(500));
+            Assert.True(e.TryDungeonPulse(out _, out _, out bool safe) && safe);
+            Assert.True(e.SwitchDungeonPower(750));
+            Assert.Less(e.DungeonWarningRadius, wet);
+            Assert.True(e.SwitchDungeonPower(1000));
+            Assert.True(e.TowerWarning.IsBossShieldOverloaded);
+            int hp = boss.Combatant.Hp;
+            e.Tick(1500, Dt, feet, Free, -1);
+            Assert.AreEqual(hp, boss.Combatant.Hp);
+            Assert.False(boss.IsGuardBroken(1500));
+            e.Tick(2500, Dt, feet, Free, -1);
+            Assert.True(boss.IsGuardBroken(2500));
+            Assert.False(e.SwitchDungeonPower(2500));
+            e.SetHazardNavigation(null, false, 5f);
+            Assert.IsNull(e.TowerWarning);
+        }
+
+        [Test]
+        public void Lab_breaker_stops_the_entire_line_until_a_fresh_cycle()
+        {
+            var d = RoomDungeonPlanner.Generate(42, "laboratory", PlanetSize.Moon, new[] { "elite_swift" });
+            var g = RoomDungeonGeometry.Build(d, R, AtMeters(0));
+            float3 arena = g.RoomCenter(d.BossRoom);
+            float3 feet = _planet.ToWorld(arena, 0);
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            e.AttachPlayer(new PlayerVitals(new PlayerVitalsConfig(1000, 600, 400, 800)), 100, 100);
+            e.SetHazardNavigation(g, false, 5f);
+            void Warn(long now) => e.WarnDungeonRoom(d.BossRoom, arena, now, 1500, 2000, PlanetSize.Moon);
+            Warn(0);
+            e.Tick(1500, Dt, feet, Free, -1);
+            Assert.True(e.IsDungeonRestrained);
+            Assert.Positive(math.length(e.PlayerPush));
+            float3 cover = e.LaboratoryCover.Value;
+            e.Tick(1550, Dt, feet, Free, -1);
+            Assert.Positive(math.distance(cover, e.LaboratoryCover.Value));
+            Assert.True(e.SwitchDungeonPower(1550));
+            Assert.True(e.LaboratoryOffline);
+            Assert.True(e.ManualLabExit);
+            Assert.IsNull(e.LaboratoryCover);
+            Assert.False(e.IsDungeonRestrained);
+            Warn(2000);
+            Assert.False(e.TryDungeonPulse(out _, out _, out _));
+            Assert.True(e.SwitchDungeonPower(2050));
+            Assert.False(e.ManualLabExit);
+            Warn(2100);
+            Assert.True(e.TryDungeonPulse(out _, out _, out _));
+        }
+
+        [Test]
+        public void Silent_labyrinth_cue_tracks_the_boss_and_stops_across_rooms()
+        {
+            var d = RoomDungeonPlanner.GenerateSurfaceMaze(42, "labyrinth", PlanetSize.Supergiant,
+                new[] { "elite_swift" }, 20f);
+            var g = RoomDungeonGeometry.Build(d, R, AtMeters(0), 20f);
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            float3 arena = g.RoomCenter(d.BossRoom);
+            var boss = e.AddBossT(Creature("b", Move("slam", 1, 5000, 0)), null, arena, 30);
+            e.SetHazardNavigation(g, false, 5f);
+            e.Tick(50, Dt, _planet.ToWorld(arena, 0), Free, -1);
+            Assert.AreEqual(boss.Position, e.LabyrinthAmbush);
+            e.Tick(100, Dt, _planet.ToWorld(g.RoomCenter(d.EntranceRoom), 0), Free, -1);
+            Assert.IsNull(e.LabyrinthAmbush);
         }
 
         [TestCase(true, IceTileKind.DriftingFloe)]

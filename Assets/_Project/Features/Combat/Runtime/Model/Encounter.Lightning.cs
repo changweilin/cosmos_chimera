@@ -183,6 +183,33 @@ namespace Cosmimera.Combat
             return best >= 0;
         }
 
+        private void ShockUnit(EncounterUnit u, long nowMs)
+        {
+            int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Thunder, LightningSchedule.DamagePermilleOfMaxHp, nowMs);
+            _events.Add(new EncounterEvent(EncounterEventKind.Struck, NoSource, u.Id, 0, dealt));
+            if (u.Combatant.IsFainted)
+            {
+                _events.Add(new EncounterEvent(EncounterEventKind.Faint, NoSource, u.Id, 0, 0));
+                if (u.Side == EncounterSide.Player)
+                {
+                    OnPlayerSideUnitFainted(nowMs);
+                }
+            }
+        }
+
+        private void ShockPlayer(long nowMs, int resist = 0)
+        {
+            if (resist >= 100) return;
+            int amount = (int)(((long)PlayerDamageBasisMaxHp() * LightningSchedule.DamagePermilleOfMaxHp *
+                (100 - resist) + 50000) / 100000);
+            int dealt = _player.ApplyDamage(math.max(1, amount), nowMs);
+            _events.Add(new EncounterEvent(EncounterEventKind.Struck, NoSource, PlayerCharacterId, 0, dealt));
+            if (_player.IsDowned)
+            {
+                _events.Add(new EncounterEvent(EncounterEventKind.PlayerDowned, NoSource, PlayerCharacterId, 0, 0));
+            }
+        }
+
         private void Land(in LightningStrike strike, in DestructibleCandidate c, long nowMs)
         {
             float reachM = LightningSchedule.WarningRadiusM;
@@ -203,27 +230,12 @@ namespace Cosmimera.Combat
                     continue;
                 }
 
-                int dealt = u.Combatant.ReceiveEnvironmentDamage(Element.Thunder, LightningSchedule.DamagePermilleOfMaxHp, nowMs);
-                _events.Add(new EncounterEvent(EncounterEventKind.Struck, NoSource, u.Id, 0, dealt));
-                if (u.Combatant.IsFainted)
-                {
-                    _events.Add(new EncounterEvent(EncounterEventKind.Faint, NoSource, u.Id, 0, 0));
-                    if (u.Side == EncounterSide.Player)
-                    {
-                        OnPlayerSideUnitFainted(nowMs);
-                    }
-                }
+                ShockUnit(u, nowMs);
             }
 
             if (playerInHazard)
             {
-                int amount = (int)(((long)PlayerDamageBasisMaxHp() * LightningSchedule.DamagePermilleOfMaxHp + 500) / 1000);
-                int dealt = _player.ApplyDamage(math.max(1, amount), nowMs);
-                _events.Add(new EncounterEvent(EncounterEventKind.Struck, NoSource, PlayerCharacterId, 0, dealt));
-                if (_player.IsDowned)
-                {
-                    _events.Add(new EncounterEvent(EncounterEventKind.PlayerDowned, NoSource, PlayerCharacterId, 0, 0));
-                }
+                ShockPlayer(nowMs);
             }
 
             TryDetonateGasVentsAtPoint(strike.Direction, reachM, nowMs);

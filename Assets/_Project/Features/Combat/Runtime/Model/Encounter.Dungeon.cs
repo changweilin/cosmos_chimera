@@ -21,6 +21,33 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: takes effect next tick. Side effects: updates light input.</remarks>
         public void SetLabyrinthLight(bool illuminated) => _labyrinthLight = illuminated;
 
+        /// <summary>Locates the nearest audible threat for the silent footstep and vibration indicators.</summary>
+        /// <remarks>Pre: none. Post: null outside the same chamber or sensing range. Side effects: none.</remarks>
+        public float3? LabyrinthAmbush
+        {
+            get
+            {
+                if (_hazardRooms?.Dungeon.TerrainId != "labyrinth") return null;
+                int room = _hazardRooms.RoomAt(Up(_playerCenter));
+                if (room < 0) return null;
+                float best = float.PositiveInfinity;
+                float3? source = null;
+                for (int i = 0; i < _units.Count; i++)
+                {
+                    EncounterUnit u = _units[i];
+                    if (!u.IsActive || u.Side != EncounterSide.Wild || _hazardRooms.RoomAt(Up(u.Position)) != room) continue;
+                    bool winding = u.WindupSlot != EncounterUnit.NoWindup;
+                    if (!winding && !u.Engaged && !u.Provoked && !u.IsBoss && !u.IsTrialBoss) continue;
+                    var noise = _labyrinth.EvaluateNoiseEvent(winding ? LabyrinthNoiseKind.HeavyAttack : LabyrinthNoiseKind.Run);
+                    float distance = SurfaceDistanceM(u.Position, Up(_playerCenter));
+                    if (!noise.HasDirectionalVisualCue || distance > noise.SensingRadiusM || distance >= best) continue;
+                    best = distance;
+                    source = u.Position;
+                }
+                return source;
+            }
+        }
+
         private int LabyrinthDetectionMm(float3 observer, float3 player, bool slow)
         {
             if (_hazardRooms?.Dungeon.TerrainId != "labyrinth") return 0;
@@ -296,7 +323,10 @@ namespace Cosmimera.Combat
 
         /// <summary>Ground radius of the warned area including the width of a moving partition.</summary>
         /// <remarks>Pre: none. Post: positive metres. Side effects: none.</remarks>
-        public float DungeonWarningRadius => _passageTo < 0 || _passageTo == _pulseRoom ? DungeonPulseRadius :
+        public float DungeonWarningRadius =>
+            (_grid != null && !_grid.IsNodeGrounded(MetalNode) && !_grid.IsNodeHazardous(PoolNode)) ||
+            (_line != null && !_liquid.IsElectrified) ? DungeonPulseRadius * 0.5f :
+            _passageTo < 0 || _passageTo == _pulseRoom ? DungeonPulseRadius :
             _hazardRooms.Dungeon.Style.DoorInnerM + RoomDungeonGeometry.DoorRampM;
 
         /// <summary>Location of a temporarily closed passage for physics and follower collision.</summary>
@@ -372,7 +402,8 @@ namespace Cosmimera.Combat
         public float3? DungeonRefuge { get; private set; }
 
         private AttackArea PulseArea() =>
-            new AttackArea(new VolcanicBomb(_pulseDirection, _pulseDirection, _pulseStart), _pulseStart, _pulseEnd);
+            new AttackArea(new VolcanicBomb(_pulseDirection, _pulseDirection, _pulseStart), _pulseStart, _pulseEnd,
+                _grid != null || _line != null ? DungeonWarningRadius : DungeonPulseRadius);
         private long _pulseStart, _pulseEnd;
         private int _pulseLead;
         private float3 _pulseDirection;
@@ -380,6 +411,137 @@ namespace Cosmimera.Combat
         private bool _bombImpact;
         private long _restrainedUntil;
         private LaboratoryStateMachine _line;
+        private readonly LaboratoryStateMachine _labSupply = new LaboratoryStateMachine();
+        private bool _pressCaughtPlayer;
+        private bool[] _pressCaught = Array.Empty<bool>();
+        private LabLiquidTileResult _liquid;
+
+        /// <summary>Position of the iron cover pulled clear by the powered crane.</summary>
+        /// <remarks>Pre: none. Post: null outside a line cycle. Side effects: none.</remarks>
+        public float3? LaboratoryCover { get; private set; }
+
+        private void MoveIronCover(float3 player, int dtMs)
+        {
+            float3 center = _hazardRooms.RoomCenter(_pulseRoom);
+            float3 start = LaboratoryCover ?? math.normalize(center + RoomFeatureCenter(_hazardRooms, _pulseRoom));
+            float3 dir = start;
+            if (_pulseLive)
+            {
+                float3 away = math.normalizesafe(start - center);
+                float step = _line.EvaluateMagneticPullMmPerSec(true) * dtMs * 0.000001f;
+                dir = math.normalize(start + away * (step / _planet.Radius));
+            }
+            // Keep the whole cover inside the cell, clear of wall thickness and door axes.
+            const float clearance = LaboratoryCoverRadius;
+            float limit = _hazardRooms.Dungeon.CellSizeM * 0.5f - RoomDungeonGeometry.WallHalfWidthM - clearance;
+            if (math.distance(center, dir) * _planet.Radius > limit) return;
+            if (!LaboratoryCover.HasValue && _surface.IsBlocked(dir, clearance)) return;
+            if (_hazardRooms.RoomAt(dir) != _pulseRoom || NearFlowExit(_pulseRoom, dir, clearance) ||
+                math.distance(dir, _pulseDirection) * _planet.Radius <= DungeonPulseRadius + clearance ||
+                SurfaceDistanceM(player, dir) <= clearance + PlayerBodyRadiusM) return;
+            for (int i = 0; i < _units.Count; i++)
+                if (_units[i].IsActive && SurfaceDistanceM(_units[i].Position, dir) <= clearance + _units[i].BodyRadiusM) return;
+            LaboratoryCover = dir;
+        }
+
+        /// <summary>Collision and display radius of the lab's movable cover.</summary>
+        /// <remarks>Pre: none. Post: metres. Side effects: none.</remarks>
+        public const float LaboratoryCoverRadius = DungeonPulseRadius * 0.5f;
+
+        private TowerCircuitStateMachine _circuit;
+        private TowerCircuitSnapshot _grid;
+        private const int MetalNode = 1, PoolNode = 2, GroundNode = 3, RelayNode = 4;
+
+        /// <summary>Current tower warning, including the shield relay and grounded nodes.</summary>
+        /// <remarks>Pre: none. Post: null outside a tower cycle. Side effects: none.</remarks>
+        public TowerCircuitSnapshot TowerWarning => _grid;
+
+        /// <summary>Whether the lab has switched to the manual exit.</summary>
+        /// <remarks>Pre: none. Post: resets on exit. Side effects: none.</remarks>
+        public bool LaboratoryOffline => !_labSupply.LightsOn;
+
+        /// <summary>Whether the manual release replaces the powered lab door.</summary>
+        /// <remarks>Pre: none. Post: false when the motor is powered. Side effects: none.</remarks>
+        public bool ManualLabExit => !_labSupply.ElectricDoorsPowered && _labSupply.EmergencyManualExitOpen;
+
+        /// <summary>Whether the pool is connected to the active tower discharge.</summary>
+        /// <remarks>Pre: none. Post: false when isolated, grounded or outside the tower. Side effects: none.</remarks>
+        public bool TowerPoolLive => _grid?.IsNodeHazardous(PoolNode) == true;
+
+        /// <summary>Operates the lab breaker or reroutes a pending tower discharge.</summary>
+        /// <remarks>Pre: nonnegative time. Post: false outside supported rooms or after discharge.
+        /// Side effects: stops the line or restarts the full warning on circuit change.</remarks>
+        public bool SwitchDungeonPower(long nowMs)
+        {
+            Contract.Requires(nowMs >= 0, "invalid switch time");
+            if (_hazardRooms?.Dungeon.TerrainId == "laboratory")
+            {
+                if (_labSupply.PowerOn)
+                {
+                    _labSupply.SetPower(false);
+                    ClearDungeonPulse();
+                }
+                else _labSupply.Restart(nowMs);
+                return true;
+            }
+            if (_grid == null || _pulseLive || nowMs >= _pulseStart || nowMs < _pulseStart - _pulseLead) return false;
+            if (_grid.IsNodeGrounded(MetalNode))
+            {
+                _circuit.SetNodeClosed(GroundNode, false);
+                _grid = _circuit.SetNodeClosed(PoolNode, false);
+            }
+            else if (!_grid.IsNodeHazardous(PoolNode))
+            {
+                _circuit.SetNodeClosed(PoolNode, true);
+                _grid = _circuit.SetNodeClosed(RelayNode, true);
+            }
+            else
+            {
+                _circuit.SetNodeClosed(RelayNode, false);
+                _grid = _circuit.SetNodeClosed(GroundNode, true);
+            }
+            _pulseEnd += nowMs + _pulseLead - _pulseStart;
+            _pulseStart = nowMs + _pulseLead;
+            return true;
+        }
+
+        private void StartCircuit()
+        {
+            _circuit = new TowerCircuitStateMachine(new[]
+            {
+                new TowerCircuitNode(0, TowerNodeKind.PowerSource),
+                new TowerCircuitNode(MetalNode, TowerNodeKind.Conductor),
+                new TowerCircuitNode(PoolNode, TowerNodeKind.WaterPool),
+                new TowerCircuitNode(GroundNode, TowerNodeKind.GroundSwitch, false),
+                new TowerCircuitNode(RelayNode, TowerNodeKind.BossShieldRelay, false)
+            }, new[]
+            {
+                new TowerCircuitEdge(0, MetalNode), new TowerCircuitEdge(MetalNode, PoolNode),
+                new TowerCircuitEdge(MetalNode, GroundNode), new TowerCircuitEdge(PoolNode, RelayNode)
+            });
+            _grid = _circuit.Recompute();
+        }
+
+        private void Discharge(bool hitPlayer, int selected, bool grace, long nowMs)
+        {
+            if (_grid != null && !_circuit.CanDischarge(_grid, MetalNode)) return;
+            if (hitPlayer)
+            {
+                int resist = selected >= 0 ? _units[selected].Combatant.EffectiveResistPercent(Element.Thunder, nowMs) :
+                    _playerCombatant?.EffectiveResistPercent(Element.Thunder, nowMs) ?? 0;
+                ShockPlayer(nowMs, resist);
+            }
+            for (int i = 0; i < _units.Count; i++)
+            {
+                EncounterUnit u = _units[i];
+                if (!u.IsActive || _hazardRooms.RoomAt(Up(u.Position)) != _pulseRoom) continue;
+                if (_grid?.IsBossShieldOverloaded == true && u.Side == EncounterSide.Wild && (u.IsBoss || u.IsTrialBoss))
+                    AddStance(u, NoSource, _balance.Block.CapacityHp(u.Combatant.MaxHp), nowMs);
+                if ((hitPlayer && i == selected) || (grace && u.Side == EncounterSide.Player) ||
+                    DodgesPulse(u, nowMs) || !InsidePulse(u.Position, u.BodyRadiusM)) continue;
+                ShockUnit(u, nowMs);
+            }
+        }
 
         /// <summary>Whether the player is temporarily pinned by the room mechanism.</summary>
         /// <remarks>Pre: none. Post: false after release or exit. Side effects: none.</remarks>
@@ -427,7 +589,7 @@ namespace Cosmimera.Combat
             if (_pulseRoom < 0) return false;
             center = GroundPoint(_pulseDirection, 0f);
             progress = math.saturate(1f - (_pulseStart - _lastTickMs) / (float)_pulseLead);
-            safe = _pulseLive && (_lava?.GetZoneState(1) == VolcanoTileState.CoolingCrust ||
+            safe = _grid?.IsNodeGrounded(MetalNode) == true || _pulseLive && (_lava?.GetZoneState(1) == VolcanoTileState.CoolingCrust ||
                 _ice?.GetTileState(1).IsPatchedByIce == true);
             return true;
         }
@@ -475,8 +637,17 @@ namespace Cosmimera.Combat
                     Array.Clear(_onIce, 0, _onIce.Length);
                     _playerOnIce = false;
                     break;
+                case "tower":
+                    StartCircuit();
+                    break;
                 case "laboratory":
+                    if (!_labSupply.PowerOn) return;
+                    _pressCaughtPlayer = false;
+                    Array.Clear(_pressCaught, 0, _pressCaught.Length);
                     _line = new LaboratoryStateMachine(0, leadMs, durationMs, 0);
+                    // Dead ends have an isolated coolant tray. Through-lines share a conductive return.
+                    _liquid = _line.EvaluateLiquidTile(isCoolant: true,
+                        isConductive: d.Rooms[room].Shape != RoomShape.DeadEnd, adjacentToEnergizedGrid: true);
                     break;
                 case "cave":
                     break;
@@ -529,6 +700,9 @@ namespace Cosmimera.Combat
             _pulseLive = false;
             _restrainedUntil = 0;
             _line = null;
+            LaboratoryCover = null;
+            _grid = null;
+            _circuit = null;
             _bombImpact = false;
             _ice = null;
             _lava = null;
@@ -539,7 +713,7 @@ namespace Cosmimera.Combat
         private bool InsidePulse(float3 position, float radius)
         {
             return _pulseRoom >= 0 && _hazardRooms.RoomAt(Up(position)) == _pulseRoom &&
-                SurfaceDistanceM(position, _pulseDirection) <= DungeonPulseRadius + radius;
+                SurfaceDistanceM(position, _pulseDirection) <= DungeonWarningRadius + radius;
         }
 
         private void AffectDungeonSurface(Element element, in HitVolume volume, float3 anchor, float3 forward, long nowMs)
@@ -599,6 +773,12 @@ namespace Cosmimera.Combat
                 CollectAttacks(PulseArea(), null);
                 DungeonRefuge = FindFooting(player, PlayerBodyRadiusM);
             }
+            if (_line != null) MoveIronCover(player, dtMs);
+            if (_grid?.IsNodeGrounded(MetalNode) == true)
+            {
+                _pulseLive = nowMs >= _pulseStart;
+                return;
+            }
             if (nowMs < _pulseStart)
             {
                 StepCanopy(nowMs);
@@ -649,13 +829,21 @@ namespace Cosmimera.Combat
                 }
                 return;
             }
+            if (first && (_grid != null || _line != null && _liquid.IsElectrified))
+                Discharge(hitPlayer, selected, grace, nowMs);
+            if (_grid != null) return;
+            if (_line != null && _player?.IsDowned == true) hitPlayer = false;
             bool press = _line?.EvaluatePressPhase(nowMs - _pulseStart + _pulseLead) == Wave2CyclePhase.Trigger;
-            bool trap = first && (terrain == "rainforest" || terrain == "cave" || press);
+            bool trap = first && (terrain == "rainforest" || terrain == "cave");
+            bool crushedPlayer = press && !_pressCaughtPlayer &&
+                SurfaceDistanceM(player, _pulseDirection) <= DungeonPulseRadius * 0.5f + PlayerBodyRadiusM;
+            if (press && _pressCaught.Length < _units.Count) Array.Resize(ref _pressCaught, _units.Count);
             // Root nets can be crossed from above along the buttress road.
             if (terrain == "rainforest" && _planet.Altitude(player) - _surface.GroundAltitude(Up(player)) > PlayerBodyRadiusM)
                 hitPlayer = false;
-            if (trap && hitPlayer)
+            if ((trap || crushedPlayer) && hitPlayer)
             {
+                _pressCaughtPlayer = crushedPlayer;
                 _restrainedUntil = Math.Min(_pulseEnd, nowMs + _balance.Stagger.DurationMs);
             }
             if (_current != null)
@@ -683,7 +871,10 @@ namespace Cosmimera.Combat
                     _onIce[i] = inside;
                 }
                 if (!inside) continue;
-                if (trap && !u.IsStaggered(nowMs)) Stagger(u, NoSource, nowMs);
+                bool crushed = press && !_pressCaught[i] &&
+                    SurfaceDistanceM(u.Position, _pulseDirection) <= DungeonPulseRadius * 0.5f + u.BodyRadiusM;
+                if (crushed) _pressCaught[i] = true;
+                if ((trap || crushed) && !u.IsStaggered(nowMs)) Stagger(u, NoSource, nowMs);
                 if (moving) PlaceIfAllowed(u, Up(u.Position + CurrentStep(u.Position, u.BodyRadiusM, dtMs, driftDm)));
             }
             if (moving && hitPlayer) _playerPush += CurrentStep(player, PlayerBodyRadiusM, dtMs, driftDm);
@@ -736,6 +927,12 @@ namespace Cosmimera.Combat
             int speed = _line != null ? _line.ActiveConveyorSpeedDmPerSec * 100 :
                 _current != null ? SampleFlow(position).X : 0;
             float3 step = frame.East * (speed * dtMs * 0.000001f + driftDm * 0.1f);
+            if (_line != null && _liquid.IsSlippery)
+            {
+                // Slick coolant carries riders across the belt towards its press axis.
+                float cross = math.dot(position - GroundPoint(_pulseDirection, 0f), frame.North);
+                step -= frame.North * math.clamp(cross, -math.length(step), math.length(step));
+            }
             float3 next = Up(position + step);
             return _hazardRooms.RoomAt(next) == _pulseRoom && !_surface.IsBlocked(next, radius) ? step : float3.zero;
         }
