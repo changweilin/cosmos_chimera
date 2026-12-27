@@ -562,15 +562,16 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
     float3 radial = positionWS - _CosmiPlanet.xyz;
     float radius = _CosmiPlanet.w;
     float lowland = 1.0 - smoothstep(0.0, 64.0 * radius + 1024.0, dot(radial, radial) - radius * radius);
-    // A low saddle loses contrast before the ridge above it. Fade the entire
-    // silhouette on the next horizon so distant peaks don't read as one wall.
-    // Keep the middle ridge legible against a deeper bank of air beyond it.
-    // Concentrate mist near the valley floor, leaving the upper canopy in clearer air.
+    // Hold contrast on the middle slope. A shallow, sun-facing pearl bank separates
+    // the river bed from the cooler air above it, then dissolves into horizon fog.
     float basin = lowland * lowland;
-    float depth = smoothstep(48.0, 142.0, dist) * (0.012 + 0.19 * basin)
-                + smoothstep(138.0, 272.0, dist) * (0.17 + 0.15 * basin);
-    depth *= step(1.0, radius) * (1.0 - _CosmiUnderwater.x) * dayVis * _CosmiSkyHorizon.a;
-    haze += (1.0 - haze) * depth;
+    float bank = smoothstep(66.0, 154.0, dist) * basin * basin;
+    float farAir = smoothstep(148.0, 276.0, dist);
+    float visibility = step(1.0, radius) * (1.0 - _CosmiUnderwater.x) * dayVis * _CosmiSkyHorizon.a;
+    float depth = (0.24 * bank + farAir * (0.15 + 0.12 * basin)) * visibility;
+    float sunward = saturate(0.5 + 0.5 * dot(viewDir, sunDir));
+    half3 mist = lerp(fogColor, _CosmiSunColor.rgb, 0.48 * bank * sunward * saturate(_CosmiSunDisc.a));
+    color = lerp(color, mist, depth);
     UNITY_BRANCH if (_CosmiAfterRain > 0.01 && lowland > 0.0 && dist > 6.0 && _CosmiUnderwater.x <= 0.0)
     {
         float3 wind = CosmiCloudDrift() * 1.8;

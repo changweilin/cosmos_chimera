@@ -159,6 +159,8 @@ namespace Cosmimera.Bootstrap.Tests
 
         [TestCase(FarShape.Conifer)]
         [TestCase(FarShape.Broadleaf)]
+        [TestCase(FarShape.Cypress)]
+        [TestCase(FarShape.Birch)]
         public void Crown_tips_are_warmer_than_sheltered_foliage(FarShape shape)
         {
             var vertices = new List<Vector3>();

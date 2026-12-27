@@ -137,10 +137,11 @@ namespace Cosmimera.Bootstrap.Demo
                 // Bake a cool lower tier and a warm crown into the existing vertex colours.
                 if (canopy && paint != 0)
                 {
-                    float tier = Mathf.Clamp01((hNorm - 0.38f) * 1.8f + ny * 0.18f);
-                    c.r *= 0.74f + 0.39f * tier;
-                    c.g *= 0.82f + 0.25f * tier;
-                    c.b += 0.035f * (1f - tier);
+                    // Paint resets at overlapping skirts, keeping a shadow seam between boughs.
+                    float tier = Mathf.Clamp01((hNorm - 0.44f) * 1.25f + ny * 0.24f + paint / 640f);
+                    c.r *= 0.62f + 0.61f * tier;
+                    c.g *= 0.72f + 0.41f * tier;
+                    c.b += 0.052f * (1f - tier);
                 }
                 c.a = 1f;
                 colors.Add(c);
@@ -232,9 +233,9 @@ namespace Cosmimera.Bootstrap.Demo
 
             var cypress = new Template();
             Prism(cypress, 0.046f, 0.032f, 0f, 0.32f, 0);
-            Prism(cypress, 0.096f, 0.14f, 0.18f, 0.43f, 26);
-            Prism(cypress, 0.14f, 0.083f, 0.43f, 0.79f, 84);
-            Prism(cypress, 0.083f, 0f, 0.79f, 1f, 173);
+            ScallopedTier(cypress, 0.13f, 0.095f, 0.21f, 0.56f, 0f, 0.16f, 24, 114);
+            ScallopedTier(cypress, 0.134f, 0.068f, 0.43f, 0.82f, Mathf.PI / 6f, 0.17f, 62, 178);
+            ScallopedTier(cypress, 0.096f, 0f, 0.70f, 1f, Mathf.PI / 3f, 0.14f, 116, 234);
             all[(int)FarShape.Cypress] = cypress;
 
             var birch = new Template();
