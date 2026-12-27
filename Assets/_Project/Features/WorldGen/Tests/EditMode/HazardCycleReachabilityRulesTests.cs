@@ -230,6 +230,36 @@ namespace Cosmimera.WorldGen.Tests.EditMode
         }
 
         [Test]
+        public void Guided_entry_needs_no_species_and_direct_hits_respect_resistance_and_remaining_boss_budget()
+        {
+            var caps = BossProtectionConfig.Default;
+            foreach (var terrain in AdvancedTerrains.All)
+            {
+                var admission = TerrainExposureImmunityMatrix.EvaluateAdmission(terrain.Id,
+                    TerrainPlanetContext.RandomPlanet, Array.Empty<PartyUtilityContributor>(), true, false);
+                Assert.That(admission.IsAdmitted && admission.BackgroundExposureWaived, Is.True, terrain.Id);
+                int previous = int.MaxValue;
+                foreach (int resistance in new[] { -1000, 0, 500, 1000 })
+                {
+                    var hit = new HazardDamageRequest(1, 1, HazardEventChannel.DirectHit,
+                        QuakeSchedule.CrackPermille, 0, resistance, false);
+                    int damage = TerrainExposureImmunityMatrix.ResolveEvent(admission, hit).AppliedDamagePermille;
+                    Assert.That(damage, Is.InRange(0, previous - 1), terrain.Id);
+                    previous = damage;
+                    foreach (int remaining in new[] { caps.BossComboCapPermille, 1, 0 })
+                    {
+                        var boss = new HazardActorTarget(1, HazardActorRole.Boss, 1000, ActorInteractionState.None,
+                            0, caps.BossComboCapPermille - remaining, 0);
+                        var result = HazardCycleReachabilityRules.ResolveActorHit(admission, hit, boss, 1, caps, false);
+                        Assert.That(result.FinalDamagePermille,
+                            Is.EqualTo(Math.Min(damage, Math.Min(remaining, caps.BossSingleHazardCapPermille))), terrain.Id);
+                    }
+                }
+                Assert.That(previous, Is.Zero, terrain.Id);
+            }
+        }
+
+        [Test]
         public void Unified_actor_targeting_caps_boss_one_shot_and_enforces_control_protection()
         {
             TerrainAdmissionResult admission = TerrainExposureImmunityMatrix.EvaluateAdmission(

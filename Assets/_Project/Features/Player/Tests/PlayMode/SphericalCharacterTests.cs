@@ -97,7 +97,10 @@ namespace Cosmimera.Player.Tests
         [UnityTest]
         public IEnumerator Orbital_drift_coasts_until_counterthrust_then_restores_gravity()
         {
-            yield return Spawn(new float3(0f, 1f, 0f), new float3(0f, 0f, 1f));
+            var up = new float3(0f, 1f, 0f);
+            yield return Spawn(up, new float3(0f, 0f, 1f));
+            // Drift preserves momentum, including gravity accumulated while the terrain was loading.
+            _character.Teleport(Surface(up, 2f));
             var body = _character.GetComponent<Rigidbody>();
             _character.SetOrbitalMotion(true);
             _character.SetVerticalInput(1f);

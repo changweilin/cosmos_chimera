@@ -112,7 +112,14 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            RoomDungeon grid = _trial.Geometry.Dungeon;
+            RegisterDungeonRoom(_dungeonSyncHost, _trial.Geometry.Dungeon, tick, timeMs, destructibles,
+                !_trial.Progress.ArenaSealed, _trial.Progress.Step != TrialStep.NotStarted && CanEnterTrialDungeon(_trial));
+        }
+
+        internal static void RegisterDungeonRoom(AuthoritativeDungeonSyncHost host, RoomDungeon grid, long tick,
+            long timeMs, IReadOnlyList<DungeonDestructibleState> destructibles, bool arenaOpen, bool outerOpen)
+        {
+            string dungeonId = grid.TerrainId;
             var hazards = new List<DungeonHazardTimerState>(grid.Rooms.Count);
             const int idleMs = 4000;
             const int telegraphMs = 1500;
@@ -126,7 +133,7 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
-                var rng = new Pcg32(_setup.Seed, (ulong)r);
+                var rng = new Pcg32(host.PlanetSeed, (ulong)r);
                 int offsetMs = (int)rng.NextUInt((uint)totalCycleMs);
                 var baseTimer = new DungeonHazardTimerState(
                     "hazard_" + dungeonId + "_r" + r,
@@ -141,8 +148,6 @@ namespace Cosmimera.Bootstrap.Demo
                 hazards.Add(DungeonSyncDataRules.ReconcileHazardTimer(baseTimer, offsetMs, tick));
             }
 
-            bool arenaOpen = !_trial.Progress.ArenaSealed;
-            bool outerOpen = _trial.Progress.Step != TrialStep.NotStarted && CanEnterTrialDungeon(_trial);
             var switches = new[]
             {
                 new DungeonSwitchState(ArenaSealSwitchId, arenaOpen, true, arenaOpen ? tick : -1L),
@@ -172,7 +177,7 @@ namespace Cosmimera.Bootstrap.Demo
             var snapshot = new DungeonSyncSnapshot(
                 DungeonSyncDataRules.CodecVersion,
                 RoomDungeonPlanner.GeneratorVersion,
-                _setup.Seed,
+                host.PlanetSeed,
                 dungeonId,
                 DungeonSyncRoomId,
                 serverTick: tick,
@@ -182,8 +187,8 @@ namespace Cosmimera.Bootstrap.Demo
                 hazards: hazards,
                 switches: switches);
 
-            _dungeonSyncHost.RegisterRoom(snapshot, entryNode, arenaNode, exitNode, edges);
-            _dungeonSyncHost.CapturePreBattleCheckpoint(PreDungeonCheckpointId, dungeonId, DungeonSyncRoomId);
+            host.RegisterRoom(snapshot, entryNode, arenaNode, exitNode, edges);
+            host.CapturePreBattleCheckpoint(PreDungeonCheckpointId, dungeonId, DungeonSyncRoomId);
         }
 
         private string _pulseTerrain;

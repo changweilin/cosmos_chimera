@@ -161,7 +161,44 @@ namespace Cosmimera.Bootstrap.Tests
                            s1.Switches[0].IsActivated && s2.Switches[0].IsActivated;
                 }, 5f, "destroy + switch broadcast");
 
-                // Pre-battle reload restores baseline and syncs both connected clients.
+                var late = new List<NetRoomClient>();
+                try
+                {
+                    var replicas = new[] { sc1, sc2, null, null };
+                    for (int i = 2; i < replicas.Length; i++)
+                    {
+                        var request = new HandshakeRequest("P" + (i + 1), NetRoomInfo.CurrentProtocolVersion,
+                            RunPlanner.GeneratorVersion, "demo-v1");
+                        Assert.That(NetRoomClient.TryConnect("127.0.0.1", server.Host.BoundPort, request,
+                            out var client, out string error), Is.True, error);
+                        late.Add(client);
+                        var replica = new AuthoritativeDungeonSyncClient(seed, RoomDungeonPlanner.GeneratorVersion);
+                        replicas[i] = replica;
+                        client.DungeonSnapshotReceived += (s, reload) => replica.ApplyFullSnapshot(s, reload);
+                        client.DungeonDiffReceived += diff => replica.ApplyDiff(diff);
+                        yield return WaitUntil(() =>
+                        {
+                            client.Poll();
+                            return client.HandshakeCompleted && client.Handshake.Accepted;
+                        }, 5f, "late handshake");
+                        Assert.That(client.SendDungeonSyncRequest("tower", "dungeon_main", -1, string.Empty), Is.True);
+                    }
+                    yield return WaitUntil(() =>
+                    {
+                        c1.Poll();
+                        c2.Poll();
+                        foreach (var client in late) client.Poll();
+                        return replicas.All(replica => replica.TryGetSnapshot("tower", "dungeon_main", out var state) &&
+                            state.Destructibles[1].IsDestroyed && state.Switches[0].IsActivated &&
+                            state.StateHash == sc1.GetLastKnownStateHash("tower", "dungeon_main"));
+                    }, 5f, "four peers converge after late join");
+                }
+                finally
+                {
+                    foreach (var client in late) client.Dispose();
+                }
+
+                // Pre-battle reload restores baseline and syncs both remaining clients.
                 Assert.That(server.Host.RestoreAndBroadcastDungeonCheckpoint(
                     "pre_boss", "tower", "dungeon_main",
                     server.DungeonSyncHost.CurrentServerTick + 1L,
@@ -187,6 +224,129 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        private static DemoCopy LoadCopy() =>
+            new DemoCopy("zh-TW", Load<TextAsset>(Copy + "strings.json").text, Load<TextAsset>(Copy + "names.json").text,
+                Load<TextAsset>(Copy + "affixes.json").text, Load<TextAsset>(Copy + "region-themes.json").text,
+                Load<TextAsset>(Copy + "quest-templates.json").text, Load<TextAsset>(Copy + "boss-epithets.json").text);
+
+        private static IEnumerable<TestCaseData> DungeonCases()
+        {
+            foreach (var spec in AdvancedTerrains.All)
+            foreach (PlanetSize size in System.Enum.GetValues(typeof(PlanetSize)))
+            {
+                if (AdvancedTerrains.AppearsOn(spec, size))
+                    yield return new TestCaseData(spec.Id, size);
+            }
+        }
+
+        [TestCaseSource(nameof(DungeonCases))]
+        public void Dungeon_tier_routes_revisit_and_authority(string id, PlanetSize size)
+        {
+            Assert.That(AdvancedTerrains.TryGet(id, out var spec), Is.True);
+            var affixes = LoadCopy().GenericAffixIds;
+            var pool = Load<GameDatabase>("Assets/_Project/Data/GameDatabase.asset").All.OfType<CreatureDef>()
+                .Where(c => !c.LineId.StartsWith("starter_")).ToList();
+            foreach (ulong seed in new[] { 42UL, 424242UL })
+            {
+                RoomDungeon Generate() => spec.Form == AdvancedDungeonForm.SurfaceMaze
+                    ? RoomDungeonPlanner.GenerateSurfaceMaze(seed, id, size, affixes, 0f)
+                    : RoomDungeonPlanner.Generate(seed, id, size, affixes);
+                var grid = Generate();
+                var replay = Generate();
+                CollectionAssert.AreEqual(grid.Rooms.Select(r => (r.X, r.Y, r.Doors, r.Role, r.ModuleId)),
+                    replay.Rooms.Select(r => (r.X, r.Y, r.Doors, r.Role, r.ModuleId)), $"seed {seed}");
+                var map = RoomDungeonGeometry.Build(grid, DemoGame.RadiusFor(size), new float3(0, 1, 0));
+                Assert.That(TrialPlanner.TryPlan(seed, id, size, pool, LobbyPlanet.BossLevelForSize(size), out var plan),
+                    Is.True, $"missing trial roster for {id} {size}");
+                Assert.That(plan.Stage, Is.EqualTo(AdvancedTerrains.TrialStageFor(size)));
+                Assert.That(plan.BossOverloads, Is.EqualTo(size == PlanetSize.Supergiant));
+                var trial = new TrialProgress(plan);
+                Assert.That(trial.Talk(), Is.True);
+                foreach (bool revisit in new[] { false, true })
+                {
+                    Assert.That(trial.WaivesImmunity, Is.EqualTo(!revisit));
+                    Assert.That(trial.OnArenaReached(), Is.False);
+                    Assert.That(map.TryRoute(grid.EntranceRoom, grid.GuardRoom, trial.ArenaSealed, null, out _), Is.True);
+                    Assert.That(map.TryRoute(grid.GuardRoom, grid.BossRoom, trial.ArenaSealed, null, out _), Is.False);
+                    Assert.That(trial.OnGuardDefeated(), Is.True);
+                    Assert.That(map.TryRoute(grid.GuardRoom, grid.BossRoom, trial.ArenaSealed, null, out _), Is.True);
+                    Assert.That(trial.OnArenaReached(), Is.True);
+                    if (revisit) Assert.That(trial.OnRegularBossDefeated(), Is.True);
+                    else Assert.That(trial.OnFinalBattleEnded(true, false)?.FirstWin, Is.True);
+                    Assert.That(map.TryRoute(grid.BossRoom, grid.EntranceRoom, trial.ArenaSealed, null, out _), Is.True);
+                    Assert.That(trial.ResetAsRegularDungeon(), Is.True);
+                }
+                for (int players = 1; players <= 4; players++)
+                    CheckAuthority(grid, seed, players);
+            }
+        }
+
+        private static void CheckAuthority(RoomDungeon grid, ulong seed, int players)
+        {
+            const string room = "dungeon_main";
+            string id = grid.TerrainId;
+            var host = new AuthoritativeDungeonSyncHost(seed, RoomDungeonPlanner.GeneratorVersion);
+            RunSession.RegisterDungeonRoom(host, grid, 0, 0, System.Array.Empty<DungeonDestructibleState>(), false, true);
+            Assert.That(host.TryGetSnapshot(id, room, out var initial), Is.True);
+            var boss = initial.Hazards.Single(h => h.HazardId == $"hazard_{id}_r{grid.BossRoom}");
+            Assert.That(boss.TelegraphDurationMs, Is.GreaterThan(0));
+            Assert.That(boss.RecoverDurationMs, Is.GreaterThan(0));
+            var peers = new AuthoritativeDungeonSyncClient[players - 1];
+            void Join(int i, DungeonSyncSnapshot snapshot)
+            {
+                peers[i] = new AuthoritativeDungeonSyncClient(seed, RoomDungeonPlanner.GeneratorVersion);
+                Assert.That(peers[i].ApplySnapshotBytes(DungeonSyncDataRules.SerializeSnapshot(snapshot), out _),
+                    Is.EqualTo(DungeonSyncApplyStatus.Applied));
+            }
+            for (int i = 0; i < peers.Length; i++) Join(i, initial);
+            Assert.That(host.TrySetSwitchState(id, room, "arena_seal", true, true, out var gate, out _),
+                Is.EqualTo(DungeonSyncApplyStatus.Applied));
+            var diffs = new List<DungeonSyncDiff> { gate };
+            // Start a fresh warning even if the seeded timer is already firing.
+            long warning = boss.RemainingPhaseMs;
+            if (boss.Phase == DungeonHazardPhase.Telegraph) warning += boss.TriggerDurationMs;
+            if (boss.Phase is DungeonHazardPhase.Telegraph or DungeonHazardPhase.Trigger) warning += boss.RecoverDurationMs;
+            if (boss.Phase != DungeonHazardPhase.Idle) warning += boss.IdleDurationMs;
+            long trigger = warning + boss.TelegraphDurationMs;
+            foreach (long time in new[] { warning, trigger - 1, trigger, trigger + boss.TriggerDurationMs })
+            {
+                host.AdvanceClock(time, time, diffs);
+                if (time == trigger - 1 && peers.Length > 0)
+                {
+                    Assert.That(host.BuildCatchUpResponse(id, room, -1, string.Empty, out var mode,
+                        out var snapshot, out _, out var reconcile), Is.True);
+                    Assert.That(mode, Is.EqualTo(DungeonSyncCatchUpMode.FullSnapshot));
+                    Assert.That(snapshot.ServerTimeMs, Is.EqualTo(time));
+                    if (reconcile != null) diffs.Add(reconcile);
+                    Join(peers.Length - 1, snapshot);
+                }
+                Assert.That(host.TryGetSnapshot(id, room, out var state), Is.True);
+                var timer = state.Hazards.Single(h => h.HazardId == boss.HazardId);
+                timer = DungeonSyncDataRules.ReconcileHazardTimer(timer, time - state.ServerTimeMs, time);
+                if (time < trigger) Assert.That(timer.RemainingPhaseMs, Is.EqualTo(trigger - time));
+                Assert.That(timer.Phase, Is.EqualTo(time < trigger ? DungeonHazardPhase.Telegraph :
+                    time == trigger ? DungeonHazardPhase.Trigger : DungeonHazardPhase.Recover));
+                foreach (var peer in peers)
+                {
+                    if (time != trigger - 1 || peer != peers[peers.Length - 1])
+                    {
+                        foreach (var diff in diffs)
+                            Assert.That(peer.ApplyDiffBytes(DungeonSyncDataRules.SerializeDiff(diff), out _),
+                                Is.EqualTo(DungeonSyncApplyStatus.Applied));
+                    }
+                    Assert.That(peer.GetLastKnownStateHash(id, room), Is.EqualTo(state.StateHash));
+                }
+                diffs.Clear();
+                if (time != trigger) continue;
+                for (int p = 0; p < players; p++)
+                {
+                    var hit = new DungeonHitEventKey(boss.HazardId, "player_" + p, 0, time);
+                    Assert.That(host.TryAcceptHazardHit(id, room, hit), Is.True);
+                    Assert.That(host.TryAcceptHazardHit(id, room, hit), Is.False);
+                }
+            }
+        }
+
         [UnityTest]
         public IEnumerator PreBattle_RandomPreDungeonBoss_checkpoint_reload_keeps_route_open_and_enforces_save_boundaries()
         {
@@ -195,9 +355,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(SaveCheckpointPolicy.CanSaveCheckpoint(SaveWorldKind.RandomPlanet, SaveCheckpointKind.RandomPreDungeonBoss, insideDungeon: true), Is.True);
 
             var db = Load<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
-            var copy = new DemoCopy("zh-TW", Load<TextAsset>(Copy + "strings.json").text, Load<TextAsset>(Copy + "names.json").text,
-                Load<TextAsset>(Copy + "affixes.json").text, Load<TextAsset>(Copy + "region-themes.json").text,
-                Load<TextAsset>(Copy + "quest-templates.json").text, Load<TextAsset>(Copy + "boss-epithets.json").text);
+            var copy = LoadCopy();
             string balanceJson = Load<TextAsset>(Copy + "balance.json").text;
             CombatBalance balance = CombatBalance.FromJson(balanceJson);
             Progression progression = Progression.FromJson(balanceJson);

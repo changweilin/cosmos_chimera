@@ -49,7 +49,7 @@ D0 is playable end-to-end. Remaining open work:
 3. **Steam Deck & Performance Profiling**:
    - Measure 800p framerate and memory on Steam Deck for P1-12 grass (target >= 30 fps), P1-13/14/15/17/20 (FXAA), P3-18/20/25/29/30/38 + dungeon walls, and P7-08 LZ4 bundle streaming/shader warmup.
 4. **Remaining Implementation**:
-   - **[一般地貌與進階挑戰](phase-3.md#terrain)**：P3-42 待審局部環境取樣與任務選址；P3-43–49 待審 API 契約與球面地表特徵（`VP-P3-49` 選圖已通過）。P3-51 待審球面避難取樣與動態封路判定。P3-62 待審權威同步與戰前重載（網碼／存檔邊界／API 契約）。P3-52–56 待審球面避難路徑、雨林斷橋回程、礦坑與深海來源配置及入口安全。P3-57–59 待審雷塔導電範圍、研究室磁力掩體與無光迷宮伏擊方位的球面判定，待實機確認靜音提示可讀性。P3-60–61 待審神廟光路與球面命中、旋轉艙失壓、軌道擊退與回收落點。P3-63 接續驗證多人機關同步、預警可讀性與平衡。
+   - **[一般地貌與進階挑戰](phase-3.md#terrain)**：P3-42 待審局部環境取樣與任務選址；P3-43–49 待審 API 契約與球面地表特徵（`VP-P3-49` 選圖已通過）。P3-51 待審球面避難取樣與動態封路判定。P3-62 待審權威同步與戰前重載（網碼／存檔邊界／API 契約）。P3-52–56 待審球面避難路徑、雨林斷橋回程、礦坑與深海來源配置及入口安全。P3-57–59 待審雷塔導電範圍、研究室磁力掩體與無光迷宮伏擊方位的球面判定，待實機確認靜音提示可讀性。P3-60–61 待審神廟光路與球面命中、旋轉艙失壓、軌道擊退與回收落點。P3-63 待驗證遠端玩家預警位置、多人實戰通關及低效能裝置靜音判讀（[地面預警](../open-questions.html#VP-P3-63)），最終平衡待使用者確認。
    - **P7-02 Beginner Quest**: Manual gamepad playtest and `🟨` review.
    - **World & ecology**: P5-10 re-emit draft-02 3-stage trial BOSS lines.
    - **Content, MP & release**: P5-11..13 promote draft data into `Data/_catalog/`; P6-02 two-PC LAN test & P6-08 Linux headless build test; P7-05/P7-12 first CI Nightly/Release & soak threshold tuning; P7-07 Deck Verified & accessibility; P7-13 Steamworks SDK native bindings.

@@ -686,16 +686,19 @@ namespace Cosmimera.Combat.Tests
             Assert.AreEqual(float3.zero, e.PlayerPush);
         }
 
-        [Test]
-        public void Water_cools_lava_until_a_heavy_hit_breaks_the_crust()
+        [TestCase(PlanetSize.Moon)]
+        [TestCase(PlanetSize.Planet)]
+        [TestCase(PlanetSize.Supergiant)]
+        public void Volcano_adds_coolable_lava_then_telegraphed_bombs(PlanetSize size)
         {
-            var d = RoomDungeonPlanner.GenerateSurfaceMaze(42, "volcano", PlanetSize.Planet,
+            var d = RoomDungeonPlanner.GenerateSurfaceMaze(42, "volcano", size,
                 new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" }, 20f);
             var g = RoomDungeonGeometry.Build(d, R, AtMeters(0), 20f);
             float3 arena = g.SpawnPoint(d.BossRoom, 0);
             var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
-            e.SetHazardNavigation(g, false, 5f);
-            e.WarnDungeonRoom(d.BossRoom, arena, 0, 1500, 2000, PlanetSize.Planet);
+            e.SetHazardNavigation(g, false, 5f, size);
+            e.WarnDungeonRoom(d.BossRoom, arena, 0, 1500, 2000, size);
+            Assert.That(e.CraterBomb.HasValue, Is.EqualTo(size == PlanetSize.Supergiant));
             e.Tick(1500, Dt, _planet.ToWorld(arena, 0), Free, CombatAi.NoTarget);
             Assert.That(e.TryDungeonPulse(out _, out _, out bool safe) && !safe, Is.True);
             Assert.That(e.DungeonRefuge.HasValue, Is.True);
@@ -705,6 +708,12 @@ namespace Cosmimera.Combat.Tests
             var caster = e.AddCreature(EncounterSide.Player, Creature("water", water), null, arena, 30);
             e.Field(caster.Id, arena, false, 1500);
             Assert.That(e.TryDirectCast(caster.Id, 0, CombatAi.NoTarget, 1500), Is.True);
+            if (size == PlanetSize.Moon)
+            {
+                Assert.That(e.TryDungeonPulse(out _, out _, out safe) && !safe, Is.True);
+                Assert.That(e.ActiveSteamCloudCount, Is.Zero);
+                return;
+            }
             Assert.That(e.TryDungeonPulse(out _, out _, out safe) && safe, Is.True);
             Assert.That(e.ActiveSteamCloudCount, Is.Positive);
             var heavy = e.AddCreature(EncounterSide.Player, Creature("heavy", Move("slam", 100, 5000, 0)), null, arena, 30);
@@ -715,6 +724,28 @@ namespace Cosmimera.Combat.Tests
             Assert.That(e.TryDirectCast(heavy.Id, 0, target.Id, 1550), Is.True);
             Assert.That(Has(e, EncounterEventKind.Hit, heavy.Id, target.Id), Is.True);
             Assert.That(e.TryDungeonPulse(out _, out _, out safe) && !safe, Is.True);
+        }
+
+        [Test]
+        public void Ice_load_counts_entry_once_even_when_the_player_stands_still()
+        {
+            var d = RoomDungeonPlanner.GenerateSurfaceMaze(42, "ice_cap", PlanetSize.Planet,
+                new[] { "elite_swift", "elite_shielded", "elite_frenzy", "elite_aura" }, 20f);
+            var g = RoomDungeonGeometry.Build(d, R, AtMeters(0), 20f);
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 5);
+            e.AttachPlayer(new PlayerVitals(new PlayerVitalsConfig(1000, 600, 400, 800)), 100, 100);
+            e.SetHazardNavigation(g, false, 5f);
+            float3 arena = g.RoomCenter(d.BossRoom);
+            float3 feet = _planet.ToWorld(arena, 0f);
+            e.WarnDungeonRoom(d.BossRoom, arena, 0, 1500, 2000, PlanetSize.Planet);
+            e.Tick(1500, Dt, feet, Free, CombatAi.NoTarget);
+            int load = e.DungeonIce.Value.AccumulatedLoadUnits;
+            Assert.That(load, Is.Positive);
+            for (int t = 1500 + Dt; t < 3500; t += Dt)
+                e.Tick(t, Dt, feet, Free, CombatAi.NoTarget);
+            Assert.That(e.DungeonIce.Value.AccumulatedLoadUnits, Is.EqualTo(load));
+            Assert.That(e.DungeonIce.Value.StepCount, Is.EqualTo(1));
+            Assert.That(e.DungeonIce.Value.Stability, Is.EqualTo(IceTileStability.Stable));
         }
 
         [Test]

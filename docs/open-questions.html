@@ -105,7 +105,19 @@
 </section>
 <section id="visual-proofs">
 <h2>證據選圖</h2>
-<div class="cards"><p style="color:var(--muted);font-size:13px">目前無待選圖項目。</p></div>
+<div class="cards">
+<article id="VP-P3-63">
+  <header><a class="id" href="#VP-P3-63">VP-P3-63</a><span class="tag">地城預警</span></header>
+  <p>靜音看圖時，能否從第一幀分辨危險範圍與避難點，並看出何時接近觸發？</p>
+  <p>640 × 360，中性背景，關閉受擊閃光。以 100 ms 間隔取樣並略過 700 ms，1500 ms 觸發。這組圖只檢查地面標示，實機仍需驗證戰鬥遮擋、方位與垂直提示。</p>
+  <div class="shots">
+    <a href="../Logs/P3-63/warning-0.png"><img src="../Logs/P3-63/warning-0.png" alt="預警起始">起始 · 0 ms</a>
+    <a href="../Logs/P3-63/warning-800.png"><img src="../Logs/P3-63/warning-800.png" alt="漏幀後的預警">漏幀後 · 800 ms</a>
+    <a href="../Logs/P3-63/warning-1400.png"><img src="../Logs/P3-63/warning-1400.png" alt="觸發前的預警">觸發前 · 1400 ms</a>
+  </div>
+  <p>重建圖片請在啟用圖形裝置的 Unity PlayMode 執行 <code>Terrain_warning_keeps_footprint_and_timing_with_sparse_frames_and_no_flash</code>。</p>
+</article>
+</div>
 </section>
 </main>
 <script>
@@ -114,6 +126,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-P3-63':[
+    R('verdict','地面預警判讀',['可辨識','需調整']),
+    T('picks','判讀困難的時間點與原因','例：800 ms 和 1400 ms 難以區分'),
+  ],
   'Q-M8':[
     T('pole_pairing_story','兩極配對確認與極點劇情演出／台詞','例：8號北極永晝=雷（好友線）、9號南極永夜=陰（宿敵線）'),
     T('art_of_war','第 7 隻神獸「孫子兵法」登場地點與專屬物種／技能定位','例：登場位置、觸發事件、屬性與造型構想'),
