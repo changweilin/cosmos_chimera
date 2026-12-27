@@ -244,9 +244,11 @@ namespace Cosmimera.Bootstrap.Demo
             ScallopedTier(birch, 0.155f, 0.085f, 0.61f, 0.84f, Mathf.PI / 6f, 0.19f, 78, 165,
                 new Vector3(-0.023f, 0f, 0.014f));
             ScallopedTier(birch, 0.11f, 0f, 0.81f, 1.00f, 0.5f * Mathf.PI / 6f, 0.18f, 138, 225,
-                new Vector3(-0.044f, 0f, 0.018f));
+                new Vector3(-0.068f, 0f, 0.022f));
             ScallopedTier(birch, 0.133f, 0f, 0.54f, 0.77f, 0.32f, 0.16f, 54, 191,
-                new Vector3(0.055f, 0f, -0.021f));
+                new Vector3(0.084f, 0f, -0.029f));
+            ScallopedTier(birch, 0.145f, 0f, 0.28f, 0.57f, 0.22f, 0.18f, 16, 124,
+                new Vector3(0.076f, 0f, 0.021f));
             all[(int)FarShape.Birch] = birch;
 
             // Leave sky between the drooping fronds instead of capping the whole trunk.
@@ -289,12 +291,14 @@ namespace Cosmimera.Bootstrap.Demo
                 new Vector3(-0.045f, 0f, 0.035f));
             // Unequal overlapping lobes split the skyline without opening a gap above the trunk.
             ScallopedTier(broadleaf, 0.18f, 0f, 0.76f, 1.00f, 0.4f * Mathf.PI / 6f, 0.15f, 156, 232,
-                new Vector3(0.093f, 0f, -0.035f));
+                new Vector3(0.109f, 0f, -0.041f));
             ScallopedTier(broadleaf, 0.147f, 0f, 0.71f, 0.925f, Mathf.PI / 6f, 0.14f, 124, 205,
-                new Vector3(-0.070f, 0f, 0.028f));
+                new Vector3(-0.076f, 0f, 0.031f));
             // A low sunlit bough breaks the skirt on the opposite side from the leader.
             ScallopedTier(broadleaf, 0.215f, 0f, 0.46f, 0.715f, 0.37f, 0.17f, 36, 185,
                 new Vector3(-0.080f, 0f, -0.057f));
+            ScallopedTier(broadleaf, 0.17f, 0f, 0.26f, 0.55f, 0.26f, 0.16f, 12, 120,
+                new Vector3(0.094f, 0f, 0.022f));
             all[(int)FarShape.Broadleaf] = broadleaf;
 
             // Two scalloped open tiers + 8 jagged drooping leaf-curtain fronds (40 tris <= 60, no solid dome blob).

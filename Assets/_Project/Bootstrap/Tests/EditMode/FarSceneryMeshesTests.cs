@@ -108,6 +108,34 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        [TestCase(SceneryArchetype.Broadleaf)]
+        [TestCase(SceneryArchetype.Birch)]
+        [TestCase(SceneryArchetype.Umbrella)]
+        public void Dense_understory_adds_rooted_shoots_without_extra_materials(SceneryArchetype kind)
+        {
+            for (int pattern = 0; pattern < 4; pattern++)
+            {
+                Mesh open = SceneryMeshes.Build(kind, pattern, includeUnderstory: false);
+                Mesh grove = SceneryMeshes.Build(kind, pattern, includeUnderstory: true);
+                try
+                {
+                    Assert.That(grove.subMeshCount, Is.EqualTo(open.subMeshCount));
+                    int wood = (int)grove.GetIndexCount(0) - (int)open.GetIndexCount(0);
+                    Assert.That(wood > 0, Is.EqualTo(pattern >= 2));
+                    if (pattern < 2) continue;
+                    Vector3[] vertices = grove.vertices;
+                    int[] indices = grove.GetTriangles(0);
+                    Assert.That(Array.Exists(indices[^wood..], i => vertices[i].y < 0f));
+                    Assert.That(Array.Exists(indices[^wood..], i => vertices[i].y > 0.3f));
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(open);
+                    UnityEngine.Object.DestroyImmediate(grove);
+                }
+            }
+        }
+
         [TestCase(FarShape.BareBroadleaf)]
         [TestCase(FarShape.BareBirch)]
         public void Winter_trees_have_spreading_limbs_below_the_upper_forks(FarShape shape)

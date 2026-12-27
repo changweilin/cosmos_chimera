@@ -970,8 +970,12 @@ namespace Cosmimera.Bootstrap.Demo
             if (!bare && archetype is (SceneryArchetype.Broadleaf or SceneryArchetype.Birch or SceneryArchetype.Umbrella))
             {
                 // Variants 0 and 4 leave the forest floor open. Thin the fringe without adding mesh variants.
-                if ((hash >> 24) / 255f > 0.18f + 0.82f * GroveDensity(direction))
+                float density = GroveDensity(direction);
+                float roll = (hash >> 24) / 255f;
+                if (roll > 0.18f + 0.82f * density)
                     variant &= ~3;
+                else if (roll < density * density * 0.85f)
+                    variant |= 2;
             }
             int id = (int)archetype * 32 + variant + (bare ? 2048 : 0);
             if (!_meshes.TryGetValue(id, out Mesh mesh))
@@ -1051,7 +1055,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             float girth = 0.9f + ((Hash(item.CellKey) >> 8) & 0xFF) / 255f * 0.24f;
             return item.Shape == ScatterShape.Tree && item.Health > 0
-                ? girth * TreeVisualGirthFactor(item.Age, item.Health) * math.lerp(0.82f, 1.36f, GroveDensity(item.Direction))
+                ? girth * TreeVisualGirthFactor(item.Age, item.Health) * math.lerp(0.82f, 1.62f, GroveDensity(item.Direction))
                 : girth;
         }
 

@@ -188,7 +188,15 @@ Shader "Cosmimera/ToonSky"
             half3 RidgeLight(float3 p, float3 side, float3 up, float3 bearing, float below, float elevation, float detail)
             {
                 // A broad slope faces the sun; narrower gullies run down that slope.
-                float grade = CosmiNoise(p + side * 0.19) - CosmiNoise(p - side * 0.19);
+                float right = CosmiNoise(p + side * 0.42);
+                float left = CosmiNoise(p - side * 0.42);
+                float grade = (right - left) * 0.56;
+                // Recessed faces lose sky fill. The shoulder on the sunward side also screens low light.
+                float centre = CosmiNoise(p);
+                float hollow = smoothstep(0.01, 0.10, (right + left) * 0.5 - centre);
+                float lateral = dot(side, _CosmiSunDir.xyz);
+                float rise = lerp(left, right, 0.5 + lateral * 0.5) - centre;
+                float shelter = smoothstep(0.02, 0.19, rise - 0.09 * saturate(dot(up, _CosmiSunDir.xyz)));
                 float fold = CosmiNoise(p * 6.5 + (side * (grade * 2.8 + 0.48) - up * 0.8) * (below * 34.0));
                 // Fractures follow the slope, while tilted beds cut across adjoining gullies.
                 float joint = CosmiNoise(p * 29.0 + (up - side * grade) * (elevation * 54.0));
@@ -203,7 +211,10 @@ Shader "Cosmimera/ToonSky"
                 float wash = 1.0 - smoothstep(0.015, 0.12, below);
                 float seam = (1.0 - slab) * (0.32 + 0.68 * shelf);
                 float sun = face * (0.022 + 0.088 * rib + 0.056 * slab + 0.062 * shelf * slab);
-                return (sun * _CosmiSunDisc.rgb - (1.0 - rib + seam * 1.4)
+                sun *= (1.0 - 0.76 * shelter) * (0.82 + 0.44 * saturate(light));
+                float recess = (1.15 * hollow + 0.85 * shelter) * smoothstep(0.0, 0.026, below);
+                recess += (1.0 - face) * (0.34 + 0.52 * saturate(abs(grade) * 5.0));
+                return (sun * _CosmiSunDisc.rgb - (1.0 - rib + seam * 1.4 + recess)
                         * half3(0.065, 0.052, 0.031) * _CosmiSunDisc.a) * wash;
             }
 

@@ -106,6 +106,23 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-48">
+  <header><a class="id" href="#VP-TERRAIN-48">VP-TERRAIN-48</a><span class="tag">林密度、樹冠與山勢</span></header>
+  <p>翠綠星種子 1，左為第 47 輪，右為第 48 輪。觀察溪邊的幼樹是否遮住路徑、遠坡樹冠是否連成一片，以及主峰背光面能否讀出山勢。</p>
+  <p>幼樹隨母樹移除，沒有獨立碰撞或採集點。橫移動畫固定朝向，每 0.5 公尺取一幀，共 25 幀往返播放。兩次載入的風動與植被時序可能略有差異。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-48/forest.jpg"><img src="roadmap/terrain-48/forest.jpg" alt="春季森林與溪谷全景對照">森林全景</a>
+    <a href="roadmap/terrain-48/shoots.jpg"><img src="roadmap/terrain-48/shoots.jpg" alt="母樹根旁的幼樹與低枝">林下幼樹</a>
+    <a href="roadmap/terrain-48/ridge.jpg"><img src="roadmap/terrain-48/ridge.jpg" alt="岩壁受光與遠坡樹冠對照">山壁與樹冠</a>
+    <a href="roadmap/terrain-48/track.webp"><img src="roadmap/terrain-48/track.webp" alt="固定朝向橫移 12 公尺的遠景">橫移動畫</a>
+  </div>
+  <details class="shot-fold"><summary>左坡與冬季</summary>
+    <div class="shots">
+      <a href="roadmap/terrain-48/grove.jpg"><img src="roadmap/terrain-48/grove.jpg" alt="左坡林線局部對照">左坡林線</a>
+      <a href="roadmap/terrain-48/winter.jpg"><img src="roadmap/terrain-48/winter.jpg" alt="冬季枯枝與山壁對照">冬季全景</a>
+    </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-47">
   <header><a class="id" href="#VP-TERRAIN-47">VP-TERRAIN-47</a><span class="tag">岩層、林深與雲影</span></header>
   <p>翠綠星種子 1，左為本輪修改前，右為第 47 輪。看主峰岩層是否順著坡向、林下暗部能否分出前後排，以及溪岸雲影是否平順。</p>
@@ -276,6 +293,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-48':[
+    R('verdict','林密度、樹冠與山勢',['保留新版','需調整','偏好原版']),
+    T('picks','視角、位置與原因','例：右坡樹冠層次清楚，主峰背光面太深'),
+  ],
   'VP-TERRAIN-47':[
     R('verdict','岩層、林深與雲影',['保留新版','需調整','偏好原版']),
     T('picks','視角、位置與原因','例：主峰岩層太密，溪岸陰影自然'),

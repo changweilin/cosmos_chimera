@@ -314,17 +314,22 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 int pattern = variant % 4;
                 if (pattern != 0)
-                    data.EmitSmooth(RootFans[pattern] ??= BuildRootFans(pattern), 1, null);
+                {
+                    var fans = RootFans[pattern] ??= BuildRootFans(pattern);
+                    data.EmitSmooth(fans.leaves, 1, null);
+                    if (pattern >= 2) data.EmitSmooth(fans.wood, 0, null);
+                }
             }
 
             return data.ToMesh("Scenery_" + archetype + "_" + variant);
         }
 
-        private static readonly Part[] RootFans = new Part[4];
+        private static readonly (Part leaves, Part wood)?[] RootFans = new (Part, Part)?[4];
 
-        private static Part BuildRootFans(int pattern)
+        private static (Part leaves, Part wood) BuildRootFans(int pattern)
         {
             var leaves = new Part();
+            var wood = new Part();
             var rng = new Pcg32(Salt ^ 0xF44ul, (ulong)pattern);
             for (int group = 0; group <= pattern; group++)
             {
@@ -341,7 +346,23 @@ namespace Cosmimera.Bootstrap.Demo
                         0.58f + 0.42f * lift, rng.NextFloat(), Signed(ref rng) * 0.8f, 0.74f);
                 }
             }
-            return leaves;
+            // Coppice stems grow from the same root plate, so slope, removal and wind follow the parent.
+            for (int shoot = 0; shoot < pattern - 1; shoot++)
+            {
+                float turn = pattern + shoot * GoldenAngle;
+                float3 outward = new float3(math.cos(turn), 0f, math.sin(turn));
+                float3 foot = outward * 0.075f - new float3(0, 0.035f, 0);
+                float3 tip = outward * (0.35f + 0.045f * shoot) + new float3(0, 0.46f - shoot * 0.12f, 0);
+                Twig(wood, foot, tip, 0.018f);
+                for (int j = 0; j < 18; j++)
+                {
+                    float h = j / 17f;
+                    float3 root = math.lerp(foot, tip, 0.63f + h * 0.37f);
+                    CrownBlade(leaves, root, turn + j * GoldenAngle, 0.195f - h * 0.075f,
+                        h * 1.25f - 0.32f, 0.42f, 0.64f + h * 0.36f, rng.NextFloat(), Signed(ref rng) * 0.9f);
+                }
+            }
+            return (leaves, wood);
         }
 
         /// <summary>Builds a species-distinct bare winter skeleton (1 sub-mesh wood) for deciduous trees (V11).</summary>
