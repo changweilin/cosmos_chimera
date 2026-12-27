@@ -4,6 +4,7 @@
 
 | 來源 | ID | 嚴重度 | 內容 |
 |---|---|---|---|
+| [九星草原移動](roadmap/terrain-39/README.md) | T39-LAVA-1 | med | 熔岩星 seed 1 草原 #3，Desktop60 雨中折返約 10.7 秒兩次出現 88–90 ms 幀。相機渲染前約 65 ms，兩幀 GC0 均為零且無有效 GPU 計時。用開發版比對相同路段的模擬、場景載入和渲染耗時。 |
 | 山壁截圖（CliffCaptureTests.cs） | P1-18-M1 | closed (2026-12-23) | 已於 `f346a703` 補首幀渲染預熱、`AssertTerrainVisible` 與近圈碰撞同步；2026-12-23 實跑 PlayMode `CliffCaptureTests.Twilight_orbit_stays_above_rendered_cliff_during_LOD_changes` 通過（`Logs/step2-playmode.xml`、`Logs/step3-leak-verify.xml`）。 |
 | 植被 V06（GrassField.cs） | V06-M1 | closed (2026-12-21, V35) | 已於 `GrassField.BuildCell()` 開頭補齊 `CoverCount = 0; TwigCount = 0; MossCount = 0;`，並由 `VegetationV35LongRunTests.V35_cross_face_poles_orbit_teleport_and_recycled_cells` 回歸驗證水下早退回收格零殘留。 |
 | 植被 V06（GrassField.cs / SceneryTests.cs） | V06-L1～L3 | closed (2026-12-23) | (L1) `GrassField.BuildCell()` 已改用格中心弦向量建雙對偶基；(L2) `SceneryTests.Grass_footprints_follow_slope_across_axis_swap_seam_and_tri_corner` 補測 `PosX↔PosY` 軸互換縫、120° 三面角點斜坡及 `NaN`／`-Radius` 退化高度；(L3) 於 `ToWorld` 前檢查有限性與 `(-Radius, MaxSupportedRadius]` 範圍，並於 `denom`（`!isfinite \|\| abs <= 1e-6f`）及 `Ground()`（`!isfinite(altitude) \|\| !all(isfinite(slope))`）補齊防護。驗證：`Logs/v06-scenery.xml`（25/25 通過，0 leaks）。 |

@@ -36,6 +36,8 @@ P1 and P2 can run in parallel (separate features).
 ## Now
 D0 is playable end-to-end. Remaining open work:
 
+- **草原遠景** — [第 39 輪九星比對](../open-questions.html#VP-TERRAIN-39)待判讀，追查熔岩星雨中折返尖峰（[T39-LAVA-1](../tech-debt.md)）。
+
 - **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。V42 已完成 Desktop60 1080p 實景效能驗收（`✅`，`Logs/V42/perf-summary.md`）；V41 跟進已完成尖峰歸因與潛行標籤字形預載（`Logs/V41/summary.md`），待解 `V41-COLD-MESH-1`、`V41-FIRST-INPUT-1`、`V41-SIM-GC-1`、`V39-STEER-1`（見 `../tech-debt.md`）與跨面快取必審及 Steam Deck 800p 30／40 fps 實機驗收。
 
 1. **Manual Playtest (`Bootstrap/Demo.unity`, see `../demo-runbook.md`)**:

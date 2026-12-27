@@ -106,6 +106,21 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-39">
+  <header><a class="id" href="#VP-TERRAIN-39">VP-TERRAIN-39</a><span class="tag">九星草原遠坡</span></header>
+  <p>左為第 38 輪，右為第 39 輪。遠坡成片的草色能否襯出河道和樹影？哪些星球的遠景變得太平或仍有碎斑？</p>
+  <div class="shots">
+    <a href="roadmap/terrain-39/vista1.jpg"><img src="roadmap/terrain-39/vista1.jpg" alt="疾風、熔岩、鋼鐵遠坡">疾風、熔岩、鋼鐵</a>
+    <a href="roadmap/terrain-39/vista2.jpg"><img src="roadmap/terrain-39/vista2.jpg" alt="晶礦、海洋、日耀遠坡">晶礦、海洋、日耀</a>
+    <a href="roadmap/terrain-39/vista3.jpg"><img src="roadmap/terrain-39/vista3.jpg" alt="風暴、晨昏、翠綠遠坡">風暴、晨昏、翠綠</a>
+  </div>
+  <details class="shot-fold"><summary>近景與低光照</summary>
+    <div class="shots">
+      <a href="roadmap/terrain-39/near.jpg"><img src="roadmap/terrain-39/near.jpg" alt="草原近景">疾風、海洋、翠綠</a>
+      <a href="roadmap/terrain-39/light.jpg"><img src="roadmap/terrain-39/light.jpg" alt="黎明、黃昏與夜間">晶礦、風暴、晨昏</a>
+    </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-38">
   <header><a class="id" href="#VP-TERRAIN-38">VP-TERRAIN-38</a><span class="tag">翠綠星草原</span></header>
   <p>左為原版，右為新版。近景能否看出成叢的草葉？遠坡的金色穗緣會不會搶過河岸、道路與角色輪廓？</p>
@@ -135,6 +150,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-39':[
+    R('verdict','草原遠景層次',['保留新版','需調整','偏好原版']),
+    T('picks','星球、鏡位與原因','例：日耀星近河岸的色塊太亮'),
+  ],
   'VP-TERRAIN-38':[
     R('verdict','草原分色與穗緣',['保留新版','需調整','偏好原版']),
     T('picks','季節、鏡位與原因','例：夏季遠景的亮穗太密'),

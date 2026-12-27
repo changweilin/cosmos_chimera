@@ -150,14 +150,18 @@ namespace Cosmimera.Bootstrap.Demo
             const CreatureStage Stage = CreatureStage.Adult;
 
             var db = (GameDatabase)_assets[0];
+            string grassPlanet = System.Environment.GetEnvironmentVariable("COSMI_GRASSLAND_PLANET");
+            bool grassland = !string.IsNullOrEmpty(grassPlanet);
+            string planetId = grassland ? grassPlanet : "verdant_planet";
             var wild = new List<CreatureDef>();
             var party = new List<CreatureDef>();
             PlanetTypeDef type = null;
             foreach (GameDef d in db.All)
             {
                 if (d is CreatureDef c) (c.LineId.StartsWith("starter_") ? party : wild).Add(c);
-                else if (d is PlanetTypeDef t && t.Id == "verdant_planet") type = t;
+                else if (d is PlanetTypeDef t && t.Id == planetId) type = t;
             }
+            if (type == null) throw new System.ArgumentException($"Unknown planet: {planetId}");
             party.RemoveAll(c => c.Stage != CreatureStage.Adult);
             string balanceJson = ((TextAsset)_assets[1]).text;
             Progression progression = Progression.FromJson(balanceJson);
@@ -168,6 +172,8 @@ namespace Cosmimera.Bootstrap.Demo
             string mode = System.Environment.GetEnvironmentVariable("COSMI_INPUT");
             bool input = mode == "1" || mode == "manual";
             bool v42 = System.Environment.GetEnvironmentVariable("COSMI_V42") == "1";
+            if (grassland && (!input || v42))
+                throw new System.ArgumentException("COSMI_GRASSLAND_PLANET requires COSMI_INPUT=1 or manual without COSMI_V42");
 
             int cycles = 1;
             string requested = System.Environment.GetEnvironmentVariable("COSMI_CYCLES");
@@ -185,30 +191,34 @@ namespace Cosmimera.Bootstrap.Demo
                 yield break;
             }
 
-            ulong forestSeed = 0;
-            float3 forestDir = default, forestRight = default;
-            for (ulong s = 1; s <= 80 && forestSeed == 0; s++)
+            string kind = grassland ? "grassland" : "forest";
+            int routeStamp = -1;
+            ulong routeSeed = 0;
+            float3 routeDir = default, routeRight = default;
+            for (ulong s = 1; s <= 80 && routeSeed == 0; s++)
             {
                 using PlanetTemplates t = TemplatePlanner.Build(config, s, type.TerrainTags, BossDraw.SizeFor(Stage));
                 for (int i = 0; i < t.StampIds.Count; i++)
                 {
                     TemplateStamp st = t.View.Stamp(i);
-                    if (LandformSynth.KindOf(t.StampIds[i]) == "forest" && math.abs(st.Center.y) < 0.5f && !t.View.IsSea(st.Center))
+                    if (LandformSynth.KindOf(t.StampIds[i]) == kind &&
+                        (grassland || (math.abs(st.Center.y) < 0.5f && !t.View.IsSea(st.Center))))
                     {
                         if (input)
                         {
-                            // The centre of a forest stamp can be a river channel.
-                            if (!TryForestPath(t.View, i, RadiusM, out forestDir, out forestRight)) continue;
-                            forestSeed = s;
+                            // A stamp's centre can be a river channel.
+                            if (!TryDryPath(t.View, i, RadiusM, out routeDir, out routeRight)) continue;
+                            routeStamp = i;
+                            routeSeed = s;
                             break;
                         }
-                        forestSeed = s; forestDir = st.Center; forestRight = st.Right; break;
+                        routeSeed = s; routeDir = st.Center; routeRight = st.Right; break;
                     }
                 }
             }
             ulong meadowSeed = 0;
             float3 meadowDir = default, meadowRight = default;
-            for (ulong s = 1; s <= 60 && meadowSeed == 0; s++)
+            for (ulong s = 1; !input && s <= 60 && meadowSeed == 0; s++)
             {
                 using PlanetTemplates t = TemplatePlanner.Build(config, s, type.TerrainTags, BossDraw.SizeFor(Stage));
                 for (int i = 0; i < t.View.Count && meadowSeed == 0; i++)
@@ -230,13 +240,14 @@ namespace Cosmimera.Bootstrap.Demo
             }
             (string name, ulong seed, Season season, float3 dir, float3 right, bool storm, bool glide)[] routes =
             {
-                ("dense_forest", forestSeed, Season.Summer, forestDir, forestRight, false, false),
+                ("dense_forest", routeSeed, Season.Summer, routeDir, routeRight, false, false),
                 ("flower_meadow", meadowSeed, Season.Spring, meadowDir, meadowRight, false, false),
-                ("storm_forest", forestSeed, Season.Autumn, forestDir, forestRight, true, false),
-                ("storm_run", forestSeed, Season.Autumn, forestDir, forestRight, true, false),
-                ("high_altitude_glide", forestSeed, Season.Summer, forestDir, forestRight, false, true),
+                ("storm_forest", routeSeed, Season.Autumn, routeDir, routeRight, true, false),
+                ("storm_run", routeSeed, Season.Autumn, routeDir, routeRight, true, false),
+                ("high_altitude_glide", routeSeed, Season.Summer, routeDir, routeRight, false, true),
             };
-            if (forestSeed == 0 || meadowSeed == 0) throw new System.InvalidOperationException("Missing benchmark biome");
+            if (routeSeed == 0 || (!input && meadowSeed == 0))
+                throw new System.InvalidOperationException($"Missing benchmark biome for {planetId} ({kind})");
             int weatherPeriod = cycles >= 4 && cycles % 4 == 0 ? 480 : 120;
             int clearing = weatherPeriod == 480 ? 220 : 72;
             var csv = new StringBuilder(FrameCsvHeader);
@@ -252,7 +263,8 @@ namespace Cosmimera.Bootstrap.Demo
                     new RunSetup
                     {
                         CharacterModelPrefab = prefab, PlayerCharacterId = id, CharacterModels = _models,
-                        PlanetType = type, Seed = route.seed, Season = route.season, Radius = RadiusM, BossStage = Stage,
+                        PlanetType = type, Seed = route.seed, Radius = RadiusM, BossStage = Stage,
+                        Season = grassland ? Seasons.ForPlanet(route.seed, planetId) : route.season,
                         Party = party, PartyIds = Enumerable.Range(1, party.Count).ToList(),
                         PartyExp = Enumerable.Repeat(progression.XpThreshold(progression.StarterLevel), party.Count).ToList(),
                         Progression = progression, Materials = MaterialDrops.FromJson(balanceJson),
@@ -316,7 +328,14 @@ namespace Cosmimera.Bootstrap.Demo
                 var hand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
                 if (input)
                 {
-                    yield return Drive(session, animator, samples, mode == "manual", tangent);
+                    if (grassland)
+                    {
+                        if (LandformSynth.KindOf(session.TemplatesForTests.StampIds[routeStamp]) != kind)
+                            throw new System.InvalidOperationException("Grassland route does not match live terrain");
+                        var grass = session.GrassFieldForTests;
+                        Debug.Log($"Grassland {planetId} seed={routeSeed} stamp={routeStamp} clumps={(grass ? grass.InstanceCount : 0)} season={session.PlanetSeason}");
+                    }
+                    yield return Drive(session, animator, samples, mode == "manual", tangent, grassland ? routeStamp : -1);
                     Application.Quit();
                     yield break;
                 }
@@ -463,7 +482,7 @@ namespace Cosmimera.Bootstrap.Demo
             Application.Quit();
         }
 
-        private static bool TryForestPath(TemplateView view, int index, float radius, out float3 start, out float3 heading)
+        private static bool TryDryPath(TemplateView view, int index, float radius, out float3 start, out float3 heading)
         {
             TemplateStamp stamp = view.Stamp(index);
             heading = stamp.Right;
@@ -608,7 +627,7 @@ namespace Cosmimera.Bootstrap.Demo
         }
 #endif
 
-        private static IEnumerator Drive(RunSession session, Animator animator, int count, bool manual, Vector3 heading)
+        private static IEnumerator Drive(RunSession session, Animator animator, int count, bool manual, Vector3 heading, int grassStamp)
         {
             var keyboard = manual ? Keyboard.current : InputSystem.AddDevice<Keyboard>();
             if (keyboard == null) throw new System.InvalidOperationException("Keyboard required");
@@ -684,6 +703,10 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 yield return null;
                 if (session.ProbeEnded) throw new System.InvalidOperationException($"Run ended at {i}");
+                if (grassStamp >= 0 &&
+                    (!session.TemplatesForTests.View.TryGetStamp(session.DirectionForTests(session.PlayerPositionForTests),
+                        out int stamp, out float weight) || stamp != grassStamp || weight < 0.9f))
+                    throw new System.InvalidOperationException($"Left grassland at frame {i}");
                 if (Vector3.Distance(session.CameraPositionForTests, character.transform.position) > 12f)
                     throw new System.InvalidOperationException($"Camera lost character at {i}");
                 float frameMs = Time.unscaledDeltaTime * 1000f;

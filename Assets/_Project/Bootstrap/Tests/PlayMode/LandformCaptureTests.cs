@@ -889,17 +889,28 @@ namespace Cosmimera.Bootstrap.Tests
                 yield return CaptureClimates(session, toward, kind, path);
             }
             if (preview) session.PreviewClimateForTests(null);
-            if (capturePlanet == "lava_planet" ||
+            if (kind == "grassland" && session.PlanetSeason == Season.Spring &&
+                capturePlanet is "mineral_planet" or "verdant_planet")
+            {
+                // The dry mineral grassland lacks moisture for summoned rain and snow.
+                if (capturePlanet == "mineral_planet")
+                    Assert.That(session.SummonForCapture(WeatherKind.Rain), Is.EqualTo(WeatherControlResult.NotHere));
+                yield return CaptureDeposits(session, toward, path, capturePlanet,
+                    capturePlanet == "mineral_planet" ? new[] { WeatherKind.Sandstorm }
+                        : new[] { WeatherKind.Rain, WeatherKind.Blizzard });
+            }
+            else if (capturePlanet == "lava_planet" ||
                 (capturePlanet == "mineral_planet" && session.PlanetSeason == Season.Spring))
                 yield return CaptureDeposits(session, toward, path, capturePlanet);
         }
 
         private static bool IsCold(string kind) => kind is "ice_field" or "glacier" or "cirque" or "tundra" or "moraine";
 
-        private static IEnumerator CaptureDeposits(RunSession session, float3 toward, string path, string planet)
+        private static IEnumerator CaptureDeposits(RunSession session, float3 toward, string path, string planet,
+            WeatherKind[] events = null)
         {
             // Exercise the live one-second integrator with no preview cover or palette overrides.
-            var events = planet == "lava_planet" ? new[] { WeatherKind.VolcanicAsh }
+            events ??= planet == "lava_planet" ? new[] { WeatherKind.VolcanicAsh }
                 : new[] { WeatherKind.Rain, WeatherKind.Sandstorm, WeatherKind.Blizzard };
             foreach (var kind in events)
             {

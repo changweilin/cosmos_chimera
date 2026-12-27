@@ -441,7 +441,11 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         float heads = smoothstep(-0.04, 0.03, sweep);
         float rim = near * smoothstep(-0.01, 0.012, sweep) * (1.0 - smoothstep(0.012, 0.053, sweep));
         float tips = saturate(0.48 + fine.r + fleck);
-        paint *= CosmiTurfTint(1, sunlit, heads, n.y + broad.b * 0.15);
+        // Beyond the blade ring group tufts into broad drifts. Keep the physical
+        // shelter mask below independent of the camera's distance.
+        float driftHeads = smoothstep(0.43, 0.66, lerp(n.x, n.y, 0.14));
+        float tuft = lerp(0.49, n.y + broad.b * 0.15, 0.24 + 0.76 * near);
+        paint *= CosmiTurfTint(1, sunlit, lerp(driftHeads, heads, near), tuft);
         float glint = smoothstep(0.48, 0.76, tips) * rim;
         paint += half3(0.75, 0.46, 0.16) * (glint * 0.56 + fringe * heads * 0.32);
         shelter = lerp(1.25, 0.70, heads);
