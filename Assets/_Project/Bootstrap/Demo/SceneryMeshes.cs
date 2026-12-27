@@ -192,7 +192,9 @@ namespace Cosmimera.Bootstrap.Demo
         /// </remarks>
         private static readonly MeshData s_buildData = new MeshData();
 
-        public static Mesh Build(SceneryArchetype archetype, int variant)
+        public static Mesh Build(SceneryArchetype archetype, int variant) => Build(archetype, variant, false);
+
+        internal static Mesh Build(SceneryArchetype archetype, int variant, bool includeUnderstory)
         {
             Contract.Requires(variant >= 0 && variant < VariantCount(archetype), "variant out of range");
             var rng = new Pcg32(Salt ^ ((ulong)archetype << 32), (ulong)variant);
@@ -307,7 +309,39 @@ namespace Cosmimera.Bootstrap.Demo
                     break;
             }
 
+            // Alternate open trunks with low fans. The parent owns removal, wind and seasonal leaf colour.
+            if (includeUnderstory && archetype is (SceneryArchetype.Broadleaf or SceneryArchetype.Birch or SceneryArchetype.Umbrella))
+            {
+                int pattern = variant % 4;
+                if (pattern != 0)
+                    data.EmitSmooth(RootFans[pattern] ??= BuildRootFans(pattern), 1, null);
+            }
+
             return data.ToMesh("Scenery_" + archetype + "_" + variant);
+        }
+
+        private static readonly Part[] RootFans = new Part[4];
+
+        private static Part BuildRootFans(int pattern)
+        {
+            var leaves = new Part();
+            var rng = new Pcg32(Salt ^ 0xF44ul, (ulong)pattern);
+            for (int group = 0; group <= pattern; group++)
+            {
+                float turn = group * 1.24f + pattern + Signed(ref rng) * 0.38f;
+                float reach = 0.09f + 0.032f * group;
+                float3 foot = new float3(math.cos(turn) * reach, -0.024f, math.sin(turn) * reach);
+                float scale = 0.105f + rng.NextFloat() * 0.047f;
+                for (int j = 0; j < 7; j++)
+                {
+                    float angle = turn + (j - 3) * 0.54f + Signed(ref rng) * 0.19f;
+                    float length = scale * (0.93f + Signed(ref rng) * 0.18f);
+                    float lift = ((j & 1) == 0 ? 0.62f : 1.03f) + Signed(ref rng) * 0.17f;
+                    CrownBlade(leaves, foot, angle, length, lift, 0.22f + rng.NextFloat() * 0.09f,
+                        0.58f + 0.42f * lift, rng.NextFloat(), Signed(ref rng) * 0.8f, 0.74f);
+                }
+            }
+            return leaves;
         }
 
         /// <summary>Builds a species-distinct bare winter skeleton (1 sub-mesh wood) for deciduous trees (V11).</summary>

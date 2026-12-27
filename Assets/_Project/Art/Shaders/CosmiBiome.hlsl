@@ -986,6 +986,17 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         float ash = smoothstep(0.0, 0.82, _AshCover * shelter * settle);
         paint = lerp(paint, half3(0.24, 0.21, 0.22) * (1.0 + fleck * 0.45), ash);
     }
+    // Carry foliage masses beyond the blade ring using the existing 25 m and 3 m fields.
+    // Forest margins fill in sooner than open meadow, with broken straw-lit shoulders.
+    if (kind < 2.5)
+    {
+        float stand = 0.62 * n.x + 0.38 * n.y + 0.09 * broad.b;
+        float edge = lerp(0.38, 0.51, step(1.5, kind)) - stand;
+        float thicket = smoothstep(-0.05, 0.045, edge);
+        float tips = (1.0 - smoothstep(0.0, 0.055, abs(edge + 0.024))) * smoothstep(0.44, 0.63, n.z);
+        paint *= lerp(half3(1, 1, 1), half3(0.49, 0.67, 0.83), thicket);
+        paint += paint * half3(0.52, 0.32, 0.05) * tips;
+    }
     c = lerp(c, paint, turf);
     float wet = saturate(_IceWeather.y + _SurfaceWeather.x * 0.54) * (0.45 + settle * 0.55);
     c *= 1.0 - wet * half3(0.46, 0.37, 0.26);

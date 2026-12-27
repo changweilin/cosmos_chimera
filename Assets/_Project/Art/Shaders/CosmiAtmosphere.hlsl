@@ -574,6 +574,10 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
                  * (1.0 - saturate(_CosmiVolTint.a + dot(_CosmiWeatherActive.xyz, float3(1, 1, 1))));
     float depth = (0.24 * bank + farAir * (0.15 + 0.12 * basin)) * visibility;
     depth *= 1.0 - winter * (0.72 - 0.50 * basin);
+    // Hold the middle treeline in front of the last ridge. Retain the valley bank
+    // and the winter ramp, which already clears the middle distance.
+    float middle = smoothstep(54.0, 116.0, dist) * (1.0 - farAir);
+    depth *= 1.0 - 0.42 * middle * (1.0 - _CosmiSeason.w) * (1.0 - 0.65 * basin);
     float sunward = saturate(0.5 + 0.5 * dot(viewDir, sunDir));
     half3 mist = lerp(fogColor, _CosmiSunColor.rgb, 0.48 * bank * sunward * saturate(_CosmiSunDisc.a));
     color = lerp(color, mist, depth);

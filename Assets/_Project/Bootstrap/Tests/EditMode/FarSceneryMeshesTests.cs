@@ -73,6 +73,30 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        [TestCase(SceneryArchetype.Broadleaf)]
+        [TestCase(SceneryArchetype.Birch)]
+        [TestCase(SceneryArchetype.Umbrella)]
+        public void Leafy_trees_leave_open_trunks_between_ground_fans(SceneryArchetype kind)
+        {
+            int previous = -1;
+            for (int pattern = 0; pattern < 4; pattern++)
+            {
+                Mesh mesh = SceneryMeshes.Build(kind, pattern, includeUnderstory: true);
+                try
+                {
+                    Vector3[] vertices = mesh.vertices;
+                    int roots = Array.FindAll(mesh.GetTriangles(1), i => vertices[i].y < 0f).Length;
+                    if (pattern == 0) Assert.That(roots, Is.Zero);
+                    Assert.That(roots, Is.GreaterThan(previous));
+                    previous = roots;
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(mesh);
+                }
+            }
+        }
+
         [TestCase(FarShape.BareBroadleaf)]
         [TestCase(FarShape.BareBirch)]
         public void Winter_trees_have_spreading_limbs_below_the_upper_forks(FarShape shape)

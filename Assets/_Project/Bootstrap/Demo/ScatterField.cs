@@ -970,7 +970,7 @@ namespace Cosmimera.Bootstrap.Demo
             int id = (int)archetype * 32 + variant + (bare ? 2048 : 0);
             if (!_meshes.TryGetValue(id, out Mesh mesh))
             {
-                mesh = bare ? SceneryMeshes.BuildBare(archetype, variant) : SceneryMeshes.Build(archetype, variant);
+                mesh = bare ? SceneryMeshes.BuildBare(archetype, variant) : SceneryMeshes.Build(archetype, variant, includeUnderstory: true);
                 _meshes[id] = mesh;
             }
 

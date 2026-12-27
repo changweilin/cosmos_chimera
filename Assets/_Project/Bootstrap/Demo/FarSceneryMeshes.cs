@@ -276,15 +276,18 @@ namespace Cosmimera.Bootstrap.Demo
             all[(int)FarShape.Conifer] = conifer;
 
 
-            // Sturdy trunk + three deeply scalloped rotating canopy tiers (41 tris <= 60).
+            // Sturdy trunk and split crown (46 triangles).
             var broadleaf = new Template();
             Prism(broadleaf, 0.085f, 0.06f, 0f, 0.5f, 0);
-            ScallopedTier(broadleaf, 0.295f, 0.22f, 0.44f, 0.67f, 0f, 0.15f, 32, 96);
+            ScallopedTier(broadleaf, 0.292f, 0.22f, 0.40f, 0.67f, 0f, 0.18f, 24, 96);
             // Stagger the shoulders so the crown reads as spreading branches even at a few pixels.
             ScallopedTier(broadleaf, 0.26f, 0.16f, 0.60f, 0.86f, Mathf.PI / 6f, 0.16f, 96, 175,
                 new Vector3(-0.045f, 0f, 0.035f));
-            ScallopedTier(broadleaf, 0.205f, 0f, 0.79f, 1.00f, 0.4f * Mathf.PI / 6f, 0.15f, 175, 232,
-                new Vector3(0.055f, 0f, -0.035f));
+            // Unequal overlapping lobes split the skyline without opening a gap above the trunk.
+            ScallopedTier(broadleaf, 0.18f, 0f, 0.76f, 1.00f, 0.4f * Mathf.PI / 6f, 0.15f, 156, 232,
+                new Vector3(0.093f, 0f, -0.035f));
+            ScallopedTier(broadleaf, 0.147f, 0f, 0.71f, 0.925f, Mathf.PI / 6f, 0.14f, 124, 205,
+                new Vector3(-0.070f, 0f, 0.028f));
             all[(int)FarShape.Broadleaf] = broadleaf;
 
             // Two scalloped open tiers + 8 jagged drooping leaf-curtain fronds (40 tris <= 60, no solid dome blob).
@@ -309,12 +312,15 @@ namespace Cosmimera.Bootstrap.Demo
             all[(int)FarShape.Willow] = willow;
 
 
-            // Sturdy trunk + three wide deeply scalloped horizontal leaf pads (41 tris <= 60).
+            // Sturdy trunk and layered horizontal leaf pads (46 triangles).
             var umbrella = new Template();
             Prism(umbrella, 0.075f, 0.05f, 0f, 0.8f, 0);
             ScallopedTier(umbrella, 0.41f, 0.34f, 0.72f, 0.83f, 0f, 0.22f, 40, 110);
             ScallopedTier(umbrella, 0.36f, 0.23f, 0.82f, 0.93f, Mathf.PI / 6f, 0.23f, 110, 185);
-            ScallopedTier(umbrella, 0.25f, 0f, 0.91f, 1.00f, 0.4f * Mathf.PI / 6f, 0.20f, 185, 236);
+            ScallopedTier(umbrella, 0.24f, 0f, 0.89f, 1.00f, 0.4f * Mathf.PI / 6f, 0.20f, 168, 236,
+                new Vector3(-0.11f, 0f, 0.04f));
+            ScallopedTier(umbrella, 0.19f, 0f, 0.85f, 0.96f, Mathf.PI / 6f, 0.18f, 145, 216,
+                new Vector3(0.092f, 0f, -0.03f));
             all[(int)FarShape.Umbrella] = umbrella;
 
 
