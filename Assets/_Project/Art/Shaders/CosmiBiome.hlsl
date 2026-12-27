@@ -135,9 +135,16 @@ float CosmiMarsh(float2 surface)
 }
 
 // Grass shares the broad colour masses. Litter and narrow banks stay on the ground.
-half3 CosmiTurfTint(float kind, float sunlit, float heads)
+half3 CosmiTurfTint(float kind, float sunlit, float heads, float tuft = 0.0)
 {
-    if (kind == 1) return lerp(half3(0.58, 0.81, 1.08), half3(1.43, 1.12, 0.69), heads);
+    if (kind == 1)
+    {
+        // Group blades into metre-scale clumps even within a single broad sweep.
+        float crown = smoothstep(0.42, 0.56, tuft);
+        half3 green = lerp(half3(0.32, 0.62, 1.36), half3(0.81, 0.96, 0.97), crown);
+        half3 straw = lerp(half3(1.03, 0.91, 0.81), half3(1.55, 1.09, 0.61), crown);
+        return lerp(green, straw, heads);
+    }
     if (kind == 2) return lerp(half3(0.33, 0.56, 0.94), half3(1.08, 1.01, 0.65), sunlit);
     if (kind == COSMI_RIFT) return lerp(half3(0.59, 0.68, 0.90), half3(1.38, 1.04, 0.58), sunlit);
     if (kind == COSMI_ETERNAL_DAY) return lerp(half3(0.78, 0.74, 0.64), half3(1.31, 1.07, 0.68), sunlit);
@@ -434,8 +441,9 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         float heads = smoothstep(-0.04, 0.03, sweep);
         float rim = near * smoothstep(-0.01, 0.012, sweep) * (1.0 - smoothstep(0.012, 0.053, sweep));
         float tips = saturate(0.48 + fine.r + fleck);
-        paint *= CosmiTurfTint(1, sunlit, heads);
-        paint += half3(0.62, 0.42, 0.12) * (rim * tips * 0.48 + fringe * heads * 0.52);
+        paint *= CosmiTurfTint(1, sunlit, heads, n.y + broad.b * 0.15);
+        float glint = smoothstep(0.48, 0.76, tips) * rim;
+        paint += half3(0.75, 0.46, 0.16) * (glint * 0.56 + fringe * heads * 0.32);
         shelter = lerp(1.25, 0.70, heads);
     }
     else if (kind < 2.5)
@@ -1380,8 +1388,9 @@ half3 CosmiBiomeColorVertex(float3 positionWS, CosmiGround g)
             float field = n.x * 0.58 + n.y * 0.42 + broad.r * 0.09;
             float sunlit = smoothstep(0.48, 0.58, field);
             float heads = smoothstep(0.50, 0.57, field + broad.g * 0.12);
-            half3 tint = lerp(CosmiTurfTint(_CosmiGeoSurface, sunlit, heads),
-                CosmiTurfTint(surface.x, sunlit, heads), surface.y);
+            float tuft = n.y + broad.b * 0.15;
+            half3 tint = lerp(CosmiTurfTint(_CosmiGeoSurface, sunlit, heads, tuft),
+                CosmiTurfTint(surface.x, sunlit, heads, tuft), surface.y);
             c *= lerp(1.0, tint, 1.0 - sand);
         }
         snowAlt = smoothstep(snowLine - 0.04, snowLine + 0.04, snowSample);

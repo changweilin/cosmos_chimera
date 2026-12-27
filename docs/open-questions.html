@@ -106,6 +106,15 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-38">
+  <header><a class="id" href="#VP-TERRAIN-38">VP-TERRAIN-38</a><span class="tag">翠綠星草原</span></header>
+  <p>左為原版，右為新版。近景能否看出成叢的草葉？遠坡的金色穗緣會不會搶過河岸、道路與角色輪廓？</p>
+  <div class="shots">
+    <a href="roadmap/terrain-38/day.jpg"><img src="roadmap/terrain-38/day.jpg" alt="四季草葉前後對照">近景 · 春夏秋冬</a>
+    <a href="roadmap/terrain-38/vista.jpg"><img src="roadmap/terrain-38/vista.jpg" alt="四季河谷草坡前後對照">遠景 · 春夏秋冬</a>
+    <a href="roadmap/terrain-38/light.jpg"><img src="roadmap/terrain-38/light.jpg" alt="春季低光照前後對照">春季 · 晨昏夜</a>
+  </div>
+</article>
 <article id="VP-P3-63">
   <header><a class="id" href="#VP-P3-63">VP-P3-63</a><span class="tag">地城預警</span></header>
   <p>靜音看圖時，能否從第一幀分辨危險範圍與避難點，並看出何時接近觸發？</p>
@@ -126,6 +135,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-38':[
+    R('verdict','草原分色與穗緣',['保留新版','需調整','偏好原版']),
+    T('picks','季節、鏡位與原因','例：夏季遠景的亮穗太密'),
+  ],
   'VP-P3-63':[
     R('verdict','地面預警判讀',['可辨識','需調整']),
     T('picks','判讀困難的時間點與原因','例：800 ms 和 1400 ms 難以區分'),
