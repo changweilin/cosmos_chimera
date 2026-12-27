@@ -568,7 +568,12 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
     float bank = smoothstep(66.0, 154.0, dist) * basin * basin;
     float farAir = smoothstep(148.0, 276.0, dist);
     float visibility = step(1.0, radius) * (1.0 - _CosmiUnderwater.x) * dayVis * _CosmiSkyHorizon.a;
+    // Dry winter air opens up the ridge above the mist. Keep weather extinction,
+    // night and submerged views independent of the seasonal palette.
+    float winter = _CosmiSeason.w * saturate(_CosmiSunDisc.a) * visibility
+                 * (1.0 - saturate(_CosmiVolTint.a + dot(_CosmiWeatherActive.xyz, float3(1, 1, 1))));
     float depth = (0.24 * bank + farAir * (0.15 + 0.12 * basin)) * visibility;
+    depth *= 1.0 - winter * (0.72 - 0.50 * basin);
     float sunward = saturate(0.5 + 0.5 * dot(viewDir, sunDir));
     half3 mist = lerp(fogColor, _CosmiSunColor.rgb, 0.48 * bank * sunward * saturate(_CosmiSunDisc.a));
     color = lerp(color, mist, depth);
@@ -584,7 +589,12 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
     color = lerp(color, fogColor, haze);
     color = CosmiVolFogApply(color, positionWS, viewDir, fogColor, sunDir);
 #if defined(FOG_LINEAR) || defined(FOG_EXP) || defined(FOG_EXP2)
-    color = lerp(fogColor, color, ComputeFogIntensity(fogFactor));
+    float transmission = ComputeFogIntensity(fogFactor);
+#if defined(FOG_LINEAR)
+    // Bow the middle of the linear ramp without moving either visibility limit.
+    transmission += transmission * (1.0 - transmission) * winter * (0.88 - 0.48 * basin);
+#endif
+    color = lerp(fogColor, color, transmission);
 #endif
     return CosmiPrecipitation(color, viewDir, dist);
 }

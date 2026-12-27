@@ -106,6 +106,17 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-43">
+  <header><a class="id" href="#VP-TERRAIN-43">VP-TERRAIN-43</a><span class="tag">冬季遠坡與落葉樹側枝</span></header>
+  <p>翠綠星草原，種子 1。左為第 42 輪，右為第 43 輪。冬季山脊上的樹與草坡能否分開？橋後低地是否仍有霧感？請忽略氣流和近景花叢載入時序的差異。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-43/winter.jpg"><img src="roadmap/terrain-43/winter.jpg" alt="冬季草坡與河岸前後對照">冬季全景</a>
+    <a href="roadmap/terrain-43/ridge.jpg"><img src="roadmap/terrain-43/ridge.jpg" alt="山脊柏樹與落葉樹原尺寸裁切">冬季山脊原尺寸</a>
+    <a href="roadmap/terrain-43/dusk.jpg"><img src="roadmap/terrain-43/dusk.jpg" alt="冬季黃昏前後對照">冬季黃昏</a>
+    <a href="roadmap/terrain-43/spring.jpg"><img src="roadmap/terrain-43/spring.jpg" alt="春季同鏡位回歸檢查">春季對照</a>
+  </div>
+</article>
+
 <article id="VP-TERRAIN-42">
   <header><a class="id" href="#VP-TERRAIN-42">VP-TERRAIN-42</a><span class="tag">向陽谷霧與柏樹剪影</span></header>
   <p>翠綠星草原，種子 1，同鏡位左舊右新。橋後遠坡與河岸能否分開？山脊的柏樹能否看出錯落的枝層？兩次擷取的近景花叢載入與氣流動畫進度有差異，請以山脊局部為準。</p>
@@ -193,6 +204,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-43':[
+    R('verdict','冬季遠坡與落葉樹側枝',['保留新版','需調整','偏好原版']),
+    T('picks','位置、光線與原因','例：山脊夠清楚，橋後低地需要更多霧'),
+  ],
   'VP-TERRAIN-42':[
     R('verdict','向陽谷霧與柏樹剪影',['保留新版','需調整','偏好原版']),
     T('picks','季節、位置與原因','例：春季橋後樹冠太淡'),

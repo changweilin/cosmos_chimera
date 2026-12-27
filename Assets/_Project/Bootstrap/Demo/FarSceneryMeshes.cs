@@ -380,6 +380,9 @@ namespace Cosmimera.Bootstrap.Demo
             Prism(bareBroadleaf, 0.038f, 0.012f, 0.52f, 0.96f, 0, new Vector3(-0.26f, 0f, 0.16f));
             Prism(bareBroadleaf, 0.036f, 0.012f, 0.46f, 0.90f, 0, new Vector3(0.08f, 0f, -0.30f));
             Prism(bareBroadleaf, 0.034f, 0.010f, 0.54f, 0.98f, 0, new Vector3(-0.18f, 0f, -0.22f));
+            // Low spreading limbs break up the upright winter forks at silhouette scale.
+            Prism(bareBroadleaf, 0.046f, 0f, 0.36f, 0.65f, 0, new Vector3(-0.37f, 0f, 0.08f));
+            Prism(bareBroadleaf, 0.043f, 0f, 0.41f, 0.73f, 0, new Vector3(0.27f, 0f, -0.26f));
             all[(int)FarShape.BareBroadleaf] = bareBroadleaf;
 
             var bareBirch = new Template();
@@ -387,6 +390,8 @@ namespace Cosmimera.Bootstrap.Demo
             Prism(bareBirch, 0.022f, 0.008f, 0.46f, 0.86f, 0, new Vector3(0.14f, 0f, 0.05f));
             Prism(bareBirch, 0.020f, 0.008f, 0.54f, 0.92f, 0, new Vector3(-0.12f, 0f, 0.08f));
             Prism(bareBirch, 0.018f, 0.006f, 0.62f, 0.94f, 0, new Vector3(-0.02f, 0f, -0.13f));
+            Prism(bareBirch, 0.027f, 0f, 0.34f, 0.61f, 0, new Vector3(0.17f, 0f, -0.09f));
+            Prism(bareBirch, 0.024f, 0f, 0.41f, 0.69f, 0, new Vector3(-0.13f, 0f, 0.14f));
             all[(int)FarShape.BareBirch] = bareBirch;
 
             var bareWillow = new Template();

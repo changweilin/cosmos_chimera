@@ -73,6 +73,18 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        [TestCase(FarShape.BareBroadleaf)]
+        [TestCase(FarShape.BareBirch)]
+        public void Winter_trees_have_spreading_limbs_below_the_upper_forks(FarShape shape)
+        {
+            var vertices = new List<Vector3>();
+            Append(shape, vertices, new List<Vector3>(), new List<Color32>(), new List<Vector3>(),
+                new List<int>(), Vector3.zero, Quaternion.identity, 1f);
+            var tips = new HashSet<Vector3>(vertices.FindAll(p => p.y > 0.5f && p.y < 0.8f
+                && p.x * p.x + p.z * p.z > 0.014f));
+            Assert.That(tips.Count, Is.GreaterThanOrEqualTo(2));
+        }
+
         [TestCaseSource(nameof(Shapes))]
         public void A_shape_is_a_small_unit_sized_outward_facing_mesh(FarShape shape)
         {
