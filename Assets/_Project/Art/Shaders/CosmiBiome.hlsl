@@ -278,7 +278,7 @@ half3 CosmiBloomColor(float3 up, float jitter)
 
 // Terrain only: beyond the 30 m grass ring the flowers are gone and this tint is the meadow; up close it is a faint
 // dappled wash under the drawn blossoms. Not applied to grass blades, which keep the plain turf colour.
-half3 CosmiMeadowTint(half3 c, float3 positionWS, CosmiGround g, float turf)
+half3 CosmiMeadowTint(half3 c, float3 positionWS, CosmiGround g, float turf, float3 grain, float3 stroke)
 {
     float snowSuppress = 1.0 - smoothstep(0.08, 0.32, max(_CosmiSceneryWeather.x, _IceWeather.x));
     float m = CosmiMeadow(g.up) * turf * snowSuppress;
@@ -288,9 +288,11 @@ half3 CosmiMeadowTint(half3 c, float3 positionWS, CosmiGround g, float turf)
     }
 
     float far = smoothstep(8.0, 32.0, distance(positionWS, _WorldSpaceCameraPos));
-    float speck = CosmiNoise(positionWS * 1.9);
-    half3 bloom = CosmiBloomColor(g.up, speck);
-    return lerp(c, bloom, m * lerp(0.12, 0.32, far) * smoothstep(0.45, 0.65, speck + 0.2));
+    // Group the distant flowers into sweeps of colour, with the turf brush breaking up their edges.
+    float drift = grain.y * 0.62 + grain.z * 0.38 + stroke.g * 0.42;
+    half3 bloom = CosmiBloomColor(g.up, lerp(0.5, grain.z, 0.35));
+    float petals = smoothstep(0.38, 0.77, drift);
+    return lerp(c, bloom, m * lerp(0.09, 0.21, far) * petals);
 }
 
 // P1-18 cliff faces: the terrain mesh is a smooth ramp at ~1 m spacing, so faces get their planes from the
@@ -360,10 +362,12 @@ half3 CosmiRiverbed(half3 c, float3 positionWS, CosmiGround g, float river, floa
     }
 
     // Jittered so the stream, the sand and the wet line wander instead of following the mask's grid.
-    float r = saturate(river + (n.y - 0.5) * 0.3 + fine.r * 0.15);
+    float detail = 1.0 - smoothstep(30.0, 85.0, distance(positionWS, _WorldSpaceCameraPos));
+    float r = saturate(river + (n.y - 0.5) * 0.21 + fine.r * 0.12 * detail);
 
     float wet = smoothstep(0.04, 0.3, r);
-    c = lerp(c, c * half3(0.6, 0.62, 0.66), wet);
+    half3 loam = lerp(_Rock.rgb, _Shore.rgb, 0.22 + n.y * 0.21);
+    c = lerp(c, lerp(c, loam, wet * 0.66) * half3(0.49, 0.56, 0.62), wet);
 
     float onBed = smoothstep(0.28, 0.42, r);
     if (onBed <= 0.001)
@@ -372,8 +376,8 @@ half3 CosmiRiverbed(half3 c, float3 positionWS, CosmiGround g, float river, floa
     }
 
     float bar = smoothstep(0.52, 0.66, n.x * 0.65 + CosmiNoise(positionWS * 0.11 + 5.0) * 0.35);
-    half3 pebble = 0;
-    if (bar < 0.999)
+    half3 pebble = loam * 0.78;
+    if (bar < 0.999 && detail > 0.001)
     {
         // Two stone sizes: large cobbles with gravel between them, so the bed does not read as crazy paving.
         float id;
@@ -387,20 +391,33 @@ half3 CosmiRiverbed(half3 c, float3 positionWS, CosmiGround g, float river, floa
             e = CosmiPebbles(positionWS * 5.3 + 11.0, idSmall);
             stone = idSmall;
         }
-        pebble = lerp(_Rock.rgb, _Shore.rgb, stone * 0.7) * lerp(0.78, 1.12, frac(stone * 7.31));
+        half3 cobble = lerp(_Rock.rgb, _Shore.rgb, stone * 0.7) * lerp(0.78, 1.12, frac(stone * 7.31));
         // Domed: each stone darkens toward its rim and its crown catches the light.
-        pebble *= lerp(0.45, 1.12, smoothstep(0.0, gravel ? 0.25 : 0.4, e));
+        pebble = lerp(pebble, cobble * lerp(0.45, 1.12, smoothstep(0.0, gravel ? 0.25 : 0.4, e)), detail);
     }
     half3 sand = bar > 0.001 ? _Shore.rgb * (1.0 + CosmiDab(fine.g) * 0.08 * _StrokeStrength) * 0.92 : 0;
     half3 bed = lerp(pebble, sand, bar);
     c = lerp(c, bed * lerp(1.0, 0.72, smoothstep(0.5, 0.75, r)), onBed); // wet stones darken toward the water
 
-    float water = smoothstep(0.7, 0.82, r) * (1.0 - bar * 0.7);
+    // Sand bars pinch the shallows but never tint the entire channel like a dirt road.
+    float waterEdge = r - bar * 0.095 + (n.z - 0.5) * 0.065;
+    if (_WaterGlow > 0.5)
+    {
+        float lava = smoothstep(0.7, 0.82, r) * (1.0 - bar * 0.7);
+        return lerp(c, _ShallowWater.rgb * (0.5 + bed * 0.75), lava);
+    }
+    float water = smoothstep(0.59, 0.76, waterEdge);
     if (water > 0.001)
     {
-        float ripple = CosmiNoise(positionWS * 1.7 + float3(_Time.y * 0.9, _Time.y * 0.4, -_Time.y * 0.7));
-        half3 stream = lerp(bed * _ShallowWater.rgb * 1.5, _ShallowWater.rgb, 0.5);
-        stream += smoothstep(0.66, 0.74, ripple) * 0.18 * (1.0 - _WaterGlow);
+        float pool = smoothstep(0.72, 0.98, waterEdge + (n.x - 0.5) * 0.12);
+        half3 shallows = _ShallowWater.rgb * (half3(0.93, 1.12, 0.94) + bed * 0.48);
+        half3 stream = lerp(shallows, lerp(_ShallowWater.rgb, _DeepWater.rgb, 0.48), pool);
+        // Trace broken bands along the bank. Keep the travelling glints finer than the still shoal.
+        float ripple = CosmiNoise(positionWS * 0.87 + float3(_Time.y * 0.48, _Time.y * 0.19, -_Time.y * 0.37));
+        float lip = 1.0 - smoothstep(0.012, 0.056, abs(waterEdge - 0.73 + (ripple - 0.5) * 0.11));
+        float glint = smoothstep(0.61, 0.78, ripple + fine.g * 0.23) * smoothstep(0.43, 0.72, n.z);
+        float light = lip * 0.24 + glint * (0.09 + detail * 0.20);
+        stream += half3(0.78, 1.0, 0.96) * light * smoothstep(0.36, 0.67, n.y);
         return lerp(c, stream, water);
     }
     return c;

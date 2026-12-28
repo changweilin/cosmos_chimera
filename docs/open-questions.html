@@ -106,6 +106,24 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-53">
+  <header><a class="id" href="#VP-TERRAIN-53">VP-TERRAIN-53</a><span class="tag">溪心、淺灘與岸邊花地</span></header>
+  <p>翠綠星種子 1，四季白天，同機位各一對。沿左側溪流往上看，沙洲附近還會像土路嗎？近處淺灘和溪心能否分辨？留意春季右岸花色是否融入草坡。中段彎道仍有折角，近景溪心仍有樹。本輪未改地形或植被落點。風動與波光時序略有差異。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-53/spring-before.png"><img loading="lazy" src="roadmap/terrain-53/spring-before.png" alt="春季溪谷原版">春季・原版</a>
+    <a href="roadmap/terrain-53/spring-after.png"><img loading="lazy" src="roadmap/terrain-53/spring-after.png" alt="春季溪谷新版">春季・新版</a>
+    <a href="roadmap/terrain-53/winter-before.png"><img loading="lazy" src="roadmap/terrain-53/winter-before.png" alt="冬季溪谷原版">冬季・原版</a>
+    <a href="roadmap/terrain-53/winter-after.png"><img loading="lazy" src="roadmap/terrain-53/winter-after.png" alt="冬季溪谷新版">冬季・新版</a>
+  </div>
+  <details class="shot-fold"><summary>夏季與秋季</summary>
+    <div class="shots">
+    <a href="roadmap/terrain-53/summer-before.png"><img loading="lazy" src="roadmap/terrain-53/summer-before.png" alt="夏季溪谷原版">夏季・原版</a>
+    <a href="roadmap/terrain-53/summer-after.png"><img loading="lazy" src="roadmap/terrain-53/summer-after.png" alt="夏季溪谷新版">夏季・新版</a>
+    <a href="roadmap/terrain-53/autumn-before.png"><img loading="lazy" src="roadmap/terrain-53/autumn-before.png" alt="秋季溪谷原版">秋季・原版</a>
+    <a href="roadmap/terrain-53/autumn-after.png"><img loading="lazy" src="roadmap/terrain-53/autumn-after.png" alt="秋季溪谷新版">秋季・新版</a>
+    </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-52">
   <header><a class="id" href="#VP-TERRAIN-52">VP-TERRAIN-52</a><span class="tag">樹冠折面、林緣與山間霧帶</span></header>
   <p>翠綠星種子 1，同機位左為第 51 輪，右為第 52 輪。觀察左坡樹冠的亮面是否還有直線折痕、溪谷右側大小樹冠與低枝是否自然交錯，以及霧帶能否襯出山脊而保留岩紋。</p>
@@ -365,6 +383,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-53':[
+    R('verdict','溪心、淺灘與岸邊花地',['保留新版','需調整','偏好原版']),
+    T('picks','季節、位置與原因','例：春季右岸花色太淡，冬季上游水面太寬'),
+  ],
   'VP-TERRAIN-52':[
     R('verdict','樹冠折面、林緣與山間霧帶',['保留新版','需調整','偏好原版']),
     T('picks','視角、位置與原因','例：左坡亮面較圓，林緣過齊，主峰左側霧帶太厚'),

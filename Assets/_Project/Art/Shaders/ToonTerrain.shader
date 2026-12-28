@@ -747,7 +747,7 @@ Shader "Cosmimera/ToonTerrain"
                     float fleck = smoothstep(-0.035, 0.11, fineStroke.g * 0.72 + fineStroke.b * 0.28);
                     albedo *= 1.0 + turf * lerp(half3(-0.18, -0.12, -0.04), half3(0.16, 0.11, 0.02), fleck);
                     floorMask = CosmiFloorMask(i.positionWS);
-                    albedo = CosmiMeadowTint(albedo, i.positionWS, g, flowers * (1.0 - floorMask.y));
+                    albedo = CosmiMeadowTint(albedo, i.positionWS, g, flowers * (1.0 - floorMask.y), nNoise, fineStroke);
                     float scorch = CosmiScorchMask(i.positionWS);
                     albedo = ForestLitter(albedo, i.positionWS, g.up, saturate(turf * floorMask.y * 1.5) * (1.0 - scorch),
                         length(fwidth(i.positionWS)), floorMask.x);
