@@ -972,9 +972,10 @@ namespace Cosmimera.Bootstrap.Demo
                 // Variants 0 and 4 leave the forest floor open. Thin the fringe without adding mesh variants.
                 float density = GroveDensity(direction);
                 float roll = (hash >> 24) / 255f;
-                if (roll > 0.14f + 0.86f * density)
+                // Let side shoots spread into half-open gaps, with occasional clear trunks in the interior.
+                if (roll > 0.16f + 0.71f * density)
                     variant &= ~3;
-                else if (roll < density * 0.94f)
+                else if (roll < 0.74f * math.sqrt(density))
                     variant |= 2;
             }
             int id = (int)archetype * 32 + variant + (bare ? 2048 : 0);
@@ -1047,16 +1048,18 @@ namespace Cosmimera.Bootstrap.Demo
         {
             // Sample across cube faces in planet space. Smaller lobes break up the edge of each grove.
             // Classic noise stays continuous even on exact component ties along cube edges.
-            float cover = noise.cnoise(direction * 12f) + 0.61f * noise.cnoise(direction * 33f);
-            return math.smoothstep(-0.42f, 0.17f, cover);
+            float cover = noise.cnoise(direction * 12f) + 0.76f * noise.cnoise(direction * 41f);
+            return math.smoothstep(-0.46f, 0.24f, cover);
         }
 
         internal static float VisualGirth(in ScatterItem item)
         {
             float girth = 0.9f + ((Hash(item.CellKey) >> 8) & 0xFF) / 255f * 0.24f;
-            return item.Shape == ScatterShape.Tree && item.Health > 0
-                ? girth * TreeVisualGirthFactor(item.Age, item.Health) * math.lerp(0.91f, 1.96f, GroveDensity(item.Direction))
-                : girth;
+            if (item.Shape != ScatterShape.Tree || item.Health <= 0) return girth;
+            float density = GroveDensity(item.Direction);
+            // Vary crown spread most where neighbours compete, keeping the same profile across LOD swaps.
+            girth += (girth - 1.02f) * density * 0.72f;
+            return girth * TreeVisualGirthFactor(item.Age, item.Health) * math.lerp(0.94f, 1.95f, density);
         }
 
         // SplitMix64 finaliser: neighbouring cell keys must not pick neighbouring variants.

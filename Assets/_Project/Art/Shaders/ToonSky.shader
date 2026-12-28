@@ -263,7 +263,12 @@ Shader "Cosmimera/ToonSky"
                     float shelf = 0.048 + 0.045 * shoulder + 0.018 * crest;
                     float veil = (1.0 - smoothstep(shelf - 0.038, shelf + 0.045, farY))
                                * smoothstep(0.0, 0.038, high - farY);
-                    distant = lerp(distant, horizon, 0.64 * veil);
+                    // A broken ribbon hugs the saddles, leaving exposed rock above the denser valley air.
+                    float billow = CosmiNoise(farP * 5.6 + up * (farY * 64.0));
+                    float band = 1.0 - smoothstep(0.004, 0.023, abs(farY - shelf + 0.025 * (billow - 0.5)));
+                    float wisp = band * smoothstep(0.003, 0.029, high - farY) * smoothstep(0.24, 0.69, billow);
+                    distant = lerp(distant, horizon, 0.48 * veil);
+                    distant = lerp(distant, horizon, 0.52 * wisp);
                     sky = lerp(sky, distant, air * farMask);
                 }
                 UNITY_BRANCH if (nearMask > 0.0)
@@ -271,7 +276,8 @@ Shader "Cosmimera/ToonSky"
                     half3 foothill = lerp(horizon, blue, 0.66 + 0.34 * smoothstep(0.0, 0.1, nearY));
                     foothill += 0.68 * RidgeLight(nearP, side, up, bearing, low - nearY, nearY, spur);
                     float footMist = 1.0 - smoothstep(-0.028, 0.032 + 0.033 * spur, nearY);
-                    foothill = lerp(foothill, horizon, 0.38 * footMist);
+                    float pocket = smoothstep(0.0, 0.038, low - nearY) * (1.0 - smoothstep(0.32, 0.72, spur));
+                    foothill = lerp(foothill, horizon, footMist * (0.22 + 0.41 * pocket));
                     sky = lerp(sky, foothill, air * nearMask);
                 }
                 return sky;

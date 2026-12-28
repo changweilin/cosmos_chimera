@@ -67,6 +67,11 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly Template[][] Variants = BuildAllVariants();
         private static readonly Template[] Templates = Variants[0];
 
+        // Variants deform positions and normals but share the same paint order. Zero marks wood.
+        internal static IReadOnlyList<byte> CrownPaint(FarShape shape) =>
+            shape is FarShape.Broadleaf or FarShape.Umbrella or FarShape.Willow
+                ? Templates[(int)shape].Paint : null;
+
 
         /// <summary>Number of vertices <see cref="Append"/> adds for <paramref name="shape"/>.</summary>
         /// <remarks>Pre: shape is not None. Post: &gt; 0. Side effects: none.</remarks>
@@ -287,7 +292,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             // Three overlapping boughs share a trunk. Offset the high points across both axes.
             var broadleaf = new Template();
-            Prism(broadleaf, 0.075f, 0.047f, 0f, 0.58f, 0);
+            Prism(broadleaf, 0.075f, 0.047f, 0f, 0.58f, 0, sides: 3);
             CrownLobe(broadleaf, 0.103f, -0.068f, 0.229f, 0.48f, 1f, 0.32f);
             CrownLobe(broadleaf, -0.127f, 0.012f, 0.242f, 0.34f, 0.828f, 1.87f);
             CrownLobe(broadleaf, 0.061f, 0.166f, 0.201f, 0.24f, 0.675f, 3.6f);
@@ -318,7 +323,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             // A higher, wider canopy keeps the umbrella profile distinct.
             var umbrella = new Template();
-            Prism(umbrella, 0.075f, 0.05f, 0f, 0.8f, 0);
+            Prism(umbrella, 0.075f, 0.05f, 0f, 0.8f, 0, sides: 3);
             CrownLobe(umbrella, 0.166f, -0.115f, 0.277f, 0.56f, 1f, 0.15f);
             CrownLobe(umbrella, -0.203f, 0.012f, 0.296f, 0.47f, 0.835f, 1.82f);
             CrownLobe(umbrella, 0.077f, 0.219f, 0.245f, 0.39f, 0.731f, 3.62f);
@@ -461,25 +466,32 @@ namespace Cosmimera.Bootstrap.Demo
         // neither the hem nor the sunlit shoulder forms a horizontal band at grazing angles.
         private static void CrownLobe(Template t, float x, float z, float radius, float bottom, float top, float phase)
         {
+            // A half-step between rings breaks the radial creases without adding a third ring.
+            // Three 18-triangle lobes leave six triangles for the trunk.
+            const int sectors = 6;
+            const float step = 2f * Mathf.PI / sectors;
             int tip = t.Positions.Count;
             t.Positions.Add(new Vector3(x, top, z));
             t.Normals.Add(Vector3.up);
-            t.Paint.Add(212);
-            for (int i = 0; i < Sides; i++)
+            t.Paint.Add(187);
+            for (int i = 0; i < sectors; i++)
             {
-                float a = phase + i * (2f * Mathf.PI / Sides);
+                float a = phase + i * step;
+                float b = a + 0.5f * step;
+                var upper = new Vector3(Mathf.Cos(b), 0f, Mathf.Sin(b));
                 var ray = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 float wave = Mathf.Sin(2f * a + phase);
                 int rim = tip + 1 + i * 2;
-                int next = tip + 1 + ((i + 1) % Sides) * 2;
+                int next = tip + 1 + ((i + 1) % sectors) * 2;
                 float y = Mathf.Lerp(bottom, top, 0.12f + wave * 0.12f);
                 t.Positions.Add(new Vector3(x, y, z) + ray * (radius * (0.96f - wave * 0.08f)));
                 t.Normals.Add((ray - Vector3.up * 0.24f).normalized);
                 t.Paint.Add(26);
-                float shoulder = Mathf.Lerp(bottom, top, 0.64f - wave * 0.16f);
-                t.Positions.Add(new Vector3(x, shoulder, z) + ray * (radius * 0.65f));
-                t.Normals.Add((ray + Vector3.up * 0.82f).normalized);
-                t.Paint.Add((byte)(139 - wave * 36));
+                float roll = Mathf.Sin(2f * b + phase);
+                float shoulder = Mathf.Lerp(bottom, top, 0.73f - roll * 0.12f);
+                t.Positions.Add(new Vector3(x, shoulder, z) + upper * (radius * (0.69f + roll * 0.06f)));
+                t.Normals.Add((upper + Vector3.up * 1.14f).normalized);
+                t.Paint.Add((byte)(144 - roll * 28));
                 t.Triangles.AddRange(new[] { rim, rim + 1, next, next, rim + 1, next + 1, rim + 1, tip, next + 1 });
             }
         }
@@ -527,12 +539,12 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         // Open frustum (a cone when r1 == 0) with flat-shaded sides: a facet per side keeps the silhouette crisp.
-        private static void Prism(Template t, float r0, float r1, float y0, float y1, byte paint, Vector3 offset = default)
+        private static void Prism(Template t, float r0, float r1, float y0, float y1, byte paint, Vector3 offset = default, int sides = Sides)
         {
-            for (int s = 0; s < Sides; s++)
+            for (int s = 0; s < sides; s++)
             {
-                float a0 = s * Mathf.PI * 2f / Sides;
-                float a1 = (s + 1) * Mathf.PI * 2f / Sides;
+                float a0 = s * Mathf.PI * 2f / sides;
+                float a1 = (s + 1) * Mathf.PI * 2f / sides;
                 var d0 = new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0));
                 var d1 = new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1));
                 Vector3 b0 = d0 * r0 + Vector3.up * y0;

@@ -106,6 +106,24 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-52">
+  <header><a class="id" href="#VP-TERRAIN-52">VP-TERRAIN-52</a><span class="tag">樹冠折面、林緣與山間霧帶</span></header>
+  <p>翠綠星種子 1，同機位左為第 51 輪，右為第 52 輪。觀察左坡樹冠的亮面是否還有直線折痕、溪谷右側大小樹冠與低枝是否自然交錯，以及霧帶能否襯出山脊而保留岩紋。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-52/forest.jpg"><img src="roadmap/terrain-52/forest.jpg" alt="春季溪谷全景對照">春季全景</a>
+    <a href="roadmap/terrain-52/grove.jpg"><img src="roadmap/terrain-52/grove.jpg" alt="左坡垂柳與闊葉樹冠對照">左坡林線</a>
+    <a href="roadmap/terrain-52/middle.jpg"><img src="roadmap/terrain-52/middle.jpg" alt="溪谷右側林群與草地對照">中景林隙</a>
+    <a href="roadmap/terrain-52/ridge.jpg"><img src="roadmap/terrain-52/ridge.jpg" alt="遠山山腰與近脊的霧色對照">遠山霧層</a>
+  </div>
+  <details class="shot-fold"><summary>橫移與冬季</summary>
+    <p>固定朝向，由上到下依序為中心左側 6 公尺、中心、中心右側 6 公尺。兩輪載入的風動時序可能略有差異。</p>
+    <div class="shots">
+      <a href="roadmap/terrain-52/track.jpg"><img src="roadmap/terrain-52/track.jpg" alt="三個橫移位置的林線與山腰霧">橫移對照</a>
+      <a href="roadmap/terrain-52/winter.jpg"><img src="roadmap/terrain-52/winter.jpg" alt="冬季落葉後的山脊對照">冬季全景</a>
+    </div>
+  </details>
+</article>
+
 <article id="VP-TERRAIN-51">
   <header><a class="id" href="#VP-TERRAIN-51">VP-TERRAIN-51</a><span class="tag">左坡樹冠、林群疏密與山腰霧</span></header>
   <p>翠綠星種子 1，同機位左為第 50 輪，右為第 51 輪。看左坡樹頂能否分出高低、溪谷右側是否有成群樹冠與透光空隙，以及遠峰山腳能否和前方藍色山脊分開。</p>
@@ -347,6 +365,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-52':[
+    R('verdict','樹冠折面、林緣與山間霧帶',['保留新版','需調整','偏好原版']),
+    T('picks','視角、位置與原因','例：左坡亮面較圓，林緣過齊，主峰左側霧帶太厚'),
+  ],
   'VP-TERRAIN-51':[
     R('verdict','左坡樹冠、林群疏密與山腰霧',['保留新版','需調整','偏好原版']),
     T('picks','視角、位置與原因','例：左坡仍有平頂，右側林隙適中，山腰霧過亮'),

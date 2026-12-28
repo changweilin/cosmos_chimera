@@ -290,7 +290,7 @@ Shader "Cosmimera/ToonScenery"
                 half coverage = AlphaClip(0.5 + margin, 0.5);
                 float3 n = normalize(i.normalAndY.xyz);
                 float3 view = normalize(_WorldSpaceCameraPos - i.positionWS);
-                half accentMask = saturate(1.0 - i.color.a);
+                half accentMask = _FarFade.y > 0.0 ? 0.0 : saturate(1.0 - i.color.a);
 
                 half3 albedo = _BaseColor.rgb;
                 albedo = lerp(albedo, _Accent.rgb, accentMask * _Accent.a);
@@ -306,17 +306,29 @@ Shader "Cosmimera/ToonScenery"
                 float ribs = 1.0 - smoothstep(0.025, 0.075 + pitch, abs(frac(branch + 0.5) - 0.5));
                 albedo *= 1.0 + blade * half3(0.16, 0.12, 0.035) * ribs * (1.0 - vein);
                 // Two flat brush tones (the terrain's own painterly patches, CosmiBiome.hlsl) instead of a gradient.
-                // Far meshes already carry per-crown colour. Keep their silhouettes quiet and skip
-                // both sub-metre noise fields on the entire far material.
+                // Far tiles use the baked crown mask to keep the trunks and rock edges intact.
                 float patch = 0.5;
                 UNITY_BRANCH if (_FarFade.y < 0.5)
                     patch = CosmiNoise(i.paint.xyz * 1.9) * 0.7 + CosmiNoise(i.paint.xyz * 6.1 + 5.0) * 0.3;
                 else
                 {
                     // Metre-scale clumps break up broad highlights. Fade before they alias during a pan.
-                    float detail = 1.0 - smoothstep(0.32, 0.92, length(fwidth(i.paint.xyz)));
-                    float clump = smoothstep(0.35, 0.62, CosmiNoise(i.paint.xyz * 0.92));
+                    float footprint = length(fwidth(i.paint.xyz));
+                    float detail = 1.0 - smoothstep(0.32, 0.92, footprint);
+                    float mass = CosmiNoise(i.paint.xyz * 0.92);
+                    float clump = smoothstep(0.35, 0.62, mass);
                     albedo *= 1.0 - 0.42 * detail * smoothstep(1.5, 3.5, i.normalAndY.w) * (1.0 - clump);
+                    // Keep the gaps fixed on the tree as the eye moves. Close them below pixel resolution.
+                    UNITY_BRANCH if (i.color.a < 0.5)
+                    {
+                        float leaves = CosmiNoise(i.paint.xyz * 1.72 + 5.0);
+                        float cluster = 0.46 * mass + 0.54 * leaves;
+                        float resolved = 1.0 - smoothstep(0.28, 0.89, footprint);
+                        float edge = 1.0 - smoothstep(0.12, 0.57, abs(dot(n, view)));
+                        coverage *= AlphaClip(cluster + 0.5 - 0.39 * edge * resolved, 0.5);
+                        float lightPatch = smoothstep(0.39, 0.61, cluster);
+                        albedo *= lerp(1.0, 0.69 + 0.56 * lightPatch, resolved);
+                    }
                 }
                 albedo *= lerp(0.93, 1.06, smoothstep(0.42, 0.58, patch));
 

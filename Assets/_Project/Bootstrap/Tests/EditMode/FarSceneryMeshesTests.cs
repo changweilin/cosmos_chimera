@@ -42,6 +42,53 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(heights.Count, Is.GreaterThanOrEqualTo(5));
         }
 
+        [TestCaseSource(nameof(Shapes))]
+        public void Leaf_gaps_never_cut_wood_or_cross_a_triangle(FarShape shape)
+        {
+            var paint = FarSceneryMeshes.CrownPaint(shape);
+            if (shape is not (FarShape.Broadleaf or FarShape.Umbrella or FarShape.Willow))
+            {
+                Assert.That(paint, Is.Null);
+                return;
+            }
+            var vertices = new List<Vector3>();
+            var indices = new List<int>();
+            Append(shape, vertices, new List<Vector3>(), new List<Color32>(), new List<Vector3>(),
+                indices, Vector3.zero, Quaternion.identity, 1f);
+            Assert.That(paint.Count, Is.EqualTo(vertices.Count));
+            Assert.That(paint[vertices.FindIndex(p => p.y < 0.01f)], Is.Zero);
+            Assert.That(paint[vertices.FindIndex(p => p.y > 0.9f)], Is.Positive);
+            for (int i = 0; i < indices.Count; i += 3)
+            {
+                bool wood = paint[indices[i]] == 0;
+                Assert.That(paint[indices[i + 1]] == 0, Is.EqualTo(wood));
+                Assert.That(paint[indices[i + 2]] == 0, Is.EqualTo(wood));
+            }
+        }
+
+        [TestCase(FarShape.Broadleaf)]
+        [TestCase(FarShape.Umbrella)]
+        [TestCase(FarShape.Willow)]
+        public void Crown_highlights_turn_gradually_across_the_upper_ring(FarShape shape)
+        {
+            for (uint variant = 0; variant < 4; variant++)
+            {
+                var normals = new List<Vector3>();
+                var indices = new List<int>();
+                FarSceneryMeshes.Append(shape, new List<Vector3>(), normals, new List<Color32>(), new List<Vector3>(),
+                    indices, Vector3.zero, Quaternion.identity, Vector3.one, Color.green, Color.red, Color.blue, variant);
+                int shoulders = 0;
+                for (int i = 0; i < indices.Count; i += 3)
+                {
+                    Vector3 a = normals[indices[i]], b = normals[indices[i + 1]], c = normals[indices[i + 2]];
+                    if (Mathf.Min(a.y, b.y, c.y) < 0.5f) continue;
+                    Assert.That(Mathf.Max(Vector3.Angle(a, b), Vector3.Angle(b, c), Vector3.Angle(c, a)), Is.LessThan(55f));
+                    shoulders++;
+                }
+                Assert.That(shoulders, Is.GreaterThanOrEqualTo(12));
+            }
+        }
+
         [TestCase(FarShape.Broadleaf)]
         [TestCase(FarShape.Birch)]
         public void Far_canopy_has_a_lower_bough_opposite_the_leader(FarShape shape)

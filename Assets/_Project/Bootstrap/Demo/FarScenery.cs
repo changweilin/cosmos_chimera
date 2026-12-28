@@ -352,7 +352,7 @@ namespace Cosmimera.Bootstrap.Demo
                     int startVert = _vertices.Count;
                     FarSceneryMeshes.Append(shape, _vertices, _normals, _colors, _anchors, _triangles,
                         new Vector3(world.x, world.y, world.z), rotation, new Vector3(width, scaledSize, width), body, accent, top, h);
-                    BakeNeutralRidgeValue(startVert, _vertices.Count, world, frame, scaledSize);
+                    BakeNeutralRidgeValue(startVert, _vertices.Count, world, frame, scaledSize, FarSceneryMeshes.CrownPaint(shape));
                     var maskUv = new Vector2((i + 0.5f) / n, (face * n + j + 0.5f) / (6f * n));
                     for (int v = startVert; v < _vertices.Count; v++) _slots.Add(maskUv);
                     if (_field.HasNearModel(key) && _maskPixels[key] == 0)
@@ -464,7 +464,8 @@ namespace Cosmimera.Bootstrap.Demo
 
 
         // V20: Neutral vertical value grounding (no hardcoded daytime blue/gold bake) so night and alien skies stay true.
-        private void BakeNeutralRidgeValue(int startVert, int endVert, float3 worldRoot, in PlanetFrame frame, float scaledSize)
+        private void BakeNeutralRidgeValue(int startVert, int endVert, float3 worldRoot, in PlanetFrame frame, float scaledSize,
+            IReadOnlyList<byte> crownPaint)
         {
             float invHeight = 1f / math.max(0.25f, scaledSize * 1.15f);
             for (int v = startVert; v < endVert; v++)
@@ -474,6 +475,8 @@ namespace Cosmimera.Bootstrap.Demo
                 float h01 = math.saturate(localH * invHeight);
                 float val = math.lerp(VertexBaseGroundFactor, VertexRidgeLiftFactor, h01);
                 Color c = _colors[v];
+                // Far tiles have baked colours. Reuse their unused accent channel for the canopy mask.
+                if (crownPaint != null && crownPaint[v - startVert] != 0) c.a = 0f;
                 Color shaded = new Color(Mathf.Clamp01(c.r * val), Mathf.Clamp01(c.g * val), Mathf.Clamp01(c.b * val), c.a);
                 _colors[v] = (Color32)shaded;
             }
