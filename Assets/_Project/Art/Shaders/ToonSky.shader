@@ -237,9 +237,12 @@ Shader "Cosmimera/ToonSky"
                 float3 nearP = (up + bearing * nearDepth) * 15.0;
                 float crest = CosmiFbm2(farP);
                 float spur = CosmiFbm2(nearP);
-                float rock = abs(CosmiNoise(farP * 9.7) - 0.5);
-                float high = 0.044 + 0.18 * crest * crest - 0.052 * rock;
-                float low = -0.008 + 0.15 * spur - 0.033 * abs(CosmiNoise(nearP * 8.1) - 0.5);
+                // Broad saddles carry the skyline. Reserve small fractures for exposed summits.
+                float shoulder = CosmiNoise(farP * 3.2);
+                float rock = abs(CosmiNoise(farP * 10.4) - 0.5);
+                float high = 0.015 + 0.194 * crest * crest + 0.039 * shoulder
+                    - (0.016 + 0.034 * smoothstep(0.48, 0.82, crest)) * rock;
+                float low = -0.021 + 0.155 * spur - 0.028 * abs(CosmiNoise(nearP * 5.2) - 0.5);
                 float air = smoothstep(0.55, 0.94, ratio)
                           * (1.0 - saturate(_CosmiVolTint.a)) * _CosmiSkyHorizon.a;
                 float3 side = cross(up, bearing);

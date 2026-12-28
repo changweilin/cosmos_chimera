@@ -142,6 +142,9 @@ namespace Cosmimera.Bootstrap.Demo
                     c.r *= 0.62f + 0.61f * tier;
                     c.g *= 0.72f + 0.41f * tier;
                     c.b += 0.052f * (1f - tier);
+                    // Leave headroom for the sky wash that follows toon lighting on the far layer.
+                    if (shape is FarShape.Broadleaf or FarShape.Umbrella or FarShape.Birch)
+                        c *= 0.54f + 0.16f * tier;
                 }
                 c.a = 1f;
                 colors.Add(c);
@@ -282,23 +285,12 @@ namespace Cosmimera.Bootstrap.Demo
             all[(int)FarShape.Conifer] = conifer;
 
 
-            // Sturdy trunk and split crown (46 triangles).
+            // Three overlapping boughs share a trunk. Offset the high points across both axes.
             var broadleaf = new Template();
-            Prism(broadleaf, 0.085f, 0.06f, 0f, 0.5f, 0);
-            ScallopedTier(broadleaf, 0.292f, 0.22f, 0.40f, 0.67f, 0f, 0.18f, 24, 96);
-            // Stagger the shoulders so the crown reads as spreading branches even at a few pixels.
-            ScallopedTier(broadleaf, 0.26f, 0.16f, 0.60f, 0.86f, Mathf.PI / 6f, 0.16f, 96, 175,
-                new Vector3(-0.045f, 0f, 0.035f));
-            // Unequal overlapping lobes split the skyline without opening a gap above the trunk.
-            ScallopedTier(broadleaf, 0.18f, 0f, 0.76f, 1.00f, 0.4f * Mathf.PI / 6f, 0.15f, 156, 232,
-                new Vector3(0.109f, 0f, -0.041f));
-            ScallopedTier(broadleaf, 0.147f, 0f, 0.71f, 0.925f, Mathf.PI / 6f, 0.14f, 124, 205,
-                new Vector3(-0.076f, 0f, 0.031f));
-            // A low sunlit bough breaks the skirt on the opposite side from the leader.
-            ScallopedTier(broadleaf, 0.215f, 0f, 0.46f, 0.715f, 0.37f, 0.17f, 36, 185,
-                new Vector3(-0.080f, 0f, -0.057f));
-            ScallopedTier(broadleaf, 0.17f, 0f, 0.26f, 0.55f, 0.26f, 0.16f, 12, 120,
-                new Vector3(0.094f, 0f, 0.022f));
+            Prism(broadleaf, 0.075f, 0.047f, 0f, 0.58f, 0);
+            CrownLobe(broadleaf, 0.075f, -0.041f, 0.287f, 0.49f, 1f, 0.32f);
+            CrownLobe(broadleaf, -0.097f, 0.027f, 0.277f, 0.38f, 0.883f, 1.87f);
+            CrownLobe(broadleaf, 0.044f, 0.107f, 0.261f, 0.26f, 0.716f, 3.6f);
             all[(int)FarShape.Broadleaf] = broadleaf;
 
             // Two scalloped open tiers + 8 jagged drooping leaf-curtain fronds (40 tris <= 60, no solid dome blob).
@@ -323,15 +315,12 @@ namespace Cosmimera.Bootstrap.Demo
             all[(int)FarShape.Willow] = willow;
 
 
-            // Sturdy trunk and layered horizontal leaf pads (46 triangles).
+            // A higher, wider canopy keeps the umbrella profile distinct.
             var umbrella = new Template();
             Prism(umbrella, 0.075f, 0.05f, 0f, 0.8f, 0);
-            ScallopedTier(umbrella, 0.41f, 0.34f, 0.72f, 0.83f, 0f, 0.22f, 40, 110);
-            ScallopedTier(umbrella, 0.36f, 0.23f, 0.82f, 0.93f, Mathf.PI / 6f, 0.23f, 110, 185);
-            ScallopedTier(umbrella, 0.24f, 0f, 0.89f, 1.00f, 0.4f * Mathf.PI / 6f, 0.20f, 168, 236,
-                new Vector3(-0.11f, 0f, 0.04f));
-            ScallopedTier(umbrella, 0.19f, 0f, 0.85f, 0.96f, Mathf.PI / 6f, 0.18f, 145, 216,
-                new Vector3(0.092f, 0f, -0.03f));
+            CrownLobe(umbrella, 0.085f, -0.051f, 0.397f, 0.69f, 1f, 0.15f);
+            CrownLobe(umbrella, -0.113f, 0.046f, 0.389f, 0.62f, 0.935f, 1.82f);
+            CrownLobe(umbrella, 0.066f, 0.132f, 0.377f, 0.57f, 0.862f, 3.62f);
             all[(int)FarShape.Umbrella] = umbrella;
 
 
@@ -466,6 +455,33 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+
+        // Shared shoulder vertices blend the lighting across faces. Stagger the rings so
+        // neither the hem nor the sunlit shoulder forms a horizontal band at grazing angles.
+        private static void CrownLobe(Template t, float x, float z, float radius, float bottom, float top, float phase)
+        {
+            int tip = t.Positions.Count;
+            t.Positions.Add(new Vector3(x, top, z));
+            t.Normals.Add(Vector3.up);
+            t.Paint.Add(212);
+            for (int i = 0; i < Sides; i++)
+            {
+                float a = phase + i * (2f * Mathf.PI / Sides);
+                var ray = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                float wave = Mathf.Sin(2f * a + phase);
+                int rim = tip + 1 + i * 2;
+                int next = tip + 1 + ((i + 1) % Sides) * 2;
+                float y = Mathf.Lerp(bottom, top, 0.12f + wave * 0.12f);
+                t.Positions.Add(new Vector3(x, y, z) + ray * (radius * (0.96f - wave * 0.08f)));
+                t.Normals.Add((ray - Vector3.up * 0.24f).normalized);
+                t.Paint.Add(26);
+                float shoulder = Mathf.Lerp(bottom, top, 0.74f - wave * 0.11f);
+                t.Positions.Add(new Vector3(x, shoulder, z) + ray * (radius * 0.76f));
+                t.Normals.Add((ray + Vector3.up * 0.82f).normalized);
+                t.Paint.Add((byte)(139 - wave * 36));
+                t.Triangles.AddRange(new[] { rim, rim + 1, next, next, rim + 1, next + 1, rim + 1, tip, next + 1 });
+            }
+        }
 
         // Axis-centered open frustum/cone with alternating radial lobes so crowns stay scalloped and outward-facing.
         private static void ScallopedTier(Template t, float r0, float r1, float y0, float y1, float phase,

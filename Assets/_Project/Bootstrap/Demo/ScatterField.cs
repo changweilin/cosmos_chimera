@@ -972,9 +972,9 @@ namespace Cosmimera.Bootstrap.Demo
                 // Variants 0 and 4 leave the forest floor open. Thin the fringe without adding mesh variants.
                 float density = GroveDensity(direction);
                 float roll = (hash >> 24) / 255f;
-                if (roll > 0.18f + 0.82f * density)
+                if (roll > 0.18f + 0.82f * math.sqrt(density))
                     variant &= ~3;
-                else if (roll < density * density * 0.85f)
+                else if (roll < density * 0.94f)
                     variant |= 2;
             }
             int id = (int)archetype * 32 + variant + (bare ? 2048 : 0);
@@ -1055,7 +1055,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             float girth = 0.9f + ((Hash(item.CellKey) >> 8) & 0xFF) / 255f * 0.24f;
             return item.Shape == ScatterShape.Tree && item.Health > 0
-                ? girth * TreeVisualGirthFactor(item.Age, item.Health) * math.lerp(0.82f, 1.62f, GroveDensity(item.Direction))
+                ? girth * TreeVisualGirthFactor(item.Age, item.Health) * math.lerp(0.82f, 1.94f, math.sqrt(GroveDensity(item.Direction)))
                 : girth;
         }
 

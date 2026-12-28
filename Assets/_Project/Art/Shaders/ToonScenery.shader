@@ -272,6 +272,7 @@ Shader "Cosmimera/ToonScenery"
                     float range = distance(anchor, _WorldSpaceCameraPos);
                     // Share a cool understory across neighbouring silhouettes. Keep exposed tips clear.
                     float height = dot(ws - anchor, SafeNormalize(anchor - _CosmiPlanet.xyz));
+                    o.normalAndY.w = height;
                     float grove = CosmiNoise(anchor * 0.055);
                     float shelter = 1.0 - smoothstep(0.6, 2.5 + grove * 5.0, height);
                     float daylight = _CosmiSkyHorizon.a * saturate(_CosmiSunDisc.a) * (1.0 - _CosmiSeason.w * 0.65);
@@ -310,6 +311,13 @@ Shader "Cosmimera/ToonScenery"
                 float patch = 0.5;
                 UNITY_BRANCH if (_FarFade.y < 0.5)
                     patch = CosmiNoise(i.paint.xyz * 1.9) * 0.7 + CosmiNoise(i.paint.xyz * 6.1 + 5.0) * 0.3;
+                else
+                {
+                    // Metre-scale clumps break up broad highlights. Fade before they alias during a pan.
+                    float detail = 1.0 - smoothstep(0.32, 0.92, length(fwidth(i.paint.xyz)));
+                    float clump = smoothstep(0.35, 0.62, CosmiNoise(i.paint.xyz * 0.92));
+                    albedo *= 1.0 - 0.42 * detail * smoothstep(1.5, 3.5, i.normalAndY.w) * (1.0 - clump);
+                }
                 albedo *= lerp(0.93, 1.06, smoothstep(0.42, 0.58, patch));
 
                 // V09: Vertical object-space bark grain so trunk striations never swim during rotation or wind sway.

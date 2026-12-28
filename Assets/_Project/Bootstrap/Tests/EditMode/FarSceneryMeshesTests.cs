@@ -23,6 +23,25 @@ namespace Cosmimera.Bootstrap.Tests
             FarSceneryMeshes.Append(shape, v, n, c, a, t, origin, rotation, Vector3.one * size, Color.green, Color.red, Color.blue);
 
         [TestCase(FarShape.Broadleaf)]
+        [TestCase(FarShape.Umbrella)]
+        public void Spreading_crowns_have_staggered_shoulders_with_shared_normals(FarShape shape)
+        {
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var indices = new List<int>();
+            Append(shape, vertices, normals, new List<Color32>(), new List<Vector3>(),
+                indices, Vector3.zero, Quaternion.identity, 1f);
+            var heights = new HashSet<int>();
+            for (int i = 0; i < vertices.Count; i++)
+            {
+                if (vertices[i].y < 0.6f || normals[i].y <= 0f || normals[i].y >= 0.99f) continue;
+                if (indices.FindAll(index => index == i).Count >= 3)
+                    heights.Add(Mathf.RoundToInt(vertices[i].y * 100f));
+            }
+            Assert.That(heights.Count, Is.GreaterThanOrEqualTo(5));
+        }
+
+        [TestCase(FarShape.Broadleaf)]
         [TestCase(FarShape.Birch)]
         public void Far_canopy_has_a_lower_bough_opposite_the_leader(FarShape shape)
         {
