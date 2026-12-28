@@ -972,7 +972,7 @@ namespace Cosmimera.Bootstrap.Demo
                 // Variants 0 and 4 leave the forest floor open. Thin the fringe without adding mesh variants.
                 float density = GroveDensity(direction);
                 float roll = (hash >> 24) / 255f;
-                if (roll > 0.18f + 0.82f * math.sqrt(density))
+                if (roll > 0.14f + 0.86f * density)
                     variant &= ~3;
                 else if (roll < density * 0.94f)
                     variant |= 2;
@@ -1047,15 +1047,15 @@ namespace Cosmimera.Bootstrap.Demo
         {
             // Sample across cube faces in planet space. Smaller lobes break up the edge of each grove.
             // Classic noise stays continuous even on exact component ties along cube edges.
-            float cover = noise.cnoise(direction * 12f) + 0.42f * noise.cnoise(direction * 33f);
-            return math.smoothstep(-0.48f, 0.34f, cover);
+            float cover = noise.cnoise(direction * 12f) + 0.61f * noise.cnoise(direction * 33f);
+            return math.smoothstep(-0.42f, 0.17f, cover);
         }
 
         internal static float VisualGirth(in ScatterItem item)
         {
             float girth = 0.9f + ((Hash(item.CellKey) >> 8) & 0xFF) / 255f * 0.24f;
             return item.Shape == ScatterShape.Tree && item.Health > 0
-                ? girth * TreeVisualGirthFactor(item.Age, item.Health) * math.lerp(0.82f, 1.94f, math.sqrt(GroveDensity(item.Direction)))
+                ? girth * TreeVisualGirthFactor(item.Age, item.Health) * math.lerp(0.91f, 1.96f, GroveDensity(item.Direction))
                 : girth;
         }
 

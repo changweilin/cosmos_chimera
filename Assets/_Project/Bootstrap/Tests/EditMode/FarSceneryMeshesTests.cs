@@ -24,6 +24,7 @@ namespace Cosmimera.Bootstrap.Tests
 
         [TestCase(FarShape.Broadleaf)]
         [TestCase(FarShape.Umbrella)]
+        [TestCase(FarShape.Willow)]
         public void Spreading_crowns_have_staggered_shoulders_with_shared_normals(FarShape shape)
         {
             var vertices = new List<Vector3>();
@@ -209,6 +210,13 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(face.magnitude, Is.GreaterThan(1e-6f), "no degenerate triangle");
                 // Unity's front face is clockwise: its normal must point away from the shape's own axis.
                 Vector3 centre = (p0 + p1 + p2) / 3f;
+                // Each crown lobe has its own axis. Its inner faces point towards the trunk.
+                if (shape is FarShape.Broadleaf or FarShape.Umbrella or FarShape.Willow)
+                {
+                    Vector3 localNormal = n[t[k]] + n[t[k + 1]] + n[t[k + 2]];
+                    Assert.That(Vector3.Dot(face.normalized, localNormal.normalized), Is.Positive, shape + " triangle " + k / 3);
+                    continue;
+                }
                 // A fork's tip is off-axis. Its two base vertices define the outward direction.
                 if (shape is FarShape.Snag or FarShape.BareBroadleaf or FarShape.BareBirch or FarShape.BareWillow)
                 {

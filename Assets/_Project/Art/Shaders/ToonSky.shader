@@ -259,12 +259,19 @@ Shader "Cosmimera/ToonSky"
                 {
                     half3 distant = lerp(horizon, blue, 0.36 + 0.26 * smoothstep(0.01, 0.12, farY));
                     distant += RidgeLight(farP, side, up, bearing, high - farY, farY, rock);
+                    // Anchor the mist to each range so it follows the rock through camera parallax.
+                    float shelf = 0.048 + 0.045 * shoulder + 0.018 * crest;
+                    float veil = (1.0 - smoothstep(shelf - 0.038, shelf + 0.045, farY))
+                               * smoothstep(0.0, 0.038, high - farY);
+                    distant = lerp(distant, horizon, 0.64 * veil);
                     sky = lerp(sky, distant, air * farMask);
                 }
                 UNITY_BRANCH if (nearMask > 0.0)
                 {
                     half3 foothill = lerp(horizon, blue, 0.66 + 0.34 * smoothstep(0.0, 0.1, nearY));
                     foothill += 0.68 * RidgeLight(nearP, side, up, bearing, low - nearY, nearY, spur);
+                    float footMist = 1.0 - smoothstep(-0.028, 0.032 + 0.033 * spur, nearY);
+                    foothill = lerp(foothill, horizon, 0.38 * footMist);
                     sky = lerp(sky, foothill, air * nearMask);
                 }
                 return sky;

@@ -288,22 +288,23 @@ namespace Cosmimera.Bootstrap.Demo
             // Three overlapping boughs share a trunk. Offset the high points across both axes.
             var broadleaf = new Template();
             Prism(broadleaf, 0.075f, 0.047f, 0f, 0.58f, 0);
-            CrownLobe(broadleaf, 0.075f, -0.041f, 0.287f, 0.49f, 1f, 0.32f);
-            CrownLobe(broadleaf, -0.097f, 0.027f, 0.277f, 0.38f, 0.883f, 1.87f);
-            CrownLobe(broadleaf, 0.044f, 0.107f, 0.261f, 0.26f, 0.716f, 3.6f);
+            CrownLobe(broadleaf, 0.103f, -0.068f, 0.229f, 0.48f, 1f, 0.32f);
+            CrownLobe(broadleaf, -0.127f, 0.012f, 0.242f, 0.34f, 0.828f, 1.87f);
+            CrownLobe(broadleaf, 0.061f, 0.166f, 0.201f, 0.24f, 0.675f, 3.6f);
             all[(int)FarShape.Broadleaf] = broadleaf;
 
-            // Two scalloped open tiers + 8 jagged drooping leaf-curtain fronds (40 tris <= 60, no solid dome blob).
+            // Offset the two fans above the hanging curtains so the willow reads against the sky.
             var willow = new Template();
             Prism(willow, 0.079f, 0.05f, 0f, 0.59f, 0);
-            ScallopedTier(willow, 0.43f, 0.34f, 0.50f, 0.72f, 0f, 0.25f, 45, 118);
-            ScallopedTier(willow, 0.33f, 0f, 0.70f, 0.90f, Mathf.PI / 6f, 0.24f, 118, 210);
+            CrownLobe(willow, 0.117f, -0.041f, 0.345f, 0.43f, 0.94f, 0.28f);
+            CrownLobe(willow, -0.147f, 0.052f, 0.328f, 0.36f, 0.79f, 1.61f);
             for (int i = 0; i < 8; i++)
             {
                 float angle = i * (Mathf.PI / 4f);
                 var ray = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
                 var side = new Vector3(-ray.z, 0f, ray.x);
-                Vector3 shoulder = ray * 0.38f + new Vector3(0f, 0.66f, 0f);
+                Vector3 shoulder = ray * (0.29f + 0.08f * Mathf.Abs(ray.x))
+                    + new Vector3(0f, 0.54f + 0.072f * ray.x, 0f);
                 int first = willow.Positions.Count;
                 willow.Positions.Add(shoulder - side * 0.11f);
                 willow.Positions.Add(shoulder + side * 0.11f);
@@ -318,9 +319,9 @@ namespace Cosmimera.Bootstrap.Demo
             // A higher, wider canopy keeps the umbrella profile distinct.
             var umbrella = new Template();
             Prism(umbrella, 0.075f, 0.05f, 0f, 0.8f, 0);
-            CrownLobe(umbrella, 0.121f, -0.082f, 0.348f, 0.63f, 1f, 0.15f);
-            CrownLobe(umbrella, -0.131f, 0.032f, 0.37f, 0.56f, 0.892f, 1.82f);
-            CrownLobe(umbrella, 0.064f, 0.145f, 0.343f, 0.47f, 0.796f, 3.62f);
+            CrownLobe(umbrella, 0.166f, -0.115f, 0.277f, 0.56f, 1f, 0.15f);
+            CrownLobe(umbrella, -0.203f, 0.012f, 0.296f, 0.47f, 0.835f, 1.82f);
+            CrownLobe(umbrella, 0.077f, 0.219f, 0.245f, 0.39f, 0.731f, 3.62f);
             all[(int)FarShape.Umbrella] = umbrella;
 
 
@@ -475,8 +476,8 @@ namespace Cosmimera.Bootstrap.Demo
                 t.Positions.Add(new Vector3(x, y, z) + ray * (radius * (0.96f - wave * 0.08f)));
                 t.Normals.Add((ray - Vector3.up * 0.24f).normalized);
                 t.Paint.Add(26);
-                float shoulder = Mathf.Lerp(bottom, top, 0.74f - wave * 0.11f);
-                t.Positions.Add(new Vector3(x, shoulder, z) + ray * (radius * 0.76f));
+                float shoulder = Mathf.Lerp(bottom, top, 0.64f - wave * 0.16f);
+                t.Positions.Add(new Vector3(x, shoulder, z) + ray * (radius * 0.65f));
                 t.Normals.Add((ray + Vector3.up * 0.82f).normalized);
                 t.Paint.Add((byte)(139 - wave * 36));
                 t.Triangles.AddRange(new[] { rim, rim + 1, next, next, rim + 1, next + 1, rim + 1, tip, next + 1 });
