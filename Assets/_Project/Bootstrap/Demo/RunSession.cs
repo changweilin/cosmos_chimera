@@ -1300,7 +1300,7 @@ namespace Cosmimera.Bootstrap.Demo
                     TemplatePlanner.ScatterGeologyAt(templates, geologies, baseGeology),
                     TemplatePlanner.SubstrateAt(templates, setup.Seed, setup.PlanetType.Id, config.Radius,
                         surface.GroundAltitude, geothermal: null, surfaceFeatures: _surfaceFeatureLayout),
-                    d => TemplatePlanner.IsNearIceDomeCenter(templates, d))
+                    d => TemplatePlanner.IsNearIceDomeCenter(templates, d), templates.View.RiverCoverage, groupWildTrees: true)
                 : new ScatterPlanner(config, setup.Seed, setup.PlanetType.Id, surface.GroundAltitude, isSea,
                     isOpenGround, terrainProfile.ScatterDensity);
             List<FieldSpecimen> field = null;

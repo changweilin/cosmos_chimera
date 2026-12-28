@@ -11,7 +11,7 @@ namespace Cosmimera.Planet.Model
 {
     /// <summary>
     /// Interleaved leaf-mesh vertex: planet-local position (relative to PlanetConfig.Center), normal, and the river mask
-    /// (TemplateView.River, UV0.x) the terrain shader paints riverbeds with.
+    /// (TemplateView.RiverCoverage, UV0.x) the terrain shader paints riverbeds with.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     internal struct ChunkVertex
@@ -95,7 +95,7 @@ namespace Cosmimera.Planet.Model
         /// <remarks>
         /// Pre: as the other overloads; walls default (none) or a live PlanetWalls.View.
         /// Post: positions use templates.Apply(dir, noise) + walls.Height(dir); with default walls identical to the
-        ///       template overload. River = templates.River(dir) (0 without templates).
+        ///       template overload. River = templates.RiverCoverage(dir) (0 without templates).
         /// Side effects: writes vertices. Burst-compatible.
         /// </remarks>
         public void Build(NativeArray<ChunkVertex> vertices, in TemplateView templates, in WallView walls,

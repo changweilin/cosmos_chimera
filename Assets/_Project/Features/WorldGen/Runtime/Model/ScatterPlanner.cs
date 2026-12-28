@@ -305,10 +305,11 @@ namespace Cosmimera.WorldGen
         ///       become snags; every item gains Age/Health; positions and other picks as in 5;
         ///       7 = latitude/altitude climate flora;
         ///       8 = P3-25-S1/S2: plantations filter direct landform trees/logs to the stand's single species &amp; age,
-        ///       and Log BlockRadiusM raised from 0.3S to 0.4S to match ScatterField's CapsuleCollider half-length.
+        ///       and Log BlockRadiusM raised from 0.3S to 0.4S to match ScatterField's CapsuleCollider half-length;
+        ///       9 = river-aware vegetation and wild tree groups, with unchanged random draws.
         /// Side effects: none.
         /// </remarks>
-        public const int GeneratorVersion = 8;
+        public const int GeneratorVersion = 9;
 
         /// <summary>Mean tree health (0–1000) outside secondary stands.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
@@ -383,6 +384,8 @@ namespace Cosmimera.WorldGen
         private readonly Func<float3, uint, Geology> _geologyAt;
         private readonly Func<float3, SurfaceSubstrateKind> _substrateAt;
         private readonly Func<float3, bool> _isInteriorIceDome;
+        private readonly Func<float3, float> _riverCoverage;
+        private readonly bool _groupWildTrees;
         private readonly string _planetTypeId;
         private readonly float _maxCanopyBlockRadiusM;
         private readonly float _maxCanopyBlockingRadiusM;
@@ -505,20 +508,26 @@ namespace Cosmimera.WorldGen
 
         /// <summary>Creates the planner with density, biome, bedrock, and optional P3-43..48 micro-substrate filtering.</summary>
         /// <remarks>
-        /// Pre: as the geology constructor; substrateAt and isInteriorIceDome may be null (behaves identically to v8).
+        /// Pre: as the geology constructor; optional riverCoverage returns deterministic [0,1] for unit directions.
+        ///       Null substrateAt, isInteriorIceDome or riverCoverage disables the respective filter.
         /// Post: when substrateAt is non-null, every placed candidate is gated by <see cref="GeneralLandformRules.EvaluateScatterPlacement"/>
         ///       (keeping ice_field/glacier ice strictly vegetation-free, fresh lava bare, salt crust/sea ice sterile,
         ///       and basalt_terrace flora restricted to rock crevices), and ice spires thin inside dome centres.
+        ///       With riverCoverage, terrestrial plants thin at the bank and leave the channel clear.
+        ///       groupWildTrees varies wild canopy density in grassland, forest and river valleys.
         /// Side effects: none.
         /// </remarks>
         public ScatterPlanner(in PlanetConfig config, ulong seed, string planetTypeId, Func<float3, float> groundAltitude,
             Func<float3, bool> isSea, Func<float3, bool> isClear, Func<float3, float> placeChanceAt,
             Func<float3, uint, int> biomeAt, Func<float3, uint, Geology> geologyAt,
-            Func<float3, SurfaceSubstrateKind> substrateAt, Func<float3, bool> isInteriorIceDome = null)
+            Func<float3, SurfaceSubstrateKind> substrateAt, Func<float3, bool> isInteriorIceDome = null,
+            Func<float3, float> riverCoverage = null, bool groupWildTrees = false)
             : this(config, seed, planetTypeId, groundAltitude, isSea, isClear, placeChanceAt, biomeAt, geologyAt)
         {
             _substrateAt = substrateAt;
             _isInteriorIceDome = isInteriorIceDome;
+            _riverCoverage = riverCoverage;
+            _groupWildTrees = groupWildTrees;
         }
 
         /// <summary>The species this planner picks from (ScatterBiomes.KindsFor): canopy species, then understory species.</summary>
@@ -852,7 +861,11 @@ namespace Cosmimera.WorldGen
                 chance = math.min(1f, chance * ScatterBiomes.DensityBoost(forest));
             }
 
-            if (placeRoll > chance)
+            // The tree slot can resolve to fallen wood. Delay the density decision until its shape is known.
+            bool group = _groupWildTrees && forest != ForestType.Plantation &&
+                ScatterBiomes.BiomeIds[biome] is "grassland" or "forest" or "river_valley";
+            const float denseBoost = 1.36f;
+            if (placeRoll > chance * (group ? denseBoost : 1f))
             {
                 return false;
             }
@@ -917,6 +930,10 @@ namespace Cosmimera.WorldGen
             }
 
             ScatterKind kind = _kinds[kindIndex];
+            if (group && kind.Shape == ScatterShape.Tree)
+                chance *= math.lerp(0.42f, denseBoost, ScatterBiomes.GroveDensity(dir));
+            if (placeRoll > chance) return false;
+            if (!FitsRiverBank(key, kind, dir)) return false;
             if (_substrateAt != null && !PassesLandformSubstrate(biome, kind, dir, alt, slopeVal, kindRoll))
             {
                 return false;
@@ -984,6 +1001,7 @@ namespace Cosmimera.WorldGen
             // Resolved after every draw: the habitat reads the altitude, and the stream must not depend on it.
             int kindIndex = ScatterBiomes.PickUnderstory(biome, roll, alt >= HighlandFractionOfRadius * _config.Radius);
             ScatterKind kind = _kinds[kindIndex];
+            if (!FitsRiverBank(key, kind, dir)) return false;
             if (_substrateAt != null && !PassesLandformSubstrate(biome, kind, dir, alt, slopeVal, roll))
             {
                 return false;
@@ -992,6 +1010,20 @@ namespace Cosmimera.WorldGen
             item = new ScatterItem(key, kindIndex, kind.Shape, dir, alt, math.lerp(kind.MinSizeM, kind.MaxSizeM, sizeT),
                 yaw, kind.SubstanceId);
             return !TouchesCanopy(item);
+        }
+
+        private bool FitsRiverBank(long key, in ScatterKind kind, float3 dir)
+        {
+            if (_riverCoverage == null || MapCandidateKind(kind) == ScatterCandidateKind.MineralOrRock) return true;
+            float cover = _riverCoverage(dir);
+            Contract.Requires(math.isfinite(cover) && cover >= 0f && cover <= 1f, "riverCoverage must return [0, 1]");
+            if (cover <= 0f) return true;
+
+            // Keyed thinning keeps the bank irregular without advancing either layer's random stream.
+            float jitter = (Mix((ulong)key ^ _seed) & 255u) / 255f;
+            if (kind.Id is "reed" or "mangrove") return cover < 0.42f + jitter * 0.12f;
+            float margin = kind.Shape is ScatterShape.Tree or ScatterShape.Log ? 0.06f : 0.16f;
+            return cover < margin + jitter * 0.19f;
         }
 
         private bool PassesLandformSubstrate(int biome, in ScatterKind kind, float3 dir, float alt, float slope, uint roll)

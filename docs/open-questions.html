@@ -106,6 +106,24 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-54">
+  <header><a class="id" href="#VP-TERRAIN-54">VP-TERRAIN-54</a><span class="tag">河岸曲線、溪心與林隙</span></header>
+  <p>翠綠星種子 1，四季白天，同機位依序為第 53 輪與第 54 輪。從近景往上游看，左側河彎是否自然、溪心是否清楚？比較右坡樹群和草地空隙，留意春季左岸伸向水面的枝葉與冬季重複的裸枝輪廓。風動與波光時序略有差異。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-54/spring-before.png"><img loading="lazy" src="roadmap/terrain-54/spring-before.png" alt="春季溪谷第 53 輪">春季・第 53 輪</a>
+    <a href="roadmap/terrain-54/spring-after.png"><img loading="lazy" src="roadmap/terrain-54/spring-after.png" alt="春季溪谷第 54 輪">春季・第 54 輪</a>
+    <a href="roadmap/terrain-54/winter-before.png"><img loading="lazy" src="roadmap/terrain-54/winter-before.png" alt="冬季溪谷第 53 輪">冬季・第 53 輪</a>
+    <a href="roadmap/terrain-54/winter-after.png"><img loading="lazy" src="roadmap/terrain-54/winter-after.png" alt="冬季溪谷第 54 輪">冬季・第 54 輪</a>
+  </div>
+  <details class="shot-fold"><summary>夏季與秋季</summary>
+    <div class="shots">
+    <a href="roadmap/terrain-54/summer-before.png"><img loading="lazy" src="roadmap/terrain-54/summer-before.png" alt="夏季溪谷第 53 輪">夏季・第 53 輪</a>
+    <a href="roadmap/terrain-54/summer-after.png"><img loading="lazy" src="roadmap/terrain-54/summer-after.png" alt="夏季溪谷第 54 輪">夏季・第 54 輪</a>
+    <a href="roadmap/terrain-54/autumn-before.png"><img loading="lazy" src="roadmap/terrain-54/autumn-before.png" alt="秋季溪谷第 53 輪">秋季・第 53 輪</a>
+    <a href="roadmap/terrain-54/autumn-after.png"><img loading="lazy" src="roadmap/terrain-54/autumn-after.png" alt="秋季溪谷第 54 輪">秋季・第 54 輪</a>
+    </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-53">
   <header><a class="id" href="#VP-TERRAIN-53">VP-TERRAIN-53</a><span class="tag">溪心、淺灘與岸邊花地</span></header>
   <p>翠綠星種子 1，四季白天，同機位各一對。沿左側溪流往上看，沙洲附近還會像土路嗎？近處淺灘和溪心能否分辨？留意春季右岸花色是否融入草坡。中段彎道仍有折角，近景溪心仍有樹。本輪未改地形或植被落點。風動與波光時序略有差異。</p>
@@ -383,6 +401,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-54':[
+    R('verdict','河岸曲線、溪心與林隙',['保留第 54 輪','需調整','偏好第 53 輪']),
+    T('picks','季節、位置與原因','例：春季左岸太整齊，冬季右坡林隙太大'),
+  ],
   'VP-TERRAIN-53':[
     R('verdict','溪心、淺灘與岸邊花地',['保留新版','需調整','偏好原版']),
     T('picks','季節、位置與原因','例：春季右岸花色太淡，冬季上游水面太寬'),

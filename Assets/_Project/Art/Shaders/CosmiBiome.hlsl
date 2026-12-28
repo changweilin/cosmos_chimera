@@ -349,7 +349,7 @@ float CosmiPebbles(float3 p, out float id)
 }
 
 // P1-18 riverbed (planet-world.md#河床): paints the channel the landform stamps carve. `river` is the stamp river
-// mask (TemplateView.River): 1 on the centre line, 0 one grid cell out. From the bank inward: damp, darker soil;
+// mask (TemplateView.RiverCoverage), filtered before chunk sampling. From the bank inward: damp, darker soil;
 // a bed of rounded pebbles with pale sand bars where the low noise swells; and a thin sheet of moving water along
 // the centre. Painted, not simulated: the channel holds no water volume, so walking it is unchanged.
 half3 CosmiRiverbed(half3 c, float3 positionWS, CosmiGround g, float river, float3 n, float3 fine)
@@ -363,7 +363,7 @@ half3 CosmiRiverbed(half3 c, float3 positionWS, CosmiGround g, float river, floa
 
     // Jittered so the stream, the sand and the wet line wander instead of following the mask's grid.
     float detail = 1.0 - smoothstep(30.0, 85.0, distance(positionWS, _WorldSpaceCameraPos));
-    float r = saturate(river + (n.y - 0.5) * 0.21 + fine.r * 0.12 * detail);
+    float r = saturate(smoothstep(0.08, 0.84, river) + (n.y - 0.5) * 0.16 + fine.r * 0.10 * detail);
 
     float wet = smoothstep(0.04, 0.3, r);
     half3 loam = lerp(_Rock.rgb, _Shore.rgb, 0.22 + n.y * 0.21);

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
+using Unity.Mathematics;
 
 namespace Cosmimera.WorldGen
 {
@@ -48,6 +49,15 @@ namespace Cosmimera.WorldGen
         /// <summary>Returned by <see cref="PickCanopy"/> when the landform's tree slot was picked.</summary>
         /// <remarks>Pre: none. Post: constant, never a valid species index. Side effects: none.</remarks>
         public const int TreeSlot = -1;
+
+        /// <summary>Continuous grove cover shared by wild tree placement and crown shape.</summary>
+        /// <remarks>Pre: unit planet direction. Post: deterministic [0,1] across cube faces. Side effects: none.</remarks>
+        public static float GroveDensity(float3 direction)
+        {
+            // Smaller lobes break up each grove without a seam at cube-face ties.
+            float cover = noise.cnoise(direction * 12f) + 0.76f * noise.cnoise(direction * 41f);
+            return math.smoothstep(-0.46f, 0.24f, cover);
+        }
 
         private const string DefaultType = "verdant_planet";
         private const string DefaultBiome = "grassland";

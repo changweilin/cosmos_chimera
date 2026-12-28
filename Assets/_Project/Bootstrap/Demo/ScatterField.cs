@@ -1044,13 +1044,7 @@ namespace Cosmimera.Bootstrap.Demo
             return m;
         }
 
-        internal static float GroveDensity(float3 direction)
-        {
-            // Sample across cube faces in planet space. Smaller lobes break up the edge of each grove.
-            // Classic noise stays continuous even on exact component ties along cube edges.
-            float cover = noise.cnoise(direction * 12f) + 0.76f * noise.cnoise(direction * 41f);
-            return math.smoothstep(-0.46f, 0.24f, cover);
-        }
+        internal static float GroveDensity(float3 direction) => ScatterBiomes.GroveDensity(direction);
 
         internal static float VisualGirth(in ScatterItem item)
         {

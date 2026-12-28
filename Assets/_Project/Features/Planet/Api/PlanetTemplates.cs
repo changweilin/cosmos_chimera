@@ -115,6 +115,12 @@ namespace Cosmimera.Planet
         public float SeaNorm;
     }
 
+    internal struct WaterSample
+    {
+        internal byte Kind;
+        internal byte Coverage;
+    }
+
     /// <summary>Read-only, Burst-compatible view of the placed templates; default == no templates.</summary>
     /// <remarks>
     /// Pre: obtained from <see cref="PlanetTemplates.View"/> (or default). Post: valid while the owner is not disposed.
@@ -136,10 +142,10 @@ namespace Cosmimera.Planet
         //        Ref: docs/roadmap/demo.md P3-03.
         [NativeDisableContainerSafetyRestriction] private readonly NativeArray<TemplateStamp>.ReadOnly _stamps;
         [NativeDisableContainerSafetyRestriction] private readonly NativeArray<ushort>.ReadOnly _heights;
-        [NativeDisableContainerSafetyRestriction] private readonly NativeArray<byte>.ReadOnly _water;
+        [NativeDisableContainerSafetyRestriction] private readonly NativeArray<WaterSample>.ReadOnly _water;
         private readonly int _count;
 
-        internal TemplateView(NativeArray<TemplateStamp> stamps, NativeArray<ushort> heights, NativeArray<byte> water)
+        internal TemplateView(NativeArray<TemplateStamp> stamps, NativeArray<ushort> heights, NativeArray<WaterSample> water)
         {
             _stamps = stamps.AsReadOnly();
             _heights = heights.AsReadOnly();
@@ -288,7 +294,7 @@ namespace Cosmimera.Planet
 
                 int x = (int)math.round((u * 0.5f + 0.5f) * (s.Size - 1));
                 int y = (int)math.round((0.5f - v * 0.5f) * (s.Size - 1));
-                if (_water[s.Offset + y * s.Size + x] == 1)
+                if (_water[s.Offset + y * s.Size + x].Kind == 1)
                 {
                     return true;
                 }
@@ -305,7 +311,13 @@ namespace Cosmimera.Planet
         ///       0 outside every stamp and where Count == 0.
         /// Side effects: none. Burst-compatible.
         /// </remarks>
-        public float River(float3 dir)
+        public float River(float3 dir) => RiverAt(dir, false);
+
+        /// <summary>Filtered river footprint shared by rendered banks and vegetation placement.</summary>
+        /// <remarks>Pre: live or default view, unit direction. Post: [0,1], zero off stamps. Side effects: none.</remarks>
+        public float RiverCoverage(float3 dir) => RiverAt(dir, true);
+
+        private float RiverAt(float3 dir, bool filtered)
         {
             float best = 0f;
             for (int i = 0; i < _count; i++)
@@ -334,7 +346,8 @@ namespace Cosmimera.Planet
                 float ty = fy - y0;
                 int i00 = s.Offset + y0 * s.Size + x0;
                 int i10 = i00 + s.Size;
-                float river = math.lerp(math.lerp(Is(i00, 2), Is(i00 + 1, 2), tx), math.lerp(Is(i10, 2), Is(i10 + 1, 2), tx), ty);
+                float river = filtered ? Coverage(i00, i10, tx, ty)
+                    : math.lerp(math.lerp(Is(i00, 2), Is(i00 + 1, 2), tx), math.lerp(Is(i10, 2), Is(i10 + 1, 2), tx), ty);
                 best = math.max(best, river * (1f - math.smoothstep(BlendStart, 1f, m)));
             }
 
@@ -395,13 +408,18 @@ namespace Cosmimera.Planet
             float n = math.lerp(math.lerp(_heights[i00], _heights[i01], tx), math.lerp(_heights[i10], _heights[i11], tx), ty)
                       * (1f / 65535f);
             float sea = math.lerp(math.lerp(Is(i00, 1), Is(i01, 1), tx), math.lerp(Is(i10, 1), Is(i11, 1), tx), ty);
-            river = math.lerp(math.lerp(Is(i00, 2), Is(i01, 2), tx), math.lerp(Is(i10, 2), Is(i11, 2), tx), ty);
+            river = Coverage(i00, i10, tx, ty);
+            float channel = math.lerp(math.lerp(Is(i00, 2), Is(i01, 2), tx), math.lerp(Is(i10, 2), Is(i11, 2), tx), ty);
             float land = (n - s.SeaNorm) / (1f - s.SeaNorm) * s.Amplitude;
             // Bilinear masks carve smooth basins/channels instead of 1-sample steps at every coastline.
-            return land - sea * s.Amplitude * SeaDepthFraction - river * RiverDepthM;
+            return land - sea * s.Amplitude * SeaDepthFraction - channel * RiverDepthM;
         }
 
-        private float Is(int index, byte value) => _water[index] == value ? 1f : 0f;
+        private float Coverage(int a, int b, float x, float y) =>
+            math.lerp(math.lerp(_water[a].Coverage, _water[a + 1].Coverage, x),
+                math.lerp(_water[b].Coverage, _water[b + 1].Coverage, x), y) * (1f / 255f);
+
+        private float Is(int index, byte value) => _water[index].Kind == value ? 1f : 0f;
     }
 
     /// <summary>Owns the native buffers of the templates placed on one planet.</summary>
@@ -418,11 +436,11 @@ namespace Cosmimera.Planet
 
         private NativeArray<TemplateStamp> _stamps;
         private NativeArray<ushort> _heights;
-        private NativeArray<byte> _water;
+        private NativeArray<WaterSample> _water;
 
         private readonly string[] _stampIds;
 
-        private PlanetTemplates(NativeArray<TemplateStamp> stamps, NativeArray<ushort> heights, NativeArray<byte> water,
+        private PlanetTemplates(NativeArray<TemplateStamp> stamps, NativeArray<ushort> heights, NativeArray<WaterSample> water,
             float maxAmplitude, string[] stampIds)
         {
             _stampIds = stampIds;
@@ -464,7 +482,7 @@ namespace Cosmimera.Planet
 
             var stamps = new NativeArray<TemplateStamp>(placements.Count, Allocator.Persistent);
             var heights = new NativeArray<ushort>(math.max(total, 1), Allocator.Persistent);
-            var water = new NativeArray<byte>(math.max(total, 1), Allocator.Persistent);
+            var water = new NativeArray<WaterSample>(math.max(total, 1), Allocator.Persistent);
             var ids = new string[placements.Count];
             int offset = 0;
             float maxAmp = 0f;
@@ -474,7 +492,7 @@ namespace Cosmimera.Planet
                 TemplateSource src = sources[p.Source];
                 ids[i] = src.Id;
                 NativeArray<ushort>.Copy(src.Heights, 0, heights, offset, src.Heights.Length);
-                NativeArray<byte>.Copy(src.Water, 0, water, offset, src.Water.Length);
+                BakeWater(src, water, offset);
                 PlanetFrame f = PlanetFrame.FromUp(p.Center);
                 // REQ: docs/architecture/planet-tech.md (Q-T5) — PlanetFrame.East is now screen-right when facing North.
                 float3 east = f.East;
@@ -497,6 +515,43 @@ namespace Cosmimera.Planet
             }
 
             return new PlanetTemplates(stamps, heights, water, maxAmp, ids);
+        }
+
+        // Bake in stamp space so adjacent chunks and different LODs sample the same rounded bends.
+        // Only river cells contribute. The 5x5 binomial kernel sums to 256, saturated to a byte.
+        private static readonly int[] BankWeights = { 1, 4, 6, 4, 1 };
+
+        private static void BakeWater(TemplateSource src, NativeArray<WaterSample> water, int offset)
+        {
+            int n = src.Size;
+            for (int i = 0; i < src.Water.Length; i++)
+            {
+                byte kind = src.Water[i];
+                if (kind == 0) continue;
+                WaterSample cell = water[offset + i];
+                cell.Kind = kind;
+                water[offset + i] = cell;
+                if (kind != 2) continue;
+
+                int x = i % n, y = i / n;
+                // A one-cell tributary has no interior. Preserve its spine through the blur.
+                bool thin = (x > 0 && x + 1 < n && src.Water[i - 1] != 2 && src.Water[i + 1] != 2) ||
+                            (y > 0 && y + 1 < n && src.Water[i - n] != 2 && src.Water[i + n] != 2);
+                if (thin)
+                {
+                    cell.Coverage = 255;
+                    water[offset + i] = cell;
+                }
+                for (int row = math.max(0, y - 2); row <= math.min(n - 1, y + 2); row++)
+                for (int col = math.max(0, x - 2); col <= math.min(n - 1, x + 2); col++)
+                {
+                    int index = offset + row * n + col;
+                    WaterSample target = water[index];
+                    int weight = BankWeights[row - y + 2] * BankWeights[col - x + 2];
+                    target.Coverage = (byte)math.min(255, target.Coverage + weight);
+                    water[index] = target;
+                }
+            }
         }
 
         /// <summary>Surface height at <paramref name="dir"/> with templates over <paramref name="noise"/>.</summary>

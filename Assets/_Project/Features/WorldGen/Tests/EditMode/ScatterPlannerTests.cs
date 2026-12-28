@@ -79,7 +79,8 @@ namespace Cosmimera.WorldGen.Tests
             // Version 6 (P3-19): weak trees become snags, so the canopy digest was re-pinned; understory unchanged.
             // Version 5 (P3-24 a): granite_tor joined the canopy catalog, shifting every understory kind index by one,
             // so the understory digest was re-pinned; the canopy digest is version 4's (no geology map → same items).
-            Assert.That(ScatterPlanner.GeneratorVersion, Is.EqualTo(8), "new version: re-pin the digests below");
+            // Version 9 opts in at world setup. Both legacy digests must stay identical.
+            Assert.That(ScatterPlanner.GeneratorVersion, Is.EqualTo(9), "new version: re-pin the digests below");
             float3 up = math.normalize(new float3(1, 1, 1));
             Assert.That(Digest(Planner(), up, true), Is.EqualTo(UnderstoryDigest));
             Assert.That(Digest(Planner(), up), Is.EqualTo(SnapshotDigest));
@@ -95,6 +96,84 @@ namespace Cosmimera.WorldGen.Tests
             ScatterPlanner p = PerPoint(_ => 0.55f);
             Assert.That(Digest(p, up), Is.EqualTo(SnapshotDigest));
             Assert.That(Digest(p, up, true), Is.EqualTo(UnderstoryDigest));
+        }
+
+        [Test]
+        public void River_filter_clears_both_vegetation_layers_and_preserves_rocks_and_dry_draws()
+        {
+            int forest = ScatterBiomes.BiomeOf("forest");
+            ScatterPlanner Plan(System.Func<float3, float> coverage) =>
+                new ScatterPlanner(Planet, 12345, "verdant_planet", _ => 3f, null, null, _ => 1f,
+                    (_, _) => forest, (_, _) => Geology.Native, null, riverCoverage: coverage);
+            var dry = Plan(null);
+            var wet = Plan(_ => 1f);
+            var bank = Plan(_ => 0.15f);
+            var cells = new HashSet<long>();
+            float3 up = new float3(1, 0, 0);
+            dry.CollectCells(up, 130f, cells);
+            int trees = 0, retained = 0, under = 0, rocks = 0;
+            foreach (long key in cells)
+            {
+                if (wet.TryGetItem(key, out ScatterItem w))
+                {
+                    Assert.That(w.Shape, Is.EqualTo(ScatterShape.Rock));
+                    Assert.That(dry.TryGetItem(key, out ScatterItem original), Is.True);
+                    Assert.That(w.Direction, Is.EqualTo(original.Direction));
+                    rocks++;
+                }
+                if (!dry.TryGetItem(key, out ScatterItem d)) continue;
+                if (dry.IsUnderstoryKey(key)) under++;
+                if (d.Shape != ScatterShape.Tree) continue;
+                trees++;
+                if (bank.TryGetItem(key, out _)) retained++;
+            }
+
+            Assert.That(rocks, Is.Positive);
+            Assert.That(under, Is.Positive);
+            Assert.That(retained, Is.InRange(1, trees - 1));
+            var clear = Plan(_ => 0f);
+            Assert.That(Digest(clear, up), Is.EqualTo(Digest(dry, up)));
+            Assert.That(Digest(clear, up, true), Is.EqualTo(Digest(dry, up, true)));
+            Assert.Throws<ContractException>(() => Digest(Plan(_ => float.NaN), up));
+        }
+
+        [Test]
+        public void Wild_groves_open_gaps_and_fill_dense_patches_without_moving_survivors()
+        {
+            int forest = ScatterBiomes.BiomeOf("forest");
+            ScatterPlanner Plan(bool grouped) =>
+                new ScatterPlanner(Planet, 12345, "verdant_planet", _ => 3f, null, null, _ => 0.52f,
+                    (_, _) => forest, (_, _) => Geology.Native, null, groupWildTrees: grouped);
+            var uniform = Plan(false);
+            var grouped = Plan(true);
+            int gained = 0, lost = 0;
+            for (long key = 0; key < 6L * uniform.CellsPerFace * uniform.CellsPerFace; key += 17)
+            {
+                bool before = uniform.TryGetItem(key, out ScatterItem a);
+                bool after = grouped.TryGetItem(key, out ScatterItem b);
+                if (before && after)
+                {
+                    Assert.That(b.Direction, Is.EqualTo(a.Direction));
+                    Assert.That(b.KindIndex, Is.EqualTo(a.KindIndex));
+                }
+                if (before == after) continue;
+                Assert.That(grouped.ForestTypeOfCell(key), Is.Not.EqualTo(ForestType.Plantation));
+                ScatterItem changed = after ? b : a;
+                Assert.That(changed.Shape, Is.EqualTo(ScatterShape.Tree));
+                float cover = ScatterBiomes.GroveDensity(changed.Direction);
+                if (after)
+                {
+                    Assert.That(cover, Is.GreaterThan(0.6f));
+                    gained++;
+                }
+                else
+                {
+                    Assert.That(cover, Is.LessThan(0.63f));
+                    lost++;
+                }
+            }
+            Assert.That(gained, Is.Positive);
+            Assert.That(lost, Is.Positive);
         }
 
         [Test]

@@ -94,10 +94,39 @@ namespace Cosmimera.Planet.Tests
             float tanHalf = math.tan(0.3f);
             float3 At(float x) => math.normalize(Center + right * ((x / (n - 1) * 2f - 1f) * tanHalf));
             Assert.That(t.View.River(At(column)), Is.GreaterThan(0.95f));
+            Assert.That(t.View.RiverCoverage(At(column)), Is.GreaterThan(0.95f));
+            Assert.That(t.View.RiverCoverage(At(column - 3f)), Is.Zero);
             Assert.That(t.View.River(At(column + 0.5f)), Is.InRange(0.3f, 0.7f), "bilinear falloff across one cell");
             Assert.That(t.View.River(At(column - 3f)), Is.EqualTo(0f));
             Assert.That(t.View.River(-Center), Is.EqualTo(0f), "outside every stamp");
             Assert.That(default(TemplateView).River(Center), Is.EqualTo(0f), "default view = no templates");
+        }
+
+        [Test]
+        public void Rounded_river_bend_preserves_ford_mask_and_carved_height()
+        {
+            const int n = 33;
+            var water = new byte[n * n];
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+                if (x <= 16 && y <= 16) water[y * n + x] = 2;
+
+            var source = new TemplateSource("bend", n, new ushort[n * n], water, 0f, 100f);
+            using PlanetTemplates t = PlanetTemplates.Create(Planet640, new[] { source },
+                new[] { new TemplatePlacement(0, Center, 0f, 0.3f) });
+            TemplateView view = t.View;
+            TemplateStamp stamp = view.Stamp(0);
+            float3 At(float x, float y) => math.normalize(Center + (x * stamp.Right + y * stamp.Up) * (stamp.TanHalf / 16f));
+            float3 corner = At(0f, 0f);
+            float height = view.ApplyWithRiver(corner, 0f, out float coverage);
+            Assert.That(view.River(corner), Is.EqualTo(1f).Within(0.001f));
+            Assert.That(height, Is.EqualTo(-1.2f).Within(0.001f));
+            Assert.That(coverage, Is.InRange(0.4f, 0.55f));
+            Assert.That(view.RiverCoverage(corner), Is.EqualTo(coverage).Within(0.0001f));
+            Assert.That(view.RiverCoverage(At(-4, 4)), Is.EqualTo(1f).Within(0.001f));
+            Assert.That(view.RiverCoverage(At(1, 4)), Is.InRange(0.2f, 0.4f));
+            Assert.That(view.RiverCoverage(At(4, 4)), Is.Zero);
+            Assert.That(default(TemplateView).RiverCoverage(Center), Is.Zero);
         }
 
         [Test]
