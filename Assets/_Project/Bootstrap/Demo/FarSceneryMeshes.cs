@@ -318,9 +318,9 @@ namespace Cosmimera.Bootstrap.Demo
             // A higher, wider canopy keeps the umbrella profile distinct.
             var umbrella = new Template();
             Prism(umbrella, 0.075f, 0.05f, 0f, 0.8f, 0);
-            CrownLobe(umbrella, 0.085f, -0.051f, 0.397f, 0.69f, 1f, 0.15f);
-            CrownLobe(umbrella, -0.113f, 0.046f, 0.389f, 0.62f, 0.935f, 1.82f);
-            CrownLobe(umbrella, 0.066f, 0.132f, 0.377f, 0.57f, 0.862f, 3.62f);
+            CrownLobe(umbrella, 0.121f, -0.082f, 0.348f, 0.63f, 1f, 0.15f);
+            CrownLobe(umbrella, -0.131f, 0.032f, 0.37f, 0.56f, 0.892f, 1.82f);
+            CrownLobe(umbrella, 0.064f, 0.145f, 0.343f, 0.47f, 0.796f, 3.62f);
             all[(int)FarShape.Umbrella] = umbrella;
 
 

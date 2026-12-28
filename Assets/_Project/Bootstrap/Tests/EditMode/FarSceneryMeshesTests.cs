@@ -145,7 +145,11 @@ namespace Cosmimera.Bootstrap.Tests
                     Vector3[] vertices = grove.vertices;
                     int[] indices = grove.GetTriangles(0);
                     Assert.That(Array.Exists(indices[^wood..], i => vertices[i].y < 0f));
-                    Assert.That(Array.Exists(indices[^wood..], i => vertices[i].y > 0.3f));
+                    // A tall inner fork and a lower, spreading arm bridge the gap below the main crown.
+                    Assert.That(Array.Exists(indices[^wood..], i => vertices[i].y > 0.5f));
+                    Assert.That(Array.Exists(indices[^wood..], i =>
+                        vertices[i].y > 0.32f && vertices[i].y < 0.49f &&
+                        new Vector2(vertices[i].x, vertices[i].z).sqrMagnitude > 0.55f * 0.55f));
                 }
                 finally
                 {

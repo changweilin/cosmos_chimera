@@ -200,8 +200,11 @@ Shader "Cosmimera/ToonSky"
                 float fold = CosmiNoise(p * 6.5 + (side * (grade * 2.8 + 0.48) - up * 0.8) * (below * 34.0));
                 // Fractures follow the slope, while tilted beds cut across adjoining gullies.
                 float joint = CosmiNoise(p * 29.0 + (up - side * grade) * (elevation * 54.0));
-                float bed = CosmiNoise(p * 8.0 + up * (elevation * 132.0 + grade * 3.2 + joint * 0.7));
-                float shelf = smoothstep(0.54, 0.78, bed) * smoothstep(0.25, 0.60, fold);
+                // Keep the beds continuous across gullies. Faults displace the thinner ledges locally.
+                float strata = elevation * 93.0 + grade * 6.4 + centre * 2.8 + joint * 0.46 + fold * 0.74;
+                float bed = CosmiNoise(p * 3.4 + up * strata);
+                float ledge = CosmiNoise(p * 13.0 + up * (strata * 2.8 + fold));
+                float shelf = smoothstep(0.42, 0.68, bed + (ledge - 0.5) * 0.38) * smoothstep(0.18, 0.54, fold);
                 float slab = smoothstep(0.38, 0.62, joint + 0.32 * (fold - 0.5));
                 float3 normal = normalize(up * (0.38 + fold * 0.57 + shelf * slab * 0.28)
                     - bearing - side * (grade * 4.0 + (fold - 0.5) * 2.1 + (slab - 0.5) * 0.82));
@@ -210,9 +213,12 @@ Shader "Cosmimera/ToonSky"
                 float rib = smoothstep(0.46, 0.61, fold + detail * 0.12);
                 float wash = 1.0 - smoothstep(0.015, 0.12, below);
                 float seam = (1.0 - slab) * (0.32 + 0.68 * shelf);
-                float sun = face * (0.022 + 0.088 * rib + 0.056 * slab + 0.062 * shelf * slab);
+                float sun = face * (0.012 + 0.052 * rib + 0.04 * slab + 0.092 * shelf * slab);
+                sun += 0.065 * shelf * smoothstep(0.49, 0.72, ledge) * saturate(light + 0.35);
                 sun *= (1.0 - 0.76 * shelter) * (0.82 + 0.44 * saturate(light));
                 float recess = (1.15 * hollow + 0.85 * shelter) * smoothstep(0.0, 0.026, below);
+                recess += (1.0 - shelf) * (0.32 + 0.86 * smoothstep(0.46, 0.72, 1.0 - ledge))
+                    * smoothstep(0.003, 0.024, below);
                 recess += (1.0 - face) * (0.34 + 0.52 * saturate(abs(grade) * 5.0));
                 return (sun * _CosmiSunDisc.rgb - (1.0 - rib + seam * 1.4 + recess)
                         * half3(0.065, 0.052, 0.031) * _CosmiSunDisc.a) * wash;
