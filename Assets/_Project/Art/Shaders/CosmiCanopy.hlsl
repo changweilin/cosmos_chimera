@@ -1,0 +1,27 @@
+#ifndef COSMI_CANOPY_INCLUDED
+#define COSMI_CANOPY_INCLUDED
+
+float2 LeafCoordinates(Attributes i)
+{
+    // Unity may bind UV0 to missing channels on primitives. Only crown materials carry the profile.
+    return _Translucency > 0.001 && _FarFade.y < 0.5 && i.leaf.y >= 1.0 ? i.leaf : 0.0;
+}
+
+float LeafMargin(float2 leaf)
+{
+    float t = leaf.y - 1.0;
+    float width = 4.0 * t * (1.0 - t) * (1.14 - 0.28 * t);
+    return leaf.y < 0.5 ? 1.0 : width - abs(leaf.x);
+}
+
+// Reserve pink for flowering clusters. Blending it into every blade turns the crown brown.
+half3 CosmiLeafPaint(half3 leaf, half3 accent, float mask, float patch)
+{
+    float bloom = smoothstep(0.56, 0.68, patch);
+    half3 shoots = leaf * half3(1.34, 1.27, 0.78);
+    half3 tip = lerp(shoots, accent, bloom);
+    half3 shade = lerp(half3(0.46, 0.69, 0.95), 1.0, smoothstep(0.31, 0.53, patch));
+    return lerp(leaf, tip, mask) * shade;
+}
+
+#endif

@@ -49,11 +49,14 @@ half3 CosmiRiverbed(half3 c, float3 positionWS, CosmiGround g, float river, floa
     float detail = 1.0 - smoothstep(30.0, 85.0, distance(positionWS, _WorldSpaceCameraPos));
     float r = saturate(smoothstep(0.08, 0.84, river) + (n.y - 0.5) * 0.16 + fine.r * 0.10 * detail);
 
-    float wet = smoothstep(0.04, 0.3, r);
+    // Grass tongues interrupt the wet margin without displacing the channel or lava.
+    float turf = _WaterGlow > 0.5 ? 0.0 : smoothstep(0.34, 0.65, n.z + fine.g * detail * 0.26)
+        * (1.0 - smoothstep(0.24, 0.46, r));
+    float wet = smoothstep(0.04, 0.3, r) * (1.0 - 0.86 * turf);
     half3 loam = lerp(_Rock.rgb, _Shore.rgb, 0.22 + n.y * 0.21);
     c = lerp(c, lerp(c, loam, wet * 0.66) * half3(0.49, 0.56, 0.62), wet);
 
-    float onBed = smoothstep(0.28, 0.42, r);
+    float onBed = smoothstep(0.28, 0.42, r) * (1.0 - turf);
     if (onBed <= 0.001)
     {
         return c;
@@ -102,9 +105,9 @@ half3 CosmiRiverbed(half3 c, float3 positionWS, CosmiGround g, float river, floa
     if (water > 0.001)
     {
         float pool = smoothstep(0.72, 0.98, waterEdge + (n.x - 0.5) * 0.12);
-        half3 shallows = _ShallowWater.rgb * (half3(0.93, 1.12, 0.94) + bed * 0.48);
+        half3 shallows = _ShallowWater.rgb * (half3(0.78, 1.35, 0.98) + bed * 0.56);
         float depth = smoothstep(0.32, 0.69, n.x * 0.72 + n.y * 0.28);
-        half3 stream = lerp(shallows, lerp(_ShallowWater.rgb, _DeepWater.rgb, 0.34 + depth * 0.38), pool);
+        half3 stream = lerp(shallows, lerp(_ShallowWater.rgb, _DeepWater.rgb, 0.26 + depth * 0.58), pool);
         // Trace broken bands along the bank. Keep the travelling glints finer than the still shoal.
         float ripple = CosmiNoise(positionWS * 0.87 + float3(_Time.y * 0.48, _Time.y * 0.19, -_Time.y * 0.37));
         float lip = 1.0 - smoothstep(0.012, 0.056, abs(waterEdge - 0.73 + (ripple - 0.5) * 0.11));

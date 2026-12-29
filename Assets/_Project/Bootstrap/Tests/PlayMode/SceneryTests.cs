@@ -263,7 +263,9 @@ namespace Cosmimera.Bootstrap.Tests
             var start = new float3(0f, 0f, Radius);
             float3 focus = start;
             int queries = 0;
-            var field = Grass(_ => 5f, null, 1f, math.normalize(start), terrain: d =>
+            int groundChecks = 0;
+            // On flat, ice-free ground every per-plant ice check reaches isClear.
+            var field = Grass(_ => 5f, _ => { groundChecks++; return true; }, 1f, math.normalize(start), terrain: d =>
             {
                 queries++;
                 return d.x > 0.003f ? "forest" : "plain";
@@ -271,8 +273,8 @@ namespace Cosmimera.Bootstrap.Tests
             yield return Settle();
             var cells = new List<(float3, bool, int, int)>();
             field.CopyCellCentresForTests(cells);
-            Assert.That(queries, Is.Positive);
-            Assert.That(queries, Is.EqualTo(4 * cells.FindAll(c => c.Item2).Count));
+            Assert.That(groundChecks, Is.Positive);
+            Assert.That(queries - groundChecks, Is.EqualTo(4 * cells.FindAll(c => c.Item2).Count));
             var roots = new HashSet<Matrix4x4>(field.RootsForTests());
             var twigs = new List<Matrix4x4>(field.TwigsForTests());
             Assert.That(twigs, Is.Not.Empty);

@@ -106,6 +106,24 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-59">
+  <header><a class="id" href="#VP-TERRAIN-59">VP-TERRAIN-59</a><span class="tag">春葉花簇、濕岸與溪水深淺</span></header>
+  <p>翠綠星種子 1，四季白天同鏡位。看前景春葉與花簇能否分辨、左岸的濕土是否仍像等寬暗線，以及淺灘與深潭的色差是否自然。風動和水面反光時序略有差異。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-58/spring-after.png"><img loading="lazy" src="roadmap/terrain-58/spring-after.png" alt="春季溪谷第 58 輪">春季・第 58 輪</a>
+    <a href="roadmap/terrain-59/spring-after.png"><img loading="lazy" src="roadmap/terrain-59/spring-after.png" alt="春季溪谷第 59 輪">春季・第 59 輪</a>
+    <a href="roadmap/terrain-58/winter-after.png"><img loading="lazy" src="roadmap/terrain-58/winter-after.png" alt="冬季溪谷第 58 輪">冬季・第 58 輪</a>
+    <a href="roadmap/terrain-59/winter-after.png"><img loading="lazy" src="roadmap/terrain-59/winter-after.png" alt="冬季溪谷第 59 輪">冬季・第 59 輪</a>
+  </div>
+  <details class="shot-fold"><summary>夏季與秋季</summary>
+    <div class="shots">
+    <a href="roadmap/terrain-58/summer-after.png"><img loading="lazy" src="roadmap/terrain-58/summer-after.png" alt="夏季溪谷第 58 輪">夏季・第 58 輪</a>
+    <a href="roadmap/terrain-59/summer-after.png"><img loading="lazy" src="roadmap/terrain-59/summer-after.png" alt="夏季溪谷第 59 輪">夏季・第 59 輪</a>
+    <a href="roadmap/terrain-58/autumn-after.png"><img loading="lazy" src="roadmap/terrain-58/autumn-after.png" alt="秋季溪谷第 58 輪">秋季・第 58 輪</a>
+    <a href="roadmap/terrain-59/autumn-after.png"><img loading="lazy" src="roadmap/terrain-59/autumn-after.png" alt="秋季溪谷第 59 輪">秋季・第 59 輪</a>
+    </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-58">
   <header><a class="id" href="#VP-TERRAIN-58">VP-TERRAIN-58</a><span class="tag">林緣疏密、主峰與雲團輪廓</span></header>
   <p>翠綠星種子 1，四季白天同鏡位。看右坡林心與林緣能否分出高低群落、主峰能否從兩側山鞍突顯，以及雲團輪廓是否自然。風動和水面反光時序略有差異。</p>
@@ -473,6 +491,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-59':[
+    R('verdict','春葉花簇、濕岸與溪水深淺',['保留第 59 輪','需調整','偏好第 58 輪']),
+    T('picks','季節、位置與原因','例：春季前景葉色清楚，溪流轉彎處偏亮'),
+  ],
   'VP-TERRAIN-58':[
     R('verdict','林緣疏密、主峰與雲團輪廓',['保留第 58 輪','需調整','偏好第 57 輪']),
     T('picks','季節、位置與原因','例：夏季右坡林隙清楚，左側雲團太碎'),
