@@ -484,13 +484,19 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 float a = turn + (b + Signed(ref rng) * 0.38f) * math.PI * 2f / ring;
                 if (math.cos(a - gapAngle) < -0.78f && ring > 4) a += 0.45f;
-                float reach = 0.22f + rng.NextFloat() * 0.15f;
-                float rise = 0.18f + rng.NextFloat() * 0.22f;
+                // A low scaffold on the open side counters a steeper, shorter crown on the other.
+                float spread = 0.5f + 0.5f * math.cos(a - gapAngle);
+                float reach = (0.18f + rng.NextFloat() * 0.14f) * (0.85f + 0.80f * spread);
+                float rise = 0.26f + rng.NextFloat() * 0.19f - 0.29f * spread;
                 float3 toward = top + new float3(math.cos(a) * reach, rise, math.sin(a) * reach);
-                float fork = 0.42f + rng.NextFloat() * 0.42f;
+                float fork = 0.55f + rng.NextFloat() * 0.40f - 0.19f * spread;
                 float3 mid = Limb(wood, spine, fork, toward, 0.026f + rng.NextFloat() * 0.010f, ref rng);
-                Twig(wood, mid, mid + new float3(math.cos(a + Signed(ref rng) * 0.9f) * (0.09f + rng.NextFloat() * 0.06f), 0.10f + rng.NextFloat() * 0.10f, math.sin(a + Signed(ref rng) * 0.9f) * (0.09f + rng.NextFloat() * 0.06f)), 0.011f);
-                Twig(wood, toward, toward + new float3(math.cos(a - Signed(ref rng) * 0.7f) * (0.07f + rng.NextFloat() * 0.06f), 0.09f + rng.NextFloat() * 0.09f, math.sin(a - Signed(ref rng) * 0.7f) * (0.07f + rng.NextFloat() * 0.06f)), 0.008f);
+                float split = (b % 2 == 0 ? 1f : -1f) * (0.65f + rng.NextFloat() * 0.76f);
+                float3 shoot = mid + new float3(math.cos(a + split) * 0.14f, 0.08f + rng.NextFloat() * 0.16f, math.sin(a + split) * 0.14f);
+                Twig(wood, mid, shoot, 0.011f);
+                Twig(wood, toward, toward + new float3(math.cos(a - split) * 0.11f, 0.06f + rng.NextFloat() * 0.13f, math.sin(a - split) * 0.11f), 0.008f);
+                if (spread > 0.5f)
+                    Twig(wood, shoot, shoot + new float3(math.cos(a) * 0.09f, 0.07f, math.sin(a) * 0.09f), 0.006f);
                 if (b < 4)
                 {
                     float3 outward = toward - top;
@@ -568,10 +574,11 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 float a = turn + (b + Signed(ref rng) * 0.25f) * math.PI * 2f / boughs;
                 var dir = new float3(math.cos(a), 0f, math.sin(a));
-                float3 start = SpineAt(spine, 0.80f + rng.NextFloat() * 0.14f);
-                float rise = 0.27f + rng.NextFloat() * 0.07f;
-                float reach = 0.36f + rng.NextFloat() * 0.07f;
-                float3 shoulder = top + dir * reach + new float3(0f, 0.05f + rng.NextFloat() * 0.07f, 0f);
+                float sweepSide = math.cos(a - turn);
+                float3 start = SpineAt(spine, 0.61f + rng.NextFloat() * 0.33f);
+                float rise = 0.24f + rng.NextFloat() * 0.08f - 0.025f * sweepSide;
+                float reach = 0.35f + rng.NextFloat() * 0.08f + 0.10f * sweepSide;
+                float3 shoulder = top + dir * reach + new float3(0f, 0.04f + rng.NextFloat() * 0.07f - 0.025f * sweepSide, 0f);
                 var arch = s_willowArch;
                 for (int i = 0; i < arch.Length; i++)
                     arch[i] = WillowArch(start, shoulder, rise, i / (float)(arch.Length - 1));
@@ -637,8 +644,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             // Vary crown style: classic round, lopsided, twin-lobed, or tall tiered.
             int style = (int)rng.NextUInt(4);
-            float coreRx = (style == 3 ? 0.24f : 0.27f) + rng.NextFloat() * 0.05f;
-            float coreRy = (style == 3 ? 0.25f : 0.20f) + rng.NextFloat() * 0.05f;
+            float coreRx = (style == 3 ? 0.18f : 0.26f) + rng.NextFloat() * 0.05f;
+            float coreRy = (style == 3 ? 0.29f : style == 2 ? 0.11f : 0.18f) + rng.NextFloat() * 0.05f;
             List<Lobe> lobes = s_lobes;
             lobes.Clear();
             lobes.Add(new Lobe(crownCentre, new float3(coreRx, coreRy, coreRx), 2));
@@ -649,15 +656,30 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 float a = turn + (i + Signed(ref rng) * 0.36f) * math.PI * 2f / ring;
                 float r = 0.15f + rng.NextFloat() * 0.08f;
-                float lopsided = style == 1 ? 1f + 0.28f * math.cos(a - biasA) : 1f;
-                float reach = (0.15f + rng.NextFloat() * 0.10f) * lopsided;
-                float dy = (style == 2 ? (i % 2 == 0 ? 0.06f : -0.10f) : -0.09f + rng.NextFloat() * 0.15f);
+                float side = math.cos(a - biasA);
+                float reach = 0.15f + rng.NextFloat() * 0.10f;
+                float dy = -0.09f + rng.NextFloat() * 0.15f;
+                if (style == 1)
+                {
+                    reach *= 1.13f + 0.61f * side;
+                    dy -= 0.13f * side;
+                }
+                else if (style == 2)
+                {
+                    reach *= 0.72f + 0.91f * math.abs(side);
+                    dy = -0.14f + 0.20f * math.abs(side);
+                }
+                else if (style == 3)
+                {
+                    reach *= 0.70f;
+                    dy += i % 2 == 0 ? 0.13f : -0.11f;
+                }
                 lobes.Add(new Lobe(top + new float3(math.cos(a) * reach, dy, math.sin(a) * reach),
                     new float3(r, r * (0.70f + rng.NextFloat() * 0.24f), r), 2));
             }
 
-            float apexOffX = style == 2 ? math.cos(biasA) * 0.10f : Signed(ref rng) * 0.08f;
-            float apexOffZ = style == 2 ? math.sin(biasA) * 0.10f : Signed(ref rng) * 0.08f;
+            float apexOffX = style == 2 ? math.cos(biasA) * 0.21f : Signed(ref rng) * 0.08f;
+            float apexOffZ = style == 2 ? math.sin(biasA) * 0.21f : Signed(ref rng) * 0.08f;
             lobes.Add(new Lobe(top + new float3(apexOffX, 0.18f + rng.NextFloat() * 0.10f, apexOffZ),
                 new float3(0.14f + rng.NextFloat() * 0.05f, 0.12f + rng.NextFloat() * 0.04f, 0.14f + rng.NextFloat() * 0.05f), 2));
             if (style == 2)

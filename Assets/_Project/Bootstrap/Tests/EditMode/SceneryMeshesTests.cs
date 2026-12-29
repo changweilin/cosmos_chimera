@@ -428,6 +428,31 @@ namespace Cosmimera.Bootstrap.Tests
                       $"leafA=[{minLeafAlpha:F2},{maxLeafAlpha:F2}]");
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Broadleaf_variants_differ_in_silhouette_even_after_rescaling(bool bare)
+        {
+            const SceneryArchetype tree = SceneryArchetype.Broadleaf;
+            float narrowest = float.MaxValue;
+            float widest = 0f;
+            for (int v = 0; v < SceneryMeshes.VariantCount(tree); v++)
+            {
+                Mesh mesh = bare ? SceneryMeshes.BuildBare(tree, v) : SceneryMeshes.Build(tree, v);
+                _meshes.Add(mesh);
+                float radius = 0f;
+                float height = 0f;
+                foreach (Vector3 p in mesh.vertices)
+                {
+                    height = Mathf.Max(height, p.y);
+                    if (p.y > 0.35f) radius = Mathf.Max(radius, new Vector2(p.x, p.z).magnitude);
+                }
+                Assert.That(height, Is.Positive);
+                narrowest = Mathf.Min(narrowest, radius / height);
+                widest = Mathf.Max(widest, radius / height);
+            }
+            Assert.That(widest, Is.GreaterThan(narrowest * 1.2f));
+        }
+
         [TestCase(SceneryArchetype.Broadleaf)]
         [TestCase(SceneryArchetype.Birch)]
         [TestCase(SceneryArchetype.Willow)]
@@ -616,8 +641,8 @@ namespace Cosmimera.Bootstrap.Tests
                 sb.Append($" | {arch}:ms={sw.Elapsed.TotalMilliseconds:F2},B={alloc},v={m.vertexCount}");
             }
             Debug.Log(sb.ToString());
-            Assert.That(totalBuild, Is.EqualTo(0x7EE164BC23B52956ul), "SceneryMeshes.Build digest must remain bit-identical");
-            Assert.That(totalBare, Is.EqualTo(0x18BA9F64389D7054ul), "SceneryMeshes.BuildBare digest must remain bit-identical");
+            Assert.That(totalBuild, Is.EqualTo(0x4366B83F7270B3BBul), "SceneryMeshes.Build digest must remain bit-identical");
+            Assert.That(totalBare, Is.EqualTo(0xE3E2A13D4D89F84Eul), "SceneryMeshes.BuildBare digest must remain bit-identical");
             Assert.That(totalForm, Is.EqualTo(0xC33423666F826082ul), "SceneryMeshes.BuildFormation digest must remain bit-identical");
         }
     }

@@ -744,7 +744,8 @@ Shader "Cosmimera/ToonTerrain"
                     // Carry the clumps' cool contact shadows into the midground using the sampled
                     // brush texture. Suppress litter on snow and riverbeds.
                     float turf = grass * _StrokeStrength * (1.0 - saturate(_IceWeather.x * 2.0 + i.river * 4.0));
-                    float fleck = smoothstep(-0.035, 0.11, fineStroke.g * 0.72 + fineStroke.b * 0.28);
+                    float tuft = fineStroke.r * 0.58 + fineStroke.b * 0.26 + (nNoise.z - 0.5) * 0.32;
+                    float fleck = smoothstep(-0.065, 0.13, tuft + fineStroke.g * 0.16);
                     albedo *= 1.0 + turf * lerp(half3(-0.18, -0.12, -0.04), half3(0.16, 0.11, 0.02), fleck);
                     floorMask = CosmiFloorMask(i.positionWS);
                     albedo = CosmiMeadowTint(albedo, i.positionWS, g, flowers * (1.0 - floorMask.y), nNoise, fineStroke);

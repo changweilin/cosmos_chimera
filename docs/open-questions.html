@@ -106,6 +106,24 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-56">
+  <header><a class="id" href="#VP-TERRAIN-56">VP-TERRAIN-56</a><span class="tag">樹冠、冬枝、草坡與山光</span></header>
+  <p>翠綠星種子 1，四季白天，同機位比較第 55、56 輪。先看右坡樹冠的高低和冬季側枝的分叉，再看近岸草地是否仍像平行刷痕。山腰背光面與雲帶能否分開前後山脊？風動與波光時序略有差異。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-55/spring-after.png"><img loading="lazy" src="roadmap/terrain-55/spring-after.png" alt="春季溪谷第 55 輪">春季・第 55 輪</a>
+    <a href="roadmap/terrain-56/spring-after.png"><img loading="lazy" src="roadmap/terrain-56/spring-after.png" alt="春季溪谷第 56 輪">春季・第 56 輪</a>
+    <a href="roadmap/terrain-55/winter-after.png"><img loading="lazy" src="roadmap/terrain-55/winter-after.png" alt="冬季溪谷第 55 輪">冬季・第 55 輪</a>
+    <a href="roadmap/terrain-56/winter-after.png"><img loading="lazy" src="roadmap/terrain-56/winter-after.png" alt="冬季溪谷第 56 輪">冬季・第 56 輪</a>
+  </div>
+  <details class="shot-fold"><summary>夏季與秋季</summary>
+    <div class="shots">
+    <a href="roadmap/terrain-55/summer-after.png"><img loading="lazy" src="roadmap/terrain-55/summer-after.png" alt="夏季溪谷第 55 輪">夏季・第 55 輪</a>
+    <a href="roadmap/terrain-56/summer-after.png"><img loading="lazy" src="roadmap/terrain-56/summer-after.png" alt="夏季溪谷第 56 輪">夏季・第 56 輪</a>
+    <a href="roadmap/terrain-55/autumn-after.png"><img loading="lazy" src="roadmap/terrain-55/autumn-after.png" alt="秋季溪谷第 55 輪">秋季・第 55 輪</a>
+    <a href="roadmap/terrain-56/autumn-after.png"><img loading="lazy" src="roadmap/terrain-56/autumn-after.png" alt="秋季溪谷第 56 輪">秋季・第 56 輪</a>
+    </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-55">
   <header><a class="id" href="#VP-TERRAIN-55">VP-TERRAIN-55</a><span class="tag">林地明暗、砂洲與淺水波紋</span></header>
   <p>翠綠星種子 1，四季白天，同機位比較第 54、55 輪。沿左側河彎看，砂洲與礫石的交界是否自然？淺水波紋是否過亮？再看右坡林下的冷暖色塊是否能襯出樹幹。風動與波光時序略有差異。</p>
@@ -419,6 +437,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-56':[
+    R('verdict','樹冠、冬枝、草坡與山光',['保留第 56 輪','需調整','偏好第 55 輪']),
+    T('picks','季節、位置與原因','例：冬季右坡枝形仍重複，左側山腰層次較清楚'),
+  ],
   'VP-TERRAIN-55':[
     R('verdict','林地明暗、砂洲與淺水波紋',['保留第 55 輪','需調整','偏好第 54 輪']),
     T('picks','季節、位置與原因','例：春季近岸波紋太密，冬季林下明暗適中'),

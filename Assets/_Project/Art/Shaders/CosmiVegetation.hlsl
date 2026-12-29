@@ -62,7 +62,7 @@ half3 CosmiMeadowTint(half3 c, float3 positionWS, CosmiGround g, float turf, flo
 
     float far = smoothstep(8.0, 32.0, distance(positionWS, _WorldSpaceCameraPos));
     // Group the distant flowers into sweeps of colour, with the turf brush breaking up their edges.
-    float drift = grain.y * 0.62 + grain.z * 0.38 + stroke.g * 0.42;
+    float drift = grain.y * 0.62 + grain.z * 0.38 + stroke.r * 0.32 + stroke.g * 0.10;
     half3 bloom = CosmiBloomColor(g.up, lerp(0.5, grain.z, 0.35));
     float petals = smoothstep(0.38, 0.77, drift);
     return lerp(c, bloom, m * lerp(0.09, 0.21, far) * petals);

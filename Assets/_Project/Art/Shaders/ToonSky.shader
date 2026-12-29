@@ -213,6 +213,8 @@ Shader "Cosmimera/ToonSky"
                 float rib = smoothstep(0.46, 0.61, fold + detail * 0.12);
                 float wash = 1.0 - smoothstep(0.015, 0.12, below);
                 float seam = (1.0 - slab) * (0.32 + 0.68 * shelf);
+                // Keep a broad shadow under each tilted bed, even where the smaller ribs face the sun.
+                float undercut = (1.0 - smoothstep(0.32, 0.57, bed)) * smoothstep(0.26, 0.64, below * 18.0);
                 float sun = face * (0.012 + 0.052 * rib + 0.04 * slab + 0.092 * shelf * slab);
                 sun += 0.065 * shelf * smoothstep(0.49, 0.72, ledge) * saturate(light + 0.35);
                 sun *= (1.0 - 0.76 * shelter) * (0.82 + 0.44 * saturate(light));
@@ -220,8 +222,9 @@ Shader "Cosmimera/ToonSky"
                 recess += (1.0 - shelf) * (0.32 + 0.86 * smoothstep(0.46, 0.72, 1.0 - ledge))
                     * smoothstep(0.003, 0.024, below);
                 recess += (1.0 - face) * (0.34 + 0.52 * saturate(abs(grade) * 5.0));
-                return (sun * _CosmiSunDisc.rgb - (1.0 - rib + seam * 1.4 + recess)
-                        * half3(0.065, 0.052, 0.031) * _CosmiSunDisc.a) * wash;
+                return (sun * _CosmiSunDisc.rgb * half3(1.0, 0.91, 0.76)
+                        - (1.0 - rib + seam + recess + undercut * 1.45)
+                        * half3(0.083, 0.071, 0.046) * _CosmiSunDisc.a) * wash;
             }
 
             // The same tangent distance sets both the bearing shift and the drop when the eye rises.
@@ -252,6 +255,16 @@ Shader "Cosmimera/ToonSky"
                 float air = smoothstep(0.55, 0.94, ratio)
                           * (1.0 - saturate(_CosmiVolTint.a)) * _CosmiSkyHorizon.a;
                 float3 side = cross(up, bearing);
+                // Sample across elevation as well as bearing so low clouds break up above the ridges.
+                UNITY_BRANCH if (farY > high - 0.002 && farY < 0.24 && _CosmiSunDisc.a * _CosmiCloud.x > 0.0)
+                {
+                    float vapor = CosmiNoise(farP * 2.5 + up * (farY * 49.0) + CosmiCloudDrift());
+                    float bank = smoothstep(0.91, 1.14, vapor + _CosmiCloud.x + 0.23 * (shoulder - 0.5) + 0.12 * rock)
+                               * smoothstep(0.08, 0.15, farY) * (1.0 - smoothstep(0.21, 0.24, farY));
+                    float glow = saturate(0.5 + 0.5 * dot(bearing, _CosmiSunDir.xyz));
+                    half3 pearl = horizon + _CosmiSunDisc.rgb * (0.04 + 0.13 * glow);
+                    sky = lerp(sky, pearl, bank * air * _CosmiSunDisc.a * min(0.68, 2.0 * _CosmiCloud.x));
+                }
                 half3 blue = horizon * half3(0.31, 0.48, 0.72);
                 float farMask = smoothstep(-0.08, 0.015, farY) * smoothstep(-0.0014, 0.0014, high - farY);
                 float nearMask = smoothstep(-0.08, 0.015, nearY) * smoothstep(-0.001, 0.001, low - nearY);
@@ -267,8 +280,8 @@ Shader "Cosmimera/ToonSky"
                     float billow = CosmiNoise(farP * 5.6 + up * (farY * 64.0));
                     float band = 1.0 - smoothstep(0.004, 0.023, abs(farY - shelf + 0.025 * (billow - 0.5)));
                     float wisp = band * smoothstep(0.003, 0.029, high - farY) * smoothstep(0.24, 0.69, billow);
-                    distant = lerp(distant, horizon, 0.48 * veil);
-                    distant = lerp(distant, horizon, 0.52 * wisp);
+                    distant = lerp(distant, horizon, 0.32 * veil);
+                    distant = lerp(distant, horizon, 0.41 * wisp);
                     sky = lerp(sky, distant, air * farMask);
                 }
                 UNITY_BRANCH if (nearMask > 0.0)
@@ -294,7 +307,12 @@ Shader "Cosmimera/ToonSky"
 
                 half3 horizon = CosmiFogColor(dir, _CosmiSkyHorizon.rgb, key);
                 // Most of the gradient sits in the first ~25° above the horizon, as in a real (and a painted) sky.
-                half3 col = lerp(horizon, _CosmiSkyZenith.rgb, pow(saturate(e), 0.5));
+                float altitude = length(_WorldSpaceCameraPos - _CosmiPlanet.xyz) / max(_CosmiPlanet.w, 1.0) - 1.0;
+                float skyHeight = smoothstep(-0.20, 0.04, e + clamp(altitude, 0.0, 0.12));
+                float haze = saturate(_CosmiSunDisc.a * _CosmiSkyHorizon.a) * (1.0 - saturate(_CosmiVolTint.a));
+                float gradient = sqrt(saturate(e));
+                gradient += (1.0 - gradient) * skyHeight * haze * (0.51 - 0.21 * saturate(dot(dir, sun)));
+                half3 col = lerp(horizon, _CosmiSkyZenith.rgb, gradient);
 
                 float toSun = saturate(dot(dir, sun));
                 col += _CosmiSunDisc.rgb * (pow(toSun, 28.0) * 0.22 + pow(toSun, 220.0) * 0.5);
