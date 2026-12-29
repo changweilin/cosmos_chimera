@@ -144,8 +144,13 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         float rain = saturate(_IceWeather.y + _SurfaceWeather.x);
         half3 cap = c * lerp(half3(0.62, 0.81, 0.91), half3(1.38, 1.13, 0.68), heath);
         half3 rock = lerp(half3(0.086, 0.083, 0.14), half3(0.47, 0.24, 0.112), sunlit);
-        damp = saturate(seam + (1.0 - heath) * 0.52);
+        // Broad capstone breaks survive the distance fade of individual beds.
+        float ledge = smoothstep(0.29, 0.63, wall) * (1.0 - wall) * heath;
+        float runoff = wall * smoothstep(0.49, 0.66, n.y + broad.b * 0.18);
+        damp = saturate(seam + (1.0 - heath) * 0.52 + runoff);
         paint = lerp(cap, lerp(rock, c, 0.22), wall);
+        paint = lerp(paint, _Rock.rgb * half3(0.38, 0.55, 0.81), runoff * rain * 0.68);
+        paint += half3(0.52, 0.41, 0.21) * ledge;
         paint *= 1.0 - seam * lerp(0.16, 0.44, wall) - rain * damp * 0.28;
         paint += half3(0.55, 0.38, 0.14) * (rim * (0.38 + scour * 0.34) + fringe * heath * 0.52);
         paint += _Snow.rgb * rain * grazing * grazing * (rim + damp * 0.22);
@@ -293,6 +298,10 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint += _Snow.rgb * (1.0 - _WaterGlow) * (wrack * 0.47 + spray * damp * (rim + fringe) * 0.72);
         turf = 1.0 - snow * settle;
         float rain = saturate(_IceWeather.y + _SurfaceWeather.x);
+        // Pooled water in reef cuts stays dark below the broken, pale spray line.
+        float wash = rain * beach * (1.0 - damp);
+        paint *= 1.0 - wash * reef * half3(0.48, 0.31, 0.16);
+        paint += _Shore.rgb * wash * (0.36 * (1.0 - reef) + rim * 0.72);
         paint += half3(0.40, 0.65, 0.10) * _RadDust * (fringe + rim * beach) * (1.0 - rain * 0.75);
         shelter = lerp(1.32, 0.48, reef) * (1.0 - damp * 0.58);
     }

@@ -44,6 +44,9 @@ namespace Cosmimera.Bootstrap.Tests
             return a;
         }
 
+        private static bool StormProbe(string planet, string kind) => planet == "storm_planet" &&
+            kind is "plateau" or "archipelago" && System.Environment.GetEnvironmentVariable("COSMIMERA_STORM_PROBE") == "1";
+
         private static bool IsMineralCapture(string kind) => kind is "desert" or "canyon" or "karst" or "granite_domes" or "slate_cliffs";
 
         private static bool IsBlockingCollider(Collider c)
@@ -343,6 +346,7 @@ namespace Cosmimera.Bootstrap.Tests
             {
                 if (iceWeather && typeId != "ice_crystal_planet") continue;
                 if (capture == "cave-rock" && season.HasValue && season != Season.Summer) continue;
+                if (StormProbe(typeId, targetKind) && season != Season.Summer) continue;
                 Assert.That(types.ContainsKey(typeId), Is.True, typeId);
                 PlanetTypeDef type = types[typeId];
                 int count = TemplatePlanner.CountFor(BossDraw.SizeFor(stage));
@@ -505,7 +509,7 @@ namespace Cosmimera.Bootstrap.Tests
                             continue;
                         }
                         bool polarCoast = kind is "eternal_day" or "eternal_night";
-                        if (capture == "archipelago-shore" || polarCoast || (habitats && kind == "archipelago"))
+                        if (capture == "archipelago-shore" || polarCoast || ((habitats || StormProbe(typeId, kind)) && kind == "archipelago"))
                         {
                             // Check the rendered height too: shallow bays can be dry after noise blending.
                             var noise = PlanetHeight.ForPlanet(config, seed);
@@ -792,6 +796,83 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        private static IEnumerator CaptureStorm(RunSession session, string kind, string path, float3 toward, float3 vista)
+        {
+            var storm = new int[WeatherField.AttrCount];
+            storm[(int)WeatherAttr.Wind] = storm[(int)WeatherAttr.Clouds] = 1000;
+            storm[(int)WeatherAttr.Thunder] = 1000;
+            storm[(int)WeatherAttr.Rain] = 950;
+            try
+            {
+                session.PreviewClimateForTests(WeatherDynamics.Resolve(storm), new[] { 900, 0, 0, 0 });
+                // Clear the shoreline canopy to frame the bay and its opposite bank.
+                float distance = kind == "archipelago" ? 32f : 20f;
+                float elevation = kind == "archipelago" ? 29f : 10f;
+                session.AimGroundForTests(vista, distance, elevation);
+                yield return new WaitForSeconds(2f);
+                Assert.That(session.CaptureWeatherForTests.BaseKind, Is.EqualTo(WeatherKind.Thunderstorm));
+                Assert.That(Shader.GetGlobalVector("_CosmiWeatherActive").x, Is.Positive);
+                var frames = new float[180];
+                var camera = session.StormCameraForTests;
+                var previous = camera.targetTexture;
+                var rt = RenderTexture.GetTemporary(1920, 1080, 24);
+                try
+                {
+                    camera.targetTexture = rt;
+                    for (int i = -45; i < frames.Length; i++)
+                    {
+                        camera.Render();
+                        yield return null;
+                        if (i >= 0) frames[i] = Time.unscaledDeltaTime * 1000f;
+                    }
+                }
+                finally
+                {
+                    camera.targetTexture = previous;
+                    RenderTexture.ReleaseTemporary(rt);
+                }
+                System.Array.Sort(frames);
+                Debug.Log($"StormFrame {kind} 1920x1080 median={frames[90]:F2} p95={frames[170]:F2} ms");
+                foreach (var (label, flash) in new[] { ("rain", 0f), ("flash", 1f), ("fade", 0.18f) })
+                {
+                    // Override after Update so LateUpdate sees the same pulse on every run.
+                    session.SetFlashForTests(flash);
+                    yield return null;
+                    session.CaptureGroundForTests($"{path}-{label}.png", vista, distance, elevation);
+                }
+                if (kind == "archipelago")
+                {
+                    // The panorama looks through the full storm. Inspect the surf inside the visibility cap too.
+                    float3 player = session.PlayerPositionForTests;
+                    float3 up = session.DirectionForTests(player);
+                    float3 forward = math.normalize(vista - up * math.dot(vista, up));
+                    float3 right = math.cross(up, forward);
+                    float3 eye = player + forward * 16f + right * 11f + up * 12f;
+                    float3 target = player + forward * 29f - right * 4f;
+                    session.CapturePoseForTests(path + "-wet.png", eye, target, up);
+                }
+                else session.CaptureGroundForTests(path + "-wet.png", toward, 8f, 6f);
+                storm[(int)WeatherKind.IonStorm] = 1000;
+                session.PreviewClimateForTests(WeatherDynamics.Resolve(storm), new[] { 900, 0, 0, 0 });
+                session.AimGroundForTests(vista, 32f, 29f);
+                yield return new WaitForSeconds(1f);
+                Assert.That(session.CaptureWeatherForTests.Exotic, Is.EqualTo(WeatherKind.IonStorm));
+                session.SetFlashForTests(0f);
+                yield return null;
+                session.CaptureGroundForTests(path + "-ion.png", vista, 32f, 29f);
+                System.Array.Clear(storm, 0, storm.Length);
+                session.PreviewClimateForTests(WeatherDynamics.Resolve(storm), new[] { 900, 0, 0, 0 });
+                session.AimGroundForTests(vista, distance, elevation);
+                yield return new WaitForSeconds(2f);
+                session.CaptureGroundForTests(path + "-clearing.png", vista, distance, elevation);
+            }
+            finally
+            {
+                session.SetFlashForTests(0f);
+                session.PreviewClimateForTests(null);
+            }
+        }
+
         private static IEnumerator CaptureSurface(RunSession session, float3 dir, float3 toward, string kind, string path,
             string capturePlanet = null)
         {
@@ -837,6 +918,11 @@ namespace Cosmimera.Bootstrap.Tests
                 }
                 if (phase != DayPhase.Day) continue;
                 session.CaptureGroundForTests(path + "-vista.png", vista, 32f, 29f);
+                if (StormProbe(capturePlanet, kind))
+                {
+                    yield return CaptureStorm(session, kind, path, toward, vista);
+                    yield break;
+                }
                 if (kind == "forest" && capturePlanet == "verdant_planet" && session.PlanetSeason == Season.Spring)
                 {
                     // Translate the vista camera without tracking the player. No simulation ticks between poses.

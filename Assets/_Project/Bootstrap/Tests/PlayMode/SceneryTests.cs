@@ -993,6 +993,18 @@ namespace Cosmimera.Bootstrap.Tests
                 for (int i = 0; i < 40; i++) yield return null;
                 Assert.That(adjust.saturation.value, Is.LessThan(noonSat));
 
+                // Rain and distant silhouettes share the horizon colour. The cloud tops should flash harder.
+                Color horizon = RenderSettings.fogColor;
+                Color zenith = Shader.GetGlobalColor("_CosmiSkyZenith");
+                driver.SetStorm(1f, 1f);
+                yield return null;
+                float fogRise = RenderSettings.fogColor.grayscale - horizon.grayscale;
+                float skyRise = Shader.GetGlobalColor("_CosmiSkyZenith").grayscale - zenith.grayscale;
+                Assert.That(fogRise, Is.Positive.And.LessThan(skyRise));
+                driver.SetStorm(1f, 0f);
+                yield return null;
+                Assert.That(RenderSettings.fogColor.grayscale, Is.LessThan(horizon.grayscale + fogRise * 0.1f));
+
                 // Watercolor zeroes the grade.
                 ToonStyle.Apply(ShadingStyle.Watercolor);
                 yield return null;

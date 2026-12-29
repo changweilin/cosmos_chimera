@@ -547,14 +547,15 @@ half3 CosmiPrecipitation(half3 color, float3 ray, float dist)
             sampleWS -= wind * (cell * 0.6 - height) * saturate(_CosmiWind.x * 0.36);
             float3 p = CosmiUp(sampleWS) * (_CosmiPlanet.w / cell) + CosmiCloudDrift();
             float bank = CosmiNoise(p * 3.6);
-            float shaft = smoothstep(0.28, 0.59, bank);
+            float shaft = smoothstep(0.36, 0.64, bank);
             UNITY_BRANCH if (shaft > 0.0)
             {
                 float threads = CosmiNoise(p * 41.0 + up * (height * 0.05 + _Time.y * 1.2));
                 // Low scud breaks up the foot of each shaft without moving its cloud anchor.
                 float scud = CosmiNoise(p * 9.0 + up * (elevation * 7.0 + _Time.y * 0.21) + bank);
                 float curtain = smoothstep(0.26, 0.68, scud * 0.62 + bank * 0.38);
-                veil = rain * shaft * (0.24 + 0.48 * curtain + 0.26 * threads) * smoothstep(24.0, cell, dist)
+                // Leave gaps between squalls and preserve the ridge behind the densest streaks.
+                veil = rain * shaft * (0.10 + 0.36 * curtain + 0.22 * threads) * smoothstep(24.0, cell, dist)
                     * (1.0 - smoothstep(0.16 + 0.18 * scud, 0.61, elevation));
             }
         }

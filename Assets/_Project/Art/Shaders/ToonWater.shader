@@ -207,6 +207,10 @@ Shader "Cosmimera/ToonWater"
                     float surf = (1.0 - smoothstep(0.4 * H + 0.1, 1.3 * H + 0.3, depth))
                         * smoothstep(0.35, 0.85, swell * 0.5 + 0.5 + (lace - 0.5) * 0.5);
                     float contact = 1.0 - smoothstep(0.04, 0.14 + 0.1 * H, depth + (lace - 0.5) * 0.05);
+                    // Backwash breaks up under the next crest. Reuse the wind-anchored lace at the shoreline.
+                    float wash = _CosmiWeatherActive.x * sea * (1.0 - smoothstep(0.2, 2.0 + H, depth));
+                    col += _ShallowWater.rgb * wash * (0.32 + 0.48 * lace);
+                    surf += wash * smoothstep(0.44, 0.71, lace) * 0.56;
                     foam = saturate(foam + (surf + contact) * _Foam);
                 }
                 foam *= 1.0 - i.marsh * 0.88;

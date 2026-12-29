@@ -431,7 +431,9 @@ Shader "Cosmimera/ToonSky"
                                 relief += 0.37 * (CosmiNoise((cell + drift * 1.18) * 13.0 + billow + up * (e * 7.0)) - 0.5);
                             // Low, wind-sheared rolls drift faster than the upper deck.
                             float roll = smoothstep(0.32, 0.68, relief);
-                            cloud = lerp(cloud, lerp(shade * 0.72, pearl * 0.74, roll), deck);
+                            // Keep the underside cool and carry lightning through the thinner upper folds.
+                            half3 shelfLight = lerp(pearl * 0.74, pearl * 0.52 + _CosmiSkyZenith.rgb * 0.48, _CosmiWeatherActive.x);
+                            cloud = lerp(cloud, lerp(shade * 0.72, shelfLight, roll), deck);
                             d = lerp(d, 1.0, deck);
                             shoulder *= 1.0 - deck;
                             relief += 0.16 * (0.5 - d) + 0.13 * shoulder;

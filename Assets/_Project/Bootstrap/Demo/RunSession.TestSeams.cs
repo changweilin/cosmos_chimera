@@ -525,6 +525,9 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        internal Camera StormCameraForTests => _rig.Camera;
+        internal void SetFlashForTests(float flash) => _atmosphere.SetStorm(_stormDarkness, flash);
+
         internal void SyncSkyForTests()
         {
             // Otherwise the brain restores the landing camera before the sky samples the local up.

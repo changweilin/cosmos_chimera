@@ -1131,9 +1131,10 @@ namespace Cosmimera.Bootstrap.Demo
             sky *= dim;
             sunTint *= dim;
             var flashColor = new Color(0.82f, 0.88f, 1f);
-            horizon = Color.Lerp(horizon, flashColor, 0.85f * _flash);
+            // The horizon also lights the rain veil and distance fog. Keep most of the pulse overhead.
+            horizon = Color.Lerp(horizon, flashColor, 0.32f * _flash);
             zenith = Color.Lerp(zenith, flashColor * 0.9f, 0.85f * _flash);
-            sky = Color.Lerp(sky, flashColor, 0.7f * _flash);
+            sky = Color.Lerp(sky, flashColor, 0.38f * _flash);
             // A sandstorm or ash fall veils the sky band too, so the distance fog and the horizon stay one colour.
             horizon = VolumetricAtmosphere.VeiledHorizon(_medium, horizon);
             _camera.backgroundColor = horizon;
