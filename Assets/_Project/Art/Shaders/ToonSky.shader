@@ -439,6 +439,9 @@ Shader "Cosmimera/ToonSky"
                             float gap = smoothstep(0.53, 0.66, relief);
                             float lip = saturate(1.0 - abs(relief - 0.58) * 22.0);
                             half3 shadow = half3(0.18, 0.29, 0.49) + shelf * half3(0.21, 0.23, 0.22);
+                            // Snow scatters horizon light into the underside of the lower banks.
+                            float snowLight = _CosmiWeatherActive.y * (1.0 - gap) * (0.24 + 0.36 * roll);
+                            cloud = lerp(cloud, _CosmiSkyHorizon.rgb * half3(0.74, 0.87, 1.0), snowLight);
                             cloud *= lerp(1.0, lerp(shadow, half3(0.84, 0.87, 0.96), gap), rain);
                             cloud += rain * lip * _CosmiSunDisc.rgb * (0.035 + 0.16 * toSun);
                         }

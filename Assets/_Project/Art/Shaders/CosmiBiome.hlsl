@@ -384,14 +384,18 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
 
         if (_WaterGlow > 0.5 && g.height > _SeaLevel)
         {
-            // Pale deposits pick out the edge of cooling basalt, with a narrow iron-red seam inside it.
+            // Cool plates interrupt the incandescent seam. Fade subpixel cores instead of widening them at distance.
             float crust = n.y * 0.70 + n.x * 0.30 + fine.g * 0.035;
             float fissure = abs(crust - 0.46);
-            float hotPatch = smoothstep(0.45, 0.64, n.x) * (1.0 - rock);
-            float rim = (1.0 - smoothstep(0.012, 0.043, fissure)) * hotPatch;
-            float core = (1.0 - smoothstep(0.002, 0.014 + fwidth(crust), fissure)) * hotPatch;
-            c = lerp(c, _Snow.rgb * 0.7, rim * 0.45);
-            c = lerp(c, _ShallowWater.rgb, core * 0.68);
+            float width = fwidth(crust);
+            float hotPatch = smoothstep(0.40, 0.64, n.x + broad.r * 0.12) * (1.0 - rock);
+            float cooling = saturate(_AshCover * 1.8 + _IceWeather.y + _SurfaceWeather.x);
+            float vent = smoothstep(0.24, 0.56, n.z + broad.g * 0.18) * hotPatch * (1.0 - cooling);
+            float rim = 1.0 - smoothstep(0.009, 0.054, fissure);
+            float core = (1.0 - smoothstep(0.002, 0.014 + width, fissure)) * (1.0 - smoothstep(0.008, 0.04, width));
+            c *= 1.0 - half3(0.48, 0.39, 0.21) * rim * hotPatch;
+            c = lerp(c, _DeepWater.rgb, rim * vent * 0.78);
+            c = lerp(c, _ShallowWater.rgb * half3(1.25, 1.34, 1.0), core * vent);
         }
     }
 

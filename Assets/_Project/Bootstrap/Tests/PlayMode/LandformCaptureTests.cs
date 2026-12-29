@@ -921,7 +921,8 @@ namespace Cosmimera.Bootstrap.Tests
                         ("plateau" or "desert" or "archipelago" or "eternal_day", "lava_planet") => WeatherKind.VolcanicAsh,
                         _ => WeatherKind.Clear,
                     };
-                    yield return CaptureMatrix(session, toward, path, exotic, true, second, third, desert: kind == "desert");
+                    yield return CaptureMatrix(session, toward, path, exotic, true, second, third, desert: kind == "desert",
+                        deposits: kind is "glacier" or "volcano");
                     if (kind == "forest" && capturePlanet == "verdant_planet" && session.PlanetSeason == Season.Autumn)
                     {
                         // Match the storm forest probe and let the cloud deck close before comparing silhouettes.
@@ -1001,7 +1002,7 @@ namespace Cosmimera.Bootstrap.Tests
 
         internal static IEnumerator CaptureMatrix(RunSession session, float3 toward, string path, WeatherKind exotic,
             bool nativeSeason = false, WeatherKind second = WeatherKind.Clear, WeatherKind third = WeatherKind.Clear,
-            bool desert = false, bool compactMaze = false)
+            bool desert = false, bool compactMaze = false, bool deposits = false)
         {
             int attributes = third != WeatherKind.Clear ? 11 : second != WeatherKind.Clear ? 10 : exotic == WeatherKind.Clear ? 8 : 9;
             int count = 1 << attributes;
@@ -1073,6 +1074,19 @@ namespace Cosmimera.Bootstrap.Tests
                             continue;
                         }
                         session.CaptureSurfaceForTests(null, toward, season, tile, sheet, mask);
+                        // Keep the full storm in the matrix. Isolate its deposits once visibility returns.
+                        if (deposits && mask == (exotic == WeatherKind.DiamondDust ? 17 : 256))
+                        {
+                            session.CaptureGroundForTests($"{path}-weather-{mask}.png", toward, 8f, 6f);
+                            int snow = state.SnowPermille / 3;
+                            int ash = state.AshPermille / 3;
+                            Assert.That(snow + ash, Is.Positive);
+                            session.PreviewClimateForTests(WeatherDynamics.Resolve(new int[WeatherField.AttrCount]),
+                                new[] { 0, snow, 0, ash });
+                            Assert.That(session.IceWeatherForTests.x, Is.EqualTo(snow * 0.001f).Within(0.004f));
+                            Assert.That(session.AshCoverForTests, Is.EqualTo(ash * 0.001f).Within(0.004f));
+                            session.CaptureGroundForTests($"{path}-deposits.png", toward, 8f, 6f);
+                        }
                         if (mask % 16 == 15) yield return null;
                     }
                     sheet.Apply();

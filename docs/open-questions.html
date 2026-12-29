@@ -106,6 +106,28 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-65">
+  <header><a class="id" href="#VP-TERRAIN-65">VP-TERRAIN-65</a><span class="tag">火山岩殼、冰河裂隙與天氣</span></header>
+  <p>兩星皆用種子 1、白天同鏡位。比較火山亮縫是否仍像完整的等高線，以及冰面藍影和亮邊能否表現厚度。角色、雲影與粒子會隨取樣時間移動。<a href="roadmap/planet-art.md">十星美術清單</a></p>
+  <div class="shots">
+    <a href="roadmap/terrain-65/lava-before.png"><img loading="lazy" src="roadmap/terrain-65/lava-before.png" alt="熔岩星・調整前">熔岩星・調整前</a>
+    <a href="roadmap/terrain-65/lava-after.png"><img loading="lazy" src="roadmap/terrain-65/lava-after.png" alt="熔岩星・調整後">熔岩星・調整後</a>
+    <a href="roadmap/terrain-65/ice-before.png"><img loading="lazy" src="roadmap/terrain-65/ice-before.png" alt="冰晶星・調整前">冰晶星・調整前</a>
+    <a href="roadmap/terrain-65/ice-after.png"><img loading="lazy" src="roadmap/terrain-65/ice-after.png" alt="冰晶星・調整後">冰晶星・調整後</a>
+  </div>
+  <details class="shot-fold"><summary>第 65 輪極端天氣、地表沉積與遠景</summary>
+    <p>測試將降雪或火山灰強度設到上限，再切換到晴天並保留同量的地面沉積。切換瞬間仍有殘留粒子。請分別判斷風暴中的能見度與轉晴時的地表層次。</p>
+    <div class="shots">
+    <a href="roadmap/terrain-65/lava-storm.png"><img loading="lazy" src="roadmap/terrain-65/lava-storm.png" alt="火山灰中">火山・落灰中</a>
+    <a href="roadmap/terrain-65/lava-ash.png"><img loading="lazy" src="roadmap/terrain-65/lava-ash.png" alt="火山・積灰">火山・積灰</a>
+    <a href="roadmap/terrain-65/lava-clearing.png"><img loading="lazy" src="roadmap/terrain-65/lava-clearing.png" alt="火山灰散去後的岩殼與裂縫">實際天氣消散 90 秒後・殘灰 39%</a>
+    <a href="roadmap/terrain-65/ice-storm.png"><img loading="lazy" src="roadmap/terrain-65/ice-storm.png" alt="冰河降雪中">冰河・降雪中</a>
+    <a href="roadmap/terrain-65/ice-snow.png"><img loading="lazy" src="roadmap/terrain-65/ice-snow.png" alt="冰河・積雪">冰河・積雪</a>
+    <a href="roadmap/terrain-65/lava-vista.png"><img loading="lazy" src="roadmap/terrain-65/lava-vista.png" alt="火山遠景">火山遠景</a>
+    <a href="roadmap/terrain-65/ice-vista.png"><img loading="lazy" src="roadmap/terrain-65/ice-vista.png" alt="冰河遠景">冰河遠景</a>
+    </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-64">
   <header><a class="id" href="#VP-TERRAIN-64">VP-TERRAIN-64</a><span class="tag">葉片翻轉、山口與暴風雲底</span></header>
   <p>翠綠星種子 1。春季沿溪谷看近樹葉片、遠林色塊與山峰之間的鞍部。秋季仰望暴風雲底，對照樹梢邊緣與雨雲明暗。風、雨滴與雲層位置隨取樣時間略有差異。</p>
@@ -595,6 +617,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-65':[
+    R('verdict','火山岩殼、冰河裂隙與天氣',['保留第 65 輪','需調整','偏好調整前']),
+    T('picks','星球、鏡位與原因','例：冰河亮邊太寬，火山積灰後仍能看出裂紋'),
+  ],
   'VP-TERRAIN-64':[
     R('verdict','葉片翻轉、山口與暴風雲底',['保留第 64 輪','需調整','偏好第 63 輪']),
     T('picks','季節、位置與原因','例：遠山鞍部清楚，暴風雲底需要更多明暗變化'),

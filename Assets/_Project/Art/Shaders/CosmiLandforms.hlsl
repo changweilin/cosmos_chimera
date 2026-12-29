@@ -196,7 +196,10 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         damp = saturate(channel + fold);
         float sulfur = saturate(0.36 + broad.r + fine.g * 0.63 + fleck);
         paint = lerp(basalt, c, 0.32 + settle * 0.16) * (1.0 - damp * (0.35 + rain * 0.26));
-        paint += half3(0.81, 0.55, 0.13) * sulfur * (lip + fringe * channel);
+        // Sulfur collects on broken ledges, leaving the cooled faces in shadow.
+        float ledge = smoothstep(0.35, 0.61, n.z + broad.b * 0.17);
+        paint *= 1.0 - half3(0.38, 0.27, 0.09) * (1.0 - scoria) * (1.0 - ledge);
+        paint += half3(0.81, 0.55, 0.13) * sulfur * (lip * ledge + fringe * channel) * (1.0 - rain * 0.56);
         paint += _Snow.rgb * rain * grazing * grazing * (lip + channel * 0.24) * 0.52;
         shelter = 0.78 + damp * 0.94 - _DuneWeather.x * (1.0 - damp) * 0.37;
         turf = 1.0 - snow * settle;
@@ -640,6 +643,17 @@ half3 CosmiPolarPaint(half3 c, float3 surface, CosmiGround g, float3 n, float3 f
         float exposed = smoothstep(threshold - 0.075, threshold + 0.035, cut);
         float rim = 1.0 - smoothstep(0.004, 0.032, abs(cut - threshold + 0.064));
         paint = lerp(powder, blue, exposed);
+        if (kind == COSMI_GLACIER)
+        {
+            // Offset the translucent wall from the shaded cut. Both disappear under fresh deposits below.
+            float fracture = n.y - 0.52 + (n.x - 0.5) * 0.34 + broad.b * 0.08 + grain * 0.028;
+            float span = smoothstep(0.29, 0.57, n.x + g.slope) * (1.0 - smoothstep(0.018, 0.069, fwidth(fracture)));
+            float throat = 1.0 - smoothstep(0.006, 0.041, abs(fracture));
+            float wall = 1.0 - smoothstep(0.008, 0.052, abs(fracture - 0.047));
+            paint = lerp(paint, half3(0.012, 0.075, 0.21), throat * span * 0.90);
+            paint = lerp(paint, half3(0.24, 0.88, 0.98), wall * span * 0.67);
+            lip *= 0.42 + 0.58 * exposed;
+        }
         paint *= 1.0 - groove * (kind == COSMI_GLACIER ? 0.72 : 0.32);
         paint = lerp(paint, _Snow.rgb, saturate(rim * 0.54 + lip * 0.62));
         paint = lerp(c, paint, kind == 4 ? 0.64 : 0.86);
