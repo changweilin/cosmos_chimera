@@ -210,6 +210,9 @@ Shader "Cosmimera/ToonScenery"
                     o.normalAndY.w = height;
                     float grove = CosmiNoise(anchor * 0.055);
                     float shelter = 1.0 - smoothstep(0.6, 2.5 + grove * 5.0, height);
+                    // Neighbouring crowns share a flush of new growth, but not the shaded trunks.
+                    float flush = (grove - 0.5) * (1.0 - shelter) * (1.0 - saturate(i.color.a));
+                    o.color.rgb *= 1.0 + half3(0.68, 0.24, -0.26) * flush * (_CosmiSeason.x + _CosmiSeason.y);
                     float daylight = _CosmiSkyHorizon.a * saturate(_CosmiSunDisc.a) * (1.0 - _CosmiSeason.w * 0.65);
                     o.color.rgb *= lerp(half3(1, 1, 1), half3(0.38, 0.54, 0.72),
                         daylight * (shelter * 0.78 + grove * 0.22));
@@ -258,13 +261,14 @@ Shader "Cosmimera/ToonScenery"
                     // Keep the gaps fixed on the tree as the eye moves. Close them below pixel resolution.
                     UNITY_BRANCH if (i.color.a < 0.5)
                     {
-                        float leaves = CosmiNoise(i.paint.xyz * 1.72 + 5.0);
+                        // Flatten clusters along local height so the canopy reads as sprays of leaves.
+                        float leaves = CosmiNoise(i.paint.xyz * 1.72 + 5.0 + CosmiUp(i.positionWS) * (i.normalAndY.w * 1.1));
                         float cluster = 0.46 * mass + 0.54 * leaves;
                         float resolved = 1.0 - smoothstep(0.28, 0.89, footprint);
                         float edge = 1.0 - smoothstep(0.12, 0.57, abs(dot(n, view)));
                         coverage *= AlphaClip(cluster + 0.5 - 0.45 * edge * resolved, 0.5);
                         float lightPatch = smoothstep(0.39, 0.61, cluster);
-                        albedo *= lerp(1.0, 0.64 + 0.58 * lightPatch, resolved);
+                        albedo *= lerp(1.0, lerp(half3(0.49, 0.64, 0.78), half3(1.35, 1.22, 1.02), lightPatch), resolved);
                     }
                 }
                 albedo *= lerp(0.93, 1.06, smoothstep(0.42, 0.58, patch));

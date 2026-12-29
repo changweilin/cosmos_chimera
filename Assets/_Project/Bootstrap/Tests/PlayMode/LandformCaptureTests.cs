@@ -922,6 +922,27 @@ namespace Cosmimera.Bootstrap.Tests
                         _ => WeatherKind.Clear,
                     };
                     yield return CaptureMatrix(session, toward, path, exotic, true, second, third, desert: kind == "desert");
+                    if (kind == "forest" && capturePlanet == "verdant_planet" && session.PlanetSeason == Season.Autumn)
+                    {
+                        // Match the storm forest probe and let the cloud deck close before comparing silhouettes.
+                        var storm = new int[WeatherField.AttrCount];
+                        storm[(int)WeatherAttr.Wind] = storm[(int)WeatherAttr.Clouds] = 1000;
+                        storm[(int)WeatherAttr.Rain] = 900;
+                        try
+                        {
+                            session.PreviewClimateForTests(WeatherDynamics.Resolve(storm), new[] { 420, 0, 0, 0 });
+                            session.AimGroundForTests(vista, 32f, 29f);
+                            yield return new WaitForSeconds(2f);
+                            Assert.That(Shader.GetGlobalVector("_CosmiCloud").x, Is.GreaterThan(0.90f));
+                            Assert.That(Shader.GetGlobalVector("_CosmiWeatherActive").x, Is.Positive);
+                            session.CaptureGroundForTests(path + "-storm.png", vista, 32f, 29f);
+                            session.CaptureSkyForTests(path + "-storm-sky.png", vista, 19f);
+                        }
+                        finally
+                        {
+                            session.PreviewClimateForTests(null);
+                        }
+                    }
                     continue;
                 }
                 if (mineral) yield return CaptureMatrix(session, toward, path,

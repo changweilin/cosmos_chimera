@@ -4,6 +4,7 @@
 
 | 來源 | ID | 嚴重度 | 內容 |
 |---|---|---|---|
+| [草坡與暴風](open-questions.html#VP-TERRAIN-64) | T64-MEADOW-1 | low | RTX 3060、1080p 視窗模式花地三趟 GPU 中位數由 4.64 降至 4.16 ms，但 p95 由 7.19 升至 8.09 ms。以同路線比對 present 與 GPU 時序，確認較慢幀是否與桌面合成有關。 |
 | [近距離交戰](roadmap/terrain-42/README.md) | T39-LAVA-1 | closed (2026-12-27) | `StageOpponent` 改依晝夜相位選敵（6/6 短測穩定交戰）；`CombatMonoWarmup`（`GetFunctionPointer` 預編譯 2,559 方法）＋ HUD 戰鬥元件／粗體字形／布局預熱 ＋ `CombatFeedback`／`ObjectReactionView`／`ObjectPhysics` 物件池與網格預熱後，首次交戰 11.62–13.04 ms、首次命中 8.42–10.01 ms，聚焦場次 0 超時（`Logs/T42/`）。 |
 | [熔岩星長測](roadmap/terrain-42/README.md) | T40-LAVA-1 | closed (2026-12-27) | `COSMI_GPU_TRACE=1`（`FrameTimingManager`＋`DwmGetCompositionTimingInfo`）＋`nvidia-smi -lms 250` 10,800 幀對照證實為視窗模式跨 DWM 59.9959 Hz VBlank 合成搶佔：`gpu>6ms` 視窗 961（`R=0.909`，`gpu p95=7.487 ms`，使用率 85%）vs 無邊框全螢幕 0（`gpu p95=4.636 ms`，使用率 96%）／獨佔全螢幕 1（`gpu p95=4.654 ms`，使用率 96%），排除降頻過熱。 |
 | 山壁截圖（CliffCaptureTests.cs） | P1-18-M1 | closed (2026-12-23) | 已於 `f346a703` 補首幀渲染預熱、`AssertTerrainVisible` 與近圈碰撞同步；2026-12-23 實跑 PlayMode `CliffCaptureTests.Twilight_orbit_stays_above_rendered_cliff_during_LOD_changes` 通過（`Logs/step2-playmode.xml`、`Logs/step3-leak-verify.xml`）。 |

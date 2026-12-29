@@ -592,7 +592,10 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.Throws<ContractException>(() => sky.Configure(config, Shader.Find("Cosmimera/ToonSky")), "Configure is once-only");
             GameObject skyRoot = sky.Root;
             GameObject waterRoot = water.Root;
-            Assert.That(skyRoot.GetComponent<MeshRenderer>().sharedMaterial.shader.name, Is.EqualTo("Cosmimera/ToonSky"));
+            Material skyMaterial = skyRoot.GetComponent<MeshRenderer>().sharedMaterial;
+            Assert.That(skyMaterial.shader.name, Is.EqualTo("Cosmimera/ToonSky"));
+            Assert.That(skyMaterial.renderQueue, Is.EqualTo((int)RenderQueue.GeometryLast),
+                "Clouds should depth-test against opaque foliage before transparent water and stars.");
             Material waterMaterial = waterRoot.GetComponent<MeshRenderer>().sharedMaterial;
             Assert.That(waterMaterial.GetFloat("_WaterGlow"), Is.EqualTo(1f), "lava worlds get a molten surface");
             Assert.That(waterMaterial.GetFloat("_SeaLevel"), Is.EqualTo(PlanetLook.SeaLevelM));

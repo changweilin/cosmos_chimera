@@ -10,17 +10,20 @@ float2 LeafCoordinates(Attributes i)
 // Each shoot shares one phase. Pin the stem and let the tip droop past the arch.
 float CosmiLeafArch(Attributes i)
 {
-    float t = saturate(LeafCoordinates(i).y - 1.0);
+    float2 leaf = LeafCoordinates(i);
+    float t = saturate(leaf.y - 1.0);
     float phase = i.wind.y - 0.5;
     // Branches lift together, then individual tips turn down towards the crown edge.
-    return t * (0.054 * phase + 0.027 - t * (0.038 + 0.012 * abs(phase)));
+    // Roll opposite edges about the midrib without displacing the petiole.
+    float roll = leaf.x * (0.014 + 0.038 * phase) * (1.0 - t);
+    return t * (0.074 * phase + 0.032 + roll - t * (0.049 + 0.016 * abs(phase)));
 }
 
 float LeafMargin(float2 leaf)
 {
     float t = leaf.y - 1.0;
     float width = 4.0 * t * (1.0 - t) * (1.17 - 0.38 * t);
-    width *= 1.0 - 0.14 * leaf.x * (t - 0.35);
+    width *= 1.0 - 0.28 * leaf.x * (t - 0.35);
     return leaf.y < 0.5 ? 1.0 : width - abs(leaf.x);
 }
 

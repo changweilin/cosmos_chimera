@@ -6,7 +6,8 @@ Shader "Cosmimera/ToonSky"
 {
     SubShader
     {
-        Tags { "RenderType" = "Background" "RenderPipeline" = "UniversalPipeline" "Queue" = "Background" "IgnoreProjector" = "True" }
+        // Let opaque hills and alpha-tested foliage reject hidden cloud pixels before the march.
+        Tags { "RenderType" = "Background" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry+500" "IgnoreProjector" = "True" }
 
         Pass
         {
@@ -152,6 +153,7 @@ Shader "Cosmimera/ToonSky"
                 // Half the far plane: inside the frustum from any view angle (box corners reach 0.87 × far).
                 float3 ws = _WorldSpaceCameraPos + i.positionOS.xyz * (_ProjectionParams.z * 0.5);
                 o.positionCS = TransformWorldToHClip(ws);
+                o.positionCS.z = UNITY_RAW_FAR_CLIP_VALUE * o.positionCS.w;
                 return o;
             }
 
@@ -277,13 +279,16 @@ Shader "Cosmimera/ToonSky"
                 float rock = abs(CosmiNoise(farP * 10.4) - 0.5);
                 // Lower the saddles and reserve a broken summit ridge for the tallest massifs.
                 float summit = smoothstep(0.63, 0.86, crest);
-                float high = 0.009 + 0.185 * crest * crest + 0.035 * shoulder
-                    + summit * (0.018 + 0.033 * smoothstep(0.34, 0.76, shoulder))
-                    - (0.013 + 0.043 * summit) * rock;
+                // Cut passes through broad shoulders and leave a stepped horn on exposed spurs.
+                float spurCap = smoothstep(0.43, 0.72, shoulder - rock * 0.24);
+                float high = 0.009 + 0.172 * crest * crest + 0.035 * shoulder
+                    + summit * (0.013 + 0.067 * spurCap)
+                    - (0.016 + 0.047 * summit) * rock;
                 // Compress rare peaks before the upper bound of the parallax band.
                 float excess = max(0.0, high - 0.20);
                 high = min(high, 0.20) + excess / (1.0 + 28.0 * excess);
-                float low = -0.021 + 0.155 * spur - 0.028 * abs(CosmiNoise(nearP * 5.2) - 0.5);
+                float low = -0.025 + 0.142 * spur + 0.025 * smoothstep(0.48, 0.62, spur)
+                    - 0.032 * abs(CosmiNoise(nearP * 5.2) - 0.5);
                 float air = smoothstep(0.55, 0.94, ratio)
                           * (1.0 - saturate(_CosmiVolTint.a)) * _CosmiSkyHorizon.a;
                 float3 side = cross(up, bearing);
@@ -364,14 +369,18 @@ Shader "Cosmimera/ToonSky"
                 col = MoonDisc(dir, col, sun, _CosmiMoon, _CosmiMoonLook);
 
                 float cloudD = 0.0;
-                if (e > 0.0 && _CosmiPlanet.w > 0.0)
+                UNITY_BRANCH if (e > 0.015 && _CosmiPlanet.w > 0.0)
                 {
                     float3 hit = CosmiCloudHit(_WorldSpaceCameraPos, dir);
                     float3 hitUp = CosmiUp(hit);
-                    float d = CosmiCloudDensity(hitUp);
+                    // Crossfade into a continuous rain ceiling before skipping the hidden upper lobes.
+                    float rain = saturate(_CosmiWeatherActive.x + 0.45 * _CosmiWeatherActive.y);
+                    float deck = smoothstep(0.78, 0.94, _CosmiCloud.x) * smoothstep(0.20, 0.55, rain);
+                    float d = 1.0;
+                    UNITY_BRANCH if (deck < 1.0) d = CosmiCloudDensity(hitUp);
                     // High crowns project above the base silhouette, but only grow over dense cells.
                     float tower = 0.0;
-                    if (_CosmiSkyMotion.z > 0.0 && _CosmiCloud.x > 0.0)
+                    UNITY_BRANCH if (deck < 1.0 && _CosmiSkyMotion.z > 0.0 && _CosmiCloud.x > 0.0)
                     {
                         // Split the two broad noise taps across heights so the side wall joins the crown.
                         float scale = _CosmiPlanet.w / max(_CosmiCloud.w, 1.0);
@@ -383,22 +392,23 @@ Shader "Cosmimera/ToonSky"
                         float cap = CosmiNoise(high) + swell * 0.37 - 0.16;
                         tower = smoothstep(threshold + 0.045, threshold + 0.155, max(wall, cap));
                     }
-                    if (max(d, tower) > 0.001)
+                    if (max(d, tower) > 0.001 || deck > 0.0)
                     {
                         // Keep the silhouette tied to ground shadows. Smaller drifting lobes break up
                         // the interiors even when the large-scale coverage field saturates in storms.
                         float3 cell = hitUp * (_CosmiPlanet.w / max(_CosmiCloud.w, 1.0));
                         float3 drift = CosmiCloudDrift();
                         float billow = CosmiNoise(cell * 4.5 + drift * 4.9);
-                        float shoulder = d - CosmiCloudDensity(normalize(hitUp + key * 0.025));
+                        float shoulder = 0.0;
+                        UNITY_BRANCH if (deck < 1.0)
+                            shoulder = d - CosmiCloudDensity(normalize(hitUp + key * 0.025));
                         float light = shoulder + (billow - 0.5) * 0.65 + (1.0 - d) * 0.32;
-                        float rain = saturate(_CosmiWeatherActive.x + 0.45 * _CosmiWeatherActive.y);
                         float body = smoothstep(-0.16, -0.04, light);
                         float crest = smoothstep(0.13, 0.23, light);
                         half3 shade = _CosmiSkyHorizon.rgb * 0.56 + _CosmiSkyZenith.rgb * 0.31;
                         half3 pearl = _CosmiSunColor.rgb * 0.84 + _CosmiSkyHorizon.rgb * 0.4;
                         half3 cloud = lerp(shade, pearl, 0.32 * body + 0.68 * crest);
-                        if (_CosmiSkyMotion.z > 0.0)
+                        UNITY_BRANCH if (deck < 1.0 && _CosmiSkyMotion.z > 0.0)
                         {
                             float2 volume = Cumulus(cell, dir, up, key, d, tower);
                             float rounded = smoothstep(0.16, 0.74, volume.y);
@@ -418,8 +428,12 @@ Shader "Cosmimera/ToonSky"
                         {
                             float relief = billow;
                             if (_CosmiSkyMotion.z > 0.0)
-                                relief += 0.32 * (CosmiNoise((cell + drift) * 13.0 + billow) - 0.5);
-                            // Overlapping shelves close toward the rain core, leaving silver edges at breaks.
+                                relief += 0.37 * (CosmiNoise((cell + drift * 1.18) * 13.0 + billow + up * (e * 7.0)) - 0.5);
+                            // Low, wind-sheared rolls drift faster than the upper deck.
+                            float roll = smoothstep(0.32, 0.68, relief);
+                            cloud = lerp(cloud, lerp(shade * 0.72, pearl * 0.74, roll), deck);
+                            d = lerp(d, 1.0, deck);
+                            shoulder *= 1.0 - deck;
                             relief += 0.16 * (0.5 - d) + 0.13 * shoulder;
                             float shelf = smoothstep(0.31, 0.43, relief);
                             float gap = smoothstep(0.53, 0.66, relief);
