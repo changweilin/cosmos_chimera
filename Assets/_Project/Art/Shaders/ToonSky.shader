@@ -214,7 +214,7 @@ Shader "Cosmimera/ToonSky"
                 float light = dot(normal, _CosmiSunDir.xyz);
                 float face = smoothstep(0.32, 0.48, light);
                 float rib = smoothstep(0.46, 0.61, fold + detail * 0.12);
-                float wash = 1.0 - smoothstep(0.015, 0.12, below);
+                float wash = 1.0 - smoothstep(0.024, 0.145, below);
                 float seam = (1.0 - slab) * (0.32 + 0.68 * shelf);
                 // Keep a broad shadow under each tilted bed, even where the smaller ribs face the sun.
                 float undercut = (1.0 - smoothstep(0.32, 0.57, bed)) * smoothstep(0.26, 0.64, below * 18.0);
@@ -296,14 +296,16 @@ Shader "Cosmimera/ToonSky"
                     float tuft = CosmiNoise(cell * 3.1);
                     cell += (tuft - 0.5) * (up * 0.51 + side * 0.28);
                     float vapor = CosmiNoise(cell);
-                    float bank = smoothstep(0.90, 1.035, vapor + 0.16 * (tuft - 0.5) + _CosmiCloud.x)
+                    float bank = smoothstep(0.895, 0.968, vapor + 0.22 * (tuft - 0.5) + _CosmiCloud.x)
                                * smoothstep(0.085, 0.14, farY) * (1.0 - smoothstep(0.21, 0.24, farY));
                     float glow = saturate(0.5 + 0.5 * dot(bearing, _CosmiSunDir.xyz));
                     // Density falls toward the lit edge, while overlapping lobes shade the base.
                     float cover = CosmiNoise(cell + up * 0.32 + side * dot(side, _CosmiSunDir.xyz) * 0.38);
-                    float light = smoothstep(-0.12, 0.19, vapor - cover + (tuft - 0.5) * 0.24);
-                    half3 pearl = horizon + _CosmiSunDisc.rgb * (0.09 + 0.15 * glow);
-                    half3 bankColor = lerp(horizon * half3(0.58, 0.69, 0.84), pearl, light);
+                    // Separate the cool belly, diffuse fill and narrow sunlit crown.
+                    float relief = vapor - cover + (tuft - 0.5) * 0.19;
+                    float light = 0.36 * smoothstep(-0.14, -0.055, relief) + 0.64 * smoothstep(0.06, 0.13, relief);
+                    half3 pearl = horizon + _CosmiSunDisc.rgb * half3(1.0, 0.85, 0.62) * (0.16 + 0.22 * glow);
+                    half3 bankColor = lerp(horizon * half3(0.46, 0.59, 0.79), pearl, light);
                     sky = lerp(sky, bankColor, bank * air * _CosmiSunDisc.a * min(0.88, 2.8 * _CosmiCloud.x));
                 }
                 half3 blue = horizon * half3(0.31, 0.48, 0.72);
@@ -314,15 +316,14 @@ Shader "Cosmimera/ToonSky"
                     half3 distant = lerp(horizon, blue, 0.41 + 0.29 * smoothstep(0.01, 0.12, farY));
                     distant += RidgeLight(farP, side, up, bearing, high - farY, farY, rock);
                     // Anchor the mist to each range so it follows the rock through camera parallax.
-                    float shelf = 0.048 + 0.045 * shoulder + 0.018 * crest;
+                    float shelf = 0.035 + 0.028 * shoulder + 0.014 * crest;
                     float veil = (1.0 - smoothstep(shelf - 0.038, shelf + 0.045, farY))
                                * smoothstep(0.0, 0.038, high - farY);
                     // A broken ribbon hugs the saddles, leaving exposed rock above the denser valley air.
                     float billow = CosmiNoise(farP * 5.6 + up * (farY * 64.0));
-                    float band = 1.0 - smoothstep(0.004, 0.023, abs(farY - shelf + 0.025 * (billow - 0.5)));
+                    float band = 1.0 - smoothstep(0.002, 0.014, abs(farY - shelf + 0.018 * (billow - 0.5)));
                     float wisp = band * smoothstep(0.003, 0.029, high - farY) * smoothstep(0.24, 0.69, billow);
-                    distant = lerp(distant, horizon, 0.32 * veil);
-                    distant = lerp(distant, horizon, 0.41 * wisp);
+                    distant = lerp(distant, horizon, 0.23 * veil + 0.46 * wisp);
                     sky = lerp(sky, distant, air * farMask);
                 }
                 UNITY_BRANCH if (nearMask > 0.0)
@@ -418,9 +419,11 @@ Shader "Cosmimera/ToonSky"
                             float relief = billow;
                             if (_CosmiSkyMotion.z > 0.0)
                                 relief += 0.32 * (CosmiNoise((cell + drift) * 13.0 + billow) - 0.5);
-                            float shelf = smoothstep(0.38, 0.49, relief);
-                            float gap = smoothstep(0.58, 0.70, relief);
-                            float lip = saturate(1.0 - abs(relief - 0.63) * 16.0);
+                            // Overlapping shelves close toward the rain core, leaving silver edges at breaks.
+                            relief += 0.16 * (0.5 - d) + 0.13 * shoulder;
+                            float shelf = smoothstep(0.31, 0.43, relief);
+                            float gap = smoothstep(0.53, 0.66, relief);
+                            float lip = saturate(1.0 - abs(relief - 0.58) * 22.0);
                             half3 shadow = half3(0.18, 0.29, 0.49) + shelf * half3(0.21, 0.23, 0.22);
                             cloud *= lerp(1.0, lerp(shadow, half3(0.84, 0.87, 0.96), gap), rain);
                             cloud += rain * lip * _CosmiSunDisc.rgb * (0.035 + 0.16 * toSun);

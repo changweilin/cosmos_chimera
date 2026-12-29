@@ -106,6 +106,24 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-63">
+  <header><a class="id" href="#VP-TERRAIN-63">VP-TERRAIN-63</a><span class="tag">草坡色塊、山腰霧帶與低雲明暗</span></header>
+  <p>翠綠星種子 1，四季白天同鏡位。沿溪流看草坡的冷暖色塊和遠林輪廓，再比較主峰岩面、山腰霧帶與低雲底部。風動與波光時序略有差異。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-62/spring-after.png"><img loading="lazy" src="roadmap/terrain-62/spring-after.png" alt="春季溪谷第 62 輪">春季・第 62 輪</a>
+    <a href="roadmap/terrain-63/spring-after.png"><img loading="lazy" src="roadmap/terrain-63/spring-after.png" alt="春季溪谷第 63 輪">春季・第 63 輪</a>
+    <a href="roadmap/terrain-62/winter-after.png"><img loading="lazy" src="roadmap/terrain-62/winter-after.png" alt="冬季溪谷第 62 輪">冬季・第 62 輪</a>
+    <a href="roadmap/terrain-63/winter-after.png"><img loading="lazy" src="roadmap/terrain-63/winter-after.png" alt="冬季溪谷第 63 輪">冬季・第 63 輪</a>
+  </div>
+  <details class="shot-fold"><summary>夏秋溪谷</summary>
+    <div class="shots">
+    <a href="roadmap/terrain-62/summer-after.png"><img loading="lazy" src="roadmap/terrain-62/summer-after.png" alt="夏季溪谷第 62 輪">夏季・第 62 輪</a>
+    <a href="roadmap/terrain-63/summer-after.png"><img loading="lazy" src="roadmap/terrain-63/summer-after.png" alt="夏季溪谷第 63 輪">夏季・第 63 輪</a>
+    <a href="roadmap/terrain-62/autumn-after.png"><img loading="lazy" src="roadmap/terrain-62/autumn-after.png" alt="秋季溪谷第 62 輪">秋季・第 62 輪</a>
+    <a href="roadmap/terrain-63/autumn-after.png"><img loading="lazy" src="roadmap/terrain-63/autumn-after.png" alt="秋季溪谷第 63 輪">秋季・第 63 輪</a>
+    </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-62">
   <header><a class="id" href="#VP-TERRAIN-62">VP-TERRAIN-62</a><span class="tag">葉片弧度、岩階陰影與蕨叢高低</span></header>
   <p>翠綠星種子 1，四季白天同鏡位。看前景葉尖的下垂與透光空隙、主峰岩階的亮緣與下方陰影，再展開近景比較蕨葉曲線和灌木高低。風動與波光時序略有差異。</p>
@@ -551,6 +569,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-63':[
+    R('verdict','草坡色塊、山腰霧帶與低雲明暗',['保留第 63 輪','需調整','偏好第 62 輪']),
+    T('picks','季節、位置與原因','例：春季遠林清晰，冬季雲底過暗'),
+  ],
   'VP-TERRAIN-62':[
     R('verdict','葉片弧度、岩階陰影與蕨叢高低',['保留第 62 輪','需調整','偏好第 61 輪']),
     T('picks','季節、位置與原因','例：春季林下高低分明，主峰岩階陰影太重'),

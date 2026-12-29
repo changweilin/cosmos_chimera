@@ -593,8 +593,8 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
     depth *= 1.0 - winter * (0.72 - 0.50 * basin);
     // Hold the middle treeline in front of the last ridge. Retain the valley bank
     // and the winter ramp, which already clears the middle distance.
-    float middle = smoothstep(54.0, 116.0, dist) * (1.0 - farAir);
-    depth *= 1.0 - 0.42 * middle * (1.0 - _CosmiSeason.w) * (1.0 - 0.65 * basin);
+    float middle = smoothstep(38.0, 94.0, dist) * (1.0 - farAir) * (1.0 - _CosmiSeason.w);
+    depth *= 1.0 - 0.58 * middle * (1.0 - 0.65 * basin);
     float sunward = saturate(0.5 + 0.5 * dot(viewDir, sunDir));
     half3 mist = lerp(fogColor, _CosmiSunColor.rgb, 0.48 * bank * sunward * saturate(_CosmiSunDisc.a));
     color = lerp(color, mist, depth);
@@ -615,8 +615,8 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
     // Bow the middle of the linear ramp without moving either visibility limit.
     transmission += transmission * (1.0 - transmission) * winter * (0.88 - 0.48 * basin);
     // Open a clear sightline to the wooded shoulder while leaving low river mist and the last ridge intact.
-    float shoulder = middle * (1.0 - 0.72 * basin) * (1.0 - _CosmiSeason.w);
-    transmission += transmission * (1.0 - transmission) * shoulder * clearDay * 0.84;
+    float shoulder = middle * (1.0 - 0.54 * basin);
+    transmission += transmission * (1.0 - transmission) * shoulder * clearDay * 0.98;
 #endif
     color = lerp(fogColor, color, transmission);
 #endif
