@@ -401,12 +401,14 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         // Project down the local vertical so runoff follows the limestone towers across LOD seams.
         float wall = smoothstep(0.025, 0.23, g.slope);
         float flow = along * 0.58 + n.x * 2.1 + n.y * 0.32 + broad.g * 0.06;
+        // Interrupt parallel runoff grooves where the rock dries between beds.
+        float seepage = smoothstep(0.26, 0.61, patch + broad.g * 0.18);
         float width = fwidth(flow);
         float cut = frac(flow) - 0.5;
         float detail = near * (1.0 - smoothstep(0.06, 0.32, width));
-        float groove = (1.0 - smoothstep(0.02, 0.16 + width, abs(cut))) * detail;
+        float groove = (1.0 - smoothstep(0.02, 0.16 + width, abs(cut))) * detail * seepage;
         float rim = (1.0 - smoothstep(0.01, 0.065 + width, abs(cut - 0.15))) * detail
-            * smoothstep(0.39, 0.61, patch + fleck * 0.36);
+            * smoothstep(0.39, 0.61, patch + fleck * 0.36) * seepage;
         float basin = 1.0 - smoothstep(0.34, 0.58, patch + fleck * 0.16);
         float wet = saturate(_IceWeather.y + _SurfaceWeather.x);
         float runoff = wet * groove;

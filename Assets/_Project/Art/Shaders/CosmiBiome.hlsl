@@ -278,39 +278,41 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
 
         float shelfPhase = g.height * 0.72 + n.y * 0.49 + n.x * 2.1;
         float shelfFw = fwidth(shelfPhase);
-        float3 plan = g.up * _Radius;
+        // Keep ribs taller than they are wide without collapsing a vertical wall to a single sample.
+        float3 wallPos = g.up * (_Radius + 0.45 * g.height);
         float rib = 0.5;
         [branch] if (g.slope > 0.045)
-            rib = CosmiNoise(plan * 0.084 + 13.0);
+            rib = CosmiNoise(wallPos * 0.084 + 13.0);
         float cleft = 1.0 - smoothstep(0.26, 0.47, rib);
         float shoulder = smoothstep(0.48, 0.68, rib);
         if (rock > 0.001)
         {
             // Strata: thin lighter/darker beds that follow altitude, bent by the large noise so they never look ruled.
-            float bed = frac(g.height * 0.17 + n.x * 1.6 + rib * 0.72);
-            half3 rockColor = bedrock * lerp(0.86, 1.10, smoothstep(0.36, 0.62, bed)) * lerp(0.94, 1.05, n.z);
+            // Centre the light bed on the old plateau and soften both edges across the phase wrap.
+            float bed = abs(frac(g.height * 0.17 + n.x * 1.6 + rib * 0.72 - 0.25) - 0.5);
+            float tone = smoothstep(0.15, 0.35, bed);
+            half3 rockColor = bedrock * lerp(1.10, 0.86, tone) * lerp(0.94, 1.05, n.z);
             // Rock: hard-edged streaks (chisel marks) over the strata, plus sparse dark cracks from the grain channel.
             rockColor *= 1.0 + CosmiDab(broad.g) * 0.20 * _StrokeStrength + CosmiDab(fine.g) * 0.10 * _StrokeStrength;
             rockColor *= 1.0 - smoothstep(0.28, 0.4, fine.b) * 0.25;
             // Broken ledges cast narrow bands over their foot; fine strata disappear before they alias at distance.
             float crisp = near * (1.0 - smoothstep(0.03, 0.35, shelfFw)) * smoothstep(0.26, 0.55, rib);
-            float shelf = smoothstep(0.70, 0.91, frac(shelfPhase)) * crisp;
+            float f = frac(shelfPhase);
+            float fade = 1.0 - smoothstep(0.94, 1.0, f);
+            float shelf = smoothstep(0.70, 0.91, f) * fade * crisp;
             rockColor *= 1.0 - shelf * 0.13;
 
             float living = (1.0 - _WaterGlow) * (1.0 - _FrozenGround);
             [branch] if (crisp > 0.001)
             {
-                // A radial position dotted with its tangent vanishes. Project onto the datum sphere
-                // instead, so a joint runs through several beds without changing at a chunk boundary.
-                float channel = CosmiNoise(plan * 0.31 + 5.0);
+                float channel = CosmiNoise(wallPos * 0.31 + 5.0);
                 float jointPhase = channel * 2.3 + n.y * 0.19;
                 float jointGap = abs(frac(jointPhase + 0.5) - 0.5);
                 float joint = (1.0 - smoothstep(0.02, 0.075, jointGap)) * smoothstep(0.36, 0.58, n.y) * crisp;
                 rockColor *= 1.0 - joint * 0.5;
-                float below = smoothstep(0.05, 0.7, frac(shelfPhase));
+                float below = smoothstep(0.05, 0.7, f) * fade;
                 float stain = smoothstep(0.56, 0.76, channel) * below * crisp;
                 rockColor *= 1.0 - stain * 0.3;
-                float f = frac(shelfPhase);
                 float lip = smoothstep(0.88, 0.92, f) * (1.0 - smoothstep(0.96, 0.995, f)) * crisp;
                 lip *= smoothstep(0.42, 0.58, n.z + broad.g * 0.3);
                 rockColor = lerp(rockColor * (1.0 + lip * 0.18), _Low.rgb * 0.9, lip * 0.45 * living);

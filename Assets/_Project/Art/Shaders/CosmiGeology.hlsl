@@ -80,10 +80,8 @@ float CosmiMarsh(float2 surface)
     return lerp(_CosmiGeoSurface == 3 ? 1.0 : 0.0, surface.x == 3 ? 1.0 : 0.0, surface.y);
 }
 
-// P1-18 cliff faces: the terrain mesh is a smooth ramp at ~1 m spacing, so faces get their planes from the
-// lighting normal. Stepped noise keyed to the map position turns each patch of a face a fixed amount about local up
-// (and tips some toward the sky), so a cliff shades as a few flat, hard-edged planes. Colour still uses the true
-// normal; only lighting sees this one. Fades out with distance before the facets alias.
+// Let cel lighting set the tonal breaks. A second quantisation here cuts unrelated planes into the rock.
+// Sample through the full height of the wall, deflecting only across the slope in the local tangent plane.
 float3 CosmiCliffNormal(float3 positionWS, float3 n, float3 up)
 {
     float w = smoothstep(0.22, 0.4, 1.0 - saturate(dot(n, up)));
@@ -93,13 +91,8 @@ float3 CosmiCliffNormal(float3 positionWS, float3 n, float3 up)
         return n;
     }
 
-    float3 plan = _PlanetCenter.xyz + up * _Radius;
-    float turn = (floor(CosmiNoise(plan * 0.115) * 6.0) - 2.5) * 0.19;
-    float tilt = (floor(CosmiNoise(positionWS * 0.14 + 21.0) * 4.0) - 1.5) * 0.14;
-    float s = sin(turn), c = cos(turn);
-    float3 r = n * c + cross(up, n) * s + up * dot(up, n) * (1.0 - c);
-    r = normalize(r + up * tilt);
-    return normalize(lerp(n, r, w));
+    float turn = CosmiNoise((positionWS - _PlanetCenter.xyz) * 0.115) - 0.5;
+    return normalize(n + cross(up, n) * (turn * 0.48 * w));
 }
 
 #endif
