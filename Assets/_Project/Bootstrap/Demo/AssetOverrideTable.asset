@@ -243,9 +243,9 @@ MonoBehaviour:
     regionHint: any
     eraHint: Ancient
     lodLevel: 0
-    prefab: {fileID: 4082222997174496213, guid: 11e7bccd29b42c74fb0cc8e8daa36123, type: 3}
-    naturalHeightM: 13.302
-    naturalRadiusM: 10.390982
+    prefab: {fileID: 8771091787928289351, guid: 11e7bccd29b42c74fb0cc8e8daa36123, type: 3}
+    naturalHeightM: 15.329655
+    naturalRadiusM: 10.972717
     naturalMinY: 0
   - domain: 2
     key: Stargate
@@ -261,9 +261,9 @@ MonoBehaviour:
     regionHint: Ice
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: -8583886231683247776, guid: 89b36688cb4deff4ea1686b443068bcf, type: 3}
-    naturalHeightM: 21.4
-    naturalRadiusM: 8.486642
+    prefab: {fileID: 8771091787928289351, guid: 89b36688cb4deff4ea1686b443068bcf, type: 3}
+    naturalHeightM: 21.865658
+    naturalRadiusM: 8.644277
     naturalMinY: 0
   - domain: 2
     key: Spire
@@ -279,9 +279,9 @@ MonoBehaviour:
     regionHint: Crystal
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: -3131366172532164105, guid: 95974fe4c224619499aaa91c9eede0b1, type: 3}
-    naturalHeightM: 18.25
-    naturalRadiusM: 7.4953322
+    prefab: {fileID: 8771091787928289351, guid: 95974fe4c224619499aaa91c9eede0b1, type: 3}
+    naturalHeightM: 19.77182
+    naturalRadiusM: 7.3812585
     naturalMinY: 0
   - domain: 2
     key: Obelisk
@@ -297,9 +297,9 @@ MonoBehaviour:
     regionHint: Verdant
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: 6969569783652348999, guid: 8ad9f6bdc85e32c4cb5c3750c987ac59, type: 3}
-    naturalHeightM: 11.75
-    naturalRadiusM: 7.9028873
+    prefab: {fileID: 8771091787928289351, guid: 8ad9f6bdc85e32c4cb5c3750c987ac59, type: 3}
+    naturalHeightM: 13.38
+    naturalRadiusM: 8.811913
     naturalMinY: 0
   - domain: 2
     key: OutpostArch
@@ -315,9 +315,9 @@ MonoBehaviour:
     regionHint: any
     eraHint: Steampunk
     lodLevel: 0
-    prefab: {fileID: 6303740088709557505, guid: fa8dff4498aa3384dbf9bc2792f18841, type: 3}
-    naturalHeightM: 14.061877
-    naturalRadiusM: 9.789689
+    prefab: {fileID: 8771091787928289351, guid: fa8dff4498aa3384dbf9bc2792f18841, type: 3}
+    naturalHeightM: 15.11
+    naturalRadiusM: 11.82753
     naturalMinY: 0
   - domain: 2
     key: SkyshipWreck
@@ -333,9 +333,9 @@ MonoBehaviour:
     regionHint: Metropolis
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: -5174441290150983951, guid: 3be5f90e0605f624da9472aa8f38d49b, type: 3}
-    naturalHeightM: 15.9
-    naturalRadiusM: 8.404117
+    prefab: {fileID: 8771091787928289351, guid: 3be5f90e0605f624da9472aa8f38d49b, type: 3}
+    naturalHeightM: 16.970356
+    naturalRadiusM: 8.224261
     naturalMinY: 0
   - domain: 2
     key: Observatory
@@ -351,9 +351,9 @@ MonoBehaviour:
     regionHint: Radiant
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: 178234092854221026, guid: c23d8639c69a0c042be9df69197f2e16, type: 3}
-    naturalHeightM: 12.8
-    naturalRadiusM: 11.036523
+    prefab: {fileID: 8771091787928289351, guid: c23d8639c69a0c042be9df69197f2e16, type: 3}
+    naturalHeightM: 14.0638895
+    naturalRadiusM: 10.856369
     naturalMinY: 0
   - domain: 2
     key: SunAltar
@@ -441,19 +441,19 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: -2487346468278936500, guid: e777b936898b4814ca92f7429f78fa16, type: 3}
-    naturalHeightM: 1
-    naturalRadiusM: 0.6427536
-    naturalMinY: 0
+    prefab: {fileID: 8771091787928289351, guid: e777b936898b4814ca92f7429f78fa16, type: 3}
+    naturalHeightM: 1.3682148
+    naturalRadiusM: 0.34500983
+    naturalMinY: -0.052000046
   - domain: 4
     key: crop_golden_rice
     regionHint: any
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: 7033842143935422389, guid: 5d4dbf8358f85b343b78d35a94e9af80, type: 3}
-    naturalHeightM: 0.79999995
-    naturalRadiusM: 0.74127203
-    naturalMinY: 0
+    prefab: {fileID: 8771091787928289351, guid: 5d4dbf8358f85b343b78d35a94e9af80, type: 3}
+    naturalHeightM: 0.77619994
+    naturalRadiusM: 0.79225975
+    naturalMinY: -0.051999986
   - domain: 4
     key: crop_sun_melon
     regionHint: any
@@ -635,6 +635,15 @@ MonoBehaviour:
     naturalRadiusM: 6.3356767
     naturalMinY: 2.1500006
   - domain: 2
+    key: Observatory_Mid
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: 5475e0b7c95c0a54f9fbab07a1fdf91b, type: 3}
+    naturalHeightM: 8.419231
+    naturalRadiusM: 6.2461095
+    naturalMinY: 2.15
+  - domain: 2
     key: Observatory_Crown
     regionHint: any
     eraHint: any
@@ -643,6 +652,15 @@ MonoBehaviour:
     naturalHeightM: 5.75251
     naturalRadiusM: 6.2827916
     naturalMinY: 10.14749
+  - domain: 2
+    key: Observatory_Crown
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: b009f8cc4d9e597469ed9223828b8ab5, type: 3}
+    naturalHeightM: 5.7199993
+    naturalRadiusM: 6.2328453
+    naturalMinY: 10.18
   - domain: 2
     key: Stargate_Base
     regionHint: any
@@ -653,6 +671,15 @@ MonoBehaviour:
     naturalRadiusM: 10.390982
     naturalMinY: 0
   - domain: 2
+    key: Stargate_Base
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: 48cbdc89b561b0c4897eed0b218bb1ab, type: 3}
+    naturalHeightM: 4.2539077
+    naturalRadiusM: 10.351302
+    naturalMinY: 0
+  - domain: 2
     key: Stargate_Mid
     regionHint: any
     eraHint: any
@@ -661,6 +688,15 @@ MonoBehaviour:
     naturalHeightM: 11.52
     naturalRadiusM: 9.253748
     naturalMinY: 0.97800016
+  - domain: 2
+    key: Stargate_Mid
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: 80806152d39d70147940588754131b5b, type: 3}
+    naturalHeightM: 11.305
+    naturalRadiusM: 9.253748
+    naturalMinY: 1.1630001
   - domain: 2
     key: Stargate_Crown
     regionHint: any
@@ -685,6 +721,15 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 8018805479602288694, guid: 4e0185b91e32ede43a64304f67105b1b, type: 3}
+    naturalHeightM: 6.633274
+    naturalRadiusM: 8.413722
+    naturalMinY: 2.2799997
+  - domain: 2
+    key: SunAltar_Mid
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: a2cf8fbc6bd2060428c144d5aff06902, type: 3}
     naturalHeightM: 6.633274
     naturalRadiusM: 8.413722
     naturalMinY: 2.2799997
@@ -716,6 +761,15 @@ MonoBehaviour:
     naturalRadiusM: 6.976565
     naturalMinY: 4.1024
   - domain: 2
+    key: Spire_Mid
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: 9f58baac363a63c4e95241fd9c608cfc, type: 3}
+    naturalHeightM: 10.400002
+    naturalRadiusM: 6.976565
+    naturalMinY: 4.199999
+  - domain: 2
     key: Spire_Crown
     regionHint: any
     eraHint: any
@@ -734,6 +788,15 @@ MonoBehaviour:
     naturalRadiusM: 7.4953322
     naturalMinY: 0
   - domain: 2
+    key: Obelisk_Base
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: 8def24e8e43339045b59f7630a09dda4, type: 3}
+    naturalHeightM: 4.636841
+    naturalRadiusM: 7.4133077
+    naturalMinY: 0
+  - domain: 2
     key: Obelisk_Mid
     regionHint: any
     eraHint: any
@@ -742,6 +805,15 @@ MonoBehaviour:
     naturalHeightM: 10.467514
     naturalRadiusM: 4.11372
     naturalMinY: 2.9500008
+  - domain: 2
+    key: Obelisk_Mid
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: 4702d872f5cef3e418aa021ae35c29e4, type: 3}
+    naturalHeightM: 10.467516
+    naturalRadiusM: 4.1137204
+    naturalMinY: 2.9499989
   - domain: 2
     key: Obelisk_Crown
     regionHint: any
@@ -759,7 +831,7 @@ MonoBehaviour:
     prefab: {fileID: -9102150789479170121, guid: c4cdbe2437d0b0040a5d474e73ab542a, type: 3}
     naturalHeightM: 6.225535
     naturalRadiusM: 12.463685
-    naturalMinY: -0.33350897
+    naturalMinY: 0
   - domain: 2
     key: SpaceElevator_Mid
     regionHint: any
@@ -768,6 +840,15 @@ MonoBehaviour:
     prefab: {fileID: -6737152454041825344, guid: ff9264fd82c3cd64088b2fd0c8e0c79d, type: 3}
     naturalHeightM: 15.200001
     naturalRadiusM: 5.670189
+    naturalMinY: 5.3999996
+  - domain: 2
+    key: SpaceElevator_Mid
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: c779efa990f3b8242a7cc5f666e5c347, type: 3}
+    naturalHeightM: 15.200001
+    naturalRadiusM: 5.5679436
     naturalMinY: 5.3999996
   - domain: 2
     key: SpaceElevator_Crown
@@ -815,6 +896,15 @@ MonoBehaviour:
     naturalRadiusM: 9.789689
     naturalMinY: 0
   - domain: 2
+    key: SkyshipWreck_Core
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: 1e2092a0519401d4ea07e50fc9785c71, type: 3}
+    naturalHeightM: 14.060653
+    naturalRadiusM: 9.195862
+    naturalMinY: 0
+  - domain: 2
     key: SkyshipWreck_Att0
     regionHint: any
     eraHint: any
@@ -829,9 +919,9 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -8881583259050982714, guid: e01b487122d01a14a838c0863f63116b, type: 3}
-    naturalHeightM: 3.2999997
+    naturalHeightM: 3.3
     naturalRadiusM: 1.2567319
-    naturalMinY: -0.100000024
+    naturalMinY: 0
   - domain: 2
     key: SkyshipWreck_Att2
     regionHint: any
@@ -848,6 +938,15 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: 4799330392492821002, guid: b5f2ddb84fb2abb4388761181fca24ad, type: 3}
     naturalHeightM: 11.75
+    naturalRadiusM: 7.9028873
+    naturalMinY: 0
+  - domain: 2
+    key: OutpostArch_Core
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: d0ca457a369a4094ead235d0df741820, type: 3}
+    naturalHeightM: 11.665961
     naturalRadiusM: 7.9028873
     naturalMinY: 0
   - domain: 2
@@ -885,7 +984,16 @@ MonoBehaviour:
     prefab: {fileID: 501078869305936344, guid: 294f345c4ee9bbb4c8895e8da3e895b2, type: 3}
     naturalHeightM: 11.344347
     naturalRadiusM: 23.4366
-    naturalMinY: -0.14434767
+    naturalMinY: 0
+  - domain: 2
+    key: VolcanicCrater_Core
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: fb019d9aece67e1489708a96ce0eb5e7, type: 3}
+    naturalHeightM: 11.344347
+    naturalRadiusM: 23.247965
+    naturalMinY: 0
   - domain: 2
     key: VolcanicCrater_Att0
     regionHint: any
@@ -921,6 +1029,15 @@ MonoBehaviour:
     prefab: {fileID: -2431591206864336157, guid: ae2f1ff0b68d9ad4e9a776ab54e8fe76, type: 3}
     naturalHeightM: 7.7143836
     naturalRadiusM: 16.114841
+    naturalMinY: 0
+  - domain: 2
+    key: AbyssTrench_Core
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: 39e293b2fca84a64eb9808785432cf6d, type: 3}
+    naturalHeightM: 7.521489
+    naturalRadiusM: 15.774904
     naturalMinY: 0
   - domain: 2
     key: AbyssTrench_Att0

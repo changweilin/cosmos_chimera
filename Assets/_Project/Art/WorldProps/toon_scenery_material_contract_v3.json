@@ -1,0 +1,73 @@
+{
+  "contract_version": "3.0.0",
+  "updated_at": "2026-12-29",
+  "verified_against_local_shader": "Assets/_Project/Art/Shaders/ToonScenery.shader",
+  "shader_name": "Cosmimera/ToonScenery",
+  "live_unity_per_material_properties": [
+    {
+      "name": "_BaseColor",
+      "type": "Color",
+      "default": [1, 1, 1, 1]
+    },
+    {
+      "name": "_Accent",
+      "type": "Color",
+      "default": [1, 1, 1, 0]
+    },
+    {
+      "name": "_Shadow",
+      "type": "Color",
+      "default": [0.55, 0.6, 0.78, 1]
+    },
+    {
+      "name": "_Bands",
+      "type": "Float",
+      "default": 3.0
+    },
+    {
+      "name": "_Sway",
+      "type": "Float",
+      "default": 0.0
+    },
+    {
+      "name": "_Translucency",
+      "type": "Range(0,1)",
+      "default": 0.0
+    },
+    {
+      "name": "_Glow",
+      "type": "Range(0,2)",
+      "default": 0.0,
+      "note": "Authoritative self-glow scalar; modular kits MUST write _Glow (not only _GlowStrength/_EmissionColor)."
+    },
+    {
+      "name": "_SurfaceKind",
+      "type": "Float",
+      "default": 0.0
+    },
+    {
+      "name": "_StoneFinish",
+      "type": "Float",
+      "default": 0.0
+    },
+    {
+      "name": "_FarFade",
+      "type": "Vector",
+      "default": [0, 0, 0, 0]
+    }
+  ],
+  "global_weather_uniforms": [
+    "_CosmiSceneryWeather",
+    "_CosmiWeatherActive",
+    "_CosmiWind"
+  ],
+  "optional_or_proposed_extension_properties_not_in_live_toon_scenery": [
+    "_MainTex",
+    "_BaseMap",
+    "_WeatherColor",
+    "_WeatherStrength",
+    "_GlowStrength",
+    "_EmissionColor"
+  ],
+  "livery_guidance": "Live Cosmimera/ToonScenery has no TEXCOORD0 or _BaseMap sampler. For AG-04 Enamel livery_v3 coat tiles, either add _BaseMap + TEXCOORD0 to a dedicated Cosmimera/ToonSceneryLivery variant or bind Enamel submeshes to URP Lit/glTFast shader."
+}

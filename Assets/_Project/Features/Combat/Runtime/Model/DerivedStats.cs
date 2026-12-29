@@ -389,7 +389,7 @@ namespace Cosmimera.Combat
 
         private int Saturate(int stat, string name)
         {
-            Contract.Requires(stat >= 0, name + " must be nonnegative");
+            Contract.Requires(stat >= 0, stat >= 0 ? string.Empty : name + " must be nonnegative");
             return stat > _c.StatEffectiveCap ? _c.StatEffectiveCap : stat;
         }
 

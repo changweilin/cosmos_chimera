@@ -472,9 +472,13 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Dictionary<long, List<GameObject>> _live = new Dictionary<long, List<GameObject>>();
         private static readonly List<GameObject> EmptyCell = new List<GameObject>(0);
         private readonly HashSet<long> _wanted = new HashSet<long>();
+        private readonly HashSet<long> _warmScratch = new HashSet<long>();
+        private readonly HashSet<int> _seenArchetypeKeys = new HashSet<int>();
         private readonly List<long> _stale = new List<long>();
         private readonly Queue<long> _pending = new Queue<long>();
         private readonly Queue<long> _warmCanopy = new Queue<long>();
+        private readonly Queue<(SceneryArchetype archetype, int variant, bool bare)> _warmVariants =
+            new Queue<(SceneryArchetype, int, bool)>();
         // Items handed to ObjectPhysics (woken rigidbodies) or explicitly removed: never rebuilt as ghosts.
         private readonly HashSet<long> _detached = new HashSet<long>();
         private readonly HashSet<long> _removed = new HashSet<long>();
@@ -583,6 +587,8 @@ namespace Cosmimera.Bootstrap.Demo
             _initialized = false;
             _pending.Clear();
             _warmCanopy.Clear();
+            _seenArchetypeKeys.Clear();
+            _warmVariants.Clear();
             _lastFocus = new float3(float.NaN);
             _nextRefresh = 0f;
         }
@@ -963,9 +969,11 @@ namespace Cosmimera.Bootstrap.Demo
             modelTransform.localRotation = Quaternion.Euler(tiltX, 0f, tiltZ);
         }
 
+        private static int MeshId(SceneryArchetype archetype, int variant, bool bare) =>
+            (int)archetype * 32 + variant + (bare ? 2048 : 0);
+
         private Mesh MeshFor(SceneryArchetype archetype, uint hash, bool bare, float3 direction)
         {
-            using var _ = MeshForMarker.Auto();
             int variant = (int)(hash % (uint)SceneryMeshes.VariantCount(archetype));
             if (!bare && archetype is (SceneryArchetype.Broadleaf or SceneryArchetype.Birch or SceneryArchetype.Umbrella))
             {
@@ -978,11 +986,37 @@ namespace Cosmimera.Bootstrap.Demo
                 else if (roll < 0.74f * math.sqrt(density))
                     variant |= 2;
             }
-            int id = (int)archetype * 32 + variant + (bare ? 2048 : 0);
+            return MeshForVariant(archetype, variant, bare);
+        }
+
+        private Mesh MeshForVariant(SceneryArchetype archetype, int variant, bool bare)
+        {
+            using var _ = MeshForMarker.Auto();
+            int id = MeshId(archetype, variant, bare);
             if (!_meshes.TryGetValue(id, out Mesh mesh))
             {
                 mesh = bare ? SceneryMeshes.BuildBare(archetype, variant) : SceneryMeshes.Build(archetype, variant, includeUnderstory: true);
                 _meshes[id] = mesh;
+#if COSMI_PERF
+                bool skipWarm = System.Environment.GetEnvironmentVariable("COSMI_COLD") == "1";
+#else
+                bool skipWarm = false;
+#endif
+                if (!skipWarm)
+                {
+                    int archKey = (int)archetype * 2 + (bare ? 1 : 0);
+                    if (_seenArchetypeKeys.Add(archKey))
+                    {
+                        int count = SceneryMeshes.VariantCount(archetype);
+                        for (int v = 0; v < count; v++)
+                        {
+                            if (v != variant && !_meshes.ContainsKey(MeshId(archetype, v, bare)))
+                            {
+                                _warmVariants.Enqueue((archetype, v, bare));
+                            }
+                        }
+                    }
+                }
             }
 
             return mesh;
@@ -1077,10 +1111,10 @@ namespace Cosmimera.Bootstrap.Demo
             float3 focus = _focus();
             if (!_initialized)
             {
-                QueueLandingCanopy(focus);
                 _lastFocus = focus;
                 _nextRefresh = Time.time + RefreshSeconds;
                 Refresh(focus);
+                QueueLandingCanopy(focus);
                 return;
             }
 
@@ -1093,9 +1127,9 @@ namespace Cosmimera.Bootstrap.Demo
             if (moved)
             {
                 _warmCanopy.Clear();
-                if (travel > RadiusM) QueueLandingCanopy(focus);
                 _lastFocus = focus;
                 BeginRefresh(focus);
+                if (travel > RadiusM) QueueLandingCanopy(focus);
             }
 
             if (DeferBuildFrame != Time.frameCount) DrainPending();
@@ -1109,16 +1143,16 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void OnDisable() => _floor?.Release();
 
-        // Only after landing or teleporting. BeginRefresh immediately replaces this scratch
-        // disc with the live one, so no extra colliders or near/far visibility changes occur.
+        // Only after landing or teleporting (after Refresh/BeginRefresh has populated _wanted with the
+        // live 90 m disc). Enqueues only outer-ring canopy keys so live cells are never scanned twice.
         private void QueueLandingCanopy(float3 focus)
         {
 #if COSMI_PERF
             if (System.Environment.GetEnvironmentVariable("COSMI_COLD") == "1") return;
 #endif
-            _planner.CollectCells(_config.ToDirection(focus), RadiusM + 4f * RefreshMoveM, _wanted);
-            foreach (long key in _wanted)
-                if (!_planner.IsUnderstoryKey(key)) _warmCanopy.Enqueue(key);
+            _planner.CollectCells(_config.ToDirection(focus), RadiusM + 4f * RefreshMoveM, _warmScratch);
+            foreach (long key in _warmScratch)
+                if (!_wanted.Contains(key) && !_planner.IsUnderstoryKey(key)) _warmCanopy.Enqueue(key);
         }
 
         private void BeginRefresh(float3 focus)
@@ -1161,10 +1195,12 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        private const int WarmScanPerFrame = 96;
+
         private void DrainPending()
         {
             using var _ = DrainPendingMarker.Auto();
-            if (_staleDestroyedThisFrame || (_pending.Count == 0 && _warmCanopy.Count == 0))
+            if (_staleDestroyedThisFrame || (_pending.Count == 0 && _warmCanopy.Count == 0 && _warmVariants.Count == 0))
             {
                 return;
             }
@@ -1172,37 +1208,74 @@ namespace Cosmimera.Bootstrap.Demo
             int built = 0;
             int meshesBefore = _meshes.Count;
             _drainWatch.Restart();
-            while (built < BuildCellsPerFrame && (_pending.Count > 0 || _warmCanopy.Count > 0))
+            while (built < BuildCellsPerFrame && _pending.Count > 0)
             {
-                if (_pending.Count > 0)
-                {
-                    long key = _pending.Dequeue();
-                    if (!_wanted.Contains(key) || _live.ContainsKey(key)) continue;
-                    BuildCell(key);
-                }
-                else
-                {
-                    long key = _warmCanopy.Dequeue();
-                    if (!_wanted.Contains(key) && _planner.TryGetItem(key, out ScatterItem item) &&
-                        item.Shape == ScatterShape.Tree && !_removed.Contains(key) && !_detached.Contains(key) &&
-                        (_isDestroyed == null || !_isDestroyed(key)))
-                    {
-                        uint hash = Hash(key);
-                        Look look = Form(_looks[item.KindIndex], hash);
-                        MeshFor(look.Archetype, hash, look.Bare, item.Direction);
-                    }
-                }
+                long key = _pending.Dequeue();
+                if (!_wanted.Contains(key) || _live.ContainsKey(key)) continue;
+                BuildCell(key);
                 built++;
                 // Cap cold-start mesh synthesis to at most one new procedural mesh per frame to avoid multi-mesh hitches.
                 if (_meshes.Count > meshesBefore)
                 {
                     MeshBuildFrame = Time.frameCount;
-                    break;
+                    return;
                 }
 
                 if (_drainWatch.Elapsed.TotalMilliseconds >= DrainBudgetMs)
                 {
-                    break;
+                    return;
+                }
+            }
+
+            if (_pending.Count > 0 || _floor.NeedsRebuild)
+            {
+                return;
+            }
+
+            int warmScanned = 0;
+            while (_warmCanopy.Count > 0 && warmScanned < WarmScanPerFrame)
+            {
+                long key = _warmCanopy.Dequeue();
+                warmScanned++;
+                if (!_wanted.Contains(key) && _planner.TryGetItem(key, out ScatterItem item) &&
+                    !_removed.Contains(key) && !_detached.Contains(key) &&
+                    (_isDestroyed == null || !_isDestroyed(key)))
+                {
+                    uint hash = Hash(key);
+                    Look look = Form(_looks[item.KindIndex], hash);
+                    MeshFor(look.Archetype, hash, look.Bare, item.Direction);
+                    if (_meshes.Count > meshesBefore)
+                    {
+                        MeshBuildFrame = Time.frameCount;
+                        return;
+                    }
+                }
+
+                if (_drainWatch.Elapsed.TotalMilliseconds >= DrainBudgetMs)
+                {
+                    return;
+                }
+            }
+
+            if (_warmCanopy.Count > 0)
+            {
+                return;
+            }
+
+            while (_warmVariants.Count > 0)
+            {
+                var (archetype, variant, bare) = _warmVariants.Dequeue();
+                if (_meshes.ContainsKey(MeshId(archetype, variant, bare))) continue;
+                MeshForVariant(archetype, variant, bare);
+                if (_meshes.Count > meshesBefore)
+                {
+                    MeshBuildFrame = Time.frameCount;
+                    return;
+                }
+
+                if (_drainWatch.Elapsed.TotalMilliseconds >= DrainBudgetMs)
+                {
+                    return;
                 }
             }
         }

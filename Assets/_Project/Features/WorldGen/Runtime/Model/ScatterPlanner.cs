@@ -720,6 +720,69 @@ namespace Cosmimera.WorldGen
             last = math.clamp((int)math.floor((max + 1f) * 0.5f * n + 1e-4f), 0, n - 1);
         }
 
+        /// <summary>Returns true if any scatter item within <paramref name="radiusM"/> (straight line, on the sphere) satisfies <paramref name="match"/>.</summary>
+        /// <remarks>
+        /// Pre: direction finite and non-zero (normalized here); radiusM finite and ≥ 0; match non-null.
+        /// Post: matches <see cref="Query"/> membership without allocating or sorting; returns early on the first hit.
+        /// Side effects: may populate the cell cache.
+        /// </remarks>
+        public bool AnyInRadius(float3 direction, float radiusM, Func<ScatterItem, bool> match)
+        {
+            Contract.Requires(match != null, "match must be non-null");
+            Contract.Requires(math.all(math.isfinite(direction)) && math.lengthsq(direction) > 0f,
+                "direction must be finite and non-zero");
+            Contract.Requires(math.isfinite(radiusM) && radiusM >= 0f, "radiusM must be finite and >= 0");
+            float3 up = math.normalize(direction);
+            float invRadius = 1f / _config.Radius;
+            float rNorm = radiusM * invRadius;
+            float rNormSq = rNorm * rNorm;
+            return AnyInRadiusLayer(up, rNorm, rNormSq, CellsPerFace, 0L, match) ||
+                   AnyInRadiusLayer(up, rNorm, rNormSq, UnderstoryCellsPerFace, _canopyKeys, match);
+        }
+
+        private bool AnyInRadiusLayer(float3 up, float chord, float rNormSq, int n, long keyBase,
+            Func<ScatterItem, bool> match)
+        {
+            float itemChord = math.min(2f, chord + 1e-5f);
+            for (int f = 0; f < CubeSphere.FaceCount; f++)
+            {
+                var face = (CubeFace)f;
+                float normal = math.dot(up, (float3)CubeSphere.Normal(face));
+                float lo = math.max(math.rsqrt(3f), normal - itemChord);
+                float hi = math.min(1f, normal + itemChord);
+                if (lo > hi)
+                {
+                    continue;
+                }
+
+                CellRangeTight(math.dot(up, (float3)CubeSphere.AxisU(face)), itemChord, lo, hi, n, out int iMin, out int iMax);
+                CellRangeTight(math.dot(up, (float3)CubeSphere.AxisV(face)), itemChord, lo, hi, n, out int jMin, out int jMax);
+                long faceBase = keyBase + (long)f * n * n;
+                for (int j = jMin; j <= jMax; j++)
+                {
+                    long rowBase = faceBase + (long)j * n;
+                    for (int i = iMin; i <= iMax; i++)
+                    {
+                        long key = rowBase + i;
+                        if (!_items.TryGetValue(key, out ScatterItem item))
+                        {
+                            if (!TryGetItem(key, out item))
+                            {
+                                continue;
+                            }
+                        }
+
+                        if (math.distancesq(up, item.Direction) <= rNormSq && match(item))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Appends items whose ground point lies within <paramref name="radiusM"/> (straight line, on the sphere) of <paramref name="direction"/>.</summary>
         /// <remarks>
         /// Pre: direction finite and non-zero (normalized here); radiusM finite and ≥ 0; into non-null.

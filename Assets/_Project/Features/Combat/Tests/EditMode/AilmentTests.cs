@@ -248,5 +248,24 @@ namespace Cosmimera.Combat.Tests
             Assert.Throws<ContractException>(() => new EffectSpec(EffectType.ApplyAilment, false, default, 0, 0, 1, false, Ailment.Burn, 0));
             Assert.Throws<ContractException>(() => new EffectSpec(EffectType.ApplyAilment, true, default, 0, 0, 1, false, Ailment.Burn, 50));
         }
+
+        [Test]
+        public void Active_dots_apply_dynamic_effective_resist()
+        {
+            var book = new EffectBook();
+            var c = MakeCombatant(hp: 200, resist: 100, book: book);
+            var cBuff = MakeCombatant(hp: 200, resist: 150);
+
+            c.Ailments.ApplyBuildup(Ailment.Toxin, 100, 100, 0, false, false, 1000, 1000, 100, 100, LevelCurve.PpmOne, 200, 100);
+            cBuff.Ailments.ApplyBuildup(Ailment.Toxin, 100, 100, 0, false, false, 1000, 1000, 100, 100, LevelCurve.PpmOne, 200, 100);
+
+            AilmentStepResult baseStep = c.Ailments.Step(1100, c.MaxHp,
+                c.EffectiveResistPercent(Element.Wood, 1100), 100, 100, c.Core.YangDef, c.Core.YinDef);
+            AilmentStepResult resStep = cBuff.Ailments.Step(1100, cBuff.MaxHp,
+                cBuff.EffectiveResistPercent(Element.Wood, 1100), 100, 100, cBuff.Core.YangDef, cBuff.Core.YinDef);
+
+            Assert.That(baseStep.ToxinDamage, Is.GreaterThan(0));
+            Assert.That(resStep.ToxinDamage, Is.LessThan(baseStep.ToxinDamage));
+        }
     }
 }

@@ -86,8 +86,10 @@ namespace Cosmimera.Bootstrap.Demo
         private void SyncViews()
         {
             _windupTelegraphBuffer.Clear();
-            foreach (EncounterUnit u in _encounter.Units)
+            IReadOnlyList<EncounterUnit> units = _encounter.Units;
+            for (int ui = 0; ui < units.Count; ui++)
             {
+                EncounterUnit u = units[ui];
                 if (!_views.TryGetValue(u.Id, out ICreatureView view))
                 {
                     continue;

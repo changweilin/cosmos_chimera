@@ -724,6 +724,33 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         [Test]
+        public void AnyInRadius_matches_Query_across_faces_edges_and_corners()
+        {
+            ScatterPlanner p = Planner();
+            var buf = new List<ScatterItem>();
+            float3[] probes =
+            {
+                new float3(1f, 0f, 0f),
+                math.normalize(new float3(1f, 1f, 0f)),
+                math.normalize(new float3(1f, 1f, 1f)),
+                math.normalize(new float3(-0.3f, 0.7f, -0.6f)),
+            };
+            float[] radii = { 0f, 2f, 12f, 30f };
+            foreach (float3 dir in probes)
+            {
+                foreach (float r in radii)
+                {
+                    buf.Clear();
+                    p.Query(dir, r, buf);
+                    bool anyTree = buf.Exists(it => it.Shape == ScatterShape.Tree);
+                    bool anyGrass = buf.Exists(it => it.Shape == ScatterShape.TallGrass);
+                    Assert.That(p.AnyInRadius(dir, r, it => it.Shape == ScatterShape.Tree), Is.EqualTo(anyTree), $"tree {dir} r={r}");
+                    Assert.That(p.AnyInRadius(dir, r, it => it.Shape == ScatterShape.TallGrass), Is.EqualTo(anyGrass), $"grass {dir} r={r}");
+                }
+            }
+        }
+
+        [Test]
         public void Contract_violations_throw()
         {
             Assert.Throws<ContractException>(() => new ScatterPlanner(default, 1, null, Hills, null, null));
@@ -735,6 +762,10 @@ namespace Cosmimera.WorldGen.Tests
             Assert.Throws<ContractException>(() => p.CollectCells(new float3(0, 1, 0), -1f, new HashSet<long>()));
             Assert.Throws<ContractException>(() => p.Query(float3.zero, 1f, new List<ScatterItem>()));
             Assert.Throws<ContractException>(() => p.Query(new float3(0, 1, 0), 1f, null));
+            Assert.Throws<ContractException>(() => p.AnyInRadius(float3.zero, 1f, _ => true));
+            Assert.Throws<ContractException>(() => p.AnyInRadius(new float3(0, 1, 0), -1f, _ => true));
+            Assert.Throws<ContractException>(() => p.AnyInRadius(new float3(0, 1, 0), float.NaN, _ => true));
+            Assert.Throws<ContractException>(() => p.AnyInRadius(new float3(0, 1, 0), 1f, null));
             Assert.Throws<ContractException>(() => new ScatterKind(ScatterShape.Rock, 2f, 1f, 1, "stone"));
             Assert.Throws<ContractException>(() => new ScatterKind(ScatterShape.Rock, 1f, 2f, 0, "stone"));
             Assert.Throws<ContractException>(() => new ScatterKind(ScatterShape.Rock, 1f, 2f, 1, ""));

@@ -248,9 +248,10 @@ namespace Cosmimera.Bootstrap.Tests
         public IEnumerator W4_cycle_locks_by_distance_and_focus_attacks_the_lock()
         {
             Env env = LoadEnv();
-            ulong seed = FindSeed(env, p => PackPair(p) != null);
+            ulong seed = FindSeed(env, p => PackPair(EcologyFast(env, p)) != null && PackPair(Ecology(env, p)) != null);
             RunPlan plan = PlanFor(env, seed);
-            int a = PackPair(plan).Value.Item1;
+            RunPlan placed = Ecology(env, plan);
+            int a = PackPair(placed).Value.Item1;
             var run = new Run();
             yield return Launch(env, seed, env.Progression.XpThreshold(env.Progression.StarterLevel), run);
             RunSession s = run.Session;
@@ -386,15 +387,28 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(s.InteractableForTests, Is.Not.EqualTo(offered), "an engaged wild is no longer offered");
         }
 
-        // Two Normal spawns of one pack (RunPlanner scatters pack members ≤ 5 m from its centre). Unit id == spawn index.
+        // Two Normal spawns of one pack that remain within provoke reach of Beside(i) after RunEcology.Apply
+        // (competitive exclusion, settlement clearance, or confrontation placement can separate a raw pack).
+        // Excluding confrontations also guarantees pre-boss spawn order so unit id == spawn index.
         private static (int, int)? PackPair(RunPlan p)
         {
             for (int i = 0; i < p.Spawns.Count; i++)
             {
-                for (int j = i + 1; j < p.Spawns.Count; j++)
+                if (p.Spawns[i].Role != SpawnRole.Normal || p.Spawns[i].ConfrontationId >= 0)
                 {
-                    if (p.Spawns[i].Role == SpawnRole.Normal && p.Spawns[j].Role == SpawnRole.Normal &&
-                        p.Spawns[i].Group == p.Spawns[j].Group)
+                    continue;
+                }
+
+                float3 spot = Beside(p.Spawns[i].Direction);
+                for (int j = 0; j < p.Spawns.Count; j++)
+                {
+                    if (j == i || p.Spawns[j].Role != SpawnRole.Normal || p.Spawns[j].ConfrontationId >= 0 ||
+                        p.Spawns[i].Group != p.Spawns[j].Group)
+                    {
+                        continue;
+                    }
+
+                    if (math.distance(spot, p.Spawns[j].Direction) * Radius <= Encounter.ProvokeRadiusM - 2f)
                     {
                         return (i, j);
                     }

@@ -206,8 +206,9 @@ namespace Cosmimera.Bootstrap.Demo
             _clock += dt;
             float3 up = planet.ToDirection(player);
             float shake = 0f;
-            foreach (Quake q in quakes)
+            for (int qi = 0; qi < quakes.Count; qi++)
             {
+                Quake q = quakes[qi];
                 if (nowMs < q.StartMs) continue;
                 long key = q.Region * 1_000_000_000L + q.Window;
                 Scar scar = Find(key);

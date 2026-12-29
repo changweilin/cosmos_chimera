@@ -202,13 +202,22 @@ namespace Cosmimera.Combat
             }
 
             // Heat that is not renewed fades (a fire that moved on stops warming), so ignition needs a sustained source.
-            _heatKeys.Clear();
-            _heatKeys.AddRange(_heat.Keys);
-            foreach (long key in _heatKeys)
+            if (_heat.Count > 0)
             {
-                int h = _heat[key] * 85 / 100;
-                if (h <= 0) _heat.Remove(key);
-                else _heat[key] = h;
+                _heatKeys.Clear();
+                foreach (long key in _heat.Keys) _heatKeys.Add(key);
+                for (int k = 0; k < _heatKeys.Count; k++)
+                {
+                    long key = _heatKeys[k];
+                    int h = _heat[key] * 85 / 100;
+                    if (h <= 0) _heat.Remove(key);
+                    else _heat[key] = h;
+                }
+            }
+
+            if (_burningBuffer.Count == 0)
+            {
+                return;
             }
 
             foreach (int index in _burningBuffer)

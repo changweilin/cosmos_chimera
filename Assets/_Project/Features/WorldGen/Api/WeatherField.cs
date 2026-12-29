@@ -168,7 +168,30 @@ namespace Cosmimera.WorldGen
                 return;
             }
 
-            Natural(site, timeMs, into);
+            ulong key = ComputeSiteKey(site);
+            int opening = ComputeOpeningPreset(site, key);
+            EvaluateCached(site, key, opening, timeMs, overrides, into);
+        }
+
+        internal static ulong ComputeSiteKey(in WeatherSite site) => SiteKey(site);
+
+        internal static int ComputeOpeningPreset(in WeatherSite site, ulong key) =>
+            OpeningPreset(site, key, WeatherTables.PlanetBase(site.PlanetTypeId),
+                WeatherTables.TerrainBias(site.TerrainId), WeatherTables.SeasonBias(site.Season));
+
+        internal static void EvaluateCached(in WeatherSite site, ulong siteKey, int openingPreset, long timeMs,
+            IReadOnlyList<WeatherOverride> overrides, int[] into)
+        {
+            Contract.Requires(timeMs >= 0, "timeMs must be >= 0");
+            Contract.Requires(into != null && into.Length >= AttrCount, "into must hold AttrCount entries");
+            if (site.Fixed)
+            {
+                int[] clear = WeatherTables.Presets[0].values;
+                for (int i = 0; i < AttrCount; i++) into[i] = i < WeatherTables.BaseCount ? clear[i] * 10 : 0;
+                return;
+            }
+
+            Natural(site, siteKey, openingPreset, timeMs, into);
             ApplyOverride(site, overrides, timeMs, into);
             if (site.Indoor)
             {
@@ -243,9 +266,8 @@ namespace Cosmimera.WorldGen
             return (int)(1000 - 1000 * RelaxTauS * RelaxTauS / (d * d));
         }
 
-        private static void Natural(in WeatherSite site, long timeMs, int[] into)
+        private static void Natural(in WeatherSite site, ulong key, int opening, long timeMs, int[] into)
         {
-            ulong key = SiteKey(site);
             int[] planet = WeatherTables.PlanetBase(site.PlanetTypeId);
             int[] terrain = WeatherTables.TerrainBias(site.TerrainId);
             int[] season = WeatherTables.SeasonBias(site.Season);
@@ -263,7 +285,6 @@ namespace Cosmimera.WorldGen
                     phaseSum[i] += WeatherTables.ExoticPhasePermille((WeatherKind)i, phase);
             }
 
-            int opening = OpeningPreset(site, key, planet, terrain, season);
             int relax = RelaxPermille(timeMs);
             for (int i = 0; i < AttrCount; i++)
             {

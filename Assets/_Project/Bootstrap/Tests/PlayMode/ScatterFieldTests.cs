@@ -570,6 +570,60 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
+        public IEnumerator Local_prewarm_skips_wanted_cells_and_warms_only_active_archetype_variants()
+        {
+            var config = new PlanetConfig(640f, float3.zero);
+            float3 focus = config.ToWorld(math.normalize(new float3(0f, 1f, 0.2f)), 0f);
+            var root = new GameObject("local-prewarm-variants");
+            _roots.Add(root);
+            var field = root.AddComponent<ScatterField>();
+            field.Configure(config, 12345, "verdant_planet", _ => 0f, null, () => focus,
+                Shader.Find("Cosmimera/ToonOutlined"), null, Shader.Find("Cosmimera/ToonScenery"));
+            yield return null;
+
+            var wanted = Get<HashSet<long>>(field, "_wanted");
+            var warmCanopy = Get<Queue<long>>(field, "_warmCanopy");
+            var warmVariants = Get<Queue<(SceneryArchetype archetype, int variant, bool bare)>>(field, "_warmVariants");
+            var meshes = Get<Dictionary<int, Mesh>>(field, "_meshes");
+            int live = field.LiveCount;
+            int children = root.transform.childCount;
+
+            Assert.That(warmCanopy.Count, Is.Positive);
+            foreach (long key in warmCanopy)
+            {
+                Assert.That(wanted.Contains(key), Is.False, "outer-ring warm queue must exclude already-wanted live cells");
+            }
+
+            while (warmCanopy.Count > 0)
+            {
+                int before = meshes.Count;
+                yield return null;
+                Assert.That(meshes.Count - before, Is.InRange(0, 1));
+                Assert.That(field.LiveCount, Is.EqualTo(live));
+                Assert.That(root.transform.childCount, Is.EqualTo(children));
+            }
+
+            Assert.That(warmVariants.Count, Is.Positive, "expected missing variants of active local archetypes to be queued");
+            int variantDrains = 0;
+            while (warmVariants.Count > 0 && variantDrains < 64)
+            {
+                int before = meshes.Count;
+                yield return null;
+                Assert.That(meshes.Count - before, Is.InRange(0, 1));
+                Assert.That(field.LiveCount, Is.EqualTo(live));
+                Assert.That(root.transform.childCount, Is.EqualTo(children));
+                variantDrains++;
+            }
+
+            Assert.That(warmVariants.Count, Is.Zero, "queued variants should drain cleanly");
+            for (int v = 0; v < SceneryMeshes.VariantCount(SceneryArchetype.Baobab); v++)
+            {
+                Assert.That(meshes.ContainsKey((int)SceneryArchetype.Baobab * 32 + v), Is.False, "must not warm unused Baobab biome");
+                Assert.That(meshes.ContainsKey((int)SceneryArchetype.Cactus * 32 + v), Is.False, "must not warm unused Cactus biome");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Scenery_shader_draws_wind_ready_meshes_and_keeps_one_collider_per_item()
         {
             float3 up = math.normalize(new float3(0f, 1f, 0.2f));

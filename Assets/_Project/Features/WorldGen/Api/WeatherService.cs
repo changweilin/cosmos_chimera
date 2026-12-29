@@ -23,14 +23,76 @@ namespace Cosmimera.WorldGen
         private static readonly int[] ClearS = { 120, 240, 180, 360 };
         private const int CoverDelayPermille = 80;
 
+        private readonly struct SiteKey : IEquatable<SiteKey>
+        {
+            internal readonly int Region;
+            internal readonly string Terrain;
+            internal readonly int Flags;
+
+            internal SiteKey(int region, string terrain, bool futureVicinity, bool nearbyAsh, SurfaceResources? resources)
+            {
+                Region = region;
+                Terrain = terrain;
+                int flags = (futureVicinity ? 1 : 0) | (nearbyAsh ? 2 : 0);
+                if (resources.HasValue)
+                {
+                    flags |= 4 | ((int)resources.Value << 3);
+                }
+                Flags = flags;
+            }
+
+            public bool Equals(SiteKey other) =>
+                Region == other.Region && Flags == other.Flags &&
+                string.Equals(Terrain, other.Terrain, StringComparison.Ordinal);
+
+            public override bool Equals(object obj) => obj is SiteKey other && Equals(other);
+
+            public override int GetHashCode()
+            {
+                unchecked
+                {
+                    int h = Region;
+                    h = (h * 397) ^ (Terrain != null ? StringComparer.Ordinal.GetHashCode(Terrain) : 0);
+                    h = (h * 397) ^ Flags;
+                    return h;
+                }
+            }
+        }
+
+        private sealed class SiteKeyComparer : IEqualityComparer<SiteKey>
+        {
+            internal static readonly SiteKeyComparer Instance = new SiteKeyComparer();
+
+            public bool Equals(SiteKey x, SiteKey y) => x.Equals(y);
+
+            public int GetHashCode(SiteKey obj) => obj.GetHashCode();
+        }
+
+        private sealed class KindSlotCache
+        {
+            internal bool Valid;
+            internal int3 Home;
+            internal int Ring;
+            internal long FirstSlot;
+            internal long LastSlot;
+            internal readonly List<WindField.LocalVortexSpec> Specs = new List<WindField.LocalVortexSpec>(256);
+        }
+
+        private sealed class VortexSpecCache
+        {
+            internal readonly KindSlotCache[] Kinds = { new KindSlotCache(), new KindSlotCache(), new KindSlotCache() };
+        }
+
         private sealed class Site
         {
             internal WeatherSite Where;
             internal SurfaceResources? Resources;
+            internal ulong WeatherKey;
+            internal int OpeningPreset;
 
             internal void Evaluate(long timeMs, IReadOnlyList<WeatherOverride> overrides, int[] values)
             {
-                WeatherField.Evaluate(Where, timeMs, overrides, values);
+                WeatherField.EvaluateCached(Where, WeatherKey, OpeningPreset, timeMs, overrides, values);
                 if (!Resources.HasValue) return;
                 var sources = Resources.Value;
                 if ((sources & SurfaceResources.Air) == 0)
@@ -70,13 +132,18 @@ namespace Cosmimera.WorldGen
         private readonly Func<float3, bool> _isFutureSettlementVicinity;
         private readonly Func<float3, bool> _nearbyAshSource;
         private readonly Func<float3, SurfaceResources> _resourcesAt;
-        private readonly Dictionary<(int, string, bool, bool, SurfaceResources?), Site> _sites = new();
+        private readonly Dictionary<SiteKey, Site> _sites = new Dictionary<SiteKey, Site>(SiteKeyComparer.Instance);
+        private float3 _lastDir;
+        private long _lastMs = -1;
+        private Site _lastSite;
         private readonly int[] _scratch = new int[WeatherField.AttrCount];
         // Vortices per 200 m block of the query point, for one simulation time: fire and debris ask many nearby points
         // per tick, and each list costs a few hundred stream draws.
         private const float VortexBlockM = 200f;
         private readonly Dictionary<int3, List<WindVortex>> _vortices = new Dictionary<int3, List<WindVortex>>();
         private readonly Stack<List<WindVortex>> _vortexListPool = new Stack<List<WindVortex>>();
+        private readonly VortexSpecCache _nearSpecCache = new VortexSpecCache();
+        private readonly VortexSpecCache _aroundSpecCache = new VortexSpecCache();
         private long _vortexMs = -1;
         private Func<VortexKind, float3, bool> _allowVortex;
 
@@ -227,7 +294,7 @@ namespace Cosmimera.WorldGen
             float3 blockCentre = math.normalize(((float3)block + 0.5f) * (VortexBlockM / _radiusM));
             _allowVortex ??= AllowVortex;
             // Reach: half the block diagonal, so every point of the block is covered.
-            WindField.ActiveVortices(_seed, _radiusM, blockCentre, timeMs, VortexBlockM * 0.87f, _allowVortex, list);
+            CollectVortices(_nearSpecCache, blockCentre, timeMs, VortexBlockM * 0.87f, list);
             _vortices[block] = list;
             return list;
         }
@@ -241,6 +308,8 @@ namespace Cosmimera.WorldGen
         public void VorticesAround(float3 direction, long timeMs, float reachM, List<WindVortex> into)
         {
             Contract.Requires(timeMs >= 0, "timeMs must be >= 0");
+            Contract.Requires(reachM >= 0f, "reachM must be >= 0");
+            Contract.Requires(into != null, "into required");
             if (timeMs != _vortexMs)
             {
                 ClearVortexCache();
@@ -248,7 +317,32 @@ namespace Cosmimera.WorldGen
             }
 
             _allowVortex ??= AllowVortex;
-            WindField.ActiveVortices(_seed, _radiusM, direction, timeMs, reachM, _allowVortex, into);
+            CollectVortices(_aroundSpecCache, direction, timeMs, reachM, into);
+        }
+
+        private void CollectVortices(VortexSpecCache cache, float3 near, long timeMs, float reachM, List<WindVortex> into)
+        {
+            int startCount = into.Count;
+            for (int kind = 0; kind < 3; kind++)
+            {
+                KindSlotCache slotCache = cache.Kinds[kind];
+                WindField.GetLocalGridParams(kind, _radiusM, near, timeMs, reachM,
+                    out int3 home, out int ring, out long firstSlot, out long lastSlot);
+                if (!slotCache.Valid || !slotCache.Home.Equals(home) || slotCache.Ring != ring ||
+                    slotCache.FirstSlot != firstSlot || slotCache.LastSlot != lastSlot)
+                {
+                    WindField.CollectLocalSpecs(_seed, _radiusM, kind, home, ring, firstSlot, lastSlot, slotCache.Specs);
+                    slotCache.Home = home;
+                    slotCache.Ring = ring;
+                    slotCache.FirstSlot = firstSlot;
+                    slotCache.LastSlot = lastSlot;
+                    slotCache.Valid = true;
+                }
+
+                WindField.EvaluateLocalSpecs(_radiusM, near, timeMs, reachM, slotCache.Specs, _allowVortex, into, startCount);
+            }
+
+            WindField.AppendActiveCyclones(_seed, _radiusM, timeMs, _allowVortex, into, startCount);
         }
 
         private void ClearVortexCache()
@@ -295,26 +389,43 @@ namespace Cosmimera.WorldGen
         private Site Refresh(float3 direction, long timeMs)
         {
             Contract.Requires(timeMs >= 0, "timeMs must be >= 0");
+            if (_lastSite != null && timeMs == _lastMs && math.all(direction == _lastDir) &&
+                _lastSite.OverrideCount == _control.OverridesFor(_lastSite.Where.Region).Count)
+            {
+                return _lastSite;
+            }
+
             int region = _regionAt(direction);
             string terrain = _terrainAt(direction);
             bool futureVicinity = _isFutureSettlementVicinity != null && _isFutureSettlementVicinity(direction);
             bool nearbyAsh = HasNearbyAsh(terrain, direction);
-            var resources = _resourcesAt?.Invoke(direction) &
-                (SurfaceResources.Air | SurfaceResources.Moisture | SurfaceResources.LiquidWater);
-            var key = (region, terrain, futureVicinity, nearbyAsh, resources);
+            SurfaceResources? resources = _resourcesAt != null
+                ? _resourcesAt(direction) & (SurfaceResources.Air | SurfaceResources.Moisture | SurfaceResources.LiquidWater)
+                : (SurfaceResources?)null;
+            var key = new SiteKey(region, terrain, futureVicinity, nearbyAsh, resources);
             if (!_sites.TryGetValue(key, out Site site))
             {
+                var where = new WeatherSite(_seed, _planetTypeId, _season, region, _regionCenter(region), terrain, futureVicinity, nearbyAsh);
+                ulong weatherKey = WeatherField.ComputeSiteKey(where);
                 site = new Site
                 {
                     Resources = resources,
-                    Where = new WeatherSite(_seed, _planetTypeId, _season, region, _regionCenter(region), terrain, futureVicinity, nearbyAsh),
+                    Where = where,
+                    WeatherKey = weatherKey,
+                    OpeningPreset = WeatherField.ComputeOpeningPreset(where, weatherKey),
                 };
                 _sites[key] = site;
             }
 
             IReadOnlyList<WeatherOverride> overrides = _control.OverridesFor(region);
             // A weather-control request lands within the same tick it was cast, so the cache key includes the pins.
-            if (site.VectorMs == timeMs && site.OverrideCount == overrides.Count) return site;
+            if (site.VectorMs == timeMs && site.OverrideCount == overrides.Count)
+            {
+                _lastDir = direction;
+                _lastMs = timeMs;
+                _lastSite = site;
+                return site;
+            }
             if (site.OverrideCount != overrides.Count && site.IntegratedS * 1000 > OldestChange(overrides, site.OverrideCount))
             {
                 // A pin that starts before the integrated time changes history: recompute deposits from the start.
@@ -334,6 +445,9 @@ namespace Cosmimera.WorldGen
             {
                 for (int i = 0; i < site.ProfileMs.Length; i++) site.ProfileMs[i] = -1;
             }
+            _lastDir = direction;
+            _lastMs = timeMs;
+            _lastSite = site;
             return site;
         }
 

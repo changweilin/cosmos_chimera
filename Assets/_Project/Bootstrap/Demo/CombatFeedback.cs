@@ -36,6 +36,7 @@ namespace Cosmimera.Bootstrap.Demo
         private sealed class PulseVfx
         {
             public GameObject Go;
+            public MeshFilter Filter;
             public Renderer Renderer;
             public Material Material;
             public Vector3 BaseScale;
@@ -53,6 +54,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private const int MaxFloatingTexts = 48;
         private const int MaxPulsePool = 24;
+        private const int PrewarmedPulseSlots = 6;
 
         private readonly Transform _parent;
         private readonly AudioSource _audio;
@@ -65,6 +67,10 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly AudioClip _electricClip;
         private readonly AudioClip _steamClip;
         private readonly Shader _vfxShader;
+        private readonly Mesh _sphereMesh;
+        private readonly Mesh _cylinderMesh;
+        private readonly Mesh _cubeMesh;
+        private readonly Mesh _capsuleMesh;
         private readonly MoveVfxPlayer _moveVfx;
         private readonly SfxTable _sfxTable;
         private readonly AudioMixerPipeline _audioPipeline;
@@ -134,9 +140,51 @@ namespace Cosmimera.Bootstrap.Demo
             _vfxShader = Shader.Find("Universal Render Pipeline/Unlit")
                 ?? Shader.Find("Sprites/Default")
                 ?? Shader.Find("Standard");
+            // Cache Unity's built-in primitive meshes once so SpawnPulse never calls GameObject.CreatePrimitive
+            // (nor allocates/destroys Colliders) during combat. Built-in meshes are engine-owned and must not be destroyed.
+            _sphereMesh = ExtractPrimitiveMesh(PrimitiveType.Sphere);
+            _cylinderMesh = ExtractPrimitiveMesh(PrimitiveType.Cylinder);
+            _cubeMesh = ExtractPrimitiveMesh(PrimitiveType.Cube);
+            _capsuleMesh = ExtractPrimitiveMesh(PrimitiveType.Capsule);
+            for (int i = 0; i < PrewarmedPulseSlots; i++)
+            {
+                PulseVfx slot = CreatePulseSlot(PrimitiveType.Sphere, Color.clear);
+                slot.Go.SetActive(false);
+                _pulses.Add(slot);
+            }
             _moveVfx = (moveVfx != null || streamingLoader != null)
                 ? new MoveVfxPlayer(_parent, moveVfx, streamingLoader)
                 : null;
+        }
+
+        private static Mesh ExtractPrimitiveMesh(PrimitiveType shape)
+        {
+            GameObject temp = GameObject.CreatePrimitive(shape);
+            Mesh mesh = temp.GetComponent<MeshFilter>().sharedMesh;
+            if (Application.isPlaying) UnityEngine.Object.Destroy(temp);
+            else UnityEngine.Object.DestroyImmediate(temp);
+            return mesh;
+        }
+
+        private Mesh PrimitiveMesh(PrimitiveType shape) => shape switch
+        {
+            PrimitiveType.Cylinder => _cylinderMesh,
+            PrimitiveType.Cube => _cubeMesh,
+            PrimitiveType.Capsule => _capsuleMesh,
+            _ => _sphereMesh,
+        };
+
+        private PulseVfx CreatePulseSlot(PrimitiveType shape, Color color)
+        {
+            var go = new GameObject("CombatPulseVfx");
+            go.transform.SetParent(_parent, false);
+            var mf = go.AddComponent<MeshFilter>();
+            mf.sharedMesh = PrimitiveMesh(shape);
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Material mat = CreateTranslucentMaterial(color);
+            mr.sharedMaterial = mat;
+            return new PulseVfx { Go = go, Filter = mf, Renderer = mr, Material = mat };
         }
 
         /// <summary>Records a MISS popup, dodge afterimage and miss SFX.</summary>
@@ -740,23 +788,12 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 else
                 {
-                    var go = GameObject.CreatePrimitive(shape);
-                    go.name = "CombatPulseVfx";
-                    go.transform.SetParent(_parent, false);
-                    Collider col = go.GetComponent<Collider>();
-                    if (col != null)
-                    {
-                        UnityEngine.Object.Destroy(col);
-                    }
-
-                    Renderer r = go.GetComponent<Renderer>();
-                    Material mat = CreateTranslucentMaterial(color);
-                    r.sharedMaterial = mat;
-                    slot = new PulseVfx { Go = go, Renderer = r, Material = mat };
+                    slot = CreatePulseSlot(shape, color);
                     _pulses.Add(slot);
                 }
             }
 
+            slot.Filter.sharedMesh = PrimitiveMesh(shape);
             Vector3 fwd = math.lengthsq(forward) > 1e-6f ? (Vector3)math.normalize(forward) : Vector3.forward;
             Vector3 up = math.lengthsq(localUp) > 1e-6f ? (Vector3)math.normalize(localUp) : Vector3.up;
             slot.Go.transform.SetPositionAndRotation((Vector3)worldPos, Quaternion.LookRotation(fwd, up));

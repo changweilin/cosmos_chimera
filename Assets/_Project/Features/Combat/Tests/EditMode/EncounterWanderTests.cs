@@ -299,5 +299,38 @@ namespace Cosmimera.Combat.Tests
             Assert.That(wild.HasWanderTarget, Is.False);
             Assert.That(wild.WanderResumeMs, Is.EqualTo(Encounter.WanderUnscheduled));
         }
+
+        [Test]
+        public void Steady_state_tick_with_weather_service_allocates_zero_bytes()
+        {
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 1);
+            var control = new WeatherControl(1);
+            var service = new WeatherService(1, R, "verdant_planet", Season.Summer,
+                _ => 0, _ => AtMeters(0f), _ => "grassland", control,
+                resourcesAt: _ => SurfaceResources.Air | SurfaceResources.Moisture);
+            e.SetWeatherProvider(service.ProfileAt);
+            e.SetWeatherInteractionContext(service.StateAt, null, (d, t, into) => service.VorticesAround(d, t, 32f, into), null);
+            var ind = new WildIndividual(TestWild.Niche(Habit.Tolerant), Habit.Tolerant, DielActivity.Cathemeral,
+                TestWild.SpeedPermille, 5000, 50, 42);
+            EncounterUnit wild = e.AddWild(Creature("w", Habit.Tolerant), null, AtMeters(0f), 10, ind);
+
+            long now = Dt;
+            // Warm up wander route, weather caches, and 1 s weather step until actively walking.
+            for (int i = 0; i < 200 && (!wild.HasWanderTarget || now < 2000); i++, now += Dt)
+            {
+                e.Tick(now, Dt, FarPlayer, Free, CombatAi.NoTarget);
+            }
+
+            Assert.That(wild.HasWanderTarget, Is.True, "wild must be actively walking during allocation check");
+            float3 startPos = wild.Position;
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 40; i++, now += Dt)
+            {
+                e.Tick(now, Dt, FarPlayer, Free, CombatAi.NoTarget);
+            }
+            long allocated = System.GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.That(wild.Position, Is.Not.EqualTo(startPos), "wild must move so Steer/MoveSpeedMmS/Saturate execute");
+            Assert.That(allocated, Is.Zero, $"steady-state Encounter.Tick allocated {allocated} bytes");
+        }
     }
 }

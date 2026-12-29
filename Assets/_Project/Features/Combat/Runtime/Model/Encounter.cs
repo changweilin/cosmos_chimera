@@ -1443,12 +1443,16 @@ namespace Cosmimera.Combat
 
         private void UpdateUnitAilments(EncounterUnit u, long nowMs)
         {
-            AilmentStepResult step = u.Combatant.Ailments.Step(
+            AilmentBook ailments = u.Combatant.Ailments;
+            int woodResist = ailments.IsActive(Ailment.Toxin, nowMs) ? u.Combatant.EffectiveResistPercent(Element.Wood, nowMs) : 0;
+            int fireResist = ailments.IsActive(Ailment.Burn, nowMs) ? u.Combatant.EffectiveResistPercent(Element.Fire, nowMs) : 0;
+            int thunderResist = ailments.IsActive(Ailment.Shock, nowMs) ? u.Combatant.EffectiveResistPercent(Element.Thunder, nowMs) : 0;
+            AilmentStepResult step = ailments.Step(
                 nowMs,
                 u.Combatant.MaxHp,
-                u.Combatant.EffectiveResistPercent(Element.Wood, nowMs),
-                u.Combatant.EffectiveResistPercent(Element.Fire, nowMs),
-                u.Combatant.EffectiveResistPercent(Element.Thunder, nowMs),
+                woodResist,
+                fireResist,
+                thunderResist,
                 u.Combatant.Core.YangDef,
                 u.Combatant.Core.YinDef);
 

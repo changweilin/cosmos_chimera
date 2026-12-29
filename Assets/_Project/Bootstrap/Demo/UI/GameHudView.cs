@@ -605,6 +605,86 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 TrackInteractiveHover(_journalBtn);
             }
             TrackInteractiveHover(_interactMenu);
+            PrewarmCombatElements();
+        }
+
+        private void PrewarmCombatElements()
+        {
+            if (_activeMovesGroup != null)
+            {
+                while (_moveSlotItems.Count < 5)
+                {
+                    var item = CreateMoveSlotItem(gamepadLayout: false);
+                    SetShown(item.card, false);
+                    _activeMovesGroup.Add(item.card);
+                    _moveSlotItems.Add(item);
+                    _moveSlotStates.Add(default);
+                }
+            }
+
+            if (_frozenPipsRow != null)
+            {
+                while (_frozenPipItems.Count < 5)
+                {
+                    var pip = new VisualElement { pickingMode = PickingMode.Ignore };
+                    pip.AddToClassList("hud-frozen-pip");
+                    SetShown(pip, false);
+                    _frozenPipsRow.Add(pip);
+                    _frozenPipItems.Add(pip);
+                }
+            }
+
+            if (_keyPromptsRow != null)
+            {
+                while (_keyPromptItems.Count < 6)
+                {
+                    var pill = CreateKeyPillItem();
+                    SetShown(pill.pill, false);
+                    _keyPromptsRow.Add(pill.pill);
+                    _keyPromptItems.Add(pill);
+                }
+            }
+        }
+
+        private static (VisualElement card, VisualElement curtain, Label key, Label cd, Label name) CreateMoveSlotItem(bool gamepadLayout)
+        {
+            var card = new VisualElement { pickingMode = PickingMode.Ignore };
+            card.AddToClassList("hud-move-slot");
+            if (gamepadLayout) card.AddToClassList("hud-move-slot-pad");
+
+            var curtain = new VisualElement { pickingMode = PickingMode.Ignore };
+            curtain.AddToClassList("hud-move-slot-curtain");
+            curtain.AddToClassList("hidden");
+
+            var topRow = new VisualElement { pickingMode = PickingMode.Ignore };
+            topRow.AddToClassList("hud-move-slot-top");
+            var keyLbl = new Label { pickingMode = PickingMode.Ignore };
+            keyLbl.AddToClassList("hud-move-key");
+            var cdLbl = new Label { pickingMode = PickingMode.Ignore };
+            cdLbl.AddToClassList("hud-move-cd");
+            topRow.Add(keyLbl);
+            topRow.Add(cdLbl);
+
+            var nameLbl = new Label { pickingMode = PickingMode.Ignore };
+            nameLbl.AddToClassList("hud-move-name");
+
+            card.Add(curtain);
+            card.Add(topRow);
+            card.Add(nameLbl);
+            return (card, curtain, keyLbl, cdLbl, nameLbl);
+        }
+
+        private static (VisualElement pill, Label key, Label label) CreateKeyPillItem()
+        {
+            var pill = new VisualElement { pickingMode = PickingMode.Ignore };
+            pill.AddToClassList("key-pill");
+            var keyLbl = new Label { pickingMode = PickingMode.Ignore };
+            keyLbl.AddToClassList("key-glyph");
+            var actionLbl = new Label { pickingMode = PickingMode.Ignore };
+            actionLbl.AddToClassList("key-label");
+            pill.Add(keyLbl);
+            pill.Add(actionLbl);
+            return (pill, keyLbl, actionLbl);
         }
 
         private void TrackInteractiveHover(VisualElement element)
@@ -896,17 +976,127 @@ namespace Cosmimera.Bootstrap.Demo.UI
         }
 
         // Measurement alone misses TextCore's glyph pair table, built on first repaint.
-        // Use the panel's resolved font, without changing layout or showing sample text.
+        // Use the panel's resolved font (regular & bold), without changing layout or showing sample text.
         internal void PrepareHudGlyphs(string rain, string storm, string combat)
         {
             if (_hudRoot == null) return;
-            var glyphs = new Label(rain + storm + combat + "支援:自由集火猛攻超載中強化招戰鬥格擋回角色翻滾投擲收服切器皿可%Plus+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz地形減速潛行隱蔽交戰暴露低噪高奔跑一般步伐0123456789.")
+            for (int e = (int)Element.Metal; e <= (int)Element.Shadow; e++)
+            {
+                UiProceduralArt.ElementBadge((Element)e);
+            }
+
+            string text = rain + storm + combat + "支援:自由集火猛攻超載中強化招戰鬥格擋回角色翻滾投擲收服切器皿可%Plus+裂傷劇毒潮濕灼燒沉重凍傷亂流感電致盲蝕暗出血料理增益ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz地形減速潛行隱蔽交戰暴露低噪高奔跑一般步伐0123456789.s";
+            var glyphs = new Label(text)
             {
                 pickingMode = PickingMode.Ignore,
                 style = { position = Position.Absolute, color = Color.clear },
             };
             glyphs.RegisterCallback<GeometryChangedEvent>(_ => glyphs.schedule.Execute(glyphs.RemoveFromHierarchy));
             _hudRoot.Add(glyphs);
+
+            var boldGlyphs = new Label(text)
+            {
+                pickingMode = PickingMode.Ignore,
+                style =
+                {
+                    position = Position.Absolute,
+                    color = Color.clear,
+                    unityFontStyleAndWeight = FontStyle.Bold,
+                },
+            };
+            boldGlyphs.RegisterCallback<GeometryChangedEvent>(_ => boldGlyphs.schedule.Execute(boldGlyphs.RemoveFromHierarchy));
+            _hudRoot.Add(boldGlyphs);
+
+            // Prime _combatSkillPanel and all prewarmed combat child widgets for one layout/repaint pass
+            // behind _loadingOverlay at opacity 0. Never touch focus or clobber live combat state.
+            if (_combatSkillPanel != null && _combatSkillPanel.ClassListContains("hidden"))
+            {
+                bool hadQuestCompact = _questCard != null && _questCard.ClassListContains("hud-quest-compact");
+                if (_questCard != null && !hadQuestCompact) _questCard.AddToClassList("hud-quest-compact");
+
+                _combatSkillPanel.style.opacity = 0f;
+                _combatSkillPanel.RemoveFromClassList("hidden");
+
+                for (int i = 0; i < _moveSlotItems.Count; i++)
+                {
+                    var item = _moveSlotItems[i];
+                    SetShown(item.card, true);
+                    SetShown(item.curtain, true);
+                    item.curtain.style.height = Length.Percent(50f);
+                    SetText(item.key, "1");
+                    SetText(item.cd, "1.0s");
+                    SetText(item.name, "強化招");
+                }
+                SetShown(_frozenPartnerCard, true);
+                SetText(_frozenSwitchKey, "Tab");
+                SetText(_frozenNameLabel, "支援");
+                SetShown(_frozenElemIcon, true);
+                if (_frozenElemIcon != null) _frozenElemIcon.image = UiProceduralArt.ElementBadge(Element.Fire);
+                for (int i = 0; i < _frozenPipItems.Count; i++) SetShown(_frozenPipItems[i], true);
+                SetShown(_overloadGaugeRow, true);
+                for (int i = 0; i < _overloadSegs.Length; i++) SetShown(_overloadSegs[i], true);
+                SetShown(_plusMoveBadge, true);
+                SetText(_plusMoveKey, "R");
+                SetText(_plusMoveLabel, "Plus+");
+                SetShown(_overloadBadge, true);
+                SetText(_overloadKey, "V");
+                SetText(_overloadLabel, "超載");
+                for (int i = 0; i < _keyPromptItems.Count; i++)
+                {
+                    var p = _keyPromptItems[i];
+                    SetShown(p.pill, true);
+                    SetShown(p.key, true);
+                    SetText(p.key, "Q");
+                    SetText(p.label, "格擋");
+                }
+
+                EventCallback<GeometryChangedEvent> restore = null;
+                restore = _ =>
+                {
+                    _combatSkillPanel.UnregisterCallback(restore);
+                    _combatSkillPanel.schedule.Execute(() =>
+                    {
+                        _combatSkillPanel.style.opacity = StyleKeyword.Null;
+                        if (_questCard != null && !_questCompact) _questCard.RemoveFromClassList("hud-quest-compact");
+                        if (!_combatBarVisible)
+                        {
+                            _combatSkillPanel.AddToClassList("hidden");
+                            for (int i = 0; i < _moveSlotItems.Count; i++)
+                            {
+                                var item = _moveSlotItems[i];
+                                SetShown(item.card, false);
+                                SetShown(item.curtain, false);
+                                SetText(item.key, string.Empty);
+                                SetText(item.cd, string.Empty);
+                                SetText(item.name, string.Empty);
+                                _moveSlotStates[i] = default;
+                            }
+                            SetShown(_frozenPartnerCard, false);
+                            for (int i = 0; i < _frozenPipItems.Count; i++) SetShown(_frozenPipItems[i], false);
+                            SetShown(_overloadGaugeRow, false);
+                            SetShown(_overloadBadge, false);
+                            _combatBarInitialized = false;
+                            _gaugeInitialized = false;
+                            _frozenPartnerState = default;
+                            _combatSupportKey = null;
+                            _combatSupportLabel = null;
+                            _combatOverloadKey = null;
+                        }
+                        if (_keyPromptStates.Count == 0)
+                        {
+                            for (int i = 0; i < _keyPromptItems.Count; i++)
+                            {
+                                var p = _keyPromptItems[i];
+                                SetShown(p.pill, false);
+                                SetText(p.key, string.Empty);
+                                SetText(p.label, string.Empty);
+                            }
+                        }
+                    });
+                };
+                _combatSkillPanel.RegisterCallback(restore);
+            }
+
             // Initialise focus styling after layout. Never take focus from an open menu.
             glyphs.schedule.Execute(() =>
             {
@@ -1282,31 +1472,9 @@ namespace Cosmimera.Bootstrap.Demo.UI
             int count = moves != null ? Math.Min(5, moves.Count) : 0;
             while (_moveSlotItems.Count < count)
             {
-                var card = new VisualElement { pickingMode = PickingMode.Ignore };
-                card.AddToClassList("hud-move-slot");
-                if (gamepadLayout) card.AddToClassList("hud-move-slot-pad");
-
-                var curtain = new VisualElement { pickingMode = PickingMode.Ignore };
-                curtain.AddToClassList("hud-move-slot-curtain");
-                curtain.AddToClassList("hidden");
-
-                var topRow = new VisualElement { pickingMode = PickingMode.Ignore };
-                topRow.AddToClassList("hud-move-slot-top");
-                var keyLbl = new Label { pickingMode = PickingMode.Ignore };
-                keyLbl.AddToClassList("hud-move-key");
-                var cdLbl = new Label { pickingMode = PickingMode.Ignore };
-                cdLbl.AddToClassList("hud-move-cd");
-                topRow.Add(keyLbl);
-                topRow.Add(cdLbl);
-
-                var nameLbl = new Label { pickingMode = PickingMode.Ignore };
-                nameLbl.AddToClassList("hud-move-name");
-
-                card.Add(curtain);
-                card.Add(topRow);
-                card.Add(nameLbl);
-                _activeMovesGroup.Add(card);
-                _moveSlotItems.Add((card, curtain, keyLbl, cdLbl, nameLbl));
+                var item = CreateMoveSlotItem(gamepadLayout);
+                _activeMovesGroup.Add(item.card);
+                _moveSlotItems.Add(item);
                 _moveSlotStates.Add(default);
             }
 
@@ -2072,16 +2240,9 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
             while (items.Count < count)
             {
-                var pill = new VisualElement { pickingMode = PickingMode.Ignore };
-                pill.AddToClassList("key-pill");
-                var keyLbl = new Label { pickingMode = PickingMode.Ignore };
-                keyLbl.AddToClassList("key-glyph");
-                var actionLbl = new Label { pickingMode = PickingMode.Ignore };
-                actionLbl.AddToClassList("key-label");
-                pill.Add(keyLbl);
-                pill.Add(actionLbl);
-                container.Add(pill);
-                items.Add((pill, keyLbl, actionLbl));
+                var pill = CreateKeyPillItem();
+                container.Add(pill.pill);
+                items.Add(pill);
             }
 
             for (int i = 0; i < items.Count; i++)

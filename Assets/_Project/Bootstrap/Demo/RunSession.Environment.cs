@@ -225,8 +225,10 @@ namespace Cosmimera.Bootstrap.Demo
                 player, _weather.RegionAt(direction), darkness, TickMs / 1000f, _encounter.CraterBomb);
             if (shake > 0f) _hitFeel?.PlayEnvironmentShake(shake);
             if (_fireView == null) return;
-            foreach (VolcanicBomb bomb in _encounter.LandedBombs)
+            IReadOnlyList<VolcanicBomb> landedBombs = _encounter.LandedBombs;
+            for (int i = 0; i < landedBombs.Count; i++)
             {
+                VolcanicBomb bomb = landedBombs[i];
                 float ground = _groundAltitudeAt(bomb.Direction);
                 float3 at = _rig.Config.ToWorld(bomb.Direction, ground);
                 _fireView.Blast(at, bomb.Direction);
@@ -249,12 +251,15 @@ namespace Cosmimera.Bootstrap.Demo
         {
             if (_lightning == null || _encounter == null) return;
             _groundAltitudeAt ??= BoltGround;
-            foreach (LightningStrike strike in _encounter.LandedStrikes)
-                _lightning.StrikeAt(_rig.Config, strike.Direction, playerDirection, _groundAltitudeAt);
+            IReadOnlyList<LightningStrike> landedStrikes = _encounter.LandedStrikes;
+            for (int i = 0; i < landedStrikes.Count; i++)
+                _lightning.StrikeAt(_rig.Config, landedStrikes[i].Direction, playerDirection, _groundAltitudeAt);
             _warningDirections.Clear();
             _warningProgress.Clear();
-            foreach (LightningStrike strike in _encounter.PendingStrikes)
+            IReadOnlyList<LightningStrike> pendingStrikes = _encounter.PendingStrikes;
+            for (int i = 0; i < pendingStrikes.Count; i++)
             {
+                LightningStrike strike = pendingStrikes[i];
                 _warningDirections.Add(strike.Direction);
                 _warningProgress.Add(1f - (strike.LandsAtMs - _nowMs) / (float)LightningSchedule.WarningMs);
             }
@@ -536,20 +541,22 @@ namespace Cosmimera.Bootstrap.Demo
             bool volcanic = _setup.PlanetType.Id == "lava_planet" || _playerTerrain.Id is "volcano" or "volcano_foothills";
             // REQ: weather.md#風向 — one rule-layer wind field drives grass, trees, particles and debris together. The
             // shaders take the prevailing heading and add each vortex's swirl per vertex; particles take the local wind.
-            WindSample windHere = _weather.WindAt(direction, _nowMs);
-            int heading = windHere.HeadingTenths;
-            float vortex = IsInsideAnyInterior ? 0f : windHere.VortexPermille / 1000f;
             _vortexScratch.Clear();
+            WindSample windHere;
             if (!IsInsideAnyInterior)
             {
                 _weather.VorticesAround(direction, _nowMs, VortexViewReachM, _vortexScratch);
                 _cachedVortexMs = _nowMs;
                 _cachedVortexDir = direction;
+                windHere = WindField.Sample(_setup.Seed, _rig.Config.Radius, direction, _nowMs, _vortexScratch);
             }
             else
             {
                 _cachedVortexMs = -1;
+                windHere = new WindSample(_weather.PrevailingHeadingAt(direction, _nowMs), 0);
             }
+            int heading = windHere.HeadingTenths;
+            float vortex = IsInsideAnyInterior ? 0f : windHere.VortexPermille / 1000f;
             _atmosphere.SetVortices(_vortexScratch, direction);
             _vortexView?.Sync(_vortexScratch, _rig.Config, player, _groundAltitudeAt ??= BoltGround);
             float gust = IsInsideAnyInterior ? 0f : math.max(_weather.GustAt(direction, _nowMs) / 1000f, vortex * 0.8f);

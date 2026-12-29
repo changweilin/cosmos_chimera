@@ -261,6 +261,25 @@ namespace Cosmimera.Bootstrap.Demo
             _env = env;
             _toonShader = toonShader;
             _configured = true;
+            PrewarmDebrisMeshes();
+        }
+
+        private void PrewarmDebrisMeshes()
+        {
+            PropShape[] shapes = { PropShape.Shard, PropShape.Nugget, PropShape.Gem, PropShape.Wisp };
+            for (int s = 0; s < shapes.Length; s++)
+            {
+                PropShape shape = shapes[s];
+                int variants = PropMeshes.VariantCount(shape);
+                for (int v = 0; v < variants; v++)
+                {
+                    int key = (int)shape * 16 + v;
+                    if (!_meshes.ContainsKey(key))
+                    {
+                        _meshes[key] = PropMeshes.Build(shape, v);
+                    }
+                }
+            }
         }
 
         /// <summary>Drops lying on the ground, oldest first. They stay for the whole run (destructibles.md#地上的素材).</summary>

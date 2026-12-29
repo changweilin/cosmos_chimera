@@ -239,6 +239,162 @@ namespace Cosmimera.WorldGen
             }
         }
 
+        internal readonly struct LocalVortexSpec
+        {
+            internal readonly VortexKind Kind;
+            internal readonly long BornMs;
+            internal readonly int LifeMs;
+            internal readonly float3 Birth;
+            internal readonly float3 TravelTangent;
+            internal readonly float DriftMps;
+            internal readonly float CoreM;
+            internal readonly float OuterM;
+            internal readonly int Spin;
+            internal readonly int InflowTenths;
+
+            internal LocalVortexSpec(VortexKind kind, long bornMs, int lifeMs, float3 birth, float3 travelTangent,
+                float driftMps, float coreM, float outerM, int spin, int inflowTenths)
+            {
+                Kind = kind;
+                BornMs = bornMs;
+                LifeMs = lifeMs;
+                Birth = birth;
+                TravelTangent = travelTangent;
+                DriftMps = driftMps;
+                CoreM = coreM;
+                OuterM = outerM;
+                Spin = spin;
+                InflowTenths = inflowTenths;
+            }
+        }
+
+        internal static void GetLocalGridParams(int kind, float radiusM, float3 near, long timeMs, float reachM,
+            out int3 home, out int ring, out long firstSlot, out long lastSlot)
+        {
+            float cell = CellM[kind];
+            home = (int3)math.floor((near * radiusM) / cell);
+            ring = 1 + (int)math.ceil(reachM / cell);
+            int slot = SlotMs[kind];
+            lastSlot = timeMs / slot;
+            firstSlot = math.max(0, (timeMs - LifeMaxMs[kind]) / slot);
+        }
+
+        internal static void CollectLocalSpecs(ulong seed, float radiusM, int kind, int3 home, int ring,
+            long firstSlot, long lastSlot, List<LocalVortexSpec> into)
+        {
+            into.Clear();
+            float cell = CellM[kind];
+            int side = 2 * ring + 1;
+            if (side * side * side <= 512 && firstSlot < lastSlot)
+            {
+                Span<int3> shellCells = stackalloc int3[512];
+                int shellCount = 0;
+                for (int dz = -ring; dz <= ring; dz++)
+                for (int dy = -ring; dy <= ring; dy++)
+                for (int dx = -ring; dx <= ring; dx++)
+                {
+                    int3 c = home + new int3(dx, dy, dz);
+                    float3 centre = ((float3)c + 0.5f) * cell;
+                    if (math.abs(math.length(centre) - radiusM) <= cell)
+                    {
+                        shellCells[shellCount++] = c;
+                    }
+                }
+
+                for (long s = firstSlot; s <= lastSlot; s++)
+                {
+                    for (int idx = 0; idx < shellCount; idx++)
+                    {
+                        if (TryBuildLocalSpec(seed, radiusM, (VortexKind)kind, shellCells[idx], s, out LocalVortexSpec spec))
+                        {
+                            into.Add(spec);
+                        }
+                    }
+                }
+            }
+            else
+            {
+                for (long s = firstSlot; s <= lastSlot; s++)
+                {
+                    for (int dz = -ring; dz <= ring; dz++)
+                    for (int dy = -ring; dy <= ring; dy++)
+                    for (int dx = -ring; dx <= ring; dx++)
+                    {
+                        int3 c = home + new int3(dx, dy, dz);
+                        if (TryBuildLocalSpec(seed, radiusM, (VortexKind)kind, c, s, out LocalVortexSpec spec))
+                        {
+                            into.Add(spec);
+                        }
+                    }
+                }
+            }
+        }
+
+        internal static void EvaluateLocalSpecs(float radiusM, float3 near, long timeMs, float reachM,
+            List<LocalVortexSpec> specs, Func<VortexKind, float3, bool> allow, List<WindVortex> into, int startCount)
+        {
+            for (int i = 0; i < specs.Count; i++)
+            {
+                if (into.Count - startCount >= MaxVortices) return;
+                LocalVortexSpec spec = specs[i];
+                long age = timeMs - spec.BornMs;
+                if (age < 0 || age >= spec.LifeMs) continue;
+                float angle = spec.DriftMps * age / 1000f / radiusM;
+                float3 center = math.normalize(spec.Birth * math.cos(angle) + spec.TravelTangent * math.sin(angle));
+                if (math.distance(center, near) * radiusM > spec.OuterM + reachM) continue;
+                if (allow != null && !allow(spec.Kind, center)) continue;
+                int peak = (int)(PeakPermilleOf[(int)spec.Kind] * Envelope(age, spec.LifeMs));
+                into.Add(new WindVortex(spec.Kind, center, spec.CoreM, spec.OuterM, spec.Spin, peak, spec.InflowTenths));
+            }
+        }
+
+        internal static void AppendActiveCyclones(ulong seed, float radiusM, long timeMs,
+            Func<VortexKind, float3, bool> allow, List<WindVortex> into, int startCount)
+        {
+            long lastCyclone = timeMs / CycloneSlotMs;
+            long firstCyclone = math.max(0, (timeMs - CycloneLifeMaxMs) / CycloneSlotMs);
+            for (long s = firstCyclone; s <= lastCyclone; s++)
+            {
+                int births = radiusM >= 960f ? 2 : 1;
+                for (int b = 0; b < births; b++)
+                {
+                    if (into.Count - startCount >= MaxVortices) return;
+                    if (!TrySpawnCyclone(seed, radiusM, s, b, timeMs, out WindVortex v)) continue;
+                    if (allow != null && !allow(v.Kind, v.Center)) continue;
+                    into.Add(v);
+                }
+            }
+        }
+
+        private static bool TryBuildLocalSpec(ulong seed, float radiusM, VortexKind kind, int3 cell, long slot,
+            out LocalVortexSpec spec)
+        {
+            spec = default;
+            int k = (int)kind;
+            float cellM = CellM[k];
+            float3 centre = ((float3)cell + 0.5f) * cellM;
+            if (math.abs(math.length(centre) - radiusM) > cellM) return false;
+            ulong key = seed ^ 0x564F5254UL ^ ((ulong)(uint)cell.x * 0x9E3779B97F4A7C15UL)
+                        ^ ((ulong)(uint)cell.y * 0xC2B2AE3D27D4EB4FUL) ^ ((ulong)(uint)cell.z * 0x165667B19E3779F9UL);
+            var rng = new Pcg32(key, ((ulong)slot << 2) | (uint)k);
+            int chance = rng.NextInt(0, 100);
+            if (chance >= ChancePct[k]) return false;
+            float fx = rng.NextFloat(), fy = rng.NextFloat(), fz = rng.NextFloat();
+            int bornOffset = rng.NextInt(0, SlotMs[k]);
+            int life = rng.NextInt(LifeMinMs[k], LifeMaxMs[k] + 1);
+            long born = slot * SlotMs[k] + bornOffset;
+            float outer = math.lerp(OuterMinM[k], OuterMaxM[k], rng.NextFloat());
+            float driftDeg = rng.NextFloat() * 360f;
+            float drift = DriftMaxMps[k] * (0.5f + 0.5f * rng.NextFloat());
+            int spin = rng.NextInt(0, 2) == 0 ? 1 : -1;
+            float3 birth = math.normalize((float3)cell * cellM + new float3(fx, fy, fz) * cellM);
+            PlanetFrame frame = PlanetFrame.FromUp(birth);
+            float h = math.radians(driftDeg);
+            float3 travelTangent = frame.East * math.cos(h) + frame.North * math.sin(h);
+            spec = new LocalVortexSpec(kind, born, life, birth, travelTangent, drift, outer * CoreShare[k], outer, spin, InflowOf[k]);
+            return true;
+        }
+
         /// <summary>The wind at a surface point: prevailing flow turned and strengthened by nearby vortices.</summary>
         /// <remarks>
         /// Pre: up unit length; radiusM &gt; 0; timeMs &gt;= 0; vortices non-null (from <see cref="ActiveVortices"/>).

@@ -1808,6 +1808,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             UpdateEnvironment(PlayerPosition());
+            CombatMonoWarmup.WarmOnce();
         }
 
         private void Update()
@@ -2255,8 +2256,10 @@ namespace Cosmimera.Bootstrap.Demo
 
             bool playerDowned = false;
             _feelBatchCount = 0;
-            foreach (EncounterEvent ev in _encounter.Events)
+            IReadOnlyList<EncounterEvent> encounterEvents = _encounter.Events;
+            for (int ei = 0; ei < encounterEvents.Count; ei++)
             {
+                EncounterEvent ev = encounterEvents[ei];
                 DispatchCombatFeedback(ev, player);
                 if (ev.Kind == EncounterEventKind.Cast)
                 {
@@ -3709,8 +3712,10 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void ApplyAffixes(float3 player)
         {
-            foreach (EncounterUnit u in _encounter.Units)
+            IReadOnlyList<EncounterUnit> units = _encounter.Units;
+            for (int ui = 0; ui < units.Count; ui++)
             {
+                EncounterUnit u = units[ui];
                 if (!u.IsActive)
                 {
                     continue;

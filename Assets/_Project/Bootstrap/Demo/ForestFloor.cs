@@ -33,6 +33,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal int StandCount => _stands.Count;
         internal int UploadCount { get; private set; }
+        internal bool NeedsRebuild => _texture == null || _fullRebuild;
         internal Texture2D TextureForTests => _texture;
 
         // V22/V23/V24: O(1) CPU canopy drip-line lookup from the cached RG buffer (zero GPU readback, zero GC).

@@ -29,14 +29,37 @@ namespace Cosmimera.Bootstrap.Demo
         internal int StageOpponent(float3 direction)
         {
             // Use a local copy of a real wild encounter. Keep the source spawn in its home region.
+            // Ensure the staged individual is active in the current day phase so StepWildPresence
+            // does not hide it before the first engagement tick.
+            DayPhase phase = _weather.PhaseAt(direction, _nowMs);
+            WildInfo fallbackInfo = default;
+            EncounterUnit fallbackSource = null;
             foreach (var pair in _wild)
             {
                 var source = _encounter.Units[pair.Key];
-                if (RoleOf(pair.Value) != SpawnRole.Normal || source.Individual?.Habit != Habit.Aggressive) continue;
+                if (RoleOf(pair.Value) != SpawnRole.Normal || source.Individual?.Habit != Habit.Aggressive || source.Combatant.IsFainted)
+                    continue;
+                if (fallbackSource == null)
+                {
+                    fallbackSource = source;
+                    fallbackInfo = pair.Value;
+                }
+                if (!WildPresence.IsActive(source.Individual.Diel, phase)) continue;
                 var opponent = _encounter.AddWild(source.Def, null, direction, source.Level, source.Individual);
                 _wild[opponent.Id] = new WildInfo { Spawn = pair.Value.Spawn, Level = source.Level };
                 CreateView(opponent, SpawnRole.Normal);
-                Debug.Log($"Opponent {opponent.Id} {source.Def.Id} distance={math.distance(opponent.Position, PlayerPosition())}");
+                Debug.Log($"Opponent {opponent.Id} {source.Def.Id} diel={source.Individual.Diel} phase={phase} distance={math.distance(opponent.Position, PlayerPosition())}");
+                return opponent.Id;
+            }
+            if (fallbackSource != null)
+            {
+                var srcInd = fallbackSource.Individual;
+                var ind = new WildIndividual(srcInd.Niche, srcInd.Habit, DielActivity.Cathemeral,
+                    srcInd.SpeedPermilleMean, srcInd.MoveMsMean, srcInd.PauseMsMean, srcInd.StreamKey, srcInd.Look);
+                var opponent = _encounter.AddWild(fallbackSource.Def, null, direction, fallbackSource.Level, ind);
+                _wild[opponent.Id] = new WildInfo { Spawn = fallbackInfo.Spawn, Level = fallbackSource.Level };
+                CreateView(opponent, SpawnRole.Normal);
+                Debug.Log($"Opponent {opponent.Id} {fallbackSource.Def.Id} diel={ind.Diel} phase={phase} (fallback from {srcInd.Diel}) distance={math.distance(opponent.Position, PlayerPosition())}");
                 return opponent.Id;
             }
             throw new System.InvalidOperationException("No aggressive spawn");
@@ -544,6 +567,90 @@ namespace Cosmimera.Bootstrap.Demo
             return false;
         }
 
+        private struct GpuTraceSample
+        {
+            internal long QpcNow;
+            internal double MainThreadMs, RenderThreadMs;
+            internal uint SyncInterval;
+            internal ulong FrameStartTs, FirstSubmitTs, PresentCalledTs, FrameCompleteTs;
+            internal ulong DwmQpcVBlank, DwmQpcCompose, DwmQpcPeriod, DwmRefresh, DwmDisplayed, DwmDropped;
+        }
+
+#if UNITY_STANDALONE_WIN
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, Pack = 1)]
+        private struct UnsignedRatio
+        {
+            public uint uiNumerator;
+            public uint uiDenominator;
+        }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, Pack = 1)]
+        private struct DwmTimingInfo
+        {
+            public uint cbSize;
+            public UnsignedRatio rateRefresh;
+            public ulong qpcRefreshPeriod;
+            public UnsignedRatio rateCompose;
+            public ulong qpcVBlank;
+            public ulong cRefresh;
+            public uint cDXRefresh;
+            public ulong qpcCompose;
+            public ulong cFrame;
+            public uint cDXPresent;
+            public ulong cRefreshFrame;
+            public ulong cFrameSubmitted;
+            public uint cDXPresentSubmitted;
+            public ulong cFrameConfirmed;
+            public uint cDXPresentConfirmed;
+            public ulong cRefreshConfirmed;
+            public uint cDXRefreshConfirmed;
+            public ulong cFramesLate;
+            public uint cFramesOutstanding;
+            public ulong cFrameDisplayed;
+            public ulong qpcFrameDisplayed;
+            public ulong cRefreshFrameDisplayed;
+            public ulong cFrameComplete;
+            public ulong qpcFrameComplete;
+            public ulong cFramePending;
+            public ulong qpcFramePending;
+            public ulong cFramesDisplayed;
+            public ulong cFramesComplete;
+            public ulong cFramesPending;
+            public ulong cFramesAvailable;
+            public ulong cFramesDropped;
+            public ulong cFramesMissed;
+            public ulong cRefreshNextDisplayed;
+            public ulong cRefreshNextPresented;
+            public ulong cRefreshesDisplayed;
+            public ulong cRefreshesPresented;
+            public ulong cRefreshStarted;
+            public ulong cPixelsReceived;
+            public ulong cPixelsDrawn;
+            public ulong cBuffersEmpty;
+        }
+
+        [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+        private static extern int DwmGetCompositionTimingInfo(System.IntPtr hwnd, ref DwmTimingInfo pTimingInfo);
+
+        private static readonly uint DwmTimingInfoSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<DwmTimingInfo>();
+
+        private static void CaptureDwmTiming(ref GpuTraceSample sample)
+        {
+            var info = new DwmTimingInfo { cbSize = DwmTimingInfoSize };
+            if (DwmGetCompositionTimingInfo(System.IntPtr.Zero, ref info) == 0)
+            {
+                sample.DwmQpcVBlank = info.qpcVBlank;
+                sample.DwmQpcCompose = info.qpcCompose;
+                sample.DwmQpcPeriod = info.qpcRefreshPeriod;
+                sample.DwmRefresh = info.cRefresh;
+                sample.DwmDisplayed = info.cFramesDisplayed;
+                sample.DwmDropped = info.cFramesDropped;
+            }
+        }
+#else
+        private static void CaptureDwmTiming(ref GpuTraceSample sample) { }
+#endif
+
         private struct Sample
         {
             internal float Ms, Rain, Speed, Distance;
@@ -690,6 +797,8 @@ namespace Cosmimera.Bootstrap.Demo
             int lastKeys = -1, lastWeather = 0;
             Vector3 origin = character.transform.position;
             bool capture = System.Environment.GetEnvironmentVariable("COSMI_PROOF") == "1";
+            bool gpuTrace = System.Environment.GetEnvironmentVariable("COSMI_GPU_TRACE") == "1";
+            var gpuSamples = gpuTrace ? new GpuTraceSample[count] : null;
             bool capturedRun = false, capturedGlide = false;
             var timer = new System.Diagnostics.Stopwatch();
             var timings = new FrameTiming[1];
@@ -780,6 +889,21 @@ namespace Cosmimera.Bootstrap.Demo
                     cpuMs = timings[0].cpuFrameTime;
                     gpuMs = timings[0].gpuFrameTime;
                     presentWaitMs = timings[0].cpuMainThreadPresentWaitTime;
+                    if (gpuSamples != null)
+                    {
+                        gpuSamples[i].MainThreadMs = timings[0].cpuMainThreadFrameTime;
+                        gpuSamples[i].RenderThreadMs = timings[0].cpuRenderThreadFrameTime;
+                        gpuSamples[i].SyncInterval = timings[0].syncInterval;
+                        gpuSamples[i].FrameStartTs = timings[0].frameStartTimestamp;
+                        gpuSamples[i].FirstSubmitTs = timings[0].firstSubmitTimestamp;
+                        gpuSamples[i].PresentCalledTs = timings[0].cpuTimePresentCalled;
+                        gpuSamples[i].FrameCompleteTs = timings[0].cpuTimeFrameComplete;
+                    }
+                }
+                if (gpuSamples != null)
+                {
+                    gpuSamples[i].QpcNow = System.Diagnostics.Stopwatch.GetTimestamp();
+                    CaptureDwmTiming(ref gpuSamples[i]);
                 }
                 devProf.Record(i);
                 frames[i] = new Sample
@@ -819,6 +943,18 @@ namespace Cosmimera.Bootstrap.Demo
                 csv.AppendLine();
             }
             File.WriteAllText("input.csv", csv.ToString());
+            if (gpuSamples != null)
+            {
+                var gcsv = new StringBuilder("frame,qpcNow,qpcFreq,ms,cpuMs,gpuMs,mainThreadMs,renderThreadMs,presentWaitMs,syncInterval,frameStartTs,firstSubmitTs,presentCalledTs,frameCompleteTs,dwmQpcVBlank,dwmQpcCompose,dwmQpcPeriod,dwmRefresh,dwmDisplayed,dwmDropped\n");
+                long qpcFreq = System.Diagnostics.Stopwatch.Frequency;
+                for (int i = 0; i < frames.Length; i++)
+                {
+                    Sample f = frames[i];
+                    GpuTraceSample g = gpuSamples[i];
+                    gcsv.Append(System.FormattableString.Invariant($"{i},{g.QpcNow},{qpcFreq},{f.Ms:F4},{f.CpuMs:F3},{f.GpuMs:F3},{g.MainThreadMs:F3},{g.RenderThreadMs:F3},{f.PresentWaitMs:F3},{g.SyncInterval},{g.FrameStartTs},{g.FirstSubmitTs},{g.PresentCalledTs},{g.FrameCompleteTs},{g.DwmQpcVBlank},{g.DwmQpcCompose},{g.DwmQpcPeriod},{g.DwmRefresh},{g.DwmDisplayed},{g.DwmDropped}\n"));
+                }
+                File.WriteAllText("gpu-trace.csv", gcsv.ToString());
+            }
             if (combat && (cast < 0 || hit < 0))
                 throw new System.InvalidOperationException("Missing close-range cast or hit");
             if (!manual && !combat && elapsed >= 24f)

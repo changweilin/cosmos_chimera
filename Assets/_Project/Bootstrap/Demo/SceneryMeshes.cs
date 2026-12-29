@@ -408,15 +408,75 @@ namespace Cosmimera.Bootstrap.Demo
             return data.ToMesh("Scenery_Bare_" + archetype + "_" + variant);
         }
 
+        private static readonly Part s_partA = new Part();
+        private static readonly Part s_partB = new Part();
+        private static readonly Part s_partC = new Part();
+        private static readonly Part s_crownLeaves = new Part();
+        private static readonly Part s_crownTwigs = new Part();
+        private static readonly Part s_rockPart = new Part();
+        private static float3[] s_rockLocal = Array.Empty<float3>();
+        private static readonly List<Lobe> s_lobes = new List<Lobe>(16);
+        private static float3[] s_lobeCentres = new float3[16];
+        private static float3[] s_lobeInvRadii = new float3[16];
+        private static readonly float3[] s_spine3 = new float3[3];
+        private static readonly float3[] s_spine4 = new float3[4];
+        private static readonly float3[] s_spine5 = new float3[5];
+        private static readonly float3[] s_spine7 = new float3[7];
+        private static readonly float3[] s_spine8 = new float3[8];
+        private static readonly float3[] s_spine10 = new float3[10];
+        private static readonly float3[] s_spine14 = new float3[14];
+        private static readonly float3[] s_spine15 = new float3[15];
+        private static readonly float3[] s_spine16 = new float3[16];
+        private static readonly float3[] s_arc3 = new float3[3];
+        private static readonly float3[] s_arc4 = new float3[4];
+        private static readonly float3[] s_arc5 = new float3[5];
+        private static readonly float3[] s_arc6 = new float3[6];
+        private static readonly float3[] s_arc7 = new float3[7];
+        private static readonly float3[] s_willowArch = new float3[WillowBoughSegments + 1];
+        private static readonly float3[] s_willowTwig = new float3[WillowTwigSegments + 1];
+        private static readonly float3[] s_ballDirs =
+        {
+            new float3(1f, 0f, 0f), new float3(-1f, 0f, 0f), new float3(0f, 1f, 0f),
+            new float3(0f, -1f, 0f), new float3(0f, 0f, 1f), new float3(0f, 0f, -1f),
+        };
+        private static readonly int[] s_ballFaces = { 0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 0, 4, 3, 4, 1, 3, 1, 5, 3, 5, 0, 3 };
+        private static readonly List<int> s_colPicked = new List<int>(16);
+        private static readonly List<int> s_colCandidates = new List<int>(20);
+
+        private static readonly Finish s_foliageCelFinish = FoliageCelFinish;
+        private static readonly Func<float3, int, Color> s_barkColor = BarkColor;
+        private static readonly Func<float3, int, Color> s_birchBark = BirchBark;
+        private static readonly Func<float3, int, Color> s_pineBark = PineBark;
+        private static readonly Func<float3, int, Color> s_tint085 = static (p, _) => Tint(0.85f, 1f);
+        private static readonly Func<float3, int, Color> s_tint090 = static (p, _) => Tint(0.9f, 1f);
+        private static readonly Func<float3, int, Color> s_tint090_060 = static (p, _) => Tint(0.9f, 0.6f);
+        private static readonly Func<float3, int, Color> s_tint070_020 = static (p, _) => Tint(0.7f, 0.2f);
+        private static readonly Func<float3, int, Color> s_mangroveRootColor = static (p, _) => Tint(math.lerp(0.55f, 0.85f, math.saturate(p.y / 0.3f)), 1f);
+        private static readonly Func<float3, int, Color> s_reedStemColor = static (p, _) => Tint(math.lerp(0.75f, 1f, math.saturate(p.y / 0.2f)), 1f);
+        private static readonly Func<float3, int, Color> s_baobabBarkColor = static (p, k) => Tint(math.lerp(0.78f, 1.05f, math.saturate(p.y / 0.5f)) * (0.95f + 0.05f * math.sin(k * 3f)), 1f);
+        private static readonly Func<float3, int, Color> s_treeFernBarkColor = static (p, k) => Tint(math.lerp(0.55f, 0.9f, math.saturate(p.y / 0.7f)) * (((int)math.floor(p.y * 18f) + k) % 2 == 0 ? 1f : 0.85f), 1f);
+        private static readonly Func<float3, int, Color> s_palmBarkColor = static (p, _) => Tint(math.lerp(0.62f, 1f, math.saturate(p.y / 0.2f)) * ((((int)math.floor(p.y * 14f)) & 1) == 0 ? 1f : 0.82f), math.saturate(0.35f + p.y / 0.16f));
+        private static readonly Finish s_rockFinish = static (_, n, c) =>
+        {
+            c.a = 1f - math.smoothstep(0.55f, 0.8f, n.y) * c.a;
+            return (n, c);
+        };
+        private static readonly Finish s_archFinish = static (_, n, c) =>
+        {
+            c.a = 1f - math.smoothstep(0.55f, 0.9f, n.y);
+            return (n, c);
+        };
+
         private static void BuildBareBroadleaf(MeshData data, ref Pcg32 rng)
         {
             float3 lean = new float3(Signed(ref rng) * 0.11f, 0f, Signed(ref rng) * 0.11f);
             float trunkH = 0.48f + rng.NextFloat() * 0.18f;
             float3[] spine = TrunkSpine(lean, trunkH, ref rng);
             float3 top = spine[spine.Length - 1];
-            var wood = new Part();
+            Part wood = s_partA;
+            wood.Clear();
             float girth = 0.056f + 0.012f * rng.NextFloat();
-            Tube(wood, spine, 7, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), BarkColor);
+            Tube(wood, spine, 7, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), s_barkColor);
             int ring = 3 + (int)rng.NextUInt(4);
             float turn = rng.NextFloat() * math.PI * 2f;
             float gapAngle = rng.NextFloat() * math.PI * 2f;
@@ -435,8 +495,10 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     float3 outward = toward - top;
                     outward.y = 0f;
-                    Tube(wood, new[] { SpineAt(spine, 0.28f), spine[0] + outward * 0.35f + new float3(0f, 0.08f, 0f),
-                        spine[0] + outward * 0.72f }, 5, (i, _) => 0.040f - 0.014f * i, BarkColor);
+                    s_spine3[0] = SpineAt(spine, 0.28f);
+                    s_spine3[1] = spine[0] + outward * 0.35f + new float3(0f, 0.08f, 0f);
+                    s_spine3[2] = spine[0] + outward * 0.72f;
+                    Tube(wood, s_spine3, 5, static (i, _) => 0.040f - 0.014f * i, s_barkColor);
                 }
             }
 
@@ -449,10 +511,11 @@ namespace Cosmimera.Bootstrap.Demo
         {
             float3 lean = new float3(Signed(ref rng) * 0.12f, 0f, Signed(ref rng) * 0.12f);
             float h = 0.84f + rng.NextFloat() * 0.15f;
-            float3[] spine = Resample(TrunkSpine(lean, h, ref rng), 16);
-            var wood = new Part();
+            float3[] spine = ResampleInto(TrunkSpine(lean, h, ref rng), s_spine16);
+            Part wood = s_partA;
+            wood.Clear();
             float girth = 0.032f + rng.NextFloat() * 0.008f;
-            Tube(wood, spine, 7, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), BirchBark);
+            Tube(wood, spine, 7, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), s_birchBark);
             float turn = rng.NextFloat() * math.PI * 2f;
             int tiers = 4 + (int)rng.NextUInt(4);
             for (int b = 0; b < tiers; b++)
@@ -465,8 +528,10 @@ namespace Cosmimera.Bootstrap.Demo
                 // Acute upward-sweeping V-limbs unique to birch.
                 float3 tip = from + new float3(math.cos(a) * reach, rise, math.sin(a) * reach);
                 float3 joint = math.lerp(from, tip, 0.50f + rng.NextFloat() * 0.15f) + new float3(0f, 0.02f, 0f);
-                Tube(wood, new[] { from, joint, tip }, 5,
-                    (i, _) => i == 0 ? 0.015f : i == 1 ? 0.010f : 0.005f, BirchBark);
+                s_spine3[0] = from;
+                s_spine3[1] = joint;
+                s_spine3[2] = tip;
+                Tube(wood, s_spine3, 5, static (i, _) => i == 0 ? 0.015f : i == 1 ? 0.010f : 0.005f, s_birchBark);
                 Twig(wood, joint, tip + new float3(math.cos(a + 0.7f + Signed(ref rng) * 0.5f) * 0.07f, 0.07f + rng.NextFloat() * 0.06f, math.sin(a + 0.7f + Signed(ref rng) * 0.5f) * 0.07f), 0.005f);
             }
 
@@ -493,9 +558,10 @@ namespace Cosmimera.Bootstrap.Demo
             float3 lean = new float3(Signed(ref rng) * 0.09f, 0f, Signed(ref rng) * 0.09f);
             float3[] spine = TrunkSpine(lean, 0.45f + rng.NextFloat() * 0.07f, ref rng);
             float3 top = spine[spine.Length - 1];
-            var wood = new Part();
+            var wood = s_partA;
+            wood.Clear();
             float girth = 0.066f + rng.NextFloat() * 0.012f;
-            Tube(wood, spine, 8, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), BarkColor);
+            Tube(wood, spine, 8, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), s_barkColor);
             int boughs = 5 + (int)rng.NextUInt(4);
             float turn = rng.NextFloat() * math.PI * 2f;
             for (int b = 0; b < boughs; b++)
@@ -506,33 +572,30 @@ namespace Cosmimera.Bootstrap.Demo
                 float rise = 0.27f + rng.NextFloat() * 0.07f;
                 float reach = 0.36f + rng.NextFloat() * 0.07f;
                 float3 shoulder = top + dir * reach + new float3(0f, 0.05f + rng.NextFloat() * 0.07f, 0f);
-                var arch = new float3[WillowBoughSegments + 1];
+                var arch = s_willowArch;
                 for (int i = 0; i < arch.Length; i++)
                     arch[i] = WillowArch(start, shoulder, rise, i / (float)(arch.Length - 1));
-                Tube(wood, arch, 5, (i, _) => math.lerp(0.029f, 0.006f, i / (float)(arch.Length - 1)), BarkColor);
+                Tube(wood, arch, 5, static (i, _) => math.lerp(0.029f, 0.006f, i / (float)WillowBoughSegments), s_barkColor);
 
                 // Split below the crest so the inner curtain has its own fork and doesn't trace the main limb.
                 float3 lateral = Across(a) * (b % 2 == 0 ? 1f : -1f);
                 float3 fork = SpineAt(arch, 0.22f + rng.NextFloat() * 0.10f);
                 float3 end = fork + lateral * (0.16f + rng.NextFloat() * 0.07f) + dir * (0.11f + rng.NextFloat() * 0.06f);
                 end.y = 0.25f + rng.NextFloat() * 0.14f;
-                var twig = new float3[WillowTwigSegments + 1];
+                var twig = s_willowTwig;
                 for (int i = 0; i < twig.Length; i++)
                     twig[i] = WillowArch(fork, end, 0.16f + rng.NextFloat() * 0.02f, i / (float)(twig.Length - 1));
-                Tube(wood, twig, 4, (i, _) => math.lerp(0.011f, 0.0014f, i / (float)(twig.Length - 1)), BarkColor);
+                Tube(wood, twig, 4, static (i, _) => math.lerp(0.011f, 0.0014f, i / (float)WillowTwigSegments), s_barkColor);
                 for (int w = 0; w < 2; w++)
                 {
                     float3 root = w == 0 ? SpineAt(arch, 0.65f + rng.NextFloat() * 0.10f) : arch[arch.Length - 1];
                     float3 sweep = w == 0 ? dir * 0.04f - lateral * 0.065f : lateral * 0.022f;
                     float len = root.y - (0.13f + rng.NextFloat() * 0.20f);
-                    var whip = new[]
-                    {
-                        root,
-                        root + sweep * 0.8f - new float3(0f, len * 0.24f, 0f),
-                        root + sweep - new float3(0f, len * 0.60f, 0f),
-                        root + sweep * 0.9f - new float3(0f, len, 0f),
-                    };
-                    Tube(wood, whip, 3, (i, _) => 0.0055f * (1f - 0.26f * i), BarkColor);
+                    s_spine4[0] = root;
+                    s_spine4[1] = root + sweep * 0.8f - new float3(0f, len * 0.24f, 0f);
+                    s_spine4[2] = root + sweep - new float3(0f, len * 0.60f, 0f);
+                    s_spine4[3] = root + sweep * 0.9f - new float3(0f, len, 0f);
+                    Tube(wood, s_spine4, 3, static (i, _) => 0.0055f * (1f - 0.26f * i), s_barkColor);
                 }
             }
 
@@ -544,9 +607,10 @@ namespace Cosmimera.Bootstrap.Demo
             float3 lean = new float3(Signed(ref rng) * 0.14f, 0f, Signed(ref rng) * 0.14f);
             float3[] spine = TrunkSpine(lean, 0.64f + rng.NextFloat() * 0.16f, ref rng);
             float3 top = spine[spine.Length - 1];
-            var wood = new Part();
+            var wood = s_partA;
+            wood.Clear();
             float girth = 0.044f + rng.NextFloat() * 0.012f;
-            Tube(wood, spine, 7, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), BarkColor);
+            Tube(wood, spine, 7, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), s_barkColor);
             int ring = 4 + (int)rng.NextUInt(4);
             float turn = rng.NextFloat() * math.PI * 2f;
             for (int b = 0; b < ring; b++)
@@ -575,7 +639,9 @@ namespace Cosmimera.Bootstrap.Demo
             int style = (int)rng.NextUInt(4);
             float coreRx = (style == 3 ? 0.24f : 0.27f) + rng.NextFloat() * 0.05f;
             float coreRy = (style == 3 ? 0.25f : 0.20f) + rng.NextFloat() * 0.05f;
-            var lobes = new List<Lobe> { new Lobe(crownCentre, new float3(coreRx, coreRy, coreRx), 2) };
+            List<Lobe> lobes = s_lobes;
+            lobes.Clear();
+            lobes.Add(new Lobe(crownCentre, new float3(coreRx, coreRy, coreRx), 2));
             int ring = 3 + (int)rng.NextUInt(4);
             float turn = rng.NextFloat() * math.PI * 2f;
             float biasA = rng.NextFloat() * math.PI * 2f;
@@ -600,9 +666,10 @@ namespace Cosmimera.Bootstrap.Demo
                     new float3(0.14f, 0.11f, 0.14f), 2));
             }
 
-            var wood = new Part();
+            var wood = s_partA;
+            wood.Clear();
             float girth = 0.054f + rng.NextFloat() * 0.018f;
-            Tube(wood, spine, 7, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), BarkColor);
+            Tube(wood, spine, 7, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), s_barkColor);
             int rootCount = math.min(ring, 5);
             for (int b = 0; b < ring; b++)
             {
@@ -613,8 +680,10 @@ namespace Cosmimera.Bootstrap.Demo
                     float3 outward = lobes[1 + b].Centre - top;
                     outward.y = 0f;
                     // Start inside the trunk spine so buttress roots never detach at the ground flare.
-                    Tube(wood, new[] { SpineAt(spine, 0.28f), spine[0] + outward * 0.46f + new float3(0, 0.088f, 0),
-                        spine[0] + outward * (0.95f + rng.NextFloat() * 0.25f) }, 5, (i, _) => 0.042f - 0.015f * i, BarkColor);
+                    s_spine3[0] = SpineAt(spine, 0.28f);
+                    s_spine3[1] = spine[0] + outward * 0.46f + new float3(0, 0.088f, 0);
+                    s_spine3[2] = spine[0] + outward * (0.95f + rng.NextFloat() * 0.25f);
+                    Tube(wood, s_spine3, 5, static (i, _) => 0.042f - 0.015f * i, s_barkColor);
                 }
             }
 
@@ -632,7 +701,9 @@ namespace Cosmimera.Bootstrap.Demo
             float3 bias = new float3(Signed(ref rng) * 0.08f, 0f, Signed(ref rng) * 0.08f);
             float3 crownCentre = top + new float3(bias.x, 0.06f + rng.NextFloat() * 0.06f, bias.z);
 
-            var lobes = new List<Lobe> { new Lobe(crownCentre + new float3(0f, 0.03f, 0f), new float3(0.24f + rng.NextFloat() * 0.06f, 0.08f + rng.NextFloat() * 0.04f, 0.24f + rng.NextFloat() * 0.06f), 2) };
+            List<Lobe> lobes = s_lobes;
+            lobes.Clear();
+            lobes.Add(new Lobe(crownCentre + new float3(0f, 0.03f, 0f), new float3(0.24f + rng.NextFloat() * 0.06f, 0.08f + rng.NextFloat() * 0.04f, 0.24f + rng.NextFloat() * 0.06f), 2));
             int ring = 4 + (int)rng.NextUInt(4);
             float turn = rng.NextFloat() * math.PI * 2f;
             for (int i = 0; i < ring; i++)
@@ -646,9 +717,10 @@ namespace Cosmimera.Bootstrap.Demo
                     new float3(r, r * (0.38f + rng.NextFloat() * 0.18f), r), 2));
             }
 
-            var wood = new Part();
+            var wood = s_partA;
+            wood.Clear();
             float girth = 0.044f + rng.NextFloat() * 0.014f;
-            Tube(wood, spine, 7, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), BarkColor);
+            Tube(wood, spine, 7, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), s_barkColor);
 
             // Style 0: dramatic twin-trunk V-fork rising into offset flat pads.
             if (style == 0)
@@ -674,13 +746,15 @@ namespace Cosmimera.Bootstrap.Demo
             float3 lean = new float3(Signed(ref rng) * 0.06f, 0f, Signed(ref rng) * 0.06f);
             float trunkH = 0.84f + rng.NextFloat() * 0.12f;
             float3[] spine = TrunkSpine(lean, trunkH, ref rng);
-            var wood = new Part();
+            var wood = s_partA;
+            wood.Clear();
             float girth = 0.044f + rng.NextFloat() * 0.012f;
-            Tube(wood, spine, 6, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), BarkColor);
+            Tube(wood, spine, 6, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), s_barkColor);
 
             // Real radiating branch whorls + dense layered individual needle-frond blades (zero solid cone skirts).
             int whorls = 7 + (int)rng.NextUInt(3);
-            var needles = new Part();
+            var needles = s_partB;
+            needles.Clear();
             float spin = rng.NextFloat() * math.PI * 2f;
             float gapAngle = rng.NextFloat() * math.PI * 2f;
             float profilePow = 0.72f + rng.NextFloat() * 0.34f;
@@ -710,8 +784,11 @@ namespace Cosmimera.Bootstrap.Demo
                     var outDir = new float3(math.cos(a), 0f, math.sin(a));
                     float3 mid = hub + outDir * (bLen * 0.54f) + new float3(0f, -bLen * droop * 0.40f + 0.01f, 0f);
                     float3 tip = hub + outDir * bLen + new float3(0f, -bLen * droop + 0.025f, 0f);
-                    Tube(wood, new[] { hub, mid, tip }, 4,
-                        (i, _) => math.max(0.004f, girth * math.lerp(0.42f, 0.16f, f) * (1f - 0.30f * i)), BarkColor);
+                    s_spine3[0] = hub;
+                    s_spine3[1] = mid;
+                    s_spine3[2] = tip;
+                    Tube(wood, s_spine3, 4,
+                        (i, _) => math.max(0.004f, girth * math.lerp(0.42f, 0.16f, f) * (1f - 0.30f * i)), s_barkColor);
 
                     float phase = rng.NextFloat();
                     int pairs = t < whorls - 2 ? 4 : 3;
@@ -770,9 +847,11 @@ namespace Cosmimera.Bootstrap.Demo
             float3 lean = new float3(Signed(ref rng) * 0.13f, 0f, Signed(ref rng) * 0.13f);
             float h = 0.76f + rng.NextFloat() * 0.14f;
             // Finer rings than other trunks: the dark bands are vertex colours and need rows to sit on.
-            float3[] spine = Resample(TrunkSpine(lean, h, ref rng), 16);
+            float3[] spine = ResampleInto(TrunkSpine(lean, h, ref rng), s_spine16);
             float3 top = spine[spine.Length - 1];
-            var lobes = new List<Lobe> { new Lobe(top + new float3(Signed(ref rng) * 0.04f, -0.02f, Signed(ref rng) * 0.04f), new float3(0.13f + rng.NextFloat() * 0.04f, 0.20f + rng.NextFloat() * 0.06f, 0.13f + rng.NextFloat() * 0.04f), 2) };
+            List<Lobe> lobes = s_lobes;
+            lobes.Clear();
+            lobes.Add(new Lobe(top + new float3(Signed(ref rng) * 0.04f, -0.02f, Signed(ref rng) * 0.04f), new float3(0.13f + rng.NextFloat() * 0.04f, 0.20f + rng.NextFloat() * 0.06f, 0.13f + rng.NextFloat() * 0.04f), 2));
             float turn = rng.NextFloat() * math.PI * 2f;
             int tiers = 3 + (int)rng.NextUInt(3);
             var forks = new float[tiers];
@@ -787,9 +866,10 @@ namespace Cosmimera.Bootstrap.Demo
                     new float3(r, r * (0.82f + rng.NextFloat() * 0.22f), r), 2));
             }
 
-            var wood = new Part();
+            var wood = s_partA;
+            wood.Clear();
             float girth = 0.034f + rng.NextFloat() * 0.010f;
-            Tube(wood, spine, 7, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), BirchBark);
+            Tube(wood, spine, 7, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), s_birchBark);
             for (int b = 0; b < tiers; b++)
             {
                 Limb(wood, spine, forks[b], lobes[b + 1].Centre, 0.014f + rng.NextFloat() * 0.006f, ref rng);
@@ -810,15 +890,15 @@ namespace Cosmimera.Bootstrap.Demo
             return Tint(tone, math.saturate(0.35f + p.y / 0.16f));
         }
 
-        private static float3[] Resample(float3[] spine, int rings)
+        private static float3[] ResampleInto(float3[] spine, float3[] dst)
         {
-            var fine = new float3[rings];
+            int rings = dst.Length;
             for (int i = 0; i < rings; i++)
             {
-                fine[i] = SpineAt(spine, i / (float)(rings - 1));
+                dst[i] = SpineAt(spine, i / (float)(rings - 1));
             }
 
-            return fine;
+            return dst;
         }
 
         private static void BuildWillow(MeshData data, ref Pcg32 rng)
@@ -827,7 +907,9 @@ namespace Cosmimera.Bootstrap.Demo
             float trunkH = 0.45f + rng.NextFloat() * 0.11f;
             float3[] spine = TrunkSpine(lean, trunkH, ref rng);
             float3 top = spine[spine.Length - 1];
-            var lobes = new List<Lobe> { new Lobe(top + new float3(Signed(ref rng) * 0.04f, 0.18f + rng.NextFloat() * 0.05f, Signed(ref rng) * 0.04f), new float3(0.28f + rng.NextFloat() * 0.05f, 0.14f + rng.NextFloat() * 0.04f, 0.28f + rng.NextFloat() * 0.05f), 2) };
+            List<Lobe> lobes = s_lobes;
+            lobes.Clear();
+            lobes.Add(new Lobe(top + new float3(Signed(ref rng) * 0.04f, 0.18f + rng.NextFloat() * 0.05f, Signed(ref rng) * 0.04f), new float3(0.28f + rng.NextFloat() * 0.05f, 0.14f + rng.NextFloat() * 0.04f, 0.28f + rng.NextFloat() * 0.05f), 2));
             int ring = 5 + (int)rng.NextUInt(4);
             float turn = rng.NextFloat() * math.PI * 2f;
             for (int i = 0; i < ring; i++)
@@ -839,9 +921,10 @@ namespace Cosmimera.Bootstrap.Demo
                     new float3(r, r * 0.56f, r), 2));
             }
 
-            var wood = new Part();
+            var wood = s_partA;
+            wood.Clear();
             float girth = 0.068f + rng.NextFloat() * 0.015f;
-            Tube(wood, spine, 8, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), BarkColor);
+            Tube(wood, spine, 8, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), s_barkColor);
             for (int b = 1; b < lobes.Count; b++)
             {
                 Limb(wood, spine, 0.70f + rng.NextFloat() * 0.18f, lobes[b].Centre, 0.028f + rng.NextFloat() * 0.008f, ref rng);
@@ -851,9 +934,11 @@ namespace Cosmimera.Bootstrap.Demo
             EmitCrown(data, lobes, 0.44f, 0.88f, 0.12f, ref rng, includeCore: false);
 
             // Strands hang from the wide overarching dome down toward y ~ 0.12..0.38; uneven lengths break uniformity.
-            var strands = new Part();
+            var strands = s_partB;
+            strands.Clear();
             int count = 30 + (int)rng.NextUInt(16);
             float biasA = rng.NextFloat() * math.PI * 2f;
+            float3[] hang = s_spine5;
             for (int s = 0; s < count; s++)
             {
                 float a = turn + s * GoldenAngle + Signed(ref rng) * 0.16f;
@@ -862,7 +947,6 @@ namespace Cosmimera.Bootstrap.Demo
                 float asym = 0.82f + 0.26f * math.sin(a - biasA);
                 float length = (0.30f + rng.NextFloat() * 0.28f) * asym;
                 var outward = new float3(math.cos(a), 0f, math.sin(a));
-                var hang = new float3[5];
                 for (int i = 0; i < hang.Length; i++)
                 {
                     float t = i / (float)(hang.Length - 1);
@@ -873,7 +957,7 @@ namespace Cosmimera.Bootstrap.Demo
 
                 float tone = 0.83f + rng.NextFloat() * 0.24f;
                 float phase = rng.NextFloat();
-                Blade(strands, hang, Across(a), 0.0045f, phase, t => Tint(tone * (0.61f + 0.23f * t), 0.94f));
+                BladeWillowStrand(strands, hang, Across(a), 0.0045f, phase, tone);
                 int nodes = (int)math.ceil(length / 0.055f);
                 for (int j = 0; j < nodes; j++)
                 {
@@ -892,11 +976,14 @@ namespace Cosmimera.Bootstrap.Demo
             float3 lean = new float3(Signed(ref rng) * 0.16f, 0f, Signed(ref rng) * 0.16f);
             float h = 0.82f + rng.NextFloat() * 0.16f;
             float3[] spine = TrunkSpine(lean, h, ref rng);
-            var wood = new Part();
+            var wood = s_partA;
+            wood.Clear();
             float girth = 0.038f + rng.NextFloat() * 0.012f;
-            Tube(wood, spine, 7, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), PineBark);
+            Tube(wood, spine, 7, (i, k) => TrunkRadius(girth, i / (float)(spine.Length - 1), k), s_pineBark);
             float3 top = spine[spine.Length - 1];
-            var lobes = new List<Lobe> { new Lobe(top + new float3(Signed(ref rng) * 0.04f, 0.02f, Signed(ref rng) * 0.04f), new float3(0.14f + rng.NextFloat() * 0.04f, 0.06f + rng.NextFloat() * 0.02f, 0.14f + rng.NextFloat() * 0.04f), 2) };
+            List<Lobe> lobes = s_lobes;
+            lobes.Clear();
+            lobes.Add(new Lobe(top + new float3(Signed(ref rng) * 0.04f, 0.02f, Signed(ref rng) * 0.04f), new float3(0.14f + rng.NextFloat() * 0.04f, 0.06f + rng.NextFloat() * 0.02f, 0.14f + rng.NextFloat() * 0.04f), 2));
             int pads = 4 + (int)rng.NextUInt(4);
             float turn = rng.NextFloat() * math.PI * 2f;
             float windA = rng.NextFloat() * math.PI * 2f;
@@ -908,8 +995,10 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 hub = SpineAt(spine, t);
                 float r = 0.13f + rng.NextFloat() * 0.09f;
                 float3 centre = hub + new float3(math.cos(a) * reach, 0.03f + rng.NextFloat() * 0.06f, math.sin(a) * reach);
-                Tube(wood, new[] { hub, math.lerp(hub, centre, 0.55f) + new float3(0f, 0.03f, 0f), centre - new float3(0f, 0.03f, 0f) },
-                    4, (j, _) => 0.016f * math.lerp(1f, 0.5f, j * 0.5f), (p, _) => Tint(0.85f, 1f));
+                s_spine3[0] = hub;
+                s_spine3[1] = math.lerp(hub, centre, 0.55f) + new float3(0f, 0.03f, 0f);
+                s_spine3[2] = centre - new float3(0f, 0.03f, 0f);
+                Tube(wood, s_spine3, 4, static (j, _) => 0.016f * math.lerp(1f, 0.5f, j * 0.5f), s_tint085);
                 lobes.Add(new Lobe(centre, new float3(r, r * (0.32f + rng.NextFloat() * 0.14f), r), 2));
             }
 
@@ -935,34 +1024,35 @@ namespace Cosmimera.Bootstrap.Demo
             float trunkH = 0.78f + rng.NextFloat() * 0.16f;
             var away = new float3(math.cos(bendA), 0f, math.sin(bendA));
             const int rings = 15;
-            var spine = new float3[rings];
+            var spine = s_spine15;
             for (int i = 0; i < rings; i++)
             {
                 float t = i / (float)(rings - 1);
                 spine[i] = away * (bend * t * t) + new float3(0f, -0.05f + t * trunkH, 0f);
             }
 
-            var wood = new Part();
+            var wood = s_partA;
+            wood.Clear();
             // Leaf-scar rings: every other ring of the fine spine bulges and darkens a little.
             Tube(wood, spine, 8,
-                (i, k) => 0.045f * (1f + 0.6f * math.exp(-i / (float)(rings - 1) * 10f)) *
+                static (i, k) => 0.045f * (1f + 0.6f * math.exp(-i / (float)(rings - 1) * 10f)) *
                           math.lerp(1f, 0.72f, i / (float)(rings - 1)) * ((i & 1) == 0 ? 1.06f : 1f),
-                (p, k) => Tint(math.lerp(0.62f, 1f, math.saturate(p.y / 0.2f)) * ((((int)math.floor(p.y * 14f)) & 1) == 0 ? 1f : 0.82f),
-                    math.saturate(0.35f + p.y / 0.16f)));
+                s_palmBarkColor);
             data.EmitSmooth(wood, 0, null);
 
             float3 top = spine[rings - 1];
-            var fronds = new Part();
+            var fronds = s_partB;
+            fronds.Clear();
             int count = 7 + (int)rng.NextUInt(8);
             float turn = rng.NextFloat() * math.PI * 2f;
             for (int f = 0; f < count; f++)
             {
                 float a = turn + (f + Signed(ref rng) * 0.30f) * math.PI * 2f / count;
                 float length = 0.34f + rng.NextFloat() * 0.18f;
-                float3[] rib = Arc(top, a, length, 0.20f + rng.NextFloat() * 0.45f, 0.80f + rng.NextFloat() * 0.45f, 7);
+                float3[] rib = ArcInto(s_arc7, top, a, length, 0.20f + rng.NextFloat() * 0.45f, 0.80f + rng.NextFloat() * 0.45f);
                 float phase = rng.NextFloat();
                 float tone = 0.86f + rng.NextFloat() * 0.20f;
-                Blade(fronds, rib, Across(a), 0.03f, phase, t => Tint(tone * math.lerp(0.85f, 1.05f, t), 1f));
+                BladeLinear(fronds, rib, Across(a), 0.03f, phase, tone, 0.85f, 1.05f, 0f);
                 for (int j = 1; j < rib.Length - 1; j++)
                 {
                     float u = j / (float)(rib.Length - 1);
@@ -972,13 +1062,13 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            data.EmitFaceted(fronds, 1, FacetCos, FoliageCelFinish);
+            data.EmitFaceted(fronds, 1, FacetCos, s_foliageCelFinish);
         }
 
         private static float3[] TrunkSpine(float3 lean, float height, ref Pcg32 rng)
         {
             const int rings = 7;
-            var spine = new float3[rings];
+            var spine = s_spine7;
             float wobble = Signed(ref rng) * 0.025f;
             for (int i = 0; i < rings; i++)
             {
@@ -1039,15 +1129,12 @@ namespace Cosmimera.Bootstrap.Demo
             elbow.y -= math.min(droop, math.length(side) * 0.24f);
             float3 fork = from + reach * (0.64f + rng.NextFloat() * 0.14f) + side * (0.12f * bend);
             // Embed limb start slightly inside the trunk spine and flare a branch collar at the exit to prevent seams.
-            var limb = new[]
-            {
-                from - horizDir * (radius * 0.5f) - new float3(0f, 0.015f, 0f),
-                collar,
-                elbow,
-                fork,
-                toward,
-            };
-            Tube(wood, limb, 5, (i, _) => i switch
+            s_spine5[0] = from - horizDir * (radius * 0.5f) - new float3(0f, 0.015f, 0f);
+            s_spine5[1] = collar;
+            s_spine5[2] = elbow;
+            s_spine5[3] = fork;
+            s_spine5[4] = toward;
+            Tube(wood, s_spine5, 5, (i, _) => i switch
             {
                 0 => radius * 0.78f,
                 1 => radius * 1.00f,
@@ -1077,8 +1164,10 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 spur = anchor + reach * (0.16f + rng.NextFloat() * 0.18f) + lat + lift;
                 if (s == 0)
                 {
-                    Tube(wood, new[] { anchor, math.lerp(anchor, spur, 0.55f), spur }, 4,
-                        (i, _) => i == 0 ? radius * 0.58f : radius * (0.48f - (i - 1) * 0.18f), BarkColor);
+                    s_spine3[0] = anchor;
+                    s_spine3[1] = math.lerp(anchor, spur, 0.55f);
+                    s_spine3[2] = spur;
+                    Tube(wood, s_spine3, 4, (i, _) => i == 0 ? radius * 0.58f : radius * (0.48f - (i - 1) * 0.18f), s_barkColor);
                 }
                 else
                 {
@@ -1155,8 +1244,10 @@ namespace Cosmimera.Bootstrap.Demo
             float bump, ref Pcg32 rng, float widthRatio = 0.31f, bool includeCore = false)
         {
             _ = includeCore;
-            var leaves = new Part();
-            var twigs = new Part();
+            var leaves = s_crownLeaves;
+            var twigs = s_crownTwigs;
+            leaves.Clear();
+            twigs.Clear();
             float3 fork = lobes[0].Centre - new float3(0f, lobes[0].Radii.y * 0.56f, 0f);
             float heightSpan = math.max(topY - bottomY, 0.01f);
             for (int li = 0; li < lobes.Count; li++)
@@ -1236,41 +1327,65 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
             data.EmitSmooth(twigs, 0, null);
-            // PA-01 v2 (P0): Spherical canopy normal transfer + cool/warm cel AO; softened to 0.62 so clusters keep crisp cel planes.
-            data.EmitSmooth(leaves, 1, (p, n, c) =>
+            int lobeCount = lobes.Count;
+            if (s_lobeCentres.Length < lobeCount)
             {
-                float3 canopyOut = new float3(0f, 1f, 0f);
-                float bestNormDist = float.MaxValue;
-                for (int li = 0; li < lobes.Count; li++)
-                {
-                    float3 rel = (p - lobes[li].Centre) / math.max(lobes[li].Radii, new float3(1e-3f));
-                    float d = math.length(rel);
-                    if (d < bestNormDist)
-                    {
-                        bestNormDist = d;
-                        canopyOut = math.normalizesafe(rel, new float3(0f, 1f, 0f));
-                    }
-                }
-
-                float3 blendedNormal = math.normalizesafe(math.lerp(n, canopyOut, 0.62f), canopyOut);
-                float rim = math.smoothstep(0.25f, 1.05f, bestNormDist);
-                float sunUp = math.smoothstep(-0.25f, 0.85f, blendedNormal.y);
-                float ao = math.lerp(0.72f, 1.07f, rim);
-                float coolW = 1f - rim;
-                float warmW = rim * sunUp;
-                c.r = math.min(c.r * ao * (1f - coolW * 0.08f + warmW * 0.04f), 1.25f);
-                c.g = math.min(c.g * ao * (1f - coolW * 0.02f + warmW * 0.02f), 1.25f);
-                c.b = math.min(c.b * ao * (1f + coolW * 0.07f - warmW * 0.04f), 1.25f);
-                c.a = math.clamp(math.min(c.a, math.lerp(0.95f, 0.40f, rim * 0.7f + sunUp * 0.3f)), 0.40f, 0.95f);
-                return (blendedNormal, c);
-            });
+                s_lobeCentres = new float3[lobeCount];
+                s_lobeInvRadii = new float3[lobeCount];
+            }
+            for (int li = 0; li < lobeCount; li++)
+            {
+                s_lobeCentres[li] = lobes[li].Centre;
+                s_lobeInvRadii[li] = math.max(lobes[li].Radii, new float3(1e-3f));
+            }
+            // PA-01 v2 (P0): Spherical canopy normal transfer + cool/warm cel AO; softened to 0.62 so clusters keep crisp cel planes.
+            data.EmitSmoothCrown(leaves, 1, lobeCount, s_lobeCentres, s_lobeInvRadii);
         }
 
         private static void Twig(Part wood, float3 start, float3 end, float radius)
         {
             // Narrow shoots vanish between samples when their tapered ends turn edge-on.
             float tip = math.min(radius * 0.72f, math.max(radius * 0.35f, 0.0024f));
-            Tube(wood, new[] { start, end }, 3, (i, _) => i == 0 ? radius : tip, BarkColor);
+            const int sides = 3;
+            int first = wood.P.Count;
+            float3 tangent = math.normalize(end - start);
+            float3 axis = new float3(1f, 0f, 0f);
+            if (math.abs(math.dot(tangent, axis)) > 0.9f)
+            {
+                axis = new float3(0f, 0f, 1f);
+            }
+
+            float3 side = math.normalize(math.cross(tangent, axis));
+            float3 forward = math.cross(side, tangent);
+            for (int i = 0; i < 2; i++)
+            {
+                float3 ringCentre = i == 0 ? start : end;
+                float r = i == 0 ? radius : tip;
+                for (int k = 0; k < sides; k++)
+                {
+                    float a = k * math.PI * 2f / sides;
+                    float3 p = ringCentre + (side * math.cos(a) + forward * math.sin(a)) * r;
+                    wood.Add(p, BarkColor(p, k), new float2(WoodSway(p.y, math.length(p.xz)) * 1f, 0f));
+                }
+            }
+
+            float3 inside = (start + end) * 0.5f;
+            for (int k = 0; k < sides; k++)
+            {
+                int a = first + k;
+                int b = first + (k + 1) % sides;
+                wood.Tri(a, b, a + sides, inside);
+                wood.Tri(b, b + sides, a + sides, inside);
+            }
+
+            float3 tipDir = math.normalize(end - start);
+            int tipIdx = wood.Add(end + tipDir * 0.02f, BarkColor(end, 0), new float2(WoodSway(end.y, math.length(end.xz)) * 1f, 0f));
+            int ring = first + sides;
+            float3 tipInside = end - tipDir * 0.05f;
+            for (int k = 0; k < sides; k++)
+            {
+                wood.Tri(ring + k, ring + (k + 1) % sides, tipIdx, tipInside);
+            }
         }
 
         // Rounded shoulders and tapered tips share the same silhouette in the colour and shadow passes.
@@ -1327,19 +1442,22 @@ namespace Cosmimera.Bootstrap.Demo
         {
             float3 lean = new float3(Signed(ref rng) * 0.06f, 0f, Signed(ref rng) * 0.06f);
             float h = 0.56f + rng.NextFloat() * 0.14f;
-            float3[] spine = Resample(TrunkSpine(lean, h, ref rng), 10);
+            float3[] spine = ResampleInto(TrunkSpine(lean, h, ref rng), s_spine10);
             int rings = spine.Length - 1;
             float girth = 0.12f + rng.NextFloat() * 0.06f;
-            var wood = new Part();
+            var wood = s_partA;
+            wood.Clear();
             // Bottle profile: widest a third of the way up, pinched under the limbs.
             Tube(wood, spine, 12, (i, k) =>
             {
                 float t = i / (float)rings;
                 float swell = 1f + 0.35f * math.sin(math.saturate(t * 1.4f) * math.PI) - 0.55f * t * t;
                 return girth * swell * (1f + 0.05f * math.sin(k * 2.1f + i));
-            }, (p, k) => Tint(math.lerp(0.78f, 1.05f, math.saturate(p.y / 0.5f)) * (0.95f + 0.05f * math.sin(k * 3f)), 1f));
+            }, s_baobabBarkColor);
             float3 top = spine[rings];
-            var lobes = new List<Lobe> { new Lobe(top + new float3(Signed(ref rng) * 0.04f, 0.1f, Signed(ref rng) * 0.04f), new float3(0.12f, 0.06f, 0.12f), 1) };
+            List<Lobe> lobes = s_lobes;
+            lobes.Clear();
+            lobes.Add(new Lobe(top + new float3(Signed(ref rng) * 0.04f, 0.1f, Signed(ref rng) * 0.04f), new float3(0.12f, 0.06f, 0.12f), 1));
             int limbs = 5 + (int)rng.NextUInt(5);
             float turn = rng.NextFloat() * math.PI * 2f;
             for (int b = 0; b < limbs; b++)
@@ -1348,8 +1466,10 @@ namespace Cosmimera.Bootstrap.Demo
                 float reach = 0.15f + rng.NextFloat() * 0.18f;
                 float3 tip = top + new float3(math.cos(a) * reach, 0.08f + rng.NextFloat() * 0.18f, math.sin(a) * reach);
                 float3 knee = math.lerp(top, tip, 0.48f + rng.NextFloat() * 0.16f) + new float3(0f, -0.03f, 0f);
-                Tube(wood, new[] { top - new float3(0f, 0.04f, 0f), knee, tip }, 6,
-                    (i, _) => 0.042f * math.lerp(1f, 0.35f, i * 0.5f), (p, _) => Tint(0.9f, 1f));
+                s_spine3[0] = top - new float3(0f, 0.04f, 0f);
+                s_spine3[1] = knee;
+                s_spine3[2] = tip;
+                Tube(wood, s_spine3, 6, static (i, _) => 0.042f * math.lerp(1f, 0.35f, i * 0.5f), s_tint090);
                 float r = 0.10f + rng.NextFloat() * 0.06f;
                 lobes.Add(new Lobe(tip + new float3(0f, 0.03f, 0f), new float3(r, r * (0.42f + rng.NextFloat() * 0.16f), r), 2));
             }
@@ -1362,15 +1482,17 @@ namespace Cosmimera.Bootstrap.Demo
         {
             float3 lean = new float3(Signed(ref rng) * 0.13f, 0f, Signed(ref rng) * 0.13f);
             float h = 0.64f + rng.NextFloat() * 0.18f;
-            float3[] spine = Resample(TrunkSpine(lean, h, ref rng), 14);
-            var wood = new Part();
+            float3[] spine = ResampleInto(TrunkSpine(lean, h, ref rng), s_spine14);
+            var wood = s_partA;
+            wood.Clear();
             float fernGirth = 0.036f + rng.NextFloat() * 0.008f;
             Tube(wood, spine, 8, (i, k) => fernGirth * (1f + 0.5f * math.exp(-i * 0.5f)) * ((i + k) % 2 == 0 ? 1.08f : 0.96f),
-                (p, k) => Tint(math.lerp(0.55f, 0.9f, math.saturate(p.y / 0.7f)) * (((int)math.floor(p.y * 18f) + k) % 2 == 0 ? 1f : 0.85f), 1f));
+                s_treeFernBarkColor);
             data.EmitSmooth(wood, 0, null);
 
             float3 top = spine[spine.Length - 1];
-            var fronds = new Part();
+            var fronds = s_partB;
+            fronds.Clear();
             int count = 9 + (int)rng.NextUInt(7);
             float turn = rng.NextFloat() * math.PI * 2f;
             for (int f = 0; f < count; f++)
@@ -1378,10 +1500,10 @@ namespace Cosmimera.Bootstrap.Demo
                 float a = turn + f * GoldenAngle + Signed(ref rng) * 0.22f;
                 float length = 0.34f + rng.NextFloat() * 0.20f;
                 float lift = 0.38f + rng.NextFloat() * 1.15f;
-                float3[] rib = Arc(top, a, length, lift, 0.9f + rng.NextFloat() * 0.65f, 7);
+                float3[] rib = ArcInto(s_arc7, top, a, length, lift, 0.9f + rng.NextFloat() * 0.65f);
                 float tone = 0.84f + rng.NextFloat() * 0.22f;
                 float phase = rng.NextFloat();
-                Blade(fronds, rib, Across(a), 0.012f, phase, t => Tint(tone * 0.7f, 1f));
+                BladeLinear(fronds, rib, Across(a), 0.012f, phase, tone, 0.7f, 0.7f, 0f);
                 for (int j = 1; j < rib.Length - 1; j++)
                 {
                     float u = j / (float)(rib.Length - 1);
@@ -1391,7 +1513,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            data.EmitFaceted(fronds, 1, FacetCos, FoliageCelFinish);
+            data.EmitFaceted(fronds, 1, FacetCos, s_foliageCelFinish);
         }
 
         private static void BuildKrummholz(MeshData data, ref Pcg32 rng)
@@ -1401,17 +1523,17 @@ namespace Cosmimera.Bootstrap.Demo
             var lee = new float3(math.cos(a), 0f, math.sin(a));
             float reach = 0.30f + rng.NextFloat() * 0.18f;
             float height = 0.42f + rng.NextFloat() * 0.16f;
-            float3[] spine = Resample(new[]
-            {
-                new float3(0f, -0.05f, 0f),
-                lee * (reach * 0.16f) + new float3(0f, height * 0.42f, 0f),
-                lee * (reach * 0.52f) + new float3(0f, height * 0.76f, 0f),
-                lee * reach + new float3(0f, height, 0f),
-            }, 8);
-            var wood = new Part();
+            s_spine4[0] = new float3(0f, -0.05f, 0f);
+            s_spine4[1] = lee * (reach * 0.16f) + new float3(0f, height * 0.42f, 0f);
+            s_spine4[2] = lee * (reach * 0.52f) + new float3(0f, height * 0.76f, 0f);
+            s_spine4[3] = lee * reach + new float3(0f, height, 0f);
+            float3[] spine = ResampleInto(s_spine4, s_spine8);
+            var wood = s_partA;
+            wood.Clear();
             float krummGirth = 0.044f + rng.NextFloat() * 0.012f;
-            Tube(wood, spine, 7, (i, k) => TrunkRadius(krummGirth, i / (float)(spine.Length - 1), k), PineBark);
-            var needles = new Part();
+            Tube(wood, spine, 7, (i, k) => TrunkRadius(krummGirth, i / (float)(spine.Length - 1), k), s_pineBark);
+            var needles = s_partB;
+            needles.Clear();
             int pads = 5 + (int)rng.NextUInt(4);
             for (int i = 0; i < pads; i++)
             {
@@ -1419,8 +1541,10 @@ namespace Cosmimera.Bootstrap.Demo
                 float3 hub = SpineAt(spine, t);
                 float3 side = Across(a) * Signed(ref rng) * 0.10f;
                 float3 rim = hub + lee * (0.07f + 0.18f * rng.NextFloat()) + side + new float3(0f, 0.03f + rng.NextFloat() * 0.04f, 0f);
-                Tube(wood, new[] { hub, math.lerp(hub, rim, 0.55f), rim }, 4, (j, _) => 0.015f * math.lerp(1f, 0.45f, j * 0.5f),
-                    PineBark);
+                s_spine3[0] = hub;
+                s_spine3[1] = math.lerp(hub, rim, 0.55f);
+                s_spine3[2] = rim;
+                Tube(wood, s_spine3, 4, static (j, _) => 0.015f * math.lerp(1f, 0.45f, j * 0.5f), s_pineBark);
                 float phase = rng.NextFloat();
                 int blades = 10 + (int)rng.NextUInt(5);
                 for (int k = 0; k < blades; k++)
@@ -1435,20 +1559,22 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             data.EmitSmooth(wood, 0, null);
-            data.EmitSmooth(needles, 1, FoliageCelFinish);
+            data.EmitSmooth(needles, 1, s_foliageCelFinish);
         }
 
         private static void BuildCypress(MeshData data, ref Pcg32 rng)
         {
             float3 lean = new float3(Signed(ref rng) * 0.05f, 0f, Signed(ref rng) * 0.05f);
             float trunkH = 0.84f + rng.NextFloat() * 0.11f;
-            var wood = new Part();
+            var wood = s_partA;
+            wood.Clear();
             float cypressGirth = 0.036f + rng.NextFloat() * 0.010f;
             float3[] spine = TrunkSpine(lean, trunkH, ref rng);
-            Tube(wood, spine, 6, (i, k) => TrunkRadius(cypressGirth, i / (float)(spine.Length - 1), k), BarkColor);
+            Tube(wood, spine, 6, (i, k) => TrunkRadius(cypressGirth, i / (float)(spine.Length - 1), k), s_barkColor);
 
             // Narrow flame of short upward-swept twigs and overlapping vertical needle sprays (zero solid cones).
-            var needles = new Part();
+            var needles = s_partB;
+            needles.Clear();
             int tiers = 13 + (int)rng.NextUInt(4);
             float spin = rng.NextFloat() * math.PI * 2f;
             float maxR = 0.095f + rng.NextFloat() * 0.030f;
@@ -1499,9 +1625,10 @@ namespace Cosmimera.Bootstrap.Demo
             float3 lean = new float3(Signed(ref rng) * 0.09f, 0f, Signed(ref rng) * 0.09f);
             float h = 0.54f + rng.NextFloat() * 0.14f;
             float3[] spine = TrunkSpine(lean, h, ref rng);
-            var wood = new Part();
+            var wood = s_partA;
+            wood.Clear();
             float mangroveGirth = 0.044f + rng.NextFloat() * 0.012f;
-            Tube(wood, spine, 8, (i, k) => mangroveGirth * math.lerp(1f, 0.6f, i / (float)(spine.Length - 1)), BarkColor);
+            Tube(wood, spine, 8, (i, k) => mangroveGirth * math.lerp(1f, 0.6f, i / (float)(spine.Length - 1)), s_barkColor);
             int roots = 6 + (int)rng.NextUInt(6);
             float turn = rng.NextFloat() * math.PI * 2f;
             for (int r = 0; r < roots; r++)
@@ -1512,12 +1639,16 @@ namespace Cosmimera.Bootstrap.Demo
                 float reach = 0.20f + rng.NextFloat() * 0.18f;
                 float3 foot = dir * reach + new float3(0f, -0.06f, 0f);
                 float3 arch = math.lerp(from, foot, 0.5f) + dir * (0.03f + rng.NextFloat() * 0.04f) + new float3(0f, 0.06f + rng.NextFloat() * 0.05f, 0f);
-                Tube(wood, new[] { from, arch, foot }, 5, (i, _) => 0.018f * math.lerp(1f, 0.75f, i * 0.5f),
-                    (p, _) => Tint(math.lerp(0.55f, 0.85f, math.saturate(p.y / 0.3f)), 1f), 0f);
+                s_spine3[0] = from;
+                s_spine3[1] = arch;
+                s_spine3[2] = foot;
+                Tube(wood, s_spine3, 5, static (i, _) => 0.018f * math.lerp(1f, 0.75f, i * 0.5f), s_mangroveRootColor, 0f);
             }
 
             float3 top = spine[spine.Length - 1];
-            var lobes = new List<Lobe> { new Lobe(top + new float3(Signed(ref rng) * 0.04f, 0.08f, Signed(ref rng) * 0.04f), new float3(0.28f + rng.NextFloat() * 0.05f, 0.15f, 0.28f + rng.NextFloat() * 0.05f), 2) };
+            List<Lobe> lobes = s_lobes;
+            lobes.Clear();
+            lobes.Add(new Lobe(top + new float3(Signed(ref rng) * 0.04f, 0.08f, Signed(ref rng) * 0.04f), new float3(0.28f + rng.NextFloat() * 0.05f, 0.15f, 0.28f + rng.NextFloat() * 0.05f), 2));
             int ring = 4 + (int)rng.NextUInt(4);
             for (int i = 0; i < ring; i++)
             {
@@ -1541,7 +1672,8 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static void BuildSucculent(MeshData data, ref Pcg32 rng)
         {
-            var leaves = new Part();
+            var leaves = s_partA;
+            leaves.Clear();
             int count = 12 + (int)rng.NextUInt(13);
             float turn = rng.NextFloat() * math.PI * 2f;
             float spread = 0.42f + rng.NextFloat() * 0.16f;
@@ -1551,22 +1683,25 @@ namespace Cosmimera.Bootstrap.Demo
                 float a = turn + i * GoldenAngle + Signed(ref rng) * 0.14f;
                 float length = math.lerp(spread, 0.22f + rng.NextFloat() * 0.08f, u);
                 float lift = math.lerp(0.45f, 2.5f, u) + Signed(ref rng) * 0.20f;
-                float3[] rib = Arc(new float3(0f, -0.02f, 0f), a, length, lift, math.lerp(0.5f, 0.08f, u), 5);
+                float3[] rib = ArcInto(s_arc5, new float3(0f, -0.02f, 0f), a, length, lift, math.lerp(0.5f, 0.08f, u));
                 float tone = 0.84f + rng.NextFloat() * 0.22f;
                 Blade(leaves, rib, Across(a), length * (0.14f + rng.NextFloat() * 0.05f), 0f, t => Tint(tone * math.lerp(0.85f, 1.08f, t), 1f - 0.7f * t * t));
             }
 
             data.EmitFaceted(leaves, 0, FacetCos, null);
-            var spike = new Part();
+            var spike = s_partB;
+            spike.Clear();
             float h = 0.50f + rng.NextFloat() * 0.44f;
             float3 bend = new float3(Signed(ref rng) * 0.12f, 0f, Signed(ref rng) * 0.12f);
             float3 foot = new float3(Signed(ref rng) * 0.05f, 0.08f, Signed(ref rng) * 0.05f);
-            float3[] stalk = { foot, foot + bend * 0.45f + new float3(0f, h * 0.55f, 0f), foot + bend + new float3(0f, h, 0f) };
-            Tube(spike, stalk, 5, (i, _) => 0.018f * math.lerp(1f, 0.5f, i * 0.5f), (p, _) => Tint(0.7f, 0.2f), 0.3f);
+            s_spine3[0] = foot;
+            s_spine3[1] = foot + bend * 0.45f + new float3(0f, h * 0.55f, 0f);
+            s_spine3[2] = foot + bend + new float3(0f, h, 0f);
+            Tube(spike, s_spine3, 5, static (i, _) => 0.018f * math.lerp(1f, 0.5f, i * 0.5f), s_tint070_020, 0.3f);
             int buds = 4 + (int)rng.NextUInt(4);
             for (int k = 0; k < buds; k++)
             {
-                float3 c = SpineAt(stalk, math.lerp(0.52f, 0.98f, k / (float)math.max(1, buds - 1)));
+                float3 c = SpineAt(s_spine3, math.lerp(0.52f, 0.98f, k / (float)math.max(1, buds - 1)));
                 Ball(spike, c, 0.048f - 0.005f * k, Tint(1f, 0f));
             }
 
@@ -1576,8 +1711,10 @@ namespace Cosmimera.Bootstrap.Demo
         private static void BuildCushion(MeshData data, ref Pcg32 rng)
         {
             // Irregular overlapping mossy hummocks + rigid micro-leaf tufts (zero single symmetrical sphere mat).
-            var mat = new Part();
-            var blooms = new Part();
+            var mat = s_partA;
+            var blooms = s_partB;
+            mat.Clear();
+            blooms.Clear();
             int mounds = 2 + (int)rng.NextUInt(3);
             float turn = rng.NextFloat() * math.PI * 2f;
             float wobble = rng.NextFloat() * 17f;
@@ -1612,9 +1749,9 @@ namespace Cosmimera.Bootstrap.Demo
                     float a = ma + k * GoldenAngle + Signed(ref rng) * 0.25f;
                     float r = math.sqrt((k + 0.5f) / tufts) * 0.85f;
                     float3 root = centre + new float3(math.cos(a) * rx * r, ry * math.sqrt(math.max(0.05f, 1f - r * r)) * 0.85f, math.sin(a) * rz * r);
-                    float3[] blade = Arc(root, a, 0.09f + rng.NextFloat() * 0.06f, 0.9f + rng.NextFloat() * 0.6f, 0.5f, 3);
+                    float3[] blade = ArcInto(s_arc3, root, a, 0.09f + rng.NextFloat() * 0.06f, 0.9f + rng.NextFloat() * 0.6f, 0.5f);
                     float tone = 0.86f + rng.NextFloat() * 0.20f;
-                    Blade(mat, blade, Across(a), 0.018f, -1f, t => Tint(tone * math.lerp(0.84f, 1.08f, t), 1f));
+                    BladeLinear(mat, blade, Across(a), 0.018f, -1f, tone, 0.84f, 1.08f, 0f);
                 }
 
                 // Keep micro-tufts wind-rigid (Cushion contract: Sways == false).
@@ -1640,20 +1777,14 @@ namespace Cosmimera.Bootstrap.Demo
         private static void Ball(Part part, float3 centre, float radius, Color color)
         {
             int first = part.P.Count;
-            float3[] dirs =
+            for (int i = 0; i < s_ballDirs.Length; i++)
             {
-                new float3(1f, 0f, 0f), new float3(-1f, 0f, 0f), new float3(0f, 1f, 0f),
-                new float3(0f, -1f, 0f), new float3(0f, 0f, 1f), new float3(0f, 0f, -1f),
-            };
-            foreach (float3 d in dirs)
-            {
-                part.Add(centre + d * radius, color, new float2(0f, 0f));
+                part.Add(centre + s_ballDirs[i] * radius, color, default);
             }
 
-            int[] faces = { 0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 0, 4, 3, 4, 1, 3, 1, 5, 3, 5, 0, 3 };
-            for (int f = 0; f < faces.Length; f += 3)
+            for (int f = 0; f < s_ballFaces.Length; f += 3)
             {
-                part.Tri(first + faces[f], first + faces[f + 1], first + faces[f + 2], centre);
+                part.Tri(first + s_ballFaces[f], first + s_ballFaces[f + 1], first + s_ballFaces[f + 2], centre);
             }
         }
 
@@ -1667,7 +1798,9 @@ namespace Cosmimera.Bootstrap.Demo
             int style = (int)rng.NextUInt(3);
             float3 crownCentre = new float3(Signed(ref rng) * 0.05f, style == 1 ? 0.36f : 0.27f, Signed(ref rng) * 0.05f);
             float coreR = style == 0 ? 0.30f : style == 1 ? 0.24f : 0.26f;
-            var lobes = new List<Lobe> { new Lobe(crownCentre, new float3(coreR, style == 1 ? 0.30f : 0.22f, coreR), 2) };
+            List<Lobe> lobes = s_lobes;
+            lobes.Clear();
+            lobes.Add(new Lobe(crownCentre, new float3(coreR, style == 1 ? 0.30f : 0.22f, coreR), 2));
             int ring = 3 + (int)rng.NextUInt(5);
             float turn = rng.NextFloat() * math.PI * 2f;
             float twinA = rng.NextFloat() * math.PI * 2f;
@@ -1685,18 +1818,16 @@ namespace Cosmimera.Bootstrap.Demo
             lobes.Add(new Lobe(new float3(Signed(ref rng) * 0.12f, (style == 1 ? 0.58f : 0.44f) + rng.NextFloat() * 0.08f, Signed(ref rng) * 0.12f),
                 new float3(0.16f + rng.NextFloat() * 0.05f, 0.14f, 0.16f + rng.NextFloat() * 0.05f), 1));
 
-            var wood = new Part();
+            var wood = s_partA;
+            wood.Clear();
             int stems = 3 + (int)rng.NextUInt(3);
             for (int s = 0; s < stems; s++)
             {
                 float3 end = lobes[1 + (s * (lobes.Count - 1)) / stems].Centre;
-                var spine = new[]
-                {
-                    new float3(end.x * 0.15f, -0.06f, end.z * 0.15f),
-                    new float3(end.x * 0.5f, end.y * 0.45f, end.z * 0.5f),
-                    end,
-                };
-                Tube(wood, spine, 5, (i, k) => 0.028f * math.lerp(1f, 0.45f, i * 0.5f), BarkColor);
+                s_spine3[0] = new float3(end.x * 0.15f, -0.06f, end.z * 0.15f);
+                s_spine3[1] = new float3(end.x * 0.5f, end.y * 0.45f, end.z * 0.5f);
+                s_spine3[2] = end;
+                Tube(wood, s_spine3, 5, static (i, k) => 0.028f * math.lerp(1f, 0.45f, i * 0.5f), s_barkColor);
             }
 
             data.EmitSmooth(wood, 0, null);
@@ -1710,8 +1841,12 @@ namespace Cosmimera.Bootstrap.Demo
             int canes = 6 + (int)rng.NextUInt(11);
             float spreadScale = 0.72f + rng.NextFloat() * 0.50f;
             float turn = rng.NextFloat() * math.PI * 2f;
-            var wood = new Part();
-            var leaves = new Part();
+            var wood = s_partA;
+            var leaves = s_partB;
+            wood.Clear();
+            leaves.Clear();
+            float[] swell = s_caneSwell;
+            float3[] spine = s_spine10;
             for (int c = 0; c < canes; c++)
             {
                 float a = turn + c * GoldenAngle + Signed(ref rng) * 0.22f;
@@ -1721,8 +1856,6 @@ namespace Cosmimera.Bootstrap.Demo
                 float lean = 0.04f + foot * (0.7f + rng.NextFloat() * 0.7f) + rng.NextFloat() * 0.09f;
                 float radius = 0.009f + rng.NextFloat() * 0.008f;
 
-                var spine = new float3[nodes * 2];
-                var swell = new float[nodes * 2];
                 for (int i = 0; i < spine.Length; i++)
                 {
                     bool joint = (i & 1) == 0 && i > 0;
@@ -1751,8 +1884,8 @@ namespace Cosmimera.Bootstrap.Demo
                         float la = spin + l * math.PI * 2f / count + Signed(ref rng) * 0.38f;
                         float length = 0.11f + rng.NextFloat() * 0.10f;
                         float tone = 0.88f + rng.NextFloat() * 0.20f;
-                        Blade(leaves, Arc(node, la, length, 0.28f + rng.NextFloat() * 0.25f, 0.75f, 4), Across(la), length * 0.13f, phase,
-                            t => Tint(tone * math.lerp(0.82f, 1.06f, t), 1f - 0.5f * t));
+                        BladeLinear(leaves, ArcInto(s_arc4, node, la, length, 0.28f + rng.NextFloat() * 0.25f, 0.75f), Across(la), length * 0.13f, phase,
+                            tone, 0.82f, 1.06f, 0.5f);
                     }
                 }
             }
@@ -1761,16 +1894,22 @@ namespace Cosmimera.Bootstrap.Demo
             data.EmitFaceted(leaves, 1, FacetCos, null);
         }
 
+        private static readonly float[] s_caneSwell = new float[10];
+
         private static void BuildPlumeGrass(MeshData data, ref Pcg32 rng)
         {
-            var blades = new Part();
-            var stalkWood = new Part();
-            var plumes = new Part();
+            var blades = s_partA;
+            var stalkWood = s_partB;
+            var plumes = s_partC;
+            blades.Clear();
+            stalkWood.Clear();
+            plumes.Clear();
             float turn = rng.NextFloat() * math.PI * 2f;
             float windA = rng.NextFloat() * math.PI * 2f;
             bool windswept = rng.NextFloat() < 0.45f;
             float spread = 0.75f + rng.NextFloat() * 0.55f;
             int count = 22 + (int)rng.NextUInt(16);
+            float3[] spine = s_spine5;
             for (int b = 0; b < count; b++)
             {
                 float a = windswept ? windA + Signed(ref rng) * 1.45f : turn + b * GoldenAngle + Signed(ref rng) * 0.28f;
@@ -1779,7 +1918,6 @@ namespace Cosmimera.Bootstrap.Demo
                 float reach = (0.16f + rng.NextFloat() * 0.28f) * spread;
                 float foot = 0.015f + rng.NextFloat() * 0.065f;
                 const int points = 5;
-                var spine = new float3[points];
                 for (int i = 0; i < points; i++)
                 {
                     float s = i / (float)(points - 1);
@@ -1790,8 +1928,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
 
                 float tone = 0.85f + rng.NextFloat() * 0.24f;
-                Blade(blades, spine, Across(a), 0.026f + rng.NextFloat() * 0.018f, 0.1f + 0.9f * rng.NextFloat(),
-                    t => Tint(tone * math.lerp(0.74f, 1.06f, t), 1f - 0.85f * math.smoothstep(0.55f, 1f, t)));
+                BladePlumeGrass(blades, spine, Across(a), 0.026f + rng.NextFloat() * 0.018f, 0.1f + 0.9f * rng.NextFloat(), tone);
             }
 
             int stalks = 3 + (int)rng.NextUInt(6);
@@ -1801,15 +1938,13 @@ namespace Cosmimera.Bootstrap.Demo
                 var outward = new float3(math.cos(a), 0f, math.sin(a));
                 float height = 0.62f + rng.NextFloat() * 0.34f;
                 float lean = (windswept ? 0.12f : 0.05f) + rng.NextFloat() * 0.16f;
-                var spine = new float3[5];
                 for (int i = 0; i < spine.Length; i++)
                 {
                     float t = i / (float)(spine.Length - 1);
                     spine[i] = outward * (0.02f + lean * t * t) + new float3(0f, -0.05f + t * (height + 0.05f), 0f);
                 }
 
-                Tube(stalkWood, spine, 4, (i, k) => 0.008f * math.lerp(1f, 0.6f, i / (float)(spine.Length - 1)),
-                    (p, k) => Tint(0.9f, 0.6f));
+                Tube(stalkWood, spine, 4, static (i, k) => 0.008f * math.lerp(1f, 0.6f, i / 4f), s_tint090_060);
 
                 int racemes = 6 + (int)rng.NextUInt(5);
                 float phase = 0.1f + 0.9f * rng.NextFloat();
@@ -1817,8 +1952,8 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     float ra = a + (r - (racemes - 1) * 0.5f) * 0.36f + Signed(ref rng) * 0.14f;
                     float length = 0.16f + rng.NextFloat() * 0.13f;
-                    Blade(plumes, Arc(spine[spine.Length - 1], ra, length, 0.25f + rng.NextFloat() * 0.55f, 0.9f, 4),
-                        Across(ra), 0.024f, phase, t => Tint(math.lerp(0.9f, 1.1f, t), 1f - 0.7f * t));
+                    BladeLinear(plumes, ArcInto(s_arc4, spine[spine.Length - 1], ra, length, 0.25f + rng.NextFloat() * 0.55f, 0.9f),
+                        Across(ra), 0.024f, phase, 1f, 0.9f, 1.1f, 0.7f);
                 }
             }
 
@@ -1831,10 +1966,10 @@ namespace Cosmimera.Bootstrap.Demo
         private static float3 Across(float a) => new float3(-math.sin(a), 0f, math.cos(a));
 
         // `points` along a leaf of `length` leaving `from` toward azimuth `a`: it lifts by `lift` and then falls by `droop`.
-        private static float3[] Arc(float3 from, float a, float length, float lift, float droop, int points)
+        private static float3[] ArcInto(float3[] spine, float3 from, float a, float length, float lift, float droop)
         {
             var outward = new float3(math.cos(a), 0f, math.sin(a));
-            var spine = new float3[points];
+            int points = spine.Length;
             for (int i = 0; i < points; i++)
             {
                 float s = i / (float)(points - 1);
@@ -1842,6 +1977,125 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             return spine;
+        }
+
+        private static void BladeLinear(Part part, float3[] spine, float3 across, float halfWidth, float phase,
+            float toneScale, float tone0, float tone1, float alphaDrop)
+        {
+            int rings = spine.Length - 1;
+            int first = part.P.Count;
+            for (int i = 0; i < rings; i++)
+            {
+                float t = i / (float)rings;
+                float3 tangent = math.normalize(spine[i + 1] - spine[math.max(i - 1, 0)]);
+                float3 wide = math.normalize(across - tangent * math.dot(across, tangent));
+                float3 thick = math.cross(tangent, wide);
+                float w = halfWidth * math.lerp(0.55f, 1f, math.saturate(t * 3f)) * (1f - 0.55f * t * t);
+                Color col = Tint(toneScale * math.lerp(tone0, tone1, t), 1f - alphaDrop * t);
+                for (int k = 0; k < 4; k++)
+                {
+                    float3 offset = k switch { 0 => wide * w, 1 => thick * (w * 0.28f), 2 => -wide * w, _ => -thick * (w * 0.28f) };
+                    float3 p = spine[i] + offset;
+                    part.Add(p, col, Wind(p.y, math.length(p.xz), phase));
+                }
+            }
+
+            FinishBlade(part, spine, first, rings, phase, Tint(toneScale * math.lerp(tone0, tone1, 1f), 1f - alphaDrop * 1f));
+        }
+
+        private static void BladeWillowStrand(Part part, float3[] spine, float3 across, float halfWidth, float phase, float tone)
+        {
+            int rings = spine.Length - 1;
+            int first = part.P.Count;
+            for (int i = 0; i < rings; i++)
+            {
+                float t = i / (float)rings;
+                float3 tangent = math.normalize(spine[i + 1] - spine[math.max(i - 1, 0)]);
+                float3 wide = math.normalize(across - tangent * math.dot(across, tangent));
+                float3 thick = math.cross(tangent, wide);
+                float w = halfWidth * math.lerp(0.55f, 1f, math.saturate(t * 3f)) * (1f - 0.55f * t * t);
+                Color col = Tint(tone * (0.61f + 0.23f * t), 0.94f);
+                for (int k = 0; k < 4; k++)
+                {
+                    float3 offset = k switch { 0 => wide * w, 1 => thick * (w * 0.28f), 2 => -wide * w, _ => -thick * (w * 0.28f) };
+                    float3 p = spine[i] + offset;
+                    part.Add(p, col, Wind(p.y, math.length(p.xz), phase));
+                }
+            }
+
+            FinishBlade(part, spine, first, rings, phase, WillowStrandTipColor(tone, 1f));
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static Color WillowStrandTipColor(float tone, float t) => Tint(tone * (0.61f + 0.23f * t), 0.94f);
+
+        private static void BladePlumeGrass(Part part, float3[] spine, float3 across, float halfWidth, float phase, float tone)
+        {
+            int rings = spine.Length - 1;
+            int first = part.P.Count;
+            for (int i = 0; i < rings; i++)
+            {
+                float t = i / (float)rings;
+                float3 tangent = math.normalize(spine[i + 1] - spine[math.max(i - 1, 0)]);
+                float3 wide = math.normalize(across - tangent * math.dot(across, tangent));
+                float3 thick = math.cross(tangent, wide);
+                float w = halfWidth * math.lerp(0.55f, 1f, math.saturate(t * 3f)) * (1f - 0.55f * t * t);
+                Color col = Tint(tone * math.lerp(0.74f, 1.06f, t), 1f - 0.85f * math.smoothstep(0.55f, 1f, t));
+                for (int k = 0; k < 4; k++)
+                {
+                    float3 offset = k switch { 0 => wide * w, 1 => thick * (w * 0.28f), 2 => -wide * w, _ => -thick * (w * 0.28f) };
+                    float3 p = spine[i] + offset;
+                    part.Add(p, col, Wind(p.y, math.length(p.xz), phase));
+                }
+            }
+
+            FinishBlade(part, spine, first, rings, phase, Tint(tone * math.lerp(0.74f, 1.06f, 1f), 1f - 0.85f * math.smoothstep(0.55f, 1f, 1f)));
+        }
+
+        private static void BladeReedLeaf(Part part, float3[] spine, float3 across, float halfWidth, float phase, float tone)
+        {
+            int rings = spine.Length - 1;
+            int first = part.P.Count;
+            for (int i = 0; i < rings; i++)
+            {
+                float t = i / (float)rings;
+                float3 tangent = math.normalize(spine[i + 1] - spine[math.max(i - 1, 0)]);
+                float3 wide = math.normalize(across - tangent * math.dot(across, tangent));
+                float3 thick = math.cross(tangent, wide);
+                float w = halfWidth * math.lerp(0.55f, 1f, math.saturate(t * 3f)) * (1f - 0.55f * t * t);
+                Color col = Tint(tone * math.lerp(0.85f, 1.05f, t), 1f - 0.6f * math.smoothstep(0.5f, 1f, t));
+                for (int k = 0; k < 4; k++)
+                {
+                    float3 offset = k switch { 0 => wide * w, 1 => thick * (w * 0.28f), 2 => -wide * w, _ => -thick * (w * 0.28f) };
+                    float3 p = spine[i] + offset;
+                    part.Add(p, col, Wind(p.y, math.length(p.xz), phase));
+                }
+            }
+
+            FinishBlade(part, spine, first, rings, phase, Tint(tone * math.lerp(0.85f, 1.05f, 1f), 1f - 0.6f * math.smoothstep(0.5f, 1f, 1f)));
+        }
+
+        private static void FinishBlade(Part part, float3[] spine, int first, int rings, float phase, Color tipColor)
+        {
+            for (int i = 0; i < rings - 1; i++)
+            {
+                float3 inside = (spine[i] + spine[i + 1]) * 0.5f;
+                for (int k = 0; k < 4; k++)
+                {
+                    int a = first + i * 4 + k;
+                    int b = first + i * 4 + (k + 1) % 4;
+                    part.Tri(a, b, a + 4, inside);
+                    part.Tri(b, b + 4, a + 4, inside);
+                }
+            }
+
+            float3 end = spine[rings];
+            int tip = part.Add(end, tipColor, Wind(end.y, math.length(end.xz), phase));
+            int last = first + (rings - 1) * 4;
+            for (int k = 0; k < 4; k++)
+            {
+                part.Tri(last + k, last + (k + 1) % 4, tip, spine[rings - 1]);
+            }
         }
 
         // A closed, flattened blade along `spine` (whose last point is the tip): a diamond cross-section `halfWidth`
@@ -1947,11 +2201,7 @@ namespace Cosmimera.Bootstrap.Demo
                         }
                         previous = centre;
                     }
-                    data.EmitFaceted(part, 0, FacetCos, static (_, n, c) =>
-                    {
-                        c.a = 1f - math.smoothstep(0.55f, 0.9f, n.y);
-                        return (n, c);
-                    });
+                    data.EmitFaceted(part, 0, FacetCos, s_archFinish);
                     Block(new float3(-7f, 1f, 1f), new float3(3f, 6f, 4f), -0.2f, 1.3f);
                     Block(new float3(6.7f, 3f, 0f), new float3(3.6f, 8f, 4.6f), -0.17f, 1.4f);
                     Block(new float3(4f, 8.2f, 0f), new float3(6f, 1.9f, 3.6f), -0.09f, 0.9f);
@@ -2155,9 +2405,11 @@ namespace Cosmimera.Bootstrap.Demo
             ref Pcg32 rng, float upBias, float bedM, int flutes, bool radialCuts = false)
         {
             Ico ico = Ico.Get(detail);
-            var local = new float3[ico.Vertices.Length];
+            int vertCount = ico.Vertices.Length;
+            if (s_rockLocal.Length < vertCount) s_rockLocal = new float3[vertCount];
+            float3[] local = s_rockLocal;
             float3 offset = new float3(rng.NextFloat(), rng.NextFloat(), rng.NextFloat()) * 53f;
-            for (int i = 0; i < local.Length; i++)
+            for (int i = 0; i < vertCount; i++)
             {
                 float3 d = ico.Vertices[i];
                 float swell = 1f + 0.2f * noise.snoise(d * 1.3f + offset) + 0.07f * noise.snoise(d * 3.4f + offset);
@@ -2184,13 +2436,13 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 float3 dir = math.normalize(new float3(Signed(ref rng), Signed(ref rng) * 0.8f + upBias, Signed(ref rng)) + 1e-3f);
                 float reach = 0f;
-                foreach (float3 v in local)
+                for (int i = 0; i < vertCount; i++)
                 {
-                    reach = math.max(reach, math.dot(v, dir));
+                    reach = math.max(reach, math.dot(local[i], dir));
                 }
 
                 float keep = reach * (0.7f + rng.NextFloat() * 0.2f);
-                for (int i = 0; i < local.Length; i++)
+                for (int i = 0; i < vertCount; i++)
                 {
                     float over = math.dot(local[i], dir) - keep;
                     if (over > 0f)
@@ -2203,10 +2455,12 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             bool turned = !rotation.Equals(quaternion.identity);
-            var part = new Part();
+            var part = s_rockPart;
+            part.Clear();
             float top = centre.y + radii.y;
-            foreach (float3 v in local)
+            for (int i = 0; i < vertCount; i++)
             {
+                float3 v = local[i];
                 float3 p = centre + (turned ? math.mul(rotation, v) : v);
                 // Contact darkening where the rock meets the ground, and soft strata bands up its side.
                 float tone = math.lerp(0.62f, 1f, math.saturate(p.y / (top * 0.45f)));
@@ -2228,12 +2482,7 @@ namespace Cosmimera.Bootstrap.Demo
                 part.FaceTone.Add(0.97f + rng.NextFloat() * 0.06f);
             }
 
-            data.EmitFaceted(part, 0, FacetCos, static (_, n, c) =>
-            {
-                // Accent (moss, snow, ash) settles in patches on faces that look up.
-                c.a = 1f - math.smoothstep(0.55f, 0.8f, n.y) * c.a;
-                return (n, c);
-            });
+            data.EmitFaceted(part, 0, FacetCos, s_rockFinish);
         }
 
         // ---- crystals ------------------------------------------------------------------------------------------
@@ -2273,7 +2522,8 @@ namespace Cosmimera.Bootstrap.Demo
             quaternion lean = quaternion.AxisAngle(math.normalize(math.cross(new float3(0f, 1f, 0f), outward)), tilt);
             float spin = rng.NextFloat() * math.PI;
             float shoulder = height * (0.74f + rng.NextFloat() * 0.1f);
-            var part = new Part();
+            var part = s_partC;
+            part.Clear();
             for (int ring = 0; ring < 2; ring++)
             {
                 for (int k = 0; k < sides; k++)
@@ -2311,7 +2561,8 @@ namespace Cosmimera.Bootstrap.Demo
             float3 lean = new float3(Signed(ref rng) * 0.20f, 0f, Signed(ref rng) * 0.20f);
             float h = 0.66f + rng.NextFloat() * 0.36f;
             float3[] spine = TrunkSpine(lean, h, ref rng);
-            var wood = new Part();
+            var wood = s_partA;
+            wood.Clear();
             float snagGirth = 0.050f + rng.NextFloat() * 0.020f;
             float snagTipScale = 0.40f + rng.NextFloat() * 0.20f;
             Tube(wood, spine, 7, (i, k) => TrunkRadius(snagGirth, i / (float)(spine.Length - 1), k)
@@ -2674,8 +2925,11 @@ namespace Cosmimera.Bootstrap.Demo
             // Column 0 stays invariant at (0,0) with radius 0.085 and height >= 0.72 so Basalt_has_a_chipped_cap_and_exposed_bevels passes.
             int pattern = (int)rng.NextUInt(4); // 0=cluster, 1=ridge, 2=crescent, 3=scattered
             int maxExtras = 4 + (int)rng.NextUInt(8);
-            var picked = new List<int>(maxExtras + 1) { 0 };
-            var candidates = new List<int>(ColumnCells.Length / 2 - 1);
+            List<int> picked = s_colPicked;
+            picked.Clear();
+            picked.Add(0);
+            List<int> candidates = s_colCandidates;
+            candidates.Clear();
             for (int c = 1; c < ColumnCells.Length / 2; c++)
             {
                 float q = ColumnCells[c * 2];
@@ -2702,7 +2956,8 @@ namespace Cosmimera.Bootstrap.Demo
                 picked.Add(candidates[i]);
             }
 
-            var part = new Part();
+            var part = s_partA;
+            part.Clear();
             for (int idx = 0; idx < picked.Count; idx++)
             {
                 int c = picked[idx];
@@ -2775,7 +3030,8 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static void BuildFern(MeshData data, ref Pcg32 rng)
         {
-            var fronds = new Part();
+            var fronds = s_partA;
+            fronds.Clear();
             int count = 7 + (int)rng.NextUInt(9);
             float turn = rng.NextFloat() * math.PI * 2f;
             bool vase = rng.NextFloat() < 0.4f;
@@ -2784,18 +3040,18 @@ namespace Cosmimera.Bootstrap.Demo
                 float a = turn + f * GoldenAngle + Signed(ref rng) * 0.28f;
                 float length = f == 0 ? 0.54f : 0.34f + rng.NextFloat() * 0.22f;
                 float lift = f == 0 ? 2.2f : (vase ? 1.85f : 1.15f) + rng.NextFloat() * 0.75f;
-                float3[] rib = Arc(new float3(0f, -0.05f, 0f), a, length, lift, 1.10f + rng.NextFloat() * 0.35f, 6);
+                float3[] rib = ArcInto(s_arc6, new float3(0f, -0.05f, 0f), a, length, lift, 1.10f + rng.NextFloat() * 0.35f);
                 float tone = 0.84f + rng.NextFloat() * 0.24f;
                 float phase = 0.1f + 0.9f * rng.NextFloat();
-                Blade(fronds, rib, Across(a), 0.02f, phase, t => Tint(tone * 0.78f, 1f));
+                BladeLinear(fronds, rib, Across(a), 0.02f, phase, tone, 0.78f, 0.78f, 0f);
                 for (int i = 1; i <= 4; i++)
                 {
                     float leaflet = length * (0.3f - 0.045f * i);
                     for (int side = -1; side <= 1; side += 2)
                     {
                         float la = a + side * 1.2f;
-                        Blade(fronds, Arc(rib[i], la, leaflet, 0.25f, 0.55f, 3), Across(la), leaflet * 0.3f, phase,
-                            t => Tint(tone * math.lerp(0.9f, 1.08f, t), 1f - 0.6f * t));
+                        BladeLinear(fronds, ArcInto(s_arc3, rib[i], la, leaflet, 0.25f, 0.55f), Across(la), leaflet * 0.3f, phase,
+                            tone, 0.9f, 1.08f, 0.6f);
                     }
                 }
             }
@@ -2805,11 +3061,14 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static void BuildReed(MeshData data, ref Pcg32 rng)
         {
-            var stems = new Part();
-            var leaves = new Part();
-            var heads = new Part();
+            var stems = s_partA;
+            var leaves = s_partB;
+            var heads = s_partC;
+            stems.Clear();
+            leaves.Clear();
+            heads.Clear();
             int subTufts = 2 + (int)rng.NextUInt(2);
-            var tuftOffsets = new float2[subTufts];
+            var tuftOffsets = s_reedTufts;
             float turn = rng.NextFloat() * math.PI * 2f;
             for (int t = 0; t < subTufts; t++)
             {
@@ -2819,6 +3078,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             int count = 10 + (int)rng.NextUInt(10);
+            float3[] spine = s_spine5;
             for (int c = 0; c < count; c++)
             {
                 float2 off = tuftOffsets[c % subTufts];
@@ -2827,15 +3087,13 @@ namespace Cosmimera.Bootstrap.Demo
                 float jitter = 0.01f + 0.07f * rng.NextFloat();
                 float height = c == 0 ? 0.96f : 0.56f + rng.NextFloat() * 0.40f;
                 float lean = 0.03f + rng.NextFloat() * 0.12f;
-                var spine = new float3[5];
                 for (int i = 0; i < spine.Length; i++)
                 {
                     float t = i / 4f;
                     spine[i] = new float3(off.x, 0f, off.y) + outward * (jitter + lean * t * t) + new float3(0f, -0.05f + t * (height + 0.05f), 0f);
                 }
 
-                Tube(stems, spine, 4, (i, k) => 0.009f * math.lerp(1f, 0.6f, i / 4f),
-                    (p, k) => Tint(math.lerp(0.75f, 1f, math.saturate(p.y / 0.2f)), 1f));
+                Tube(stems, spine, 4, static (i, k) => 0.009f * math.lerp(1f, 0.6f, i / 4f), s_reedStemColor);
                 float phase = 0.1f + 0.9f * rng.NextFloat();
                 for (int l = 0; l < 2; l++)
                 {
@@ -2843,15 +3101,14 @@ namespace Cosmimera.Bootstrap.Demo
                     float3 node = SpineAt(spine, 0.28f + l * 0.22f + rng.NextFloat() * 0.12f);
                     float length = 0.22f + rng.NextFloat() * 0.18f;
                     float tone = 0.86f + rng.NextFloat() * 0.22f;
-                    Blade(leaves, Arc(node, la, length, 1.5f, 0.9f, 4), Across(la), 0.016f, phase,
-                        t => Tint(tone * math.lerp(0.85f, 1.05f, t), 1f - 0.6f * math.smoothstep(0.5f, 1f, t)));
+                    BladeReedLeaf(leaves, ArcInto(s_arc4, node, la, length, 1.5f, 0.9f), Across(la), 0.016f, phase, tone);
                 }
 
                 if ((c & 1) == 0 || rng.NextFloat() < 0.2f)
                 {
                     Blob(heads, SpineAt(spine, 0.86f + rng.NextFloat() * 0.08f),
                         new float3(0.018f + rng.NextFloat() * 0.006f, 0.06f + rng.NextFloat() * 0.03f, 0.018f + rng.NextFloat() * 0.006f), 0,
-                        d => Tint(math.lerp(0.82f, 1.05f, d.y * 0.5f + 0.5f), 1f), phase);
+                        s_reedHeadColor, phase);
                 }
             }
 
@@ -2860,11 +3117,17 @@ namespace Cosmimera.Bootstrap.Demo
             data.EmitSmooth(heads, 1, null);
         }
 
+        private static readonly float2[] s_reedTufts = new float2[4];
+        private static readonly Func<float3, Color> s_reedHeadColor = static d => Tint(math.lerp(0.82f, 1.05f, d.y * 0.5f + 0.5f), 1f);
+
         private static void BuildFlowerPatch(MeshData data, ref Pcg32 rng)
         {
-            var leaves = new Part();
-            var stems = new Part();
-            var blossoms = new Part();
+            var leaves = s_partA;
+            var stems = s_partB;
+            var blossoms = s_partC;
+            leaves.Clear();
+            stems.Clear();
+            blossoms.Clear();
             float turn = rng.NextFloat() * math.PI * 2f;
             int layout = (int)rng.NextUInt(3); // 0=round cluster, 1=scattered, 2=crescent drift
             int tufts = 11 + (int)rng.NextUInt(10);
@@ -2875,11 +3138,12 @@ namespace Cosmimera.Bootstrap.Demo
                 float la = a + Signed(ref rng) * 0.9f;
                 float length = 0.12f + rng.NextFloat() * 0.14f;
                 float tone = 0.84f + rng.NextFloat() * 0.24f;
-                Blade(leaves, Arc(new float3(math.cos(a) * foot, -0.05f, math.sin(a) * foot), la, length, 1.2f + rng.NextFloat() * 0.3f, 0.9f, 4), Across(la),
-                    0.032f + rng.NextFloat() * 0.01f, 0.1f + 0.9f * rng.NextFloat(), t => Tint(tone * math.lerp(0.8f, 1.05f, t), 1f));
+                BladeLinear(leaves, ArcInto(s_arc4, new float3(math.cos(a) * foot, -0.05f, math.sin(a) * foot), la, length, 1.2f + rng.NextFloat() * 0.3f, 0.9f), Across(la),
+                    0.032f + rng.NextFloat() * 0.01f, 0.1f + 0.9f * rng.NextFloat(), tone, 0.8f, 1.05f, 0f);
             }
 
             int flowers = 7 + (int)rng.NextUInt(12);
+            float3[] spine = s_spine3;
             for (int f = 0; f < flowers; f++)
             {
                 float a = layout == 2 ? turn + Signed(ref rng) * 1.35f : turn + 0.7f + f * GoldenAngle + Signed(ref rng) * 0.3f;
@@ -2887,13 +3151,10 @@ namespace Cosmimera.Bootstrap.Demo
                 float foot = (layout == 2 ? 0.12f : 0.03f) + 0.34f * math.sqrt((f + 0.5f) / flowers);
                 float height = f == 0 ? 0.40f + rng.NextFloat() * 0.08f : 0.16f + rng.NextFloat() * 0.28f;
                 float lean = rng.NextFloat() * 0.07f;
-                var spine = new[]
-                {
-                    outward * foot + new float3(0f, -0.05f, 0f),
-                    outward * (foot + lean * 0.4f) + new float3(0f, height * 0.5f, 0f),
-                    outward * (foot + lean) + new float3(0f, height, 0f),
-                };
-                Tube(stems, spine, 4, (i, k) => 0.006f, (p, k) => Tint(0.9f, 1f));
+                spine[0] = outward * foot + new float3(0f, -0.05f, 0f);
+                spine[1] = outward * (foot + lean * 0.4f) + new float3(0f, height * 0.5f, 0f);
+                spine[2] = outward * (foot + lean) + new float3(0f, height, 0f);
+                Tube(stems, spine, 4, static (i, k) => 0.006f, s_tint090);
                 float size = 0.032f + rng.NextFloat() * 0.030f;
                 float tone = 0.88f + rng.NextFloat() * 0.22f;
                 Blob(blossoms, spine[2], new float3(size, size * 0.45f, size), 1,
@@ -2953,13 +3214,41 @@ namespace Cosmimera.Bootstrap.Demo
             public readonly List<int> T = new List<int>();
             public readonly List<float> FaceTone = new List<float>(); // per triangle; empty = 1
 
-            private List<float2> _leaf;
-            internal float2 Leaf(int index) => _leaf == null ? default : _leaf[index];
+            private readonly List<float2> _leaf = new List<float2>();
+            private bool _hasLeaf;
+            internal bool HasLeaf => _hasLeaf;
+            internal float2 Leaf(int index) => !_hasLeaf ? default : _leaf[index];
+
+            public void Clear(int trimThreshold = 32768)
+            {
+                if (P.Capacity > trimThreshold)
+                {
+                    P.TrimExcess();
+                    C.TrimExcess();
+                    W.TrimExcess();
+                }
+                if (_leaf.Capacity > trimThreshold) _leaf.TrimExcess();
+                if (T.Capacity > trimThreshold * 3) T.TrimExcess();
+                if (FaceTone.Capacity > trimThreshold) FaceTone.TrimExcess();
+                P.Clear();
+                C.Clear();
+                W.Clear();
+                T.Clear();
+                FaceTone.Clear();
+                _leaf.Clear();
+                _hasLeaf = false;
+            }
 
             public int Add(float3 position, Color color, float2 wind, float2 leaf = default)
             {
-                if (_leaf == null && leaf.y > 0f) _leaf = new List<float2>(new float2[P.Count]);
-                _leaf?.Add(leaf);
+                if (!_hasLeaf && leaf.y > 0f)
+                {
+                    _hasLeaf = true;
+                    int count = P.Count;
+                    if (_leaf.Capacity < count + 1) _leaf.Capacity = Math.Max(count + 1, 64);
+                    for (int i = 0; i < count; i++) _leaf.Add(default);
+                }
+                if (_hasLeaf) _leaf.Add(leaf);
                 P.Add(position);
                 C.Add(color);
                 W.Add(wind);
@@ -3003,7 +3292,8 @@ namespace Cosmimera.Bootstrap.Demo
             private readonly List<Vector3> _normals = new List<Vector3>();
             private readonly List<Color> _colors = new List<Color>();
             private readonly List<Vector2> _wind = new List<Vector2>();
-            private List<Vector2> _leaf;
+            private readonly List<Vector2> _leaf = new List<Vector2>();
+            private bool _hasLeaf;
             private readonly List<int>[] _triangles;
             private readonly int _fixedSubMeshes;
 
@@ -3027,13 +3317,15 @@ namespace Cosmimera.Bootstrap.Demo
                     _normals.TrimExcess();
                     _colors.TrimExcess();
                     _wind.TrimExcess();
+                    _leaf.TrimExcess();
                 }
 
                 _positions.Clear();
                 _normals.Clear();
                 _colors.Clear();
                 _wind.Clear();
-                _leaf = null;
+                _leaf.Clear();
+                _hasLeaf = false;
                 for (int i = 0; i < _triangles.Length; i++)
                 {
                     if (_triangles[i].Capacity > WeldScratchKeep * 8) _triangles[i].TrimExcess();
@@ -3041,28 +3333,137 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            private static float3[] s_smoothNormals = Array.Empty<float3>();
+
             // Shared vertices, area-weighted normals: one continuous surface.
             public void EmitSmooth(Part part, int subMesh, Finish finish)
             {
-                var normals = new float3[part.P.Count];
-                for (int t = 0; t < part.T.Count; t += 3)
+                int vertices = part.P.Count;
+                float3[] normals = Scratch(ref s_smoothNormals, vertices);
+                Array.Clear(normals, 0, vertices);
+                List<float3> pList = part.P;
+                List<Color> cList = part.C;
+                List<float2> wList = part.W;
+                List<int> tList = part.T;
+                for (int t = 0; t < tList.Count; t += 3)
                 {
-                    float3 n = FaceNormal(part, t);
-                    normals[part.T[t]] += n;
-                    normals[part.T[t + 1]] += n;
-                    normals[part.T[t + 2]] += n;
+                    int i0 = tList[t];
+                    int i1 = tList[t + 1];
+                    int i2 = tList[t + 2];
+                    float3 p0 = pList[i0];
+                    float3 n = math.cross(pList[i1] - p0, pList[i2] - p0);
+                    normals[i0] += n;
+                    normals[i1] += n;
+                    normals[i2] += n;
                 }
+
+                Reserve(vertices);
+                if ((_hasLeaf || part.HasLeaf) && _leaf.Capacity < _positions.Count + vertices)
+                    _leaf.Capacity = Math.Max(_positions.Count + vertices, _leaf.Capacity * 2);
+                List<int> dstTris = _triangles[subMesh];
+                if (dstTris.Capacity < dstTris.Count + tList.Count)
+                    dstTris.Capacity = Math.Max(dstTris.Count + tList.Count, dstTris.Capacity * 2);
 
                 int first = _positions.Count;
-                for (int i = 0; i < part.P.Count; i++)
+                bool partHasLeaf = part.HasLeaf;
+                if (finish == null)
                 {
-                    Push(part.P[i], math.normalizesafe(normals[i], new float3(0f, 1f, 0f)), part.C[i], part.W[i], part.Leaf(i), finish);
+                    for (int i = 0; i < vertices; i++)
+                    {
+                        float3 normal = math.normalizesafe(normals[i], new float3(0f, 1f, 0f));
+                        Vector2 lf = partHasLeaf ? (Vector2)part.Leaf(i) : default;
+                        PushNoFinish(pList[i], normal, cList[i], wList[i], lf);
+                    }
+                }
+                else
+                {
+                    for (int i = 0; i < vertices; i++)
+                    {
+                        float3 normal = math.normalizesafe(normals[i], new float3(0f, 1f, 0f));
+                        Vector2 lf = partHasLeaf ? (Vector2)part.Leaf(i) : default;
+                        Push(pList[i], normal, cList[i], wList[i], lf, finish);
+                    }
                 }
 
-                foreach (int index in part.T)
+                for (int t = 0; t < tList.Count; t++)
                 {
-                    _triangles[subMesh].Add(first + index);
+                    dstTris.Add(first + tList[t]);
                 }
+
+                if (vertices > FacetScratchKeep) s_smoothNormals = Array.Empty<float3>();
+            }
+
+            // Crown emission specialized to avoid per-vertex Finish delegates and redundant per-lobe sqrt calls.
+            internal void EmitSmoothCrown(Part part, int subMesh, int lobeCount, float3[] lobeCentres, float3[] lobeInvRadii)
+            {
+                int vertices = part.P.Count;
+                float3[] normals = Scratch(ref s_smoothNormals, vertices);
+                Array.Clear(normals, 0, vertices);
+                List<float3> pList = part.P;
+                List<Color> cList = part.C;
+                List<float2> wList = part.W;
+                List<int> tList = part.T;
+                for (int t = 0; t < tList.Count; t += 3)
+                {
+                    int i0 = tList[t];
+                    int i1 = tList[t + 1];
+                    int i2 = tList[t + 2];
+                    float3 p0 = pList[i0];
+                    float3 n = math.cross(pList[i1] - p0, pList[i2] - p0);
+                    normals[i0] += n;
+                    normals[i1] += n;
+                    normals[i2] += n;
+                }
+
+                Reserve(vertices);
+                if ((_hasLeaf || part.HasLeaf) && _leaf.Capacity < _positions.Count + vertices)
+                    _leaf.Capacity = Math.Max(_positions.Count + vertices, _leaf.Capacity * 2);
+                List<int> dstTris = _triangles[subMesh];
+                if (dstTris.Capacity < dstTris.Count + tList.Count)
+                    dstTris.Capacity = Math.Max(dstTris.Count + tList.Count, dstTris.Capacity * 2);
+
+                int first = _positions.Count;
+                bool partHasLeaf = part.HasLeaf;
+                for (int i = 0; i < vertices; i++)
+                {
+                    float3 p = pList[i];
+                    float3 n = math.normalizesafe(normals[i], new float3(0f, 1f, 0f));
+                    Color c = cList[i];
+                    float bestNormDistSq = float.MaxValue;
+                    float3 bestRel = new float3(0f, 1f, 0f);
+                    for (int li = 0; li < lobeCount; li++)
+                    {
+                        float3 rel = (p - lobeCentres[li]) / lobeInvRadii[li];
+                        float dSq = math.lengthsq(rel);
+                        if (dSq < bestNormDistSq)
+                        {
+                            bestNormDistSq = dSq;
+                            bestRel = rel;
+                        }
+                    }
+
+                    float bestNormDist = math.sqrt(bestNormDistSq);
+                    float3 canopyOut = math.normalizesafe(bestRel, new float3(0f, 1f, 0f));
+                    float3 blendedNormal = math.normalizesafe(math.lerp(n, canopyOut, 0.62f), canopyOut);
+                    float rim = math.smoothstep(0.25f, 1.05f, bestNormDist);
+                    float sunUp = math.smoothstep(-0.25f, 0.85f, blendedNormal.y);
+                    float ao = math.lerp(0.72f, 1.07f, rim);
+                    float coolW = 1f - rim;
+                    float warmW = rim * sunUp;
+                    c.r = math.min(c.r * ao * (1f - coolW * 0.08f + warmW * 0.04f), 1.25f);
+                    c.g = math.min(c.g * ao * (1f - coolW * 0.02f + warmW * 0.02f), 1.25f);
+                    c.b = math.min(c.b * ao * (1f + coolW * 0.07f - warmW * 0.04f), 1.25f);
+                    c.a = math.clamp(math.min(c.a, math.lerp(0.95f, 0.40f, rim * 0.7f + sunUp * 0.3f)), 0.40f, 0.95f);
+                    Vector2 lf = partHasLeaf ? (Vector2)part.Leaf(i) : default;
+                    PushNoFinish(p, blendedNormal, c, wList[i], lf);
+                }
+
+                for (int t = 0; t < tList.Count; t++)
+                {
+                    dstTris.Add(first + tList[t]);
+                }
+
+                if (vertices > FacetScratchKeep) s_smoothNormals = Array.Empty<float3>();
             }
 
             // Three vertices per triangle; a corner's normal averages only the neighbouring faces within the crease
@@ -3075,7 +3476,7 @@ namespace Cosmimera.Bootstrap.Demo
             private static float3[] s_faceCentroids = Array.Empty<float3>();
             private static int[] s_aroundStart = Array.Empty<int>();
             private static int[] s_aroundFaces = Array.Empty<int>();
-            private const int FacetScratchKeep = 1 << 14;
+            private const int FacetScratchKeep = 1 << 15;
 
             private static T[] Scratch<T>(ref T[] array, int length)
             {
@@ -3093,18 +3494,28 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 Contract.Requires(more >= 0, "more >= 0");
                 int need = _positions.Count + more;
-                if (_positions.Capacity >= need) return;
+                if (_positions.Capacity >= need)
+                {
+                    if (_hasLeaf && _leaf.Capacity < need) _leaf.Capacity = Math.Max(need, _leaf.Capacity * 2);
+                    return;
+                }
                 int capacity = Math.Max(need, _positions.Capacity * 2);
                 _positions.Capacity = capacity;
                 _normals.Capacity = capacity;
                 _colors.Capacity = capacity;
                 _wind.Capacity = capacity;
+                if (_hasLeaf && _leaf.Capacity < capacity) _leaf.Capacity = capacity;
             }
 
             public void EmitFaceted(Part part, int subMesh, float creaseCos, Finish finish)
             {
-                int faces = part.T.Count / 3;
-                int vertices = part.P.Count;
+                List<float3> pList = part.P;
+                List<Color> cList = part.C;
+                List<float2> wList = part.W;
+                List<int> tList = part.T;
+                List<float> faceTone = part.FaceTone;
+                int faces = tList.Count / 3;
+                int vertices = pList.Count;
                 float3[] faceNormals = Scratch(ref s_faceNormals, faces);
                 float3[] faceUnit = Scratch(ref s_faceUnit, faces);
                 float3[] faceCentroids = Scratch(ref s_faceCentroids, faces);
@@ -3113,12 +3524,17 @@ namespace Cosmimera.Bootstrap.Demo
                 Array.Clear(start, 0, vertices + 1);
                 for (int f = 0; f < faces; f++)
                 {
-                    int t0 = part.T[f * 3];
-                    int t1 = part.T[f * 3 + 1];
-                    int t2 = part.T[f * 3 + 2];
-                    faceNormals[f] = FaceNormal(part, f * 3);
-                    faceUnit[f] = math.normalizesafe(faceNormals[f]);
-                    faceCentroids[f] = (part.P[t0] + part.P[t1] + part.P[t2]) * (1f / 3f);
+                    int b = f * 3;
+                    int t0 = tList[b];
+                    int t1 = tList[b + 1];
+                    int t2 = tList[b + 2];
+                    float3 p0 = pList[t0];
+                    float3 p1 = pList[t1];
+                    float3 p2 = pList[t2];
+                    float3 fn = math.cross(p1 - p0, p2 - p0);
+                    faceNormals[f] = fn;
+                    faceUnit[f] = math.normalizesafe(fn);
+                    faceCentroids[f] = (p0 + p1 + p2) * (1f / 3f);
                     start[t0 + 1]++;
                     start[t1 + 1]++;
                     start[t2 + 1]++;
@@ -3128,26 +3544,37 @@ namespace Cosmimera.Bootstrap.Demo
                 // Fill each vertex's run front to back; start[v] advances to start[v + 1] and is rewound below.
                 for (int f = 0; f < faces; f++)
                 {
-                    for (int k = 0; k < 3; k++) aroundFaces[start[part.T[f * 3 + k]]++] = f;
+                    int b = f * 3;
+                    aroundFaces[start[tList[b]]++] = f;
+                    aroundFaces[start[tList[b + 1]]++] = f;
+                    aroundFaces[start[tList[b + 2]]++] = f;
                 }
 
                 for (int v = vertices; v > 0; v--) start[v] = start[v - 1];
                 start[0] = 0;
 
                 Reserve(faces * 3);
-                _triangles[subMesh].Capacity = Math.Max(_triangles[subMesh].Capacity, _triangles[subMesh].Count + faces * 3);
+                bool partHasLeaf = part.HasLeaf;
+                if ((_hasLeaf || partHasLeaf) && _leaf.Capacity < _positions.Count + faces * 3)
+                    _leaf.Capacity = Math.Max(_positions.Count + faces * 3, _leaf.Capacity * 2);
+                List<int> dstTris = _triangles[subMesh];
+                if (dstTris.Capacity < dstTris.Count + faces * 3)
+                    dstTris.Capacity = Math.Max(dstTris.Count + faces * 3, dstTris.Capacity * 2);
+                bool hasFaceTone = faceTone.Count > 0;
                 for (int f = 0; f < faces; f++)
                 {
                     float3 flat = math.normalizesafe(faceNormals[f], new float3(0f, 1f, 0f));
                     float3 centroid = faceCentroids[f];
-                    float tone = part.FaceTone.Count > 0 ? part.FaceTone[f] : 1f;
+                    float tone = hasFaceTone ? faceTone[f] : 1f;
+                    int b = f * 3;
                     for (int k = 0; k < 3; k++)
                     {
-                        int v = part.T[f * 3 + k];
+                        int v = tList[b + k];
                         float3 sum = float3.zero;
                         float curvSum = 0f;
                         int curvCount = 0;
-                        for (int a = start[v]; a < start[v + 1]; a++)
+                        int aEnd = start[v + 1];
+                        for (int a = start[v]; a < aEnd; a++)
                         {
                             int other = aroundFaces[a];
                             if (math.dot(faceUnit[other], flat) >= creaseCos)
@@ -3183,12 +3610,15 @@ namespace Cosmimera.Bootstrap.Demo
                         }
 
                         float scale = tone * curvScale;
-                        Color c = part.C[v];
+                        Color c = cList[v];
                         c.r = math.min(c.r * scale, 1.29f);
                         c.g = math.min(c.g * scale, 1.29f);
                         c.b = math.min(c.b * scale, 1.29f);
-                        _triangles[subMesh].Add(_positions.Count);
-                        Push(part.P[v], math.normalizesafe(sum, flat), c, part.W[v], part.Leaf(v), finish);
+                        dstTris.Add(_positions.Count);
+                        float3 normal = math.normalizesafe(sum, flat);
+                        Vector2 lf = partHasLeaf ? (Vector2)part.Leaf(v) : default;
+                        if (finish == null) PushNoFinish(pList[v], normal, c, wList[v], lf);
+                        else Push(pList[v], normal, c, wList[v], lf, finish);
                     }
                 }
 
@@ -3204,19 +3634,33 @@ namespace Cosmimera.Bootstrap.Demo
                 if (vertices > FacetScratchKeep) s_aroundStart = Array.Empty<int>();
             }
 
-            // Area-weighted (unnormalised) so slivers barely steer the vertex normal.
-            private static float3 FaceNormal(Part part, int t) =>
-                math.cross(part.P[part.T[t + 1]] - part.P[part.T[t]], part.P[part.T[t + 2]] - part.P[part.T[t]]);
-
-            private void Push(float3 position, float3 normal, Color color, float2 wind, float2 leaf, Finish finish)
+            private void PushNoFinish(float3 position, float3 normal, Color color, float2 wind, Vector2 leaf)
             {
-                if (_leaf == null && leaf.y > 0f) _leaf = new List<Vector2>(new Vector2[_positions.Count]);
-                _leaf?.Add(leaf);
-                if (finish != null)
+                if (!_hasLeaf && leaf.y > 0f)
                 {
-                    (normal, color) = finish(position, normal, color);
+                    _hasLeaf = true;
+                    int count = _positions.Count;
+                    if (_leaf.Capacity < count + 1) _leaf.Capacity = Math.Max(count + 1, _positions.Capacity);
+                    for (int i = 0; i < count; i++) _leaf.Add(default);
                 }
+                if (_hasLeaf) _leaf.Add(leaf);
+                _positions.Add(position);
+                _normals.Add(normal);
+                _colors.Add(color);
+                _wind.Add(wind);
+            }
 
+            private void Push(float3 position, float3 normal, Color color, float2 wind, Vector2 leaf, Finish finish)
+            {
+                if (!_hasLeaf && leaf.y > 0f)
+                {
+                    _hasLeaf = true;
+                    int count = _positions.Count;
+                    if (_leaf.Capacity < count + 1) _leaf.Capacity = Math.Max(count + 1, _positions.Capacity);
+                    for (int i = 0; i < count; i++) _leaf.Add(default);
+                }
+                if (_hasLeaf) _leaf.Add(leaf);
+                (normal, color) = finish(position, normal, color);
                 _positions.Add(position);
                 _normals.Add(normal);
                 _colors.Add(color);
@@ -3239,7 +3683,7 @@ namespace Cosmimera.Bootstrap.Demo
                 mesh.SetNormals(_normals);
                 mesh.SetColors(_colors);
                 mesh.SetUVs(1, _wind);
-                if (_leaf != null) mesh.SetUVs(3, _leaf);
+                if (_hasLeaf) mesh.SetUVs(3, _leaf);
                 mesh.subMeshCount = _fixedSubMeshes > 0 ? _fixedSubMeshes : _triangles[1].Count > 0 ? 2 : 1;
                 for (int s = 0; s < mesh.subMeshCount; s++)
                 {
@@ -3270,107 +3714,119 @@ namespace Cosmimera.Bootstrap.Demo
             // many times over (~48 B each, CPU and GPU). Merging vertices whose every attribute is bit-identical keeps
             // each triangle's corners exactly as emitted: same picture, fewer vertices. First occurrence keeps the order
             // deterministic; UV1 is in the key, so the NPC and wall construction tags stay per vertex.
-            // In place, with shared scratch: a kept vertex never moves later (kept <= v), and building a planet welds
-            // thousands of meshes, so per-call copies were tens of MB of landing garbage. Main thread only, as ToMesh.
-            private static Dictionary<WeldKey, int> s_weldSeen = new Dictionary<WeldKey, int>();
+            // In place, with reusable flat int[] hash buckets: zero per-call dictionary allocations and fast Mono2x lookups.
+            private static int[] s_weldBuckets = Array.Empty<int>();
+            private static int[] s_weldNext = Array.Empty<int>();
+            private static int[] s_weldHashes = Array.Empty<int>();
             private static int[] s_weldRemap = Array.Empty<int>();
-            private const int WeldScratchKeep = 1 << 14;
+            private const int WeldScratchKeep = 1 << 16;
 
             private void Weld()
             {
                 int n = _positions.Count;
+                if (n == 0) return;
+                int bucketCount = 16;
+                int target = n * 2;
+                while (bucketCount < target) bucketCount <<= 1;
+                if (s_weldBuckets.Length < bucketCount) s_weldBuckets = new int[bucketCount];
+                if (s_weldNext.Length < n) s_weldNext = new int[Math.Max(n, s_weldNext.Length * 2)];
+                if (s_weldHashes.Length < n) s_weldHashes = new int[Math.Max(n, s_weldHashes.Length * 2)];
                 if (s_weldRemap.Length < n) s_weldRemap = new int[Math.Max(n, s_weldRemap.Length * 2)];
+                int[] buckets = s_weldBuckets;
+                int[] next = s_weldNext;
+                int[] hashes = s_weldHashes;
                 int[] remap = s_weldRemap;
-                Dictionary<WeldKey, int> seen = s_weldSeen;
+                int mask = bucketCount - 1;
+                Array.Clear(buckets, 0, bucketCount);
+
+                bool hasLeaf = _hasLeaf;
                 int count = 0;
                 for (int v = 0; v < n; v++)
                 {
-                    var key = new WeldKey(_positions[v], _normals[v], _colors[v], _wind[v], _leaf?[v] ?? default);
-                    if (!seen.TryGetValue(key, out int kept))
+                    Vector3 p = _positions[v];
+                    Vector3 nm = _normals[v];
+                    Color c = _colors[v];
+                    Vector2 w = _wind[v];
+                    Vector2 lf = hasLeaf ? _leaf[v] : default;
+                    int p0 = math.asint(p.x), p1 = math.asint(p.y), p2 = math.asint(p.z);
+                    int n0 = math.asint(nm.x), n1 = math.asint(nm.y), n2 = math.asint(nm.z);
+                    int c0 = math.asint(c.r), c1 = math.asint(c.g), c2 = math.asint(c.b), c3 = math.asint(c.a);
+                    int w0 = math.asint(w.x), w1 = math.asint(w.y);
+                    int h;
+                    unchecked
+                    {
+                        h = p0;
+                        h = h * 31 + p1;
+                        h = h * 31 + p2;
+                        h = h * 31 + n0;
+                        h = h * 31 + n1;
+                        h = h * 31 + n2;
+                        h = h * 31 + c0;
+                        h = h * 31 + c1;
+                        h = h * 31 + c2;
+                        h = h * 31 + c3;
+                        h = h * 31 + w0;
+                        h = h * 31 + w1;
+                        h = h * 31 + (hasLeaf ? lf.GetHashCode() : 0);
+                        h ^= h >> 16;
+                    }
+
+                    int b = h & mask;
+                    int kept = -1;
+                    for (int cur = buckets[b] - 1; cur >= 0; cur = next[cur])
+                    {
+                        if (hashes[cur] != h) continue;
+                        if (hasLeaf && !_leaf[cur].Equals(lf)) continue;
+                        Vector3 ep = _positions[cur];
+                        if (math.asint(ep.x) != p0 || math.asint(ep.y) != p1 || math.asint(ep.z) != p2) continue;
+                        Vector3 en = _normals[cur];
+                        if (math.asint(en.x) != n0 || math.asint(en.y) != n1 || math.asint(en.z) != n2) continue;
+                        Color ec = _colors[cur];
+                        if (math.asint(ec.r) != c0 || math.asint(ec.g) != c1 || math.asint(ec.b) != c2 || math.asint(ec.a) != c3) continue;
+                        Vector2 ew = _wind[cur];
+                        if (math.asint(ew.x) != w0 || math.asint(ew.y) != w1) continue;
+                        kept = cur;
+                        break;
+                    }
+
+                    if (kept < 0)
                     {
                         kept = count++;
-                        seen.Add(key, kept);
-                        if (kept == v)
+                        hashes[kept] = h;
+                        next[kept] = buckets[b] - 1;
+                        buckets[b] = kept + 1;
+                        if (kept != v)
                         {
-                            remap[v] = kept;
-                            continue;
+                            _positions[kept] = p;
+                            _normals[kept] = nm;
+                            _colors[kept] = c;
+                            _wind[kept] = w;
+                            if (hasLeaf) _leaf[kept] = lf;
                         }
-                        _positions[kept] = _positions[v];
-                        _normals[kept] = _normals[v];
-                        _colors[kept] = _colors[v];
-                        _wind[kept] = _wind[v];
-                        if (_leaf != null) _leaf[kept] = _leaf[v];
                     }
 
                     remap[v] = kept;
                 }
 
-                // A rare huge mesh must not pin its lookup table for the rest of the run.
-                if (seen.Count > WeldScratchKeep) s_weldSeen = new Dictionary<WeldKey, int>();
-                else seen.Clear();
-
-                _positions.RemoveRange(count, n - count);
-                _normals.RemoveRange(count, n - count);
-                _colors.RemoveRange(count, n - count);
-                _wind.RemoveRange(count, n - count);
-                _leaf?.RemoveRange(count, n - count);
-                foreach (List<int> list in _triangles)
+                if (count < n)
                 {
+                    _positions.RemoveRange(count, n - count);
+                    _normals.RemoveRange(count, n - count);
+                    _colors.RemoveRange(count, n - count);
+                    _wind.RemoveRange(count, n - count);
+                    if (hasLeaf) _leaf.RemoveRange(count, n - count);
+                }
+
+                for (int s = 0; s < _triangles.Length; s++)
+                {
+                    List<int> list = _triangles[s];
                     for (int i = 0; i < list.Count; i++) list[i] = remap[list[i]];
                 }
 
-                if (remap.Length > WeldScratchKeep * 4) s_weldRemap = Array.Empty<int>();
-            }
-
-            // By bit pattern, not float ==: -0 and 0 (or two NaNs) must stay distinct for the output to be unchanged.
-            private readonly struct WeldKey : IEquatable<WeldKey>
-            {
-                private readonly int _p0, _p1, _p2, _n0, _n1, _n2, _c0, _c1, _c2, _c3, _w0, _w1;
-
-                private readonly Vector2 _leaf;
-
-                public WeldKey(Vector3 p, Vector3 n, Color c, Vector2 w, Vector2 leaf)
-                {
-                    _leaf = leaf;
-                    _p0 = math.asint(p.x);
-                    _p1 = math.asint(p.y);
-                    _p2 = math.asint(p.z);
-                    _n0 = math.asint(n.x);
-                    _n1 = math.asint(n.y);
-                    _n2 = math.asint(n.z);
-                    _c0 = math.asint(c.r);
-                    _c1 = math.asint(c.g);
-                    _c2 = math.asint(c.b);
-                    _c3 = math.asint(c.a);
-                    _w0 = math.asint(w.x);
-                    _w1 = math.asint(w.y);
-                }
-
-                public bool Equals(WeldKey o) =>
-                    _leaf.Equals(o._leaf) && _p0 == o._p0 && _p1 == o._p1 && _p2 == o._p2 && _n0 == o._n0 && _n1 == o._n1 && _n2 == o._n2
-                    && _c0 == o._c0 && _c1 == o._c1 && _c2 == o._c2 && _c3 == o._c3 && _w0 == o._w0 && _w1 == o._w1;
-
-                public override bool Equals(object obj) => obj is WeldKey k && Equals(k);
-
-                public override int GetHashCode()
-                {
-                    unchecked
-                    {
-                        int h = _p0;
-                        h = h * 31 + _p1;
-                        h = h * 31 + _p2;
-                        h = h * 31 + _n0;
-                        h = h * 31 + _n1;
-                        h = h * 31 + _n2;
-                        h = h * 31 + _c0;
-                        h = h * 31 + _c1;
-                        h = h * 31 + _c2;
-                        h = h * 31 + _c3;
-                        h = h * 31 + _w0;
-                        h = h * 31 + _w1;
-                        return h * 31 + _leaf.GetHashCode();
-                    }
-                }
+                if (buckets.Length > WeldScratchKeep * 2) s_weldBuckets = Array.Empty<int>();
+                if (next.Length > WeldScratchKeep) s_weldNext = Array.Empty<int>();
+                if (hashes.Length > WeldScratchKeep) s_weldHashes = Array.Empty<int>();
+                if (remap.Length > WeldScratchKeep) s_weldRemap = Array.Empty<int>();
             }
         }
 

@@ -41,6 +41,10 @@ namespace Cosmimera.Bootstrap.Demo
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static readonly int EmissiveFactorId = Shader.PropertyToID("emissiveFactor");
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+        private static readonly int GlowId = Shader.PropertyToID("_Glow");
+
+        [ThreadStatic]
+        private static MaterialPropertyBlock _sharedPropertyBlock;
 
         private readonly struct EraStyle
         {
@@ -162,7 +166,8 @@ namespace Cosmimera.Bootstrap.Demo
             EraStyle eraStyle = EraStyleFor(spec.Era);
             RegionStyle regionStyle = RegionStyleFor(spec.Region);
             bool cullShadows = !isSolid && altitudeM >= highAltitudeShadowCullM;
-            var mpb = new MaterialPropertyBlock();
+            MaterialPropertyBlock mpb = _sharedPropertyBlock ?? (_sharedPropertyBlock = new MaterialPropertyBlock());
+            mpb.Clear();
 
             if (track == LandmarkModularTrack.TrackA_ArchitecturalModular)
             {
@@ -612,7 +617,7 @@ namespace Cosmimera.Bootstrap.Demo
                     string n = mat.name.ToLowerInvariant();
                     Color orig = ReadBaseColor(mat);
                     bool isGlow = n.Contains("glow") || n.Contains("flame") || n.Contains("emissive") ||
-                                  n.Contains("lens") || n.Contains("ember") || n.Contains("cyan") || n.Contains("amber");
+                                  n.Contains("lens") || n.Contains("ember");
 
                     Color tinted;
                     if (isGlow)
@@ -703,6 +708,12 @@ namespace Cosmimera.Bootstrap.Demo
             if (mat.HasProperty(EmissionColorId))
             {
                 block.SetColor(EmissionColorId, color);
+            }
+
+            if (mat.HasProperty(GlowId))
+            {
+                float lum = Mathf.Clamp(0.2126f * color.r + 0.7152f * color.g + 0.0722f * color.b, 0.25f, 2f);
+                block.SetFloat(GlowId, lum);
             }
         }
 

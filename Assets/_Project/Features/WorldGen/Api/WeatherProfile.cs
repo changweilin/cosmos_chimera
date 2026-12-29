@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Cosmimera.Core.Contracts;
 using Cosmimera.GameData;
@@ -83,9 +84,9 @@ namespace Cosmimera.WorldGen
             int territoryRadiusPermille,
             bool stealthEnabled,
             float projectileDriftDegrees,
-            int[] powerDelta,
-            int[] cdDelta,
-            int[] coverPermille)
+            ReadOnlySpan<int> powerDelta,
+            ReadOnlySpan<int> cdDelta,
+            ReadOnlySpan<int> coverPermille)
         {
             Kind = kind;
             Exotic = exotic;
@@ -104,7 +105,7 @@ namespace Cosmimera.WorldGen
             for (int i = 0; i < DepositCount; i++)
             {
                 // Permille / 4 fits a byte; the 4 ‰ resolution is far below the 12.5 % maximum slow it drives.
-                int c = coverPermille == null ? 0 : coverPermille[i];
+                int c = coverPermille.IsEmpty ? 0 : coverPermille[i];
                 cover |= (uint)(System.Math.Clamp(c, 0, 1000) / 4) << (8 * i);
             }
 
@@ -239,11 +240,11 @@ namespace Cosmimera.WorldGen
             return false;
         }
 
-        private static void Pack(int[] values, out ulong lo, out ushort hi)
+        private static void Pack(ReadOnlySpan<int> values, out ulong lo, out ushort hi)
         {
             lo = 0;
             hi = 0;
-            if (values == null) return;
+            if (values.IsEmpty) return;
             for (int i = 0; i < WeatherProfiles.ElementCount; i++)
             {
                 ulong b = (byte)(sbyte)values[i];

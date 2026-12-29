@@ -54,10 +54,13 @@ namespace Cosmimera.Bootstrap.Demo
             _geothermalRollCdPercent = (int)math.round((rollScale - 1f) * 100f);
         }
 
+        private System.Func<int, long, bool> _isGasVentRecharging;
+
         private void DrawGeothermal(float3 player)
         {
             if (_geothermalView == null || _encounter == null) return;
-            _geothermalView.Sync(_rig.Config, player, _nowMs, _encounter.IsGasVentRecharging);
+            _isGasVentRecharging ??= _encounter.IsGasVentRecharging;
+            _geothermalView.Sync(_rig.Config, player, _nowMs, _isGasVentRecharging);
 
             if (_fireView != null && _encounter.GeothermalBlasts.Count > 0)
             {

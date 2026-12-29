@@ -16,8 +16,10 @@ namespace Cosmimera.Bootstrap.Demo
         private void ApplyObjectEvents()
         {
             int freezeMs = _envMaterials != null ? _envMaterials.FreezeMs : 4000;
-            foreach (ObjectEvent ev in _encounter.ObjectEvents)
+            IReadOnlyList<ObjectEvent> objectEvents = _encounter.ObjectEvents;
+            for (int oe = 0; oe < objectEvents.Count; oe++)
             {
+                ObjectEvent ev = objectEvents[oe];
                 if (ev.Reactions != ObjectReaction.None && _objectReactionView != null &&
                     _worldObjects.TryGet(ev.ObjectId, out DestructibleCandidate candidate))
                 {

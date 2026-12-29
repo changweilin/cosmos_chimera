@@ -77,6 +77,16 @@ namespace Cosmimera.Bootstrap.Demo
             _gustBurst = CreateBurst("GustWindBurst", new Color(0.72f, 0.98f, 0.8f, 0.7f), 0.34f, 6.5f, 0.45f, 18);
             _prismBurst = CreateBurst("PrismLightBurst", new Color(1f, 0.96f, 0.62f, 0.95f), 0.28f, 5.5f, 0.42f, 16);
             _shadowBurst = CreateBurst("ShadowDimBurst", new Color(0.36f, 0.2f, 0.58f, 0.85f), 0.35f, 3.2f, 0.6f, 16);
+            for (int i = 0; i < 2; i++)
+            {
+                _shells.Add(CreateShell(i));
+                ParticleSystem ps = CreateBurst("ConductSpark_" + i,
+                    new Color(1f, 0.94f, 0.35f, 0.95f), 0.14f, 3.8f, 0.35f, 32);
+                var emission = ps.emission;
+                emission.rateOverTime = 24f;
+                ps.gameObject.SetActive(false);
+                _sparks.Add(new SparkSlot { Go = ps.gameObject, Ps = ps });
+            }
         }
 
         /// <summary>Triggers presentation VFX for an <see cref="ObjectReaction"/> at <paramref name="center"/>.</summary>

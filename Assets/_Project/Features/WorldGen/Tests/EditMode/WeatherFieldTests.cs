@@ -491,6 +491,79 @@ namespace Cosmimera.WorldGen.Tests
             Assert.That(vNear[(int)WeatherKind.RadDust], Is.GreaterThan(0));
             Assert.That(vFar[(int)WeatherKind.RadDust], Is.Zero);
         }
+
+        [Test]
+        public void Steady_state_queries_and_compose_allocate_zero_bytes()
+        {
+            var control = new WeatherControl(1);
+            var here = math.normalize(new float3(0.3f, 0.4f, 0.86f));
+            var service = new WeatherService(123, 640f, "verdant_planet", Season.Summer,
+                _ => 0, _ => here, _ => "forest", control,
+                resourcesAt: _ => SurfaceResources.Air | SurfaceResources.Moisture | SurfaceResources.LiquidWater);
+            var vortices = new List<WindVortex>(16);
+            // Warm up caches across a 1 s deposit step.
+            for (long t = 0; t <= 2000; t += 50)
+            {
+                WeatherState ws = service.StateAt(here, t);
+                WeatherProfile wp = service.ProfileAt(here, t);
+                vortices.Clear();
+                service.VorticesAround(here, t, 120f, vortices);
+                WindSample sample = service.WindAt(here, t);
+                _ = WeatherDynamics.Compose(ws, DayPhase.Day, false, null);
+                _ = wp;
+                _ = sample;
+            }
+
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (long t = 2050; t <= 5000; t += 50)
+            {
+                WeatherState ws = service.StateAt(here, t);
+                WeatherProfile wp = service.ProfileAt(here, t);
+                vortices.Clear();
+                service.VorticesAround(here, t, 120f, vortices);
+                WindSample sample = service.WindAt(here, t);
+                _ = WeatherDynamics.Compose(ws, DayPhase.Day, false, null);
+                _ = wp;
+                _ = sample;
+            }
+            long allocated = System.GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.That(allocated, Is.Zero, $"steady-state weather queries allocated {allocated} bytes");
+        }
+
+        [Test]
+        public void Cached_evaluate_and_single_entry_cache_match_uncached_across_overrides_and_rewind()
+        {
+            var control = new WeatherControl(1);
+            var here = math.normalize(new float3(0.2f, 0.5f, 0.84f));
+            var service = new WeatherService(777, 640f, "verdant_planet", Season.Autumn,
+                _ => 2, _ => here, _ => "grassland", control);
+            var site = new WeatherSite(777, "verdant_planet", Season.Autumn, 2, here, "grassland");
+            ulong key = WeatherField.ComputeSiteKey(site);
+            int opening = WeatherField.ComputeOpeningPreset(site, key);
+            var uncached = new int[WeatherField.AttrCount];
+            var cached = new int[WeatherField.AttrCount];
+
+            foreach (long t in new[] { 0L, 1000L, 5000L, 12000L })
+            {
+                WeatherField.Evaluate(site, t, control.OverridesFor(2), uncached);
+                WeatherField.EvaluateCached(site, key, opening, t, control.OverridesFor(2), cached);
+                Assert.That(cached, Is.EqualTo(uncached));
+                Assert.That(service.StateAt(here, t).BaseKind, Is.EqualTo(WeatherDynamics.Resolve(uncached).BaseKind));
+            }
+
+            // Same-tick override must bypass the single-entry cache immediately.
+            Assert.That(control.TryApply(2, WeatherKind.Rain, 12000L, true, false, false), Is.EqualTo(WeatherControlResult.Applied));
+            WeatherField.Evaluate(site, 12000L, control.OverridesFor(2), uncached);
+            WeatherField.EvaluateCached(site, key, opening, 12000L, control.OverridesFor(2), cached);
+            Assert.That(cached, Is.EqualTo(uncached));
+            Assert.That(service.StateAt(here, 12000L).RainPermille, Is.EqualTo(WeatherDynamics.Resolve(uncached).RainPermille));
+
+            // Rewind must also match fresh evaluation.
+            WeatherState rewound = service.StateAt(here, 1000L);
+            WeatherService fresh = new WeatherService(777, 640f, "verdant_planet", Season.Autumn,
+                _ => 2, _ => here, _ => "grassland", control);
+            Assert.That(rewound.RainPermille, Is.EqualTo(fresh.StateAt(here, 1000L).RainPermille));
+        }
     }
 
     internal static class ArrayCompare

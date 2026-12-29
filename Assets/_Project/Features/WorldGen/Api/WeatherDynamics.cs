@@ -174,7 +174,7 @@ namespace Cosmimera.WorldGen
         ///      the 40 m night cap, both skipped indoors.
         /// Pre: coverPermille null or 4 entries in 0..1000 (GroundDeposit order).
         /// Post: all multipliers &gt; 0; power deltas in [-90, 100]; CD deltas in [-50, 50]; Kind = Exotic when one is active.
-        /// Side effects: allocates two small scratch arrays.
+        /// Side effects: none.
         /// </remarks>
         public static WeatherProfile Compose(in WeatherState state, DayPhase phase, bool indoor, int[] coverPermille)
         {
@@ -184,8 +184,8 @@ namespace Cosmimera.WorldGen
             float sb = state.BaseStrengthPermille / 1000f;
             float sx = state.ExoticStrengthPermille / 1000f;
 
-            var power = new int[WeatherProfiles.ElementCount];
-            var cd = new int[WeatherProfiles.ElementCount];
+            System.Span<int> power = stackalloc int[WeatherProfiles.ElementCount];
+            System.Span<int> cd = stackalloc int[WeatherProfiles.ElementCount];
             for (int i = 0; i < WeatherProfiles.ElementCount; i++)
             {
                 var e = (Element)i;

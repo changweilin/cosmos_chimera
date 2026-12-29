@@ -197,5 +197,55 @@ namespace Cosmimera.WorldGen.Tests
             Assert.Throws<ContractException>(() => WindField.GustPermille(1UL, 0, 0, 1001));
             Assert.Throws<ContractException>(() => WindField.GustPermille(1UL, 0, 0, -1));
         }
+
+        [Test]
+        public void Slot_cached_weather_service_vortices_match_ActiveVortices_across_slot_boundaries()
+        {
+            var control = new WeatherControl(1);
+            ulong[] seeds = { 1UL, 77UL, 12345UL };
+            float[] reaches = { 32f, 120f };
+            long[] times = { 0L, 19_950L, 20_000L, 29_950L, 30_000L, 59_950L, 60_000L, 120_050L, 300_000L };
+            var expected = new List<WindVortex>();
+            var actual = new List<WindVortex>();
+            float3 near = LatLonDir(15f, 30f);
+
+            foreach (ulong seed in seeds)
+            {
+                var service = new WeatherService(seed, Radius, "verdant_planet", Season.Summer,
+                    _ => 0, _ => near, _ => "grassland", control);
+                foreach (float reach in reaches)
+                {
+                    foreach (long t in times)
+                    {
+                        expected.Clear();
+                        actual.Clear();
+                        WindField.ActiveVortices(seed, Radius, near, t, reach, null, expected);
+                        // WeatherService filters out non-dry/indoor/tornado when AllowVortex runs; compare spec path directly.
+                        int startCount = actual.Count;
+                        for (int kind = 0; kind < 3; kind++)
+                        {
+                            WindField.GetLocalGridParams(kind, Radius, near, t, reach,
+                                out int3 home, out int ring, out long firstSlot, out long lastSlot);
+                            var specs = new List<WindField.LocalVortexSpec>();
+                            WindField.CollectLocalSpecs(seed, Radius, kind, home, ring, firstSlot, lastSlot, specs);
+                            WindField.EvaluateLocalSpecs(Radius, near, t, reach, specs, null, actual, startCount);
+                        }
+                        WindField.AppendActiveCyclones(seed, Radius, t, null, actual, startCount);
+
+                        Assert.That(actual.Count, Is.EqualTo(expected.Count), $"seed={seed} reach={reach} t={t}");
+                        for (int i = 0; i < expected.Count; i++)
+                        {
+                            Assert.That(actual[i].Kind, Is.EqualTo(expected[i].Kind));
+                            Assert.That(actual[i].Center, Is.EqualTo(expected[i].Center));
+                            Assert.That(actual[i].CoreM, Is.EqualTo(expected[i].CoreM));
+                            Assert.That(actual[i].OuterM, Is.EqualTo(expected[i].OuterM));
+                            Assert.That(actual[i].Spin, Is.EqualTo(expected[i].Spin));
+                            Assert.That(actual[i].PeakPermille, Is.EqualTo(expected[i].PeakPermille));
+                            Assert.That(actual[i].InflowTenths, Is.EqualTo(expected[i].InflowTenths));
+                        }
+                    }
+                }
+            }
+        }
     }
 }

@@ -503,5 +503,122 @@ namespace Cosmimera.Bootstrap.Tests
             moss.GetUVs(0, uvs);
             foreach (Vector2 u in uvs) Assert.That(u.y, Is.Zero, "rock moss tufts are rigid");
         }
+
+        [Test]
+        public void V41_cold_mesh_1_digest_and_benchmark()
+        {
+            const ulong FnvOffset = 14695981039346656037ul;
+            const ulong FnvPrime = 1099511628211ul;
+            static void Mix(ref ulong h, int v)
+            {
+                unchecked
+                {
+                    h ^= (uint)v;
+                    h *= FnvPrime;
+                }
+            }
+            static ulong HashMesh(Mesh m)
+            {
+                ulong h = FnvOffset;
+                Mix(ref h, m.vertexCount);
+                Mix(ref h, m.subMeshCount);
+                Vector3[] verts = m.vertices;
+                Vector3[] norms = m.normals;
+                Color[] cols = m.colors;
+                var uv1 = new List<Vector2>(verts.Length);
+                var uv4 = new List<Vector2>(verts.Length);
+                m.GetUVs(1, uv1);
+                m.GetUVs(3, uv4);
+                Mix(ref h, uv1.Count);
+                Mix(ref h, uv4.Count);
+                for (int i = 0; i < verts.Length; i++)
+                {
+                    Mix(ref h, BitConverter.SingleToInt32Bits(verts[i].x));
+                    Mix(ref h, BitConverter.SingleToInt32Bits(verts[i].y));
+                    Mix(ref h, BitConverter.SingleToInt32Bits(verts[i].z));
+                    Mix(ref h, BitConverter.SingleToInt32Bits(norms[i].x));
+                    Mix(ref h, BitConverter.SingleToInt32Bits(norms[i].y));
+                    Mix(ref h, BitConverter.SingleToInt32Bits(norms[i].z));
+                    Mix(ref h, BitConverter.SingleToInt32Bits(cols[i].r));
+                    Mix(ref h, BitConverter.SingleToInt32Bits(cols[i].g));
+                    Mix(ref h, BitConverter.SingleToInt32Bits(cols[i].b));
+                    Mix(ref h, BitConverter.SingleToInt32Bits(cols[i].a));
+                    if (i < uv1.Count)
+                    {
+                        Mix(ref h, BitConverter.SingleToInt32Bits(uv1[i].x));
+                        Mix(ref h, BitConverter.SingleToInt32Bits(uv1[i].y));
+                    }
+                    if (i < uv4.Count)
+                    {
+                        Mix(ref h, BitConverter.SingleToInt32Bits(uv4[i].x));
+                        Mix(ref h, BitConverter.SingleToInt32Bits(uv4[i].y));
+                    }
+                }
+                for (int s = 0; s < m.subMeshCount; s++)
+                {
+                    int[] tris = m.GetTriangles(s);
+                    Mix(ref h, tris.Length);
+                    for (int t = 0; t < tris.Length; t++) Mix(ref h, tris[t]);
+                }
+                return h;
+            }
+
+            ulong totalBuild = FnvOffset;
+            foreach (SceneryArchetype arch in Enum.GetValues(typeof(SceneryArchetype)))
+            {
+                for (int v = 0; v < SceneryMeshes.VariantCount(arch); v++)
+                {
+                    Mesh m = Build(arch, v);
+                    ulong mh = HashMesh(m);
+                    unchecked { totalBuild = (totalBuild ^ mh) * FnvPrime; }
+                }
+            }
+
+            ulong totalBare = FnvOffset;
+            foreach (SceneryArchetype arch in new[] { SceneryArchetype.Broadleaf, SceneryArchetype.Birch, SceneryArchetype.Willow, SceneryArchetype.Umbrella })
+            {
+                for (int v = 0; v < SceneryMeshes.VariantCount(arch); v++)
+                {
+                    Mesh m = SceneryMeshes.BuildBare(arch, v);
+                    _meshes.Add(m);
+                    ulong mh = HashMesh(m);
+                    unchecked { totalBare = (totalBare ^ mh) * FnvPrime; }
+                }
+            }
+
+            ulong totalForm = FnvOffset;
+            foreach (SceneryMeshes.Formation f in Enum.GetValues(typeof(SceneryMeshes.Formation)))
+            {
+                Mesh m = SceneryMeshes.BuildFormation(f, 42);
+                _meshes.Add(m);
+                ulong mh = HashMesh(m);
+                unchecked { totalForm = (totalForm ^ mh) * FnvPrime; }
+            }
+
+            var bench = new[]
+            {
+                SceneryArchetype.Willow, SceneryArchetype.Pine, SceneryArchetype.Broadleaf,
+                SceneryArchetype.Birch, SceneryArchetype.Conifer, SceneryArchetype.Tor,
+                SceneryArchetype.TreeFern, SceneryArchetype.CaneClump, SceneryArchetype.PlumeGrass,
+            };
+            var sw = new System.Diagnostics.Stopwatch();
+            var sb = new System.Text.StringBuilder();
+            sb.Append($"V41-COLD-MESH-1 build={totalBuild:X16} bare={totalBare:X16} form={totalForm:X16}");
+            foreach (SceneryArchetype arch in bench)
+            {
+                Mesh warm = Build(arch, 0);
+                _ = warm;
+                long b0 = GC.GetAllocatedBytesForCurrentThread();
+                sw.Restart();
+                Mesh m = Build(arch, 0);
+                sw.Stop();
+                long alloc = GC.GetAllocatedBytesForCurrentThread() - b0;
+                sb.Append($" | {arch}:ms={sw.Elapsed.TotalMilliseconds:F2},B={alloc},v={m.vertexCount}");
+            }
+            Debug.Log(sb.ToString());
+            Assert.That(totalBuild, Is.EqualTo(0x7EE164BC23B52956ul), "SceneryMeshes.Build digest must remain bit-identical");
+            Assert.That(totalBare, Is.EqualTo(0x18BA9F64389D7054ul), "SceneryMeshes.BuildBare digest must remain bit-identical");
+            Assert.That(totalForm, Is.EqualTo(0xC33423666F826082ul), "SceneryMeshes.BuildFormation digest must remain bit-identical");
+        }
     }
 }

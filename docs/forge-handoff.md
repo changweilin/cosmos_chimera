@@ -1,6 +1,7 @@
 # Drive `cosmos_chimera_forge` 雙向對接窗口
 
-- **最後同步日期**：2026-12-26（`game_base_commit: 866d5f14`：Forge rev 62–81 共 **16/16** 項全數簽收完成；`7953e781` 正規化 121 支 VFX FBX 根旋轉、`f2e304a9` 合入 P5-07 v4 招式／特性微調並對齊 `test_move_balance.py`、`866d5f14` 同步 rev 62 穿模修復＋`style05/` 優先索引；Drive `__pycache__` 已清理且 `GAME_SYNC_HANDOFF.md` 連結已對齊 rev 81 `forge_outbox.json` `1uyNXrh-9ErGF1TugXkv1Wa5Mp9mFftFy`）
+- **最後同步日期**：2026-12-28（雙向溝通已遷移至 **`gemini-local-mcp`**；舊版 `game_inbox.json`／`forge_outbox.json` 已停用並封存至 Drive `cosmos_chimera_forge backup/deprecated_inbox_outbox_20261228/`。先前基準：`game_base_commit: 866d5f14`／rev 87 簽收完成、`7953e781` 正規化 121 支 VFX FBX 根旋轉、`f2e304a9` 合入 P5-07 v4、`866d5f14` 同步 rev 62 穿模修復＋`style05/` 優先索引）
+- **雲端 ⇄ 本地溝通通道**：**`gemini-local-mcp`**（取代舊版 `game_inbox.json` 與 `forge_outbox.json`）
 - **Drive 交接窗口**：`GAME_SYNC_HANDOFF.md`（Google Doc，File ID：`10QzLpZyplkg2gYtYlzfovEMruHKT2ugPv47zDxqWT-A`，[開啟檔案](https://docs.google.com/document/d/10QzLpZyplkg2gYtYlzfovEMruHKT2ugPv47zDxqWT-A/edit)）
 - **本專案職責邊界**：本專案維護 Unity 規則層、骨架／Animator／Socket 契約、`Data/` 與實機匯入；Drive 端維護角色／宙獸／招式模型、立繪、動作預覽與 QA。
 
@@ -26,11 +27,11 @@
 ## 二、雙向更新與拉取 SOP
 
 1. **Drive → Game（拉取新資產）**：
-   - 先檢查 Drive `GAME_SYNC_HANDOFF.md` 與對應索引，確認資產符合單一管線命名契約（無中間子目錄、無 `_vN` 詞綴，宙獸分型態保留 `_form1..4`）且通過 QA（Grade A · P3）。
+   - 透過 **`gemini-local-mcp`** 與 Drive `GAME_SYNC_HANDOFF.md` 對接確認交付清單與 QA 狀態（不再讀寫 `forge_outbox.json`／`game_inbox.json`），確認資產符合單一管線命名契約（無中間子目錄、無 `_vN` 詞綴，宙獸分型態保留 `_form1..4`）且通過 QA（Grade A · P3）。
    - 下載落位至 `Assets/_Project/Art/Characters/<char_id>/`、`Assets/_Project/Art/Creatures/<line_id>/<stage>/` 或 `Assets/_Project/Art/VFX/<element>/<move_id>/`。
-   - 若改動設計概念、`body_plan`、招式或關係表，同步更新 `Data/` 與 `docs/design/`，執行 `tools/validate-data` 與對應 Unity EditMode／PlayMode 測試，並同步更新 Drive Google Doc `GAME_SYNC_HANDOFF.md`（`10QzLpZyplkg2gYtYlzfovEMruHKT2ugPv47zDxqWT-A`）。
-2. **Game → Drive（推送規格更新）**：
-   - 凡改動 `Data/character-anims/`、`Data/creature-grip-anims/`、Socket 掛點、Animator 參數、體型級距或元素／戰鬥演出需求，須於本檔更新摘要，並以 `gdrive mutate update` 原地同步 Drive `GAME_SYNC_HANDOFF.md`。
+   - 若改動設計概念、`body_plan`、招式或關係表，同步更新 `Data/` 與 `docs/design/`，執行 `tools/validate-data` 與對應 Unity EditMode／PlayMode 測試，並透過 **`gemini-local-mcp`** 回報完成簽收與同步更新 Drive `GAME_SYNC_HANDOFF.md`（`10QzLpZyplkg2gYtYlzfovEMruHKT2ugPv47zDxqWT-A`）。
+2. **Game → Drive（推送規格更新與派工）**：
+   - 凡改動 `Data/character-anims/`、`Data/creature-grip-anims/`、Socket 掛點、Animator 參數、體型級距或元素／戰鬥演出需求，須於本檔更新摘要，同步 `_game_specs/`（唯讀 SSOT），並透過 **`gemini-local-mcp`** 通知雲端 Agent 與同步 Drive `GAME_SYNC_HANDOFF.md`（不再使用 `game_inbox.json`）。
 
 ## 三、最新批次（2026-12-07）雙方更新摘要
 

@@ -645,18 +645,21 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: true iff TreasureIdBase ≤ id &lt; FieldIdBase. Side effects: none.</remarks>
         public static bool IsTreasure(long id) => id >= TreasureIdBase && id < FieldIdBase;
 
+        private Func<ScatterItem, bool> _isIntactFoliage;
+        private Func<ScatterItem, bool> _isIntactGrassCover;
+        private float3 _grassProbeDir;
+
+        private bool IsIntactFoliage(ScatterItem item) =>
+            IsFoliage(item.Shape) && !_table.IsDestroyed(item.CellKey);
+
+        private bool IsIntactGrassCover(ScatterItem item) =>
+            item.Shape == ScatterShape.TallGrass && !_table.IsDestroyed(item.CellKey) &&
+            math.distance(_grassProbeDir, item.Direction) * _planet.Radius <= HitRadius(item.Shape, item.SizeM);
+
         internal bool HasFoliage(float3 direction, float reachM)
         {
             if (InsideDungeon) return false;
-            _items.Clear();
-            _scatter.Query(direction, reachM, _items);
-            foreach (ScatterItem item in _items)
-            {
-                if (!IsFoliage(item.Shape)) continue;
-                if (!_table.IsDestroyed(item.CellKey) && math.distance(direction, item.Direction) * _planet.Radius <= reachM)
-                    return true;
-            }
-            return false;
+            return _scatter.AnyInRadius(direction, reachM, _isIntactFoliage ??= IsIntactFoliage);
         }
 
         // The scatter kind id gathering uses as the node's source; buildings and chests are not gathering nodes.
@@ -700,15 +703,10 @@ namespace Cosmimera.Bootstrap.Demo
                 return false;
             }
 
-            _items.Clear();
-            _scatter.Query(direction, _maxGrassCoverM, _items);
-            foreach (ScatterItem item in _items)
+            _grassProbeDir = direction;
+            if (_scatter.AnyInRadius(direction, _maxGrassCoverM, _isIntactGrassCover ??= IsIntactGrassCover))
             {
-                if (item.Shape != ScatterShape.TallGrass || _table.IsDestroyed(item.CellKey)) continue;
-                if (math.distance(direction, item.Direction) * _planet.Radius <= HitRadius(item.Shape, item.SizeM))
-                {
-                    return true;
-                }
+                return true;
             }
 
             // REQ: planet-world.md#作物田 (Q-W68) — a grassland crop hides like tall grass.
