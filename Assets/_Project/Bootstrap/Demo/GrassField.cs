@@ -171,6 +171,7 @@ namespace Cosmimera.Bootstrap.Demo
         private Func<float3, float> _groundAltitude;
         private Func<float3, bool> _isClear;
         private Func<float3, string> _terrainId;
+        internal bool ExcludeBarrenTemplates { get; set; }
         private Func<float3> _focus;
         internal Camera ViewCamera { private get; set; }
         private float _viewAltitude = float.MinValue;
@@ -384,6 +385,11 @@ namespace Cosmimera.Bootstrap.Demo
         private float3 _lastFocus = new float3(float.NaN);
         private bool _dirty;
         private bool _pendingBuild;
+#if COSMI_PERF
+        internal double BuildTotalMs { get; private set; }
+        internal double BuildPeakMs { get; private set; }
+        internal int BuildFrames { get; private set; }
+#endif
         private bool _configured;
 
         /// <summary>Number of grass and flower clumps currently drawn (both rings). For tests and diagnostics.</summary>
@@ -625,8 +631,8 @@ namespace Cosmimera.Bootstrap.Demo
             using var _ = BuildPendingMarker.Auto();
             // Share the frame with scatter and terrain at a moving frontier, retain fast initial fill.
             bool frontier = _pendingBase.Count <= CellsPerFrame;
-            double baseMs = filling ? 4.0 : frontier ? 1.65 : 2.6;
-            double totalMs = filling ? 7.0 : frontier ? 2.2 : 3.5;
+            double baseMs = filling ? 3.8 : frontier ? 1.65 : 2.6;
+            double totalMs = filling ? 5.0 : frontier ? 2.2 : 3.5;
             int budget = filling ? CellsPerFrame : math.clamp((_pendingBase.Count + 1) / 2, 3, 7);
             int built = 0;
             _buildWatch.Restart();
@@ -647,7 +653,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             int near = 0;
-            while (near < NearCellsPerFrame && _pendingNear.Count > 0)
+            while (near < NearCellsPerFrame && _pendingNear.Count > 0 && _buildWatch.Elapsed.TotalMilliseconds < totalMs)
             {
                 int lastIdx = _pendingNear.Count - 1;
                 long key = _pendingNear[lastIdx];
@@ -657,9 +663,14 @@ namespace Cosmimera.Bootstrap.Demo
                 BuildNear(key, cell);
                 _dirty = true;
                 near++;
-                if (_buildWatch.Elapsed.TotalMilliseconds >= totalMs) break;
             }
 
+#if COSMI_PERF
+            double elapsed = _buildWatch.Elapsed.TotalMilliseconds;
+            BuildTotalMs += elapsed;
+            BuildPeakMs = math.max(BuildPeakMs, elapsed);
+            BuildFrames++;
+#endif
             _pendingBuild = _pendingBase.Count > 0 || _pendingNear.Count > 0;
         }
 
@@ -756,7 +767,7 @@ namespace Cosmimera.Bootstrap.Demo
 
                     float fx = (cx + jx) / ClumpsPerSide, fy = (cy + jy) / ClumpsPerSide;
                     float3 dir = CubeSphere.FaceToDirection(face, u0 + span * fx, v0 + span * fy);
-                    if (!Ground(cell, dir, fx, fy, out float altitude, out float3 slope)) continue;
+                    if (!Ground(cell, dir, fx, fy, out float altitude, out float3 slope, out string terrain)) continue;
 
                     // PA-01 v2 (P2): Symmetric 3D spherical meadow wave (pole-safe) modulates clump height organically (+0% instances).
                     float waveA = math.sin(dir.x * 135f + math.cos(dir.z * 135f + dir.y * 95f) * 2.1f);
@@ -764,7 +775,7 @@ namespace Cosmimera.Bootstrap.Demo
                     float wave = 0.86f + 0.28f * (0.5f + 0.35f * waveA + 0.15f * waveB);
                     Matrix4x4 m = Place(dir, altitude, yaw, scale * wave * SlopeCoverScale(dir * _config.Radius, slope), slope);
                     float flowers = _meadow > 0f ? MeadowAt(_config, dir, _meadow) * FlowerShare : 0f;
-                    if (floral < flowers && floral < flowers * FlowerExposure(_terrainId?.Invoke(dir), dir * _config.Radius))
+                    if (floral < flowers && floral < flowers * FlowerExposure(terrain, dir * _config.Radius))
                     {
                         cell.Flowers[cell.FlowerCount++] = m;
                     }
@@ -776,8 +787,9 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private bool Ground(Cell cell, float3 dir, float fx, float fy, out float altitude, out float3 slope)
+        private bool Ground(Cell cell, float3 dir, float fx, float fy, out float altitude, out float3 slope, out string terrain)
         {
+            terrain = null;
             const int last = NearGrid - 1;
             float x = fx * last, y = fy * last;
             int ix = math.min((int)x, last - 1), iy = math.min((int)y, last - 1);
@@ -792,8 +804,9 @@ namespace Cosmimera.Bootstrap.Demo
             // P3-44: Glacier and ice_field surfaces stay strictly vegetation-free on every planet.
             if (_terrainId != null)
             {
-                string tid = _terrainId(dir);
-                if (tid == "ice_field" || tid == "glacier") return false;
+                terrain = _terrainId(dir);
+                if (terrain is "ice_field" or "glacier") return false;
+                if (ExcludeBarrenTemplates && terrain is ("cirque" or "desert")) return false;
             }
             if (altitude < MinAltitudeM + 0.3f || altitude > _maxAltitudeM - 0.3f)
                 altitude = _groundAltitude(dir);
@@ -835,7 +848,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void BuildNear(long key, Cell cell)
         {
-            using var _ = BuildNearMarker.Auto();
+            using var scope = BuildNearMarker.Auto();
             cell.NearBuilt = true;
             cell.DebrisMask = 0;
             cell.NearCount = 0;
@@ -870,7 +883,7 @@ namespace Cosmimera.Bootstrap.Demo
                     }
 
                     float3 dir = CubeSphere.FaceToDirection(face, u0 + span * fx, v0 + span * fy);
-                    if (!Ground(cell, dir, fx, fy, out float altitude, out float3 slope)) continue;
+                    if (!Ground(cell, dir, fx, fy, out float altitude, out float3 slope, out _)) continue;
 
                     string terrain = c00;
                     if (mixedCorners)
@@ -912,14 +925,16 @@ namespace Cosmimera.Bootstrap.Demo
                         if (habitat == Cover.Rosette) scale *= 0.64f + 0.39f * lee;
                         if (habitat == Cover.Fescue && keep > _density * (0.42f + colony * 0.58f)) continue;
                     }
-                    if (floral < 0.19f + 0.41f * meadow + 0.27f * colony)
+                    // Exchange tall grass for denser fern colonies without filling sunlit glades.
+                    float understory = terrain is "forest" or "karst" ? 0.19f * colony : 0f;
+                    if (floral < 0.19f + 0.41f * meadow + 0.27f * colony + understory)
                     {
                         Cover species = Accent(habitat, _mineralFlora || terrain == "eternal_night", colony, floral);
                         if (species == Cover.Fern)
                         {
                             if (glade > 0.35f || floral < 0.21f * meadow + 0.13f * (1f - colony))
                                 species = Cover.Clover;
-                            else if (colony > 0.68f && floral > 0.30f)
+                            else if (colony > 0.68f && floral > 0.30f + understory * 0.6f)
                                 species = Cover.ShadeBush;
                         }
                         cell.Species[cell.CoverCount] = species;
@@ -941,7 +956,7 @@ namespace Cosmimera.Bootstrap.Demo
                 float scale = 0.78f + litterRng.NextFloat() * 0.48f;
                 bool moss = (l & 1) == 1;
                 float3 dir = CubeSphere.FaceToDirection(face, u0 + span * fx, v0 + span * fy);
-                if (!Ground(cell, dir, fx, fy, out float altitude, out float3 slope)) continue;
+                if (!Ground(cell, dir, fx, fy, out float altitude, out float3 slope, out _)) continue;
                 string terrain = fy < 0.5f ? (fx < 0.5f ? c00 : c10) : (fx < 0.5f ? c01 : c11);
                 bool bank = terrain is "swamp" or "archipelago" or "river_valley";
                 bool dry = CoverFor(terrain) == Cover.Fescue;

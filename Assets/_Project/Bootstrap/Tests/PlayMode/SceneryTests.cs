@@ -305,6 +305,20 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
+        public IEnumerator Forest_colonies_replace_grass_and_barren_templates_stay_clear()
+        {
+            var up = new float3(0f, 0f, 1f);
+            var forest = Grass(_ => 5f, null, 1f, up, terrain: _ => "forest");
+            var plain = Grass(_ => 5f, null, 1f, up, terrain: _ => "plain");
+            var barren = Grass(_ => 5f, null, 1f, up, terrain: d => d.x < 0f ? "desert" : "cirque");
+            barren.ExcludeBarrenTemplates = true;
+            yield return Settle();
+            Assert.That(forest.CoverCount, Is.GreaterThan(plain.CoverCount));
+            Assert.That(forest.InstanceCount, Is.EqualTo(plain.InstanceCount));
+            Assert.That(barren.InstanceCount, Is.Zero);
+        }
+
+        [UnityTest]
         public IEnumerator Grass_reuses_the_recent_trail_on_reversal_without_drawing_stale_cells()
         {
             var up = new float3(1f, 0f, 0f);
@@ -389,12 +403,18 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             Assert.That(foundIn && foundOff, Is.True, "the meadow mask has full patches and gaps");
-            GrassField meadow = Grass(_ => 5f, null, 1f, inMeadow, meadow: 1f);
+            int queries = 0, checks = 0;
+            GrassField meadow = Grass(_ => 5f, _ => { checks++; return true; }, 1f, inMeadow, meadow: 1f,
+                terrain: _ => { queries++; return "plain"; });
             GrassField plain = Grass(_ => 5f, null, 1f, offMeadow, meadow: 1f);
             GrassField none = Grass(_ => 5f, null, 1f, inMeadow);
             GrassField cave = Grass(_ => 5f, null, 1f, inMeadow, meadow: 1f, terrain: _ => "cavern_outer");
             for (int i = 0; i < 40; i++) yield return null; // near layer builds 4 cells a frame after the base disc
             yield return Settle();
+            var cells = new List<(float3, bool, int, int)>();
+            meadow.CopyCellCentresForTests(cells);
+            Assert.That(queries - checks, Is.EqualTo(4 * cells.FindAll(c => c.Item2).Count),
+                "only the four near-cell corners need additional terrain samples");
             Assert.That(meadow.FlowerCount, Is.GreaterThan(meadow.InstanceCount / 10),
                 "about two thirds of the base clumps in a full meadow are flowers (the near ring is grass only)");
             Assert.That(plain.FlowerCount, Is.Zero, "no flowers outside the mask");

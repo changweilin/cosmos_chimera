@@ -282,7 +282,7 @@ namespace Cosmimera.Bootstrap.Demo
                     CrownLobe(tree, 0.256f, 0.131f, 0.211f, 0.31f + lift, 0.71f + lift, 3.8f);
                     break;
             }
-            FitCrown(tree, umbrella ? 1.21f : 1.30f, 1f);
+            FitCrown(tree, umbrella ? 1.25f : 1.34f, 1f);
             return tree;
         }
 
@@ -430,7 +430,8 @@ namespace Cosmimera.Bootstrap.Demo
             Prism(crystal, 0.165f, 0f, 0.70f, 1f, 245);
             all[(int)FarShape.Crystal] = crystal;
             // Fit the mean near-variant footprint before age and health scale both LODs.
-            FitCrown(broadleaf, 1.30f, 1f);
+            FitCrown(broadleaf, 1.34f, 1f);
+            FitCrown(umbrella, 1.03f, 1f);
             FitCrown(conifer, 1.28f, 1f);
             FitCrown(cypress, 1.42f, 1f);
             FitCrown(birch, 1.24f, 1f);

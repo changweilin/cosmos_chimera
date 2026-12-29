@@ -235,6 +235,13 @@ Shader "Cosmimera/ToonSky"
                 float cap = smoothstep(0.56, 0.68, split) * smoothstep(0.42, 0.58, bed);
                 sun = sun * 0.76 + 0.13 * cap * exposed * saturate(light + 0.22);
                 recess += 0.84 * fault * (0.35 + 0.65 * rib) + 0.54 * (1.0 - slab) * (1.0 - shelf);
+                // Secondary clefts taper into the existing faults. Tilt their lit lips with the beds.
+                float cleft = CosmiNoise(p * 47.0 + fallLine * (below * 188.0) + up * (bed * 1.7 + joint));
+                float breakLine = cleft + 0.23 * (ledge - 0.5) - 0.45;
+                float rock = exposed * smoothstep(0.002, 0.018, below) * (0.36 + 0.64 * slab);
+                recess += rock * (1.0 - smoothstep(0.025, 0.105, abs(breakLine))) * (0.78 + fault);
+                sun += rock * smoothstep(0.02, 0.11, breakLine) * (1.0 - smoothstep(0.11, 0.22, breakLine))
+                    * saturate(light + 0.25) * (0.07 + 0.10 * shelf);
                 return (sun * _CosmiSunDisc.rgb * half3(1.0, 0.91, 0.76)
                         - (1.0 - rib + seam + recess + undercut * 1.45)
                         * half3(0.094, 0.078, 0.049) * _CosmiSunDisc.a) * wash;

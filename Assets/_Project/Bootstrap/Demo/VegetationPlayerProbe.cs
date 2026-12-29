@@ -375,6 +375,12 @@ namespace Cosmimera.Bootstrap.Demo
                 while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < deadline) yield return null;
                 if (!session.TerrainSettledForTests) throw new System.TimeoutException();
                 for (int i = 0; i < 60; i++) yield return null;
+#if COSMI_PERF
+                var turf = session.GrassFieldForTests;
+                string loading = turf ? $"Grass loading {route.name} frames={turf.BuildFrames} totalMs={turf.BuildTotalMs:F3} peakMs={turf.BuildPeakMs:F3} flowers={turf.FlowerCount} cover={turf.CoverCount}" : null;
+                var scatter = session.ScatterFieldForTests;
+                var meshBuilds = new bool[samples];
+#endif
                 var character = session.ProbeRig.Character;
                 var animator = character.GetComponentInChildren<Animator>();
                 if (!animator || !animator.isHuman || !animator.runtimeAnimatorController ||
@@ -490,6 +496,10 @@ namespace Cosmimera.Bootstrap.Demo
                         session.AimGroundForTests(tangent, 14f, 9f);
                     }
                     drive[i] = timer.Elapsed.TotalMilliseconds;
+#if COSMI_PERF
+                    // unscaledDeltaTime after the yield describes the frame we are about to render.
+                    meshBuilds[i] = scatter && scatter.MeshBuildFrame == Time.frameCount;
+#endif
                     yield return null;
                     if (session.ProbeEnded || character.IsGliding != route.glide || Shader.GetGlobalFloat("_CosmiPoolPoseValid") < 0.5f)
                         throw new System.InvalidOperationException($"Invalid pose/glide {route.name} {i}");
@@ -536,6 +546,13 @@ namespace Cosmimera.Bootstrap.Demo
                     csv.AppendLine();
                 }
                 File.WriteAllText("frames.csv", csv.ToString());
+#if COSMI_PERF
+                if (loading != null)
+                    Debug.Log($"{loading} endFrames={turf.BuildFrames} endTotalMs={turf.BuildTotalMs:F3} endFlowers={turf.FlowerCount} endCover={turf.CoverCount}");
+                for (int i = 0; i < samples; i++)
+                    if (ms[i] > 16.67f)
+                        Debug.Log($"Slow frame {route.name} index={i} ms={ms[i]:F3} meshBuild={meshBuilds[i]}");
+#endif
                 Debug.Log($"Completed {route.name}");
                 Destroy(session.gameObject);
                 yield return null;

@@ -1329,6 +1329,8 @@ namespace Cosmimera.Bootstrap.Demo
                     }
 
                     float phase = rng.NextFloat();
+                    // Keep neighbouring leaves on one arch, with a lighter, narrower terminal leaf.
+                    float arch = (phase - 0.5f) * 0.53f + y * 0.16f;
                     // Cluster 7 blades toward the branch tip (0.38..1.02) with varied pitch and roll.
                     for (int j = 0; j < 7; j++)
                     {
@@ -1342,6 +1344,14 @@ namespace Cosmimera.Bootstrap.Demo
                         float tone = math.lerp(0.72f, 1.06f, heightT);
                         float breadth = widthRatio * (1.44f - 0.36f * u) * ((j & 1) == 0 ? 1.06f : 0.74f);
                         float pitch = y * 0.48f - u * 0.36f + Signed(ref rng) * 0.26f;
+                        pitch += arch * u + 0.18f * (1f - jt) - 0.12f * jt * jt;
+                        if (j == 6)
+                        {
+                            bearing = a + (bearing - a) * 0.35f;
+                            breadth *= 0.78f;
+                            length *= 1.14f;
+                            tone *= 1.04f;
+                        }
                         float roll = Signed(ref rng) * 0.92f;
                         float depthAlpha = math.lerp(0.92f, 0.40f, math.saturate(u * 0.65f + heightT * 0.35f));
                         CrownBlade(leaves, root, bearing, length, pitch, breadth, tone, phase, roll, depthAlpha);
@@ -1443,7 +1453,9 @@ namespace Cosmimera.Bootstrap.Demo
                     float t = row == 0 ? 0.22f : 0.71f;
                     float3 centre = root + axis * t + camber * (4f * t * (1f - t));
                     float radius = row == 0 ? 1.12f : 1.05f;
-                    float3 span = wide * radius;
+                    // Turn the tip relative to the base without adding a third strip.
+                    float twist = (t - 0.45f) * curl * 0.52f;
+                    float3 span = (wide + normal * (length * widthRatio * twist)) * radius;
                     float2 sway = math.lerp(wind, tipWind, t);
                     float shade = tone * (0.92f + 0.16f * t);
                     int a = part.Add(centre - span, Tint(shade * (1f - 0.06f * curl), midA), sway, new float2(-radius, 1f + t));
@@ -3446,25 +3458,34 @@ namespace Cosmimera.Bootstrap.Demo
 
                 int first = _positions.Count;
                 bool partHasLeaf = part.HasLeaf;
+                // CrownBlade emits six vertices per face. The reverse face shares positions
+                // and lobe distances, but still needs its own normal and light response.
+                const int faceSize = 6;
+                Span<float3> relative = stackalloc float3[faceSize];
                 for (int i = 0; i < vertices; i++)
                 {
                     float3 p = pList[i];
                     float3 n = math.normalizesafe(normals[i], new float3(0f, 1f, 0f));
                     Color c = cList[i];
-                    float bestNormDistSq = float.MaxValue;
-                    float3 bestRel = new float3(0f, 1f, 0f);
-                    for (int li = 0; li < lobeCount; li++)
+                    int slot = i % faceSize;
+                    if (i < faceSize || math.any(p != pList[i - faceSize]))
                     {
-                        float3 rel = (p - lobeCentres[li]) / lobeInvRadii[li];
-                        float dSq = math.lengthsq(rel);
-                        if (dSq < bestNormDistSq)
+                        float bestNormDistSq = float.MaxValue;
+                        relative[slot] = new float3(0f, 1f, 0f);
+                        for (int li = 0; li < lobeCount; li++)
                         {
-                            bestNormDistSq = dSq;
-                            bestRel = rel;
+                            float3 rel = (p - lobeCentres[li]) / lobeInvRadii[li];
+                            float dSq = math.lengthsq(rel);
+                            if (dSq < bestNormDistSq)
+                            {
+                                bestNormDistSq = dSq;
+                                relative[slot] = rel;
+                            }
                         }
                     }
 
-                    float bestNormDist = math.sqrt(bestNormDistSq);
+                    float3 bestRel = relative[slot];
+                    float bestNormDist = math.length(bestRel);
                     float3 canopyOut = math.normalizesafe(bestRel, new float3(0f, 1f, 0f));
                     float3 blendedNormal = math.normalizesafe(math.lerp(n, canopyOut, 0.62f), canopyOut);
                     float rim = math.smoothstep(0.25f, 1.05f, bestNormDist);
