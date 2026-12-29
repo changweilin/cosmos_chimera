@@ -208,7 +208,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             float near = 1.0 - smoothstep(40.0, 90.0, distance(positionWS, _WorldSpaceCameraPos));
             float weight = surface.y * smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height);
             half3 fjord = CosmiSurfacePaint(lerp(snowColor, ice, exposure), surface.x, g, n, fine, broad,
-                near, 1.0 - exposure, grazing, surface.z, river);
+                near, 1.0 - exposure, grazing, surface.z, river, 0.5);
             c = lerp(c, fjord, weight);
         }
         grass = 0.0;
@@ -361,8 +361,8 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             float grazing = 1.0 - saturate(dot(g.normal, GetWorldSpaceNormalizeViewDir(positionWS)));
             half3 base = c, stamp = c;
             if (surface.y < 1 && _WaterGlow <= 0.5) base = CosmiSurfacePaint(c, _CosmiGeoSurface, g, n, fine, broad, near, snow, grazing,
-                dot(g.up, float3(0.8, 0, 0.6)) * _Radius, river);
-            if (surface.y > 0) stamp = CosmiSurfacePaint(c, surface.x, g, n, fine, broad, near, snow, grazing, surface.z, river);
+                dot(g.up, float3(0.8, 0, 0.6)) * _Radius, river, rib);
+            if (surface.y > 0) stamp = CosmiSurfacePaint(c, surface.x, g, n, fine, broad, near, snow, grazing, surface.z, river, rib);
             float coast = smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height + marsh * 0.27);
             c = lerp(c, lerp(base, stamp, surface.y), coast);
             grass *= 1.0 - lerp(_CosmiGeoSurface == COSMI_DESERT ? 1.0 : 0.0, surface.x == COSMI_DESERT ? 1.0 : 0.0, surface.y);

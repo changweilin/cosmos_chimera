@@ -4,7 +4,7 @@
 // Keep the stamp's silhouettes at distance. Only the broken edges need sub-metre strokes.
 // kind follows PlanetLook.SurfacePaint. The meadow and forest inherit the seasonal turf palette.
 half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fine, float3 broad,
-    float near, float snow, float grazing, float along, float river)
+    float near, float snow, float grazing, float along, float river, float rib)
 {
     if (kind < 0.5 || (kind >= COSMI_ICE_FIELD && kind <= COSMI_MORAINE)) return c;
     float settle = 1.0 - smoothstep(0.08, 0.38, g.slope);
@@ -337,7 +337,8 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
     {
         // Beds rise along the cuesta's local u axis. Keep broad planes after the thin cleavage edges fade.
         float wall = smoothstep(0.04, 0.27, g.slope);
-        float bed = (g.height - along * 0.24) * 0.43 + n.x * 0.74 + broad.g * 0.045;
+        float bed = (g.height - along * 0.24) * 0.43 + n.x * 0.74 + broad.g * 0.045
+            + wall * ((rib - 0.5) * 0.78 + (n.y - 0.5) * 0.18);
         float width = fwidth(bed);
         float edge = frac(bed) - 0.5;
         float split = near * (1.0 - smoothstep(0.05, 0.21, width))
@@ -398,22 +399,20 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
     }
     else if (kind == COSMI_KARST)
     {
-        // Project down the local vertical so runoff follows the limestone towers across LOD seams.
+        // Trace the margins of the existing buttresses. A repeated stamp-space phase makes parallel rails.
         float wall = smoothstep(0.025, 0.23, g.slope);
-        float flow = along * 0.58 + n.x * 2.1 + n.y * 0.32 + broad.g * 0.06;
-        // Interrupt parallel runoff grooves where the rock dries between beds.
-        float seepage = smoothstep(0.26, 0.61, patch + broad.g * 0.18);
-        float width = fwidth(flow);
-        float cut = frac(flow) - 0.5;
-        float detail = near * (1.0 - smoothstep(0.06, 0.32, width));
-        float groove = (1.0 - smoothstep(0.02, 0.16 + width, abs(cut))) * detail * seepage;
-        float rim = (1.0 - smoothstep(0.01, 0.065 + width, abs(cut - 0.15))) * detail
-            * smoothstep(0.39, 0.61, patch + fleck * 0.36) * seepage;
+        float cut = rib - 0.43 + (n.y - 0.5) * 0.17 + broad.g * 0.045;
+        float width = fwidth(cut);
+        float detail = near * (1.0 - smoothstep(0.02, 0.09, width))
+            * smoothstep(0.24, 0.56, patch + fleck * 0.23);
+        float groove = (1.0 - smoothstep(0.005, 0.043 + width, abs(cut))) * detail;
+        float rim = (1.0 - smoothstep(0.003, 0.022 + width, abs(cut - 0.048))) * detail
+            * smoothstep(0.39, 0.61, n.y + fleck * 0.36);
         float basin = 1.0 - smoothstep(0.34, 0.58, patch + fleck * 0.16);
         float wet = saturate(_IceWeather.y + _SurfaceWeather.x);
         float runoff = wet * groove;
         // Dissolution undercuts the beds. Break the calcite lip where runoff cuts through it.
-        float bed = g.height * 0.23 + patch * 0.72 + broad.g * 0.055;
+        float bed = g.height * 0.23 + patch * 0.72 + broad.g * 0.055 + (rib - 0.5) * 0.63;
         float footprint = fwidth(bed);
         float ledge = frac(bed) - 0.5;
         float exposure = wall * (1.0 - smoothstep(0.08, 0.35, footprint))
@@ -422,7 +421,8 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         float calcite = exposure * (1.0 - groove) * (1.0 - smoothstep(0.01, 0.06 + footprint, abs(ledge - 0.13)));
         half3 chalk = lerp(half3(0.23, 0.34, 0.39), half3(0.87, 0.81, 0.65), sunlit);
         half3 face = lerp(c, chalk, 0.52) * (1.0 - groove * 0.38 - runoff * 0.31);
-        face *= 1.0 - recess * (0.33 + wet * 0.16);
+        float cap = smoothstep(-0.09, 0.13, ledge) * (1.0 - smoothstep(0.22, 0.50, ledge));
+        face *= 1.0 + exposure * cap * half3(0.19, 0.12, 0.045) - recess * (0.38 + wet * 0.16);
         face += half3(0.34, 0.32, 0.25) * (rim + calcite);
         face += half3(0.23, 0.37, 0.41) * wet * grazing * (calcite + rim);
         half3 floorTint = lerp(_Mid.rgb * half3(0.48, 0.72, 0.69), chalk, 0.28 + sunlit * 0.48);

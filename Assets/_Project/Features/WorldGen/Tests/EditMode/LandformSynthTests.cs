@@ -10,10 +10,10 @@ namespace Cosmimera.WorldGen.Tests
     public sealed class LandformSynthTests
     {
         // Pinned digests at seed 12345, index 0. The synth is integer-only, so unlike RunPlanner's pins these must also
-        // hold on IL2CPP and other machines (ADR-0007 seaCount). V1 covers the twelve v1 kinds, which v2 must not
-        // change; V2 covers all kinds (LandformSynth.GeneratorVersion 2: twelve kinds added, Q-W18 / P3-24 b).
+        // hold on IL2CPP and other machines (ADR-0007 seaCount). V1 covers the twelve original kinds.
+        // V3 covers all kinds after weathering karst rims and slate scarps.
         private const ulong SnapshotSeed12345V1 = 15533561194335027287UL;
-        private const ulong SnapshotSeed12345V2 = 12616586232240399627UL;
+        private const ulong SnapshotSeed12345V3 = 9816642736589842951UL;
 
         private static readonly string[] V1Kinds =
         {
@@ -272,15 +272,17 @@ namespace Cosmimera.WorldGen.Tests
             Assert.That(centre, Is.GreaterThan(edge + 65535 / 3));
         }
 
-        [Test]
-        public void Same_inputs_give_identical_grids_and_index_or_seed_changes_them()
+        [TestCase("canyon")]
+        [TestCase("karst")]
+        [TestCase("slate_cliffs")]
+        public void Same_inputs_give_identical_grids_and_index_or_seed_changes_them(string kind)
         {
-            TemplateSource a = LandformSynth.Generate("canyon", 5UL, 2);
-            TemplateSource b = LandformSynth.Generate("canyon", 5UL, 2);
+            TemplateSource a = LandformSynth.Generate(kind, 5UL, 2);
+            TemplateSource b = LandformSynth.Generate(kind, 5UL, 2);
             CollectionAssert.AreEqual(a.Heights, b.Heights);
             CollectionAssert.AreEqual(a.Water, b.Water);
-            CollectionAssert.AreNotEqual(a.Heights, LandformSynth.Generate("canyon", 5UL, 3).Heights);
-            CollectionAssert.AreNotEqual(a.Heights, LandformSynth.Generate("canyon", 6UL, 2).Heights);
+            CollectionAssert.AreNotEqual(a.Heights, LandformSynth.Generate(kind, 5UL, 3).Heights);
+            CollectionAssert.AreNotEqual(a.Heights, LandformSynth.Generate(kind, 6UL, 2).Heights);
         }
 
         [Test]
@@ -296,10 +298,10 @@ namespace Cosmimera.WorldGen.Tests
         [Test]
         public void Snapshot_seed_12345_is_pinned()
         {
-            Assert.That(LandformSynth.GeneratorVersion, Is.EqualTo(2), "bump the pin with the version");
+            Assert.That(LandformSynth.GeneratorVersion, Is.EqualTo(3), "bump the pin with the version");
             Assert.That(Digest(V1Kinds), Is.EqualTo(SnapshotSeed12345V1), "v1 kinds must stay bit-identical");
             ulong h = Digest(LandformSynth.Kinds);
-            Assert.That(h, Is.EqualTo(SnapshotSeed12345V2), "actual " + h);
+            Assert.That(h, Is.EqualTo(SnapshotSeed12345V3), "actual " + h);
         }
 
         private static ulong Digest(IReadOnlyList<string> kinds)

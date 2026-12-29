@@ -24,7 +24,8 @@ namespace Cosmimera.WorldGen
         // v2 (2026-11-15, Q-W18 / P3-24 b / P3-28): twelve more kinds (the four table landforms that had no generator,
         //     four cold landforms, four bedrock landforms). The grids of the v1 kinds are bit-identical to v1; the
         //     version moves because the catalog TemplatePlanner draws from changed, so every planet's stamps did.
-        public const int GeneratorVersion = 2;
+        // v3: weather the karst shaft rims and slate scarps. No changes to water masks or v1 landforms.
+        public const int GeneratorVersion = 3;
 
         /// <summary>Grid edge length of every synthesized stamp.</summary>
         /// <remarks>
@@ -463,7 +464,8 @@ namespace Cosmimera.WorldGen
                     int h = Q(0.58) + Mul(Q(0.14), n1) + Mul(Q(0.05), n2);
                     h -= Mul(Q(0.10), Mounds(p.Salt ^ 0x2C1B3C6Du, px, py, 36, 60, 8, 8, 0, out _)); // doline funnels
                     // Tiankeng (天坑): a few great collapse shafts with sheer walls and flat floors.
-                    int pit = Mounds(p.Salt ^ 0x297A2D39u, px, py, 110, 65, 22, 16, 82, out _);
+                    int retreat = Smooth(Q(0.32), Q(0.68), n2);
+                    int pit = Mounds(p.Salt ^ 0x297A2D39u, px, py, 110, 65, 22, 16, 82, out _, retreat);
                     h = Lerp(h, Q(0.10) + Mul(Q(0.04), n2), pit);
                     if (pit == 0)
                     {
@@ -522,6 +524,9 @@ namespace Cosmimera.WorldGen
                     int phase = t % Period;
                     int saw = phase < 110 ? phase * One / 110 : One - Smooth(110, Period, phase);
                     int bed = Q(0.26) + (int)(Hash(p.Salt, t / Period, 21) % (uint)Q(0.22));
+                    // Weaker sections lose the uppermost slab, leaving the foot and the broad dip intact.
+                    int notch = Mul(Smooth(Q(0.66), One, saw), Smooth(Q(0.42), Q(0.70), n2));
+                    saw -= Mul(Q(0.20), notch);
                     return Q(0.10) + Mul(bed, saw) + Clamp(u + 255, 0, 510) * Q(0.18) / 510 + Mul(Q(0.07), n1)
                            + Mul(Q(0.03), n2);
                 }
@@ -583,9 +588,9 @@ namespace Cosmimera.WorldGen
 
         // Mask in [0, One] of round features sown one candidate per Worley cell (presentPct % present): One within
         // innerPct % of a feature's radius, falling to 0 at the radius (innerPct 0 = a cone). siteHash is the winning
-        // feature's hash, for per-feature variation.
+        // feature's hash, for per-feature variation. Karst retreat extends the rim by up to four half-cells.
         private static int Mounds(uint salt, int px, int py, int cell, uint presentPct, int minRadius, uint radiusSpan,
-            int innerPct, out uint siteHash)
+            int innerPct, out uint siteHash, int retreat = 0)
         {
             int gx = (px + 1024) / cell;
             int gy = (py + 1024) / cell;
@@ -608,6 +613,12 @@ namespace Cosmimera.WorldGen
                     int radius = minRadius + (int)((hsh >> 24) % radiusSpan);
                     int d = ISqrt((long)(px - ox) * (px - ox) + (long)(py - oy) * (py - oy));
                     int m = One - Smooth(radius * innerPct / 100, radius, d);
+                    if (retreat > 0 && d < radius + 4 && m < One)
+                    {
+                        // Reuse the same centre and distance so adjacent notches join without moving the floor.
+                        int eroded = One - Smooth(radius * innerPct / 100 + 2, radius + 4, d);
+                        m = Lerp(m, eroded, retreat);
+                    }
                     if (m > best)
                     {
                         best = m;

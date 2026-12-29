@@ -106,6 +106,16 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-68">
+  <header><a class="id" href="#VP-TERRAIN-68">VP-TERRAIN-68</a><span class="tag">天坑缺口與板岩崖頂</span></header>
+  <p>半徑 640 公尺，沿用 v2 的觀測點方向與朝向，鏡頭高度隨地表調整。比較礦物星天坑的溶蝕溝、崖緣缺口，以及晨昏星板岩的層理和輪廓。雲影、草木與角色會隨取樣時間移動。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-68/mineral-before.png"><img loading="lazy" src="roadmap/terrain-68/mineral-before.png" alt="礦物星種子 1・調整前">礦物星種子 1・調整前</a>
+    <a href="roadmap/terrain-68/mineral-after.png"><img loading="lazy" src="roadmap/terrain-68/mineral-after.png" alt="礦物星種子 1・調整後">礦物星種子 1・調整後</a>
+    <a href="roadmap/terrain-68/twilight-before.png"><img loading="lazy" src="roadmap/terrain-68/twilight-before.png" alt="晨昏星種子 2・調整前">晨昏星種子 2・調整前</a>
+    <a href="roadmap/terrain-68/twilight-after.png"><img loading="lazy" src="roadmap/terrain-68/twilight-after.png" alt="晨昏星種子 2・調整後">晨昏星種子 2・調整後</a>
+  </div>
+</article>
 <article id="VP-TERRAIN-67">
   <header><a class="id" href="#VP-TERRAIN-67">VP-TERRAIN-67</a><span class="tag">陡坡・岩面光影與岩層</span></header>
   <p>半徑 640 公尺，同種子、同鏡位。比較岩壁明暗交界是否仍有突兀切面，以及岩層在遠處是否清楚。雲影、草木與角色會隨取樣時間移動。</p>
@@ -652,6 +662,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-68':[
+    R('verdict','天坑與板岩的侵蝕輪廓',['保留第 68 輪','需調整','偏好調整前']),
+    T('picks','星球、位置與原因','例：晨昏星的崖頂缺口需要更深'),
+  ],
   'VP-TERRAIN-67':[
     R('verdict','陡坡岩面的光影與層次',['保留第 67 輪','需調整','偏好調整前']),
     T('picks','星球、位置與原因','例：礦物星右側岩壁的直紋仍太規律'),
