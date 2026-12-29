@@ -254,8 +254,14 @@ Shader "Cosmimera/ToonSky"
                 // Broad saddles carry the skyline. Reserve small fractures for exposed summits.
                 float shoulder = CosmiNoise(farP * 3.2);
                 float rock = abs(CosmiNoise(farP * 10.4) - 0.5);
-                float high = 0.015 + 0.194 * crest * crest + 0.039 * shoulder
-                    - (0.016 + 0.034 * smoothstep(0.48, 0.82, crest)) * rock;
+                // Lower the saddles and reserve a broken summit ridge for the tallest massifs.
+                float summit = smoothstep(0.63, 0.86, crest);
+                float high = 0.009 + 0.185 * crest * crest + 0.035 * shoulder
+                    + summit * (0.018 + 0.033 * smoothstep(0.34, 0.76, shoulder))
+                    - (0.013 + 0.043 * summit) * rock;
+                // Compress rare peaks before the upper bound of the parallax band.
+                float excess = max(0.0, high - 0.20);
+                high = min(high, 0.20) + excess / (1.0 + 28.0 * excess);
                 float low = -0.021 + 0.155 * spur - 0.028 * abs(CosmiNoise(nearP * 5.2) - 0.5);
                 float air = smoothstep(0.55, 0.94, ratio)
                           * (1.0 - saturate(_CosmiVolTint.a)) * _CosmiSkyHorizon.a;
@@ -263,11 +269,14 @@ Shader "Cosmimera/ToonSky"
                 // Sample across elevation as well as bearing so low clouds break up above the ridges.
                 UNITY_BRANCH if (farY > high - 0.002 && farY < 0.24 && _CosmiSunDisc.a * _CosmiCloud.x > 0.0)
                 {
-                    float3 cell = farP * 2.5 + up * (farY * 49.0) + CosmiCloudDrift();
-                    float vapor = CosmiNoise(cell);
+                    // Raise irregular turrets above a shared cloud base. Warp the edges with
+                    // drifting detail so a bank does not inherit the mountain silhouette.
+                    float3 cell = farP * 3.1 + up * (farY * 32.0) + CosmiCloudDrift();
                     float tuft = CosmiNoise(cell * 3.1);
-                    float bank = smoothstep(0.94, 1.10, vapor + 0.21 * (tuft - 0.5) + _CosmiCloud.x + 0.23 * (shoulder - 0.5) + 0.12 * rock)
-                               * smoothstep(0.08, 0.15, farY) * (1.0 - smoothstep(0.21, 0.24, farY));
+                    cell += (tuft - 0.5) * (up * 0.51 + side * 0.28);
+                    float vapor = CosmiNoise(cell);
+                    float bank = smoothstep(0.90, 1.035, vapor + 0.16 * (tuft - 0.5) + _CosmiCloud.x)
+                               * smoothstep(0.085, 0.14, farY) * (1.0 - smoothstep(0.21, 0.24, farY));
                     float glow = saturate(0.5 + 0.5 * dot(bearing, _CosmiSunDir.xyz));
                     // Density falls toward the lit edge, while overlapping lobes shade the base.
                     float cover = CosmiNoise(cell + up * 0.32 + side * dot(side, _CosmiSunDir.xyz) * 0.38);

@@ -34,6 +34,24 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(closed, Is.GreaterThan(5));
         }
 
+        [Test]
+        public void Grove_edges_open_below_taller_narrower_leaders()
+        {
+            float2 edge = ScatterField.GroveProfile(0f, 0f);
+            float2 core = ScatterField.GroveProfile(1f, 0f);
+            Assert.That(edge.x, Is.LessThan(core.x));
+            Assert.That(edge.y, Is.LessThan(core.y));
+            for (int i = 0; i <= 20; i++)
+            {
+                float density = i / 20f;
+                float2 ordinary = ScatterField.GroveProfile(density, 0f);
+                float2 leader = ScatterField.GroveProfile(density, 1f);
+                Assert.That(leader.x, Is.InRange(0.75f, ordinary.x));
+                Assert.That(leader.y, Is.GreaterThan(ordinary.y));
+                Assert.That(leader.y, Is.LessThan(1.25f));
+            }
+        }
+
         private static readonly PlanetConfig Planet = new PlanetConfig(640f, float3.zero);
         private static readonly float3 VillageAt = new float3(0, 1, 0);
         private static readonly float3 RuinAt = math.normalize(new float3(1, 1, 0));

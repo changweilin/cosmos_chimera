@@ -832,10 +832,10 @@ namespace Cosmimera.Bootstrap.Demo
                     AssetOverrideTable.AnyHint, 0, hash, out AssetOverrideEntry ov) &&
                 ov.prefab != null)
             {
-                float heightJitter = item.Shape == ScatterShape.Tree
-                    ? 1f
-                    : 0.90f + (((hash >> 16) & 0xFFu) / 255f) * 0.22f;
-                GameObject model = AssetOverrideTable.InstantiateVisual(ov, parent, "Model", size * heightJitter,
+                float visualHeight = item.Shape == ScatterShape.Tree
+                    ? VisualTreeScale(item).y
+                    : size * (0.90f + (((hash >> 16) & 0xFFu) / 255f) * 0.22f);
+                GameObject model = AssetOverrideTable.InstantiateVisual(ov, parent, "Model", visualHeight,
                     MaxOverrideRadiusM(item.Shape, size));
                 ApplyDeterministicTilt(parent, model.transform, item.Shape);
                 return;
@@ -846,8 +846,7 @@ namespace Cosmimera.Bootstrap.Demo
             Vector3 scale;
             if (item.Shape == ScatterShape.Tree)
             {
-                float visualGirth = VisualGirth(item);
-                scale = new Vector3(size * visualGirth, size, size * visualGirth);
+                scale = VisualTreeScale(item);
             }
             else
             {
@@ -1080,14 +1079,31 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal static float GroveDensity(float3 direction) => ScatterBiomes.GroveDensity(direction);
 
-        internal static float VisualGirth(in ScatterItem item)
+        // Let the grove read as a mass across both LODs, with occasional standards above its edge.
+        internal static float2 GroveProfile(float density, float roll)
         {
-            float girth = 0.9f + ((Hash(item.CellKey) >> 8) & 0xFF) / 255f * 0.24f;
-            if (item.Shape != ScatterShape.Tree || item.Health <= 0) return girth;
-            float density = GroveDensity(item.Direction);
-            // Vary crown spread most where neighbours compete, keeping the same profile across LOD swaps.
-            girth += (girth - 1.02f) * density * 0.72f;
-            return girth * TreeVisualGirthFactor(item.Age, item.Health) * math.lerp(0.94f, 1.95f, density);
+            float core = math.smoothstep(0.28f, 0.92f, density);
+            float leader = math.smoothstep(0.78f, 0.96f, roll);
+            float width = math.lerp(0.87f, 2.04f, core) * (1f - 0.09f * leader);
+            float height = math.lerp(0.83f, 1.09f, core) + leader * math.lerp(0.26f, 0.12f, core);
+            return new float2(width, height);
+        }
+
+        internal static Vector3 VisualTreeScale(in ScatterItem item)
+        {
+            uint hash = Hash(item.CellKey);
+            float girth = 0.9f + ((hash >> 8) & 0xFF) / 255f * 0.24f;
+            float height = item.SizeM;
+            if (item.Health > 0)
+            {
+                float density = GroveDensity(item.Direction);
+                float2 profile = GroveProfile(density, ((hash >> 16) & 0xFF) / 255f);
+                girth += (girth - 1.02f) * density * 0.72f;
+                girth *= TreeVisualGirthFactor(item.Age, item.Health) * profile.x;
+                height *= profile.y;
+            }
+            float width = item.SizeM * girth;
+            return new Vector3(width, height, width);
         }
 
         // SplitMix64 finaliser: neighbouring cell keys must not pick neighbouring variants.
@@ -1328,7 +1344,8 @@ namespace Cosmimera.Bootstrap.Demo
         internal ScatterPlanner PlannerForTests => _planner;
         internal float3 LastFocusForTests => _lastFocus;
 
-        internal void CopyLiveItemsForTests(List<(long key, float3 pos, ScatterShape shape, float size)> dst)
+        internal void CopyLiveItemsForTests(List<(long key, float3 pos, ScatterShape shape, float size)> dst,
+            bool useModelScale = false)
         {
             dst.Clear();
             foreach (var pair in _live)
@@ -1337,7 +1354,9 @@ namespace Cosmimera.Bootstrap.Demo
                 if (_planner.TryGetItem(pair.Key, out ScatterItem item))
                 {
                     float3 world = _config.ToWorld(item.Direction, item.AltitudeM - 0.1f);
-                    dst.Add((pair.Key, world, item.Shape, item.SizeM));
+                    float size = useModelScale && item.Shape == ScatterShape.Tree
+                        ? pair.Value[0].transform.Find("Model").localScale.y : item.SizeM;
+                    dst.Add((pair.Key, world, item.Shape, size));
                 }
             }
         }

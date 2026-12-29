@@ -343,16 +343,15 @@ namespace Cosmimera.Bootstrap.Demo
 
                     // PA-24: Deterministic high-low staggered skyline rhythm (uniform scale).
                     uint h = HashCellKey(key);
-                    float rhythmScale = SkylineRhythmScale(h);
-                    bool tree = item.Shape == ScatterShape.Tree;
-                    float scaledSize = tree ? item.SizeM : item.SizeM * rhythmScale;
-                    float width = tree ? item.SizeM * ScatterField.VisualGirth(item) : scaledSize;
+                    Vector3 scale = item.Shape == ScatterShape.Tree
+                        ? ScatterField.VisualTreeScale(item)
+                        : Vector3.one * (item.SizeM * SkylineRhythmScale(h));
 
                     // V20: Keep authored planet palette colours intact so CosmiAtmosphere applies unified live sky fog.
                     int startVert = _vertices.Count;
                     FarSceneryMeshes.Append(shape, _vertices, _normals, _colors, _anchors, _triangles,
-                        new Vector3(world.x, world.y, world.z), rotation, new Vector3(width, scaledSize, width), body, accent, top, h);
-                    BakeNeutralRidgeValue(startVert, _vertices.Count, world, frame, scaledSize, FarSceneryMeshes.CrownPaint(shape));
+                        new Vector3(world.x, world.y, world.z), rotation, scale, body, accent, top, h);
+                    BakeNeutralRidgeValue(startVert, _vertices.Count, world, frame, scale.y, FarSceneryMeshes.CrownPaint(shape));
                     var maskUv = new Vector2((i + 0.5f) / n, (face * n + j + 0.5f) / (6f * n));
                     for (int v = startVert; v < _vertices.Count; v++) _slots.Add(maskUv);
                     if (_field.HasNearModel(key) && _maskPixels[key] == 0)
@@ -361,7 +360,7 @@ namespace Cosmimera.Bootstrap.Demo
                         _maskDirty = true;
                     }
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
-                    tile.ItemsForTests.Add((key, world, scaledSize, shape));
+                    tile.ItemsForTests.Add((key, world, scale.y, shape));
 #endif
                 }
             }

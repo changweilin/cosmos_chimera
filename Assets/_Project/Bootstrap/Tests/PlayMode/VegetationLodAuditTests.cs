@@ -356,7 +356,7 @@ namespace Cosmimera.Bootstrap.Tests
                         rep.peakNearCameraFocusMismatch = math.max(rep.peakNearCameraFocusMismatch, nearMismatch);
                         rep.peakBaseCameraFocusMismatch = math.max(rep.peakBaseCameraFocusMismatch, baseMismatch);
 
-                        scatter.CopyLiveItemsForTests(liveBuf);
+                        scatter.CopyLiveItemsForTests(liveBuf, useModelScale: true);
                         far.CopyBuiltTileItemsForTests(farBuf);
                         liveMap.Clear();
                         farMap.Clear();
