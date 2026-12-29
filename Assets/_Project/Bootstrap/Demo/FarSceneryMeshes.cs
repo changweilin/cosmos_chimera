@@ -173,7 +173,10 @@ namespace Cosmimera.Bootstrap.Demo
                 var set = new Template[allVariants[0].Length];
                 for (int s = 0; s < set.Length; s++)
                 {
-                    set[s] = PerturbTemplate(allVariants[0][s], (FarShape)s, v);
+                    var shape = (FarShape)s;
+                    Template source = shape is FarShape.Broadleaf or FarShape.Umbrella
+                        ? BranchedCrown(shape, v) : allVariants[0][s];
+                    set[s] = PerturbTemplate(source, shape, v);
                 }
                 allVariants[v] = set;
             }
@@ -194,6 +197,11 @@ namespace Cosmimera.Bootstrap.Demo
             float sy = 0.94f + 0.06f * Mathf.Sin(seedA * 1.7f);
             float invX = 1f / sx, invY = 1f / sy, invZ = 1f / sz;
             bool bareOrSnag = shape is FarShape.Snag or FarShape.BareBroadleaf or FarShape.BareBirch or FarShape.BareWillow;
+            bool willow = shape is FarShape.Willow or FarShape.BareWillow;
+            // A full crown needs less shear to keep its shoulder highlights continuous.
+            float sweep = shape == FarShape.BareWillow ? 0.27f : 0.10f;
+            float sweepX = sweep * Mathf.Cos(seedA);
+            float sweepZ = sweep * Mathf.Sin(seedA);
 
             for (int i = 0; i < src.Positions.Count; i++)
             {
@@ -228,11 +236,54 @@ namespace Cosmimera.Bootstrap.Demo
                     p.y *= 0.96f + 0.04f * Mathf.Cos(seedA * 1.4f);
                 }
 
+                if (willow)
+                {
+                    // Tilt the arch and stretch its raised side, keeping the trunk base fixed.
+                    float stretch = 1f + p.x * sweepX + p.z * sweepZ;
+                    // Inverse transpose of the stretch followed by the horizontal shear.
+                    n.y /= stretch;
+                    n.x -= sweepX * p.y * n.y;
+                    n.z -= sweepZ * p.y * n.y;
+                    p.y *= stretch;
+                    p.x += sweepX * p.y;
+                    p.z += sweepZ * p.y;
+                    n.y -= sweepX * n.x + sweepZ * n.z;
+                    n.Normalize();
+                }
                 dst.Positions.Add(p);
                 dst.Normals.Add(n);
             }
 
             return dst;
+        }
+
+        // Keep the three lobes in paint order, but change which boughs share the skyline.
+        private static Template BranchedCrown(FarShape shape, int variant)
+        {
+            bool umbrella = shape == FarShape.Umbrella;
+            var tree = new Template();
+            Prism(tree, 0.075f, umbrella ? 0.05f : 0.047f, 0f, umbrella ? 0.8f : 0.58f, 0, sides: 3);
+            float lift = umbrella ? 0.15f : 0f;
+            switch (variant)
+            {
+                case 1: // Twin leaders with a low rear bough.
+                    CrownLobe(tree, 0.167f, -0.041f, 0.208f, 0.39f + lift, 1f, 0.61f);
+                    CrownLobe(tree, -0.169f, 0.026f, 0.217f, 0.37f + lift, 0.967f, 2.4f);
+                    CrownLobe(tree, -0.031f, -0.145f, 0.19f, 0.29f + lift, 0.68f + lift, 4.1f);
+                    break;
+                case 2: // A narrow leader above two staggered shoulders.
+                    CrownLobe(tree, -0.035f, 0.048f, 0.193f, 0.41f + lift, 1f, 1.13f);
+                    CrownLobe(tree, 0.148f, -0.065f, 0.178f, 0.31f + lift, 0.735f + lift, 3.1f);
+                    CrownLobe(tree, -0.122f, -0.109f, 0.182f, 0.21f + lift, 0.556f + lift, 5.2f);
+                    break;
+                default: // Windswept crown with an extended trailing limb.
+                    CrownLobe(tree, 0.115f, 0.032f, 0.236f, 0.43f + lift, 1f, 0.83f);
+                    CrownLobe(tree, -0.063f, -0.147f, 0.228f, 0.38f + lift, 0.89f, 1.56f);
+                    CrownLobe(tree, 0.256f, 0.131f, 0.211f, 0.31f + lift, 0.71f + lift, 3.8f);
+                    break;
+            }
+            FitCrown(tree, umbrella ? 1.21f : 1.30f, 1f);
+            return tree;
         }
 
         private static Template[] BuildTemplates()

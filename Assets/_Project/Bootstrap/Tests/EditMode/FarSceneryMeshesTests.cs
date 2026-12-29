@@ -90,6 +90,30 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [TestCase(FarShape.Broadleaf)]
+        [TestCase(FarShape.Umbrella)]
+        public void Crown_variants_change_relative_peak_heights_at_fixed_mesh_cost(FarShape shape)
+        {
+            var profiles = new HashSet<int>();
+            for (uint variant = 0; variant < 4; variant++)
+            {
+                var vertices = new List<Vector3>();
+                var normals = new List<Vector3>();
+                var indices = new List<int>();
+                FarSceneryMeshes.Append(shape, vertices, normals, new List<Color32>(), new List<Vector3>(),
+                    indices, Vector3.zero, Quaternion.identity, Vector3.one, Color.green, Color.red, Color.blue, variant);
+                Assert.That(vertices.Count, Is.EqualTo(FarSceneryMeshes.VertexCount(shape)));
+                Assert.That(indices.Count, Is.LessThanOrEqualTo(60 * 3));
+                var peaks = new List<float>();
+                for (int i = 0; i < vertices.Count; i++)
+                    if (normals[i].y > 0.99f) peaks.Add(vertices[i].y);
+                Assert.That(peaks.Count, Is.EqualTo(3));
+                peaks.Sort();
+                profiles.Add(Mathf.RoundToInt(20f * peaks[1] / peaks[2]));
+            }
+            Assert.That(profiles.Count, Is.GreaterThanOrEqualTo(3));
+        }
+
+        [TestCase(FarShape.Broadleaf)]
         [TestCase(FarShape.Birch)]
         public void Far_canopy_has_a_lower_bough_opposite_the_leader(FarShape shape)
         {

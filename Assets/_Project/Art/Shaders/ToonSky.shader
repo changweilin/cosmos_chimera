@@ -199,7 +199,10 @@ Shader "Cosmimera/ToonSky"
                 float shelter = smoothstep(0.02, 0.19, rise - 0.09 * saturate(dot(up, _CosmiSunDir.xyz)));
                 float fold = CosmiNoise(p * 6.5 + (side * (grade * 2.8 + 0.48) - up * 0.8) * (below * 34.0));
                 // Fractures follow the slope, while tilted beds cut across adjoining gullies.
-                float joint = CosmiNoise(p * 29.0 + (up - side * grade) * (elevation * 54.0));
+                // Fan the buttresses out from the crest instead of extruding vertical stripes.
+                float3 fallLine = side * (grade * 5.0 + (centre - 0.5) * 1.6) - up * 0.62;
+                float joint = CosmiNoise(p * 19.0 + fallLine * (below * 92.0));
+                float spurFace = smoothstep(0.32, 0.64, fold + grade * lateral);
                 // Keep the beds continuous across gullies. Faults displace the thinner ledges locally.
                 float strata = elevation * 93.0 + grade * 6.4 + centre * 2.8 + joint * 0.46 + fold * 0.74;
                 float bed = CosmiNoise(p * 3.4 + up * strata);
@@ -216,12 +219,14 @@ Shader "Cosmimera/ToonSky"
                 // Keep a broad shadow under each tilted bed, even where the smaller ribs face the sun.
                 float undercut = (1.0 - smoothstep(0.32, 0.57, bed)) * smoothstep(0.26, 0.64, below * 18.0);
                 float sun = face * (0.012 + 0.052 * rib + 0.04 * slab + 0.092 * shelf * slab);
+                sun *= 0.39 + 0.78 * spurFace;
                 sun += 0.065 * shelf * smoothstep(0.49, 0.72, ledge) * saturate(light + 0.35);
                 sun *= (1.0 - 0.76 * shelter) * (0.82 + 0.44 * saturate(light));
                 float recess = (1.15 * hollow + 0.85 * shelter) * smoothstep(0.0, 0.026, below);
                 recess += (1.0 - shelf) * (0.32 + 0.86 * smoothstep(0.46, 0.72, 1.0 - ledge))
                     * smoothstep(0.003, 0.024, below);
                 recess += (1.0 - face) * (0.34 + 0.52 * saturate(abs(grade) * 5.0));
+                recess += (1.0 - spurFace) * (0.48 + 0.84 * (1.0 - slab));
                 return (sun * _CosmiSunDisc.rgb * half3(1.0, 0.91, 0.76)
                         - (1.0 - rib + seam + recess + undercut * 1.45)
                         * half3(0.083, 0.071, 0.046) * _CosmiSunDisc.a) * wash;
@@ -258,12 +263,18 @@ Shader "Cosmimera/ToonSky"
                 // Sample across elevation as well as bearing so low clouds break up above the ridges.
                 UNITY_BRANCH if (farY > high - 0.002 && farY < 0.24 && _CosmiSunDisc.a * _CosmiCloud.x > 0.0)
                 {
-                    float vapor = CosmiNoise(farP * 2.5 + up * (farY * 49.0) + CosmiCloudDrift());
-                    float bank = smoothstep(0.91, 1.14, vapor + _CosmiCloud.x + 0.23 * (shoulder - 0.5) + 0.12 * rock)
+                    float3 cell = farP * 2.5 + up * (farY * 49.0) + CosmiCloudDrift();
+                    float vapor = CosmiNoise(cell);
+                    float tuft = CosmiNoise(cell * 3.1);
+                    float bank = smoothstep(0.94, 1.10, vapor + 0.21 * (tuft - 0.5) + _CosmiCloud.x + 0.23 * (shoulder - 0.5) + 0.12 * rock)
                                * smoothstep(0.08, 0.15, farY) * (1.0 - smoothstep(0.21, 0.24, farY));
                     float glow = saturate(0.5 + 0.5 * dot(bearing, _CosmiSunDir.xyz));
-                    half3 pearl = horizon + _CosmiSunDisc.rgb * (0.04 + 0.13 * glow);
-                    sky = lerp(sky, pearl, bank * air * _CosmiSunDisc.a * min(0.68, 2.0 * _CosmiCloud.x));
+                    // Density falls toward the lit edge, while overlapping lobes shade the base.
+                    float cover = CosmiNoise(cell + up * 0.32 + side * dot(side, _CosmiSunDir.xyz) * 0.38);
+                    float light = smoothstep(-0.12, 0.19, vapor - cover + (tuft - 0.5) * 0.24);
+                    half3 pearl = horizon + _CosmiSunDisc.rgb * (0.09 + 0.15 * glow);
+                    half3 bankColor = lerp(horizon * half3(0.58, 0.69, 0.84), pearl, light);
+                    sky = lerp(sky, bankColor, bank * air * _CosmiSunDisc.a * min(0.88, 2.8 * _CosmiCloud.x));
                 }
                 half3 blue = horizon * half3(0.31, 0.48, 0.72);
                 float farMask = smoothstep(-0.08, 0.015, farY) * smoothstep(-0.0014, 0.0014, high - farY);
