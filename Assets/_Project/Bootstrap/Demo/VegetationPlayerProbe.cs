@@ -380,6 +380,8 @@ namespace Cosmimera.Bootstrap.Demo
                 string loading = turf ? $"Grass loading {route.name} frames={turf.BuildFrames} totalMs={turf.BuildTotalMs:F3} peakMs={turf.BuildPeakMs:F3} flowers={turf.FlowerCount} cover={turf.CoverCount}" : null;
                 var scatter = session.ScatterFieldForTests;
                 var meshBuilds = new bool[samples];
+                var glideTrace = route.glide && System.Environment.GetEnvironmentVariable("COSMI_GPU_TRACE") == "1"
+                    ? new (GpuTraceSample dwm, FrameTiming timing, bool focused)[samples] : null;
 #endif
                 var character = session.ProbeRig.Character;
                 var animator = character.GetComponentInChildren<Animator>();
@@ -475,6 +477,9 @@ namespace Cosmimera.Bootstrap.Demo
                 bool validCounter = previous > check;
                 int prevGc0 = System.GC.CollectionCount(0);
                 long prevHeap = System.GC.GetTotalMemory(false);
+#if COSMI_PERF
+                int firstFrame = Time.frameCount;
+#endif
                 for (int i = 0; i < samples; i++)
                 {
                     FrameTimingManager.CaptureFrameTimings();
@@ -523,7 +528,18 @@ namespace Cosmimera.Bootstrap.Demo
                         cpuMs[i] = timings[0].cpuFrameTime;
                         gpuMs[i] = timings[0].gpuFrameTime;
                         presentWaitMs[i] = timings[0].cpuMainThreadPresentWaitTime;
+#if COSMI_PERF
+                        if (glideTrace != null) glideTrace[i].timing = timings[0];
+#endif
                     }
+#if COSMI_PERF
+                    if (glideTrace != null)
+                    {
+                        glideTrace[i].focused = Application.isFocused;
+                        glideTrace[i].dwm.QpcNow = System.Diagnostics.Stopwatch.GetTimestamp();
+                        CaptureDwmTiming(ref glideTrace[i].dwm);
+                    }
+#endif
                     devProf.Record(i);
                 }
                 RenderPipelineManager.beginCameraRendering -= CountBegin;
@@ -547,8 +563,25 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 File.WriteAllText("frames.csv", csv.ToString());
 #if COSMI_PERF
+                if (scatter)
+                {
+                    var builds = new StringBuilder("frame,shape,variant,ms\n");
+                    foreach (var build in scatter.MeshTimings)
+                        builds.AppendLine(System.FormattableString.Invariant($"{build.frame - firstFrame},{build.shape},{build.variant},{build.ms:F3}"));
+                    File.WriteAllText(route.name + "-meshes.csv", builds.ToString());
+                }
                 if (loading != null)
                     Debug.Log($"{loading} endFrames={turf.BuildFrames} endTotalMs={turf.BuildTotalMs:F3} endFlowers={turf.FlowerCount} endCover={turf.CoverCount}");
+                if (glideTrace != null)
+                {
+                    var trace = new StringBuilder("frame,focused,qpcNow,qpcFreq,vblank,period,refresh,dropped,frameStart,presentCalled,complete,mainMs,renderThreadMs\n");
+                    for (int i = 0; i < samples; i++)
+                    {
+                        var (d, t, focused) = glideTrace[i];
+                        trace.AppendLine(System.FormattableString.Invariant($"{i},{focused},{d.QpcNow},{System.Diagnostics.Stopwatch.Frequency},{d.DwmQpcVBlank},{d.DwmQpcPeriod},{d.DwmRefresh},{d.DwmDropped},{t.frameStartTimestamp},{t.cpuTimePresentCalled},{t.cpuTimeFrameComplete},{t.cpuMainThreadFrameTime:F3},{t.cpuRenderThreadFrameTime:F3}"));
+                    }
+                    File.WriteAllText("glide-trace.csv", trace.ToString());
+                }
                 for (int i = 0; i < samples; i++)
                     if (ms[i] > 16.67f)
                         Debug.Log($"Slow frame {route.name} index={i} ms={ms[i]:F3} meshBuild={meshBuilds[i]}");

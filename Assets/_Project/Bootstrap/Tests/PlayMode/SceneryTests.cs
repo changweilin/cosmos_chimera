@@ -305,6 +305,19 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
+        public IEnumerator Landing_builds_near_grass_before_the_outer_disc_even_on_a_face_seam()
+        {
+            float3 up = math.normalize(new float3(1f, 0f, 1f));
+            var field = Grass(_ => 5f, null, 1f, up);
+            for (int i = 0; i < 5 && field.NearCount == 0; i++) yield return null;
+            Assert.That(field.NearCount, Is.Positive);
+            Assert.That(field.PendingBaseCellCountForTests, Is.Positive);
+            yield return Settle();
+            Assert.That(field.PendingNearCellCountForTests, Is.Zero);
+            Assert.That(field.PendingBaseCellCountForTests, Is.Zero);
+        }
+
+        [UnityTest]
         public IEnumerator Forest_colonies_replace_grass_and_barren_templates_stay_clear()
         {
             var up = new float3(0f, 0f, 1f);

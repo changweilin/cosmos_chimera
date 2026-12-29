@@ -55,6 +55,7 @@ namespace Cosmimera.WorldGen
         private readonly float3[] _roadCenters;
         private readonly float[] _roadReachM;
         private readonly int[] _roadFirst;
+        private readonly (int start, int end, float3 center, float reachM)[] _roadGroups;
         private readonly Segment[] _segments;
         private readonly Footprint[] _buildings;
         private readonly int[] _buildingSettlement;
@@ -112,10 +113,12 @@ namespace Cosmimera.WorldGen
             _roadReachM = new float[roads];
             _roadFirst = new int[roads + 1];
             var segments = new List<Segment>();
+            var groups = new List<(int, int, float3, float)>();
             for (int r = 0; r < roads; r++)
             {
                 RunRoad road = layout.Roads[r];
-                _roadFirst[r] = segments.Count;
+                _roadFirst[r] = groups.Count;
+                int firstSegment = segments.Count;
                 float3 sum = float3.zero;
                 foreach (float3 p in road.Points)
                 {
@@ -135,9 +138,24 @@ namespace Cosmimera.WorldGen
 
                 _roadCenters[r] = center;
                 _roadReachM[r] = reach + road.WidthM * 0.5f;
+                // A whole road can span a hemisphere. Reject short runs of segments before
+                // doing the exact chord test for every grass root inside that large cap.
+                const int groupSize = 12;
+                for (int start = firstSegment; start < segments.Count; start += groupSize)
+                {
+                    int end = math.min(start + groupSize, segments.Count);
+                    float3 mid = segments[(start + end) / 2].A;
+                    float radiusSq = math.distancesq(mid, segments[start].A);
+                    for (int s = start; s < end; s++)
+                        radiusSq = math.max(radiusSq, math.distancesq(mid, segments[s].B));
+                    // A ball enclosing the endpoints contains their chords. Pad for float rounding.
+                    float bound = (math.sqrt(radiusSq) + 16f * math.EPSILON) * _radius + road.WidthM * 0.5f;
+                    groups.Add((start, end, mid, bound));
+                }
             }
 
-            _roadFirst[roads] = segments.Count;
+            _roadFirst[roads] = groups.Count;
+            _roadGroups = groups.ToArray();
             _segments = segments.ToArray();
 
             _buildings = new Footprint[layout.Buildings.Count];
@@ -415,12 +433,15 @@ namespace Cosmimera.WorldGen
                     continue;
                 }
 
-                for (int s = _roadFirst[r]; s < _roadFirst[r + 1]; s++)
+                for (int g = _roadFirst[r]; g < _roadFirst[r + 1]; g++)
                 {
-                    Segment seg = _segments[s];
-                    if (DistanceToSegment(p, seg.A, seg.B) * _radius <= seg.HalfWidthM + marginM)
+                    var group = _roadGroups[g];
+                    if (math.distance(p, group.center) * _radius > group.reachM + marginM) continue;
+                    for (int s = group.start; s < group.end; s++)
                     {
-                        return true;
+                        Segment seg = _segments[s];
+                        if (DistanceToSegment(p, seg.A, seg.B) * _radius <= seg.HalfWidthM + marginM)
+                            return true;
                     }
                 }
             }

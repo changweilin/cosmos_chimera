@@ -617,6 +617,24 @@ namespace Cosmimera.Bootstrap.Demo
                 if (!_cells.ContainsKey(key)) _pendingBase.Add(key);
             }
 
+            // On landing the hash set spans the whole disc. Pop the inner cells first,
+            // using chord distance so a cube-face seam cannot split the near ring.
+            if (_pendingBase.Count > _cells.Count)
+            {
+                float3 focus = _config.ToDirection(_lastFocus);
+                float reach = (_nearFadeM + CellM) / _config.Radius;
+                int outer = 0;
+                for (int i = 0; i < _pendingBase.Count; i++)
+                {
+                    long key = _pendingBase[i];
+                    Corner(key, out CubeFace face, out float u, out float v, out float span);
+                    float3 centre = CubeSphere.FaceToDirection(face, u + span * 0.5f, v + span * 0.5f);
+                    if (math.distancesq(focus, centre) <= reach * reach) continue;
+                    _pendingBase[i] = _pendingBase[outer];
+                    _pendingBase[outer++] = key;
+                }
+            }
+
             _pendingNear.Clear();
             foreach (KeyValuePair<long, Cell> pair in _cells)
             {
@@ -636,7 +654,7 @@ namespace Cosmimera.Bootstrap.Demo
             int budget = filling ? CellsPerFrame : math.clamp((_pendingBase.Count + 1) / 2, 3, 7);
             int built = 0;
             _buildWatch.Restart();
-            while (built < budget && _pendingBase.Count > 0)
+            while (built < budget && _pendingBase.Count > 0 && (!filling || _pendingNear.Count < NearCellsPerFrame))
             {
                 int lastIdx = _pendingBase.Count - 1;
                 long key = _pendingBase[lastIdx];
@@ -1196,9 +1214,9 @@ namespace Cosmimera.Bootstrap.Demo
                 else if (kind == Cover.ShadeBush)
                 {
                     // V13: Low broad-leaved forest shade shrub with arched overlapping foliage fans.
-                    float rise = 0.16f + 0.16f * (i & 1);
-                    Vector3 tip = (axis * (0.41f - 0.4f * rise) + new Vector3(0f, rise, 0f)) * length;
-                    Leaf(Vector3.zero, tip, side * (0.095f * length), 0.105f * length, 0.62f);
+                    float rise = 0.15f + 0.26f * (i & 1) + 0.08f * phase;
+                    Vector3 tip = (axis * (0.45f - 0.42f * rise) + new Vector3(0f, rise, 0f)) * length;
+                    Leaf(Vector3.zero, tip, side * (0.095f * length), 0.105f * length, 0.46f + 0.64f * rise);
                 }
                 else if (kind == Cover.Clover)
                 {
@@ -1214,15 +1232,16 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 else if (kind == Cover.Fern)
                 {
-                    Vector3 tip = (axis * 0.31f + new Vector3(0, 0.23f, 0)) * length;
+                    Vector3 tip = (axis * 0.31f + new Vector3(0, 0.21f + 0.12f * phase, 0)) * length;
                     // Each joint is an actual spine vertex. Nonlinear wind would otherwise pull
                     // the pinnae off a stem interpolated only between its ends.
                     int spine = vertices.Count;
                     for (int j = 0; j <= 5; j++)
                     {
                         float t = j == 5 ? 1f : j * 0.19f;
-                        Point(tip * t, 0.74f);
-                        Point(tip * t + side * (0.014f - t * 0.01f), 0.4f);
+                        Vector3 joint = tip * t + new Vector3(0, 0.29f * length * t * (1f - t), 0);
+                        Point(joint, 0.74f);
+                        Point(joint + side * (0.014f - t * 0.01f), 0.4f);
                         if (j == 0) continue;
                         int v = spine + (j - 1) * 2;
                         indices.Add(v); indices.Add(v + 1); indices.Add(v + 2);
@@ -1230,7 +1249,7 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                     for (int j = 1; j <= 4; j++)
                     {
-                        Vector3 joint = tip * (j * 0.19f);
+                        Vector3 joint = vertices[spine + j * 2];
                         for (int sign = -1; sign <= 1; sign += 2)
                             Leaf(joint, joint + tip * 0.19f + side * (sign * (0.158f - j * 0.023f)),
                                 (axis - side * (sign * 0.4f)) * (0.036f - j * 0.003f), 0.016f, 0.44f, spine + j * 2);

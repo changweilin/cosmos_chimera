@@ -82,6 +82,9 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly System.Diagnostics.Stopwatch _drainWatch = new System.Diagnostics.Stopwatch();
         private bool _staleDestroyedThisFrame;
         internal int MeshBuildFrame { get; private set; } = -1;
+#if COSMI_PERF
+        internal readonly List<(int frame, SceneryArchetype shape, int variant, double ms)> MeshTimings = new(256);
+#endif
         internal int DeferBuildFrame { get; set; } = -1;
         // Metres of lean per metre of height in a full gust: a 6 m tree's crown travels ~0.4 m.
         private const float TreeSway = 0.06f;
@@ -484,6 +487,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly HashSet<long> _removed = new HashSet<long>();
         private readonly Dictionary<(Color, Color, Role, StoneFinish), Material> _materials = new();
         private readonly Dictionary<int, Mesh> _meshes = new Dictionary<int, Mesh>();
+        private SceneryMeshBank _bank;
         private static readonly int SeasonId = Shader.PropertyToID("_CosmiSeason");
         private bool _ownsSeasonGlobal;
         private bool _springLeaves;
@@ -546,6 +550,8 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(planner != null && focus != null && shader != null, "planner, focus and shader are required");
             Contract.Requires(season >= Season.Spring && season <= Season.Winter, "season must be defined");
             _config = config;
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+                if (root.TryGetComponent(out _bank)) break;
             _planner = planner;
             _floor?.Release();
             _floor = new ForestFloor(season);
@@ -1014,12 +1020,21 @@ namespace Cosmimera.Bootstrap.Demo
         private Mesh MeshForVariant(SceneryArchetype archetype, int variant, bool bare)
         {
             using var _ = MeshForMarker.Auto();
+            if (!bare && _bank)
+            {
+                Mesh baked = _bank.Lookup(archetype, variant);
+                if (baked) return baked;
+            }
             int id = MeshId(archetype, variant, bare);
             if (!_meshes.TryGetValue(id, out Mesh mesh))
             {
+#if COSMI_PERF
+                double start = Time.realtimeSinceStartupAsDouble;
+#endif
                 mesh = bare ? SceneryMeshes.BuildBare(archetype, variant) : SceneryMeshes.Build(archetype, variant, includeUnderstory: true);
                 _meshes[id] = mesh;
 #if COSMI_PERF
+                MeshTimings.Add((Time.frameCount, archetype, variant, (Time.realtimeSinceStartupAsDouble - start) * 1000));
                 bool skipWarm = System.Environment.GetEnvironmentVariable("COSMI_COLD") == "1";
 #else
                 bool skipWarm = false;

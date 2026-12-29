@@ -11,13 +11,16 @@ float2 LeafCoordinates(Attributes i)
 float CosmiLeafArch(Attributes i)
 {
     float t = saturate(LeafCoordinates(i).y - 1.0);
-    return t * (0.038 * (i.wind.y - 0.5) + 0.016 - 0.025 * t);
+    float phase = i.wind.y - 0.5;
+    // Branches lift together, then individual tips turn down towards the crown edge.
+    return t * (0.054 * phase + 0.027 - t * (0.038 + 0.012 * abs(phase)));
 }
 
 float LeafMargin(float2 leaf)
 {
     float t = leaf.y - 1.0;
-    float width = 4.0 * t * (1.0 - t) * (1.14 - 0.28 * t);
+    float width = 4.0 * t * (1.0 - t) * (1.17 - 0.38 * t);
+    width *= 1.0 - 0.14 * leaf.x * (t - 0.35);
     return leaf.y < 0.5 ? 1.0 : width - abs(leaf.x);
 }
 

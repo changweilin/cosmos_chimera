@@ -242,6 +242,12 @@ Shader "Cosmimera/ToonSky"
                 recess += rock * (1.0 - smoothstep(0.025, 0.105, abs(breakLine))) * (0.78 + fault);
                 sun += rock * smoothstep(0.02, 0.11, breakLine) * (1.0 - smoothstep(0.11, 0.22, breakLine))
                     * saturate(light + 0.25) * (0.07 + 0.10 * shelf);
+                // Offset broken beds on either side of a cleft. Keep the lip and its shadow paired.
+                float stepFace = ledge + 0.21 * (bed - 0.5) + 0.12 * smoothstep(-0.05, 0.05, breakLine);
+                float bench = rock * smoothstep(0.18, 0.58, fold) * (1.0 - fault);
+                float lip = smoothstep(0.48, 0.54, stepFace);
+                recess += bench * (1.0 - lip) * smoothstep(0.32, 0.46, stepFace) * 1.4;
+                sun += bench * lip * (1.0 - smoothstep(0.54, 0.66, stepFace)) * saturate(light + 0.32) * 0.21;
                 return (sun * _CosmiSunDisc.rgb * half3(1.0, 0.91, 0.76)
                         - (1.0 - rib + seam + recess + undercut * 1.45)
                         * half3(0.094, 0.078, 0.049) * _CosmiSunDisc.a) * wash;

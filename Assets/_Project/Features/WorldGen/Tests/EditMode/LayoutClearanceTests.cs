@@ -53,6 +53,32 @@ namespace Cosmimera.WorldGen.Tests
         }
 
         [Test]
+        public void Winding_road_groups_match_exhaustive_segments_at_turns_and_end_caps()
+        {
+            var points = new float3[39];
+            for (int i = 0; i < points.Length; i++)
+                points[i] = OnRoad(i * 0.03f, 7f * math.sin(i * 0.46f));
+            points[12] = points[11];
+            var road = new RunRoad(RoadClass.Main, 0, 1, 4f, points, new bool[points.Length]);
+            var layout = new RunLayout(new[] { road }, new RunSettlement[0], new RunBuilding[0]);
+            var clearance = new LayoutClearance(Planet, layout, 1.5f);
+            foreach (float margin in new[] { 0f, 1.5f, 6f })
+            for (int step = -6; step <= 82; step++)
+            for (int offset = -16; offset <= 16; offset++)
+            {
+                float3 p = math.normalize(OnRoad(step * 0.015f, offset));
+                float nearest = float.MaxValue;
+                for (int i = 1; i < points.Length; i++)
+                {
+                    float3 a = points[i - 1], ab = points[i] - a;
+                    float t = math.lengthsq(ab) == 0f ? 0f : math.saturate(math.dot(p - a, ab) / math.lengthsq(ab));
+                    nearest = math.min(nearest, math.distance(p, a + t * ab) * Radius);
+                }
+                Assert.That(clearance.IsOnRoad(OnRoad(step * 0.015f, offset), margin), Is.EqualTo(nearest <= 2f + margin));
+            }
+        }
+
+        [Test]
         public void Road_test_ignores_buildings_and_the_constructor_margin()
         {
             var c = new LayoutClearance(Planet, Layout(), 3f);

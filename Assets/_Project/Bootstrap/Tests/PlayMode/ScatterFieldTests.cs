@@ -538,6 +538,37 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(field.LiveCount, Is.EqualTo(before - 1), "a destroyed item never streams back");
         }
 
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator Baked_willow_survives_run_teardown_and_does_not_replace_winter_meshes()
+        {
+            var host = new GameObject("baked-canopy");
+            _roots.Add(host);
+            var bank = host.AddComponent<SceneryMeshBank>();
+            const SceneryArchetype willow = SceneryArchetype.Willow;
+            bank.Bake(willow);
+            try
+            {
+                var field = Field(640f, float3.zero, new float3(0, 0, 1));
+                var lookup = typeof(ScatterField).GetMethod("MeshForVariant", Private);
+                var foliage = bank.Lookup(willow, 6);
+                Assert.That(lookup.Invoke(field, new object[] { willow, 6, false }), Is.SameAs(foliage));
+                Assert.That(Get<Dictionary<int, Mesh>>(field, "_meshes"), Is.Empty);
+                var winter = (Mesh)lookup.Invoke(field, new object[] { willow, 6, true });
+                Assert.That(winter.subMeshCount, Is.EqualTo(1));
+                Object.Destroy(field.gameObject);
+                yield return null;
+                yield return null;
+                Assert.That(foliage != null, Is.True);
+                Assert.That(winter == null, Is.True);
+            }
+            finally
+            {
+                for (int i = 0; i < SceneryMeshes.VariantCount(willow); i++) Object.Destroy(bank.Lookup(willow, i));
+            }
+        }
+#endif
+
         [UnityTest]
         public IEnumerator Landing_canopy_warms_at_most_one_mesh_per_frame_without_spawning_extra_objects()
         {
