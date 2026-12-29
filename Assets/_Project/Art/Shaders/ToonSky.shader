@@ -227,9 +227,17 @@ Shader "Cosmimera/ToonSky"
                     * smoothstep(0.003, 0.024, below);
                 recess += (1.0 - face) * (0.34 + 0.52 * saturate(abs(grade) * 5.0));
                 recess += (1.0 - spurFace) * (0.48 + 0.84 * (1.0 - slab));
+                // Splinter the sunward edges of the same joint field that cuts the gullies.
+                // Use broad cool planes at the foot and reserve bright chips for exposed crests.
+                float split = joint + 0.22 * (ledge - 0.5) + 0.16 * (fold - 0.5);
+                float fault = smoothstep(0.36, 0.44, split) * (1.0 - smoothstep(0.44, 0.52, split));
+                float exposed = smoothstep(0.023, 0.13, elevation) * (1.0 - shelter);
+                float cap = smoothstep(0.56, 0.68, split) * smoothstep(0.42, 0.58, bed);
+                sun = sun * 0.76 + 0.13 * cap * exposed * saturate(light + 0.22);
+                recess += 0.84 * fault * (0.35 + 0.65 * rib) + 0.54 * (1.0 - slab) * (1.0 - shelf);
                 return (sun * _CosmiSunDisc.rgb * half3(1.0, 0.91, 0.76)
                         - (1.0 - rib + seam + recess + undercut * 1.45)
-                        * half3(0.083, 0.071, 0.046) * _CosmiSunDisc.a) * wash;
+                        * half3(0.094, 0.078, 0.049) * _CosmiSunDisc.a) * wash;
             }
 
             // The same tangent distance sets both the bearing shift and the drop when the eye rises.
@@ -290,7 +298,7 @@ Shader "Cosmimera/ToonSky"
                 float nearMask = smoothstep(-0.08, 0.015, nearY) * smoothstep(-0.001, 0.001, low - nearY);
                 UNITY_BRANCH if (farMask > 0.0 && air * nearMask < 1.0)
                 {
-                    half3 distant = lerp(horizon, blue, 0.36 + 0.26 * smoothstep(0.01, 0.12, farY));
+                    half3 distant = lerp(horizon, blue, 0.41 + 0.29 * smoothstep(0.01, 0.12, farY));
                     distant += RidgeLight(farP, side, up, bearing, high - farY, farY, rock);
                     // Anchor the mist to each range so it follows the rock through camera parallax.
                     float shelf = 0.048 + 0.045 * shoulder + 0.018 * crest;

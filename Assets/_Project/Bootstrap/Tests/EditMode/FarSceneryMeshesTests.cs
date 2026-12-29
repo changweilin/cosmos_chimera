@@ -10,6 +10,26 @@ namespace Cosmimera.Bootstrap.Tests
     // REQ: vision.md#美術投資 第 5 項 (P1-15) — far silhouettes are cheap, closed toward the viewer and sized like the item.
     public sealed class FarSceneryMeshesTests
     {
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Far_leaves_match_material_space_and_keep_spring_blossoms_local(bool linear)
+        {
+            var green = new Color(0.36f, 0.66f, 0.24f);
+            var pink = new Color(0.89f, 0.56f, 0.68f);
+            Color body = green, top = pink;
+            ScatterField.FarLeafColors(ref body, ref top, false, linear);
+            Assert.That(body, Is.EqualTo(linear ? green.linear : green));
+            Assert.That(top, Is.EqualTo(linear ? pink.linear : pink));
+
+            body = green;
+            top = pink;
+            ScatterField.FarLeafColors(ref body, ref top, true, linear);
+            Assert.That(body, Is.EqualTo(linear ? green.linear : green));
+            Assert.That(top.g, Is.GreaterThan(top.r));
+            Assert.That(top.r, Is.GreaterThan(body.r));
+            Assert.That(top.b, Is.LessThan(top.g));
+        }
+
         private static IEnumerable<FarShape> Shapes()
         {
             foreach (FarShape shape in Enum.GetValues(typeof(FarShape)))

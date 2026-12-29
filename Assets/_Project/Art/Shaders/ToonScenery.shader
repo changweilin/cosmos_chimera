@@ -61,7 +61,9 @@ Shader "Cosmimera/ToonScenery"
         // World position after wind. Shared by the lit and shadow passes so a swaying crown and its shadow move as one.
         float3 SceneryWorld(Attributes i)
         {
-            float3 ws = TransformObjectToWorld(i.positionOS.xyz);
+            float3 position = i.positionOS.xyz;
+            position.y += CosmiLeafArch(i);
+            float3 ws = TransformObjectToWorld(position);
             // A loaded near model owns the entire silhouette regardless of distance or camera angle.
             if (_FarFade.y > 0.0)
             {
@@ -260,9 +262,9 @@ Shader "Cosmimera/ToonScenery"
                         float cluster = 0.46 * mass + 0.54 * leaves;
                         float resolved = 1.0 - smoothstep(0.28, 0.89, footprint);
                         float edge = 1.0 - smoothstep(0.12, 0.57, abs(dot(n, view)));
-                        coverage *= AlphaClip(cluster + 0.5 - 0.39 * edge * resolved, 0.5);
+                        coverage *= AlphaClip(cluster + 0.5 - 0.45 * edge * resolved, 0.5);
                         float lightPatch = smoothstep(0.39, 0.61, cluster);
-                        albedo *= lerp(1.0, 0.69 + 0.56 * lightPatch, resolved);
+                        albedo *= lerp(1.0, 0.64 + 0.58 * lightPatch, resolved);
                     }
                 }
                 albedo *= lerp(0.93, 1.06, smoothstep(0.42, 0.58, patch));
@@ -389,6 +391,8 @@ Shader "Cosmimera/ToonScenery"
                         (wet * (glint * 0.48 + fresnel * fresnel * shelf * 0.16) + sparkle * half3(0.48, 0.72, 1.0));
                 }
                 float rim = smoothstep(0.62, 0.78, fresnel) * saturate(dot(n, light.direction) + 0.3);
+                // Broad proxy faces would otherwise turn the sky rim into a white cap.
+                if (_FarFade.y > 0.0 && i.color.a < 0.5) rim *= 0.22;
                 lit += _CosmiSkyHorizon.rgb * (rim * 0.18 * CosmiRimGain() * _CosmiSkyHorizon.a);
 
                 lit += CosmiPointLights(albedo, n, i.positionWS, i.positionCS, saturate(_Translucency * 3.0));

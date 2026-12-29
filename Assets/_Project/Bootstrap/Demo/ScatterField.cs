@@ -486,6 +486,8 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Dictionary<int, Mesh> _meshes = new Dictionary<int, Mesh>();
         private static readonly int SeasonId = Shader.PropertyToID("_CosmiSeason");
         private bool _ownsSeasonGlobal;
+        private bool _springLeaves;
+        private bool _linearColors;
         private float3 _lastFocus;
         private float _nextRefresh;
         private bool _configured;
@@ -553,6 +555,8 @@ namespace Cosmimera.Bootstrap.Demo
             Theme theme = planetTypeId != null && Themes.TryGetValue(planetTypeId, out Theme t) ? t : Themes["verdant_planet"];
             // V25: Seasonless worlds (lava, ice crystal, metal) preserve their authored palette regardless of season argument.
             bool hasSeasons = Seasons.ForPlanet(0, planetTypeId).HasValue;
+            _springLeaves = hasSeasons && season == Season.Spring;
+            _linearColors = QualitySettings.activeColorSpace == ColorSpace.Linear;
             if (hasSeasons)
             {
                 theme = theme.In(season, PlanetLook.SnowColor(planetTypeId));
@@ -717,6 +721,8 @@ namespace Cosmimera.Bootstrap.Demo
                 if (item.Shape == ScatterShape.Tree && look.RoleB == Role.Leaf) second = Ailing(second, item.Health);
                 body = second.Color;
                 top = second.Top;
+                if (look.RoleB == Role.Leaf)
+                    FarLeafColors(ref body, ref top, _springLeaves, _linearColors);
                 accent = item.Shape == ScatterShape.Tree && look.RoleA == Role.Bark && item.Health > 0
                     ? AgedBark(look.A, item.Age).Color : look.A.Color;
             }
@@ -728,6 +734,23 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             return true;
+        }
+
+        // Material Color properties decode sRGB on upload, but the distant mesh carries raw vertex colors.
+        internal static void FarLeafColors(ref Color body, ref Color top, bool spring, bool linear)
+        {
+            if (linear)
+            {
+                body = body.linear;
+                top = top.linear;
+            }
+
+            // Average the sparse bloom patches in CosmiLeafPaint below leaf resolution.
+            if (spring)
+            {
+                Color shoots = body * new Color(1.34f, 1.27f, 0.78f);
+                top = Color.Lerp(shoots, top, 0.18f);
+            }
         }
 
         /// <summary>Spawns the item of one cell, or none.</summary>

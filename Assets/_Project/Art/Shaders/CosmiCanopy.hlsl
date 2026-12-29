@@ -7,6 +7,13 @@ float2 LeafCoordinates(Attributes i)
     return _Translucency > 0.001 && _FarFade.y < 0.5 && i.leaf.y >= 1.0 ? i.leaf : 0.0;
 }
 
+// Each shoot shares one phase. Pin the stem and let the tip droop past the arch.
+float CosmiLeafArch(Attributes i)
+{
+    float t = saturate(LeafCoordinates(i).y - 1.0);
+    return t * (0.038 * (i.wind.y - 0.5) + 0.016 - 0.025 * t);
+}
+
 float LeafMargin(float2 leaf)
 {
     float t = leaf.y - 1.0;
