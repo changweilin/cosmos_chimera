@@ -458,6 +458,7 @@ namespace Cosmimera.Bootstrap.Demo
                 case "gear": domain = AssetDomain.Gear; return true;
                 case "crops": domain = AssetDomain.Crops; return true;
                 case "settlements": domain = AssetDomain.Settlements; return true;
+                case "vehicles": domain = AssetDomain.Vehicles; return true;
                 default: domain = default; return false;
             }
         }

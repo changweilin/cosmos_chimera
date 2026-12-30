@@ -29,5 +29,31 @@
                 _index = (int)(((_index + (long)delta) % _count + _count) % _count);
             }
         }
+
+        /// <summary>Moves the focus on a 2D grid with row and column wraparound.</summary>
+        /// <remarks>Pre: columns > 0. Post: focus moves by (dx, dy) within valid indices, or stays -1 when empty. Side effects: changes focus.</remarks>
+        public void MoveGrid(int dx, int dy, int columns)
+        {
+            Cosmimera.Core.Contracts.Contract.Requires(columns > 0, "columns must be positive");
+            if (_count <= 0)
+            {
+                return;
+            }
+
+            if (dx != 0)
+            {
+                Move(dx);
+            }
+
+            if (dy != 0)
+            {
+                int rows = (_count + columns - 1) / columns;
+                int row = _index / columns;
+                int col = _index % columns;
+                int nextRow = (int)((((long)row + dy) % rows + rows) % rows);
+                int candidate = nextRow * columns + col;
+                _index = candidate < _count ? candidate : _count - 1;
+            }
+        }
     }
 }

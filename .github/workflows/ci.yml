@@ -96,7 +96,7 @@ jobs:
       - name: Schema validation & Python tool tests
         run: |
           tools/validate-data
-          python -m pytest tools/tests -v
+          python -m pytest tools/tests tools/balance tools/worldgen -v
       - name: Audit catalog trilingual l10n & retired IDs
         run: |
           if [[ -d Data/_catalog ]]; then

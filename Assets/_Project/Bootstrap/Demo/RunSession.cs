@@ -1494,7 +1494,7 @@ namespace Cosmimera.Bootstrap.Demo
                     var propRoot = new GameObject("SettlementProps");
                     propRoot.transform.SetParent(transform, false);
                     _propView = propRoot.AddComponent<SettlementPropView>();
-                    _propView.Configure(config, _placedProps, surface.GroundAltitude, kit, fieldShader);
+                    _propView.Configure(config, _placedProps, surface.GroundAltitude, kit, fieldShader, setup.AssetOverrides, setup.PlanetType.Id);
                 }
                 if (_trainers != null)
                 {

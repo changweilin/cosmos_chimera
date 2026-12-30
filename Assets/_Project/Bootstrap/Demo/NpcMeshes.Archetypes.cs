@@ -27,6 +27,7 @@ namespace Cosmimera.Bootstrap.Demo
         Tech = 3,
         /// <summary>矯正官（配給矯正署 / Accretion Ration &amp; Correction）— 配給統制與秩序矯正。</summary>
         Enforcer = 4,
+        ChairGuard = 5,
     }
 
     /// <summary>Immutable archetype descriptor carried on <see cref="NpcSpec"/>; default == Civilian (zero behavior change).</summary>
@@ -130,6 +131,7 @@ namespace Cosmimera.Bootstrap.Demo
             0x3CF0FF, // Scout (監察員)
             0xB86BFF, // Tech (校訂員)
             0xFFD248, // Enforcer (矯正官)
+            0xBEACFF, // ChairGuard
         };
 
         /// <summary>All 60 AmateurBattler archetypes: 10 single-element + 45 dual-element + 5 omni-element (strictly 30M / 30F).</summary>
@@ -240,6 +242,16 @@ namespace Cosmimera.Bootstrap.Demo
             new NpcArchetypeEntry("blk_enforcer_thunder", NpcArchetypeKind.VillainGrunt, 7, -1, BlackHoleDept.Enforcer, NpcSex.Male),
             new NpcArchetypeEntry("blk_enforcer_light", NpcArchetypeKind.VillainGrunt, 8, -1, BlackHoleDept.Enforcer, NpcSex.Female),
             new NpcArchetypeEntry("blk_enforcer_shadow", NpcArchetypeKind.VillainGrunt, 9, -1, BlackHoleDept.Enforcer, NpcSex.Male),
+            new NpcArchetypeEntry("blk_sp_vanguard_horn", NpcArchetypeKind.VillainGrunt, 3, -1, BlackHoleDept.Vanguard, NpcSex.Male), // 鳴堡號手
+            new NpcArchetypeEntry("blk_sp_vanguard_ram", NpcArchetypeKind.VillainGrunt, 0, -1, BlackHoleDept.Vanguard, NpcSex.Female), // 破陣翼騎
+            new NpcArchetypeEntry("blk_sp_scout_echo", NpcArchetypeKind.VillainGrunt, 6, -1, BlackHoleDept.Scout, NpcSex.Male), // 回聲測向員
+            new NpcArchetypeEntry("blk_sp_scout_fin", NpcArchetypeKind.VillainGrunt, 1, -1, BlackHoleDept.Scout, NpcSex.Female), // 剪頻哨兵
+            new NpcArchetypeEntry("blk_sp_tech_chart", NpcArchetypeKind.VillainGrunt, 7, -1, BlackHoleDept.Tech, NpcSex.Male), // 星圖刪修師
+            new NpcArchetypeEntry("blk_sp_tech_scroll", NpcArchetypeKind.VillainGrunt, 2, -1, BlackHoleDept.Tech, NpcSex.Female), // 汞卷封存員
+            new NpcArchetypeEntry("blk_sp_enforcer_seal", NpcArchetypeKind.VillainGrunt, 4, -1, BlackHoleDept.Enforcer, NpcSex.Male), // 三衡壓印官
+            new NpcArchetypeEntry("blk_sp_enforcer_tide", NpcArchetypeKind.VillainGrunt, 9, -1, BlackHoleDept.Enforcer, NpcSex.Female), // 潮汐配重官
+            new NpcArchetypeEntry("blk_sp_chairguard_rook", NpcArchetypeKind.VillainGrunt, 9, -1, BlackHoleDept.ChairGuard, NpcSex.Male), // 王車禁衛
+            new NpcArchetypeEntry("blk_sp_chairguard_eclipse", NpcArchetypeKind.VillainGrunt, 5, -1, BlackHoleDept.ChairGuard, NpcSex.Female), // 蝕翼禁衛
         };
 
         /// <summary>Builds a deterministic multi-race <see cref="NpcSpec"/> for one of the 60 AmateurBattler archetypes.</summary>
@@ -265,7 +277,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Builds a deterministic multi-race <see cref="NpcSpec"/> for one of the 40 Black Hole Party VillainGrunt archetypes.</summary>
         public static NpcSpec SpecForVillainGrunt(int catalogIndex, ArchRegion region, ArchEra era, ulong seed)
         {
-            Contract.Requires(catalogIndex >= 0 && catalogIndex < VillainGruntCatalog.Length, "catalogIndex in [0, 39]");
+            Contract.Requires(catalogIndex >= 0 && catalogIndex < VillainGruntCatalog.Length, "catalogIndex in [0, 49]");
             return SpecForArchetypeEntry(VillainGruntCatalog[catalogIndex], 0, region, era, seed);
         }
 
@@ -382,6 +394,13 @@ namespace Cosmimera.Bootstrap.Demo
                 l.Hat = false;
                 l.Piece = false;
                 l.Cut = Cut.Coat;
+                if (a.ArchetypeId?.StartsWith("blk_sp_", StringComparison.Ordinal) == true)
+                {
+                    Color dye = SpecialistDye(a);
+                    l.Cloth = Color.Lerp(l.Cloth, dye, .40f);
+                    l.Cloth2 = dye;
+                    l.Glow = Color.Lerp(dye, elemGlow, .55f);
+                }
             }
         }
 
@@ -539,6 +558,18 @@ namespace Cosmimera.Bootstrap.Demo
         //   + 4 Department Silhouettes (Vanguard pauldrons+bandolier / Scout antenna+monocle / Tech core-pack+holo / Enforcer collar+gauntlets)
 
         private static void DrawVillainGruntKit(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, float fit)
+        {
+            BlackHoleDept spDept = spec.Archetype.Department;
+            if (spec.Archetype.ArchetypeId?.StartsWith("blk_sp_", StringComparison.Ordinal) == true &&
+                spDept != BlackHoleDept.None && (int)spDept <= 5)
+            {
+                DrawSpecialistKit(b, glow, spec, r, look, fit);
+                return;
+            }
+            DrawLegacyVillainGruntKit(b, glow, spec, r, look, fit);
+        }
+
+        private static void DrawLegacyVillainGruntKit(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, float fit)
         {
             float h = r.H, hr = r.HeadR;
             BlackHoleDept dept = spec.Archetype.Department;
@@ -761,6 +792,474 @@ namespace Cosmimera.Bootstrap.Demo
 
             b.Zone = ZoneDefault;
             glow.Zone = ZoneDefault;
+        }
+
+        /// <summary>Uniform choice among the ten specialists. A supplied bureau restricts the draw to its pair.</summary>
+        public static NpcSpec SpecForBlackHoleSpecialist(ArchRegion region, ArchEra era, ulong seed,
+            BlackHoleDept department = BlackHoleDept.None)
+        {
+            Contract.Requires((int)department <= 5, "Unknown bureau");
+            var draw = new Pcg32(seed, 0x42485350ul);
+            int slot = department == BlackHoleDept.None ? (int)draw.NextUInt(10u)
+                : 2 * ((int)department - 1) + (int)draw.NextUInt(2u);
+            return SpecForVillainGrunt(40 + slot, region, era, seed);
+        }
+
+        private static Color SpecialistDye(NpcArchetype a)
+        {
+            bool m = a.AssignedSex == NpcSex.Male;
+            switch (a.Department)
+            {
+                case BlackHoleDept.Vanguard: return Hex(m ? 0xBD3023 : 0xFC5330);
+                case BlackHoleDept.Scout: return Hex(m ? 0x116A78 : 0x0BB89A);
+                case BlackHoleDept.Tech: return Hex(m ? 0x6342BE : 0x3165DD);
+                case BlackHoleDept.Enforcer: return Hex(m ? 0xCF681D : 0xC72D68);
+                default: return Hex(m ? 0x461A68 : 0x9361DF);
+            }
+        }
+
+        // Offsets in thousandths of stature; milliradii for head-mounted parts.
+        private static void DrawSpecialistKit(Fig b, Fig glow, in NpcSpec spec, in Rig r, in Look look, float fit)
+        {
+            NpcArchetype a = spec.Archetype;
+            if (a.Department == BlackHoleDept.None || (int)a.Department > 5)
+            {
+                DrawLegacyVillainGruntKit(b, glow, spec, r, look, fit);
+                return;
+            }
+            int k = ((int)a.Department - 1) * 2 + (a.AssignedSex == NpcSex.Female ? 1 : 0);
+            float q = r.H * .001f, u = r.HeadR * .001f;
+            float3 head = r.Head, waist = r.Waist;
+            Color dye = SpecialistDye(a), dark = Hex(0x171526), steel = Hex(0x413953);
+            Color gold = Hex(0xFFBF43), brass = Hex(0xAF5622), pearl = Hex(0xFFF1CC);
+            Color light = look.Glow, shade = DressCoolFold(dye, .38f);
+            float3 V(float x, float y, float z) => new float3(x,y,z)*q;
+            float3 H(float x, float y, float z) => head + new float3(x,y,z)*u;
+            void Rod(float3 p, float3 t, float x, float y, Color c, Color d, int sides = 8)
+                => b.Tube(p,t,x*q,y*q,c,d,sides);
+            void Plate(float3 p, float3 t, float w, float depth, Color c)
+                => b.BevelSlab(p,t,w*q,depth*q,c,.26f);
+            void Orb(float3 p, float x, float y, float z, Color c)
+                => b.Ball(p,V(x,y,z),c,10,6);
+            void Jewel(float3 p, float x) => glow.Ball(p,V(x,x,x*.72f),light,8,4);
+            void Wheel(float3 p, float radius, float thick, Color c)
+                => DrawTiltedRing(b,p,radius*q,radius*q,thick*q,0f,c);
+            Ring Crown(float y, float x, float z, Color c, float shift = 0)
+                => new Ring(H(shift,y,0),x*u,z*u,c);
+            void Hat(params Ring[] levels) => b.Loft(levels,12,true,true);
+
+            b.Zone = glow.Zone = ZoneSpine;
+            float xw = r.TrunkX*fit, zw = r.TrunkZ*fit;
+            float drop, spread;
+            switch (k)
+            {
+                case 0: drop=128; spread=1.56f; break;
+                case 1: drop=77; spread=1.33f; break;
+                case 2: drop=208; spread=1.51f; break;
+                case 3: drop=62; spread=1.39f; break;
+                case 4: drop=295; spread=1.60f; break;
+                case 5: drop=213; spread=1.89f; break;
+                case 6: drop=96; spread=1.49f; break;
+                case 7: drop=141; spread=1.95f; break;
+                case 8: drop=242; spread=1.52f; break;
+                default: drop=112; spread=1.76f; break;
+            }
+            // Each hem, lapel and chest piece follows the wearer's trunk.
+            b.Loft(new[] {
+                new Ring(waist+V(0,-drop,0),spread*xw,1.48f*zw,dark),
+                new Ring(waist+V(0,12-drop,0),spread*xw,1.49f*zw,gold),
+                new Ring(waist+V(0,21-drop,0),(spread-.035f)*xw,1.47f*zw,shade),
+                new Ring(waist,xw*1.14f,zw*1.23f,k==8 ? dark : dye)
+            },12,true,true);
+            float3 crest = r.Chest+new float3(0,-28*q,zw*1.41f);
+            b.Hoop(waist,xw*1.18f,32*q,dark,zw*1.3f);
+            Orb(waist+new float3(0,0,zw*1.34f),35,23,13,gold);
+            for (int s=-1;s<=1;s+=2)
+            {
+                float3 sh = s<0 ? r.ShoulderL : r.ShoulderR;
+                float3 flank = sh + V(0,4,0);
+                float3 lapel = math.lerp(sh,r.Neck,.38f)+new float3(0,0,zw*1.04f);
+                if (k==7 || k==9)
+                {
+                    Plate(lapel,crest,64,25,k==9 ? pearl : dye);
+                    Rod(lapel+V(0,0,15),crest+V(0,0,14),8,6,gold,brass);
+                }
+                if (k==0)
+                {
+                    Orb(flank,111,87,106,dye);
+                    b.Hoop(flank,113*q,22*q,gold,107*q);
+                    Rod(flank,flank+V(s*115,82,0),51,4,brass,pearl,6);
+                }
+                if (k==1 || k==9)
+                {
+                    for (int i=0;i<(k==1?3:5);i++)
+                    {
+                        float3 tip=sh+V(s*(k==1?146-i*23:157-i*17), (k==1?90:192)-i*67,-65);
+                        Rod(sh+V(0,0,-48),tip,45,2,i%2==0?dye:dark,k==1?gold:pearl,5);
+                    }
+                    Orb(sh,58,44,61,gold);
+                }
+                if (k==2 || k==3)
+                {
+                    Rod(r.Neck,sh+V(s*29,-29,0),77,35,shade,dye);
+                    if (s<0)
+                    {
+                        float3 tail=sh+V(-221,k==2?-316:113,-48);
+                        Rod(sh,tail,49,12,dye,light,5);
+                        Rod(sh,tail+V(25,-70,-23),36,2,shade,dye,5);
+                    }
+                }
+                if (k==4 || k==5)
+                {
+                    float3 elbow=s<0?r.ElbowL:r.ElbowR;
+                    b.Zone=s<0?ZoneArmL:ZoneArmR;
+                    Rod(sh,elbow,52,k==4?98:73,dye,k==4?shade:pearl);
+                    Rod(math.lerp(sh,elbow,.84f),elbow,k==4?94:70,k==4?101:76,brass,gold);
+                    b.Zone=ZoneSpine;
+                    if (k==4)
+                    {
+                        for(int i=0;i<3;i++)
+                        {
+                            float3 page=sh+V(s*(58+i*44),185-i*51,-110);
+                            Plate(sh+V(0,-80,-100),page,49,32,i==1?dye:pearl);
+                            Plate(page-V(s*9,22,0),page,52,38,gold);
+                        }
+                    }
+                    else
+                    {
+                        float3 trail=waist+V(s*254,-331,-120);
+                        Rod(waist+V(s*82,0,-60),trail,56,4,dye,pearl,5);
+                    }
+                }
+                if (k==6 || k==8)
+                {
+                    float3 end=flank+V(s*72,0,0);
+                    Plate(flank-V(s*66,0,0),end, k==6?156:121,179,k==6?steel:gold);
+                    Plate(end-V(s*23,0,0),end+V(s*5,0,0),k==6?161:126,183,k==6?dye:brass);
+                    if(k==8)
+                        for(int j=-1;j<=1;j++)
+                        {
+                            float3 tooth=flank+V(j*45,40,0);
+                            Plate(tooth,tooth+V(0,j==0?37:72,0),36,93,gold);
+                        }
+                    else
+                        for(int j=-1;j<=1;j++) Orb(flank+V(j*39,0,90),11,11,8,gold);
+                }
+                if(k==7)
+                {
+                    Orb(sh,69,62,76,shade);
+                    Wheel(sh+V(0,0,61),41,9,gold);
+                    Jewel(sh+V(0,0,68),22);
+                }
+                if(k==4 || k==8 || k==0)
+                {
+                    float3 tab=waist+new float3(s*xw*.44f,-4*q,zw*1.36f);
+                    float3 hem=tab+V(s*25,-drop-34,22);
+                    Plate(tab,hem,76,14,k==4?pearl:k==8?dye:dark);
+                    Plate(hem,hem+V(0,17,0),78,17,gold);
+                }
+                b.Leg=s;
+                float3 ankle=s<0?r.AnkleL:r.AnkleR, knee=s<0?r.KneeL:r.KneeR;
+                float3 cuff=math.lerp(ankle,knee,k==3||k==1||k==9?.94f:.63f);
+                Rod(ankle,cuff,57,k==6?83:64,dark,k==8?brass:shade);
+                Rod(math.lerp(ankle,cuff,.86f),cuff,k==6?82:65,k==6?86:69,brass,gold);
+                b.Leg=0;
+            }
+            // Separate garment silhouettes above the belt, even without headgear.
+            if(k==0 || k==6)
+            {
+                for(int i=0;i<3;i++)
+                {
+                    float3 at=crest+V(0,27-i*42,-19);
+                    float3 edge=V(133-i*11,0,0);
+                    Plate(at-edge,at+edge,56,41,i==1?shade:k==0?dye:steel);
+                    Plate(at-edge-V(0,18,-19),at+edge-V(0,18,-19),11,9,gold);
+                }
+                crest+=V(0,0,22);
+            }
+            if(k==1 || k==3)
+            {
+                float3 from=r.ShoulderL+V(16,15,111), to=waist+V(113,9,127);
+                Plate(from,to,67,25,shade);
+                for(int i=1;i<6;i++)
+                {
+                    float3 stud=math.lerp(from,to,i*.16f)+V(0,0,18);
+                    Rod(stud-V(12,16,0),stud+V(12,16,0),8,8,brass,gold);
+                }
+                crest=from+V(20,-27,26);
+            }
+            if(k==2 || k==3)
+            {
+                Orb(r.Neck+V(0,-19,0),k==2?181:141,k==2?74:48,137,shade);
+                b.Hoop(r.Neck+V(0,-33,0),k==2?177*q:139*q,22*q,dye,137*q);
+                if(k==2)
+                {
+                    Orb(r.ShoulderL,85,68,89,dye);
+                    Orb(r.ShoulderR,85,68,89,dye);
+                    crest+=V(0,-16,0);
+                }
+            }
+            if(k==4 || k==5)
+            {
+                for(int j=-1;j<=1;j+=2)
+                {
+                    float3 collar=r.Neck+V(j*71,-10,102);
+                    Plate(collar,waist+V(-j*75,5,129+j*10),64,18,j<0?pearl:dye);
+                }
+                crest=waist+V(0,13,154);
+            }
+            if(k==7 || k==9)
+            {
+                for(int j=-1;j<=1;j+=2)
+                {
+                    float3 seam=waist+V(j*83,0,111);
+                    Plate(seam,crest+V(j*95,39,-18),55,25,k==7?shade:pearl);
+                    Rod(seam+V(0,0,14),crest+V(j*57,0,0),9,8,brass,gold);
+                    if(k==9)
+                    {
+                        float3 tail=waist+V(j*240,-383,-117);
+                        Rod(waist+V(j*63,10,-25),tail,83,5,dye,pearl,5);
+                        Rod(waist+V(j*101,0,-34),tail+V(j*39,74,0),48,3,shade,gold,5);
+                    }
+                }
+                if(k==7) b.Hoop(waist+V(0,36,0),xw*1.26f,52*q,shade,zw*1.37f);
+            }
+            if(k==8)
+            {
+                Plate(crest-V(0,95,0),crest+V(0,81,0),197,47,brass);
+                Plate(crest-V(0,86,-24),crest+V(0,65,24),171,17,dark);
+                crest+=V(0,0,32);
+            }
+            Orb(crest,49,49,20,dark);
+            DrawTiltedRing(b,crest+V(0,0,19),60*q,24*q,8*q,.43f,gold);
+            Jewel(crest+V(0,0,27),17);
+
+            b.Zone=glow.Zone=ZoneHead;
+            switch(k)
+            {
+                case 0: // Boar helm with tusks and central ridge
+                    Hat(Crown(246,1080,1090,dark),Crown(390,1160,1150,gold),Crown(825,932,954,dye),Crown(1090,360,407,shade));
+                    Rod(H(0,885,40),H(0,1460,-370),67,6,dye,gold,5);
+                    for(int s=-1;s<=1;s+=2)
+                    {
+                        float3 p=H(s*1230,299,420);
+                        Rod(H(s*881,395,400),p,51,37,brass,gold);
+                        Rod(p,H(s*1470,1010,244),37,3,gold,pearl);
+                    }
+                    break;
+                case 1: // Swept plume and open diadem
+                    Hat(Crown(300,1060,1080,gold),Crown(508,1070,1070,dye),Crown(638,992,1000,gold));
+                    Orb(H(0,918,-185),57,58,58,gold);
+                    Rod(H(0,990,-205),H(-790,1360,-390),63,85,dye,dye);
+                    Rod(H(-790,1360,-390),H(-1810,829,-405),85,3,dye,gold,6);
+                    for(int s=-1;s<=1;s+=2)
+                        Rod(H(0,350,1060),H(s*1200,864,466),30,2,gold,pearl,5);
+                    break;
+                case 2: // Deep hood, large receiver and monocle
+                    Hat(Crown(238,1160,1160,shade),Crown(527,1220,1220,dye),Crown(999,804,943,shade,-200),Crown(1375,81,80,dark,-685));
+                    Orb(H(-1090,26,0),62,75,67,dark);
+                    Wheel(H(-1140,80,340),59,10,gold);
+                    Wheel(H(-370,66,991),46,10,gold);
+                    Jewel(H(-370,66,980),34);
+                    Rod(H(-1180,230,0),H(-1530,1309,0),12,5,gold,pearl);
+                    Jewel(H(-1530,1309,0),18);
+                    break;
+                case 3: // Forked listening ears
+                    for(int s=-1;s<=1;s+=2)
+                    {
+                        Orb(H(s*1000,120,0),41,58,54,dark);
+                        Rod(H(s*970,212,0),H(s*1350,1785,-300),49,4,shade,gold,5);
+                        Rod(H(s*994,291,202),H(s*1320,1480,-39),23,2,dye,pearl,5);
+                    }
+                    Plate(H(-850,300,670),H(850,300,670),35,43,dye);
+                    break;
+                case 4: // Scholar's tower hat
+                    Hat(Crown(380,1340,1330,gold),Crown(495,1370,1330,dark),Crown(542,940,960,dye),Crown(1350,714,740,shade),Crown(1430,806,820,gold));
+                    Plate(H(0,531,965),H(0,1440,804),55,16,pearl);
+                    Jewel(H(0,974,920),19);
+                    break;
+                case 5: // Wide silver ink parasol
+                    Hat(Crown(408,1690,1670,shade),Crown(480,1720,1690,gold),Crown(859,1040,1080,dye),Crown(1165,302,310,pearl));
+                    Orb(H(0,1200,0),30,30,30,gold);
+                    for(int s=-1;s<=1;s+=2)
+                    {
+                        Rod(H(s*1430,466,601),H(s*1430,-340,601),6,6,gold,brass);
+                        Jewel(H(s*1430,-348,601),18);
+                    }
+                    break;
+                case 6: // Square press helmet
+                    Plate(H(0,260,0),H(0,1180,0),342,320,steel);
+                    Plate(H(0,1030,0),H(0,1190,0),366,348,brass);
+                    Plate(H(0,313,0),H(0,486,0),365,344,dye);
+                    for(int i=-1;i<=1;i++) Plate(H(i*380,520,1040),H(i*380,880,1040),30,12,gold);
+                    break;
+                case 7: // Two orbiting weights
+                    for(int s=-1;s<=1;s+=2)
+                    {
+                        Orb(H(s*872,723,-24),75,76,73,shade);
+                        Wheel(H(s*872,723,248),69,10,gold);
+                        Jewel(H(s*872,723,436),27);
+                        Rod(H(0,255,1040),H(s*700,608,746),17,14,brass,gold);
+                    }
+                    break;
+                case 8: // Crenellated rook helmet with face guard
+                    Hat(Crown(128,1120,1120,dark),Crown(291,1120,1120,gold),Crown(965,1030,1030,dark),Crown(1120,1110,1110,gold));
+                    for(int j=0;j<8;j++)
+                    {
+                        float t=j*math.PI*.25f;
+                        float3 p=H(944*math.cos(t),1080,944*math.sin(t));
+                        Plate(p,p+V(0,61,0),69,54,gold);
+                    }
+                    for(int j=-2;j<=2;j++)
+                        Plate(H(j*233,-556,967),H(j*243,-92,1020),23,18,gold);
+                    break;
+                case 9: // Broken eclipse halo
+                    Wheel(H(0,368,-766),201,13,gold);
+                    for(int s=-1;s<=1;s+=2)
+                    {
+                        Rod(H(0,194,1130),H(s*957,661,660),24,14,gold,pearl,5);
+                        Rod(H(s*810,595,693),H(s*684,1430,240),33,2,pearl,gold,5);
+                    }
+                    Jewel(H(0,283,1090),26);
+                    break;
+            }
+
+            // Grip pivots stay on the original hand zones for stride deformation.
+            for(int s=-1;s<=1;s+=2)
+            {
+                b.Zone=glow.Zone=s<0?ZoneHandL:ZoneHandR;
+                float3 hand=s<0?r.HandL:r.HandR;
+                float3 elbow=s<0?r.ElbowL:r.ElbowR;
+                Rod(math.lerp(hand,elbow,.24f),math.lerp(hand,elbow,.76f),53,62,dark,shade);
+                Rod(math.lerp(hand,elbow,.68f),math.lerp(hand,elbow,.82f),63,64,brass,gold);
+                float3 grip=hand+V(s*22,0,54);
+                if (k==0 && s==1) // Bell cannon
+                {
+                    float3 muzzle=hand+V(120,163,218);
+                    Rod(elbow,hand,77,93,dark,steel);
+                    Rod(hand,muzzle,62,121,brass,gold,10);
+                    float3 rim=muzzle+V(13,17,23);
+                    Rod(muzzle,rim,129,130,brass,gold,10);
+                    Rod(rim,rim+V(2,3,4),110,103,dark,dark,10);
+                    Jewel(rim+V(4,5,5),53);
+                }
+                if (k==1) // Paired flame sabres
+                {
+                    float3 guard=grip+V(s*57,64,12);
+                    Rod(grip-V(s*36,49,0),guard,15,15,dark,gold);
+                    Rod(guard+V(-s*54,37,0),guard+V(s*54,-37,0),13,16,gold,gold);
+                    float3 bend=guard+V(s*95,143,0);
+                    Rod(guard,bend,26,48,brass,dye,4);
+                    Rod(bend,bend+V(s*17,149,0),48,2,dye,pearl,4);
+                    Jewel(guard+V(0,0,18),16);
+                }
+                if (k==2 && s==1) // Resonance fork
+                {
+                    float3 hub=grip+V(74,240,0);
+                    Rod(grip-V(59,203,0),hub,16,20,brass,gold);
+                    Wheel(hub,62,14,gold);
+                    for(int j=-1;j<=1;j+=2)
+                    {
+                        float3 tine=hub+V(j*61,0,0);
+                        Rod(tine,tine+V(31,200,0),19,13,dye,gold);
+                    }
+                    Jewel(hub,37);
+                }
+                if (k==3) // Twin signal chakrams
+                {
+                    float3 hub=grip+V(s*63,s*27,34);
+                    Rod(hand,hub,17,15,dark,gold);
+                    Wheel(hub,102,15,pearl);
+                    Wheel(hub,76,7,dye);
+                    for(int i=0;i<4;i++)
+                    {
+                        float t=math.PI*i*.5f;
+                        Rod(hub+V(96*math.cos(t),96*math.sin(t),0),
+                            hub+V(145*math.cos(t+.43f),145*math.sin(t+.43f),0),26,2,dye,gold,5);
+                    }
+                }
+                if (k==4 && s==1) // Calligraphy spear
+                {
+                    float3 tip=grip+V(75,381,0);
+                    Rod(grip-V(61,293,0),tip,15,23,dark,dye);
+                    Rod(tip-V(11,52,0),tip,32,35,brass,gold);
+                    Rod(tip,tip+V(13,76,0),34,56,pearl,pearl);
+                    Rod(tip+V(13,76,0),tip+V(62,216,0),56,1,pearl,dark);
+                }
+                if(k==4 && s==-1)
+                {
+                    Plate(grip-V(12,95,0),grip+V(12,95,0),142,53,brass);
+                    Plate(grip-V(12,87,-16),grip+V(12,87,16),125,49,shade);
+                    Jewel(grip+V(0,0,47),24);
+                }
+                if (k==5 && s==-1) // Bladed paper fan
+                {
+                    for(int i=0;i<7;i++)
+                    {
+                        float angle=-.99f+i*.235f;
+                        float3 edge=grip+V(249*math.sin(angle),249*math.cos(angle),i*4+37);
+                        Rod(grip,edge,6,34,i%2==0?dark:shade,i%2==0?pearl:dye,5);
+                        Rod(math.lerp(grip,edge,.9f),edge,32,35,brass,gold,5);
+                    }
+                    Jewel(grip+V(0,0,19),19);
+                }
+                if (k==6 && s==1) // Gravity stamp sledge
+                {
+                    float3 headAt=grip+V(76,310,18);
+                    Rod(grip-V(52,195,0),headAt,20,23,brass,gold);
+                    Plate(headAt-V(115,-24,0),headAt+V(115,-24,0),160,157,steel);
+                    for(int j=-1;j<=1;j+=2)
+                        Plate(headAt+V(j*72,-j*15,0),headAt+V(j*119,-j*25,0),189,186,dye);
+                    for(int i=-1;i<=1;i++)
+                        Plate(headAt+V(-44,10+i*33,84),headAt+V(44,-10+i*33,84),16,12,gold);
+                }
+                if (k==7) // Weighted flails
+                {
+                    float3 bob=grip+V(s*73,-193,25);
+                    Rod(hand,grip+V(s*38,0,0),19,21,dark,gold);
+                    for(int j=0;j<4;j++)
+                    {
+                        float3 p=math.lerp(grip+V(s*38,0,0),bob,j*.22f);
+                        Orb(p,16,26,16,j%2==0?brass:gold);
+                    }
+                    Orb(bob,87,87,87,steel);
+                    Wheel(bob+V(0,0,59),58,12,gold);
+                    Jewel(bob+V(0,0,80),34);
+                }
+                if (k==8 && s==-1) // Tower shield
+                {
+                    float3 face=grip+V(0,0,70);
+                    Rod(hand,face,29,30,steel,steel);
+                    Plate(face-V(0,226,0),face+V(0,263,0),274,69,gold);
+                    face+=V(0,0,37);
+                    Plate(face-V(0,204,0),face+V(0,244,0),240,18,dark);
+                    Plate(face-V(0,138,-16),face+V(0,173,16),35,15,gold);
+                    Wheel(face+V(0,42,33),77,16,gold);
+                    Orb(face+V(0,42,52),48,48,25,shade);
+                    Jewel(face+V(0,42,74),22);
+                }
+                if (k==8 && s==1)
+                {
+                    float3 guard=grip+V(24,92,0);
+                    Rod(grip-V(25,95,0),guard,22,22,dye,gold);
+                    Plate(guard-V(104,-22,0),guard+V(104,-22,0),38,43,gold);
+                    Rod(guard,guard+V(97,482,0),63,2,pearl,gold,4);
+                    Jewel(guard+V(0,0,24),19);
+                }
+                if (k==9 && s==1) // Crescent glaive
+                {
+                    float3 hub=grip+V(158,484,49);
+                    Rod(grip-V(95,294,0),hub,13,17,steel,gold);
+                    Jewel(hub,29);
+                    for(int j=-1;j<=1;j+=2)
+                    {
+                        float3 bend=hub+V(52,j*74,0);
+                        Rod(hub,bend,33,47,dye,pearl,5);
+                        Rod(bend,hub+V(-87,j*193,0),47,1,pearl,gold,5);
+                    }
+                }
+            }
+            b.Zone=glow.Zone=ZoneDefault;
         }
 
         // Draws a chunky tilted oval ring on the chest XY plane (used for the Black Hole double-ring emblem).

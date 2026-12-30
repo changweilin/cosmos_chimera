@@ -24,6 +24,8 @@ namespace Cosmimera.Bootstrap.Demo
         Crops = 4,
         /// <summary>Settlement architecture buildings.</summary>
         Settlements = 5,
+        /// <summary>Modular vehicles and transport mounts (AG-04).</summary>
+        Vehicles = 6,
     }
 
     /// <summary>

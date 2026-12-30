@@ -17,6 +17,7 @@
         "Cosmimera.Codex.Api",
         "Cosmimera.Net",
         "Cosmimera.Save",
+        "Cosmimera.Gear17",
         "Unity.Mathematics",
         "Unity.InputSystem",
         "Unity.Cinemachine",

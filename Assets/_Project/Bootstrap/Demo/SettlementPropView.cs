@@ -67,7 +67,8 @@ namespace Cosmimera.Bootstrap.Demo
         /// Side effects: creates GameObjects, meshes and two materials; calls groundAltitude.
         /// </remarks>
         internal void Configure(in PlanetConfig config, IReadOnlyList<SettlementProps.Placed> placed,
-            Func<float3, float> groundAltitude, ObjectKitTable kit, Shader sceneryShader)
+            Func<float3, float> groundAltitude, ObjectKitTable kit, Shader sceneryShader,
+            IAssetMeshProvider assetOverrides = null, string regionHint = null, string eraHint = null)
         {
             Contract.Requires(config.IsValid, "config must be valid");
             Contract.Requires(placed != null && groundAltitude != null && kit != null && sceneryShader != null,
@@ -123,7 +124,27 @@ namespace Cosmimera.Bootstrap.Demo
                     Quaternion.LookRotation((Vector3)prop.Facing, (Vector3)prop.Direction) * turn);
 
 
-                if (ObjectMeshes.TryBuild(p.Look, kit, out Mesh mesh))
+                bool assembledModular = assetOverrides != null && PropModularKit.TryAssembleProp(
+                    assetOverrides,
+                    "props." + p.Look.Function,
+                    p.Look.Function.ToString(),
+                    p.Look.Function.ToString(),
+                    regionHint,
+                    eraHint,
+                    p.HeightM,
+                    0f,
+                    flipMinusZToPlusZ: false,
+                    new PropTintPalette(Color.white, Color.white, Color.white, PropModularKit.GlowMaterialStrength),
+                    root.transform,
+                    out GameObject modRoot,
+                    out GameObject modLod1);
+                if (assembledModular)
+                {
+                    // SettlementPropView already seats root by sinkM; avoid double-sinking.
+                    if (modRoot != null) modRoot.transform.localPosition = Vector3.zero;
+                    if (modLod1 != null) modLod1.transform.localPosition = Vector3.zero;
+                }
+                else if (ObjectMeshes.TryBuild(p.Look, kit, out Mesh mesh))
                 {
                     // PA-23: Bake grounded cool-indigo contact AO, warm sunlit crown, and 6-12 m rim clarity before upload.
                     ApplyMiniaturePropShading(mesh, p.HeightM, p.Scale, prop.Stance, prop.Seed);
