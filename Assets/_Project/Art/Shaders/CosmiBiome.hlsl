@@ -208,7 +208,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             float near = 1.0 - smoothstep(40.0, 90.0, distance(positionWS, _WorldSpaceCameraPos));
             float weight = surface.y * smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height);
             half3 fjord = CosmiSurfacePaint(lerp(snowColor, ice, exposure), surface.x, g, n, fine, broad,
-                near, 1.0 - exposure, grazing, surface.z, river, 0.5);
+                near, 1.0 - exposure, grazing, surface.z, river, 0.5, 0.0);
             c = lerp(c, fjord, weight);
         }
         grass = 0.0;
@@ -285,6 +285,9 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             rib = CosmiNoise(wallPos * 0.084 + 13.0);
         float cleft = 1.0 - smoothstep(0.26, 0.47, rib);
         float shoulder = smoothstep(0.48, 0.68, rib);
+        float slip = 0.0;
+        float seep = 0.0;
+        float relief = 0.0;
         if (rock > 0.001)
         {
             // Strata: thin lighter/darker beds that follow altitude, bent by the large noise so they never look ruled.
@@ -295,28 +298,26 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             // Rock: hard-edged streaks (chisel marks) over the strata, plus sparse dark cracks from the grain channel.
             rockColor *= 1.0 + CosmiDab(broad.g) * 0.20 * _StrokeStrength + CosmiDab(fine.g) * 0.10 * _StrokeStrength;
             rockColor *= 1.0 - smoothstep(0.28, 0.4, fine.b) * 0.25;
-            // Broken ledges cast narrow bands over their foot; fine strata disappear before they alias at distance.
-            float crisp = near * (1.0 - smoothstep(0.03, 0.35, shelfFw)) * smoothstep(0.26, 0.55, rib);
-            float f = frac(shelfPhase);
-            float fade = 1.0 - smoothstep(0.94, 1.0, f);
-            float shelf = smoothstep(0.70, 0.91, f) * fade * crisp;
-            rockColor *= 1.0 - shelf * 0.13;
-
-            float living = (1.0 - _WaterGlow) * (1.0 - _FrozenGround);
+            // One joint field drives bed offsets, chipped seams and pockets that retain moisture.
+            float crisp = rock * near * (1.0 - smoothstep(0.025, 0.19, shelfFw));
             [branch] if (crisp > 0.001)
             {
                 float channel = CosmiNoise(wallPos * 0.31 + 5.0);
-                float jointPhase = channel * 2.3 + n.y * 0.19;
-                float jointGap = abs(frac(jointPhase + 0.5) - 0.5);
-                float joint = (1.0 - smoothstep(0.02, 0.075, jointGap)) * smoothstep(0.36, 0.58, n.y) * crisp;
-                rockColor *= 1.0 - joint * 0.5;
-                float below = smoothstep(0.05, 0.7, f) * fade;
-                float stain = smoothstep(0.56, 0.76, channel) * below * crisp;
-                rockColor *= 1.0 - stain * 0.3;
-                float lip = smoothstep(0.88, 0.92, f) * (1.0 - smoothstep(0.96, 0.995, f)) * crisp;
-                lip *= smoothstep(0.42, 0.58, n.z + broad.g * 0.3);
-                rockColor = lerp(rockColor * (1.0 + lip * 0.18), _Low.rgb * 0.9, lip * 0.45 * living);
+                float fault = channel * 3.4 + n.y * 0.32 + broad.g * 0.09;
+                float gap = frac(fault + 0.5) - 0.5;
+                slip = (fault - gap + smoothstep(-0.025, 0.025, gap) - 2.5) * 0.16 * crisp;
+                float f = frac(shelfPhase + slip + fine.g * 0.035) - 0.5;
+                float damage = smoothstep(0.28, 0.68, n.z + broad.r * 0.32 + cleft * 0.22);
+                float joint = 1.0 - smoothstep(0.009, 0.045 + damage * 0.045, abs(gap));
+                float groove = 1.0 - smoothstep(0.015, 0.075 + damage * 0.065, abs(f));
+                float rim = 1.0 - smoothstep(0.012, 0.055, abs(f - 0.105));
+                float wear = smoothstep(0.31, 0.64, n.y + fine.r * 0.32 - abs(gap) * 0.38);
+                float runoff = 1.0 - smoothstep(0.04, 0.23, abs(gap + broad.b * 0.16));
+                seep = crisp * damage * runoff * (0.48 + rim * 0.52);
+                relief = crisp * (wear * (rim * 0.26 - groove * 0.34)
+                    - joint * (0.08 + damage * 0.38)) - seep * 0.18;
             }
+            float living = (1.0 - _WaterGlow) * (1.0 - _FrozenGround);
             if (living > 0.001)
             {
                 float lichen = smoothstep(0.62, 0.72, n.z + fine.r * 0.24) * living * near;
@@ -361,8 +362,8 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             float grazing = 1.0 - saturate(dot(g.normal, GetWorldSpaceNormalizeViewDir(positionWS)));
             half3 base = c, stamp = c;
             if (surface.y < 1 && _WaterGlow <= 0.5) base = CosmiSurfacePaint(c, _CosmiGeoSurface, g, n, fine, broad, near, snow, grazing,
-                dot(g.up, float3(0.8, 0, 0.6)) * _Radius, river, rib);
-            if (surface.y > 0) stamp = CosmiSurfacePaint(c, surface.x, g, n, fine, broad, near, snow, grazing, surface.z, river, rib);
+                dot(g.up, float3(0.8, 0, 0.6)) * _Radius, river, rib, slip);
+            if (surface.y > 0) stamp = CosmiSurfacePaint(c, surface.x, g, n, fine, broad, near, snow, grazing, surface.z, river, rib, slip);
             float coast = smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height + marsh * 0.27);
             c = lerp(c, lerp(base, stamp, surface.y), coast);
             grass *= 1.0 - lerp(_CosmiGeoSurface == COSMI_DESERT ? 1.0 : 0.0, surface.x == COSMI_DESERT ? 1.0 : 0.0, surface.y);
@@ -376,10 +377,13 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             float recess = cleft * (0.76 + rain * 0.24);
             c *= 1.0 + exposed * (shoulder * half3(0.24,0.18,0.10) - recess * half3(0.43,0.32,0.19));
 
+            // Apply after the stamp palette so even opaque shale retains its fracture shadows.
+            c *= 1.0 + relief * exposed;
             float fertile = lerp(CosmiLedgeHabitat(_CosmiGeoSurface), CosmiLedgeHabitat(surface.x), surface.y);
             float shelf = 1.0 - smoothstep(0.19, 0.42, g.slope + broad.r * 0.16);
             float tufts = smoothstep(0.46, 0.62, n.y * 0.53 + n.z * 0.21 + cleft * 0.26 + fine.g * 0.38);
-            float cover = fertile * shelf * tufts * (1.0 - _WaterGlow) * (1.0 - _FrozenGround);
+            float pockets = seep * smoothstep(0.39, 0.65, n.y + cleft * 0.28 + fine.g * 0.46);
+            float cover = fertile * max(shelf * tufts, pockets) * (1.0 - _WaterGlow) * (1.0 - _FrozenGround);
             half3 moss = lerp(_Low.rgb, _Mid.rgb, n.x) * lerp(0.52, 1.12, n.z);
             c = lerp(c, moss, cover * exposed * 0.78);
         }

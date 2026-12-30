@@ -4,7 +4,7 @@
 // Keep the stamp's silhouettes at distance. Only the broken edges need sub-metre strokes.
 // kind follows PlanetLook.SurfacePaint. The meadow and forest inherit the seasonal turf palette.
 half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fine, float3 broad,
-    float near, float snow, float grazing, float along, float river, float rib)
+    float near, float snow, float grazing, float along, float river, float rib, float slip)
 {
     if (kind < 0.5 || (kind >= COSMI_ICE_FIELD && kind <= COSMI_MORAINE)) return c;
     float settle = 1.0 - smoothstep(0.08, 0.38, g.slope);
@@ -339,8 +339,9 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         float wall = smoothstep(0.04, 0.27, g.slope);
         float bed = (g.height - along * 0.24) * 0.43 + n.x * 0.74 + broad.g * 0.045
             + wall * ((rib - 0.5) * 0.78 + (n.y - 0.5) * 0.18);
+        // Filter the continuous bedding before offsetting the blocks across each fault.
         float width = fwidth(bed);
-        float edge = frac(bed) - 0.5;
+        float edge = frac(bed + slip * 0.60) - 0.5;
         float split = near * (1.0 - smoothstep(0.05, 0.21, width))
             * smoothstep(0.36, 0.59, n.y + fleck * 0.39 + broad.r * 0.13);
         float cleft = split * (1.0 - smoothstep(0.012, 0.067 + width, abs(edge)));
