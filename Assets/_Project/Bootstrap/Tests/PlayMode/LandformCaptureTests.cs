@@ -44,6 +44,9 @@ namespace Cosmimera.Bootstrap.Tests
             return a;
         }
 
+        private static bool GaleProbe(string planet, string kind) => planet == "gale_planet" &&
+            kind is "desert" or "plateau" && System.Environment.GetEnvironmentVariable("COSMIMERA_GALE_PROBE") == "1";
+
         private static bool StormProbe(string planet, string kind) => planet == "storm_planet" &&
             kind is "plateau" or "archipelago" && System.Environment.GetEnvironmentVariable("COSMIMERA_STORM_PROBE") == "1";
 
@@ -347,6 +350,7 @@ namespace Cosmimera.Bootstrap.Tests
                 if (iceWeather && typeId != "ice_crystal_planet") continue;
                 if (capture == "cave-rock" && season.HasValue && season != Season.Summer) continue;
                 if (StormProbe(typeId, targetKind) && season != Season.Summer) continue;
+                if (GaleProbe(typeId, targetKind) && season != Season.Summer) continue;
                 bool twilight = typeId == "twilight_planet" && targetKind is "eternal_day" or "eternal_night"
                     && System.Environment.GetEnvironmentVariable("COSMIMERA_TWILIGHT_PROBE") == "1";
                 if (twilight && season != Season.Summer) continue;
@@ -828,6 +832,35 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        private static IEnumerator CaptureGale(RunSession session, string path, float3 toward)
+        {
+            var attrs = new int[WeatherField.AttrCount];
+            attrs[(int)WeatherAttr.Wind] = 1000;
+            try
+            {
+                foreach (var (name, sand, cover) in new[] { ("scour", 0, 0), ("drift", 0, 520), ("dust", 900, 520) })
+                {
+                    attrs[(int)WeatherAttr.Sand] = sand;
+                    var state = WeatherDynamics.Resolve(attrs);
+                    session.PreviewClimateForTests(state, new[] { 0, 0, cover, 0 });
+                    yield return new WaitForSeconds(0.5f);
+                    Assert.That(session.CaptureWeatherForTests, Is.EqualTo(state));
+                    Assert.That(session.DuneWeatherForTests.x, Is.EqualTo(1f).Within(0.001f));
+                    Vector4 travel = Shader.GetGlobalVectorArray("_CosmiWaveDir")[0];
+                    Assert.That(travel.w, Is.Positive, "downwind drift must be active");
+                    Assert.That(((Vector3)travel).sqrMagnitude, Is.EqualTo(1f).Within(0.001f));
+                    Assert.That(session.IceWeatherForTests.z, Is.EqualTo(cover * 0.001f).Within(0.004f));
+                    session.CaptureGroundForTests($"{path}-{name}.png", toward, 8f, 6f);
+                    session.CaptureGroundForTests($"{path}-{name}-ridge.png", -toward, 18f, 9f);
+                    session.AimGroundForTests(toward, 8f, 6f);
+                }
+            }
+            finally
+            {
+                session.PreviewClimateForTests(null);
+            }
+        }
+
         private static IEnumerator CaptureStorm(RunSession session, string kind, string path, float3 toward, float3 vista)
         {
             var storm = new int[WeatherField.AttrCount];
@@ -950,6 +983,11 @@ namespace Cosmimera.Bootstrap.Tests
                 }
                 if (phase != DayPhase.Day) continue;
                 session.CaptureGroundForTests(path + "-vista.png", vista, 32f, 29f);
+                if (GaleProbe(capturePlanet, kind))
+                {
+                    yield return CaptureGale(session, path, toward);
+                    yield break;
+                }
                 if (StormProbe(capturePlanet, kind))
                 {
                     yield return CaptureStorm(session, kind, path, toward, vista);

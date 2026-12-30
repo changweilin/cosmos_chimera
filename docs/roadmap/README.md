@@ -38,7 +38,7 @@ D0 is playable end-to-end. Remaining open work:
 
 - **岩壁近景** — [第 71 輪懸岩礦斑、植群與接觸陰影](../open-questions.html#VP-TERRAIN-71)、[第 70 輪懸挑岩階與實體植被](../open-questions.html#VP-TERRAIN-70)、[第 69 輪岩層錯位、雨蝕與苔斑](../open-questions.html#VP-TERRAIN-69)待判讀。另需在 Player 比較崖腳近景的 GPU 幀時間。
 
-- **視覺判讀（極端地形與草原遠景）** — [第 72 輪晨昏星逆光與霧中海岸](../open-questions.html#VP-TERRAIN-72) 及先前待判讀卡片統一收斂於 [visual-proofs 總覽](../open-questions.html#visual-proofs)。依[十星美術清單](planet-art.md)，下一站為疾風星沙塵、迎風坡與背風積沙；[第 42 輪](terrain-42/README.md)已收斂首次交戰／命中（≤ 16.67 ms），待補 Steam Deck 800p、實體鍵盤／手把與連招／多對手實測。
+- **視覺判讀（極端地形與草原遠景）** — [第 73 輪疾風星迎風坡、背風積沙與飛沙](../open-questions.html#VP-TERRAIN-73)、[第 72 輪晨昏星逆光與霧中海岸](../open-questions.html#VP-TERRAIN-72) 及先前待判讀卡片統一收斂於 [visual-proofs 總覽](../open-questions.html#visual-proofs)。依[十星美術清單](planet-art.md)，下一站為晶礦星峽谷、洞口深度與晶塵；[第 42 輪](terrain-42/README.md)已收斂首次交戰／命中（≤ 16.67 ms），待補 Steam Deck 800p、實體鍵盤／手把與連招／多對手實測。
 
 - **Vegetation follow-up** — [植被與背景美術](phase-1-vegetation.md)。V42 已完成 Desktop60 1080p 實景效能驗收（`✅`，`Logs/V42/perf-summary.md`）；`V41-COLD-MESH-1` 已結案（`Logs/V41/summary.md`）。待必審 `V41-SIM-GC-1`（`🟨`）、`V39-STEER-1`（`🟨`）與跨面快取；待續解 `V41-FIRST-INPUT-1`（見 `../tech-debt.md`）與 Steam Deck 800p 30／40 fps 實機驗收。
 

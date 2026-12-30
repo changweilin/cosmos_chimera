@@ -179,9 +179,17 @@ namespace Cosmimera.Bootstrap.Demo
                 new Color(0.74f, 0.93f, 1.00f, 0.92f));
 
 
-            _dust = Layer("Windblown dust", new Color(0.88f, 0.71f, 0.44f, 0.56f), 0.135f, 5.2f, 3f, false,
+            _dust = Layer("Windblown dust", new Color(0.88f, 0.71f, 0.44f, 0.48f), 0.105f, 5.2f, 3f, false,
                 new Color(1.00f, 0.95f, 0.80f), new Color(0.92f, 0.76f, 0.52f), new Color(0.56f, 0.54f, 0.62f),
-                SizeProfile.Puff, tumbleSpeed: 1.4f);
+                SizeProfile.Puff);
+            // Set rotates the box's X axis nearly vertical. Concentrate the existing grains near the crest.
+            var dustShape = _dust.shape;
+            dustShape.scale = new Vector3(4.5f, 16f, 2f);
+            var dustRenderer = _dust.GetComponent<ParticleSystemRenderer>();
+            dustRenderer.renderMode = ParticleSystemRenderMode.Stretch;
+            dustRenderer.lengthScale = 1.15f;
+            dustRenderer.velocityScale = 0.042f;
+            dustRenderer.maxParticleSize = 0.035f;
 
 
             _ash = Layer("Volcanic ash", new Color(0.48f, 0.46f, 0.48f, 0.88f), 0.075f, 1.8f, 4.8f, false,
@@ -611,7 +619,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             Set(_rain, rain * (250f + 260f * thunder), 8f, 0.16f + 0.26f * math.max(thunder, wind), -1f);
             SetDrift(_snow, snow * 104f, 5f, wind * (1.6f + 1.2f * gust));
-            Set(_dust, sand * 80f, 3f, 1f, -0.24f);
+            Set(_dust, sand * 80f, 1.8f, 1f, -0.14f + 0.10f * wind * gust);
             // Volcanic ground keeps its light ash fall in any weather; an ash-fall phenomenon thickens it.
             Set(_ash, (volcanic ? 34f : 0f) + ash * 120f, 5f, 0.36f, -1f);
             Set(_embers, volcanic ? 13f : 0f, 0.6f, 0.24f, 1f);

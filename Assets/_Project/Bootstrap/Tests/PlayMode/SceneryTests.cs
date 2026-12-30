@@ -200,6 +200,38 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void Sand_tracks_reversing_wind_and_gusts_lift_it_without_raising_emission()
+        {
+            var root = new GameObject("dust-test");
+            _roots.Add(root);
+            var view = new LocalWeatherView(root.transform);
+            try
+            {
+                var frame = PlanetFrame.FromUp(new float3(1f, 0f, 0f));
+                var attrs = new int[WeatherField.AttrCount];
+                attrs[(int)WeatherAttr.Sand] = attrs[(int)WeatherAttr.Wind] = 1000;
+                var storm = WeatherDynamics.Resolve(attrs);
+                var dust = root.transform.Find("Local weather/Windblown dust").GetComponent<ParticleSystem>();
+                view.Apply(Vector3.right * Radius, frame, storm, false, frame.East, 0f, false, false);
+                Assert.That(dust.isEmitting);
+                Assert.That(Vector3.Dot(dust.transform.forward, (Vector3)frame.East), Is.Positive);
+                float descent = Vector3.Dot(dust.transform.forward, (Vector3)frame.Up);
+                float rate = dust.emission.rateOverTime.constant;
+                view.Apply(Vector3.right * Radius, frame, storm, false, -frame.East, 1f, false, false);
+                Assert.That(Vector3.Dot(dust.transform.forward, (Vector3)frame.East), Is.Negative);
+                Assert.That(Vector3.Dot(dust.transform.forward, (Vector3)frame.Up), Is.GreaterThan(descent).And.LessThan(0f));
+                Assert.That(dust.emission.rateOverTime.constant, Is.EqualTo(rate));
+                attrs[(int)WeatherAttr.Sand] = 0;
+                view.Apply(Vector3.right * Radius, frame, WeatherDynamics.Resolve(attrs), false, frame.East, 1f, false, false);
+                Assert.That(dust.isEmitting, Is.False);
+            }
+            finally
+            {
+                view.Dispose();
+            }
+        }
+
+        [Test]
         public void Storm_debris_flies_downwind_only_in_a_strong_wind()
         {
             var root = new GameObject("debris-test");

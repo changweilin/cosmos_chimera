@@ -525,11 +525,6 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint *= 1.0 + detail * (lip * (0.23 + scour * 0.23) - lee * 0.19 + fleck * 0.11);
         paint += _Snow.rgb * fringe * (0.08 + scour * 0.25) * dry;
         paint = lerp(paint, _Shore.rgb, smoothstep(0.46, 0.63, n.y + fleck * 0.24) * scour * 0.32);
-        // Wind lifts sand from dry crests. Keep the ripple bed stationary underneath.
-        float trail = along * 0.47 + n.y * 2.3 + n.x - _Time.y * 0.64;
-        float veil = 1.0 - smoothstep(0.01, 0.17, abs(frac(trail) - 0.5));
-        veil *= near * face * scour * (1.0 - smoothstep(0.08, 0.36, fwidth(trail)));
-        paint += half3(0.24, 0.165, 0.075) * veil * saturate(fine.r + n.y + _DuneWeather.z * 0.5);
         // The wet front retreats inside the pale mineral margin as standing water drains.
         float basin = bank + g.slope * 2.6 + fleck * 0.045;
         float edgeWidth = max(0.008, fwidth(basin));
@@ -609,7 +604,8 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
     c += _ShallowWater.rgb * wet * grazing * grazing * (0.18 + damp * 0.24);
     c = lerp(c, _Shore.rgb, _SurfaceWeather.y * settle * (1.0 - snow) * sunlit * 0.18);
     // Outward normals point down the slope. Loose deposits collect on the downwind face.
-    float lee = smoothstep(-0.28, 0.28, dot(g.normal, CosmiWindDir(g.up)));
+    float windSlope = dot(g.normal, CosmiWindDir(g.up));
+    float lee = smoothstep(-0.28, 0.28, windSlope);
     float drift = settle * (1.35 - patch + fleck * 0.16) * shelter * lerp(0.52, 1.48, lee);
     if (kind == COSMI_MOUNTAIN || kind == COSMI_FJORD || kind == 5)
     {
@@ -618,7 +614,34 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         c = lerp(c, _Snow.rgb, remnant * settle * cold * (1.0 - snow));
         c = lerp(c, half3(0.46, 0.52, 0.18), fringe * (1.0 - snow) * (1.0 - lee) * 0.52);
     }
-    c = lerp(c, _Shore.rgb, smoothstep(0.0, 0.62, _IceWeather.z * drift) * 0.84);
+    float sandCover = _IceWeather.z * drift;
+    if (kind == COSMI_DESERT || kind == COSMI_PLATEAU)
+    {
+        float dry = (1.0 - saturate(_IceWeather.y + _SurfaceWeather.x)) * (1.0 - snow);
+        float lift = saturate(dot(_DuneWeather.xyz, float3(0.55, 0.68, 1.0)) + _CosmiSea.y * 0.32) * dry;
+        float windward = smoothstep(0.015, 0.17, -windSlope);
+        float pocket = smoothstep(0.01, 0.16, windSlope + (patch - 0.5) * 0.085);
+        // Scour exposes rust-coloured grains. A scalloped toe of sand settles just past the crest.
+        c *= 1.0 - half3(0.28, 0.43, 0.48) * (lift * windward * (0.68 + n.y * 0.54));
+        sandCover *= lerp(1.0, 0.78 + pocket * 1.12 - windward * 0.60, dry);
+        float toe = 1.0 - smoothstep(0.018, 0.105, abs(sandCover - 0.36));
+        c += half3(0.19, 0.115, 0.045) * (toe * pocket * dry * (0.52 + fleck));
+
+        // SeaWaves already integrates the prevailing wind and compensates for anchor motion.
+        // Project only the flying grains onto that axis. The ripple bed stays stamp-locked.
+        float3 delta = g.up * _Radius + _PlanetCenter.xyz - _CosmiWaveAnchor.xyz;
+        float travel = dot(delta, _CosmiWaveDir[0].xyz) - _CosmiWaveAnchor.w;
+        float trail = travel * 0.25 + n.y * 0.48 + broad.g * 0.18;
+        float footprint = fwidth(trail);
+        float strand = abs(frac(trail) - 0.5);
+        float veil = 1.0 - smoothstep(0.025, 0.22, strand);
+        float thread = 1.0 - smoothstep(0.008, 0.044 + footprint, strand);
+        float erosion = smoothstep(0.22, 0.68, patch + fleck * 0.25);
+        float stream = lift * near * erosion * (1.0 - smoothstep(0.06, 0.22, footprint));
+        stream *= (1.0 - pocket * 0.78) * step(0.001, _CosmiWaveDir[0].w);
+        c += half3(0.43, 0.265, 0.10) * (stream * (veil + thread * 0.58));
+    }
+    c = lerp(c, _Shore.rgb, smoothstep(0.0, 0.62, sandCover) * 0.84);
     return lerp(c, _Snow.rgb * lerp(half3(0.71, 0.85, 1.0), 1.0, sunlit),
         smoothstep(0.0, 0.54, _IceWeather.x * drift));
 }

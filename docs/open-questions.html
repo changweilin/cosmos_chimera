@@ -106,6 +106,26 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-73">
+  <header><a class="id" href="#VP-TERRAIN-73">VP-TERRAIN-73</a><span class="tag">疾風星・迎風坡、背風積沙與飛沙</span></header>
+  <p>夏季白晝，沙漠種子 3、高原種子 1。比較迎風坡露出的深色砂礫、背風坡淡金色積沙的邊緣，以及沙塵暴裡的脊線和落腳處。每組固定鏡位與天氣，近岸浪沫、粒子、雲影與隨行角色會移動。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-73/desert-drift-before.png"><img loading="lazy" src="roadmap/terrain-73/desert-drift-before.png" alt="沙丘積沙・調整前">沙丘積沙・調整前</a>
+    <a href="roadmap/terrain-73/desert-drift-after.png"><img loading="lazy" src="roadmap/terrain-73/desert-drift-after.png" alt="沙丘積沙・調整後">沙丘積沙・調整後</a>
+    <a href="roadmap/terrain-73/plateau-dust-ridge-before.png"><img loading="lazy" src="roadmap/terrain-73/plateau-dust-ridge-before.png" alt="高原沙塵暴・調整前">高原沙塵暴・調整前</a>
+    <a href="roadmap/terrain-73/plateau-dust-ridge-after.png"><img loading="lazy" src="roadmap/terrain-73/plateau-dust-ridge-after.png" alt="高原沙塵暴・調整後">高原沙塵暴・調整後</a>
+  </div>
+  <details class="shot-fold"><summary>沙丘強風、鹽灘沙塵暴與高原積沙</summary>
+  <div class="shots">
+    <a href="roadmap/terrain-73/desert-scour-before.png"><img loading="lazy" src="roadmap/terrain-73/desert-scour-before.png" alt="沙丘強風・調整前">沙丘強風・調整前</a>
+    <a href="roadmap/terrain-73/desert-scour-after.png"><img loading="lazy" src="roadmap/terrain-73/desert-scour-after.png" alt="沙丘強風・調整後">沙丘強風・調整後</a>
+    <a href="roadmap/terrain-73/desert-dust-ridge-before.png"><img loading="lazy" src="roadmap/terrain-73/desert-dust-ridge-before.png" alt="鹽灘沙塵暴・調整前">鹽灘沙塵暴・調整前</a>
+    <a href="roadmap/terrain-73/desert-dust-ridge-after.png"><img loading="lazy" src="roadmap/terrain-73/desert-dust-ridge-after.png" alt="鹽灘沙塵暴・調整後">鹽灘沙塵暴・調整後</a>
+    <a href="roadmap/terrain-73/plateau-drift-ridge-before.png"><img loading="lazy" src="roadmap/terrain-73/plateau-drift-ridge-before.png" alt="高原積沙・調整前">高原積沙・調整前</a>
+    <a href="roadmap/terrain-73/plateau-drift-ridge-after.png"><img loading="lazy" src="roadmap/terrain-73/plateau-drift-ridge-after.png" alt="高原積沙・調整後">高原積沙・調整後</a>
+  </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-72">
   <header><a class="id" href="#VP-TERRAIN-72">VP-TERRAIN-72</a><span class="tag">晨昏星・逆光與霧中海岸</span></header>
   <p>種子 1，夏季。兩處海岸各自固定鏡位，沿地平線朝太陽方向拍攝。請看永晝的近岸草叢和對岸樹影、永夜的水線和背光坡面。角色、粒子與雲影會隨取樣時間移動。</p>
@@ -715,6 +735,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-73':[
+    R('verdict','疾風星的坡面與飛沙',['保留第 73 輪','需調整','偏好調整前']),
+    T('picks','地形、風況與原因','例：保留沙丘色差，高原飛沙需要更貼地'),
+  ],
   'VP-TERRAIN-72':[
     R('verdict','晨昏星的逆光與霧中層次',['保留第 72 輪','需調整','偏好調整前']),
     T('picks','海岸、天氣與原因','例：永夜濃霧中的水線仍偏暗'),
