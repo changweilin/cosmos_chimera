@@ -47,7 +47,9 @@ namespace Cosmimera.Bootstrap.Demo
                 groundAltitude,
                 PlanetLook.SeaLevelM,
                 _sceneryShader,
-                _toonShader);
+                _toonShader,
+                _setup.AssetOverrides,
+                _setup.PlanetType?.Id);
         }
 
         private WeatherProfile WeatherAt(float3 direction, long nowMs) =>

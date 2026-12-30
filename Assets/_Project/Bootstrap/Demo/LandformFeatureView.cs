@@ -42,6 +42,9 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Material _brineMat;
         private readonly Material _seaIceMat;
         private readonly Material _polynyaMat;
+        private readonly IAssetMeshProvider _assetOverrides;
+        private readonly string _regionHint;
+        private readonly string _eraHint;
 
         /// <summary>Number of instantiated surface feature GameObjects.</summary>
         /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
@@ -64,10 +67,16 @@ namespace Cosmimera.Bootstrap.Demo
             Func<float3, float> groundAltitude,
             float seaLevelM,
             Shader sceneryShader = null,
-            Shader toonShader = null)
+            Shader toonShader = null,
+            IAssetMeshProvider assetOverrides = null,
+            string regionHint = null,
+            string eraHint = null)
         {
             Contract.Requires(parent != null && layout != null && groundAltitude != null, "parent, layout, and groundAltitude required");
             Contract.Requires(planet.IsValid, "planet must be valid");
+            _assetOverrides = assetOverrides;
+            _regionHint = regionHint;
+            _eraHint = eraHint;
 
             _root = new GameObject("SurfaceLandformFeatures").transform;
             _root.SetParent(parent, false);
@@ -152,6 +161,21 @@ namespace Cosmimera.Bootstrap.Demo
             var go = new GameObject($"SF_{f.Kind}_{f.Id}");
             go.transform.SetParent(_root, false);
             go.transform.SetPositionAndRotation(new Vector3(pos.x, pos.y, pos.z), rot);
+
+            if (_assetOverrides != null)
+            {
+                GameObject modVisual = null;
+                GameObject modLod1 = null;
+                FloraRocksModularKit.TryAssembleLandform(
+                    _assetOverrides,
+                    "landform_" + f.Kind,
+                    _regionHint,
+                    _eraHint,
+                    new FloraRocksTintPalette(Color.white, Color.white, Color.white, Color.black),
+                    go.transform,
+                    out modVisual,
+                    out modLod1);
+            }
 
             switch (f.Kind)
             {

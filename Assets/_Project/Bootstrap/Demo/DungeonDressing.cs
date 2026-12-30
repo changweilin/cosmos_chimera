@@ -183,10 +183,23 @@ namespace Cosmimera.Bootstrap.Demo
                 "geometry, floorAltitude and parent required");
             Contract.Requires(math.abs(config.Radius - geometry.Radius) < 1e-3f,
                 "config radius must equal the geometry radius");
-            if (assetOverrides == null || string.IsNullOrEmpty(terrainId) ||
-                !assetOverrides.TryResolve(AssetDomain.DungeonWalls, terrainId, AssetOverrideTable.AnyHint,
-                    AssetOverrideTable.AnyHint, 0, out AssetOverrideEntry ov) ||
-                ov.prefab == null)
+            AssetOverrideEntry ov = default;
+            bool resolved = assetOverrides != null && !string.IsNullOrEmpty(terrainId) &&
+                assetOverrides.TryResolve(AssetDomain.DungeonWalls, terrainId, AssetOverrideTable.AnyHint,
+                    AssetOverrideTable.AnyHint, 0, out ov) &&
+                ov.prefab != null;
+            if (!resolved && assetOverrides != null && !string.IsNullOrEmpty(terrainId))
+            {
+                string normalizedKey = SettlementModularKit.NormalizeDungeonBiomeKey(terrainId);
+                if (!string.IsNullOrEmpty(normalizedKey) &&
+                    !string.Equals(normalizedKey, terrainId, StringComparison.OrdinalIgnoreCase))
+                {
+                    resolved = assetOverrides.TryResolve(AssetDomain.DungeonWalls, normalizedKey,
+                        AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out ov) &&
+                        ov.prefab != null;
+                }
+            }
+            if (!resolved)
             {
                 return false;
             }

@@ -98,7 +98,8 @@ namespace Cosmimera.Bootstrap.Demo
         ///      generated from), groundAltitude and shader non-null; sceneryShader is Cosmimera/ToonScenery, or null to
         ///      draw with shader (one flat colour, no glow); planetTypeId, seed and plan as given to SettlementView, so
         ///      people are dressed in the style their houses are built in; focus returns the world position figures are
-        ///      culled around, or null to always draw everyone; called once.
+        ///      culled around, or null to always draw everyone; assetOverrides optionally places modular LifeFlow
+        ///      workstations when matching keys exist; called once.
         /// Post: Residents.Count == populace.Residents.Count. Each root's +Y is the local up and +Z the resident's
         ///       Facing; its origin is on the ground; it holds one mesh with NpcMeshes.SubMeshCount materials and one
         ///       CapsuleCollider of PopulacePlanner.BodyRadiusM as tall as the figure.
@@ -107,7 +108,8 @@ namespace Cosmimera.Bootstrap.Demo
         public void Configure(in PlanetConfig config, RunPopulace populace, RunLayout layout, Func<float3, float> groundAltitude,
             Shader shader, Shader sceneryShader = null, string planetTypeId = null, ulong seed = 0, RunPlan plan = null,
             Func<float3> focus = null,
-            Func<int, (ArchPlanetStyle style, ArchMix mix)?> settlementStyleOverride = null)
+            Func<int, (ArchPlanetStyle style, ArchMix mix)?> settlementStyleOverride = null,
+            IAssetMeshProvider assetOverrides = null)
         {
             Contract.Requires(config.IsValid, "config must be valid");
             Contract.Requires(populace != null && layout != null && groundAltitude != null && shader != null,
@@ -142,6 +144,24 @@ namespace Cosmimera.Bootstrap.Demo
                 ArchMix mix = over?.mix ?? ArchitectureMeshes.MixFor(settlementStyle, settlement.Kind, theme, seed, settlement.Index);
                 ArchEra era = ArchitectureMeshes.SettlementEra(settlementStyle, settlement.Kind);
                 bool isSky = settlement.Domain == SettlementDomain.SkyIsland;
+                if (assetOverrides != null)
+                {
+                    float stationAlt = isSky ? settlement.AltitudeM : groundAltitude(settlement.Center);
+                    float3 stationWorld = config.ToWorld(settlement.Center, stationAlt);
+                    string stationKey = LifeFlowGrammarAssembler.FormatLifeFlowRecipeKey(
+                        math.clamp((int)era, 0, 14),
+                        math.clamp((int)settlementStyle.Tradition, 0, 9),
+                        0);
+                    LifeFlowGrammarAssembler.TryPlaceLifeFlowStation(
+                        assetOverrides,
+                        stationKey,
+                        settlementStyle.Tradition.ToString(),
+                        era.ToString(),
+                        new Vector3(stationWorld.x, stationWorld.y, stationWorld.z),
+                        stationWorld.y,
+                        transform,
+                        out _);
+                }
                 for (int i = home.FirstResident; i < home.FirstResident + home.ResidentCount; i++)
                 {
                     RunResident resident = populace.Residents[i];

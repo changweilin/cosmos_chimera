@@ -102,9 +102,28 @@ namespace Cosmimera.Bootstrap.Demo
 
                     if (hasOverride)
                     {
-                        GameObject inst = AssetOverrideTable.InstantiateVisual(ov, root.transform, "Mesh", cropHeight * sy,
-                            CropFields.PlantSpacingM * 0.42f, "Stage_Mature");
-                        inst.transform.localRotation = Quaternion.Euler(tiltX, 0f, tiltZ);
+                        GameObject cropGo = null;
+                        bool assembled = FloraRocksModularKit.TryAssembleCrop(
+                            assetOverrides,
+                            CropOverrideKey(field.Kind),
+                            "Stage_Mature",
+                            AssetOverrideTable.AnyHint,
+                            AssetOverrideTable.AnyHint,
+                            orchard,
+                            cropHeight * sy,
+                            new FloraRocksTintPalette(Color.white, Color.white, Color.white, Color.black),
+                            root.transform,
+                            out cropGo);
+                        if (assembled && cropGo != null)
+                        {
+                            cropGo.transform.localRotation = Quaternion.Euler(tiltX, 0f, tiltZ);
+                        }
+                        else
+                        {
+                            GameObject inst = AssetOverrideTable.InstantiateVisual(ov, root.transform, "Mesh", cropHeight * sy,
+                                CropFields.PlantSpacingM * 0.42f, "Stage_Mature");
+                            inst.transform.localRotation = Quaternion.Euler(tiltX, 0f, tiltZ);
+                        }
                     }
                     else
                     {

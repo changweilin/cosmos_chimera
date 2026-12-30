@@ -31,7 +31,8 @@ namespace Cosmimera.Bootstrap.Demo
 
 
         // kit null (or without the form's delivery) keeps the procedural FieldMeshes body.
-        internal void Configure(IReadOnlyList<FieldSpecimen> items, Shader shader, ObjectKitTable kit = null)
+        internal void Configure(IReadOnlyList<FieldSpecimen> items, Shader shader, ObjectKitTable kit = null,
+            IAssetMeshProvider assetOverrides = null, string regionHint = null, string eraHint = null)
         {
             _items = items;
             _material = PlanetLook.SceneryMaterial(shader, Color.white, Color.white, 0, 0, 0, 0);
@@ -43,6 +44,49 @@ namespace Cosmimera.Bootstrap.Demo
                 var root = new GameObject(item.Form.ToString());
                 root.transform.SetParent(transform, false);
                 _roots[i] = root;
+                if (item.Form >= FieldForm.Wagon && item.Form <= FieldForm.Balloon && assetOverrides != null)
+                {
+                    GameObject modRoot = null;
+                    GameObject modLod1 = null;
+                    if (VehicleModularKit.TryAssembleVehicle(
+                        assetOverrides,
+                        item.Form.ToString(),
+                        VehicleSourceAxis.PlusXForwardYUp,
+                        regionHint,
+                        eraHint,
+                        math.saturate(item.Damage * 0.001f),
+                        0.5f,
+                        new VehicleLiverySpec(Color.white, Color.clear),
+                        root.transform,
+                        out modRoot,
+                        out modLod1))
+                    {
+                        Bounds modBounds = ComputeLocalBounds(root.transform, modRoot);
+                        if (item.Drafted)
+                        {
+                            var beast = new GameObject("DraftBeast");
+                            beast.transform.SetParent(root.transform, false);
+                            Mesh beastMesh = new FieldMeshes(item).BuildDraftBeast();
+                            ApplyMiniatureSculptureGrading(beastMesh, true, DeterministicHash((uint)item.Style, (uint)item.Form) ^ 0x9E37u);
+                            Draw(beast, beastMesh);
+                            modBounds.Encapsulate(beastMesh.bounds.min);
+                            modBounds.Encapsulate(beastMesh.bounds.max);
+                        }
+                        if (item.Form == FieldForm.MineCart) Track(i, item);
+                        root.transform.localScale = Vector3.one * item.Scale;
+                        if (item.Solid)
+                        {
+                            var collider = root.AddComponent<BoxCollider>();
+                            collider.center = modBounds.center;
+                            collider.size = modBounds.size;
+                            if (item.Form >= FieldForm.Wagon && item.Form <= FieldForm.SteamCar)
+                            {
+                                _movingSolidColliders.Add(collider);
+                            }
+                        }
+                        continue;
+                    }
+                }
                 if (kit != null && TryKit(root, item, kit, shader)) continue;
                 bool airborne = item.Form == FieldForm.Balloon || item.Form == FieldForm.Heron;
                 uint sculptureHash = DeterministicHash((uint)item.Style, (uint)item.Form);
@@ -584,6 +628,39 @@ namespace Cosmimera.Bootstrap.Demo
             _initialized = true;
         }
 
+
+        private static Bounds ComputeLocalBounds(Transform root, GameObject child)
+        {
+            bool hasBounds = false;
+            Bounds combined = default;
+            if (child != null)
+            {
+                Renderer[] renderers = child.GetComponentsInChildren<Renderer>(true);
+                for (int r = 0; r < renderers.Length; r++)
+                {
+                    Renderer rend = renderers[r];
+                    Bounds b = rend.bounds;
+                    Vector3 c = b.center;
+                    Vector3 e = b.extents;
+                    for (int sx = -1; sx <= 1; sx += 2)
+                    for (int sy = -1; sy <= 1; sy += 2)
+                    for (int sz = -1; sz <= 1; sz += 2)
+                    {
+                        Vector3 localPt = root.InverseTransformPoint(c + new Vector3(e.x * sx, e.y * sy, e.z * sz));
+                        if (!hasBounds)
+                        {
+                            combined = new Bounds(localPt, Vector3.zero);
+                            hasBounds = true;
+                        }
+                        else
+                        {
+                            combined.Encapsulate(localPt);
+                        }
+                    }
+                }
+            }
+            return hasBounds ? combined : new Bounds(new Vector3(0f, 0.8f, 0f), new Vector3(1.6f, 1.6f, 2.8f));
+        }
 
         private void OnDestroy()
         {

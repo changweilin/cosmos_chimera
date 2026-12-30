@@ -829,7 +829,24 @@ namespace Cosmimera.Bootstrap.Demo
             Vector3 body = ArchitectureMeshes.BodySize(spec);
             string overrideKey = BuildingOverrideKey(b.Kind, index);
             string eraHint = BuildingOverrideEraHint(era);
-            if (_assetOverrides != null && !string.IsNullOrEmpty(overrideKey) && !string.IsNullOrEmpty(eraHint) &&
+            GameObject modBuilding = null;
+            GameObject modBuildingLod1 = null;
+            bool usedModularBuilding = _assetOverrides != null && !string.IsNullOrEmpty(overrideKey) &&
+                !string.IsNullOrEmpty(eraHint) &&
+                SettlementModularKit.TryAssembleBuilding(
+                    _assetOverrides,
+                    overrideKey,
+                    settlementStyle.Tradition.ToString(),
+                    eraHint,
+                    new SettlementTintPalette(Color.white, Color.white, Color.white, Color.white, 0f),
+                    root.transform,
+                    out modBuilding,
+                    out modBuildingLod1);
+            if (usedModularBuilding && modBuilding != null)
+            {
+                // Modular kit visual attached; keep BoxCollider on root below.
+            }
+            else if (_assetOverrides != null && !string.IsNullOrEmpty(overrideKey) && !string.IsNullOrEmpty(eraHint) &&
                 _assetOverrides.TryResolveVariant(AssetDomain.Settlements, overrideKey, settlementStyle.Tradition.ToString(),
                     eraHint, 0, (uint)index, out AssetOverrideEntry ov) &&
                 ov.prefab != null)

@@ -1201,3 +1201,246 @@ MonoBehaviour:
     naturalHeightM: 2.55
     naturalRadiusM: 1.6978575
     naturalMinY: 0
+  - domain: 6
+    key: Airship_Steampunk_Radiant
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: edb052439572fcf4bbdf77be13a57a1a, type: 3}
+    naturalHeightM: 2.4069767
+    naturalRadiusM: 1.5769525
+    naturalMinY: 0
+  - domain: 6
+    key: Airship_Steampunk_Radiant
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 7332c372ffc42a54d85f29bd2b606490, type: 3}
+    naturalHeightM: 2.4069767
+    naturalRadiusM: 1.5769525
+    naturalMinY: 0
+  - domain: 6
+    key: Glider_DieselIron_twilight_planet_L0_0
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 294897593ae836d468b9bb86190d502b, type: 3}
+    naturalHeightM: 1.3489714
+    naturalRadiusM: 3.7122293
+    naturalMinY: 0
+  - domain: 6
+    key: Glider_DieselIron_twilight_planet_L0_0
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 272fc75ca4ff10c48b8818700b3d1b39, type: 3}
+    naturalHeightM: 1.3489714
+    naturalRadiusM: 3.7122293
+    naturalMinY: 0
+  - domain: 6
+    key: Cart_Industrial_Ocean
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 4dac0c8d73f8d144ca234216abf9a7ad, type: 3}
+    naturalHeightM: 1.0447778
+    naturalRadiusM: 1.7136953
+    naturalMinY: 0
+  - domain: 6
+    key: Cart_Industrial_Ocean
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 87c3bfc4254c9814ea1d5d649b53ae75, type: 3}
+    naturalHeightM: 1.0447778
+    naturalRadiusM: 1.7136953
+    naturalMinY: 0
+  - domain: 6
+    key: Sled_Wasteland_Radiant
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 59e2b5ed6d54cd7468628ef9238cce02, type: 3}
+    naturalHeightM: 1.0790772
+    naturalRadiusM: 1.6598439
+    naturalMinY: 0
+  - domain: 6
+    key: Sled_Wasteland_Radiant
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 41874de9780b2114298b0bb78c4aad25, type: 3}
+    naturalHeightM: 1.0790772
+    naturalRadiusM: 1.6598439
+    naturalMinY: 0
+  - domain: 6
+    key: veh_slot0_body_core
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -4675337490981582811, guid: 01aee47ff7a01904abb826fb6b93e08f, type: 3}
+    naturalHeightM: 0.6199999
+    naturalRadiusM: 1.78
+    naturalMinY: 0.47000003
+  - domain: 6
+    key: veh_slot0_body_core
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -4675337490981582811, guid: 72a05a47af335fa4ba9961d6bda24666, type: 3}
+    naturalHeightM: 0.6199999
+    naturalRadiusM: 1.78
+    naturalMinY: 0.47000003
+  - domain: 6
+    key: veh_slot1_running_chassis
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -4471110222230434394, guid: 6e2cd3bbd65c979468e34e73d9c5fc89, type: 3}
+    naturalHeightM: 0.24
+    naturalRadiusM: 1.6977926
+    naturalMinY: 0
+  - domain: 6
+    key: veh_slot1_running_chassis
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -4471110222230434394, guid: 3e3cfffdb3a9f564787fae20c9d173fc, type: 3}
+    naturalHeightM: 0.24
+    naturalRadiusM: 1.6977926
+    naturalMinY: 0
+  - domain: 6
+    key: veh_slot2_power_engine
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -3790991296010467951, guid: d84cc32c6e7bfe54ca95b1fe21a66b1e, type: 3}
+    naturalHeightM: 1.19
+    naturalRadiusM: 1.5844557
+    naturalMinY: 0.89999986
+  - domain: 6
+    key: veh_slot2_power_engine
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -3790991296010467951, guid: bc1de10335837d740a57fb5d8092d863, type: 3}
+    naturalHeightM: 1.19
+    naturalRadiusM: 1.5844557
+    naturalMinY: 0.89999986
+  - domain: 6
+    key: veh_slot3_rack_cargo
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 4904351880459227934, guid: b6ebf28365540c1498546c0fa65e54fc, type: 3}
+    naturalHeightM: 0.36000013
+    naturalRadiusM: 1.695059
+    naturalMinY: 1.06
+  - domain: 6
+    key: veh_slot3_rack_cargo
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 4904351880459227934, guid: f7b6b8549681e64439b6807da5a80b7f, type: 3}
+    naturalHeightM: 0.36000013
+    naturalRadiusM: 1.695059
+    naturalMinY: 1.06
+  - domain: 6
+    key: veh_slot4_top_endSlot
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 16345721450175724, guid: 216a539b31d63f1429385a5a5d6a551a, type: 3}
+    naturalHeightM: 0.81999993
+    naturalRadiusM: 1.0564563
+    naturalMinY: 1.21
+  - domain: 6
+    key: veh_slot4_top_endSlot
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 16345721450175724, guid: 292b26042fe84164f8d08051a1c6c73b, type: 3}
+    naturalHeightM: 0.81999993
+    naturalRadiusM: 1.0564563
+    naturalMinY: 1.21
+  - domain: 6
+    key: sample_f8_airship_l0_modular
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 8771091787928289351, guid: d01f75867a9cecf41a35bb35dc917d29, type: 3}
+    naturalHeightM: 2.8620474
+    naturalRadiusM: 2.5599813
+    naturalMinY: 0
+  - domain: 6
+    key: sample_f8_steamtrain_l0_modular
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 8771091787928289351, guid: dd8ec476ecf536b4ca335c530521d5c4, type: 3}
+    naturalHeightM: 2.2512383
+    naturalRadiusM: 2.1421998
+    naturalMinY: 0
+  - domain: 6
+    key: sample_f8_truck_l0_modular
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 8771091787928289351, guid: 976fe34136728b6418ca532f95f306e3, type: 3}
+    naturalHeightM: 2.4327672
+    naturalRadiusM: 2.2053597
+    naturalMinY: 0
+  - domain: 6
+    key: Boat_Steampunk_Metropolis
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 918fe20e9c76c764e87ab8aacc25757f, type: 3}
+    naturalHeightM: 2.2509282
+    naturalRadiusM: 1.2514129
+    naturalMinY: 0
+  - domain: 6
+    key: Boat_Steampunk_Metropolis
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: f9431bdd61f71da47ba1aac890cd1067, type: 3}
+    naturalHeightM: 2.2509282
+    naturalRadiusM: 1.2514129
+    naturalMinY: 0
+  - domain: 6
+    key: Junk_DieselIron_twilight_planet_L1_1
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 4fffccb89d8735244ad96e28d3436a8c, type: 3}
+    naturalHeightM: 3.5822208
+    naturalRadiusM: 3.1006658
+    naturalMinY: 0
+  - domain: 6
+    key: Junk_DieselIron_twilight_planet_L1_1
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: d9a1987f790b29d4686c20e2a65b6549, type: 3}
+    naturalHeightM: 3.5822208
+    naturalRadiusM: 3.1006658
+    naturalMinY: 0
+  - domain: 6
+    key: RescueTug_DieselIron_twilight_planet_L0_0
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 216a3e5e062f8c1448a84251044409fd, type: 3}
+    naturalHeightM: 2.3773289
+    naturalRadiusM: 2.4103801
+    naturalMinY: 0
+  - domain: 6
+    key: RescueTug_DieselIron_twilight_planet_L0_0
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 0650bda9dda3f664e8fdd9c347030033, type: 3}
+    naturalHeightM: 2.3773289
+    naturalRadiusM: 2.4103801
+    naturalMinY: 0

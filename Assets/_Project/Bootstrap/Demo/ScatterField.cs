@@ -856,6 +856,32 @@ namespace Cosmimera.Bootstrap.Demo
             // Mix imported GLBs 50/50 with the 8 varied procedural variants so consecutive items never stamp one GLB.
             StoneFinish finish = look.RoleA == Role.Rock ? FinishFor(_planner.Kinds[item.KindIndex].Id) : StoneFinish.None;
             bool useImported = (hash & 0x80000000u) == 0;
+            if (useImported && _assetOverrides != null)
+            {
+                string modularKey = FloraRocksModularKit.NormalizeFloraRockKey(look.Archetype.ToString());
+                var modularPalette = new FloraRocksTintPalette(Color.white, Color.white, Color.white, Color.black, 0f);
+                GameObject modGo = null;
+                GameObject modLod1 = null;
+                bool assembled = false;
+                if (item.Shape == ScatterShape.Tree)
+                {
+                    assembled = FloraRocksModularKit.TryAssembleTree(
+                        _assetOverrides, modularKey, _regionHint, AssetOverrideTable.AnyHint,
+                        modularPalette, parent, out modGo, out modLod1);
+                }
+                else if (item.Shape == ScatterShape.Rock || item.Shape == ScatterShape.Spire ||
+                         item.Shape == ScatterShape.OreVein || item.Shape == ScatterShape.Crystal)
+                {
+                    assembled = FloraRocksModularKit.TryAssembleRockOrLandform(
+                        _assetOverrides, modularKey, _regionHint, AssetOverrideTable.AnyHint,
+                        modularPalette, parent, out modGo, out modLod1);
+                }
+                if (assembled && modGo != null)
+                {
+                    ApplyDeterministicTilt(parent, modGo.transform, item.Shape);
+                    return;
+                }
+            }
             if (useImported && _assetOverrides != null &&
                 _assetOverrides.TryResolveVariant(AssetDomain.FloraRocks, look.Archetype.ToString(), _regionHint,
                     AssetOverrideTable.AnyHint, 0, hash, out AssetOverrideEntry ov) &&

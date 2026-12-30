@@ -200,6 +200,30 @@ namespace Cosmimera.Bootstrap.Demo
             Vector3 at, Quaternion rotation, Vector3 scale, Transform follow, List<Mesh> ownedMeshes,
             IAssetMeshProvider assetOverrides = null, string slotKey = null)
         {
+            if (assetOverrides != null && !string.IsNullOrEmpty(slotKey))
+            {
+                GameObject modGo = null;
+                GameObject modLod1 = null;
+                if (GearModularKit.TryAssembleHeldGear(
+                    assetOverrides,
+                    slotKey,
+                    spec.Kind.ToString(),
+                    isGearV14Source: false,
+                    AssetOverrideTable.AnyHint,
+                    AssetOverrideTable.AnyHint,
+                    new GearTintPalette(Color.white, Color.white, Color.white, Color.white, Color.white, 0f),
+                    gearRoot,
+                    out modGo,
+                    out modLod1))
+                {
+                    modGo.name = "Gear_" + slotKey;
+                    modGo.transform.position = at;
+                    modGo.transform.rotation = modelRoot.rotation * rotation;
+                    modGo.transform.localScale = WorldToLocal(gearRoot, scale);
+                    if (follow != null) modGo.transform.SetParent(follow, true);
+                    return modGo;
+                }
+            }
             if (assetOverrides != null && !string.IsNullOrEmpty(slotKey) &&
                 assetOverrides.TryResolve(AssetDomain.Gear, slotKey, AssetOverrideTable.AnyHint,
                     AssetOverrideTable.AnyHint, 0, out AssetOverrideEntry ov) &&

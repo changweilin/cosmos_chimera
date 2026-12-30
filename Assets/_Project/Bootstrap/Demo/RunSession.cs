@@ -1476,7 +1476,7 @@ namespace Cosmimera.Bootstrap.Demo
                     var fieldRoot = new GameObject("FieldSpecimens");
                     fieldRoot.transform.SetParent(transform, false);
                     _fieldView = fieldRoot.AddComponent<FieldSpecimenView>();
-                    _fieldView.Configure(field, fieldShader, ObjectKitTable.Shared);
+                    _fieldView.Configure(field, fieldShader, ObjectKitTable.Shared, setup.AssetOverrides, setup.PlanetType.Id);
                 }
                 BuildCropView(config, surface.GroundAltitude, fieldShader);
                 var landmarkRoot = new GameObject("Landmarks");
@@ -1488,7 +1488,7 @@ namespace Cosmimera.Bootstrap.Demo
                 populaceRoot.transform.SetParent(transform, false);
                 _populaceView = populaceRoot.AddComponent<PopulaceView>();
                 _populaceView.Configure(config, _populace, _layout, surface.GroundAltitude, toonShader, scenery?.Props,
-                    setup.PlanetType.Id, setup.Seed, _plan, PlayerPosition, lobbyStyleOverride);
+                    setup.PlanetType.Id, setup.Seed, _plan, PlayerPosition, lobbyStyleOverride, setup.AssetOverrides);
                 if (_placedProps.Count > 0 && fieldShader != null)
                 {
                     var propRoot = new GameObject("SettlementProps");

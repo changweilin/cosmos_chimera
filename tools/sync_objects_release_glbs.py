@@ -178,21 +178,21 @@ SYNC_MANIFEST: tuple[SyncItem, ...] = (
     SyncItem(
         track="AG-06",
         label="NPC_Modular_v18",
-        src_rel="objects_npc_background_creatures_modular/Release/NPC_Modular_v18.zip",
+        src_rel="objects_npc_ecology_rules/Release/NPC_Modular_v18.zip",
         dst_rel="Assets/_Project/Art/NPC/npc_modular_v18",
         kind="zip",
     ),
     SyncItem(
         track="AG-06",
         label="NPC_Unity_30_v18",
-        src_rel="objects_npc_background_creatures_modular/Release/NPC_Unity_30_v18.zip",
+        src_rel="objects_npc_ecology_rules/Release/NPC_Unity_30_v18.zip",
         dst_rel="Assets/_Project/Art/NPC/npc_unity_30_v18",
         kind="zip",
     ),
     SyncItem(
         track="AG-06",
         label="BackgroundCreatures_v25.2_Merged_Release",
-        src_rel="objects_npc_background_creatures_modular/Release/BackgroundCreatures_v25.2_Merged_Release.zip",
+        src_rel="objects_npc_ecology_rules/Release/BackgroundCreatures_v25.2_Merged_Release.zip",
         dst_rel="Assets/_Project/Art/Creatures/background_v25_2",
         kind="zip",
         sha256="3abbd9af175d0a1e788373b5d55eb581cf105e51d2c6ce5cc5f0b6cd40e18847",
@@ -200,7 +200,7 @@ SYNC_MANIFEST: tuple[SyncItem, ...] = (
     SyncItem(
         track="AG-06",
         label="AG06_NpcArchetypes_v12_Release",
-        src_rel="objects_npc_background_creatures_modular/Release/AG06_NpcArchetypes_v12_Release.zip",
+        src_rel="objects_npc_ecology_rules/Release/AG06_NpcArchetypes_v12_Release.zip",
         dst_rel="Assets/_Project/Art/WorldProps/npc_archetypes",
         kind="zip",
         sha256="ac43c9fb1e9e6c33dd6083a7c9c9257618540e0056a6758413d8a364c6c9bf42",
@@ -233,6 +233,9 @@ def safe_resolve_member(dst_dir: Path, member_name: str) -> Optional[Path]:
 def should_skip_member(member_name: str, skip_solid_blob: bool) -> bool:
     base = Path(member_name.replace("\\", "/")).name.lower()
     if not base or base.startswith("._") or base == ".ds_store":
+        return True
+    # Never extract stray C# sources/projects into Assets/_Project/Art/ (breaks Unity compilation).
+    if base.endswith((".cs", ".csproj", ".sln", ".asmdef")):
         return True
     if skip_solid_blob and base in SOLID_BLOB_CANOPY_GLB_NAMES:
         return True

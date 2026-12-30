@@ -124,6 +124,8 @@ namespace Cosmimera.Bootstrap.Demo
                     Quaternion.LookRotation((Vector3)prop.Facing, (Vector3)prop.Direction) * turn);
 
 
+                GameObject modRoot = null;
+                GameObject modLod1 = null;
                 bool assembledModular = assetOverrides != null && PropModularKit.TryAssembleProp(
                     assetOverrides,
                     "props." + p.Look.Function,
@@ -136,8 +138,8 @@ namespace Cosmimera.Bootstrap.Demo
                     flipMinusZToPlusZ: false,
                     new PropTintPalette(Color.white, Color.white, Color.white, PropModularKit.GlowMaterialStrength),
                     root.transform,
-                    out GameObject modRoot,
-                    out GameObject modLod1);
+                    out modRoot,
+                    out modLod1);
                 if (assembledModular)
                 {
                     // SettlementPropView already seats root by sinkM; avoid double-sinking.

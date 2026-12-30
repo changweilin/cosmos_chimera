@@ -138,6 +138,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             IndexModularLandmarks(entries, seenPaths);
+            IndexVehicles(entries, seenPaths);
 
             var table = AssetDatabase.LoadAssetAtPath<AssetOverrideTable>(TableAssetPath);
             if (table == null)
@@ -225,6 +226,33 @@ namespace Cosmimera.Bootstrap.Demo
                     TryAddWithLod1(entries, seenPaths, AssetDomain.Landmarks, "EraOrnament",
                         AssetOverrideTable.AnyHint, eraHint, assetPath);
                 }
+            }
+        }
+
+        private static void IndexVehicles(List<AssetOverrideEntry> entries, HashSet<string> seenPaths)
+        {
+            string vehRoot = $"{WorldPropsDirectory}/vehicles";
+            if (!Directory.Exists(vehRoot))
+            {
+                return;
+            }
+
+            string[] glbFiles = Directory.GetFiles(vehRoot, "*.glb", SearchOption.AllDirectories);
+            Array.Sort(glbFiles, StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < glbFiles.Length; i++)
+            {
+                string assetPath = glbFiles[i].Replace('\\', '/');
+                string stem = Path.GetFileNameWithoutExtension(assetPath);
+                if (stem.EndsWith("_lod1", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                string key = stem.EndsWith("_lod0", StringComparison.OrdinalIgnoreCase)
+                    ? stem.Substring(0, stem.Length - 5)
+                    : stem;
+                TryAddWithLod1(entries, seenPaths, AssetDomain.Vehicles, key,
+                    AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, assetPath);
             }
         }
 
