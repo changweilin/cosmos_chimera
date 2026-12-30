@@ -111,6 +111,43 @@ ehthumbs.db
 /Assets/_Project/Art/Objects/**/*.fbx
 /Assets/_Project/Art/Objects/**/*.fbx.meta
 
+# Synced Forge objects Release/ GLB packs (~875 MB local cache from Google Drive).
+# Re-hydrate via tools/sync_objects_release_glbs.py; AssetOverrideTable falls back safely when absent.
+/Assets/_Project/Art/Creatures/background_v25_2/
+/Assets/_Project/Art/Creatures/background_v25_2.meta
+/Assets/_Project/Art/NPC/
+/Assets/_Project/Art/NPC.meta
+/Assets/_Project/Art/WorldProps/crops/aurora_runtime/
+/Assets/_Project/Art/WorldProps/crops/aurora_runtime.meta
+/Assets/_Project/Art/WorldProps/flora_rocks/modules/
+/Assets/_Project/Art/WorldProps/flora_rocks/modules.meta
+/Assets/_Project/Art/WorldProps/flora_rocks/samples/
+/Assets/_Project/Art/WorldProps/flora_rocks/samples.meta
+/Assets/_Project/Art/WorldProps/gear/Gear_Modular_v17/
+/Assets/_Project/Art/WorldProps/gear/Gear_Modular_v17.meta
+/Assets/_Project/Art/WorldProps/gear/tools_v12/
+/Assets/_Project/Art/WorldProps/gear/tools_v12.meta
+/Assets/_Project/Art/WorldProps/landmarks_modular/Assets/
+/Assets/_Project/Art/WorldProps/landmarks_modular/Assets.meta
+/Assets/_Project/Art/WorldProps/landmarks_modular/Optional/
+/Assets/_Project/Art/WorldProps/landmarks_modular/Optional.meta
+/Assets/_Project/Art/WorldProps/landmarks_modular/README.md
+/Assets/_Project/Art/WorldProps/landmarks_modular/README.md.meta
+/Assets/_Project/Art/WorldProps/landmarks_modular/compat.cjs
+/Assets/_Project/Art/WorldProps/landmarks_modular/compat.cjs.meta
+/Assets/_Project/Art/WorldProps/landmarks_modular/era_wings.json
+/Assets/_Project/Art/WorldProps/landmarks_modular/era_wings.json.meta
+/Assets/_Project/Art/WorldProps/landmarks_modular/manifest.json
+/Assets/_Project/Art/WorldProps/landmarks_modular/manifest.json.meta
+/Assets/_Project/Art/WorldProps/npc_archetypes/
+/Assets/_Project/Art/WorldProps/npc_archetypes.meta
+/Assets/_Project/Art/WorldProps/objects_world_settlements_modular/
+/Assets/_Project/Art/WorldProps/objects_world_settlements_modular.meta
+/Assets/_Project/Art/WorldProps/props_furniture/
+/Assets/_Project/Art/WorldProps/props_furniture.meta
+/Assets/_Project/Art/WorldProps/vehicles/
+/Assets/_Project/Art/WorldProps/vehicles.meta
+
 # Generated chunked AssetBundles for P7-08 streaming (rebuild via COSMIMERA/Build Streaming AssetBundles)
 /Assets/StreamingAssets/AssetBundles/
 /Assets/StreamingAssets/AssetBundles.meta
