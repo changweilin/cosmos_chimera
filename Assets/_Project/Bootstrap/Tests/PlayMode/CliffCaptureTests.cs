@@ -224,7 +224,17 @@ namespace Cosmimera.Bootstrap.Tests
                     {
                         session.CapturePoseForTests(path, viewpoint, look, foot);
                         if (typeId == "twilight_planet")
+                        {
                             AssertTerrainVisible(session, path, viewpoint, look, foot);
+                            float3 up = config.ToDirection(centre);
+                            float3 right = math.cross(up, uphill);
+                            session.CapturePoseForTests(System.IO.Path.Combine(logs, "bedrock-shelf-close.png"),
+                                centre + right * 13f - uphill * 12f + up * 6f,
+                                centre + right * 4f - uphill * 4f + up * 8f, up);
+                            session.CapturePoseForTests(System.IO.Path.Combine(logs, "bedrock-shelf-plants.png"),
+                                centre + right * 8f - uphill * 10f + up * 10f,
+                                centre + right * 3f - uphill * 5f + up * 8.5f, up);
+                        }
                         shotsTaken++;
                     }
                     finally

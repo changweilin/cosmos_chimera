@@ -4257,7 +4257,10 @@ namespace Cosmimera.Bootstrap.Demo
                 go.transform.localScale = Vector3.one * scale;
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 go.AddComponent<MeshRenderer>().sharedMaterial = _formationMaterial;
-                go.AddComponent<MeshCollider>().sharedMesh = mesh;
+                var rock = go.AddComponent<MeshCollider>();
+                rock.sharedMesh = mesh;
+                if (kind == SceneryMeshes.Formation.Shelf && _grassField != null)
+                    _grassField.PlantShelf(rock, stream);
             }
         }
 

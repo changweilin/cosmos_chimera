@@ -643,7 +643,7 @@ namespace Cosmimera.Bootstrap.Tests
             Debug.Log(sb.ToString());
             Assert.That(totalBuild, Is.EqualTo(0xA70F4DC54FC2F819ul), "SceneryMeshes.Build digest must remain bit-identical");
             Assert.That(totalBare, Is.EqualTo(0xE3E2A13D4D89F84Eul), "SceneryMeshes.BuildBare digest must remain bit-identical");
-            Assert.That(totalForm, Is.EqualTo(0xC33423666F826082ul), "SceneryMeshes.BuildFormation digest must remain bit-identical");
+            Assert.That(totalForm, Is.EqualTo(0xCBF4C06563EE7A40ul), "SceneryMeshes.BuildFormation digest must remain bit-identical");
         }
     }
 }

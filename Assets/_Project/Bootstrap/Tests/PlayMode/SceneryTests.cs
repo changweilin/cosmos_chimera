@@ -35,6 +35,47 @@ namespace Cosmimera.Bootstrap.Tests
             return field;
         }
 
+        [UnityTest]
+        public IEnumerator Shelf_plants_follow_the_collider_and_leave_the_near_batch_at_distance()
+        {
+            var go = new GameObject("shelf-test");
+            _roots.Add(go);
+            float3 up = new float3(0, 0, 1);
+            float3 focus = up * Radius;
+            go.transform.SetPositionAndRotation(focus, Quaternion.Euler(90, 0, 0));
+            Mesh mesh = SceneryMeshes.BuildFormation(SceneryMeshes.Formation.Shelf, 42);
+            try
+            {
+                var rock = go.AddComponent<MeshCollider>();
+                rock.sharedMesh = mesh;
+                // No ordinary meadow roots at sea level.
+                var field = Grass(_ => 0f, _ => true, 1f, up, terrain: _ => "slate_cliffs", focus: () => focus);
+                var ice = Grass(_ => 0f, _ => true, 1f, up, terrain: _ => "glacier");
+                field.PlantShelf(rock, 1);
+                ice.PlantShelf(rock, 1);
+                yield return null;
+                Assert.That(ice.CoverCount, Is.Zero);
+                Assert.That(field.CoverCount, Is.InRange(1, 20));
+                int count = 0;
+                foreach (Matrix4x4 matrix in field.RootsForTests())
+                {
+                    Vector3 root = matrix.GetColumn(3);
+                    Vector3 radial = root.normalized;
+                    Assert.IsTrue(rock.Raycast(new Ray(root + radial * 0.15f, -radial), out var hit, 0.2f));
+                    Assert.That(hit.distance, Is.EqualTo(0.11f).Within(0.01f));
+                    count++;
+                }
+                Assert.That(count, Is.EqualTo(field.CoverCount));
+                focus += up * 40f;
+                yield return null;
+                Assert.That(field.CoverCount, Is.Zero);
+            }
+            finally
+            {
+                Object.Destroy(mesh);
+            }
+        }
+
         private static IEnumerator Settle()
         {
             // The disc holds ~250 cells and streams 10 per frame.

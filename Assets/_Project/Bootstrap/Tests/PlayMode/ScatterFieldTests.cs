@@ -17,6 +17,31 @@ namespace Cosmimera.Bootstrap.Tests
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         private const string GrassRoot = "Scatter_TallGrass";
 
+        [TestCase(2)]
+        [TestCase(42)]
+        [TestCase(103)]
+        public void Shelf_has_a_solid_lip_above_a_clear_passage(int seed)
+        {
+            var go = new GameObject("Shelf");
+            Mesh mesh = SceneryMeshes.BuildFormation(SceneryMeshes.Formation.Shelf, (ulong)seed);
+            try
+            {
+                MeshCollider rock = go.AddComponent<MeshCollider>();
+                rock.sharedMesh = mesh;
+                Assert.That(mesh.triangles.Length / 3, Is.LessThanOrEqualTo(3840));
+                Assert.IsFalse(rock.Raycast(new Ray(new Vector3(7, 2.9f, -10), Vector3.forward), out _, 20f));
+                Assert.IsTrue(rock.Raycast(new Ray(new Vector3(8, 0, -2), Vector3.up), out var bottom, 12f));
+                Assert.IsTrue(rock.Raycast(new Ray(new Vector3(8, 16, -2), Vector3.down), out var top, 12f));
+                Assert.That(bottom.point.y, Is.GreaterThan(FloraRocksModularKit.RockShelfMinClearHeightM));
+                Assert.That(top.point.y - bottom.point.y, Is.GreaterThan(1f));
+            }
+            finally
+            {
+                Object.Destroy(go);
+                Object.Destroy(mesh);
+            }
+        }
+
         [Test]
         public void Arch_collision_leaves_a_walkable_opening_under_solid_stone()
         {

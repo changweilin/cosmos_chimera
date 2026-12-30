@@ -2182,6 +2182,44 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal enum Formation { Arch, Shelf, Range }
 
+        // Closed courses share their chipped outline from the recessed soffit to the weathered cap.
+        private static void ShelfCourse(MeshData data, float3 centre, float3 radius, float dip, ref Pcg32 rng)
+        {
+            const int sides = 16, levels = 6;
+            var part = new Part();
+            float turn = Signed(ref rng) * 0.24f;
+            for (int i = 0; i < sides; i++)
+            {
+                float a = turn + (i + Signed(ref rng) * 0.15f) * (2f * math.PI / sides);
+                float2 rim = new float2(math.cos(a), math.sin(a)) * radius.xz * (1f + Signed(ref rng) * 0.13f);
+                float chip = Signed(ref rng) * 0.21f;
+                float recess = rng.NextFloat() * 0.14f;
+                for (int level = 0; level < levels; level++)
+                {
+                    float reach = level switch { 0 => 0.69f, 1 => 0.93f, 2 => 0.91f - recess, 3 => 1f, 4 => 0.97f, _ => 0.86f };
+                    float h = level switch { 0 => -1f, 1 => -0.52f, 2 => -0.19f, 3 => 0.10f, 4 => 0.65f, _ => 1f };
+                    float2 p = rim * (reach + Signed(ref rng) * 0.045f);
+                    float y = (h + chip) * radius.y + dip * p.x;
+                    float tone = level == 2 ? 0.58f : 0.82f + h * 0.18f;
+                    part.Add(centre + new float3(p.x, y, p.y), Tint(tone, 1f), float2.zero);
+                }
+            }
+            int bottom = part.Add(centre - new float3(0, radius.y, 0), Tint(0.58f, 1f), float2.zero);
+            int top = part.Add(centre + new float3(0, radius.y, 0), Tint(0.96f, 1f), float2.zero);
+            for (int i = 0; i < sides; i++)
+            {
+                int a = i * levels, b = (i + 1) % sides * levels;
+                part.Tri(bottom, a, b, centre);
+                part.Tri(top, a + levels - 1, b + levels - 1, centre);
+                for (int j = 0; j < levels - 1; j++)
+                {
+                    part.Tri(a + j, b + j, a + j + 1, centre);
+                    part.Tri(b + j, b + j + 1, a + j + 1, centre);
+                }
+            }
+            data.EmitFaceted(part, 0, 0.88f, s_archFinish);
+        }
+
         internal static Mesh BuildFormation(Formation kind, ulong seed, Func<float, float, float> ground = null,
             float ridgeHeight = 1f)
         {
@@ -2244,10 +2282,15 @@ namespace Cosmimera.Bootstrap.Demo
                 case Formation.Shelf:
                     Block(new float3(-3f + Signed(ref rng) * 0.6f, 2f, Signed(ref rng) * 0.4f),
                         new float3(5f + Signed(ref rng) * 0.5f, 12f, 6f + Signed(ref rng) * 0.5f), lean, 2f);
-                    Block(new float3(Signed(ref rng) * 0.8f, 8f, Signed(ref rng) * 0.4f),
-                        new float3(10f + Signed(ref rng) * 1.1f, 3f, 6f + Signed(ref rng) * 0.6f), lean, 0.9f);
-                    Block(new float3(-2f + Signed(ref rng) * 0.7f, 11f, Signed(ref rng) * 0.5f),
-                        new float3(7f + Signed(ref rng) * 0.8f, 2f, 5f + Signed(ref rng) * 0.5f), lean, 0.7f);
+                    // Split the nose across a joint. Offset the two lips in depth and keep the passage open.
+                    float dip = lean * 0.5f;
+                    ShelfCourse(data, new float3(-0.8f, 7.3f, 0f), new float3(8.6f, 1.7f, 5.4f), dip, ref rng);
+                    ShelfCourse(data, new float3(4.6f, 8.1f, -2.1f), new float3(6.1f, 1.05f, 3.6f), dip, ref rng);
+                    ShelfCourse(data, new float3(3.5f, 7.3f, -4.4f), new float3(4.7f, 0.64f, 2.7f), dip, ref rng);
+                    ShelfCourse(data, new float3(3.2f, 8.9f, 2.6f), new float3(6.6f, 1.3f, 3.8f), dip, ref rng);
+                    ShelfCourse(data, new float3(-2.2f, 9.8f, -0.7f), new float3(7.9f, 1.45f, 5.7f), dip, ref rng);
+                    ShelfCourse(data, new float3(-3.6f, 11.7f, 0.6f), new float3(6.6f, 1.3f, 4.7f), dip, ref rng);
+                    ShelfCourse(data, new float3(-2.8f, 5.7f, -3.4f), new float3(4.9f, 0.85f, 3.6f), dip, ref rng);
                     break;
                 case Formation.Range:
                     // Offset the secondary ridge in depth and leave a saddle before the last tooth.

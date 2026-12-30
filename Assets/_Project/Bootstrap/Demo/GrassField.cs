@@ -212,6 +212,7 @@ namespace Cosmimera.Bootstrap.Demo
         private Mesh _rockMossMesh;
         private readonly Batches _litterTwigBatches = new Batches();
         private readonly Batches _rockMossBatches = new Batches();
+        private readonly List<(Cover species, Matrix4x4 root)> _shelfPlants = new();
         private readonly BenderState[] _benderStates = new BenderState[MaxBenders];
         private readonly Vector4[] _benderPosBuf = new Vector4[MaxBenders];
         private readonly Vector4[] _benderVelBuf = new Vector4[MaxBenders];
@@ -372,6 +373,8 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal IEnumerable<Matrix4x4> RootsForTests()
         {
+            foreach (var plant in _shelfPlants)
+                if (ShelfInRange(plant.root)) yield return plant.root;
             foreach (Cell cell in _cells.Values)
             {
                 for (int i = 0; i < cell.GrassCount; i++) yield return cell.Grass[i];
@@ -1027,6 +1030,48 @@ namespace Cosmimera.Bootstrap.Demo
             return matrix;
         }
 
+        // Probe only this formation once at construction. Neighbouring plates can bury a lower lip.
+        internal void PlantShelf(MeshCollider rock, ulong stream)
+        {
+            var rng = new Pcg32(_seed ^ 0x51E1FUL, stream);
+            Transform frame = rock.transform;
+            float scale = frame.lossyScale.y;
+            for (int i = 0; i < 20; i++)
+            {
+                if (rng.NextFloat() > _density) continue;
+                float2 patch = (i / 5) switch
+                {
+                    0 => new float2(7.3f, -4f),
+                    1 => new float2(3.8f, -6.2f),
+                    2 => new float2(-3.1f, -6.1f),
+                    _ => new float2(5.4f, 4.5f),
+                };
+                float x = patch.x + (rng.NextFloat() - 0.5f) * 2.4f;
+                float z = patch.y + (rng.NextFloat() - 0.5f) * 1.3f;
+                var ray = new Ray(frame.TransformPoint(x, 16f, z), -frame.up);
+                if (!rock.Raycast(ray, out RaycastHit hit, 12f * scale)) continue;
+                float3 dir = _config.ToDirection(hit.point);
+                float altitude = _config.Altitude(hit.point);
+                float facing = math.dot(dir, (float3)hit.normal);
+                if (facing < 0.78f || math.abs(dir.y) > _maxLat || altitude > _maxAltitudeM ||
+                    altitude < MinAltitudeM || (_isClear != null && !_isClear(dir))) continue;
+                string terrain = _terrainId?.Invoke(dir);
+                if (terrain is "ice_field" or "glacier" or "cirque" or "desert" or "volcano" or
+                    "volcano_foothills" or "basalt_terrace" or "rift_valley" or "cavern_outer") continue;
+                float3 slope = dir - (float3)hit.normal / facing;
+                float size = (1.3f + rng.NextFloat() * 1.35f) * scale;
+                _shelfPlants.Add((i % 5 < 2 ? Cover.Fern : Cover.Rosette,
+                    Place(dir, altitude, rng.NextFloat() * 360f, size, slope)));
+            }
+            _dirty = true;
+        }
+
+        private bool ShelfInRange(in Matrix4x4 matrix)
+        {
+            float reach = _nearFadeM + CellM;
+            return math.distancesq((float3)(Vector3)matrix.GetColumn(3), _lastFocus) <= reach * reach;
+        }
+
         private void Rebatch()
         {
             using var _ = RebatchMarker.Auto();
@@ -1065,6 +1110,12 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            foreach (var plant in _shelfPlants)
+            {
+                if (!ShelfInRange(plant.root)) continue;
+                _coverBatches[(int)plant.species].Add(plant.root);
+                CoverCount++;
+            }
             FlowerCount = _flowerBatches.Total;
             NearCount = _nearBatches.Total + CoverCount;
             InstanceCount = _grassBatches.Total + FlowerCount + NearCount;

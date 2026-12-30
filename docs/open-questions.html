@@ -106,6 +106,21 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-70">
+  <header><a class="id" href="#VP-TERRAIN-70">VP-TERRAIN-70</a><span class="tag">懸挑岩階與岩縫植被</span></header>
+  <p>晨昏星種子 2，半徑 640 公尺。仰視比較岩板厚度、凹槽和下緣缺口。第三張從上方看蕨類與蓮座葉的根部。展開全景可比較岩下通道與整體輪廓，遠處植株會淡出。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-70/close-before.png"><img loading="lazy" src="roadmap/terrain-70/close-before.png" alt="仰視・調整前">仰視・調整前</a>
+    <a href="roadmap/terrain-70/close-after.png"><img loading="lazy" src="roadmap/terrain-70/close-after.png" alt="仰視・調整後">仰視・調整後</a>
+    <a href="roadmap/terrain-70/plants.png"><img loading="lazy" src="roadmap/terrain-70/plants.png" alt="岩階上的蕨類與蓮座葉">岩階上的蕨類與蓮座葉</a>
+  </div>
+  <details class="shot-fold"><summary>懸岩全景對照</summary>
+    <div class="shots">
+    <a href="roadmap/terrain-70/wide-before.png"><img loading="lazy" src="roadmap/terrain-70/wide-before.png" alt="全景・調整前">全景・調整前</a>
+    <a href="roadmap/terrain-70/wide-after.png"><img loading="lazy" src="roadmap/terrain-70/wide-after.png" alt="全景・調整後">全景・調整後</a>
+    </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-69">
   <header><a class="id" href="#VP-TERRAIN-69">VP-TERRAIN-69</a><span class="tag">近景岩層錯位、雨蝕與苔斑</span></header>
   <p>兩顆星球均用種子 2、半徑 640 公尺，在崖腳以相同機位比較。晨昏星看板岩亮邊在裂隙兩側的落差，翠綠星看水痕與草坡交界的苔斑。雲影和草木會隨取樣時間移動。</p>
@@ -672,6 +687,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-70':[
+    R('verdict','岩階輪廓與實體植被',['保留第 70 輪','需調整','偏好調整前']),
+    T('picks','機位、位置與原因','例：前緣的植株需要更密集'),
+  ],
   'VP-TERRAIN-69':[
     R('verdict','近景裂隙與植被銜接',['保留第 69 輪','需調整','偏好調整前']),
     T('picks','星球、位置與原因','例：晨昏星的裂縫太深'),

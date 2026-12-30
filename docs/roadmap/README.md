@@ -36,7 +36,7 @@ P1 and P2 can run in parallel (separate features).
 ## Now
 D0 is playable end-to-end. Remaining open work:
 
-- **岩壁近景** — [第 69 輪岩層錯位、雨蝕與苔斑](../open-questions.html#VP-TERRAIN-69)待判讀。另需在 Player 比較崖腳近景的 GPU 幀時間。
+- **岩壁近景** — [第 70 輪懸挑岩階與實體植被](../open-questions.html#VP-TERRAIN-70)、[第 69 輪岩層錯位、雨蝕與苔斑](../open-questions.html#VP-TERRAIN-69)待判讀。另需在 Player 比較崖腳近景的 GPU 幀時間。
 
 - **極端地形** — [第 68 輪天坑與板岩侵蝕](../open-questions.html#VP-TERRAIN-68)、[第 67 輪陡坡岩面](../open-questions.html#VP-TERRAIN-67)、[第 66 輪風暴星高原、群島與雷雨](../open-questions.html#VP-TERRAIN-66)、[第 65 輪火山與冰河](../open-questions.html#VP-TERRAIN-65)待判讀。依[十星美術清單](planet-art.md)，下一站是晨昏星的逆光與霧中交界。
 
