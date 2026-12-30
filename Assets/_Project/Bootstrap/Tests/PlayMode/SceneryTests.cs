@@ -51,8 +51,25 @@ namespace Cosmimera.Bootstrap.Tests
                 // No ordinary meadow roots at sea level.
                 var field = Grass(_ => 0f, _ => true, 1f, up, terrain: _ => "slate_cliffs", focus: () => focus);
                 var ice = Grass(_ => 0f, _ => true, 1f, up, terrain: _ => "glacier");
-                field.PlantShelf(rock, 1);
-                ice.PlantShelf(rock, 1);
+                Matrix4x4 contacts = field.PlantShelf(rock, 1);
+                Assert.That(ice.PlantShelf(rock, 1), Is.EqualTo(Matrix4x4.zero));
+                Assert.That(contacts, Is.Not.EqualTo(Matrix4x4.zero));
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector4 contact = contacts.GetRow(i);
+                    if (contact.w == 0f) continue;
+                    Vector3 point = go.transform.TransformPoint(contact);
+                    Assert.IsTrue(rock.Raycast(new Ray(point + go.transform.up, -go.transform.up), out var surface, 2f));
+                    Assert.That(surface.distance, Is.EqualTo(1f).Within(0.01f));
+                }
+                var stone = new Material(Shader.Find("Cosmimera/ToonScenery"));
+                Material shelf = field.ShelfMaterial(stone, contacts);
+                Object.Destroy(stone);
+                Assert.That(shelf.GetMatrix("_ShelfRoots"), Is.EqualTo(contacts));
+                field.ApplyPerformancePreset(Cosmimera.Lobby.PerformancePreset.LowSpec);
+                Assert.That(shelf.GetFloat("_GrassFade"), Is.EqualTo(9f));
+                field.ApplyPerformancePreset(Cosmimera.Lobby.PerformancePreset.Desktop60);
+                Assert.That(shelf.GetFloat("_GrassFade"), Is.EqualTo(GrassField.NearM));
                 yield return null;
                 Assert.That(ice.CoverCount, Is.Zero);
                 Assert.That(field.CoverCount, Is.InRange(1, 20));

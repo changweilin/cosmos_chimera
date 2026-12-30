@@ -106,6 +106,16 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-71">
+  <header><a class="id" href="#VP-TERRAIN-71">VP-TERRAIN-71</a><span class="tag">懸岩礦斑、植群與接觸陰影</span></header>
+  <p>晨昏星種子 2，半徑 640 公尺。沿用第 70 輪機位。先看前緣植株根部和葉片的高低差，再比較仰視時的細層斷續與岩板下緣的陰影。風與雲影會隨取樣時間略有差異。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-70/plants.png"><img loading="lazy" src="roadmap/terrain-70/plants.png" alt="植群與接觸陰影・調整前">植群與接觸陰影・調整前</a>
+    <a href="roadmap/terrain-71/plants.png"><img loading="lazy" src="roadmap/terrain-71/plants.png" alt="植群與接觸陰影・調整後">植群與接觸陰影・調整後</a>
+    <a href="roadmap/terrain-70/close-after.png"><img loading="lazy" src="roadmap/terrain-70/close-after.png" alt="岩層與礦斑・調整前">岩層與礦斑・調整前</a>
+    <a href="roadmap/terrain-71/close.png"><img loading="lazy" src="roadmap/terrain-71/close.png" alt="岩層與礦斑・調整後">岩層與礦斑・調整後</a>
+  </div>
+</article>
 <article id="VP-TERRAIN-70">
   <header><a class="id" href="#VP-TERRAIN-70">VP-TERRAIN-70</a><span class="tag">懸挑岩階與岩縫植被</span></header>
   <p>晨昏星種子 2，半徑 640 公尺。仰視比較岩板厚度、凹槽和下緣缺口。第三張從上方看蕨類與蓮座葉的根部。展開全景可比較岩下通道與整體輪廓，遠處植株會淡出。</p>
@@ -687,6 +697,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-71':[
+    R('verdict','懸岩材質與植群陰影',['保留第 71 輪','需調整','偏好調整前']),
+    T('picks','機位、位置與原因','例：仰視時岩板底部太暗'),
+  ],
   'VP-TERRAIN-70':[
     R('verdict','岩階輪廓與實體植被',['保留第 70 輪','需調整','偏好調整前']),
     T('picks','機位、位置與原因','例：前緣的植株需要更密集'),

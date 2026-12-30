@@ -213,6 +213,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Batches _litterTwigBatches = new Batches();
         private readonly Batches _rockMossBatches = new Batches();
         private readonly List<(Cover species, Matrix4x4 root)> _shelfPlants = new();
+        private readonly List<Material> _plantedShelves = new();
         private readonly BenderState[] _benderStates = new BenderState[MaxBenders];
         private readonly Vector4[] _benderPosBuf = new Vector4[MaxBenders];
         private readonly Vector4[] _benderVelBuf = new Vector4[MaxBenders];
@@ -259,6 +260,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (_nearMaterial != null)
             {
                 _nearMaterial.SetFloat(FadeId, _nearFadeM);
+                foreach (Material shelf in _plantedShelves) shelf.SetFloat(FadeId, _nearFadeM);
                 _lastFocus = new float3(float.NaN);
             }
 
@@ -1031,23 +1033,30 @@ namespace Cosmimera.Bootstrap.Demo
         }
 
         // Probe only this formation once at construction. Neighbouring plates can bury a lower lip.
-        internal void PlantShelf(MeshCollider rock, ulong stream)
+        internal Matrix4x4 PlantShelf(MeshCollider rock, ulong stream)
         {
             var rng = new Pcg32(_seed ^ 0x51E1FUL, stream);
             Transform frame = rock.transform;
             float scale = frame.lossyScale.y;
+            // One object-space contact per colony. Empty rows must never darken bare shelves.
+            Matrix4x4 contacts = Matrix4x4.zero;
             for (int i = 0; i < 20; i++)
             {
                 if (rng.NextFloat() > _density) continue;
                 float2 patch = (i / 5) switch
                 {
-                    0 => new float2(7.3f, -4f),
+                    0 => new float2(5.9f, -4.3f),
                     1 => new float2(3.8f, -6.2f),
                     2 => new float2(-3.1f, -6.1f),
                     _ => new float2(5.4f, 4.5f),
                 };
-                float x = patch.x + (rng.NextFloat() - 0.5f) * 2.4f;
-                float z = patch.y + (rng.NextFloat() - 0.5f) * 1.3f;
+                int colony = i / 5;
+                Vector4 centre = contacts.GetRow(colony);
+                bool first = centre.w == 0f;
+                if (!first) patch = new float2(centre.x, centre.z);
+                float x = patch.x + (rng.NextFloat() - 0.5f) * 1.1f;
+                float z = patch.y + (rng.NextFloat() - 0.5f) * 0.65f;
+                if (!first) x += (i % 2 == 0 ? 0.45f : -0.45f);
                 var ray = new Ray(frame.TransformPoint(x, 16f, z), -frame.up);
                 if (!rock.Raycast(ray, out RaycastHit hit, 12f * scale)) continue;
                 float3 dir = _config.ToDirection(hit.point);
@@ -1059,11 +1068,31 @@ namespace Cosmimera.Bootstrap.Demo
                 if (terrain is "ice_field" or "glacier" or "cirque" or "desert" or "volcano" or
                     "volcano_foothills" or "basalt_terrace" or "rift_valley" or "cavern_outer") continue;
                 float3 slope = dir - (float3)hit.normal / facing;
-                float size = (1.3f + rng.NextFloat() * 1.35f) * scale;
-                _shelfPlants.Add((i % 5 < 2 ? Cover.Fern : Cover.Rosette,
-                    Place(dir, altitude, rng.NextFloat() * 360f, size, slope)));
+                Vector3 local = frame.InverseTransformPoint(hit.point);
+                if (first) contacts.SetRow(colony, new Vector4(local.x, local.y, local.z, 1f));
+                // Keep the tall fronds in the pocket and low rosettes on the exposed edge.
+                Cover species = first ? Cover.Fern : (i % 5) switch
+                {
+                    1 => Cover.ShadeBush,
+                    2 => Cover.Fescue,
+                    _ => Cover.Rosette,
+                };
+                float size = (1.35f + rng.NextFloat() * 1.1f) * scale;
+                if (species == Cover.ShadeBush) size *= 0.56f;
+                if (species == Cover.Rosette) size *= 0.78f;
+                _shelfPlants.Add((species, Place(dir, altitude, rng.NextFloat() * 360f, size, slope)));
             }
             _dirty = true;
+            return contacts;
+        }
+
+        internal Material ShelfMaterial(Material stone, Matrix4x4 contacts)
+        {
+            var material = new Material(stone);
+            material.SetMatrix("_ShelfRoots", contacts);
+            material.SetFloat(FadeId, _nearFadeM);
+            _plantedShelves.Add(material);
+            return material;
         }
 
         private bool ShelfInRange(in Matrix4x4 matrix)
@@ -1133,6 +1162,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (_rockMossMesh != null) Destroy(_rockMossMesh);
             if (_material != null) Destroy(_material);
             if (_nearMaterial != null) Destroy(_nearMaterial);
+            foreach (Material shelf in _plantedShelves) Destroy(shelf);
             if (_configured)
             {
                 Shader.SetGlobalVector(PlayerId, Vector4.zero);

@@ -234,6 +234,8 @@ namespace Cosmimera.Bootstrap.Tests
                             session.CapturePoseForTests(System.IO.Path.Combine(logs, "bedrock-shelf-plants.png"),
                                 centre + right * 8f - uphill * 10f + up * 10f,
                                 centre + right * 3f - uphill * 5f + up * 8.5f, up);
+                            if (System.Environment.GetEnvironmentVariable("COSMIMERA_PERF") == "1")
+                                CompareShelfFinish(session.StormCameraForTests);
                         }
                         shotsTaken++;
                     }
@@ -261,6 +263,65 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             Assert.That(shotsTaken, Is.GreaterThan(0), "no planet type had a cliff within the searched seeds");
+        }
+
+        // Same pose and vegetation, alternating draw order. Includes Editor submission and a readback fence.
+        private static void CompareShelfFinish(Camera camera)
+        {
+            var shelf = Object.FindFirstObjectByType<PlanetTerrain>().transform.Find("Bedrock_Shelf");
+            Material stone = shelf.GetComponent<MeshRenderer>().sharedMaterial;
+            float finish = stone.GetFloat("_StoneFinish");
+            Assert.That(finish, Is.EqualTo(9f));
+            var target = RenderTexture.GetTemporary(1280, 720, 24);
+            var readback = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+            var active = RenderTexture.active;
+            var previous = camera.targetTexture;
+            var samples = new[] { new List<double>(31), new List<double>(31) };
+            var watch = new System.Diagnostics.Stopwatch();
+            float fade = stone.GetFloat("_GrassFade");
+            try
+            {
+                camera.targetTexture = target;
+                // Verify the GPU receives the root positions, independently of the mineral finish.
+                Color32[] ReadContact(float distance)
+                {
+                    stone.SetFloat("_GrassFade", distance);
+                    camera.Render();
+                    RenderTexture.active = target;
+                    readback.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false);
+                    return readback.GetPixels32();
+                }
+                var bare = ReadContact(0f);
+                var planted = ReadContact(fade);
+                int darker = 0;
+                for (int i = 0; i < bare.Length; i++)
+                    if (bare[i].g - planted[i].g > 4) darker++;
+                Debug.Log($"Shelf contact darkened {darker} pixels");
+                Assert.That(darker, Is.GreaterThan(100));
+                for (int pair = 0; pair < 35; pair++)
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    int enabled = (pair + pass) & 1;
+                    stone.SetFloat("_StoneFinish", enabled * finish);
+                    watch.Restart();
+                    camera.Render();
+                    RenderTexture.active = target;
+                    readback.ReadPixels(new Rect(0, 0, 1, 1), 0, 0, false);
+                    watch.Stop();
+                    if (pair >= 4) samples[enabled].Add(watch.Elapsed.TotalMilliseconds);
+                }
+                foreach (var timings in samples) timings.Sort();
+                Debug.Log($"Shelf finish 720p Editor median ms off={samples[0][15]:F3} on={samples[1][15]:F3}");
+            }
+            finally
+            {
+                stone.SetFloat("_StoneFinish", finish);
+                stone.SetFloat("_GrassFade", fade);
+                camera.targetTexture = previous;
+                RenderTexture.active = active;
+                RenderTexture.ReleaseTemporary(target);
+                Object.Destroy(readback);
+            }
         }
 
         // Live colliders and renderer flags alone cannot catch an absent forward pass.

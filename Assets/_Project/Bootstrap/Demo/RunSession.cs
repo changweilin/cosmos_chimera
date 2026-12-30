@@ -4167,6 +4167,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private readonly List<Mesh> _formationMeshes = new();
         private Material _formationMaterial;
+        private Material _shelfMaterial;
 
         private void PlaceFormations(PlanetConfig config, PlanetTemplates templates, RunSetup setup, Shader shader,
             float3 landing, LayoutClearance clearance, Func<float3, bool> dry, Func<float3, bool> open)
@@ -4256,11 +4257,24 @@ namespace Cosmimera.Bootstrap.Demo
                     Quaternion.LookRotation(forward, anchor));
                 go.transform.localScale = Vector3.one * scale;
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                go.AddComponent<MeshRenderer>().sharedMaterial = _formationMaterial;
                 var rock = go.AddComponent<MeshCollider>();
                 rock.sharedMesh = mesh;
-                if (kind == SceneryMeshes.Formation.Shelf && _grassField != null)
-                    _grassField.PlantShelf(rock, stream);
+                Material stone = _formationMaterial;
+                if (kind == SceneryMeshes.Formation.Shelf)
+                {
+                    if (_shelfMaterial == null)
+                    {
+                        _shelfMaterial = new Material(_formationMaterial);
+                        _shelfMaterial.SetFloat("_StoneFinish", 9f); // Bedded overhang in CosmiStoneFinish.
+                    }
+                    stone = _shelfMaterial;
+                    if (_grassField != null)
+                    {
+                        Matrix4x4 contacts = _grassField.PlantShelf(rock, stream);
+                        if (contacts != Matrix4x4.zero) stone = _grassField.ShelfMaterial(stone, contacts);
+                    }
+                }
+                go.AddComponent<MeshRenderer>().sharedMaterial = stone;
             }
         }
 
@@ -4268,6 +4282,7 @@ namespace Cosmimera.Bootstrap.Demo
         {
             foreach (Mesh mesh in _formationMeshes) Destroy(mesh);
             if (_formationMaterial != null) Destroy(_formationMaterial);
+            if (_shelfMaterial != null) Destroy(_shelfMaterial);
             Shader.SetGlobalVector(SceneryWeatherId, Vector4.zero);
             Shader.SetGlobalVector(WeatherActiveId, Vector4.zero);
             DisposeMultiplayerRoom();

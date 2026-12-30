@@ -17,6 +17,7 @@ Shader "Cosmimera/ToonScenery"
         _Glow ("Self Glow", Range(0, 2)) = 0
         _SurfaceKind ("Surface Kind (0=organic, 1=crystal, 2=metal)", Float) = 0
         _StoneFinish ("Stone Finish", Float) = 0
+        [HideInInspector] _GrassFade ("Shelf plant fade", Float) = 0
         _FarFade ("Far Layer (m: audit start, haze start, out from, out to; y = 0 off)", Vector) = (0, 0, 0, 0)
     }
 
@@ -40,6 +41,8 @@ Shader "Cosmimera/ToonScenery"
             float _Glow;
             float _SurfaceKind;
             float _StoneFinish;
+            float _GrassFade;
+            float4x4 _ShelfRoots;
             float4 _FarFade;
         CBUFFER_END
 
@@ -231,8 +234,13 @@ Shader "Cosmimera/ToonScenery"
                 half accentMask = _FarFade.y > 0.0 ? 0.0 : saturate(1.0 - i.color.a);
 
                 float patch = 0.5;
+                float finePatch = 0.5;
                 UNITY_BRANCH if (_FarFade.y < 0.5)
-                    patch = CosmiNoise(i.paint.xyz * 1.9) * 0.7 + CosmiNoise(i.paint.xyz * 6.1 + 5.0) * 0.3;
+                {
+                    float3 frequency = _StoneFinish == 9 ? float3(5.4, 16.0, 8.5) : float3(6.1, 6.1, 6.1);
+                    finePatch = CosmiNoise(i.paint.xyz * frequency + 5.0);
+                    patch = CosmiNoise(i.paint.xyz * 1.9) * 0.7 + finePatch * 0.3;
+                }
 
                 half3 albedo = lerp(_BaseColor.rgb, _Accent.rgb, accentMask * _Accent.a);
                 if (_CosmiSeason.x > 0.5 && i.leaf.y >= 1.0)
@@ -305,7 +313,9 @@ Shader "Cosmimera/ToonScenery"
                     // A continuous film during rain breaks into pockets below exposed ridges.
                     float rainMask = lerp(0.78, 1.0, saturate(concavity + shelf * 0.35));
                     float pocket = concavity * 0.85 + accentMask * 0.32 + (1.0 - patch) * 0.42;
-                    UNITY_BRANCH if (_StoneFinish > 0 && _FarFade.y < 0.5)
+                    UNITY_BRANCH if (_StoneFinish == 9)
+                        pocket += ShelfFinish(albedo, i.paint.xyz, patch, finePatch, shelf, concavity) * 0.52;
+                    else if (_StoneFinish > 0 && _FarFade.y < 0.5)
                         pocket += WeatherStone(albedo, i.paint.xyz, patch, shelf) * 0.52;
                     float postRainMask = rainMask * smoothstep(0.14, 0.48, pocket) * (1.0 - convexity * 0.8);
                     float wetMask = lerp(postRainMask, rainMask, smoothstep(0.02, 0.16, liveRain));
@@ -347,6 +357,13 @@ Shader "Cosmimera/ToonScenery"
                 }
 
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                UNITY_BRANCH if (_GrassFade > 0.0 && _StoneFinish == 9)
+                {
+                    float contact = ShelfContact(i.positionWS, patch) * shelf;
+                    float shadow = light.shadowAttenuation;
+                    albedo = CosmiFloorShadowBlend(albedo, half2(contact, contact * 0.48), shadow);
+                    light.shadowAttenuation = lerp(light.shadowAttenuation, shadow, 0.28);
+                }
                 float cloudLight = CosmiCloudLight(i.positionWS);
                 half3 lit = CosmiToonLit(albedo, n, i.positionWS, light.color, light.direction, light.shadowAttenuation,
                     cloudLight, _Shadow.rgb, _Bands, SampleSH(n));
