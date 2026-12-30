@@ -347,6 +347,9 @@ namespace Cosmimera.Bootstrap.Tests
                 if (iceWeather && typeId != "ice_crystal_planet") continue;
                 if (capture == "cave-rock" && season.HasValue && season != Season.Summer) continue;
                 if (StormProbe(typeId, targetKind) && season != Season.Summer) continue;
+                bool twilight = typeId == "twilight_planet" && targetKind is "eternal_day" or "eternal_night"
+                    && System.Environment.GetEnvironmentVariable("COSMIMERA_TWILIGHT_PROBE") == "1";
+                if (twilight && season != Season.Summer) continue;
                 Assert.That(types.ContainsKey(typeId), Is.True, typeId);
                 PlanetTypeDef type = types[typeId];
                 int count = TemplatePlanner.CountFor(BossDraw.SizeFor(stage));
@@ -771,7 +774,8 @@ namespace Cosmimera.Bootstrap.Tests
                         Assert.That(Shader.GetGlobalVectorArray("_CosmiGeoSnow").Any(v => v.y == paintId), Is.True);
                         Assert.That(session.PlanetSeason, Is.EqualTo(season));
                         string path = System.IO.Path.Combine(logs, $"{prefix}-{typeId}-{season?.ToString() ?? "fixed"}");
-                        yield return CaptureSurface(session, dir, toward, landform, path, typeId);
+                        if (twilight) yield return CaptureTwilight(session, dir, path);
+                        else yield return CaptureSurface(session, dir, toward, landform, path, typeId);
                         continue;
                     }
 
@@ -793,6 +797,34 @@ namespace Cosmimera.Bootstrap.Tests
                 Object.Destroy(session.gameObject);
                 yield return null;
                 yield return null;
+            }
+        }
+
+        private static IEnumerator CaptureTwilight(RunSession session, float3 dir, string path)
+        {
+            long dawn = (long)((math.atan2(dir.z, dir.x) / (2 * math.PI) - 0.25) * SolarClock.DayLengthMs);
+            long delta = (dawn - session.NowMsForTests) % SolarClock.DayLengthMs;
+            session.AdvanceNowMsForTests(delta < 0 ? delta + SolarClock.DayLengthMs : delta);
+            float3 sun = SolarClock.SunDirection(session.NowMsForTests);
+            Assert.That(math.abs(math.dot(dir, sun)), Is.LessThan(0.001f));
+            session.AimGroundForTests(sun, 12f, 4f);
+            try
+            {
+                foreach (bool fog in new[] { false, true })
+                {
+                    var attrs = new int[WeatherField.AttrCount];
+                    if (fog) attrs[(int)WeatherAttr.Fog] = 1000;
+                    session.PreviewClimateForTests(WeatherDynamics.Resolve(attrs), new int[4]);
+                    session.SyncSkyForTests();
+                    yield return null;
+                    yield return null;
+                    Assert.That(session.CaptureWeatherForTests.BaseKind, Is.EqualTo(fog ? WeatherKind.Fog : WeatherKind.Clear));
+                    session.CaptureGroundForTests(path + (fog ? "-backlit-fog.png" : "-backlit.png"), sun, 12f, 4f);
+                }
+            }
+            finally
+            {
+                session.PreviewClimateForTests(null);
             }
         }
 

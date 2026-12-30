@@ -256,6 +256,12 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         half3 heath = c * CosmiTurfTint(kind, sunlit, 0);
         paint = lerp(lerp(heath, sand, beach), stone, rock) * (1.0 - groove * 0.34 - damp * 0.29);
         half3 edge = day ? half3(1.0, 0.68, 0.25) : half3(0.18, 0.79, 0.93);
+        // Pick out tilted strata with a broken grazing edge. Sheltered cuts stay cool.
+        float facing = dot(g.normal - g.up, _CosmiSunDir.xyz);
+        float lip = smoothstep(-0.14, 0.12, facing + fleck * 0.09);
+        float shelf = saturate(rock + beach * 0.55) * (1.0 - groove);
+        paint *= lerp(half3(0.60, 0.71, 0.94), half3(1.12, 1.06, 1.0), lip);
+        paint += edge * (shelf * grazing * grazing * (0.07 + 0.24 * lip) * (0.45 + exposed));
         paint += edge * ((rim + fringe) * (0.14 + 0.22 * rock) + damp * grazing * grazing * 0.31);
         if (day)
         {

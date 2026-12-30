@@ -70,7 +70,8 @@ half3 CosmiVolFogApply(half3 color, float3 positionWS, float3 viewDir, half3 fog
     float transmittance = exp(-CosmiVolOpticalDepth(_WorldSpaceCameraPos, positionWS) * nearFade);
     half3 medium = lerp(fogColor, _CosmiVolTint.rgb, _CosmiVolTint.a);
     // Gate analytic sun-glow by daylight so night shadows stay clean and deep.
-    medium += _CosmiSunColor.rgb * (CosmiPhase(dot(viewDir, sunDir), _CosmiVolFog.w) * 0.12 * _CosmiVolFog.z * saturate(_CosmiSunColor.a));
+    float glow = CosmiPhase(dot(viewDir, sunDir), _CosmiVolFog.w) * 0.12;
+    medium += _CosmiSunColor.rgb * (glow / (1.0 + heavy * glow * 6.0) * _CosmiVolFog.z * saturate(_CosmiSunColor.a));
     return lerp(medium, color, transmittance);
 }
 

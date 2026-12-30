@@ -88,8 +88,10 @@ Shader "Hidden/Cosmimera/VolumetricShafts"
                     }
                     float nearAtten = smoothstep(2.0, 9.5, sampleDist);
                     float lit = MainLightRealtimeShadow(TransformWorldToShadowCoord(p)) * CosmiCloudLight(p);
-                    scatter += transmittance * sigma * stepLen * lit * nearAtten;
-                    transmittance *= exp(-sigma * stepLen);
+                    // Only the light lost over this segment can scatter toward the eye.
+                    float next = transmittance * exp(-sigma * stepLen);
+                    scatter += (transmittance - next) * lit * nearAtten;
+                    transmittance = next;
                 }
 
                 float phase = CosmiPhase(dot(dir, sun.direction), _CosmiVolFog.w);
@@ -155,7 +157,9 @@ Shader "Hidden/Cosmimera/VolumetricShafts"
                     s = (floor(y) + smoothstep(0.75, 1.0, frac(y))) / bands;
                 }
 
-                return half4(_CosmiSunColor.rgb * s, 0);
+                // Attenuate after quantisation so dense fog keeps the same visible bands.
+                float dense = smoothstep(0.012, 0.045, _CosmiVolFog.x);
+                return half4(_CosmiSunColor.rgb * (s * (1.0 - 0.8 * dense)), 0);
             }
             ENDHLSL
         }

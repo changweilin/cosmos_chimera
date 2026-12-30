@@ -56,7 +56,7 @@ namespace Cosmimera.Bootstrap.Tests
 
         [UnityTest]
         public IEnumerator Report_memory_and_frame_time_of_a_landed_run_when_requested(
-            [Values("verdant_planet", "ocean_planet", "ice_crystal_planet", "lava_planet")] string planet)
+            [Values("verdant_planet", "ocean_planet", "ice_crystal_planet", "lava_planet", "twilight_planet")] string planet)
         {
             if (System.Environment.GetEnvironmentVariable("COSMIMERA_PERF") != "1")
                 Assert.Ignore("measurement only: set COSMIMERA_PERF=1 and run without -nographics");

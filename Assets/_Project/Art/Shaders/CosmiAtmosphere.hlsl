@@ -571,6 +571,9 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
     float dist = length(toPoint);
     float3 viewDir = toPoint / max(dist, 1e-4);
     half3 fogColor = CosmiFogColor(viewDir, unity_FogColor.rgb, sunDir);
+    // Dense, untinted mist takes cool skylight, including on the unlit coast.
+    float mistWeight = smoothstep(0.012, 0.045, _CosmiVolFog.x) * (1.0 - _CosmiVolTint.a);
+    fogColor = lerp(fogColor, _CosmiSkyHorizon.rgb * half3(0.52, 0.63, 0.86), mistWeight * 0.68);
     float nearClear = smoothstep(6.0, 28.0, dist);
     float dayVis = lerp(0.32, 1.0, saturate(_CosmiSunDisc.a * 1.4));
     float haze = (1.0 - exp(-dist * 0.0028)) * 0.28 * _CosmiSkyHorizon.a * nearClear * dayVis;
@@ -618,6 +621,7 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
     // Open a clear sightline to the wooded shoulder while leaving low river mist and the last ridge intact.
     float shoulder = middle * (1.0 - 0.54 * basin);
     transmission += transmission * (1.0 - transmission) * shoulder * clearDay * 0.98;
+    transmission += transmission * (1.0 - transmission) * mistWeight * 0.82;
 #endif
     color = lerp(fogColor, color, transmission);
 #endif

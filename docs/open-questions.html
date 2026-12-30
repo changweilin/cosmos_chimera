@@ -106,6 +106,24 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-72">
+  <header><a class="id" href="#VP-TERRAIN-72">VP-TERRAIN-72</a><span class="tag">晨昏星・逆光與霧中海岸</span></header>
+  <p>種子 1，夏季。兩處海岸各自固定鏡位，沿地平線朝太陽方向拍攝。請看永晝的近岸草叢和對岸樹影、永夜的水線和背光坡面。角色、粒子與雲影會隨取樣時間移動。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-72/day-fog-before.png"><img loading="lazy" src="roadmap/terrain-72/day-fog-before.png" alt="永晝・濃霧・調整前">永晝・濃霧・調整前</a>
+    <a href="roadmap/terrain-72/day-fog-after.png"><img loading="lazy" src="roadmap/terrain-72/day-fog-after.png" alt="永晝・濃霧・調整後">永晝・濃霧・調整後</a>
+    <a href="roadmap/terrain-72/night-fog-before.png"><img loading="lazy" src="roadmap/terrain-72/night-fog-before.png" alt="永夜・濃霧・調整前">永夜・濃霧・調整前</a>
+    <a href="roadmap/terrain-72/night-fog-after.png"><img loading="lazy" src="roadmap/terrain-72/night-fog-after.png" alt="永夜・濃霧・調整後">永夜・濃霧・調整後</a>
+  </div>
+  <details class="shot-fold"><summary>晴天對照</summary>
+  <div class="shots">
+    <a href="roadmap/terrain-72/day-before.png"><img loading="lazy" src="roadmap/terrain-72/day-before.png" alt="永晝・晴天・調整前">永晝・晴天・調整前</a>
+    <a href="roadmap/terrain-72/day-after.png"><img loading="lazy" src="roadmap/terrain-72/day-after.png" alt="永晝・晴天・調整後">永晝・晴天・調整後</a>
+    <a href="roadmap/terrain-72/night-before.png"><img loading="lazy" src="roadmap/terrain-72/night-before.png" alt="永夜・晴天・調整前">永夜・晴天・調整前</a>
+    <a href="roadmap/terrain-72/night-after.png"><img loading="lazy" src="roadmap/terrain-72/night-after.png" alt="永夜・晴天・調整後">永夜・晴天・調整後</a>
+  </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-71">
   <header><a class="id" href="#VP-TERRAIN-71">VP-TERRAIN-71</a><span class="tag">懸岩礦斑、植群與接觸陰影</span></header>
   <p>晨昏星種子 2，半徑 640 公尺。沿用第 70 輪機位。先看前緣植株根部和葉片的高低差，再比較仰視時的細層斷續與岩板下緣的陰影。風與雲影會隨取樣時間略有差異。</p>
@@ -697,6 +715,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-72':[
+    R('verdict','晨昏星的逆光與霧中層次',['保留第 72 輪','需調整','偏好調整前']),
+    T('picks','海岸、天氣與原因','例：永夜濃霧中的水線仍偏暗'),
+  ],
   'VP-TERRAIN-71':[
     R('verdict','懸岩材質與植群陰影',['保留第 71 輪','需調整','偏好調整前']),
     T('picks','機位、位置與原因','例：仰視時岩板底部太暗'),
