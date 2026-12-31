@@ -20,6 +20,7 @@ Shader "Cosmimera/ToonTerrain"
         _Snow ("Snow", Color) = (0.94, 0.96, 1, 1)
         _Patch ("Sunlit Patch Tint", Color) = (1.1, 1.06, 0.84, 1)
         _FrozenGround ("Perennial Ice", Float) = 0
+        [HideInInspector] _MetalPlanet ("Metal Planet", Float) = 0
         [HideInInspector] _IceWeather ("Snow, water, sand, diamond dust", Vector) = (0,0,0,0)
         [HideInInspector] _SurfaceWeather ("Rain, heat, spores, miasma", Vector) = (0,0,0,0)
         [HideInInspector] _DuneWeather ("Wind, blowing sand, tornado, crystal dust", Vector) = (0,0,0,0)
@@ -708,6 +709,7 @@ Shader "Cosmimera/ToonTerrain"
                 half3 albedo, glow = 0;
                 half2 floorMask = 0;
                 float pool = 0;
+                float rockFilm = 0;
                 UNITY_BRANCH if (_LabLight.w > 0.0)
                 {
                     albedo = LabFloor(i.positionWS, g, glow);
@@ -740,7 +742,7 @@ Shader "Cosmimera/ToonTerrain"
                 {
                     float grass, flowers;
                     float3 nNoise, fineStroke;
-                    albedo = CosmiBiomeColor(i.positionWS, g, i.river, grass, nNoise, fineStroke, flowers);
+                    albedo = CosmiBiomeColor(i.positionWS, g, i.river, grass, nNoise, fineStroke, flowers, rockFilm);
                     // Carry the clumps' cool contact shadows into the midground using the sampled
                     // brush texture. Suppress litter on snow and riverbeds.
                     float turf = grass * _StrokeStrength * (1.0 - saturate(_IceWeather.x * 2.0 + i.river * 4.0));
@@ -773,6 +775,7 @@ Shader "Cosmimera/ToonTerrain"
                     if (scorch > 0.001)
                     {
                         albedo = lerp(albedo, half3(0.09, 0.075, 0.065), scorch * 0.85);
+                        rockFilm *= 1.0 - scorch;
                     }
                     albedo = CosmiRiverbed(albedo, i.positionWS, g, i.river, nNoise, fineStroke);
                     UNITY_BRANCH if (_MazeExtent.x > 0.0)
@@ -794,6 +797,18 @@ Shader "Cosmimera/ToonTerrain"
                 {
                     float dapple = CosmiCanopyDapple(i.positionWS, g.up, light.direction, floorMask, cloudLight, light.shadowAttenuation);
                     lit = CosmiCanopyLight(lit, albedo, light.color, dapple);
+                }
+                // Thin films follow the rock normal. Reserve cloud and silhouette sampling for pools.
+                UNITY_BRANCH if (rockFilm > 0.001 && _CosmiUnderwater.x <= 0.0 && _MazeExtent.x == 0.0)
+                {
+                    float3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                    float3 reflected = reflect(-view, n);
+                    float elevation = dot(reflected, g.up);
+                    float rim = 1.0 - saturate(dot(n, view));
+                    half3 sky = lerp(_CosmiSkyHorizon.rgb, _CosmiSkyZenith.rgb, saturate(elevation));
+                    float gloss = smoothstep(0.94, 0.998, dot(reflected, light.direction));
+                    lit += rockFilm * (sky * smoothstep(-0.12, 0.24, elevation) * (0.085 + 0.52 * rim * rim)
+                        + light.color * (gloss * shadowAtten * cloudLight * 0.38));
                 }
                 UNITY_BRANCH if (pool > 0.01 && _CosmiUnderwater.x <= 0.0)
                 {

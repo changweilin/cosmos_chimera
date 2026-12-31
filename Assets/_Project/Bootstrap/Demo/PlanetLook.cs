@@ -129,6 +129,7 @@ namespace Cosmimera.Bootstrap.Demo
             var m = new Material(shader);
             Fill(m, PaletteFor(planetTypeId), planetTypeId, config, reliefM, season);
             m.SetFloat("_FrozenGround", planetTypeId == "ice_crystal_planet" ? 1f : 0f);
+            m.SetFloat("_MetalPlanet", planetTypeId == "metal_planet" ? 1f : 0f);
             return m;
         }
 

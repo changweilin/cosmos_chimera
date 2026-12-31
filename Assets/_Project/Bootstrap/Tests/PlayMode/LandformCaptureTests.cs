@@ -215,6 +215,12 @@ namespace Cosmimera.Bootstrap.Tests
         public IEnumerator Capture_each_new_landform_when_requested()
         {
             string capture = System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE");
+            if (capture == "metal-art")
+            {
+                yield return CaptureLandforms("mountain-all", metalArt: true);
+                yield return CaptureLandforms("granite-all", metalArt: true);
+                yield break;
+            }
             if (capture == "mineral-art")
             {
                 yield return CaptureLandforms("canyon-all", true);
@@ -224,7 +230,7 @@ namespace Cosmimera.Bootstrap.Tests
             yield return CaptureLandforms(capture, false);
         }
 
-        private static IEnumerator CaptureLandforms(string capture, bool mineralArt)
+        private static IEnumerator CaptureLandforms(string capture, bool mineralArt = false, bool metalArt = false)
         {
             bool iceWeather = capture == "ice-weather";
             bool edges = capture == "habitat-edges";
@@ -300,7 +306,7 @@ namespace Cosmimera.Bootstrap.Tests
                 targets = types.Keys.Where(id => cold || id != "ice_crystal_planet").OrderBy(id => id)
                     .Select(id => (id, new[] { targetKind })).ToArray();
                 Assert.That(targets.Length, Is.EqualTo(cold ? 10 : 9));
-                string planet = mineralArt ? "mineral_planet" : System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE_PLANET");
+                string planet = metalArt ? "metal_planet" : mineralArt ? "mineral_planet" : System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE_PLANET");
                 if (!string.IsNullOrEmpty(planet))
                     targets = new[] { targets.Single(t => t.Item1 == planet) };
             }
@@ -449,7 +455,7 @@ namespace Cosmimera.Bootstrap.Tests
                             continue;
                         }
                         TemplateStamp stamp = view.Stamp(i);
-                        if (capture == "mountain-ridge")
+                        if (capture == "mountain-ridge" || metalArt)
                         {
                             // A central shot often lands on a meadow. Look across the steepest dry flank.
                             float rise = 0f;
@@ -795,7 +801,7 @@ namespace Cosmimera.Bootstrap.Tests
                         Assert.That(Shader.GetGlobalVectorArray("_CosmiGeoSnow").Any(v => v.y == paintId), Is.True);
                         Assert.That(session.PlanetSeason, Is.EqualTo(season));
                         string path = System.IO.Path.Combine(logs, $"{prefix}-{typeId}-{season?.ToString() ?? "fixed"}");
-                        if (mineralArt) yield return CaptureMineral(session, dir, toward, path);
+                        if (mineralArt || metalArt) yield return CaptureRockArt(session, dir, toward, path, metalArt);
                         else if (twilight) yield return CaptureTwilight(session, dir, path);
                         else yield return CaptureSurface(session, dir, toward, landform, path, typeId);
                         continue;
@@ -850,7 +856,7 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
-        private static IEnumerator CaptureMineral(RunSession session, float3 dir, float3 toward, string path)
+        private static IEnumerator CaptureRockArt(RunSession session, float3 dir, float3 toward, string path, bool metal)
         {
             long noon = (long)(math.atan2(dir.z, dir.x) / (2 * math.PI) * SolarClock.DayLengthMs);
             long delta = (noon - session.NowMsForTests) % SolarClock.DayLengthMs;
@@ -866,16 +872,35 @@ namespace Cosmimera.Bootstrap.Tests
             var attrs = new int[WeatherField.AttrCount];
             try
             {
-                foreach (int dust in new[] { 0, 1000 })
+                foreach (int strength in new[] { 0, 1000 })
                 {
-                    attrs[(int)WeatherKind.CrystalDust] = dust;
-                    session.PreviewClimateForTests(WeatherDynamics.Resolve(attrs), new int[4]);
+                    var deposits = new int[4];
+                    if (metal) deposits[0] = strength;
+                    else attrs[(int)WeatherKind.CrystalDust] = strength;
+                    session.PreviewClimateForTests(WeatherDynamics.Resolve(attrs), deposits);
                     session.AimGroundForTests(toward, 9f, 3f);
                     yield return new WaitForSeconds(2f);
-                    Assert.That(session.DuneWeatherForTests.w, Is.EqualTo(dust * 0.001f).Within(0.001f));
-                    session.CapturePoseForTests($"{path}-{dust}-near.png", center - toward * 9f + side * 2f + dir * 3f, center + dir * 2f, dir);
-                    session.CapturePoseForTests($"{path}-{dust}-wide.png", center - toward * 24f + dir * 13f, center + toward * 9f, dir);
-                    session.CapturePoseForTests($"{path}-{dust}-reverse.png", center + toward * 15f + dir * 6f, center - toward * 10f, dir);
+                    if (metal) Assert.That(session.CaptureWeatherForTests.RainPermille, Is.Zero);
+                    float cover = metal ? session.IceWeatherForTests.y : session.DuneWeatherForTests.w;
+                    Assert.That(cover, Is.EqualTo(strength * 0.001f).Within(0.001f));
+                    session.CapturePoseForTests($"{path}-{strength}-near.png", center - toward * 9f + side * 2f + dir * 3f, center + dir * 2f, dir);
+                    session.CapturePoseForTests($"{path}-{strength}-wide.png", center - toward * 24f + dir * 13f, center + toward * 9f, dir);
+                    session.CapturePoseForTests($"{path}-{strength}-reverse.png", center + toward * 15f + dir * 6f, center - toward * 10f, dir);
+                    if (metal && strength > 0)
+                    {
+                        Assert.That(session.MetalPlanetForTests, Is.EqualTo(1f));
+                        session.AimGroundForTests(toward, 24f, 13f);
+                        try
+                        {
+                            session.MetalPlanetForTests = 0f;
+                            yield return MeasureView(session, $"WetRock {path} before");
+                        }
+                        finally
+                        {
+                            session.MetalPlanetForTests = 1f;
+                        }
+                        yield return MeasureView(session, $"WetRock {path} after");
+                    }
                 }
             }
             finally
@@ -913,6 +938,31 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
+        private static IEnumerator MeasureView(RunSession session, string label)
+        {
+            var frames = new float[180];
+            var camera = session.StormCameraForTests;
+            var previous = camera.targetTexture;
+            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
+            try
+            {
+                camera.targetTexture = rt;
+                for (int i = -45; i < frames.Length; i++)
+                {
+                    camera.Render();
+                    yield return null;
+                    if (i >= 0) frames[i] = Time.unscaledDeltaTime * 1000f;
+                }
+            }
+            finally
+            {
+                camera.targetTexture = previous;
+                RenderTexture.ReleaseTemporary(rt);
+            }
+            System.Array.Sort(frames);
+            Debug.Log($"{label} 1920x1080 median={frames[90]:F2} p95={frames[170]:F2} ms");
+        }
+
         private static IEnumerator CaptureStorm(RunSession session, string kind, string path, float3 toward, float3 vista)
         {
             var storm = new int[WeatherField.AttrCount];
@@ -929,27 +979,7 @@ namespace Cosmimera.Bootstrap.Tests
                 yield return new WaitForSeconds(2f);
                 Assert.That(session.CaptureWeatherForTests.BaseKind, Is.EqualTo(WeatherKind.Thunderstorm));
                 Assert.That(Shader.GetGlobalVector("_CosmiWeatherActive").x, Is.Positive);
-                var frames = new float[180];
-                var camera = session.StormCameraForTests;
-                var previous = camera.targetTexture;
-                var rt = RenderTexture.GetTemporary(1920, 1080, 24);
-                try
-                {
-                    camera.targetTexture = rt;
-                    for (int i = -45; i < frames.Length; i++)
-                    {
-                        camera.Render();
-                        yield return null;
-                        if (i >= 0) frames[i] = Time.unscaledDeltaTime * 1000f;
-                    }
-                }
-                finally
-                {
-                    camera.targetTexture = previous;
-                    RenderTexture.ReleaseTemporary(rt);
-                }
-                System.Array.Sort(frames);
-                Debug.Log($"StormFrame {kind} 1920x1080 median={frames[90]:F2} p95={frames[170]:F2} ms");
+                yield return MeasureView(session, $"StormFrame {kind}");
                 foreach (var (label, flash) in new[] { ("rain", 0f), ("flash", 1f), ("fade", 0.18f) })
                 {
                     // Override after Update so LateUpdate sees the same pulse on every run.

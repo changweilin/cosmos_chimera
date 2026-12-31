@@ -4,8 +4,9 @@
 // Keep the stamp's silhouettes at distance. Only the broken edges need sub-metre strokes.
 // kind follows PlanetLook.SurfacePaint. The meadow and forest inherit the seasonal turf palette.
 half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fine, float3 broad,
-    float near, float snow, float grazing, float along, float river, float rib, float slip)
+    float near, float snow, float grazing, float along, float river, float rib, float slip, out float rockFilm)
 {
+    rockFilm = 0;
     if (kind < 0.5 || (kind >= COSMI_ICE_FIELD && kind <= COSMI_MORAINE)) return c;
     float settle = 1.0 - smoothstep(0.08, 0.38, g.slope);
     float fleck = (n.z - 0.5 + fine.g * 0.45) * near;
@@ -122,7 +123,17 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         damp = saturate((1.0 - chine) * 0.56 + crack * 0.74);
         paint = lerp(meadow, lerp(crag, c, 0.19), face) * (1.0 - crack * face * 0.42 - damp * rain * 0.31);
         paint += half3(0.59, 0.43, 0.24) * (lip * face * (0.5 + wind * 0.36) + fringe * (1.0 - face) * 0.58);
-        paint += _Snow.rgb * rain * grazing * grazing * (lip + damp * 0.22);
+        if (_MetalPlanet > 0.5)
+        {
+            // Keep broad buttresses beyond the range of the filtered strata.
+            float spur = smoothstep(0.26, 0.72, n.x + chine * 0.25 - 0.13);
+            float ridge = smoothstep(0.14, 0.84, g.height / max(_Relief, 0.01));
+            half3 planes = lerp(half3(0.38, 0.57, 0.86), half3(1.34, 1.12, 0.84), spur);
+            paint *= lerp(half3(1, 1, 1), planes, 0.46 + face * 0.54);
+            paint += half3(0.055, 0.104, 0.16) * ((1.0 - near) * (1.0 - ridge) + ridge * spur * 0.38);
+            rockFilm = rain * face * near * (1.0 - crack) * saturate(0.18 + chine * 0.53 + lip * 0.44 + fleck * 0.38);
+        }
+        else paint += _Snow.rgb * rain * grazing * grazing * (lip + damp * 0.22);
         paint += half3(0.38, 0.58, 0.13) * _RadDust * (fringe + crack * 0.36) * (1.0 - rain * 0.72);
         shelter = 0.86 + damp * 1.04 - wind * chine * 0.61;
         turf = 1.0 - snow * settle;
@@ -394,6 +405,18 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         float glint = quartz * grazing * grazing * (0.32 + wetRock);
         paint += half3(0.25, 0.21, 0.18) * (lip + fringe * 0.42);
         paint += half3(0.29, 0.36, 0.42) * (quartz * lip + glint * fringe);
+        if (_MetalPlanet > 0.5)
+        {
+            // Offset cross joints break up the long exfoliation bands on the dome.
+            float joint = along * 0.145 + n.x * 1.65 + n.y * 0.26 + g.height * 0.045;
+            float span = fwidth(joint);
+            float cut = near * (1.0 - smoothstep(0.035, 0.18, span)) * smoothstep(0.26, 0.65, n.x);
+            cut *= 1.0 - smoothstep(0.006, 0.042 + span, abs(frac(joint) - 0.5));
+            float crown = smoothstep(0.16, 0.89, 1.0 - wall + (n.x - 0.5) * 0.58);
+            paint *= lerp(half3(0.48, 0.68, 0.89), half3(1.24, 1.14, 1.02), crown) * (1.0 - cut * 0.62);
+            paint += half3(0.32, 0.25, 0.19) * (fringe * feldspar * near);
+            rockFilm = wetRock * near * (1.0 - max(seam, cut)) * saturate(0.18 + quartz * 0.38 + lip * 0.46 + fleck * 0.54);
+        }
         paint += half3(0.08, 0.36, 0.48) * _DuneWeather.w * (lip + fringe * 0.55) * (0.32 + grazing);
         float scour = saturate(_DuneWeather.x * 0.35 + _DuneWeather.y) * (1.0 - wetRock);
         paint = lerp(paint, _Shore.rgb, scour * settle * (pocket * 0.34 + seam * 0.32));

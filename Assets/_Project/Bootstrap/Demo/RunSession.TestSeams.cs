@@ -781,6 +781,11 @@ namespace Cosmimera.Bootstrap.Demo
 
         internal WeatherState CaptureWeatherForTests => _playerWeatherState;
         internal Vector4 IceWeatherForTests => _terrainMaterial.GetVector(IceWeatherId);
+        internal float MetalPlanetForTests
+        {
+            get => _terrainMaterial.GetFloat("_MetalPlanet");
+            set => _terrainMaterial.SetFloat("_MetalPlanet", value);
+        }
         internal float MazeExoticForTests => _terrainMaterial.GetFloat(MazeExoticId);
         internal Vector4 MazeExtentForTests
         {

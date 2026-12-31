@@ -41,6 +41,7 @@ CBUFFER_START(UnityPerMaterial)
     float _SeaLevel;     // altitude of the liquid surface (m, ≤ 0: the shore band above it stays dry sand)
     half4 _WaterTint;    // rgb = surface tint, a = opacity looking straight down
     float _WaterGlow;    // 0 = reflective water, 1 = self-lit (lava)
+    float _MetalPlanet;
     float _GrassHeight;  // blade height multiplier
     float4 _GrassSeason; // spring, summer, autumn, winter
     float4 _HabitatLight;
@@ -162,8 +163,9 @@ float CosmiMoisture(float3 up, float lat)
 }
 
 half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float grass, out float3 n, out float3 fine,
-    out float flowers)
+    out float flowers, out float rockFilm)
 {
+    rockFilm = 0;
     n = CosmiGroundNoise(positionWS);
     // Fine marks (~0.5 m dabs) carry the close-up; broad ones (~2 m) stay readable at mid distance.
     fine = CosmiStroke(positionWS, g, _StrokeScale);
@@ -208,7 +210,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             float near = 1.0 - smoothstep(40.0, 90.0, distance(positionWS, _WorldSpaceCameraPos));
             float weight = surface.y * smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height);
             half3 fjord = CosmiSurfacePaint(lerp(snowColor, ice, exposure), surface.x, g, n, fine, broad,
-                near, 1.0 - exposure, grazing, surface.z, river, 0.5, 0.0);
+                near, 1.0 - exposure, grazing, surface.z, river, 0.5, 0.0, rockFilm);
             c = lerp(c, fjord, weight);
         }
         grass = 0.0;
@@ -361,10 +363,12 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             marsh = CosmiMarsh(surface.xy) * (1.0 - _WaterGlow);
             float grazing = 1.0 - saturate(dot(g.normal, GetWorldSpaceNormalizeViewDir(positionWS)));
             half3 base = c, stamp = c;
+            float baseFilm = 0;
             if (surface.y < 1 && _WaterGlow <= 0.5) base = CosmiSurfacePaint(c, _CosmiGeoSurface, g, n, fine, broad, near, snow, grazing,
-                dot(g.up, float3(0.8, 0, 0.6)) * _Radius, river, rib, slip);
-            if (surface.y > 0) stamp = CosmiSurfacePaint(c, surface.x, g, n, fine, broad, near, snow, grazing, surface.z, river, rib, slip);
+                dot(g.up, float3(0.8, 0, 0.6)) * _Radius, river, rib, slip, baseFilm);
+            if (surface.y > 0) stamp = CosmiSurfacePaint(c, surface.x, g, n, fine, broad, near, snow, grazing, surface.z, river, rib, slip, rockFilm);
             float coast = smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height + marsh * 0.27);
+            rockFilm = lerp(baseFilm, rockFilm, surface.y) * coast * (1.0 - snow);
             c = lerp(c, lerp(base, stamp, surface.y), coast);
             grass *= 1.0 - lerp(_CosmiGeoSurface == COSMI_DESERT ? 1.0 : 0.0, surface.x == COSMI_DESERT ? 1.0 : 0.0, surface.y);
         }
@@ -437,8 +441,8 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
 half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass)
 {
     float3 n, fine;
-    float flowers;
-    return CosmiBiomeColor(positionWS, g, 0, grass, n, fine, flowers);
+    float flowers, rockFilm;
+    return CosmiBiomeColor(positionWS, g, 0, grass, n, fine, flowers, rockFilm);
 }
 
 // Vertex-shader variant of CosmiBiomeColor for ToonGrass (g.normal == g.up, g.slope == 0, height >= MinAltitudeM; no fwidth).
