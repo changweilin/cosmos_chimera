@@ -215,22 +215,28 @@ namespace Cosmimera.Bootstrap.Tests
         public IEnumerator Capture_each_new_landform_when_requested()
         {
             string capture = System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE");
+            if (capture == "ocean-art")
+            {
+                yield return CaptureLandforms("archipelago-shore", "ocean_planet");
+                yield return CaptureLandforms("swamp-all", "ocean_planet");
+                yield break;
+            }
             if (capture == "metal-art")
             {
-                yield return CaptureLandforms("mountain-all", metalArt: true);
-                yield return CaptureLandforms("granite-all", metalArt: true);
+                yield return CaptureLandforms("mountain-all", "metal_planet");
+                yield return CaptureLandforms("granite-all", "metal_planet");
                 yield break;
             }
             if (capture == "mineral-art")
             {
-                yield return CaptureLandforms("canyon-all", true);
-                yield return CaptureLandforms("cave-rock", true);
+                yield return CaptureLandforms("canyon-all", "mineral_planet");
+                yield return CaptureLandforms("cave-rock", "mineral_planet");
                 yield break;
             }
-            yield return CaptureLandforms(capture, false);
+            yield return CaptureLandforms(capture);
         }
 
-        private static IEnumerator CaptureLandforms(string capture, bool mineralArt = false, bool metalArt = false)
+        private static IEnumerator CaptureLandforms(string capture, string artPlanet = null)
         {
             bool iceWeather = capture == "ice-weather";
             bool edges = capture == "habitat-edges";
@@ -306,7 +312,7 @@ namespace Cosmimera.Bootstrap.Tests
                 targets = types.Keys.Where(id => cold || id != "ice_crystal_planet").OrderBy(id => id)
                     .Select(id => (id, new[] { targetKind })).ToArray();
                 Assert.That(targets.Length, Is.EqualTo(cold ? 10 : 9));
-                string planet = metalArt ? "metal_planet" : mineralArt ? "mineral_planet" : System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE_PLANET");
+                string planet = artPlanet ?? System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE_PLANET");
                 if (!string.IsNullOrEmpty(planet))
                     targets = new[] { targets.Single(t => t.Item1 == planet) };
             }
@@ -365,7 +371,7 @@ namespace Cosmimera.Bootstrap.Tests
                 ? System.Enum.GetValues(typeof(Season)).Cast<Season?>() : new Season?[] { null })
             {
                 if (iceWeather && typeId != "ice_crystal_planet") continue;
-                if (mineralArt && season != Season.Summer) continue;
+                if (artPlanet is "mineral_planet" or "ocean_planet" && season != Season.Summer) continue;
                 if (capture == "cave-rock" && season.HasValue && season != Season.Summer) continue;
                 if (StormProbe(typeId, targetKind) && season != Season.Summer) continue;
                 if (GaleProbe(typeId, targetKind) && season != Season.Summer) continue;
@@ -455,7 +461,7 @@ namespace Cosmimera.Bootstrap.Tests
                             continue;
                         }
                         TemplateStamp stamp = view.Stamp(i);
-                        if (capture == "mountain-ridge" || metalArt)
+                        if (capture == "mountain-ridge" || artPlanet == "metal_planet")
                         {
                             // A central shot often lands on a meadow. Look across the steepest dry flank.
                             float rise = 0f;
@@ -619,7 +625,7 @@ namespace Cosmimera.Bootstrap.Tests
 
                 Assert.That(session.StartedForTests, Is.True);
                 session.SuspendCameraForTests();
-                if (mineralArt && targetKind == "cave")
+                if (artPlanet == "mineral_planet" && targetKind == "cave")
                 {
                     var mouth = session.SurfaceFeaturesForTests.Features.First(f => f.Kind == SurfaceFeatureKind.OrdinaryCaveMouth);
                     shots[0] = ("cave", mouth.Center, -mouth.Facing);
@@ -801,7 +807,7 @@ namespace Cosmimera.Bootstrap.Tests
                         Assert.That(Shader.GetGlobalVectorArray("_CosmiGeoSnow").Any(v => v.y == paintId), Is.True);
                         Assert.That(session.PlanetSeason, Is.EqualTo(season));
                         string path = System.IO.Path.Combine(logs, $"{prefix}-{typeId}-{season?.ToString() ?? "fixed"}");
-                        if (mineralArt || metalArt) yield return CaptureRockArt(session, dir, toward, path, metalArt);
+                        if (artPlanet != null) yield return CaptureNoonArt(session, dir, toward, path, artPlanet);
                         else if (twilight) yield return CaptureTwilight(session, dir, path);
                         else yield return CaptureSurface(session, dir, toward, landform, path, typeId);
                         continue;
@@ -856,12 +862,14 @@ namespace Cosmimera.Bootstrap.Tests
             }
         }
 
-        private static IEnumerator CaptureRockArt(RunSession session, float3 dir, float3 toward, string path, bool metal)
+        private static IEnumerator CaptureNoonArt(RunSession session, float3 dir, float3 toward, string path, string planet)
         {
             long noon = (long)(math.atan2(dir.z, dir.x) / (2 * math.PI) * SolarClock.DayLengthMs);
             long delta = (noon - session.NowMsForTests) % SolarClock.DayLengthMs;
             session.AdvanceNowMsForTests(delta < 0 ? delta + SolarClock.DayLengthMs : delta);
             session.SyncSkyForTests();
+            bool metal = planet == "metal_planet";
+            bool ocean = planet == "ocean_planet";
             // A cold shader compile can exhaust the travel timeout before the first tile loads.
             float deadline = Time.realtimeSinceStartup + 60f;
             while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < deadline) yield return null;
@@ -876,16 +884,21 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     var deposits = new int[4];
                     if (metal) deposits[0] = strength;
-                    else attrs[(int)WeatherKind.CrystalDust] = strength;
+                    else attrs[(int)(ocean ? WeatherKind.SaltSpray : WeatherKind.CrystalDust)] = strength;
                     session.PreviewClimateForTests(WeatherDynamics.Resolve(attrs), deposits);
                     session.AimGroundForTests(toward, 9f, 3f);
                     yield return new WaitForSeconds(2f);
                     if (metal) Assert.That(session.CaptureWeatherForTests.RainPermille, Is.Zero);
-                    float cover = metal ? session.IceWeatherForTests.y : session.DuneWeatherForTests.w;
+                    float cover = ocean ? session.SaltSprayForTests : metal ? session.IceWeatherForTests.y : session.DuneWeatherForTests.w;
                     Assert.That(cover, Is.EqualTo(strength * 0.001f).Within(0.001f));
                     session.CapturePoseForTests($"{path}-{strength}-near.png", center - toward * 9f + side * 2f + dir * 3f, center + dir * 2f, dir);
                     session.CapturePoseForTests($"{path}-{strength}-wide.png", center - toward * 24f + dir * 13f, center + toward * 9f, dir);
                     session.CapturePoseForTests($"{path}-{strength}-reverse.png", center + toward * 15f + dir * 6f, center - toward * 10f, dir);
+                    if (ocean && strength > 0)
+                    {
+                        session.AimGroundForTests(toward, 24f, 13f);
+                        yield return MeasureView(session, $"SaltSpray {path}");
+                    }
                     if (metal && strength > 0)
                     {
                         Assert.That(session.MetalPlanetForTests, Is.EqualTo(1f));

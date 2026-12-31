@@ -42,6 +42,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _WaterTint;    // rgb = surface tint, a = opacity looking straight down
     float _WaterGlow;    // 0 = reflective water, 1 = self-lit (lava)
     float _MetalPlanet;
+    float _OceanPlanet;
     float _GrassHeight;  // blade height multiplier
     float4 _GrassSeason; // spring, summer, autumn, winter
     float4 _HabitatLight;
@@ -423,6 +424,13 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
         float depth = saturate((_SeaLevel - g.height) / max(_Relief * 0.15, 0.5));
         half3 bed2 = lerp(_ShallowWater.rgb, _DeepWater.rgb, depth);
         bed2 = lerp(bed2, half3(0.038, 0.13, 0.115) * (0.64 + n.y), marsh * (1.0 - depth) * 0.78);
+        // Keep the submerged shelf visible on renderers without a camera depth texture.
+        if (_OceanPlanet > 0.5)
+        {
+            float shoal = 1.0 - smoothstep(0.04, 0.48, depth + broad.r * 0.09);
+            half3 sand = lerp(_Shore.rgb * half3(0.81, 0.96, 0.76), _Low.rgb, marsh);
+            bed2 = lerp(bed2, sand, shoal * (0.52 + fine.g * 0.19));
+        }
         // Caustic-like light net on the shallows only; it fades with depth as it would under real water.
         float net = CosmiNoise(positionWS * 0.9 + float3(0.0, _Time.y * 0.35, 0.0));
         bed2 += smoothstep(0.52, 0.6, net) * (1.0 - depth) * 0.1 * (1.0 - _WaterGlow);

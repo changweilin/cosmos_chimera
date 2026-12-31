@@ -15,6 +15,7 @@ Shader "Cosmimera/ToonWater"
         // missing from this block reads as 0 on instanced draws, which turned every blade black.
         [HideInInspector] _PlanetCenter ("Planet Center", Vector) = (0, 0, 0, 0)
         [HideInInspector] _Radius ("Radius", Float) = 640
+        [HideInInspector] _OceanPlanet ("Ocean Planet", Float) = 0
         [HideInInspector] _Relief ("Relief (m)", Float) = 30
         [HideInInspector] _PoleAxis ("Pole Axis", Vector) = (0, 1, 0, 0)
         [HideInInspector] _DeepWater ("Deep Water", Color) = (0.08, 0.22, 0.45, 1)
@@ -161,7 +162,22 @@ Shader "Cosmimera/ToonWater"
                 float ramp = CosmiRamp(saturate(dot(n, light.direction)) * i.cloudLight + 0.2, 3.0);
 
                 half3 sky = lerp(_CosmiSkyZenith.rgb, _CosmiSkyHorizon.rgb, pow(1.0 - ndv, 2.0));
-                half3 body = _WaterTint.rgb * lerp(_Shadow.rgb * 0.7, light.color, ramp);
+                float2 screen = GetNormalizedScreenSpaceUV(i.positionCS);
+                float sceneEye = LinearEyeDepth(SampleSceneDepth(screen), _ZBufferParams);
+                float surfaceEye = -TransformWorldToView(i.positionWS).z;
+                float alongView = sceneEye - surfaceEye;
+                float depth = alongView > 0.0 ? alongView * max(dot(view, up), 0.15) : 1e4;
+                half3 tint = _WaterTint.rgb;
+                // Colour the water column before adding reflected sky, glints and breaking waves.
+                if (_OceanPlanet > 0.5 && _CosmiRefract > 0.5)
+                {
+                    float shelf = smoothstep(0.8, 6.5, depth);
+                    float channel = smoothstep(4.5, 15.0, depth);
+                    half3 lagoon = _ShallowWater.rgb * half3(1.12, 1.12, 0.93);
+                    half3 reef = _ShallowWater.rgb * half3(0.36, 0.38, 0.76);
+                    tint = lerp(lerp(lagoon, reef, shelf), _DeepWater.rgb, channel);
+                }
+                half3 body = tint * lerp(_Shadow.rgb * 0.7, light.color, ramp);
                 // Sunlight through a thin crest glows green-blue (the bright band on the back of a wave).
                 float crestLift = saturate(h / max(_CosmiSea.w, 0.05));
                 body += _ShallowWater.rgb * crestLift * saturate(dot(-view, light.direction) + 0.3) * 0.35 * i.waveFade;
@@ -196,11 +212,6 @@ Shader "Cosmimera/ToonWater"
                 // Shore: water thickness from the opaque depth (PC asset only; with no depth texture the guard below
                 // reads it as open sea and the terrain's own surf band carries the shore). Waves break where the
                 // depth falls under ~1.3x their height: the longest swell's crest turns to foam as it arrives.
-                float2 screen = GetNormalizedScreenSpaceUV(i.positionCS);
-                float sceneEye = LinearEyeDepth(SampleSceneDepth(screen), _ZBufferParams);
-                float surfaceEye = -TransformWorldToView(i.positionWS).z;
-                float alongView = sceneEye - surfaceEye;
-                float depth = alongView > 0.0 ? alongView * max(dot(view, up), 0.15) : 1e4;
                 if (_Foam > 0.001)
                 {
                     float H = max(_CosmiSea.z, 0.06);

@@ -65,6 +65,15 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint += _Shore.rgb * fringe * (1.0 - damp) * 0.26;
         paint += fringe * (half3(0.40, 0.55, 0.09) * _SurfaceWeather.z +
             half3(0.35, 0.11, 0.44) * _SurfaceWeather.w);
+        if (_OceanPlanet > 0.5)
+        {
+            // A dark peat cut below a broken, sunlit sedge lip. Follow the bank, not the waves.
+            float margin = g.height - _SeaLevel + broad.g * 0.21 + fleck * 0.12;
+            float cut = 1.0 - smoothstep(0.12, 0.62, margin);
+            float sedge = (1.0 - smoothstep(0.06, 0.31, abs(margin - 0.52))) * settle;
+            paint = lerp(paint, peat * half3(0.54, 0.78, 0.89), cut * 0.86);
+            paint += half3(0.34, 0.39, 0.08) * sedge * saturate(sunlit + fine.g);
+        }
     }
     else if (kind == COSMI_RIVER_VALLEY)
     {
@@ -312,7 +321,16 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint += _ShallowWater.rgb * damp * (0.14 + grazing * grazing * 0.62);
         float wrack = near * (1.0 - smoothstep(0.04, 0.22, abs(height - 1.23))) * saturate(0.52 + fine.r);
         paint += _Shore.rgb * beach * (rim * 0.38 + fringe * 0.25);
-        paint += _Snow.rgb * (1.0 - _WaterGlow) * (wrack * 0.47 + spray * damp * (rim + fringe) * 0.72);
+        float crust = spray * damp * (rim + fringe);
+        if (_OceanPlanet > 0.5)
+        {
+            // Leave a cool wet strip between the surf and the deposit at the high tide mark.
+            float wet = 1.0 - smoothstep(0.35, 1.42, height);
+            paint *= 1.0 - wet * half3(0.56, 0.48, 0.36);
+            float lip = 1.0 - smoothstep(0.06, 0.33, abs(height - 1.42));
+            crust = crust * 0.26 + spray * lip * saturate(0.48 + broad.g + fleck) * 0.42;
+        }
+        paint += _Snow.rgb * (1.0 - _WaterGlow) * (wrack * 0.47 + crust * 0.72);
         turf = 1.0 - snow * settle;
         float rain = saturate(_IceWeather.y + _SurfaceWeather.x);
         // Pooled water in reef cuts stays dark below the broken, pale spray line.

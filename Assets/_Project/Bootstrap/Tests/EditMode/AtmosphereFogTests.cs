@@ -244,6 +244,8 @@ namespace Cosmimera.Bootstrap.Tests
 
                     float expectedBias = PlanetLook.MoistureBias(id);
                     Assert.That(terrain.GetFloat("_MetalPlanet"), Is.EqualTo(id == "metal_planet" ? 1f : 0f), id);
+                    Assert.That(terrain.GetFloat("_OceanPlanet"), Is.EqualTo(id == "ocean_planet" ? 1f : 0f), id);
+                    Assert.That(water.GetFloat("_OceanPlanet"), Is.EqualTo(id == "ocean_planet" ? 1f : 0f), id);
                     Assert.That(expectedBias, Is.EqualTo(PlanetBiome.ClimateFor(id).MoistureBias));
                     Assert.That(terrain.GetFloat("_MoistureBias"), Is.EqualTo(expectedBias).Within(1e-5f), id);
                     Assert.That(grass.GetFloat("_MoistureBias"), Is.EqualTo(expectedBias).Within(1e-5f), id);

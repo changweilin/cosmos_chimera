@@ -130,6 +130,7 @@ namespace Cosmimera.Bootstrap.Demo
             Fill(m, PaletteFor(planetTypeId), planetTypeId, config, reliefM, season);
             m.SetFloat("_FrozenGround", planetTypeId == "ice_crystal_planet" ? 1f : 0f);
             m.SetFloat("_MetalPlanet", planetTypeId == "metal_planet" ? 1f : 0f);
+            m.SetFloat("_OceanPlanet", planetTypeId == "ocean_planet" ? 1f : 0f);
             return m;
         }
 
@@ -397,6 +398,7 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(shader != null && reliefM > 0f, "shader required; relief > 0");
             var m = new Material(shader);
             Fill(m, PaletteFor(planetTypeId), planetTypeId, config, reliefM);
+            m.SetFloat("_OceanPlanet", planetTypeId == "ocean_planet" ? 1f : 0f);
             return m;
         }
 
