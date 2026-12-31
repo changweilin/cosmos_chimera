@@ -59,6 +59,57 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void Fractured_formations_stay_within_the_previous_single_mesh_budgets()
+        {
+            foreach (SceneryMeshes.Formation kind in Enum.GetValues(typeof(SceneryMeshes.Formation)))
+            {
+                int budget = kind == SceneryMeshes.Formation.Range ? 12480 :
+                    kind == SceneryMeshes.Formation.Shelf ? 3744 : 7066;
+                Mesh mesh = SceneryMeshes.BuildFormation(kind, 42);
+                _meshes.Add(mesh);
+                Assert.That(mesh.subMeshCount, Is.EqualTo(1));
+                int[] indices = mesh.triangles;
+                Assert.That(indices.Length / 3, Is.LessThanOrEqualTo(budget), kind.ToString());
+                Vector3[] v = mesh.vertices;
+                for (int i = 0; i < indices.Length; i += 3)
+                {
+                    Vector3 a = v[indices[i]], b = v[indices[i + 1]], c = v[indices[i + 2]];
+                    if (!(Vector3.Cross(b - a, c - a).sqrMagnitude > 1e-12f))
+                        Assert.Fail($"{kind} has a degenerate triangle at {i / 3}");
+                }
+                Debug.Log($"{kind} triangles={indices.Length / 3}, vertices={v.Length}");
+            }
+        }
+
+        [Test]
+        public void Talus_straddles_the_sampled_ground_on_both_sides_of_the_shelf()
+        {
+            // Tag each ground sample with a distinct translation to isolate its vertices
+            // even when adjacent stones overlap. The main shelf must stay fixed.
+            const SceneryMeshes.Formation shelf = SceneryMeshes.Formation.Shelf;
+            static float Ground(float x, float z) => x * 0.18f - z * 0.13f;
+            int samples = 0;
+            Mesh mesh = SceneryMeshes.BuildFormation(shelf, 42, Ground);
+            Mesh tagged = SceneryMeshes.BuildFormation(shelf, 42, (x, z) => Ground(x, z) + ++samples);
+            _meshes.Add(mesh);
+            _meshes.Add(tagged);
+            Assert.That(samples, Is.InRange(10, 12));
+            Vector3[] vertices = mesh.vertices, shifted = tagged.vertices;
+            var buried = new bool[samples + 1];
+            var exposed = new bool[samples + 1];
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Vector3 p = vertices[i];
+                int sample = Mathf.RoundToInt(shifted[i].y - p.y);
+                float h = p.y - Ground(p.x, p.z);
+                buried[sample] |= h < -0.05f;
+                exposed[sample] |= h > 0.05f;
+            }
+            for (int i = 1; i <= samples; i++)
+                Assert.That(buried[i] && exposed[i], Is.True, $"ground sample {i}");
+        }
+
+        [Test]
         public void Talus_tracks_local_ground_without_lifting_the_ridge()
         {
             var flat = SceneryMeshes.BuildFormation(SceneryMeshes.Formation.Range, 42);
@@ -672,7 +723,8 @@ namespace Cosmimera.Bootstrap.Tests
             Debug.Log(sb.ToString());
             Assert.That(totalBuild, Is.EqualTo(0xA70F4DC54FC2F819ul), "SceneryMeshes.Build digest must remain bit-identical");
             Assert.That(totalBare, Is.EqualTo(0xE3E2A13D4D89F84Eul), "SceneryMeshes.BuildBare digest must remain bit-identical");
-            Assert.That(totalForm, Is.EqualTo(0xCBF4C06563EE7A40ul), "SceneryMeshes.BuildFormation digest must remain bit-identical");
+            Assert.That(SceneryMeshes.FormationGeneratorVersion, Is.EqualTo(2));
+            Assert.That(totalForm, Is.EqualTo(0xAC8369E39E4E161Dul), "Fractured formation v2 digest must remain bit-identical");
         }
     }
 }

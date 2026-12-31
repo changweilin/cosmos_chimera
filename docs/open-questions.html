@@ -106,6 +106,16 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-82">
+  <header><a class="id" href="#VP-TERRAIN-82">VP-TERRAIN-82</a><span class="tag">實體岩盤・岩階斷面與半埋碎岩</span></header>
+  <p>同種子、同機位，左為調整前，右為調整後。點圖看原尺寸。近看岩塊是否自然嵌入坡面、斷口是否過於規整，遠看拱門負空間與山脊輪廓。風與植被未同步。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-82/talus.jpg"><img loading="lazy" src="roadmap/terrain-82/talus.jpg" alt="晨昏星坡腳半埋碎岩">1．坡腳碎岩</a>
+    <a href="roadmap/terrain-82/shelf.jpg"><img loading="lazy" src="roadmap/terrain-82/shelf.jpg" alt="晨昏星岩階錯位">2．懸挑岩階</a>
+    <a href="roadmap/terrain-82/arch.jpg"><img loading="lazy" src="roadmap/terrain-82/arch.jpg" alt="晶礦星拱門兩側岩盤">3．岩拱與岩盤</a>
+    <a href="roadmap/terrain-82/range.jpg"><img loading="lazy" src="roadmap/terrain-82/range.jpg" alt="風暴星遠景山脊">4．山脊遠景</a>
+  </div>
+</article>
 <article id="VP-TERRAIN-81">
   <header><a class="id" href="#VP-TERRAIN-81">VP-TERRAIN-81</a><span class="tag">地表・裂隙與土壤受光</span></header>
   <p>左為調整前，右為調整後。點圖看原尺寸裁切，先看岩縫兩側受光是否有厚度，再看草地起伏是否過強。風與植被未同步。</p>
@@ -883,6 +893,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-82':[
+    R('verdict','實體斷層和遠近景輪廓',['保留第 82 輪','需調整','偏好調整前']),
+    T('picks','圖號與原因','例：圖 2 岩階斷面太整齊'),
+  ],
   'VP-TERRAIN-81':[
     R('verdict','岩層厚度與草地起伏',['保留第 81 輪','需調整','偏好調整前']),
     T('picks','圖號與原因','例：圖 1 岩緣太亮'),

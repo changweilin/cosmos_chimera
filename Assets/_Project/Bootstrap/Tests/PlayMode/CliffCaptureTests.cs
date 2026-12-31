@@ -228,6 +228,9 @@ namespace Cosmimera.Bootstrap.Tests
                             AssertTerrainVisible(session, path, viewpoint, look, foot);
                             float3 up = config.ToDirection(centre);
                             float3 right = math.cross(up, uphill);
+                            session.CapturePoseForTests(System.IO.Path.Combine(logs, "bedrock-talus.png"),
+                                centre - right * 11f - uphill * 13f + up * 4.5f,
+                                centre - right * 7f - uphill * 5f + up * 1f, up);
                             session.CapturePoseForTests(System.IO.Path.Combine(logs, "bedrock-shelf-close.png"),
                                 centre + right * 13f - uphill * 12f + up * 6f,
                                 centre + right * 4f - uphill * 4f + up * 8f, up);

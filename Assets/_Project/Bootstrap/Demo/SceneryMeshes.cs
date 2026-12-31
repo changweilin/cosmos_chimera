@@ -2181,6 +2181,7 @@ namespace Cosmimera.Bootstrap.Demo
         // ---- rocks ---------------------------------------------------------------------------------------------
 
         internal enum Formation { Arch, Shelf, Range }
+        internal const int FormationGeneratorVersion = 2;
 
         // Closed courses share their chipped outline from the recessed soffit to the weathered cap.
         private static void ShelfCourse(MeshData data, float3 centre, float3 radius, float dip, ref Pcg32 rng)
@@ -2218,6 +2219,76 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
             data.EmitFaceted(part, 0, 0.88f, s_archFinish);
+        }
+
+        // Two closed wedges share an oblique fracture. Inset caps leave a light-catching bevel
+        // and a dark V-shaped joint without a decal or a separate renderer.
+        private static void FracturedBed(MeshData data, float3 centre, float3 radius, float yaw, float dip,
+            ref Pcg32 rng)
+        {
+            float fault = Signed(ref rng) * 0.24f;
+            float skew = Signed(ref rng) * 0.26f;
+            float throwM = Signed(ref rng) * radius.y * 0.36f;
+            quaternion turn = quaternion.RotateY(yaw);
+            var part = s_rockPart;
+            part.Clear();
+            const int sides = 6;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                int start = part.P.Count;
+                float mid = (fault + side) * 0.5f;
+                float offset = side * throwM;
+                float3 inside = centre + math.mul(turn, new float3(mid * radius.x, offset + mid * dip * radius.x, 0f));
+                float wear = 0.56f + rng.NextFloat() * 0.31f;
+                float pitch = Signed(ref rng) * 0.24f;
+                float shear = Signed(ref rng) * 0.27f;
+                for (int i = 0; i < sides; i++)
+                {
+                    float2 corner = i switch
+                    {
+                        0 => new float2(fault + side * 0.024f, -1f),
+                        1 => new float2(side * 0.72f, -0.94f),
+                        2 => new float2(side, -0.42f),
+                        3 => new float2(side * 0.94f, 0.63f),
+                        4 => new float2(side * 0.64f, 0.95f),
+                        _ => new float2(fault + side * 0.024f, 1f),
+                    };
+                    float chip = Signed(ref rng) * 0.15f;
+                    if (i != 0 && i != 5)
+                    {
+                        corner.x += Signed(ref rng) * 0.115f;
+                        corner.y += Signed(ref rng) * 0.12f;
+                    }
+                    for (int level = 0; level < 3; level++)
+                    {
+                        float extent = level == 0 ? 0.93f : level == 1 ? 1f : wear + chip * 0.45f;
+                        float2 p = math.lerp(new float2(mid, 0f), corner, extent);
+                        if (level == 2) p.y += shear;
+                        p.x += p.y * skew;
+                        float h = level == 0 ? -1f : level == 1 ? 0.32f : 1f;
+                        h += pitch * p.y;
+                        p *= radius.xz;
+                        float y = offset + dip * p.x + radius.y * (h + chip);
+                        float tone = level == 0 ? 0.43f : level == 2 ? 1.04f : i == 0 || i == 5 ? 0.54f : 0.84f;
+                        part.Add(centre + math.mul(turn, new float3(p.x, y, p.y)), Tint(tone, 1f), float2.zero);
+                    }
+                }
+                for (int i = 0; i < sides; i++)
+                {
+                    int a = start + i * 3, b = start + (i + 1) % sides * 3;
+                    if (i > 0 && i < sides - 1)
+                    {
+                        part.Tri(start, a, b, inside);
+                        part.Tri(start + 2, a + 2, b + 2, inside);
+                    }
+                    for (int j = 0; j < 2; j++)
+                    {
+                        part.Tri(a + j, b + j, a + j + 1, inside);
+                        part.Tri(b + j, b + j + 1, a + j + 1, inside);
+                    }
+                }
+            }
+            data.EmitFaceted(part, 0, FacetCos, s_archFinish);
         }
 
         internal static Mesh BuildFormation(Formation kind, ulong seed, Func<float, float, float> ground = null,
@@ -2278,6 +2349,9 @@ namespace Cosmimera.Bootstrap.Demo
                     Block(new float3(6.7f, 3f, 0f), new float3(3.6f, 8f, 4.6f), -0.17f, 1.4f);
                     Block(new float3(4f, 8.2f, 0f), new float3(6f, 1.9f, 3.6f), -0.09f, 0.9f);
                     Block(new float3(-6f, 6.1f, -0.3f), new float3(3.8f, 1.5f, 3f), 0.21f, 0.6f);
+                    FracturedBed(data, new float3(-7.5f, 3.7f, -2.4f), new float3(3.5f, 0.95f, 2.6f), 0.3f, 0.19f, ref rng);
+                    FracturedBed(data, new float3(7.4f, 5.2f, -2.5f), new float3(3.9f, 1.2f, 2.7f), -0.16f, -0.2f, ref rng);
+                    FracturedBed(data, new float3(5.7f, 8.6f, -2.2f), new float3(3.8f, 1.18f, 2.3f), 0.38f, -0.28f, ref rng);
                     break;
                 case Formation.Shelf:
                     Block(new float3(-3f + Signed(ref rng) * 0.6f, 2f, Signed(ref rng) * 0.4f),
@@ -2291,6 +2365,10 @@ namespace Cosmimera.Bootstrap.Demo
                     ShelfCourse(data, new float3(-2.2f, 9.8f, -0.7f), new float3(7.9f, 1.45f, 5.7f), dip, ref rng);
                     ShelfCourse(data, new float3(-3.6f, 11.7f, 0.6f), new float3(6.6f, 1.3f, 4.7f), dip, ref rng);
                     ShelfCourse(data, new float3(-2.8f, 5.7f, -3.4f), new float3(4.9f, 0.85f, 3.6f), dip, ref rng);
+                    FracturedBed(data, new float3(-4.7f, 2.8f, -4.1f), new float3(4.2f, 0.86f, 2.6f), -0.28f, dip, ref rng);
+                    FracturedBed(data, new float3(-3.3f, 4.5f, -4.7f), new float3(3.6f, 0.74f, 2.4f), 0.13f, dip, ref rng);
+                    FracturedBed(data, new float3(4.6f, 7.35f, -5.4f), new float3(4.1f, 0.53f, 2.5f), 0.17f, dip, ref rng);
+                    FracturedBed(data, new float3(2.6f, 9.2f, -4.3f), new float3(4.8f, 0.76f, 2.3f), -0.23f, dip, ref rng);
                     break;
                 case Formation.Range:
                     // Offset the secondary ridge in depth and leave a saddle before the last tooth.
@@ -2307,6 +2385,18 @@ namespace Cosmimera.Bootstrap.Demo
                     // Recede behind the saddle. Vary the skyline without moving the footprint.
                     Block(new float3(9f, 7f, 7f), new float3(4f, 15f + 4f * Signed(ref rng), 4f), -0.14f + Signed(ref rng) * 0.08f, 2.3f);
                     Block(new float3(-6f, 4f, -7f), new float3(6f, 11f + Signed(ref rng) * 2.0f, 4f), 0.32f + Signed(ref rng) * 0.08f, 1.7f);
+                    // Large staggered shoulders keep their silhouette at vista distance.
+                    void Terrace(float x, float y, float z, float width, float depth)
+                    {
+                        FracturedBed(data, new float3(x, (y + Signed(ref rng)) * ridgeHeight, z),
+                            new float3(width, depth * 0.67f * ridgeHeight, depth),
+                            Signed(ref rng) * 0.53f, (lean - math.sign(x) * 0.31f) * ridgeHeight, ref rng);
+                    }
+                    Terrace(-9f, 9f, -4.4f, 7.2f, 5f);
+                    Terrace(-8f, 14f, -2f, 6.6f, 4.4f);
+                    Terrace(-3f, 19f, -1.3f, 5.7f, 4.6f);
+                    Terrace(4f, 11f, -5.3f, 6.5f, 4.7f);
+                    Terrace(10.6f, 6f, -4f, 6.1f, 4.8f);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(kind));
@@ -2315,14 +2405,17 @@ namespace Cosmimera.Bootstrap.Demo
             // and keep the arch passage and the shelf's sheltered side open.
             void Fan(float x, float z, float spread)
             {
-                for (int j = 0; j < 4; j++)
+                float turn = -math.atan2(math.sign(z), spread);
+                for (int j = 0; j < 6; j++)
                 {
-                    float size = 1f - j * 0.24f;
-                    float px = x + spread * j + Signed(ref rng) * 0.55f;
-                    float pz = z + math.sign(z) * j * 1.25f;
+                    float run = j < 3 ? j : 2.5f + rng.NextFloat() * 1.3f;
+                    float size = j < 3 ? 1f - j * 0.28f : 0.14f + rng.NextFloat() * 0.18f;
+                    float scatter = j < 3 ? 0.38f : 1.6f;
+                    float px = x + spread * run + Signed(ref rng) * scatter;
+                    float pz = z + math.sign(z) * (run * 1.36f + Signed(ref rng) * scatter);
                     float y = ground?.Invoke(px, pz) ?? 0f;
-                    Rock(data, new float3(px, y, pz), new float3(3.1f, 2.1f, 2.6f) * size,
-                        quaternion.RotateZ(-spread * 0.24f), j == 0 ? 2 : 1, 4, ref rng, 0.6f, size * 0.6f, 0);
+                    FracturedBed(data, new float3(px, y, pz), new float3(2.55f, 1.46f, 1.84f) * size,
+                        turn + Signed(ref rng) * 0.68f, -0.18f + Signed(ref rng) * 0.13f, ref rng);
                 }
             }
             if (kind == Formation.Range)
