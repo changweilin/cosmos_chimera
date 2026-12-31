@@ -391,6 +391,19 @@ Shader "Cosmimera/ToonScenery"
                     // Cool interior depth vs gentle warm sunlit outer tips for readable clusters in every lighting angle.
                     half3 tempShift = lerp(half3(0.95, 0.99, 1.05), half3(1.04, 1.02, 0.95), leafEdge * saturate(nDotL + 0.35));
                     lit = lerp(lit, lit * tempShift, 0.55 * (1.0 - snow));
+                    if (_CosmiVerdant > 0.5)
+                    {
+                        // Light breaks across clusters, not individual subpixel veins.
+                        float spray = smoothstep(0.32, 0.68, patch + 0.26 * (leafEdge - 0.5));
+                        float exposed = saturate(nDotL + 0.28) * light.shadowAttenuation * cloudLight;
+                        half3 tips = half3(1.0, 1.0, 1.0)
+                            + _CosmiSeason.x * half3(0.55, 0.28, -0.08)
+                            + _CosmiSeason.y * half3(-0.16, 0.12, 0.19)
+                            + _CosmiSeason.z * half3(0.46, -0.18, -0.34);
+                        float leaf = daylight * (1.0 - snow) * (1.0 - _CosmiSeason.w);
+                        lit *= lerp(1.0, lerp(half3(0.61, 0.86, 1.12), tips, spray * exposed), leaf);
+                        lit += _CosmiSkyHorizon.rgb * (liveRain * fresnel * fresnel * spray * 0.16 * (1.0 - snow));
+                    }
                 }
 
                 float nDotH = saturate(dot(n, SafeNormalize(view + light.direction)));

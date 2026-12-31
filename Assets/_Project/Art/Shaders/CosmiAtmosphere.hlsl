@@ -22,6 +22,7 @@ float4 _CosmiSceneryWeather; // snow, wetness, windblown sand, diamond dust
 float _CosmiAfterRain;
 float4 _CosmiWeatherActive;  // liveRain, liveSnow, liveSand, canopyShake
 float4 _CosmiSeason;         // spring, summer, autumn, winter
+float _CosmiVerdant;
 #define COSMI_MAX_BENDERS 8
 float4 _CosmiBenders[COSMI_MAX_BENDERS];    // xyz = smoothed feet/wake world pos, w = push radius (m)
 float4 _CosmiBenderVel[COSMI_MAX_BENDERS];  // xyz = smoothed horizontal motion/push vector, w = spring bend strength
@@ -365,6 +366,9 @@ float CosmiCanopyDapple(float3 positionWS, float3 up, float3 sunDir, half2 floor
     float opening = smoothstep(0.29, 0.70, n1);
     float spots = opening * smoothstep(0.34, 0.64, n2 + (opening - 0.5) * 0.30);
     float canopyGate = smoothstep(0.10, 0.45, floorMask.y) * (1.0 - floorMask.x * 0.75);
+    // Narrow the pools of light under the summer canopy, keeping grass and soil in sync.
+    float density = _CosmiVerdant * dot(_CosmiSeason, float4(0.54, 1.0, 0.42, 0.0));
+    spots += density * (smoothstep(0.28, 0.78, spots) * 1.14 - spots - 0.13 * (1.0 - opening));
     return (spots - 0.24 * (1.0 - opening)) * canopyGate * sunGate * cloudGate * shadowAtten;
 }
 

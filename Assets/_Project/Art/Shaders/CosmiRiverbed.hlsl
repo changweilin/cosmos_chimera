@@ -96,6 +96,12 @@ half3 CosmiRiverbed(half3 c, float3 positionWS, CosmiGround g, float river, floa
 
     // Sand bars pinch the shallows but never tint the entire channel like a dirt road.
     float waterEdge = r - bar * 0.095 + (n.z - 0.5) * 0.065;
+    if (_CosmiVerdant > 0.5)
+    {
+        float moss = smoothstep(0.34, 0.66, n.z + 0.21 * fine.g * detail)
+            * (1.0 - smoothstep(0.38, 0.61, waterEdge)) * onBed;
+        c = lerp(c, _Low.rgb * (0.48 + 0.62 * n.y), moss * 0.78);
+    }
     if (_WaterGlow > 0.5)
     {
         float lava = smoothstep(0.7, 0.82, r) * (1.0 - bar * 0.7);
@@ -137,6 +143,17 @@ half3 CosmiRiverbed(half3 c, float3 positionWS, CosmiGround g, float river, floa
             * smoothstep(0.39, 0.65, n.z) * (1.0 - pool * 0.76);
         float light = lip * 0.35 + glint * (0.09 + detail * 0.20)
             + riffle * detail * (1.0 - depth) * 0.21;
+        if (_CosmiVerdant > 0.5)
+        {
+            // Keep a translucent jade shelf inside the gravel line. Rain breaks the broad highlights.
+            float rain = _CosmiWeatherActive.x;
+            float shelf = 1.0 - smoothstep(0.76, 0.97, waterEdge + (n.y - 0.5) * 0.16);
+            stream = lerp(stream * half3(0.68, 1.13, 0.91), shallows * half3(0.72, 1.34, 0.86), shelf * 0.76);
+            float foam = 1.0 - smoothstep(0.015, 0.069, abs(ripple - 0.48 + fine.g * 0.24));
+            light = lip * 0.52 + riffle * detail * 0.39 + glint * 0.08
+                + rain * detail * foam * (0.24 + 0.68 * shelf);
+            stream += rain * half3(0.07, 0.20, 0.21) * (0.36 + shelf);
+        }
         stream += half3(0.78, 1.0, 0.96) * light * smoothstep(0.36, 0.67, n.y);
         return lerp(c, stream, water);
     }

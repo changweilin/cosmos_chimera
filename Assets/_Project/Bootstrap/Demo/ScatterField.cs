@@ -489,6 +489,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Dictionary<int, Mesh> _meshes = new Dictionary<int, Mesh>();
         private SceneryMeshBank _bank;
         private static readonly int SeasonId = Shader.PropertyToID("_CosmiSeason");
+        private static readonly int VerdantId = Shader.PropertyToID("_CosmiVerdant");
         private bool _ownsSeasonGlobal;
         private bool _springLeaves;
         private bool _linearColors;
@@ -561,6 +562,7 @@ namespace Cosmimera.Bootstrap.Demo
             Theme theme = planetTypeId != null && Themes.TryGetValue(planetTypeId, out Theme t) ? t : Themes["verdant_planet"];
             // V25: Seasonless worlds (lava, ice crystal, metal) preserve their authored palette regardless of season argument.
             bool hasSeasons = Seasons.ForPlanet(0, planetTypeId).HasValue;
+            Shader.SetGlobalFloat(VerdantId, planetTypeId == "verdant_planet" ? 1f : 0f);
             _springLeaves = hasSeasons && season == Season.Spring;
             _linearColors = QualitySettings.activeColorSpace == ColorSpace.Linear;
             if (hasSeasons)
@@ -1381,6 +1383,7 @@ namespace Cosmimera.Bootstrap.Demo
             _floor?.Release();
             if (_ownsSeasonGlobal)
             {
+                Shader.SetGlobalFloat(VerdantId, 0f);
                 Shader.SetGlobalVector(SeasonId, Vector4.zero);
                 _ownsSeasonGlobal = false;
             }

@@ -448,6 +448,16 @@ Shader "Cosmimera/ToonSky"
                             cloud += rain * lip * _CosmiSunDisc.rgb * (0.035 + 0.16 * toSun);
                         }
                         float rim = smoothstep(0.22, 0.58, shoulder + (1.0 - d) * 0.55);
+                        if (_CosmiVerdant > 0.5)
+                        {
+                            // Closed decks lose the sun-facing silhouette. Trace the drifting folds instead.
+                            float fold = smoothstep(0.32, 0.66, billow + shoulder * 0.36);
+                            float seam = saturate(1.0 - abs(billow - 0.61) * 12.0);
+                            half3 bounce = half3(0.69, 0.84, 1.02) + _CosmiSeason.w * half3(0.16, 0.09, 0.04);
+                            cloud *= lerp(bounce, 1.0, fold);
+                            cloud += _CosmiSkyHorizon.rgb * (deck * seam * 0.13);
+                            cloud += _CosmiSunColor.rgb * (crest * fold * (1.0 - rain) * 0.12);
+                        }
                         cloud += _CosmiSunDisc.rgb * rim * (0.12 + 0.95 * pow(toSun, 9.0));
                         if (_CosmiSkyMotion.z > 0.0)
                         {
