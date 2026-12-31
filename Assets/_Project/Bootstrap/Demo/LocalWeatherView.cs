@@ -212,9 +212,10 @@ namespace Cosmimera.Bootstrap.Demo
             _saltSpray = Layer("SaltSpray", new Color(0.82f, 0.97f, 1.00f, 0.70f), 0.082f, 6.2f, 1.6f, false,
                 new Color(1.00f, 0.99f, 0.94f), new Color(0.74f, 0.96f, 1.00f), new Color(0.38f, 0.68f, 0.94f),
                 SizeProfile.Puff, tumbleSpeed: 1.8f);
-            _crystalDust = Layer("CrystalDust", new Color(0.95f, 0.99f, 1.00f, 0.92f), 0.075f, 2.2f, 3.4f, false,
-                new Color(1.00f, 0.99f, 0.95f), new Color(0.84f, 0.95f, 1.00f), new Color(0.54f, 0.78f, 0.98f),
+            _crystalDust = Layer("CrystalDust", new Color(0.78f, 0.96f, 1.00f, 0.84f), 0.084f, 2.2f, 3.4f, false,
+                new Color(1.00f, 0.79f, 0.54f), new Color(0.73f, 1.00f, 1.00f), new Color(0.69f, 0.52f, 1.00f),
                 SizeProfile.Sparkle, tumbleSpeed: 2.0f);
+            _crystalDust.GetComponent<ParticleSystemRenderer>().maxParticleSize = 0.012f;
             _diamondDust = Layer("DiamondDust", new Color(0.80f, 0.97f, 1.00f, 0.95f), 0.088f, 1.4f, 4.0f, false,
                 new Color(1.00f, 1.00f, 0.96f), new Color(0.78f, 0.96f, 1.00f), new Color(0.46f, 0.76f, 0.98f),
                 SizeProfile.Sparkle, tumbleSpeed: 2.2f);

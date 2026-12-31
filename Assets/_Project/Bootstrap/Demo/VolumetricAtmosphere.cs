@@ -199,7 +199,7 @@ namespace Cosmimera.Bootstrap.Demo
                 case WeatherKind.SporeHaze: mix.Add(0.030f * exoticStrength, 14f, 0.62f, new Color(0.70f, 0.92f, 0.46f), true); break;
                 case WeatherKind.SaltSpray: mix.Add(0.015f * exoticStrength, 12f, 0.58f, new Color(0.82f, 0.95f, 1f), true); break;
                 case WeatherKind.RadDust: mix.Add(0.020f * exoticStrength, 30f, 0.62f, new Color(0.74f, 0.88f, 0.34f), true); break;
-                case WeatherKind.CrystalDust: mix.Add(0.015f * exoticStrength, 30f, 0.78f, new Color(0.86f, 0.78f, 1f), true); break;
+                case WeatherKind.CrystalDust: mix.Add(0.008f * exoticStrength, 26f, 0.64f, new Color(0.64f, 0.81f, 1f), true); break;
                 case WeatherKind.DiamondDust: mix.Add(0.012f * exoticStrength, 30f, 0.86f, new Color(0.90f, 0.97f, 1f), true); break;
                 case WeatherKind.Miasma: mix.Add(0.035f * exoticStrength, 10f, 0.38f, new Color(0.42f, 0.24f, 0.60f), true); break;
             }

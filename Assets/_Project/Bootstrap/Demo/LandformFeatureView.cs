@@ -36,7 +36,6 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<Mesh> _meshes = new List<Mesh>();
         private readonly List<Material> _materials = new List<Material>();
         private readonly Material _rockMat;
-        private readonly Material _darkMat;
         private readonly Material _limestoneMat;
         private readonly Material _saltMat;
         private readonly Material _brineMat;
@@ -88,7 +87,6 @@ namespace Cosmimera.Bootstrap.Demo
             Shader propsShader = sceneryShader ?? Shader.Find("Cosmimera/ToonScenery");
 
             _rockMat = MakeMat(propsShader, fallback, new Color(0.42f, 0.40f, 0.37f), new Color(0.56f, 0.54f, 0.49f));
-            _darkMat = MakeMat(propsShader, fallback, new Color(0.10f, 0.11f, 0.14f), new Color(0.14f, 0.16f, 0.20f));
             _limestoneMat = MakeMat(propsShader, fallback, new Color(0.80f, 0.77f, 0.68f), new Color(0.92f, 0.89f, 0.81f));
             _saltMat = MakeMat(propsShader, fallback, new Color(0.93f, 0.91f, 0.85f), new Color(0.99f, 0.98f, 0.94f));
             _brineMat = MakeMat(propsShader, fallback, new Color(0.54f, 0.84f, 0.86f), new Color(0.76f, 0.94f, 0.95f));
@@ -232,14 +230,114 @@ namespace Cosmimera.Bootstrap.Demo
             // Arch framing a shadowed recess. Explicitly NO dungeon trigger or portal component.
             float w = f.RadiusM * 2f;
             float h = math.max(3.6f, f.HeightM);
-            AddBox(go, "CaveLintel", new Vector3(0f, h + 0.7f, 0f), new Vector3(w, 1.4f, 3.6f), _rockMat, solid: true);
-            AddBox(go, "CaveWallL", new Vector3(-w * 0.42f, h * 0.5f, 0f), new Vector3(1.6f, h + 1.2f, 3.8f), _rockMat, solid: true);
-            AddBox(go, "CaveWallR", new Vector3(w * 0.42f, h * 0.5f, 0f), new Vector3(1.6f, h + 1.2f, 3.8f), _rockMat, solid: true);
+            void Solid(string name, Vector3 position, Vector3 size)
+            {
+                var block = new GameObject(name);
+                block.transform.SetParent(go.transform, false);
+                block.transform.localPosition = position;
+                block.AddComponent<BoxCollider>().size = size;
+            }
+
+            Solid("CaveLintel", new Vector3(0f, h + 0.7f, 0f), new Vector3(w, 1.4f, 3.6f));
+            Solid("CaveWallL", new Vector3(-w * 0.42f, h * 0.5f, 0f), new Vector3(1.6f, h + 1.2f, 3.8f));
+            Solid("CaveWallR", new Vector3(w * 0.42f, h * 0.5f, 0f), new Vector3(1.6f, h + 1.2f, 3.8f));
             // Dark recessed interior backing wall (solid so ordinary cave mouth never drops players out of world).
-            AddBox(go, "CaveShadowBack", new Vector3(0f, h * 0.5f, -1.9f), new Vector3(w * 0.78f, h + 0.5f, 0.8f), _darkMat, solid: true);
+            Solid("CaveShadowBack", new Vector3(0f, h * 0.5f, -1.9f), new Vector3(w * 0.78f, h + 0.5f, 0.8f));
             // Flanking collapsed blocks for cavern_outer silhouette.
-            AddBox(go, "CollapsedA", new Vector3(-w * 0.56f, 0.75f, 2.2f), new Vector3(1.8f, 1.5f, 1.6f), _rockMat, solid: true);
-            AddBox(go, "CollapsedB", new Vector3(w * 0.52f, 0.6f, 2.4f), new Vector3(1.5f, 1.2f, 1.4f), _rockMat, solid: true);
+            Solid("CollapsedA", new Vector3(-w * 0.56f, 0.75f, 2.2f), new Vector3(1.8f, 1.5f, 1.6f));
+            Solid("CollapsedB", new Vector3(w * 0.52f, 0.6f, 2.4f), new Vector3(1.5f, 1.2f, 1.4f));
+
+            Mesh mesh = CaveRock(w, h);
+            _meshes.Add(mesh);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = _rockMat;
+        }
+
+        // Follow the collision envelope with broken stone courses. Bake skylight loss into
+        // the inner rings so the throat stays shaded even beyond the shadow cascade.
+        internal static Mesh CaveRock(float w, float h)
+        {
+            var geo = new ArchitectureMeshes.Geo();
+            int Vertex(float3 p, Color c) => geo.Part.Add(p, c, float2.zero);
+            var profile = new (float x, float y, float chip)[]
+            {
+                (-1, -0.48f, 0.24f), (-1, 0.18f, -0.08f), (-0.96f, 0.32f, 0.15f),
+                (-1, 0.68f, -0.12f), (-0.82f, 0.91f, 0.25f), (-0.5f, 1, -0.17f),
+                (-0.14f, 0.97f, 0.14f), (0.26f, 1.04f, -0.09f), (0.56f, 1, 0.23f),
+                (0.87f, 0.89f, -0.13f), (1, 0.58f, 0.16f), (0.96f, 0.45f, -0.1f),
+                (1, 0.19f, 0.22f), (1, -0.48f, -0.12f)
+            };
+            int Ring(float radius, float height, float z, Color tint, float relief)
+            {
+                int start = geo.Part.P.Count;
+                foreach (var (x, y, chip) in profile)
+                {
+                    float offset = chip * relief;
+                    float3 p = new float3(x * (radius + offset), y * (height - offset), z + offset);
+                    int v = Vertex(p, tint);
+                    if (v == start || start == 0) continue;
+                    int prev = v - profile.Length;
+                    // Profile runs clockwise from the left foot. Courses run from rear to throat.
+                    geo.Quad(prev - 1, v - 1, v, prev, float3.zero, 0.94f + chip);
+                }
+                return start;
+            }
+
+            void Cap(int start, float z, Color tint, float facing)
+            {
+                int core = Vertex(new float3(-0.35f, h * 0.32f, z), tint);
+                for (int i = 0; i < profile.Length; i++)
+                    geo.Tri(start + i, start + (i + 1) % profile.Length, core, new float3(0, 0, facing));
+            }
+
+            float r = w * 0.42f - 0.8f;
+            int rear = Ring(w * 0.48f, h + 1.1f, -2.28f, new Color(0.46f, 0.48f, 0.58f), 0.7f);
+            Ring(w * 0.54f, h + 1.62f, -0.6f, new Color(0.81f, 0.75f, 0.72f), 1.8f);
+            Ring(w * 0.51f, h + 1.42f, 1.36f, new Color(1.24f, 1.08f, 0.86f), 1.6f);
+            Ring(r + 0.65f, h + 0.45f, 2.08f, new Color(0.88f, 0.74f, 0.66f), 1.3f);
+            Ring(r + 0.38f, h + 0.31f, 1.96f, new Color(1.19f, 1.03f, 0.78f), 1.2f);
+            Ring(r + 0.34f, h + 0.25f, 1.91f, new Color(0.38f, 0.29f, 0.34f), 1.1f);
+            Ring(r, h, 1.62f, new Color(0.56f, 0.65f, 0.76f), 0.6f);
+            Ring(r + 0.05f, h, 0.17f, new Color(0.12f, 0.39f, 0.46f), 0.6f);
+            Ring(r, h, -0.26f, new Color(0.08f, 0.15f, 0.26f), 0.5f);
+            int throat = Ring(r * 0.81f, h * 0.85f, -1.49f, new Color(0.045f, 0.086f, 0.16f), 0.6f);
+            Cap(throat, -2.05f, new Color(0.005f, 0.009f, 0.024f), 1);
+            Cap(rear, -2.65f, new Color(0.84f, 0.72f, 0.58f), -1);
+
+            // Tilt the mineral tips away from the path. Use the same draw as the fallen rock.
+            void Spire(float3 foot, float radius, float height, float lean, Color tip)
+            {
+                int apex = Vertex(foot + new float3(lean, height, 0.12f), tip);
+                for (int i = 0; i < 6; i++)
+                {
+                    math.sincos(i * math.PI / 3f, out float x, out float z);
+                    float3 edge = new float3(x, 0, z) * radius;
+                    Vertex(foot + edge, new Color(0.20f, 0.18f, 0.26f));
+                    Vertex(foot + edge * 0.84f + new float3(lean * 0.6f, height * (0.72f + x * 0.11f), 0), tip);
+                }
+                for (int i = 0; i < 6; i++)
+                {
+                    int a = apex + 1 + i * 2;
+                    int b = apex + 1 + (i + 1) % 6 * 2;
+                    float3 outward = geo.Part.P[a] + geo.Part.P[b] - foot * 2f;
+                    geo.Quad(a, b, b + 1, a + 1, outward, i % 2 == 0 ? 0.66f : 1f);
+                    geo.Tri(a + 1, b + 1, apex, new float3(0, 1, 0));
+                }
+            }
+
+            var stone = new Color(1.16f, 0.96f, 0.81f);
+            var quartz = new Color(0.36f, 1.12f, 1.29f);
+            Spire(new float3(-w * 0.41f, -1.6f, -1.93f), 1.52f, h + 2.38f, 0.54f, stone);
+            Spire(new float3(w * 0.36f, -1.6f, -1.88f), 1.84f, h + 1.86f, -0.56f, stone);
+            Spire(new float3(-w * 0.56f, -0.85f, 2.2f), 1.19f, 2.64f, 0.32f, stone);
+            Spire(new float3(w * 0.52f, -0.85f, 2.4f), 1.02f, 2.29f, -0.21f, stone);
+            Spire(new float3(-r - 0.52f, -0.6f, 2.18f), 0.38f, 3.37f, -0.32f, quartz);
+            Spire(new float3(-r - 0.39f, -0.6f, 2.45f), 0.26f, 2.3f, 0.25f, quartz);
+            Spire(new float3(r + 0.55f, -0.5f, 2.57f), 0.27f, 1.75f, 0.27f, quartz);
+
+            var data = new SceneryMeshes.MeshData();
+            data.EmitFaceted(geo.Part, 0, 0.98f, null);
+            return data.ToMesh("SpringCave");
         }
 
         private void BuildKarstReturnRamp(GameObject go, in SurfaceFeature f)

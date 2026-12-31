@@ -12,6 +12,35 @@ namespace Cosmimera.Bootstrap.Tests
     {
         private readonly List<Mesh> _meshes = new List<Mesh>();
 
+        [TestCase(8.4f, 3.8f)]
+        [TestCase(10.6f, 4.7f)]
+        public void Spring_cave_keeps_a_shaded_recess_in_one_draw(float width, float height)
+        {
+            Mesh mesh = LandformFeatureView.CaveRock(width, height);
+            _meshes.Add(mesh);
+            Assert.That(mesh.subMeshCount, Is.EqualTo(1));
+            Vector3[] vertices = mesh.vertices;
+            Color[] colors = mesh.colors;
+            int[] triangles = mesh.triangles;
+            Assert.That(triangles.Length / 3, Is.InRange(1, 400));
+            float throat = 1f, lip = 0f;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Vector3 p = vertices[i];
+                if (Mathf.Abs(p.x) > width * 0.25f) continue;
+                if (p.z < -1f && p.y < height) throat = Mathf.Min(throat, colors[i].grayscale);
+                if (p.z > 1f && p.y >= height) lip = Mathf.Max(lip, colors[i].grayscale);
+            }
+            Assert.That(lip, Is.GreaterThan(throat * 4f));
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                Vector3 a = vertices[triangles[i]];
+                Vector3 ab = vertices[triangles[i + 1]] - a;
+                Vector3 ac = vertices[triangles[i + 2]] - a;
+                Assert.That(Vector3.Cross(ab, ac).sqrMagnitude, Is.GreaterThan(1e-10f));
+            }
+        }
+
         [Test]
         public void Formations_repeat_and_retain_distinct_profiles()
         {

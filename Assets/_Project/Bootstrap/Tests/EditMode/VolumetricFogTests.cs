@@ -10,6 +10,14 @@ namespace Cosmimera.Bootstrap.Tests
     public sealed class VolumetricFogTests
     {
         [Test]
+        public void Crystal_dust_retains_near_ground_contrast_at_full_strength()
+        {
+            FogMedium dust = FogMedium.FromStrengths(0f, 0f, 0f, 0f, 0f, WeatherKind.CrystalDust, 1f);
+            float transmission = Mathf.Exp(-10f * (dust.DensityPerM - FogMedium.Clear.DensityPerM));
+            Assert.That(transmission, Is.InRange(0.9f, 0.999f));
+        }
+
+        [Test]
         public void Off_tier_draws_no_shafts()
         {
             VolumetricQuality q = VolumetricQuality.For(VolumetricTier.Off);

@@ -106,6 +106,24 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-74">
+  <header><a class="id" href="#VP-TERRAIN-74">VP-TERRAIN-74</a><span class="tag">晶礦星・峽谷縱深、洞口光影與晶塵</span></header>
+  <p>夏季正午，峽谷種子 1、洞窟種子 3。先看河岸到崖頂的明暗層次、洞緣到深處的光線變化，再看強晶塵下的落腳處。每組固定鏡位，雲影、粒子及隨行角色會移動。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-74/canyon-1000-wide-before.png"><img loading="lazy" src="roadmap/terrain-74/canyon-1000-wide-before.png" alt="晶塵峽谷・調整前">晶塵峽谷・調整前</a>
+    <a href="roadmap/terrain-74/canyon-1000-wide-after.png"><img loading="lazy" src="roadmap/terrain-74/canyon-1000-wide-after.png" alt="晶塵峽谷・調整後">晶塵峽谷・調整後</a>
+    <a href="roadmap/terrain-74/cave-rock-0-near-before.png"><img loading="lazy" src="roadmap/terrain-74/cave-rock-0-near-before.png" alt="洞口近景・調整前">洞口近景・調整前</a>
+    <a href="roadmap/terrain-74/cave-rock-0-near-after.png"><img loading="lazy" src="roadmap/terrain-74/cave-rock-0-near-after.png" alt="洞口近景・調整後">洞口近景・調整後</a>
+  </div>
+  <details class="shot-fold"><summary>晴天峽谷與晶塵中的洞口</summary>
+  <div class="shots">
+    <a href="roadmap/terrain-74/canyon-0-wide-before.png"><img loading="lazy" src="roadmap/terrain-74/canyon-0-wide-before.png" alt="晴天峽谷・調整前">晴天峽谷・調整前</a>
+    <a href="roadmap/terrain-74/canyon-0-wide-after.png"><img loading="lazy" src="roadmap/terrain-74/canyon-0-wide-after.png" alt="晴天峽谷・調整後">晴天峽谷・調整後</a>
+    <a href="roadmap/terrain-74/cave-rock-1000-wide-before.png"><img loading="lazy" src="roadmap/terrain-74/cave-rock-1000-wide-before.png" alt="晶塵洞口・調整前">晶塵洞口・調整前</a>
+    <a href="roadmap/terrain-74/cave-rock-1000-wide-after.png"><img loading="lazy" src="roadmap/terrain-74/cave-rock-1000-wide-after.png" alt="晶塵洞口・調整後">晶塵洞口・調整後</a>
+  </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-73">
   <header><a class="id" href="#VP-TERRAIN-73">VP-TERRAIN-73</a><span class="tag">疾風星・迎風坡、背風積沙與飛沙</span></header>
   <p>夏季白晝，沙漠種子 3、高原種子 1。比較迎風坡露出的深色砂礫、背風坡淡金色積沙的邊緣，以及沙塵暴裡的脊線和落腳處。每組固定鏡位與天氣，近岸浪沫、粒子、雲影與隨行角色會移動。</p>
@@ -735,6 +753,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-74':[
+    R('verdict','晶礦星的峽谷、洞口與晶塵',['保留第 74 輪','需調整','偏好調整前']),
+    T('picks','鏡位、天氣與原因','例：保留洞口明暗，降低遠岸晶塵亮度'),
+  ],
   'VP-TERRAIN-73':[
     R('verdict','疾風星的坡面與飛沙',['保留第 73 輪','需調整','偏好調整前']),
     T('picks','地形、風況與原因','例：保留沙丘色差，高原飛沙需要更貼地'),

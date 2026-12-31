@@ -474,7 +474,13 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint *= 1.0 - (shadow * 0.43 + split * wall * 0.34) * (1.0 + wet * 0.42);
         paint += half3(0.41, 0.23, 0.11) * rim + _Shore.rgb * seam * wall * 0.45;
         paint += half3(0.21, 0.33, 0.39) * wet * grazing * (rim + seam * wall);
+        // Keep a cool lower wall below the warm caprock as the fine beds fade at distance.
+        float basin = 1.0 - smoothstep(1.2, 15.0, g.height + n.x * 2.4);
+        float recess = saturate(basin * 0.72 + (1.0 - oxide) * 0.24 + split * 0.38);
+        paint *= lerp(half3(1.13, 1.01, 0.87), half3(0.38, 0.48, 0.76), recess * wall);
+        paint += half3(0.026, 0.073, 0.13) * basin * wall * (1.0 - shadow);
         float dust = _DuneWeather.w * (0.32 + 0.68 * grazing);
+        paint += half3(0.16, 0.65, 0.84) * dust * (rim + split * wall * seam) * (0.24 + fringe);
         paint += half3(0.14, 0.49, 0.68) * dust * (seam * wall + fringe * fringe * 0.47);
         shelter = lerp(1.38, 0.52, sunlit) + split * 0.36;
         damp = saturate(1.0 - sunlit + split * wall);
