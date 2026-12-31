@@ -71,12 +71,19 @@ namespace Cosmimera.Bootstrap.Tests
                 int[] indices = mesh.triangles;
                 Assert.That(indices.Length / 3, Is.LessThanOrEqualTo(budget), kind.ToString());
                 Vector3[] v = mesh.vertices;
+                Vector3[] normals = mesh.normals;
+                int flatFaces = 0;
                 for (int i = 0; i < indices.Length; i += 3)
                 {
                     Vector3 a = v[indices[i]], b = v[indices[i + 1]], c = v[indices[i + 2]];
                     if (!(Vector3.Cross(b - a, c - a).sqrMagnitude > 1e-12f))
                         Assert.Fail($"{kind} has a degenerate triangle at {i / 3}");
+                    Vector3 n = normals[indices[i]];
+                    if (n == normals[indices[i + 1]] && n == normals[indices[i + 2]]) flatFaces++;
                 }
+                Assert.That(flatFaces, Is.LessThan(indices.Length / 6), $"{kind} is predominantly flat shaded");
+                foreach (Vector3 n in normals)
+                    if (!(Mathf.Abs(n.sqrMagnitude - 1f) < 0.002f)) Assert.Fail($"{kind} invalid normal {n}");
                 Debug.Log($"{kind} triangles={indices.Length / 3}, vertices={v.Length}");
             }
         }
@@ -723,8 +730,8 @@ namespace Cosmimera.Bootstrap.Tests
             Debug.Log(sb.ToString());
             Assert.That(totalBuild, Is.EqualTo(0xA70F4DC54FC2F819ul), "SceneryMeshes.Build digest must remain bit-identical");
             Assert.That(totalBare, Is.EqualTo(0xE3E2A13D4D89F84Eul), "SceneryMeshes.BuildBare digest must remain bit-identical");
-            Assert.That(SceneryMeshes.FormationGeneratorVersion, Is.EqualTo(3));
-            Assert.That(totalForm, Is.EqualTo(0xFDE83046430FEC74ul), "Weathered formation v3 digest must remain bit-identical");
+            Assert.That(SceneryMeshes.FormationGeneratorVersion, Is.EqualTo(4));
+            Assert.That(totalForm, Is.EqualTo(0xB7ABD2407C84C16Ful), "Weathered formation v4 digest must remain bit-identical");
         }
     }
 }

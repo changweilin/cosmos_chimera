@@ -1071,7 +1071,7 @@ namespace Cosmimera.Bootstrap.Demo
                 float2 patch = (i / 5) switch
                 {
                     0 => new float2(5.9f, -4.3f),
-                    1 => new float2(2.8f, -6.1f),
+                    1 => new float2(2.3f, -5.65f),
                     2 => new float2(-3.1f, -6.1f),
                     _ => new float2(5.4f, 4.5f),
                 };
@@ -1081,7 +1081,13 @@ namespace Cosmimera.Bootstrap.Demo
                 if (!first) patch = new float2(centre.x, centre.z);
                 float x = patch.x + (rng.NextFloat() - 0.5f) * 1.1f;
                 float z = patch.y + (rng.NextFloat() - 0.5f) * 0.65f;
-                if (!first) x += (i % 2 == 0 ? 0.32f : -0.32f);
+                if (!first)
+                {
+                    // Fan out along the seam. The last pair reaches towards the open rim.
+                    int slot = i % 5;
+                    x += (slot % 2 == 0 ? 1f : -1f) * (slot < 3 ? 0.46f : 0.27f);
+                    z += math.sign(patch.y) * (slot < 3 ? -0.09f : 0.34f);
+                }
                 var ray = new Ray(frame.TransformPoint(x, 16f, z), -frame.up);
                 if (!rock.Raycast(ray, out RaycastHit hit, 12f * scale)) continue;
                 float3 dir = _config.ToDirection(hit.point);
@@ -1101,15 +1107,18 @@ namespace Cosmimera.Bootstrap.Demo
                 bool sheltered = rock.Raycast(inward, out _, 0.94f * scale);
                 if (first) contacts.SetRow(colony, new Vector4(local.x, local.y, local.z, 1f));
                 // Keep the tall fronds in the pocket and low rosettes on the exposed edge.
-                Cover species = first || (sheltered && i % 2 == 0) ? Cover.Fern : (i % 5) switch
+                Cover species = first ? Cover.Fern : (i % 5) switch
                 {
                     1 => Cover.ShadeBush,
+                    2 when sheltered => Cover.Fern,
                     2 => Cover.Fescue,
+                    3 when sheltered => Cover.ShadeBush,
                     _ => Cover.Rosette,
                 };
-                float size = (1.35f + rng.NextFloat() * 1.1f) * scale * (sheltered ? 1.33f : 0.92f);
-                if (species == Cover.ShadeBush) size *= 0.56f;
-                if (species == Cover.Rosette) size *= 0.78f;
+                float size = (1.65f + rng.NextFloat() * 0.69f) * scale * (sheltered ? 1.18f : 1f);
+                if (first) size *= 1.57f;
+                else if (species == Cover.ShadeBush) size *= 0.72f;
+                else if (species == Cover.Rosette) size *= 0.63f;
                 float yaw = rng.NextFloat() * 360f;
                 _shelfPlants.Add((species, Place(dir, altitude, yaw, size, slope)));
                 if (first || sheltered || i % 5 == 4)
