@@ -63,8 +63,8 @@ namespace Cosmimera.Bootstrap.Tests
         {
             foreach (SceneryMeshes.Formation kind in Enum.GetValues(typeof(SceneryMeshes.Formation)))
             {
-                int budget = kind == SceneryMeshes.Formation.Range ? 12480 :
-                    kind == SceneryMeshes.Formation.Shelf ? 3744 : 7066;
+                int budget = kind == SceneryMeshes.Formation.Range ? 12096 :
+                    kind == SceneryMeshes.Formation.Shelf ? 3648 : 6730;
                 Mesh mesh = SceneryMeshes.BuildFormation(kind, 42);
                 _meshes.Add(mesh);
                 Assert.That(mesh.subMeshCount, Is.EqualTo(1));
@@ -723,8 +723,8 @@ namespace Cosmimera.Bootstrap.Tests
             Debug.Log(sb.ToString());
             Assert.That(totalBuild, Is.EqualTo(0xA70F4DC54FC2F819ul), "SceneryMeshes.Build digest must remain bit-identical");
             Assert.That(totalBare, Is.EqualTo(0xE3E2A13D4D89F84Eul), "SceneryMeshes.BuildBare digest must remain bit-identical");
-            Assert.That(SceneryMeshes.FormationGeneratorVersion, Is.EqualTo(2));
-            Assert.That(totalForm, Is.EqualTo(0xAC8369E39E4E161Dul), "Fractured formation v2 digest must remain bit-identical");
+            Assert.That(SceneryMeshes.FormationGeneratorVersion, Is.EqualTo(3));
+            Assert.That(totalForm, Is.EqualTo(0xFDE83046430FEC74ul), "Weathered formation v3 digest must remain bit-identical");
         }
     }
 }

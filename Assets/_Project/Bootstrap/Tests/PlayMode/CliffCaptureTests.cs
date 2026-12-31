@@ -234,9 +234,14 @@ namespace Cosmimera.Bootstrap.Tests
                             session.CapturePoseForTests(System.IO.Path.Combine(logs, "bedrock-shelf-close.png"),
                                 centre + right * 13f - uphill * 12f + up * 6f,
                                 centre + right * 4f - uphill * 4f + up * 8f, up);
+                            // Both player and eye must enter the vegetation ring. The vista pose
+                            // leaves upper colonies beyond the low-spec fade even with a close camera.
+                            session.PlaceCharacterForTests(config.ToDirection(centre + right * 3f - uphill * 9f), 8f);
+                            yield return new WaitForFixedUpdate();
+                            yield return null;
                             session.CapturePoseForTests(System.IO.Path.Combine(logs, "bedrock-shelf-plants.png"),
-                                centre + right * 8f - uphill * 10f + up * 10f,
-                                centre + right * 3f - uphill * 5f + up * 8.5f, up);
+                                centre + right * 7f - uphill * 10f + up * 13f,
+                                centre + right * 3f - uphill * 5f + up * 9f, up);
                             if (System.Environment.GetEnvironmentVariable("COSMIMERA_PERF") == "1")
                                 CompareShelfFinish(session.StormCameraForTests);
                         }
@@ -282,6 +287,7 @@ namespace Cosmimera.Bootstrap.Tests
             var samples = new[] { new List<double>(31), new List<double>(31) };
             var watch = new System.Diagnostics.Stopwatch();
             float fade = stone.GetFloat("_GrassFade");
+            Debug.Log($"Shelf fade {fade} roots {stone.GetMatrix("_ShelfRoots")}");
             try
             {
                 camera.targetTexture = target;

@@ -36,7 +36,7 @@ P1 and P2 can run in parallel (separate features).
 ## Now
 D0 is playable end-to-end. Remaining open work:
 
-- **地表與山脊** — [第 82 輪斷裂岩盤、半埋碎岩與遠景](../open-questions.html#VP-TERRAIN-82)、[第 81 輪裂隙與土壤受光](../open-questions.html#VP-TERRAIN-81)、[第 71 輪懸岩礦斑、植群與接觸陰影](../open-questions.html#VP-TERRAIN-71)、[第 70 輪懸挑岩階與實體植被](../open-questions.html#VP-TERRAIN-70)、[第 69 輪岩層錯位、雨蝕與苔斑](../open-questions.html#VP-TERRAIN-69)待判讀。另需在 Player 比較崖腳近景的 GPU 幀時間。
+- **地表與山脊** — [第 83 輪岩壁風化、沉積與植被](../open-questions.html#VP-TERRAIN-83)、[第 82 輪斷裂岩盤、半埋碎岩與遠景](../open-questions.html#VP-TERRAIN-82)、[第 81 輪裂隙與土壤受光](../open-questions.html#VP-TERRAIN-81)、[第 71 輪懸岩礦斑、植群與接觸陰影](../open-questions.html#VP-TERRAIN-71)、[第 70 輪懸挑岩階與實體植被](../open-questions.html#VP-TERRAIN-70)、[第 69 輪岩層錯位、雨蝕與苔斑](../open-questions.html#VP-TERRAIN-69)待判讀。另需在 Player 比較崖腳近景的 GPU 幀時間。
 
 - **視覺判讀（極端地形與草原遠景）** — [第 80 輪十星極端天氣高速折返](../open-questions.html#VP-TERRAIN-80)、[第 79 輪十星移動對照](../open-questions.html#VP-TERRAIN-79)、[第 78 輪翠綠星四季森林與暴雨溪谷](../open-questions.html#VP-TERRAIN-78)、[第 77 輪日耀星永晝、河谷與水面亮斑](../open-questions.html#VP-TERRAIN-77)、[第 76 輪海洋星鹽霧、群島與沼澤水色](../open-questions.html#VP-TERRAIN-76)、[第 75 輪鋼鐵星山脈、花崗岩圓丘與雨後反光](../open-questions.html#VP-TERRAIN-75)、[第 74 輪晶礦星峽谷、洞口與晶塵](../open-questions.html#VP-TERRAIN-74) 及先前待判讀卡片統一收斂於 [visual-proofs 總覽](../open-questions.html#visual-proofs)。依[十星美術清單](planet-art.md)，待判讀暴雨雲底、濃霧分層與細葉閃爍，另驗冰晶星自然跨區、海洋星貼岸和 Player 幀尖峰；[第 42 輪](terrain-42/README.md)已收斂首次交戰／命中（≤ 16.67 ms），待補 Steam Deck 800p、實體鍵盤／手把與連招／多對手實測。
 

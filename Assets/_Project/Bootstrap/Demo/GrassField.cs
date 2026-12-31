@@ -213,6 +213,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly Batches _litterTwigBatches = new Batches();
         private readonly Batches _rockMossBatches = new Batches();
         private readonly List<(Cover species, Matrix4x4 root)> _shelfPlants = new();
+        private readonly List<(bool moss, Matrix4x4 root)> _shelfLitter = new();
         private readonly List<Material> _plantedShelves = new();
         private readonly BenderState[] _benderStates = new BenderState[MaxBenders];
         private readonly Vector4[] _benderPosBuf = new Vector4[MaxBenders];
@@ -1070,7 +1071,7 @@ namespace Cosmimera.Bootstrap.Demo
                 float2 patch = (i / 5) switch
                 {
                     0 => new float2(5.9f, -4.3f),
-                    1 => new float2(3.8f, -6.2f),
+                    1 => new float2(2.8f, -6.1f),
                     2 => new float2(-3.1f, -6.1f),
                     _ => new float2(5.4f, 4.5f),
                 };
@@ -1080,7 +1081,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (!first) patch = new float2(centre.x, centre.z);
                 float x = patch.x + (rng.NextFloat() - 0.5f) * 1.1f;
                 float z = patch.y + (rng.NextFloat() - 0.5f) * 0.65f;
-                if (!first) x += (i % 2 == 0 ? 0.45f : -0.45f);
+                if (!first) x += (i % 2 == 0 ? 0.32f : -0.32f);
                 var ray = new Ray(frame.TransformPoint(x, 16f, z), -frame.up);
                 if (!rock.Raycast(ray, out RaycastHit hit, 12f * scale)) continue;
                 float3 dir = _config.ToDirection(hit.point);
@@ -1093,18 +1094,30 @@ namespace Cosmimera.Bootstrap.Demo
                     "volcano_foothills" or "basalt_terrace" or "rift_valley" or "cavern_outer") continue;
                 float3 slope = dir - (float3)hit.normal / facing;
                 Vector3 local = frame.InverseTransformPoint(hit.point);
+                // Probe towards the backing wall once at build time. Keep companions on
+                // the same ledge instead of spreading a single colony across a drop.
+                if (!first && math.abs(local.y - centre.y) > 0.62f) continue;
+                var inward = new Ray(hit.point + frame.up * (0.29f * scale), -math.sign(z) * frame.forward);
+                bool sheltered = rock.Raycast(inward, out _, 0.94f * scale);
                 if (first) contacts.SetRow(colony, new Vector4(local.x, local.y, local.z, 1f));
                 // Keep the tall fronds in the pocket and low rosettes on the exposed edge.
-                Cover species = first ? Cover.Fern : (i % 5) switch
+                Cover species = first || (sheltered && i % 2 == 0) ? Cover.Fern : (i % 5) switch
                 {
                     1 => Cover.ShadeBush,
                     2 => Cover.Fescue,
                     _ => Cover.Rosette,
                 };
-                float size = (1.35f + rng.NextFloat() * 1.1f) * scale;
+                float size = (1.35f + rng.NextFloat() * 1.1f) * scale * (sheltered ? 1.33f : 0.92f);
                 if (species == Cover.ShadeBush) size *= 0.56f;
                 if (species == Cover.Rosette) size *= 0.78f;
-                _shelfPlants.Add((species, Place(dir, altitude, rng.NextFloat() * 360f, size, slope)));
+                float yaw = rng.NextFloat() * 360f;
+                _shelfPlants.Add((species, Place(dir, altitude, yaw, size, slope)));
+                if (first || sheltered || i % 5 == 4)
+                {
+                    bool moss = first || sheltered;
+                    float spread = (moss ? 2.35f : 1.45f) * scale;
+                    _shelfLitter.Add((moss, Place(dir, altitude + 0.04f, yaw, spread, slope)));
+                }
             }
             _dirty = true;
             return contacts;
@@ -1168,6 +1181,15 @@ namespace Cosmimera.Bootstrap.Demo
                 if (!ShelfInRange(plant.root)) continue;
                 _coverBatches[(int)plant.species].Add(plant.root);
                 CoverCount++;
+            }
+            if (_drawMicroLitter)
+            {
+                foreach (var litter in _shelfLitter)
+                {
+                    if (!ShelfInRange(litter.root)) continue;
+                    (litter.moss ? _rockMossBatches : _debrisBatches).Add(litter.root);
+                    LitterCount++;
+                }
             }
             FlowerCount = _flowerBatches.Total;
             NearCount = _nearBatches.Total + CoverCount;

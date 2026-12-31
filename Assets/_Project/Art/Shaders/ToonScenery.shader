@@ -362,9 +362,18 @@ Shader "Cosmimera/ToonScenery"
                 UNITY_BRANCH if (_GrassFade > 0.0 && _StoneFinish == 9)
                 {
                     float contact = ShelfContact(i.positionWS, patch) * shelf;
-                    float shadow = light.shadowAttenuation;
-                    albedo = CosmiFloorShadowBlend(albedo, half2(contact, contact * 0.48), shadow);
-                    light.shadowAttenuation = lerp(light.shadowAttenuation, shadow, 0.28);
+                    UNITY_BRANCH if (contact > 0.0)
+                    {
+                        // Break up the soil margin under actual colonies with the existing stroke fields.
+                        float cover = smoothstep(0.04, 0.43, contact + (patch - 0.5) * 0.27)
+                            * saturate(contact * 9.0) * (1.0 - snow);
+                        half3 moss = lerp(half3(0.048, 0.081, 0.036), half3(0.25, 0.32, 0.084),
+                            smoothstep(0.32, 0.68, finePatch + patch * 0.17));
+                        albedo = lerp(albedo, moss * (1.0 - wet * 0.31), cover * 0.72);
+                        float shadow = light.shadowAttenuation;
+                        albedo = CosmiFloorShadowBlend(albedo, half2(contact, contact * 0.48), shadow);
+                        light.shadowAttenuation = lerp(light.shadowAttenuation, shadow, 0.28);
+                    }
                 }
                 float cloudLight = CosmiCloudLight(i.positionWS);
                 half3 lit = CosmiToonLit(albedo, n, i.positionWS, light.color, light.direction, light.shadowAttenuation,

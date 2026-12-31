@@ -68,11 +68,15 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(shelf.GetMatrix("_ShelfRoots"), Is.EqualTo(contacts));
                 field.ApplyPerformancePreset(Cosmimera.Lobby.PerformancePreset.LowSpec);
                 Assert.That(shelf.GetFloat("_GrassFade"), Is.EqualTo(9f));
+                yield return null;
+                Assert.That(field.LitterCount, Is.Zero);
                 field.ApplyPerformancePreset(Cosmimera.Lobby.PerformancePreset.Desktop60);
                 Assert.That(shelf.GetFloat("_GrassFade"), Is.EqualTo(GrassField.NearM));
                 yield return null;
                 Assert.That(ice.CoverCount, Is.Zero);
+                Assert.That(ice.LitterCount, Is.Zero);
                 Assert.That(field.CoverCount, Is.InRange(1, 20));
+                Assert.That(field.LitterCount, Is.InRange(1, field.CoverCount));
                 int count = 0;
                 foreach (Matrix4x4 matrix in field.RootsForTests())
                 {
@@ -86,6 +90,7 @@ namespace Cosmimera.Bootstrap.Tests
                 focus += up * 40f;
                 yield return null;
                 Assert.That(field.CoverCount, Is.Zero);
+                Assert.That(field.LitterCount, Is.Zero);
             }
             finally
             {
