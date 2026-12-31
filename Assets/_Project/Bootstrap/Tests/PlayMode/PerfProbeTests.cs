@@ -109,7 +109,10 @@ namespace Cosmimera.Bootstrap.Tests
 
             // Batchmode PlayMode draws nothing on its own (batches 0), so meshes are never uploaded and GPU, mesh and batch
             // counters miss the real cost. Render the run's cameras into an offscreen 1080p target every sampled frame.
+            bool extreme = System.Environment.GetEnvironmentVariable("COSMIMERA_EXTREME_MOTION") == "1";
             var target = new RenderTexture(1920, 1080, 24) { name = "PerfProbeTarget" };
+            if (extreme && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset pipeline)
+                target.antiAliasing = pipeline.msaaSampleCount;
             Camera[] cameras = Camera.allCameras;
             Assert.That(cameras.Length, Is.EqualTo(1), "landed benchmark requires an isolated game camera");
             var previous = new RenderTexture[cameras.Length];
@@ -120,7 +123,7 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             SeaWaves waves = null;
-            bool motion = System.Environment.GetEnvironmentVariable("COSMIMERA_PLANET_MOTION") == "1";
+            bool motion = extreme || System.Environment.GetEnvironmentVariable("COSMIMERA_PLANET_MOTION") == "1";
             float3 origin = session.DirectionForTests(session.PlayerPositionForTests);
             float3 north = PlanetFrame.FromUp(origin).North;
             void Traverse(float t)
@@ -132,6 +135,27 @@ namespace Cosmimera.Bootstrap.Tests
             {
                 session.ApplyPerformancePreset(PerformancePreset.Desktop60);
                 session.SuspendCameraForTests();
+                if (extreme)
+                {
+                    var attrs = new int[WeatherField.AttrCount];
+                    attrs[(int)WeatherAttr.Wind] = 900;
+                    attrs[(int)WeatherAttr.Clouds] = planet == "radiant_planet" ? 300 : 1000;
+                    attrs[planet switch
+                    {
+                        "lava_planet" => (int)WeatherKind.VolcanicAsh,
+                        "ice_crystal_planet" => (int)WeatherAttr.Snow,
+                        "storm_planet" => (int)WeatherAttr.Thunder,
+                        "twilight_planet" => (int)WeatherAttr.Fog,
+                        "gale_planet" => (int)WeatherAttr.Sand,
+                        "mineral_planet" => (int)WeatherKind.CrystalDust,
+                        "ocean_planet" => (int)WeatherKind.SaltSpray,
+                        "radiant_planet" => (int)WeatherAttr.Heat,
+                        "metal_planet" or "verdant_planet" => (int)WeatherAttr.Rain,
+                        _ => throw new System.ArgumentOutOfRangeException(nameof(planet))
+                    }] = 1000;
+                    if (planet == "storm_planet") attrs[(int)WeatherAttr.Rain] = 950;
+                    session.PreviewClimateForTests(WeatherDynamics.Resolve(attrs), new int[4]);
+                }
                 session.SyncSkyForTests();
                 Traverse(0f);
             }
@@ -169,22 +193,43 @@ namespace Cosmimera.Bootstrap.Tests
                 waves?.Publish(0f);
                 submissions++;
             }
-            var gcAlloc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", SampleFrames);
+            using var gcAlloc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+            long allocated = 0, allocMax = 0;
+            int allocFrames = 0;
             var frames = new List<float>(SampleFrames);
+            GrassField grass = session.GrassFieldForTests;
+            var buildMs = new List<double>(SampleFrames);
+            int maxNearQueue = 0;
             // Profile the sampled frames to a binary log so the slowest one can be broken down by marker afterwards.
             string rawPath = Path.Combine(Directory.GetCurrentDirectory(), "Logs", $"perf-{planet}.raw");
             Directory.CreateDirectory(Path.GetDirectoryName(rawPath));
             Profiler.logFile = Path.ChangeExtension(rawPath, null);
             Profiler.enableBinaryLog = true;
             Profiler.enabled = true;
-            RenderPipelineManager.beginCameraRendering += CountSubmission;
             try
             {
+                // Keep profiler startup in the raw trace but outside the traversal timing.
+                if (motion)
+                    for (int i = 0; i < 5; i++) yield return null;
+                RenderPipelineManager.beginCameraRendering += CountSubmission;
                 for (int i = 0; i < SampleFrames; i++)
                 {
-                    if (motion) Traverse(i / (SampleFrames - 1f));
+                    if (extreme) Traverse(Mathf.PingPong(i + 1, 60f) / 60f);
+                    else if (motion) Traverse(i / (SampleFrames - 1f));
                     yield return null;
                     frames.Add(Time.unscaledDeltaTime * 1000f);
+                    if (gcAlloc.Valid)
+                    {
+                        long bytes = gcAlloc.LastValue;
+                        allocated += bytes;
+                        allocMax = System.Math.Max(allocMax, bytes);
+                        allocFrames++;
+                    }
+                    if (extreme && grass != null)
+                    {
+                        buildMs.Add(grass.BuildMsForTests);
+                        maxNearQueue = math.max(maxNearQueue, grass.NearQueueForTests);
+                    }
                 }
             }
             finally
@@ -197,21 +242,18 @@ namespace Cosmimera.Bootstrap.Tests
             float travel = Vector3.Distance(startEye, session.CameraPositionForTests);
             rendered = $"{submissions} submissions into 1920x1080 · {1000f * SampleFrames / frames.Sum():F2} fps";
             if (motion) rendered += $" · camera travel {travel:F1} m";
-            long allocated = 0, allocMax = 0;
-            for (int i = 0; i < gcAlloc.Count; i++)
-            {
-                long a = gcAlloc.GetSample(i).Value;
-                allocated += a;
-                allocMax = System.Math.Max(allocMax, a);
-            }
 
-            int allocFrames = gcAlloc.Count;
-            gcAlloc.Dispose();
-
+            int peak = frames.IndexOf(frames.Max());
             frames.Sort();
             var report = new StringBuilder();
             report.AppendLine($"planet {planet} · seed 2026 · R 640 · landing {landing:F1} s · {rendered}");
             report.AppendLine($"frame ms over {SampleFrames}: median {frames[SampleFrames / 2]:F2} · p95 {frames[SampleFrames * 95 / 100]:F2} · max {frames[SampleFrames - 1]:F2}");
+            report.AppendLine($"extreme {extreme} · MSAA {target.antiAliasing} · peak index {peak} · over 60 Hz {frames.Count(ms => ms > 1000f / 60f)}");
+            if (buildMs.Count > 0)
+            {
+                buildMs.Sort();
+                report.AppendLine($"grass p95 {buildMs[SampleFrames * 95 / 100]:F2} · max {buildMs.Last():F2} · peak near queue {maxNearQueue}");
+            }
             report.AppendLine($"GC allocated per frame over {allocFrames}: mean {allocated / (double)System.Math.Max(1, allocFrames) / 1e3:F1} KB · max {allocMax / 1e3:F1} KB");
             // Uncollected garbage made the raw growth swing by ~100 MB between runs; the live figure is the one to compare.
             report.AppendLine($"managed heap growth {(Profiler.GetMonoUsedSizeLong() - gcBefore) / 1e6:F1} MB raw");
@@ -247,7 +289,7 @@ namespace Cosmimera.Bootstrap.Tests
             RenderTexture.active = null;
             File.WriteAllBytes(Path.Combine(dir, $"perf-{planet}.png"), shot.EncodeToPNG());
             // Keep synchronous readback and encoding outside the timed outbound pass.
-            if (motion)
+            if (motion && System.Environment.GetEnvironmentVariable("COSMIMERA_SKIP_MOTION_CAPTURE") != "1")
             {
                 var trace = new StringBuilder("frame,fogEndM,densityPerM,shaftStrength,sunIntensity\n");
                 for (int i = 0; i <= 60; i++)

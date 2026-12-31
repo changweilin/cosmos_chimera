@@ -440,8 +440,8 @@ Shader "Cosmimera/ToonSky"
                             d = lerp(d, 1.0, deck);
                             shoulder *= 1.0 - deck;
                             relief += 0.16 * (0.5 - d) + 0.13 * shoulder;
-                            float shelf = smoothstep(0.31, 0.43, relief);
-                            float gap = smoothstep(0.53, 0.66, relief);
+                            float shelf = smoothstep(0.31 - feather, 0.43 + feather, relief);
+                            float gap = smoothstep(0.53 - feather, 0.66 + feather, relief);
                             float lip = (1.0 - smoothstep(0.0, 0.046 + feather, abs(relief - 0.58)))
                                       * (1.0 - 0.5 * grazing);
                             half3 shadow = half3(0.18, 0.29, 0.49) + shelf * half3(0.21, 0.23, 0.22);
@@ -449,6 +449,8 @@ Shader "Cosmimera/ToonSky"
                             float snowLight = _CosmiWeatherActive.y * (1.0 - gap) * (0.24 + 0.36 * roll);
                             cloud = lerp(cloud, _CosmiSkyHorizon.rgb * half3(0.74, 0.87, 1.0), snowLight);
                             cloud *= lerp(1.0, lerp(shadow, half3(0.84, 0.87, 0.96), gap), rain);
+                            // Reflected skylight separates the lower roll from dark ridgelines.
+                            cloud += _CosmiSkyHorizon.rgb * half3(0.08, 0.12, 0.18) * (deck * roll * (1.0 - gap));
                             cloud += rain * lip * _CosmiSunDisc.rgb * (0.035 + 0.16 * toSun);
                         }
                         float rim = smoothstep(0.22, 0.58, shoulder + (1.0 - d) * 0.55);

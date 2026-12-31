@@ -504,6 +504,14 @@ half3 CosmiPointLights(half3 albedo, float3 normalWS, float3 positionWS, float4 
 }
 #endif
 
+// Grass streams around the player. A trailing camera can still see roots leaving that disc.
+float CosmiGrassRange(float3 root)
+{
+    float3 eye = root - _WorldSpaceCameraPos;
+    float3 focus = root - _CosmiPlayer.xyz;
+    return sqrt(max(dot(eye, eye), _CosmiPlayer.w > 0.0 ? dot(focus, focus) : 0.0));
+}
+
 // Fog colour seen along `viewDir` (camera → point): the horizon colour, warmed toward the sun. The sky dome uses
 // the same function at the horizon, so distant terrain dissolves into the sky with no seam.
 half3 CosmiFogColor(float3 viewDir, half3 fogColor, float3 sunDir)
@@ -629,6 +637,11 @@ half3 CosmiAtmosphere(half3 color, float3 positionWS, float fogFactor, float3 su
     float shoulder = middle * (1.0 - 0.54 * basin);
     transmission += transmission * (1.0 - transmission) * shoulder * clearDay * 0.98;
     transmission += transmission * (1.0 - transmission) * mistWeight * 0.82;
+    // In dense weather cool the nearest fog bank, grading back to the sky over the next ridge.
+    // Keep the visibility cutoff intact, including for objects fully lost in dust.
+    float bankShade = smoothstep(0.008, 0.024, _CosmiVolFog.x) * (1.0 - _CosmiUnderwater.x)
+                    * (1.0 - smoothstep(12.0, 86.0, dist));
+    fogColor *= 1.0 - half3(0.25, 0.19, 0.11) * bankShade;
 #endif
     color = lerp(fogColor, color, transmission);
 #endif

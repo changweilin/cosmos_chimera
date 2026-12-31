@@ -331,6 +331,8 @@ namespace Cosmimera.Bootstrap.Demo
 #endif
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
         internal int BuiltCellCountForTests => _cells.Count;
+        internal double BuildMsForTests { get; private set; }
+        internal int NearQueueForTests => _pendingNear.Count;
         internal int WantedCellCountForTests => _wanted.Count;
         internal float3 LastFocusForTests => _lastFocus;
 
@@ -485,6 +487,9 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void Update()
         {
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            BuildMsForTests = 0;
+#endif
             if (!_configured || _density <= 0f)
             {
                 return;
@@ -654,8 +659,9 @@ namespace Cosmimera.Bootstrap.Demo
             using var _ = BuildPendingMarker.Auto();
             // Share the frame with scatter and terrain at a moving frontier, retain fast initial fill.
             bool frontier = _pendingBase.Count <= CellsPerFrame;
-            double baseMs = filling ? 3.8 : frontier ? 1.65 : 2.6;
-            double totalMs = filling ? 5.0 : frontier ? 2.2 : 3.5;
+            // Reserve time for visible roots before spending the whole slice on the outer disc.
+            double baseMs = filling ? 3.8 : _pendingNear.Count > 0 ? 1.15 : frontier ? 1.65 : 2.6;
+            double totalMs = filling ? 5.0 : frontier ? 1.85 : 2.65;
             int budget = filling ? CellsPerFrame : math.clamp((_pendingBase.Count + 1) / 2, 3, 7);
             int built = 0;
             _buildWatch.Restart();
@@ -679,6 +685,21 @@ namespace Cosmimera.Bootstrap.Demo
             while (near < NearCellsPerFrame && _pendingNear.Count > 0 && _buildWatch.Elapsed.TotalMilliseconds < totalMs)
             {
                 int lastIdx = _pendingNear.Count - 1;
+                // QueuePending refreshes every two metres. At speed, hash order can repeatedly
+                // leave the same foreground cell behind newer cells on the fade boundary.
+                if (!filling && lastIdx >= NearCellsPerFrame)
+                {
+                    int closest = lastIdx;
+                    float best = math.distancesq(_cells[_pendingNear[closest]].Centre, _lastFocus);
+                    for (int i = 0; i < lastIdx; i++)
+                    {
+                        float d = math.distancesq(_cells[_pendingNear[i]].Centre, _lastFocus);
+                        if (d >= best) continue;
+                        closest = i;
+                        best = d;
+                    }
+                    (_pendingNear[closest], _pendingNear[lastIdx]) = (_pendingNear[lastIdx], _pendingNear[closest]);
+                }
                 long key = _pendingNear[lastIdx];
                 _pendingNear.RemoveAt(lastIdx);
                 if (!_cells.TryGetValue(key, out Cell cell) || cell.NearBuilt || !InNearRing(cell)) continue;
@@ -688,6 +709,9 @@ namespace Cosmimera.Bootstrap.Demo
                 near++;
             }
 
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            BuildMsForTests = _buildWatch.Elapsed.TotalMilliseconds;
+#endif
 #if COSMI_PERF
             double elapsed = _buildWatch.Elapsed.TotalMilliseconds;
             BuildTotalMs += elapsed;

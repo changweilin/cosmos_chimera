@@ -106,6 +106,27 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-80">
+  <header><a class="id" href="#VP-TERRAIN-80">VP-TERRAIN-80</a><span class="tag">十星・極端天氣高速折返</span></header>
+  <p><a href="roadmap/terrain-80/leaves.webm">原尺寸植被局部慢放</a>取第 40–60 幀，由上到下為鋼鐵、海洋、日耀、翠綠星。每列左為修改前，右為修改後。</p>
+  <p>點圖播放，左為修改前，右為修改後。PC 4× MSAA，回程每公尺一幀，15 fps 慢放。先看濃霧中的山脊和雨雲下緣，再看近景枝葉及草地切換。中央膠囊是測試角色，粒子、風和同行角色未同步。<a href="roadmap/planet-art.md">測試條件與逐星結果</a></p>
+  <div class="shots">
+    <a href="roadmap/terrain-80/lava.webm"><img loading="lazy" src="roadmap/terrain-80/lava.jpg" alt="熔岩星回程中段">1．熔岩星</a>
+    <a href="roadmap/terrain-80/ice_crystal.webm"><img loading="lazy" src="roadmap/terrain-80/ice_crystal.jpg" alt="冰晶星回程中段">2．冰晶星</a>
+    <a href="roadmap/terrain-80/storm.webm"><img loading="lazy" src="roadmap/terrain-80/storm.jpg" alt="風暴星回程中段">3．風暴星</a>
+    <a href="roadmap/terrain-80/twilight.webm"><img loading="lazy" src="roadmap/terrain-80/twilight.jpg" alt="晨昏星回程中段">4．晨昏星</a>
+  </div>
+  <details class="shot-fold"><summary>第 5 至 10 顆星球</summary>
+  <div class="shots">
+    <a href="roadmap/terrain-80/gale.webm"><img loading="lazy" src="roadmap/terrain-80/gale.jpg" alt="疾風星回程中段">5．疾風星</a>
+    <a href="roadmap/terrain-80/mineral.webm"><img loading="lazy" src="roadmap/terrain-80/mineral.jpg" alt="晶礦星回程中段">6．晶礦星</a>
+    <a href="roadmap/terrain-80/metal.webm"><img loading="lazy" src="roadmap/terrain-80/metal.jpg" alt="鋼鐵星回程中段">7．鋼鐵星</a>
+    <a href="roadmap/terrain-80/ocean.webm"><img loading="lazy" src="roadmap/terrain-80/ocean.jpg" alt="海洋星回程中段">8．海洋星</a>
+    <a href="roadmap/terrain-80/radiant.webm"><img loading="lazy" src="roadmap/terrain-80/radiant.jpg" alt="日耀星回程中段">9．日耀星</a>
+    <a href="roadmap/terrain-80/verdant.webm"><img loading="lazy" src="roadmap/terrain-80/verdant.jpg" alt="翠綠星回程中段">10．翠綠星</a>
+  </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-79">
   <header><a class="id" href="#VP-TERRAIN-79">VP-TERRAIN-79</a><span class="tag">十星・從遠景回到落地點</span></header>
   <p>點縮圖播放並排影片，左為調整前，右為調整後。先看雲底和山脊，再看林地半影、遠樹與草叢收放。種子 2026，每段 61 幀，15 fps 慢放。天氣、角色與風動未鎖時，中央膠囊為測試角色。</p>
@@ -853,6 +874,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-80':[
+    R('verdict','極端天氣中的雲底、霧色與植被切換',['保留第 80 輪','需調整','偏好調整前']),
+    T('picks','星球、秒數與原因','例：鋼鐵星 3.5 秒樹梢仍閃爍'),
+  ],
   'VP-TERRAIN-79':[
     R('verdict','移動時的明暗、雲層與植被切換',['保留第 79 輪','需調整','偏好調整前']),
     T('picks','星球、秒數與原因','例：冰晶星 0.4 秒的整體亮度變化'),

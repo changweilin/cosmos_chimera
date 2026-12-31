@@ -22,7 +22,7 @@ float ShelfFinish(inout half3 color, float3 p, float patch, float grain, float s
 
 float ShelfContact(float3 positionWS, float patch)
 {
-    float fade = saturate((_GrassFade - distance(positionWS, _WorldSpaceCameraPos)) / max(1.0, _GrassFade * 0.3));
+    float fade = smoothstep(0.0, max(1.0, _GrassFade * 0.3), _GrassFade - CosmiGrassRange(positionWS));
     if (fade <= 0.0) return 0.0;
     float3 local = TransformWorldToObject(positionWS);
     float contact = 0.0;

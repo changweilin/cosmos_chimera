@@ -88,7 +88,7 @@ Shader "Cosmimera/ToonGrass"
                 float3 root = TransformObjectToWorld(float3(0, 0, 0));
 
                 // Shrink toward the streaming edge so clumps grow in rather than pop; early-out past fade edge.
-                float dist = distance(root, _WorldSpaceCameraPos);
+                float dist = CosmiGrassRange(root);
                 float fade = smoothstep(0.0, max(_GrassFade * 0.3, 1.0), _GrassFade - dist);
                 float size = fade * _GrassHeight;
                 if (size <= 0.001)
@@ -296,6 +296,8 @@ Shader "Cosmimera/ToonGrass"
                     tipColor = lerp(tipColor, half3(0.76, 0.38, 0.09), upland * 0.22 + _GrassSeason.z * i.uv.x * 0.48);
                     tipColor += half3(0.026, 0.045, 0.018) * _GrassSeason.x * i.uv.x;
                     albedo = lerp(ground * half3(0.68, 0.77, 0.92), tipColor, h);
+                    // Let subpixel tips pick up the meadow colour without flattening the near blades.
+                    albedo = lerp(albedo, ground, farSmooth * 0.64);
                     // V12: Attenuate midrib vein contrast smoothly in the outer ring to eliminate shimmer.
                     albedo *= 1.0 + i.bloom.y * 0.15 * (1.0 - farSmooth * 0.85);
                     albedo += gust * _CosmiWind.x * h * 0.07 * (1.0 - farSmooth * 0.6); // gust fronts flash the pale underside

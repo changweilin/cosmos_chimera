@@ -160,6 +160,27 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [UnityTest]
+        public IEnumerator Short_reversal_reuses_hidden_tiles_without_rebuilding()
+        {
+            float3 origin = new float3(1f, 0f, 0f);
+            float3 up = origin;
+            (FarScenery far, _, _) = Layer(() => Planet.ToWorld(up, 0f));
+            yield return Settle(far);
+            int count = far.BuiltTileCount;
+            up = math.normalize(new float3(1f, 0f, 0.028f));
+            yield return Settle(far);
+            var hidden = new List<MeshRenderer>();
+            foreach (var renderer in far.GetComponentsInChildren<MeshRenderer>())
+                if (renderer.name.StartsWith("FarTile_") && !renderer.enabled) hidden.Add(renderer);
+            Assert.That(hidden, Is.Not.Empty);
+            up = origin;
+            yield return null;
+            Assert.That(far.PendingTileCount, Is.Zero);
+            Assert.That(far.BuiltTileCount, Is.EqualTo(count));
+            foreach (var renderer in hidden) Assert.That(renderer.enabled, Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator Tiles_follow_the_focus_and_leave_nothing_behind()
         {
             float3 up = new float3(1f, 0f, 0f);

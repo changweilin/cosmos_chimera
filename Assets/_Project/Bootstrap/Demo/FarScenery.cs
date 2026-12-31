@@ -79,6 +79,7 @@ namespace Cosmimera.Bootstrap.Demo
             public Mesh Mesh;
             public MeshRenderer Renderer;
             public bool Built;
+            public bool Parked;
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
             public readonly List<(long key, float3 world, float scaledSize, FarShape shape)> ItemsForTests = new();
 #endif
@@ -121,7 +122,7 @@ namespace Cosmimera.Bootstrap.Demo
             dst.Clear();
             foreach (Tile tile in _tiles.Values)
             {
-                if (!tile.Built) continue;
+                if (!tile.Built || tile.Parked) continue;
                 for (int i = 0; i < tile.ItemsForTests.Count; i++) dst.Add(tile.ItemsForTests[i]);
             }
         }
@@ -137,7 +138,7 @@ namespace Cosmimera.Bootstrap.Demo
                 int n = 0;
                 foreach (Tile t in _tiles.Values)
                 {
-                    n += t.Built ? 1 : 0;
+                    n += t.Built && !t.Parked ? 1 : 0;
                 }
 
 
@@ -267,14 +268,23 @@ namespace Cosmimera.Bootstrap.Demo
             float reach = (_radiusM + _tileReachM) / _config.Radius;
             // Chord length on the unit sphere for that arc; the whole planet once the arc passes the antipode.
             float chord = reach >= math.PI ? 2.1f : 2f * math.sin(reach * 0.5f);
+            // Hold two refresh steps of completed meshes for reversals without extending draw distance.
+            float retain = chord + 2f * RefreshMoveM / _config.Radius;
             int count = 6 * _tilesPerFace * _tilesPerFace;
             _stale.Clear();
-            foreach (int id in _tiles.Keys)
+            foreach (var pair in _tiles)
             {
-                if (math.distance(_tileCentres[id], up) > chord)
+                float distance = math.distance(_tileCentres[pair.Key], up);
+                Tile tile = pair.Value;
+                bool outside = distance > chord;
+                if (outside && (!tile.Built || distance > retain))
                 {
-                    _stale.Add(id);
+                    _stale.Add(pair.Key);
+                    continue;
                 }
+                if (tile.Parked == outside) continue;
+                tile.Parked = outside;
+                if (tile.Renderer != null) tile.Renderer.enabled = !outside;
             }
 
 
@@ -539,6 +549,12 @@ namespace Cosmimera.Bootstrap.Demo
             int id = TileIndex(key, out _);
             if (_tiles.TryGetValue(id, out Tile tile) && tile.Built)
             {
+                if (tile.Parked)
+                {
+                    DestroyTile(tile);
+                    _tiles.Remove(id);
+                    return;
+                }
                 tile.Built = false;
                 if (!_pending.Contains(id)) _pending.Add(id);
             }

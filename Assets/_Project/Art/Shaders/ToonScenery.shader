@@ -249,8 +249,9 @@ Shader "Cosmimera/ToonScenery"
                 albedo *= i.color.rgb;
                 // Soften the central vein below pixel size to avoid flicker in distant crowns.
                 float veinPixel = max(fwidth(i.leaf.x), 0.001);
-                float vein = 1.0 - smoothstep(0.0, 0.045 + veinPixel, abs(i.leaf.x));
-                albedo *= 1.0 + half3(0.21, 0.15, 0.045) * vein * saturate(1.0 - veinPixel * 5.0) * step(0.5, i.leaf.y);
+                float vein = (1.0 - smoothstep(0.0, 0.045 + veinPixel, abs(i.leaf.x)))
+                           * saturate(1.0 - veinPixel * 5.0) * step(0.5, i.leaf.y);
+                albedo *= 1.0 + half3(0.21, 0.15, 0.045) * vein;
                 // Sweep paired secondary veins toward the tip. Fade the pitch before it aliases in motion.
                 float branch = (i.leaf.y - 1.0 - abs(i.leaf.x) * 0.19) * 5.0;
                 float pitch = fwidth(branch);
@@ -273,7 +274,7 @@ Shader "Cosmimera/ToonScenery"
                         // Flatten clusters along local height so the canopy reads as sprays of leaves.
                         float leaves = CosmiNoise(i.paint.xyz * 1.72 + 5.0 + CosmiUp(i.positionWS) * (i.normalAndY.w * 1.1));
                         float cluster = 0.46 * mass + 0.54 * leaves;
-                        float resolved = 1.0 - smoothstep(0.28, 0.89, footprint);
+                        float resolved = 1.0 - smoothstep(0.16, 0.54, footprint);
                         float edge = 1.0 - smoothstep(0.12, 0.57, abs(dot(n, view)));
                         coverage *= AlphaClip(cluster + 0.5 - 0.45 * edge * resolved, 0.5);
                         float lightPatch = smoothstep(0.39, 0.61, cluster);
@@ -386,7 +387,7 @@ Shader "Cosmimera/ToonScenery"
                     float daylight = smoothstep(0.05, 0.65, _CosmiSunDisc.a);
                     half3 transTint = lerp(half3(0.68, 0.80, 1.0), half3(1.08, 1.12, 0.60), daylight);
                     float transMask = lerp(0.24, 1.0, light.shadowAttenuation) * cloudLight * (1.0 - snow * 0.75)
-                        * (1.0 + edge * 0.55 - vein * step(0.5, i.leaf.y) * 0.25);
+                        * (1.0 + edge * 0.55 - vein * 0.25);
                     float softHeadroom = saturate(1.08 - max(max(lit.r, lit.g), lit.b) * 0.72);
                     lit += albedo * light.color * transTint * ((underside + edgeRim) * _Translucency * transMask * softHeadroom);
                     // Cool interior depth vs gentle warm sunlit outer tips for readable clusters in every lighting angle.
