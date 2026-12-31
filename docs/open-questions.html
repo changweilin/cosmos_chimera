@@ -106,6 +106,24 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-77">
+  <header><a class="id" href="#VP-TERRAIN-77">VP-TERRAIN-77</a><span class="tag">日耀星・永晝與河谷</span></header>
+  <p>種子 1，夏季正午。沿河彎看亮斑是否留在主河道，再看永晝坡地的向陽面和陰影是否分明。固定鏡位，波紋、雲影與角色會移動。</p>
+  <div class="shots">
+    <a href="roadmap/terrain-77/river_valley-wide-before.png"><img loading="lazy" src="roadmap/terrain-77/river_valley-wide-before.png" alt="河道與濕岸・調整前">河道與濕岸・調整前</a>
+    <a href="roadmap/terrain-77/river_valley-wide-after.png"><img loading="lazy" src="roadmap/terrain-77/river_valley-wide-after.png" alt="河道與濕岸・調整後">河道與濕岸・調整後</a>
+    <a href="roadmap/terrain-77/eternal_day-reverse-before.png"><img loading="lazy" src="roadmap/terrain-77/eternal_day-reverse-before.png" alt="永晝坡地・調整前">永晝坡地・調整前</a>
+    <a href="roadmap/terrain-77/eternal_day-reverse-after.png"><img loading="lazy" src="roadmap/terrain-77/eternal_day-reverse-after.png" alt="永晝坡地・調整後">永晝坡地・調整後</a>
+  </div>
+  <details class="shot-fold"><summary>河床近景與太陽閃焰測試</summary>
+  <div class="shots">
+    <a href="roadmap/terrain-77/river_valley-near-before.png"><img loading="lazy" src="roadmap/terrain-77/river_valley-near-before.png" alt="淺灘與亮斑・調整前">淺灘與亮斑・調整前</a>
+    <a href="roadmap/terrain-77/river_valley-near-after.png"><img loading="lazy" src="roadmap/terrain-77/river_valley-near-after.png" alt="淺灘與亮斑・調整後">淺灘與亮斑・調整後</a>
+    <a href="roadmap/terrain-77/eternal_day-flare.png"><img loading="lazy" src="roadmap/terrain-77/eternal_day-flare.png" alt="永晝・太陽閃焰">永晝・太陽閃焰</a>
+    <a href="roadmap/terrain-77/river_valley-flare.png"><img loading="lazy" src="roadmap/terrain-77/river_valley-flare.png" alt="河谷・強制閃焰壓力測試">河谷・強制閃焰壓力測試</a>
+  </div>
+  </details>
+</article>
 <article id="VP-TERRAIN-76">
   <header><a class="id" href="#VP-TERRAIN-76">VP-TERRAIN-76</a><span class="tag">海洋星・鹽霧中的群島與沼澤</span></header>
   <p>夏季正午，群島種子 2、沼澤種子 1。先看滿鹽霧下能否沿白浪辨認濕岸，再看淺灘、水道與沼澤泥岸是否分明。鏡位固定，浪花、雲影和角色會移動。</p>
@@ -789,6 +807,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-77':[
+    R('verdict','日耀星永晝色階、河面亮斑與河岸輪廓',['保留第 77 輪','需調整','偏好調整前']),
+    T('picks','鏡位與原因','例：保留深水色階，縮小近景亮斑'),
+  ],
   'VP-TERRAIN-76':[
     R('verdict','海洋星的濕岸、淺灘與深水色階',['保留第 76 輪','需調整','偏好調整前']),
     T('picks','鏡位與原因','例：保留群島水道色階，調暗沼澤泥岸'),

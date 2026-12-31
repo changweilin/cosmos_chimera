@@ -285,6 +285,14 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         paint += edge * ((rim + fringe) * (0.14 + 0.22 * rock) + damp * grazing * grazing * 0.31);
         if (day)
         {
+            if (_RadiantPlanet > 0.5)
+            {
+                // Separate cool cuts from sun-facing ochre shelves before the salt crust settles.
+                float ledge = smoothstep(0.09, 0.32, cut + broad.g * 0.08);
+                float light = lerp(0.28, 1.0, lip) * lerp(ledge, 1.0, sunlit * 0.48);
+                paint *= lerp(half3(0.42, 0.62, 0.82), half3(1.05, 0.94, 0.73), light);
+                paint += edge * rim * lip * 0.31;
+            }
             paint += edge * _SolarFlare * (sunlit * 0.11 + rim * 0.64 + fringe * 0.38);
             // P3-47: Evaporative polygonal salt crust and bright brine rims on dry eternal_day shores.
             if (_CosmiCoastalSaltCrust > 0.001)

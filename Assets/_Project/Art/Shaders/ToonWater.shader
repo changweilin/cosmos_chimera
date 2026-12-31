@@ -16,6 +16,7 @@ Shader "Cosmimera/ToonWater"
         [HideInInspector] _PlanetCenter ("Planet Center", Vector) = (0, 0, 0, 0)
         [HideInInspector] _Radius ("Radius", Float) = 640
         [HideInInspector] _OceanPlanet ("Ocean Planet", Float) = 0
+        [HideInInspector] _RadiantPlanet ("Radiant Planet", Float) = 0
         [HideInInspector] _Relief ("Relief (m)", Float) = 30
         [HideInInspector] _PoleAxis ("Pole Axis", Vector) = (0, 1, 0, 0)
         [HideInInspector] _DeepWater ("Deep Water", Color) = (0.08, 0.22, 0.45, 1)
@@ -187,7 +188,14 @@ Shader "Cosmimera/ToonWater"
                 float crest = WaterNoise(p * 0.35 + float3(t * 0.2, t * 0.11, 0.0));
                 col += smoothstep(0.66, 0.69, crest) * 0.09 * ramp;
                 float spec = pow(saturate(dot(n, normalize(light.direction + view))), 260.0);
-                col += step(0.45, spec) * light.color * ramp * 0.8;
+                if (_RadiantPlanet > 0.5)
+                {
+                    float openWater = _CosmiRefract > 0.5 ? smoothstep(0.24, 1.65, depth) : 1.0;
+                    float sparkle = smoothstep(0.18, 0.72, spec) * smoothstep(0.32, 0.63, crest);
+                    half3 reflection = saturate(light.color * half3(1.0, 0.91, 0.72));
+                    col = lerp(col, reflection, sparkle * openWater * ramp * i.cloudLight);
+                }
+                else col += step(0.45, spec) * light.color * ramp * 0.8;
 
                 // REQ: planet-world.md#海浪 — whitecaps from effective wind 0.35 on, breaking at the crests, and from a
                 // gale on, spume lanes streaked along the wind. Coordinates run along/across the wind from the CPU

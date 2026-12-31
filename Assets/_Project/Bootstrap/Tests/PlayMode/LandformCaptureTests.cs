@@ -215,6 +215,12 @@ namespace Cosmimera.Bootstrap.Tests
         public IEnumerator Capture_each_new_landform_when_requested()
         {
             string capture = System.Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE");
+            if (capture == "radiant-art")
+            {
+                yield return CaptureLandforms("eternal_day-all", "radiant_planet");
+                yield return CaptureLandforms("river_valley-all", "radiant_planet");
+                yield break;
+            }
             if (capture == "ocean-art")
             {
                 yield return CaptureLandforms("archipelago-shore", "ocean_planet");
@@ -371,7 +377,7 @@ namespace Cosmimera.Bootstrap.Tests
                 ? System.Enum.GetValues(typeof(Season)).Cast<Season?>() : new Season?[] { null })
             {
                 if (iceWeather && typeId != "ice_crystal_planet") continue;
-                if (artPlanet is "mineral_planet" or "ocean_planet" && season != Season.Summer) continue;
+                if (artPlanet is "mineral_planet" or "ocean_planet" or "radiant_planet" && season != Season.Summer) continue;
                 if (capture == "cave-rock" && season.HasValue && season != Season.Summer) continue;
                 if (StormProbe(typeId, targetKind) && season != Season.Summer) continue;
                 if (GaleProbe(typeId, targetKind) && season != Season.Summer) continue;
@@ -870,6 +876,7 @@ namespace Cosmimera.Bootstrap.Tests
             session.SyncSkyForTests();
             bool metal = planet == "metal_planet";
             bool ocean = planet == "ocean_planet";
+            bool radiant = planet == "radiant_planet";
             // A cold shader compile can exhaust the travel timeout before the first tile loads.
             float deadline = Time.realtimeSinceStartup + 60f;
             while (!session.TerrainSettledForTests && Time.realtimeSinceStartup < deadline) yield return null;
@@ -884,20 +891,22 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     var deposits = new int[4];
                     if (metal) deposits[0] = strength;
+                    else if (radiant) attrs[(int)WeatherKind.SolarFlare] = strength;
                     else attrs[(int)(ocean ? WeatherKind.SaltSpray : WeatherKind.CrystalDust)] = strength;
                     session.PreviewClimateForTests(WeatherDynamics.Resolve(attrs), deposits);
                     session.AimGroundForTests(toward, 9f, 3f);
                     yield return new WaitForSeconds(2f);
                     if (metal) Assert.That(session.CaptureWeatherForTests.RainPermille, Is.Zero);
-                    float cover = ocean ? session.SaltSprayForTests : metal ? session.IceWeatherForTests.y : session.DuneWeatherForTests.w;
+                    float cover = radiant ? session.SolarFlareForTests :
+                        ocean ? session.SaltSprayForTests : metal ? session.IceWeatherForTests.y : session.DuneWeatherForTests.w;
                     Assert.That(cover, Is.EqualTo(strength * 0.001f).Within(0.001f));
                     session.CapturePoseForTests($"{path}-{strength}-near.png", center - toward * 9f + side * 2f + dir * 3f, center + dir * 2f, dir);
                     session.CapturePoseForTests($"{path}-{strength}-wide.png", center - toward * 24f + dir * 13f, center + toward * 9f, dir);
                     session.CapturePoseForTests($"{path}-{strength}-reverse.png", center + toward * 15f + dir * 6f, center - toward * 10f, dir);
-                    if (ocean && strength > 0)
+                    if ((radiant && strength == 0) || (ocean && strength > 0))
                     {
                         session.AimGroundForTests(toward, 24f, 13f);
-                        yield return MeasureView(session, $"SaltSpray {path}");
+                        yield return MeasureView(session, $"{(radiant ? "Noon" : "SaltSpray")} {path}");
                     }
                     if (metal && strength > 0)
                     {

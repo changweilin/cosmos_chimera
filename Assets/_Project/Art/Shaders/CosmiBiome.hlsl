@@ -43,6 +43,7 @@ CBUFFER_START(UnityPerMaterial)
     float _WaterGlow;    // 0 = reflective water, 1 = self-lit (lava)
     float _MetalPlanet;
     float _OceanPlanet;
+    float _RadiantPlanet;
     float _GrassHeight;  // blade height multiplier
     float4 _GrassSeason; // spring, summer, autumn, winter
     float4 _HabitatLight;

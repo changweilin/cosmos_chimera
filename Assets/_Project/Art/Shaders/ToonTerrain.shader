@@ -22,6 +22,7 @@ Shader "Cosmimera/ToonTerrain"
         _FrozenGround ("Perennial Ice", Float) = 0
         [HideInInspector] _MetalPlanet ("Metal Planet", Float) = 0
         [HideInInspector] _OceanPlanet ("Ocean Planet", Float) = 0
+        [HideInInspector] _RadiantPlanet ("Radiant Planet", Float) = 0
         [HideInInspector] _IceWeather ("Snow, water, sand, diamond dust", Vector) = (0,0,0,0)
         [HideInInspector] _SurfaceWeather ("Rain, heat, spores, miasma", Vector) = (0,0,0,0)
         [HideInInspector] _DuneWeather ("Wind, blowing sand, tornado, crystal dust", Vector) = (0,0,0,0)

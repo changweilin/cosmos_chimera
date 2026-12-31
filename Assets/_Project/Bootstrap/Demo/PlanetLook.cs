@@ -131,6 +131,7 @@ namespace Cosmimera.Bootstrap.Demo
             m.SetFloat("_FrozenGround", planetTypeId == "ice_crystal_planet" ? 1f : 0f);
             m.SetFloat("_MetalPlanet", planetTypeId == "metal_planet" ? 1f : 0f);
             m.SetFloat("_OceanPlanet", planetTypeId == "ocean_planet" ? 1f : 0f);
+            m.SetFloat("_RadiantPlanet", planetTypeId == "radiant_planet" ? 1f : 0f);
             return m;
         }
 
@@ -385,6 +386,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _ => Color.clear,
             });
             m.SetFloat("_GrassHeight", p.GrassHeight);
+            m.SetFloat("_RadiantPlanet", planetTypeId == "radiant_planet" ? 1f : 0f);
             m.SetVector("_GrassSeason", new Vector4(season == Season.Spring ? 1f : 0f,
                 season == Season.Summer ? 1f : 0f, season == Season.Autumn ? 1f : 0f, season == Season.Winter ? 1f : 0f));
             m.SetFloat("_GrassFade", fadeM);
@@ -399,6 +401,7 @@ namespace Cosmimera.Bootstrap.Demo
             var m = new Material(shader);
             Fill(m, PaletteFor(planetTypeId), planetTypeId, config, reliefM);
             m.SetFloat("_OceanPlanet", planetTypeId == "ocean_planet" ? 1f : 0f);
+            m.SetFloat("_RadiantPlanet", planetTypeId == "radiant_planet" ? 1f : 0f);
             return m;
         }
 

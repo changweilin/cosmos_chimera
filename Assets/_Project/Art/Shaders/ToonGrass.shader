@@ -7,6 +7,7 @@ Shader "Cosmimera/ToonGrass"
     Properties
     {
         _GrassHeight ("Blade Height Scale", Float) = 1
+        [HideInInspector] _RadiantPlanet ("Radiant Planet", Float) = 0
         [HideInInspector] _HabitatLight ("Habitat Light", Color) = (0,0,0,0)
         [HideInInspector] _GrassSeason ("Season", Vector) = (0, 1, 0, 0)
         _GrassFade ("Fade Distance (m)", Float) = 32

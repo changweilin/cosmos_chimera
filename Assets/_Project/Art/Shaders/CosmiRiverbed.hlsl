@@ -102,6 +102,12 @@ half3 CosmiRiverbed(half3 c, float3 positionWS, CosmiGround g, float river, floa
         return lerp(c, _ShallowWater.rgb * (0.5 + bed * 0.75), lava);
     }
     float water = smoothstep(0.59, 0.76, waterEdge);
+    if (_RadiantPlanet > 0.5)
+    {
+        // Anchor the wet seam to the same edge as the water, including exposed sand bars.
+        float seam = 1.0 - smoothstep(0.025, 0.105, abs(waterEdge - 0.595));
+        c *= lerp(1.0, half3(0.36, 0.48, 0.57), seam);
+    }
     if (water > 0.001)
     {
         float pool = smoothstep(0.72, 0.98, waterEdge + (n.x - 0.5) * 0.12);
@@ -110,6 +116,20 @@ half3 CosmiRiverbed(half3 c, float3 positionWS, CosmiGround g, float river, floa
         half3 stream = lerp(shallows, lerp(_ShallowWater.rgb, _DeepWater.rgb, 0.26 + depth * 0.58), pool);
         // Trace broken bands along the bank. Keep the travelling glints finer than the still shoal.
         float ripple = CosmiNoise(positionWS * 0.87 + float3(_Time.y * 0.48, _Time.y * 0.19, -_Time.y * 0.37));
+        if (_RadiantPlanet > 0.5)
+        {
+            float sun = smoothstep(0.05, 0.65, dot(g.up, _CosmiSunDir.xyz));
+            float channel = smoothstep(0.08, 0.86, pool);
+            half3 jade = shallows * half3(0.78, 1.15, 0.89);
+            stream = lerp(jade, lerp(_ShallowWater.rgb, _DeepWater.rgb, 0.45 + depth * 0.48), channel);
+            // Short gold strokes inside the channel, a separate broken line over submerged stones.
+            float rim = 1.0 - smoothstep(0.012, 0.045, abs(waterEdge - 0.744 + (ripple - 0.5) * 0.07));
+            float streak = 1.0 - smoothstep(0.006, 0.043, abs(ripple - 0.57 + fine.g * 0.14));
+            float glitter = streak * smoothstep(0.48, 0.72, n.z) * channel * detail;
+            stream += half3(0.32, 0.68, 0.58) * rim * smoothstep(0.34, 0.64, n.y);
+            stream = lerp(stream, half3(1.0, 0.91, 0.58), glitter * sun * 0.72);
+            return lerp(c, stream, water);
+        }
         float lip = 1.0 - smoothstep(0.012, 0.056, abs(waterEdge - 0.73 + (ripple - 0.5) * 0.11));
         float glint = smoothstep(0.61, 0.78, ripple + fine.g * 0.23) * smoothstep(0.43, 0.72, n.z);
         // Clip the noise contours into short crests over the shallows.

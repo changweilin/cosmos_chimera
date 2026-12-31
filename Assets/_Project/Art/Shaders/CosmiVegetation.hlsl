@@ -14,7 +14,11 @@ half3 CosmiTurfTint(float kind, float sunlit, float heads, float tuft = 0.0)
     }
     if (kind == 2) return lerp(half3(0.33, 0.56, 0.94), half3(1.08, 1.01, 0.65), sunlit);
     if (kind == COSMI_RIFT) return lerp(half3(0.59, 0.68, 0.90), half3(1.38, 1.04, 0.58), sunlit);
-    if (kind == COSMI_ETERNAL_DAY) return lerp(half3(0.78, 0.74, 0.64), half3(1.31, 1.07, 0.68), sunlit);
+    if (kind == COSMI_ETERNAL_DAY)
+    {
+        if (_RadiantPlanet > 0.5) return lerp(half3(0.39, 0.63, 0.81), half3(1.15, 0.92, 0.44), sunlit);
+        return lerp(half3(0.78, 0.74, 0.64), half3(1.31, 1.07, 0.68), sunlit);
+    }
     if (kind == COSMI_ETERNAL_NIGHT) return lerp(half3(0.35, 0.38, 0.89), half3(0.42, 0.94, 1.28), sunlit);
     if (kind == COSMI_ARCHIPELAGO) return lerp(half3(0.40, 0.82, 0.86), half3(1.23, 1.13, 0.61), sunlit);
     if (kind == COSMI_FJORD) return lerp(half3(0.46, 0.76, 0.89), half3(1.26, 1.10, 0.68), sunlit);
