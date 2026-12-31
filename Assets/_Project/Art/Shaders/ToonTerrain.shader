@@ -704,6 +704,23 @@ Shader "Cosmimera/ToonTerrain"
                 return max(trees, actor) * smoothstep(0.03, 0.16, elevation);
             }
 
+            // Recover the surface gradient in metres without a UV frame at cube-face seams.
+            float3 GeologicalNormal(float3 p, float3 normalWS, float reliefM)
+            {
+                float3 dx = ddx(p), dy = ddy(p);
+                float2 dh = float2(ddx(reliefM), ddy(reliefM));
+                float footprint = max(dot(dx, dx), dot(dy, dy));
+                float fade = 1.0 - smoothstep(0.0016, 0.0324, footprint);
+                UNITY_BRANCH if (fade <= 0.0 || all(dh == 0.0)) return normalWS;
+
+                float3 u = cross(dy, normalWS), v = cross(normalWS, dx);
+                float det = dot(dx, u);
+                float3 grad = (dh.x * u + dh.y * v) * sign(det);
+                // Limit the tilt on silhouettes and across abrupt changes of stone.
+                grad *= rsqrt(max(1e-20, det * det + 2.25 * dot(grad, grad)));
+                return normalize(normalWS - grad * fade);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 n = normalize(i.normalWS);
@@ -712,6 +729,7 @@ Shader "Cosmimera/ToonTerrain"
                 half2 floorMask = 0;
                 float pool = 0;
                 float rockFilm = 0;
+                float reliefM = 0;
                 UNITY_BRANCH if (_LabLight.w > 0.0)
                 {
                     albedo = LabFloor(i.positionWS, g, glow);
@@ -744,7 +762,7 @@ Shader "Cosmimera/ToonTerrain"
                 {
                     float grass, flowers;
                     float3 nNoise, fineStroke;
-                    albedo = CosmiBiomeColor(i.positionWS, g, i.river, grass, nNoise, fineStroke, flowers, rockFilm);
+                    albedo = CosmiBiomeColor(i.positionWS, g, i.river, grass, nNoise, fineStroke, flowers, rockFilm, reliefM);
                     // Carry the clumps' cool contact shadows into the midground using the sampled
                     // brush texture. Suppress litter on snow and riverbeds.
                     float turf = grass * _StrokeStrength * (1.0 - saturate(_IceWeather.x * 2.0 + i.river * 4.0));
@@ -785,6 +803,9 @@ Shader "Cosmimera/ToonTerrain"
                 }
 
                 n = CosmiCliffNormal(i.positionWS, n, g.up);
+                float3 faceNormal = n;
+                if (_MazeExtent.x == 0.0)
+                    n = GeologicalNormal(i.positionWS, n, reliefM);
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 float shadowAtten = light.shadowAttenuation;
                 // V16: Outdoor-only fusion of contact occlusion with URP main-light shadows (indoor floors have floorMask == 0).
@@ -794,6 +815,10 @@ Shader "Cosmimera/ToonTerrain"
                 half3 ambient = SampleSH(n) * lerp(0.75, 1.25, saturate(dot(n, g.up)));
                 half3 lit = CosmiToonLit(albedo, n, i.positionWS, light.color, light.direction, shadowAtten,
                     cloudLight, _Shadow.rgb, _Bands, ambient);
+                // Keep bevels readable within a single cel band, including faces in full shade.
+                float3 fill = g.up * 0.62 + light.direction * (0.46 * shadowAtten * cloudLight);
+                float cavity = saturate(-reliefM * 11.0) * (_MazeExtent.x == 0.0 ? 1.0 : 0.0);
+                lit *= clamp(1.0 + dot(n - faceNormal, fill) - cavity * 0.34, 0.48, 1.42);
                 // V17: Wind-synced canopy dappled light on outdoor forest floor only.
                 if (floorMask.y > 0.08)
                 {

@@ -4,9 +4,10 @@
 // Keep the stamp's silhouettes at distance. Only the broken edges need sub-metre strokes.
 // kind follows PlanetLook.SurfacePaint. The meadow and forest inherit the seasonal turf palette.
 half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fine, float3 broad,
-    float near, float snow, float grazing, float along, float river, float rib, float slip, out float rockFilm)
+    float near, float snow, float grazing, float along, float river, float rib, float slip, out float rockFilm, out float reliefM)
 {
     rockFilm = 0;
+    reliefM = 0;
     if (kind < 0.5 || (kind >= COSMI_ICE_FIELD && kind <= COSMI_MORAINE)) return c;
     float settle = 1.0 - smoothstep(0.08, 0.38, g.slope);
     float fleck = (n.z - 0.5 + fine.g * 0.45) * near;
@@ -125,6 +126,7 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         float crack = stroke * (1.0 - smoothstep(0.015, 0.115, abs(edge)));
         float lip = stroke * (1.0 - smoothstep(0.02, 0.105, abs(edge - 0.13))) * saturate(0.48 + fine.r + fleck);
         float chine = smoothstep(0.12, 0.39, rib + fleck * 0.08);
+        reliefM = face * (0.056 * lip - 0.09 * crack);
         float wind = saturate(_DuneWeather.x * 0.62 + _DuneWeather.y * 0.32 + _DuneWeather.z);
         float rain = saturate(_IceWeather.y + _SurfaceWeather.x);
         half3 meadow = c * lerp(half3(0.57, 0.81, 0.86), half3(1.42, 1.19, 0.68), sunlit);
@@ -194,6 +196,7 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
                 * saturate(0.14 + fine.r + fleck + broad.g);
         }
         float oxide = smoothstep(0.46, 0.68, patch + fleck * 0.17 + (column - 0.5) * near * 0.17);
+        reliefM = 0.024 * rim - 0.075 * joint;
         half3 cap = lerp(half3(0.068, 0.098, 0.15), half3(0.32, 0.15, 0.064), oxide);
         half3 face = lerp(half3(0.038, 0.043, 0.088), half3(0.16, 0.19, 0.26), sunlit);
         float rain = saturate(_IceWeather.y + _SurfaceWeather.x);
@@ -391,6 +394,7 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         float rim = split * (1.0 - smoothstep(0.008, 0.032 + width, abs(edge - 0.069)));
         rim *= 0.42 + wall * 0.45 + CosmiDab(fine.g) * 0.13;
         float oxide = smoothstep(0.53, 0.67, patch + broad.b * 0.09 - wall * 0.09);
+        reliefM = 0.032 * rim - 0.064 * cleft;
         half3 shale = lerp(half3(0.065, 0.085, 0.16), half3(0.25, 0.39, 0.44),
             smoothstep(0.27, 0.60, patch - wall * 0.12));
         half3 rust = lerp(half3(0.55, 0.28, 0.16), _Low.rgb, settle * 0.48);
@@ -421,6 +425,7 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
         float seam = detail * (1.0 - smoothstep(0.018, 0.095 + width, abs(edge)));
         float lip = detail * (1.0 - smoothstep(0.012, 0.066 + width, abs(edge - 0.10)));
         float wetRock = saturate(_IceWeather.y + _SurfaceWeather.x);
+        reliefM = 0.085 * lip - 0.12 * seam;
         float pocket = 1.0 - smoothstep(0.35, 0.56, patch + fleck * 0.13);
         float feldspar = smoothstep(0.38, 0.62, patch + broad.g * 0.08 - wall * 0.08);
         half3 stone = lerp(half3(0.13, 0.18, 0.26), half3(0.72, 0.43, 0.34), feldspar);
@@ -442,6 +447,7 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
             paint *= lerp(half3(0.48, 0.68, 0.89), half3(1.24, 1.14, 1.02), crown) * (1.0 - cut * 0.62);
             paint += half3(0.32, 0.25, 0.19) * (fringe * feldspar * near);
             rockFilm = wetRock * near * (1.0 - max(seam, cut)) * saturate(0.18 + quartz * 0.38 + lip * 0.46 + fleck * 0.54);
+            reliefM -= 0.065 * cut;
         }
         paint += half3(0.08, 0.36, 0.48) * _DuneWeather.w * (lip + fringe * 0.55) * (0.32 + grazing);
         float scour = saturate(_DuneWeather.x * 0.35 + _DuneWeather.y) * (1.0 - wetRock);
@@ -475,6 +481,7 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
             * smoothstep(0.32, 0.55, n.y + fleck * 0.24);
         float recess = exposure * (1.0 - smoothstep(0.03, 0.16 + footprint, abs(ledge)));
         float calcite = exposure * (1.0 - groove) * (1.0 - smoothstep(0.01, 0.06 + footprint, abs(ledge - 0.13)));
+        reliefM = 0.048 * rim - 0.105 * groove + 0.07 * calcite - 0.12 * recess;
         half3 chalk = lerp(half3(0.23, 0.34, 0.39), half3(0.87, 0.81, 0.65), sunlit);
         half3 face = lerp(c, chalk, 0.52) * (1.0 - groove * 0.38 - runoff * 0.31);
         float cap = smoothstep(-0.09, 0.13, ledge) * (1.0 - smoothstep(0.22, 0.50, ledge));
@@ -520,6 +527,7 @@ half3 CosmiSurfacePaint(half3 c, float kind, CosmiGround g, float3 n, float3 fin
             * smoothstep(0.32, 0.55, n.y + fleck * 0.36);
         float shadow = lip * (1.0 - smoothstep(0.032, 0.15 + width, abs(cut - 0.09)));
         float rim = lip * (1.0 - smoothstep(0.01, 0.055 + width, abs(cut - 0.23)));
+        reliefM = 0.085 * rim - 0.12 * shadow - 0.075 * seam - 0.095 * split;
         paint *= 1.0 - (shadow * 0.43 + split * wall * 0.34) * (1.0 + wet * 0.42);
         paint += half3(0.41, 0.23, 0.11) * rim + _Shore.rgb * seam * wall * 0.45;
         paint += half3(0.21, 0.33, 0.39) * wet * grazing * (rim + seam * wall);

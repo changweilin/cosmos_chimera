@@ -165,9 +165,10 @@ float CosmiMoisture(float3 up, float lat)
 }
 
 half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float grass, out float3 n, out float3 fine,
-    out float flowers, out float rockFilm)
+    out float flowers, out float rockFilm, out float reliefM)
 {
     rockFilm = 0;
+    reliefM = 0;
     n = CosmiGroundNoise(positionWS);
     // Fine marks (~0.5 m dabs) carry the close-up; broad ones (~2 m) stay readable at mid distance.
     fine = CosmiStroke(positionWS, g, _StrokeScale);
@@ -212,7 +213,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             float near = 1.0 - smoothstep(40.0, 90.0, distance(positionWS, _WorldSpaceCameraPos));
             float weight = surface.y * smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height);
             half3 fjord = CosmiSurfacePaint(lerp(snowColor, ice, exposure), surface.x, g, n, fine, broad,
-                near, 1.0 - exposure, grazing, surface.z, river, 0.5, 0.0, rockFilm);
+                near, 1.0 - exposure, grazing, surface.z, river, 0.5, 0.0, rockFilm, reliefM);
             c = lerp(c, fjord, weight);
         }
         grass = 0.0;
@@ -274,6 +275,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
         {
             float sid;
             float se = CosmiPebbles(positionWS * 3.5, sid);
+            reliefM = scree * rubbleDetail * smoothstep(0.0, 0.24, se) * (0.018 + 0.035 * sid);
             half3 rubble = bedrock * lerp(0.75, 1.1, sid) * lerp(0.55, 1.0, smoothstep(0.02, 0.15, se));
             c = lerp(c, rubble, scree * rubbleDetail * 0.8);
         }
@@ -318,6 +320,7 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
                 float wear = smoothstep(0.31, 0.64, n.y + fine.r * 0.32 - abs(gap) * 0.38);
                 float runoff = 1.0 - smoothstep(0.04, 0.23, abs(gap + broad.b * 0.16));
                 seep = crisp * damage * runoff * (0.48 + rim * 0.52);
+                reliefM += crisp * (wear * (0.035 * rim - 0.045 * groove) - 0.075 * joint);
                 relief = crisp * (wear * (rim * 0.26 - groove * 0.34)
                     - joint * (0.08 + damage * 0.38)) - seep * 0.18;
             }
@@ -366,14 +369,25 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
             float grazing = 1.0 - saturate(dot(g.normal, GetWorldSpaceNormalizeViewDir(positionWS)));
             half3 base = c, stamp = c;
             float baseFilm = 0;
+            float baseM = 0, stampM = 0;
             if (surface.y < 1 && _WaterGlow <= 0.5) base = CosmiSurfacePaint(c, _CosmiGeoSurface, g, n, fine, broad, near, snow, grazing,
-                dot(g.up, float3(0.8, 0, 0.6)) * _Radius, river, rib, slip, baseFilm);
-            if (surface.y > 0) stamp = CosmiSurfacePaint(c, surface.x, g, n, fine, broad, near, snow, grazing, surface.z, river, rib, slip, rockFilm);
+                dot(g.up, float3(0.8, 0, 0.6)) * _Radius, river, rib, slip, baseFilm, baseM);
+            if (surface.y > 0) stamp = CosmiSurfacePaint(c, surface.x, g, n, fine, broad, near, snow, grazing, surface.z, river, rib, slip, rockFilm, stampM);
+            reliefM += lerp(baseM, stampM, surface.y);
             float coast = smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height + marsh * 0.27);
             rockFilm = lerp(baseFilm, rockFilm, surface.y) * coast * (1.0 - snow);
             c = lerp(c, lerp(base, stamp, surface.y), coast);
             grass *= 1.0 - lerp(_CosmiGeoSurface == COSMI_DESERT ? 1.0 : 0.0, surface.x == COSMI_DESERT ? 1.0 : 0.0, surface.y);
         }
+
+        // Break the soil into low banks and smaller clods along their exposed edges.
+        float soil = lerp(_CosmiGeoSurface < 2.5 ? 1.0 : 0.0, surface.x < 2.5 ? 1.0 : 0.0, surface.y);
+        float bank = smoothstep(0.28, 0.7, n.y + broad.r * 0.09);
+        float clod = smoothstep(0.26, 0.72, n.z + fine.r * 0.08);
+        reliefM += soil * near * (1.0 - max(rock, scree)) * (1.0 - _WaterGlow) * (1.0 - _FrozenGround)
+            * (0.065 * bank + 0.095 * bank * (1.0 - bank) * clod);
+        reliefM *= (1.0 - snow) * (1.0 - sand) * smoothstep(_SeaLevel, _SeaLevel + 0.35, g.height)
+            * (1.0 - smoothstep(0.02, 0.45, river));
 
         // Preserve the local geology palette, but group small beds into buttresses and cool gullies.
         float exposed = smoothstep(0.045, 0.24, g.slope) * (1.0 - snow) * (1.0 - sand);
@@ -450,8 +464,8 @@ half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, float river, out float g
 half3 CosmiBiomeColor(float3 positionWS, CosmiGround g, out float grass)
 {
     float3 n, fine;
-    float flowers, rockFilm;
-    return CosmiBiomeColor(positionWS, g, 0, grass, n, fine, flowers, rockFilm);
+    float flowers, rockFilm, reliefM;
+    return CosmiBiomeColor(positionWS, g, 0, grass, n, fine, flowers, rockFilm, reliefM);
 }
 
 // Vertex-shader variant of CosmiBiomeColor for ToonGrass (g.normal == g.up, g.slope == 0, height >= MinAltitudeM; no fwidth).
