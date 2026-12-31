@@ -425,6 +425,11 @@ namespace Cosmimera.Bootstrap.Demo
             internal Vector4 Active;
             internal Vector4 Cover;
 
+            // Match extinction to visible precipitation when crossing a weather cell.
+            internal FogMedium Air(in WeatherState state) =>
+                FogMedium.FromStrengths(state.FogPermille / 1000f, Active.x, Active.y, Active.z,
+                    state.AshPermille / 1000f, state.Exotic, state.ExoticStrengthPermille / 1000f);
+
             internal void Advance(long nowMs, Vector4 active, Vector4 cover, bool snap)
             {
                 // Several environment queries may share a combat tick. Never advance twice.
@@ -625,7 +630,7 @@ namespace Cosmimera.Bootstrap.Demo
             UpdateLandformTraversalState(direction, groundAltM, state);
 
             // REQ: vision.md#美術投資 第 4 項 — indoors the dungeon keeps its own air (DungeonAtmosphere): no height fog, no shafts.
-            _atmosphere.SetFogMedium(_fogMediumForTests ?? (IsInsideAnyInterior ? FogMedium.None : FogMedium.FromWeather(state)));
+            _atmosphere.SetFogMedium(_fogMediumForTests ?? (IsInsideAnyInterior ? FogMedium.None : _weatherBlend.Air(state)));
             ApplyPlayerEnvironment();
             float vis = FieldUtilityRules.AdjustWeatherVisibilityM(
                 _playerWeather.PlayerVisibilityRadiusM,

@@ -403,8 +403,11 @@ Shader "Cosmimera/ToonSky"
                         UNITY_BRANCH if (deck < 1.0)
                             shoulder = d - CosmiCloudDensity(normalize(hitUp + key * 0.025));
                         float light = shoulder + (billow - 0.5) * 0.65 + (1.0 - d) * 0.32;
-                        float body = smoothstep(-0.16, -0.04, light);
-                        float crest = smoothstep(0.13, 0.23, light);
+                        // Shallow rays compress the painted bands. Widen their transitions at the horizon.
+                        float grazing = 1.0 - smoothstep(0.06, 0.34, e);
+                        float feather = 0.045 * grazing;
+                        float body = smoothstep(-0.16 - feather, -0.04 + feather, light);
+                        float crest = smoothstep(0.13 - feather, 0.23 + feather, light);
                         half3 shade = _CosmiSkyHorizon.rgb * 0.56 + _CosmiSkyZenith.rgb * 0.31;
                         half3 pearl = _CosmiSunColor.rgb * 0.84 + _CosmiSkyHorizon.rgb * 0.4;
                         half3 cloud = lerp(shade, pearl, 0.32 * body + 0.68 * crest);
@@ -439,7 +442,8 @@ Shader "Cosmimera/ToonSky"
                             relief += 0.16 * (0.5 - d) + 0.13 * shoulder;
                             float shelf = smoothstep(0.31, 0.43, relief);
                             float gap = smoothstep(0.53, 0.66, relief);
-                            float lip = saturate(1.0 - abs(relief - 0.58) * 22.0);
+                            float lip = (1.0 - smoothstep(0.0, 0.046 + feather, abs(relief - 0.58)))
+                                      * (1.0 - 0.5 * grazing);
                             half3 shadow = half3(0.18, 0.29, 0.49) + shelf * half3(0.21, 0.23, 0.22);
                             // Snow scatters horizon light into the underside of the lower banks.
                             float snowLight = _CosmiWeatherActive.y * (1.0 - gap) * (0.24 + 0.36 * roll);

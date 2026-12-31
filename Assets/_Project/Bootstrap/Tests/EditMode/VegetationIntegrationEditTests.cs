@@ -45,6 +45,24 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
+        public void Snow_front_extinction_follows_visible_snow_in_both_directions()
+        {
+            var blend = new RunSession.WeatherBlend();
+            var snow = new Vector4(0, 0.497f, 0, 0);
+            blend.Advance(0, Vector4.zero, Vector4.zero, false);
+            float clear = blend.Air(default).DensityPerM;
+            blend.Advance(50, snow, Vector4.zero, false);
+            float entering = blend.Air(default).DensityPerM;
+            blend.Advance(850, snow, Vector4.zero, false);
+            float full = blend.Air(default).DensityPerM;
+            Assert.That(entering, Is.GreaterThan(clear).And.LessThan(full));
+            blend.Advance(900, Vector4.zero, Vector4.zero, false);
+            Assert.That(blend.Air(default).DensityPerM, Is.GreaterThan(clear).And.LessThan(full));
+            blend.Advance(1700, Vector4.zero, Vector4.zero, false);
+            Assert.That(blend.Air(default).DensityPerM, Is.EqualTo(clear));
+        }
+
+        [Test]
         public void Slope_cover_tapers_toward_rock_but_keeps_sheltered_patches()
         {
             float min = 1f, max = 0f;

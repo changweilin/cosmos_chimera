@@ -78,7 +78,8 @@ Shader "Cosmimera/ToonScenery"
                 float3 offset = ws - anchor;
                 float3 vertical = axisUp * dot(offset, axisUp);
                 if (fade <= 0.0) return anchor;
-                return anchor + vertical + (offset - vertical) * fade;
+                // Retire the crown with the trunk before it becomes a full-height subpixel line.
+                return anchor + vertical * saturate(fade * 2.0) + (offset - vertical) * fade;
             }
 
             // V21: Keep roots strictly locked so trunks/shadows never drift from contact points.

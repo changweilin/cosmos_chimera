@@ -89,7 +89,8 @@ Shader "Cosmimera/ToonGrass"
 
                 // Shrink toward the streaming edge so clumps grow in rather than pop; early-out past fade edge.
                 float dist = distance(root, _WorldSpaceCameraPos);
-                float size = saturate((_GrassFade - dist) / max(_GrassFade * 0.3, 1.0)) * _GrassHeight;
+                float fade = smoothstep(0.0, max(_GrassFade * 0.3, 1.0), _GrassFade - dist);
+                float size = fade * _GrassHeight;
                 if (size <= 0.001)
                 {
                     return o;
@@ -162,6 +163,8 @@ Shader "Cosmimera/ToonGrass"
 
                 float h = isRigid ? 0.0 : i.uv.y;
                 float3 local = i.positionOS.xyz;
+                // Flattened petals still cover pixels from above. Taper the footprint at the outer edge.
+                local.xz *= saturate(fade * 2.0);
                 local.y *= size;
                 float3 ws = TransformObjectToWorld(local);
 
@@ -330,8 +333,8 @@ Shader "Cosmimera/ToonGrass"
                 float shadowAtten = light.shadowAttenuation;
                 // V16: Share terrain's shadow-aware contact fusion so grass bases and forest floor never double-crush.
                 half3 albedo = CosmiFloorShadowBlend(i.albedo, i.floorMask.xy, shadowAtten);
-                float lambert = saturate(dot(up, light.direction)) * shadowAtten;
-                half3 lit = CosmiCel(albedo, up, up, lambert, i.upAndCloud.w, _Bands, _Shadow.rgb, light.color, i.sh);
+                float lambert = saturate(dot(up, light.direction));
+                half3 lit = CosmiCel(albedo, up, up, lambert, i.upAndCloud.w * shadowAtten, _Bands, _Shadow.rgb, light.color, i.sh);
 
                 // V15: Backlit blade translucency (warm in daylight, cool in moonlight, zero under snow).
                 if (i.fogAndTip.y > 0.01)

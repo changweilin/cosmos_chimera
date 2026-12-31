@@ -416,6 +416,8 @@ half3 CosmiCel(half3 albedo, float3 normalWS, float3 up, float lambert, float cl
     // Two-tone fill: sky colour from above, a warm ground bounce from below, instead of one flat ambient.
     float h = dot(normalWS, up) * 0.5 + 0.5;
     half3 hemi = lerp(_CosmiSkyHorizon.rgb * half3(0.75, 0.62, 0.5), _CosmiSkyZenith.rgb, h);
+    // A low sun leaves the zenith dark. Carry a little horizon colour onto upward-facing planes.
+    hemi += _CosmiSkyHorizon.rgb * (0.38 * h * h * (1.0 - saturate(_CosmiSunDisc.a * 1.4)));
     c += albedo * hemi * (0.18 * _CosmiStyleB.x * _CosmiSkyHorizon.a);
     return c;
 }
@@ -459,9 +461,10 @@ float CosmiCaustics(float3 positionWS, float3 normalWS)
 half3 CosmiToonLit(half3 albedo, float3 normalWS, float3 positionWS, half3 lightColor, float3 lightDir, float shadow,
     float cloudLight, half3 shadowTint, float bands, half3 ambient)
 {
-    float lambert = saturate(dot(normalWS, lightDir)) * shadow;
+    // Keep moving shadow-map penumbrae out of the cel thresholds, like cloud shadows.
+    float lambert = saturate(dot(normalWS, lightDir));
     float3 up = _CosmiPlanet.w > 0.0 ? CosmiUp(positionWS) : normalWS;
-    return CosmiCel(albedo, normalWS, up, lambert, cloudLight, bands, shadowTint, lightColor, ambient)
+    return CosmiCel(albedo, normalWS, up, lambert, cloudLight * shadow, bands, shadowTint, lightColor, ambient)
         + lightColor * (CosmiCaustics(positionWS, normalWS) * 0.55 * shadow * cloudLight); // focused sun only: none under cloud shadow
 }
 

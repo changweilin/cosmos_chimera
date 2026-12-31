@@ -56,7 +56,7 @@ namespace Cosmimera.Bootstrap.Tests
 
         [UnityTest]
         public IEnumerator Report_memory_and_frame_time_of_a_landed_run_when_requested(
-            [Values("verdant_planet", "ocean_planet", "ice_crystal_planet", "lava_planet", "twilight_planet", "gale_planet", "mineral_planet", "metal_planet", "radiant_planet")] string planet)
+            [Values("lava_planet", "ice_crystal_planet", "storm_planet", "twilight_planet", "gale_planet", "mineral_planet", "metal_planet", "ocean_planet", "radiant_planet", "verdant_planet")] string planet)
         {
             if (System.Environment.GetEnvironmentVariable("COSMIMERA_PERF") != "1")
                 Assert.Ignore("measurement only: set COSMIMERA_PERF=1 and run without -nographics");
@@ -82,12 +82,13 @@ namespace Cosmimera.Bootstrap.Tests
 
             var recorders = Counters.Select(c => ProfilerRecorder.StartNew(c.category, c.counter)).ToArray();
             long gcBefore = Profiler.GetMonoUsedSizeLong();
+            const float radiusM = 640f;
             var session = new GameObject("Run").AddComponent<RunSession>();
             session.Configure(copy, balance, actions,
                 Load<Material>("Assets/_Project/Bootstrap/SandboxTerrain.mat"),
                 new RunSetup
                 {
-                    PlanetType = type, Seed = 2026, Radius = 640f, BossStage = CreatureStage.Adolescent, Party = party,
+                    PlanetType = type, Seed = 2026, Radius = radiusM, BossStage = CreatureStage.Adolescent, Party = party,
                     PartyIds = Enumerable.Range(1, party.Count).ToList(),
                     PartyExp = Enumerable.Repeat(progression.XpThreshold(progression.StarterLevel), party.Count).ToList(),
                     Progression = progression, Materials = MaterialDrops.FromJson(Load<TextAsset>(Copy + "balance.json").text),
@@ -119,7 +120,22 @@ namespace Cosmimera.Bootstrap.Tests
             }
 
             SeaWaves waves = null;
-            if (planet == "ocean_planet")
+            bool motion = System.Environment.GetEnvironmentVariable("COSMIMERA_PLANET_MOTION") == "1";
+            float3 origin = session.DirectionForTests(session.PlayerPositionForTests);
+            float3 north = PlanetFrame.FromUp(origin).North;
+            void Traverse(float t)
+            {
+                session.PlaceCharacterForTests(math.normalize(origin + north * (60f * t / radiusM)), 2f + 12f * t);
+                session.AimGroundForTests(north, 6f + 10f * t, 2f + 5f * t);
+            }
+            if (motion)
+            {
+                session.ApplyPerformancePreset(PerformancePreset.Desktop60);
+                session.SuspendCameraForTests();
+                session.SyncSkyForTests();
+                Traverse(0f);
+            }
+            else if (planet == "ocean_planet")
             {
                 session.SyncSkyForTests();
                 float3 up = session.DirectionForTests(session.PlayerPositionForTests);
@@ -145,6 +161,7 @@ namespace Cosmimera.Bootstrap.Tests
             }
             // A target texture schedules an automatic URP render even in batch mode.
             for (int i = 0; i < 90; i++) yield return null;
+            Vector3 startEye = session.CameraPositionForTests;
             int submissions = 0;
             void CountSubmission(ScriptableRenderContext context, Camera cam)
             {
@@ -165,6 +182,7 @@ namespace Cosmimera.Bootstrap.Tests
             {
                 for (int i = 0; i < SampleFrames; i++)
                 {
+                    if (motion) Traverse(i / (SampleFrames - 1f));
                     yield return null;
                     frames.Add(Time.unscaledDeltaTime * 1000f);
                 }
@@ -176,7 +194,9 @@ namespace Cosmimera.Bootstrap.Tests
                 Profiler.enableBinaryLog = false;
                 Profiler.logFile = "";
             }
+            float travel = Vector3.Distance(startEye, session.CameraPositionForTests);
             rendered = $"{submissions} submissions into 1920x1080 · {1000f * SampleFrames / frames.Sum():F2} fps";
+            if (motion) rendered += $" · camera travel {travel:F1} m";
             long allocated = 0, allocMax = 0;
             for (int i = 0; i < gcAlloc.Count; i++)
             {
@@ -226,6 +246,25 @@ namespace Cosmimera.Bootstrap.Tests
             shot.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
             RenderTexture.active = null;
             File.WriteAllBytes(Path.Combine(dir, $"perf-{planet}.png"), shot.EncodeToPNG());
+            // Keep synchronous readback and encoding outside the timed outbound pass.
+            if (motion)
+            {
+                var trace = new StringBuilder("frame,fogEndM,densityPerM,shaftStrength,sunIntensity\n");
+                for (int i = 0; i <= 60; i++)
+                {
+                    Traverse(1f - i / 60f);
+                    yield return null;
+                    FogMedium air = session.AtmosphereForTests.FogMediumForTests;
+                    Light sun = RenderSettings.sun;
+                    trace.AppendLine(System.FormattableString.Invariant(
+                        $"{i},{RenderSettings.fogEndDistance},{air.DensityPerM},{air.ShaftStrength},{(sun != null ? sun.intensity : float.NaN)}"));
+                    RenderTexture.active = target;
+                    shot.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+                    RenderTexture.active = null;
+                    File.WriteAllBytes(Path.Combine(dir, $"{planet}-{i:D2}.jpg"), shot.EncodeToJPG(94));
+                }
+                File.WriteAllText(Path.Combine(dir, $"{planet}-motion.csv"), trace.ToString());
+            }
             Object.Destroy(shot);
 
             for (int c = 0; c < cameras.Length; c++)
@@ -237,6 +276,7 @@ namespace Cosmimera.Bootstrap.Tests
             Object.Destroy(target);
             Object.Destroy(session.gameObject);
             Assert.That(submissions, Is.EqualTo(SampleFrames * cameras.Length));
+            if (motion) Assert.That(travel, Is.GreaterThan(45f), "camera must follow the 60 m route");
         }
 
         // Loads the profiler log of the sampled frames and lists, for the slowest main-thread frame, every marker taking
