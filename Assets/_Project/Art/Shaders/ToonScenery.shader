@@ -10,6 +10,8 @@ Shader "Cosmimera/ToonScenery"
     {
         [HideInInspector] _PackedCrown ("Blade profile in UV0", Float) = 0
         [HideInInspector] _ModularPart ("Imported scenery part", Float) = 0
+        [HideInInspector] _ModularBlend ("Harmonize modular vertex hue", Range(0, 1)) = 0
+        [HideInInspector] _AlphaToMask ("Alpha To Mask", Float) = 0
         [HideInInspector] _SceneryCull ("Cull", Float) = 2
         _BaseColor ("Base Color", Color) = (1, 1, 1, 1)
         _Accent ("Accent Color (a = strength)", Color) = (1, 1, 1, 0)
@@ -41,6 +43,8 @@ Shader "Cosmimera/ToonScenery"
             half4 _Shadow;
             float _Bands;
             float _ModularPart;
+            float _ModularBlend;
+            float _AlphaToMask;
             float _PackedCrown;
             float _Sway;
             float _Translucency;
@@ -70,10 +74,12 @@ Shader "Cosmimera/ToonScenery"
         void DecodeModular(inout Attributes i)
         {
             if (_ModularPart < 0.5) return;
-            i.wind.y = 1.0 - i.wind.y;
             bool evergreen = _ModularPart == 5;
             bool crown = _ModularPart == 2 || evergreen;
-            if (_PackedCrown > 0.5) i.leaf = i.profile;
+            if (_ModularPart == 4) i.wind = 0;
+            else if (!crown && _PackedCrown > 0.5) i.wind = i.profile;
+            i.wind.y = 1.0 - i.wind.y;
+            if (crown && _PackedCrown > 0.5) i.leaf = i.profile;
             i.leaf = crown ? float2(i.leaf.x, 1.0 - i.leaf.y) : 0;
             if (_ModularPart == 3)
             {
@@ -81,6 +87,26 @@ Shader "Cosmimera/ToonScenery"
                 half green = saturate((i.color.g - max(i.color.r, i.color.b)) * 6.0) * step(0.001, i.wind.x);
                 i.color.rgb *= 1.0 + green * (_CosmiSeason.x * half3(0.35, 0.20, -0.06)
                     + _CosmiSeason.z * half3(0.94, -0.17, -0.46) + _CosmiSeason.w * half3(-0.14, -0.28, 0.06));
+            }
+            if (_ModularBlend > 0.001)
+            {
+                half luma = dot(i.color.rgb, half3(0.299, 0.587, 0.114));
+                if (_ModularPart == 4)
+                {
+                    half chroma = max(max(i.color.r, i.color.g), i.color.b) - min(min(i.color.r, i.color.g), i.color.b);
+                    half3 neutral = saturate(luma * 2.05);
+                    i.color.rgb = lerp(i.color.rgb, neutral * lerp(1.0, 0.88, saturate(chroma * 2.5)), _ModularBlend * 0.90);
+                }
+                else if (_ModularPart == 1)
+                {
+                    half3 neutral = saturate(luma * 1.95);
+                    i.color.rgb = lerp(i.color.rgb, neutral, _ModularBlend * 0.82);
+                }
+                else if (crown)
+                {
+                    half3 neutral = saturate(luma * 1.45 + 0.12);
+                    i.color.rgb = lerp(i.color.rgb, neutral, _ModularBlend * 0.62);
+                }
             }
             if (crown)
             {
@@ -198,7 +224,7 @@ Shader "Cosmimera/ToonScenery"
         {
             Name "SceneryForward"
             Tags { "LightMode" = "UniversalForward" }
-            AlphaToMask On
+            AlphaToMask [_AlphaToMask]
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -208,6 +234,7 @@ Shader "Cosmimera/ToonScenery"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma shader_feature_local _COSMI_LEAF_CLIP
 
             #include "CosmiStoneFinish.hlsl"
 
@@ -218,6 +245,7 @@ Shader "Cosmimera/ToonScenery"
                 float3 positionWS : TEXCOORD1;
                 float4 paint : TEXCOORD2; // xyz = object-space position in metres (pattern anchor), w = fog factor
                 float2 leaf : TEXCOORD3;
+                half4 shAndCloud : TEXCOORD4; // rgb = SH ambient, w = CosmiCloudLight
                 half4 color : COLOR;
             };
 
@@ -229,10 +257,13 @@ Shader "Cosmimera/ToonScenery"
                 float3 ws = SceneryWorld(i);
                 o.positionWS = ws;
                 o.positionCS = TransformWorldToHClip(ws);
-                o.normalAndY = float4(TransformObjectToWorldNormal(i.normalOS), i.positionOS.y);
+                float scale = length(mul((float3x3)UNITY_MATRIX_M, float3(0, 1, 0)));
+                float3 worldNormal = TransformObjectToWorldNormal(i.normalOS);
+                float contactY = _ModularPart > 0.5 ? i.positionOS.y * scale : i.positionOS.y;
+                o.normalAndY = float4(worldNormal, contactY);
+                o.shAndCloud = half4(SampleSH(worldNormal), CosmiCloudLight(ws));
                 // Anchored to the object, not the world: brush patches must not swim across a swaying crown or a
                 // tumbling boulder.
-                float scale = length(mul((float3x3)UNITY_MATRIX_M, float3(0, 1, 0)));
                 o.paint = float4(i.positionOS.xyz * scale + TransformObjectToWorld(float3(0, 0, 0)) * 0.37,
                     ComputeFogFactor(o.positionCS.z));
                 o.color = i.color;
@@ -261,8 +292,18 @@ Shader "Cosmimera/ToonScenery"
 
             half4 Frag(Varyings i) : SV_Target
             {
+            #if defined(_COSMI_LEAF_CLIP)
                 float margin = LeafMargin(i.leaf);
                 half coverage = AlphaClip(0.5 + margin, 0.5);
+                float veinPixel = max(fwidth(i.leaf.x), 0.001);
+                float vein = (1.0 - smoothstep(0.0, 0.045 + veinPixel, abs(i.leaf.x)))
+                           * saturate(1.0 - veinPixel * 5.0) * step(0.5, i.leaf.y);
+            #else
+                float margin = 1.0;
+                half coverage = 1.0;
+                float veinPixel = 0.0;
+                float vein = 0.0;
+            #endif
                 float3 n = normalize(i.normalAndY.xyz);
                 float3 view = normalize(_WorldSpaceCameraPos - i.positionWS);
                 half accentMask = _FarFade.y > 0.0 ? 0.0 : saturate(1.0 - i.color.a);
@@ -280,10 +321,8 @@ Shader "Cosmimera/ToonScenery"
                 if (_CosmiSeason.x > 0.5 && i.leaf.y >= 1.0)
                     albedo = CosmiLeafPaint(_BaseColor.rgb, _Accent.rgb, accentMask * _Accent.a, patch);
                 albedo *= i.color.rgb;
+            #if defined(_COSMI_LEAF_CLIP)
                 // Soften the central vein below pixel size to avoid flicker in distant crowns.
-                float veinPixel = max(fwidth(i.leaf.x), 0.001);
-                float vein = (1.0 - smoothstep(0.0, 0.045 + veinPixel, abs(i.leaf.x)))
-                           * saturate(1.0 - veinPixel * 5.0) * step(0.5, i.leaf.y);
                 albedo *= 1.0 + half3(0.21, 0.15, 0.045) * vein;
                 // Sweep paired secondary veins toward the tip. Fade the pitch before it aliases in motion.
                 float branch = (i.leaf.y - 1.0 - abs(i.leaf.x) * 0.19) * 5.0;
@@ -291,6 +330,7 @@ Shader "Cosmimera/ToonScenery"
                 float blade = step(0.5, i.leaf.y) * (1.0 - smoothstep(0.12, 0.38, pitch));
                 float ribs = 1.0 - smoothstep(0.025, 0.075 + pitch, abs(frac(branch + 0.5) - 0.5));
                 albedo *= 1.0 + blade * half3(0.16, 0.12, 0.035) * ribs * (1.0 - vein);
+            #endif
                 // Two flat brush tones (the terrain's own painterly patches, CosmiBiome.hlsl) instead of a gradient.
                 // Far tiles use the baked crown mask to keep the trunks and rock edges intact.
                 if (_FarFade.y >= 0.5)
@@ -328,10 +368,11 @@ Shader "Cosmimera/ToonScenery"
 
                 // V16: Subtle ground-contact AO at non-far bark/rock bases so roots fuse with terrain contact shadows.
                 float contactFade = 0.0;
-                if (_FarFade.y < 0.5 && _Translucency < 0.01 && i.normalAndY.w < 0.28)
+                float contactLimit = _ModularPart > 0.5 ? 0.55 : 0.28;
+                if (_FarFade.y < 0.5 && _Translucency < 0.01 && i.normalAndY.w < contactLimit)
                 {
-                    contactFade = (1.0 - smoothstep(0.0, 0.28, max(i.normalAndY.w, 0.0))) * CosmiFloorMask(i.positionWS).x;
-                    albedo *= 1.0 - contactFade * 0.28;
+                    contactFade = (1.0 - smoothstep(0.0, contactLimit, max(i.normalAndY.w, 0.0))) * CosmiFloorMask(i.positionWS).x;
+                    albedo *= 1.0 - contactFade * (_ModularPart > 0.5 ? 0.32 : 0.28);
                 }
 
                 // V19 & V24: Differentiate organic/stone, crystal, and metal surfaces under dry, rain, post-rain, snow, and sand.
@@ -354,14 +395,30 @@ Shader "Cosmimera/ToonScenery"
                         pocket += WeatherStone(albedo, i.paint.xyz, patch, shelf) * 0.52;
                     // Use the existing object-space noise on each projection. The radial shelf
                     // mask follows the planet, even when the rock is turned onto another face.
-                    UNITY_BRANCH if (_ModularPart == 4 && _CosmiVerdant > 0.5)
+                    UNITY_BRANCH if (_ModularPart == 4 && (_CosmiVerdant > 0.5 || _Accent.a > 0.01))
                     {
                         float growth = patch * 0.57 + finePatch * 0.27 + shelf * 0.26 + pocket * 0.13;
-                        float cover = smoothstep(0.64, 0.79, growth) * smoothstep(0.18, 0.73, shelf);
-                        half3 moss = lerp(half3(0.052, 0.107, 0.049), half3(0.31, 0.42, 0.105), finePatch);
-                        moss *= 1.0 + _CosmiSeason.x * half3(0.12, 0.24, -0.05)
-                            + _CosmiSeason.z * half3(0.55, -0.12, -0.28) - _CosmiSeason.w * 0.19;
-                        albedo = lerp(albedo, moss, cover * 0.82);
+                        if (_CosmiVerdant > 0.5 && _ModularBlend < 0.5)
+                        {
+                            float cover = smoothstep(0.64, 0.79, growth) * smoothstep(0.18, 0.73, shelf);
+                            half3 moss = lerp(half3(0.052, 0.107, 0.049), half3(0.31, 0.42, 0.105), finePatch);
+                            moss *= 1.0 + _CosmiSeason.x * half3(0.12, 0.24, -0.05)
+                                + _CosmiSeason.z * half3(0.55, -0.12, -0.28) - _CosmiSeason.w * 0.19;
+                            albedo = lerp(albedo, moss, cover * 0.82);
+                        }
+                        else
+                        {
+                            float cover = smoothstep(0.60, 0.78, growth) * smoothstep(0.18, 0.73, shelf);
+                            half3 coatBase = _CosmiVerdant > 0.5
+                                ? lerp(half3(0.052, 0.107, 0.049), half3(0.31, 0.42, 0.105), finePatch)
+                                : _Accent.rgb * lerp(0.80, 1.15, finePatch);
+                            if (_CosmiVerdant > 0.5)
+                            {
+                                coatBase *= 1.0 + _CosmiSeason.x * half3(0.12, 0.24, -0.05)
+                                    + _CosmiSeason.z * half3(0.55, -0.12, -0.28) - _CosmiSeason.w * 0.19;
+                            }
+                            albedo = lerp(albedo, coatBase, cover * (_CosmiVerdant > 0.5 ? 0.80 : 0.65 * _Accent.a));
+                        }
                     }
                     float postRainMask = rainMask * smoothstep(0.14, 0.48, pocket) * (1.0 - convexity * 0.8);
                     float wetMask = lerp(postRainMask, rainMask, smoothstep(0.02, 0.16, liveRain));
@@ -419,9 +476,12 @@ Shader "Cosmimera/ToonScenery"
                         light.shadowAttenuation = lerp(light.shadowAttenuation, shadow, 0.28);
                     }
                 }
-                float cloudLight = CosmiCloudLight(i.positionWS);
-                half3 lit = CosmiToonLit(albedo, n, i.positionWS, light.color, light.direction, light.shadowAttenuation,
-                    cloudLight, _Shadow.rgb, _Bands, SampleSH(n));
+                float cloudLight = i.shAndCloud.w;
+                half3 lit = _FarFade.y >= 0.5
+                    ? CosmiCel(albedo, n, up, saturate(dot(n, light.direction)), cloudLight * light.shadowAttenuation,
+                        _Bands, _Shadow.rgb, light.color, i.shAndCloud.rgb)
+                    : CosmiToonLit(albedo, n, i.positionWS, light.color, light.direction, light.shadowAttenuation,
+                        cloudLight, _Shadow.rgb, _Bands, i.shAndCloud.rgb);
 
                 float fresnel = 1.0 - saturate(dot(n, view));
 
@@ -484,9 +544,13 @@ Shader "Cosmimera/ToonScenery"
                 if (_StoneFinish == 9) rim *= (0.12 + 0.23 * patch) * light.shadowAttenuation;
                 // Broad proxy faces would otherwise turn the sky rim into a white cap.
                 if (_FarFade.y > 0.0 && i.color.a < 0.5) rim *= 0.22;
+                if (_Translucency > 0.001 && _FarFade.y < 0.5) rim *= 0.45;
                 lit += _CosmiSkyHorizon.rgb * (rim * 0.18 * CosmiRimGain() * _CosmiSkyHorizon.a);
 
-                lit += CosmiPointLights(albedo, n, i.positionWS, i.positionCS, saturate(_Translucency * 3.0));
+                if (_FarFade.y < 0.5)
+                {
+                    lit += CosmiPointLights(albedo, n, i.positionWS, i.positionCS, saturate(_Translucency * 3.0));
+                }
                 // Crystals carry their own light, so they stay readable at night and inside cloud shadow.
                 if (_Glow > 0.001)
                 {
@@ -510,6 +574,7 @@ Shader "Cosmimera/ToonScenery"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #pragma shader_feature_local _COSMI_LEAF_CLIP
 
             // Set by URP's shadow pass; its stock ShadowCasterPass.hlsl declares the same two names.
             float3 _LightDirection;
@@ -545,7 +610,9 @@ Shader "Cosmimera/ToonScenery"
 
             half4 Frag(ShadowVaryings i) : SV_Target
             {
+            #if defined(_COSMI_LEAF_CLIP)
                 clip(LeafMargin(i.leaf));
+            #endif
                 return 0;
             }
             ENDHLSL

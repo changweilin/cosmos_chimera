@@ -36,7 +36,7 @@ P1 and P2 can run in parallel (separate features).
 ## Now
 D0 is playable end-to-end. Remaining open work:
 
-- **AG-01** — [植栽岩石 v13 美術審閱](../open-questions.html#VP-AG01-13) · [輕量版比對](../open-questions.html#VP-AG01-LITE) · [繪製比對](../open-questions.html#VP-AG01-DRAW)，待確認季節用色、岩面覆層與散佈生成版本 10 的水岸變化。
+- **AG-01** — [植栽岩石 v13 美術審閱](../open-questions.html#VP-AG01-13) · [輕量版比對](../open-questions.html#VP-AG01-LITE) · [繪製比對](../open-questions.html#VP-AG01-DRAW) · [協調與輕量化](../open-questions.html#VP-AG01-HARMONY)，待確認季節用色、岩面覆層、多星調色與散佈生成版本 10 的水岸變化。
 
 - **地表與山脊** — [第 85 輪風化岩緣、植群與山稜](../open-questions.html#VP-TERRAIN-85)、[第 84 輪岩階缺口、岩縫植群與山脊沖蝕溝](../open-questions.html#VP-TERRAIN-84)、[第 83 輪岩壁風化、沉積與植被](../open-questions.html#VP-TERRAIN-83)、[第 82 輪斷裂岩盤、半埋碎岩與遠景](../open-questions.html#VP-TERRAIN-82)、[第 81 輪裂隙與土壤受光](../open-questions.html#VP-TERRAIN-81)、[第 71 輪懸岩礦斑、植群與接觸陰影](../open-questions.html#VP-TERRAIN-71)、[第 70 輪懸挑岩階與實體植被](../open-questions.html#VP-TERRAIN-70)、[第 69 輪岩層錯位、雨蝕與苔斑](../open-questions.html#VP-TERRAIN-69)待判讀。
 

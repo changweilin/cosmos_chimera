@@ -184,6 +184,7 @@ namespace Cosmimera.Bootstrap.Demo
             // White base and no accent: every colour comes from the baked vertex colours.
             _material = PlanetLook.SceneryMaterial(sceneryShader, Color.white, Color.white, 0f, 0f, 0f, 0f);
             _material.enableInstancing = true;
+            _material.SetFloat("_AlphaToMask", 1f);
             _material.SetVector(FarFadeId, new Vector4(FadeInStartM, FadeInEndM, radiusM - FadeOutM, radiusM));
             _maskPixels = new byte[6 * _cellsPerFace * _cellsPerFace];
             _maskTex = new Texture2D(_cellsPerFace, 6 * _cellsPerFace, TextureFormat.R8, false, true)

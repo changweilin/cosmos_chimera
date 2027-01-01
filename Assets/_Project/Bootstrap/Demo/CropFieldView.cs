@@ -141,7 +141,13 @@ namespace Cosmimera.Bootstrap.Demo
                             if (distantStage != null)
                             {
                                 var distant = Instantiate(distantStage.gameObject, root.transform, false);
-                                _modular.Bind(cropGo, distant, sceneryShader);
+                                _modular.Bind(cropGo, distant, sceneryShader, cropLod1NoShadows: !orchard);
+                            }
+                            else
+                            {
+                                _modular.BindLegacy(cropGo, null, sceneryShader, Color.white,
+                                    new Color(0.95f, 0.90f, 0.72f), orchard ? 0.03f : 0.048f, 0.15f, 0f, 0f, 0,
+                                    castShadows: orchard);
                             }
                         }
                         else
@@ -165,6 +171,7 @@ namespace Cosmimera.Bootstrap.Demo
                         renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
                         renderer.lightProbeUsage = LightProbeUsage.Off;
                         renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+                        if (!orchard) renderer.shadowCastingMode = ShadowCastingMode.Off;
                     }
                     if (orchard)
                     {

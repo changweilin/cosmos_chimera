@@ -1692,6 +1692,7 @@ namespace Cosmimera.Bootstrap.Demo
             mesh.SetUVs(1, marks);
             mesh.SetTriangles(indices, 0);
             mesh.bounds = new Bounds(new Vector3(0f, 0.5f, 0f), new Vector3(2f, 2f, 2f)); // room for wind bend
+            if (Application.isPlaying) mesh.UploadMeshData(true);
             return mesh;
         }
 

@@ -576,7 +576,8 @@ namespace Cosmimera.Bootstrap.Tests
                             if (frame >= 20) frameTimes.Add((Time.realtimeSinceStartupAsDouble - start) * 1000);
                         }
                         frameTimes.Sort();
-                        Debug.Log($"AG01 live frame p50={frameTimes[40]:F3} p95={frameTimes[75]:F3} ms");
+                        Debug.Log($"AG01 live frame p50={frameTimes[40]:F3} p95={frameTimes[75]:F3} ms " +
+                            $"draws={UnityStats.drawCalls} batches={UnityStats.batches} setPass={UnityStats.setPassCalls} tris={UnityStats.triangles}");
                     }
                     finally
                     {
@@ -857,6 +858,108 @@ namespace Cosmimera.Bootstrap.Tests
             string fullPath = Path.Combine(outDir, fileName);
             ScatterFieldTests.Shoot(cam, fullPath);
             Assert.That(File.Exists(fullPath) && new FileInfo(fullPath).Length > 2048, Is.True, $"Empty capture: {fullPath}");
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Capture_ag01_harmony_multi_planet_when_requested()
+        {
+            if (Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE_HARMONY") != "1")
+            {
+                Assert.Ignore("visual proof only: set COSMIMERA_CAPTURE_HARMONY=1 and run without -nographics");
+            }
+
+            string outDir = Path.Combine(Directory.GetCurrentDirectory(), "Logs", "AG01", "Harmony");
+            Directory.CreateDirectory(outDir);
+            var db = Load<GameDatabase>("Assets/_Project/Data/GameDatabase.asset");
+            string balanceJson = Load<TextAsset>(CopyDir + "balance.json").text;
+            CombatBalance balance = CombatBalance.FromJson(balanceJson);
+            Progression progression = Progression.FromJson(balanceJson);
+            var wild = db.All.OfType<CreatureDef>().Where(c => !c.LineId.StartsWith("starter_")).ToList();
+            var party = db.All.OfType<CreatureDef>().Where(c => c.LineId.StartsWith("starter_") && c.Stage == CreatureStage.Adult).ToList();
+            AssetOverrideTable table = LoadTable();
+            string[] planetIds = { "verdant_planet", "twilight_planet", "ice_crystal_planet", "mineral_planet" };
+
+            foreach (string planetId in planetIds)
+            {
+                var type = db.All.OfType<PlanetTypeDef>().First(t => t.Id == planetId);
+                var sessionGo = new GameObject("Harmony_" + planetId);
+                RunSession session = sessionGo.AddComponent<RunSession>();
+                session.Configure(
+                    LoadCopy(),
+                    balance,
+                    Load<InputActionAsset>("Assets/_Project/Settings/Input/InputSystem_Actions.inputactions"),
+                    Load<Material>("Assets/_Project/Bootstrap/SandboxTerrain.mat"),
+                    new RunSetup
+                    {
+                        PlanetType = type,
+                        Seed = 42UL,
+                        Radius = PlanetRadius,
+                        BossStage = CreatureStage.Adolescent,
+                        Party = party,
+                        Landforms = true,
+                        PartyIds = Enumerable.Range(1, party.Count).ToList(),
+                        PartyExp = Enumerable.Repeat(progression.XpThreshold(40), party.Count).ToList(),
+                        Progression = progression,
+                        Materials = MaterialDrops.FromJson(balanceJson),
+                        AssetOverrides = table,
+                    },
+                    wild,
+                    _ => { },
+                    Load<Shader>(ShaderDir + "ToonTerrain.shader"),
+                    Load<Shader>(ShaderDir + "ToonOutlined.shader"),
+                    null,
+                    new SceneryShaders(
+                        Load<Shader>(ShaderDir + "ToonSky.shader"),
+                        Load<Shader>(ShaderDir + "ToonGrass.shader"),
+                        Load<Shader>(ShaderDir + "ToonWater.shader"),
+                        Load<Shader>(ShaderDir + "ToonScenery.shader")));
+
+                for (int f = 0; f < 60; f++) yield return null;
+                var camera = session.StormCameraForTests;
+                ScatterFieldTests.Shoot(camera, Path.Combine(outDir, $"{planetId}_landing.png"));
+                Debug.Log($"HARMONY {planetId} landing draws={UnityStats.drawCalls} batches={UnityStats.batches} setPass={UnityStats.setPassCalls} tris={UnityStats.triangles}");
+
+                var groups = session.ScatterFieldForTests.GetComponentsInChildren<LODGroup>()
+                    .Where(g => g.name.StartsWith("Modular", StringComparison.Ordinal) &&
+                        g.GetLODs()[0].renderers[0].sharedMaterial.HasProperty("_ModularPart"))
+                    .OrderBy(g => Vector3.Distance(g.transform.position, session.PlayerPositionForTests)).ToArray();
+                session.SuspendCameraForTests();
+                foreach (var kind in groups.GroupBy(g => g.name.StartsWith("ModularRock", StringComparison.Ordinal) ? "rock" : "tree"))
+                {
+                    var group = kind.OrderByDescending(t => session.AltitudeForTests(t.transform.position)).First();
+                    var model = group.transform;
+                    var centre = model.TransformPoint(group.localReferencePoint);
+                    var size = Mathf.Max(1.5f, group.size * model.lossyScale.y);
+                    var up = model.parent.up;
+                    var baseToward = Vector3.ProjectOnPlane((Vector3)session.PlayerPositionForTests - centre, up).normalized;
+                    if (baseToward.sqrMagnitude < 1e-4f) baseToward = Vector3.ProjectOnPlane(Vector3.forward, up).normalized;
+                    Vector3 eye = centre;
+                    float bestClear = -1f;
+                    for (int s = 0; s < 8; s++)
+                    {
+                        var toward = Quaternion.AngleAxis(s * 45f, up) * baseToward;
+                        var candidate = centre + (toward * 2.1f + up * 0.55f) * size;
+                        var dir = session.DirectionForTests(candidate);
+                        float raise = Mathf.Max(0, session.SurfaceHeightForTests(dir)) + 1.5f - session.AltitudeForTests(candidate);
+                        if (raise > 0) candidate += (Vector3)dir * raise;
+                        float dist = Vector3.Distance(centre, candidate);
+                        bool blocked = Physics.Linecast(candidate, centre + up * (size * 0.35f), out RaycastHit hit)
+                            && !hit.transform.IsChildOf(model.parent);
+                        float clear = blocked ? hit.distance : dist + 100f;
+                        if (clear > bestClear)
+                        {
+                            bestClear = clear;
+                            eye = candidate;
+                        }
+                        if (!blocked) break;
+                    }
+                    session.CapturePoseForTests(Path.Combine(outDir, $"{planetId}_{kind.Key}.png"), eye, centre, up);
+                }
+
+                Object.Destroy(sessionGo);
+                yield return null;
+                yield return null;
+            }
         }
     }
 }

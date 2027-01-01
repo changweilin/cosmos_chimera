@@ -106,6 +106,18 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-AG01-HARMONY">
+  <header><a class="id" href="#VP-AG01-HARMONY">VP-AG01-HARMONY</a><span class="tag">植被地質調色協調與最大輕量化</span></header>
+  <p>修正模組岩石紫紅偏色與樹冠向陽過曝，改由星球主題、岩層配色、年齡與健康度統一驅動；移除岩石全部 UV、將樹幹/作物風權重收斂至 <code>TEXCOORD_0</code>，非葉片材質停用 <code>_COSMI_LEAF_CLIP</code> / <code>AlphaToMask</code> 恢復 Early-Z 陰影。34 檔 GLB 壓至 1,683,176 B（較原版 −41.1%）、62 網格記憶體 5,517,504 B（−20.2%），種子 42 實景降至 807 draws / 1,799,257 tris / p95 3.881 ms。</p>
+  <div class="shots">
+    <a href="roadmap/ag01-v13/harmony/verdant_boulder.png"><img loading="lazy" src="roadmap/ag01-v13/harmony/verdant_boulder.png" alt="翠綠星模組岩塊與苔層">1．翠綠星岩塊</a>
+    <a href="roadmap/ag01-v13/harmony/verdant_broadleaf.png"><img loading="lazy" src="roadmap/ag01-v13/harmony/verdant_broadleaf.png" alt="翠綠星闊葉樹向陽葉片">2．翠綠星闊葉樹</a>
+    <a href="roadmap/ag01-v13/harmony/twilight_tree.png"><img loading="lazy" src="roadmap/ag01-v13/harmony/twilight_tree.png" alt="暮光星模組針葉樹與暮光地形">3．暮光星針葉樹</a>
+    <a href="roadmap/ag01-v13/harmony/twilight_boulder.png"><img loading="lazy" src="roadmap/ag01-v13/harmony/twilight_boulder.png" alt="暮光星模組岩塊">4．暮光星岩塊</a>
+    <a href="roadmap/ag01-v13/harmony/ice_boulder.png"><img loading="lazy" src="roadmap/ag01-v13/harmony/ice_boulder.png" alt="冰晶星模組岩塊與雪層">5．冰晶星岩塊</a>
+    <a href="roadmap/ag01-v13/harmony/mineral_boulder.png"><img loading="lazy" src="roadmap/ag01-v13/harmony/mineral_boulder.png" alt="礦物星模組岩塊">6．礦物星岩塊</a>
+  </div>
+</article>
 <article id="VP-AG01-DRAW">
   <header><a class="id" href="#VP-AG01-DRAW">VP-AG01-DRAW</a><span class="tag">植被繪製與移動邊界</span></header>
   <p><a href="../Logs/AG01/Draw/index.html">比較 v13 輕量版與本輪優化的固定畫面及實際遊戲量測</a>。草地測試以青色背景凸顯空隙，請看更新前後是否缺株，並檢查遠景換級與陰影。</p>
@@ -953,6 +965,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-AG01-HARMONY':[
+    R('verdict','植被地質協調與輕量化',['外觀協調','需調整']),
+    T('picks','差異位置','請註明星球、樹種或岩型與視覺問題'),
+  ],
   'VP-AG01-DRAW':[
     R('verdict','植被繪製',['外觀一致','需調整']),
     T('picks','差異位置','請註明圖名、移動位置或陰影範圍'),

@@ -81,12 +81,17 @@ namespace Cosmimera.Bootstrap.Tests
                         Assert.AreSame(shader, renderer.sharedMaterial.shader, renderer.name + " " + renderer.sharedMaterial.name);
                         var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
                         used.Add(AssetDatabase.GetAssetPath(mesh));
-                        Assert.AreEqual(mesh.vertexCount, mesh.uv2.Length);
-                        if (renderer.sharedMaterial.GetFloat("_ModularPart") is 2 or 5)
+                        float modularPart = renderer.sharedMaterial.GetFloat("_ModularPart");
+                        bool packed = renderer.sharedMaterial.GetFloat("_PackedCrown") > 0.5f;
+                        if (modularPart is 2 or 5)
                         {
-                            bool packed = renderer.sharedMaterial.GetFloat("_PackedCrown") > 0.5f;
+                            Assert.AreEqual(mesh.vertexCount, mesh.uv2.Length);
                             Assert.AreEqual(!packed, mesh.HasVertexAttribute(VertexAttribute.TexCoord3));
                             Assert.IsTrue((packed ? mesh.uv : mesh.uv4).Any(uv => uv.y < -0.9f));
+                        }
+                        else if (modularPart is 1 or 3)
+                        {
+                            Assert.AreEqual(mesh.vertexCount, (packed ? mesh.uv : mesh.uv2).Length);
                         }
                     }
                 }

@@ -3,8 +3,12 @@
 
 float2 LeafCoordinates(Attributes i)
 {
+#if defined(_COSMI_LEAF_CLIP)
     // Unity may bind UV0 to missing channels on primitives. Only crown materials carry the profile.
     return _Translucency > 0.001 && _FarFade.y < 0.5 && i.leaf.y >= 1.0 ? i.leaf : 0.0;
+#else
+    return 0.0;
+#endif
 }
 
 // Each shoot shares one phase. Pin the stem and let the tip droop past the arch.

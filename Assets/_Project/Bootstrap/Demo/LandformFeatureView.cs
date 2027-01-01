@@ -86,8 +86,22 @@ namespace Cosmimera.Bootstrap.Demo
                 ?? Shader.Find("Standard");
             Shader propsShader = sceneryShader ?? Shader.Find("Cosmimera/ToonScenery");
 
-            _rockMat = MakeMat(propsShader, fallback, new Color(0.42f, 0.40f, 0.37f), new Color(0.56f, 0.54f, 0.49f));
-            _limestoneMat = MakeMat(propsShader, fallback, new Color(0.80f, 0.77f, 0.68f), new Color(0.92f, 0.89f, 0.81f));
+            Color rockBase = new Color(0.42f, 0.40f, 0.37f);
+            Color rockTop = new Color(0.56f, 0.54f, 0.49f);
+            Color limeBase = new Color(0.80f, 0.77f, 0.68f);
+            Color limeTop = new Color(0.92f, 0.89f, 0.81f);
+            if (!string.IsNullOrEmpty(_regionHint))
+            {
+                Color planetRock = PlanetLook.RoadColor(_regionHint, true);
+                Color planetGround = PlanetLook.GroundColor(_regionHint);
+                rockBase = Color.Lerp(rockBase, planetRock, 0.55f);
+                rockTop = Color.Lerp(rockTop, planetGround, 0.45f);
+                limeBase = Color.Lerp(limeBase, planetRock, 0.30f);
+                limeTop = Color.Lerp(limeTop, planetGround, 0.25f);
+            }
+
+            _rockMat = MakeMat(propsShader, fallback, rockBase, rockTop, stoneFinish: 3f);
+            _limestoneMat = MakeMat(propsShader, fallback, limeBase, limeTop, stoneFinish: 1f);
             _saltMat = MakeMat(propsShader, fallback, new Color(0.93f, 0.91f, 0.85f), new Color(0.99f, 0.98f, 0.94f));
             _brineMat = MakeMat(propsShader, fallback, new Color(0.54f, 0.84f, 0.86f), new Color(0.76f, 0.94f, 0.95f));
             _seaIceMat = MakeMat(propsShader, fallback, new Color(0.78f, 0.90f, 0.97f), new Color(0.95f, 0.98f, 1.00f));
@@ -138,11 +152,12 @@ namespace Cosmimera.Bootstrap.Demo
             if (_root != null) Object.Destroy(_root.gameObject);
         }
 
-        private Material MakeMat(Shader props, Shader fallback, Color body, Color top, float glow = 0f)
+        private Material MakeMat(Shader props, Shader fallback, Color body, Color top, float glow = 0f, float stoneFinish = 0f)
         {
             Material m = props != null
-                ? PlanetLook.SceneryMaterial(props, body, top, glow, 0f, 0.1f, 0f)
+                ? PlanetLook.SceneryMaterial(props, body, top, glow > 0f ? 0.5f : 0.65f, 0f, 0f, glow)
                 : new Material(fallback) { color = body, enableInstancing = true };
+            if (props != null && stoneFinish > 0f) m.SetFloat("_StoneFinish", stoneFinish);
             _materials.Add(m);
             return m;
         }
@@ -250,7 +265,11 @@ namespace Cosmimera.Bootstrap.Demo
             Mesh mesh = CaveRock(w, h);
             _meshes.Add(mesh);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterial = _rockMat;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = _rockMat;
+            renderer.lightProbeUsage = LightProbeUsage.Off;
+            renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
         }
 
         // Follow the collision envelope with broken stone courses. Bake skylight loss into
@@ -354,7 +373,11 @@ namespace Cosmimera.Bootstrap.Demo
             ramp.transform.localPosition = new Vector3(0f, rise * 0.5f - 0.15f, 0f);
             ramp.transform.localRotation = Quaternion.Euler(-math.degrees(slopeRad), 0f, 0f);
             ramp.transform.localScale = new Vector3(w, 0.6f, hyp);
-            ramp.GetComponent<Renderer>().sharedMaterial = _limestoneMat;
+            var renderer = ramp.GetComponent<Renderer>();
+            renderer.sharedMaterial = _limestoneMat;
+            renderer.lightProbeUsage = LightProbeUsage.Off;
+            renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
         }
 
         private void BuildSaltCrustRidge(GameObject go, in SurfaceFeature f)
@@ -378,7 +401,11 @@ namespace Cosmimera.Bootstrap.Demo
             disc.transform.SetParent(go.transform, false);
             disc.transform.localPosition = new Vector3(0f, 0.03f, 0f);
             disc.transform.localScale = new Vector3(f.RadiusM * 2f, thickness, f.RadiusM * 2f);
-            disc.GetComponent<Renderer>().sharedMaterial = mat;
+            var renderer = disc.GetComponent<Renderer>();
+            renderer.sharedMaterial = mat;
+            renderer.lightProbeUsage = LightProbeUsage.Off;
+            renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
             Object.Destroy(disc.GetComponent<Collider>());
         }
 
@@ -389,7 +416,11 @@ namespace Cosmimera.Bootstrap.Demo
             box.transform.SetParent(parent.transform, false);
             box.transform.localPosition = localPos;
             box.transform.localScale = localScale;
-            box.GetComponent<Renderer>().sharedMaterial = mat;
+            var renderer = box.GetComponent<Renderer>();
+            renderer.sharedMaterial = mat;
+            renderer.lightProbeUsage = LightProbeUsage.Off;
+            renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
             if (!solid) Object.Destroy(box.GetComponent<Collider>());
             return box;
         }

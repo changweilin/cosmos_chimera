@@ -19,8 +19,11 @@ function pack(file) {
     assert.equal(file.readUInt32LE(8), file.length);
     const end = 20 + file.readUInt32LE(12);
     const doc = JSON.parse(file.subarray(20, end));
-    assert(doc.asset.generator.endsWith('AG-01 v13') && !doc.extensionsRequired && !doc.textures);
-    assert.equal(doc.buffers.length, 1);
+    assert(doc.asset.generator.endsWith('AG-01 v13') && !doc.textures);
+    const alreadyPacked = Array.isArray(doc.extensionsRequired) &&
+        doc.extensionsRequired.length === 1 && doc.extensionsRequired[0] === ext;
+    assert(!doc.extensionsRequired || alreadyPacked);
+    assert(alreadyPacked ? doc.buffers.length === 2 : doc.buffers.length === 1);
     const bin = file.subarray(end + 8);
     const chunks = [];
     let offset = 0, decoded = 0;
@@ -28,7 +31,17 @@ function pack(file) {
     function read(index) {
         const a = doc.accessors[index];
         const v = doc.bufferViews[a.bufferView];
-        assert(!a.byteOffset && !v.byteStride && !v.buffer && !a.sparse);
+        assert(!a.byteOffset && !v.byteStride && !a.sparse);
+        const compressed = v.extensions && v.extensions[ext];
+        if (compressed) {
+            assert.equal(compressed.buffer, 0);
+            const raw = Buffer.alloc(v.byteLength);
+            decoder.decodeGltfBuffer(raw, compressed.count, compressed.byteStride,
+                bin.subarray(compressed.byteOffset, compressed.byteOffset + compressed.byteLength),
+                compressed.mode);
+            return raw;
+        }
+        assert(!v.buffer);
         return bin.subarray(v.byteOffset, v.byteOffset + v.byteLength);
     }
     function encode(index, indices = false) {
@@ -76,6 +89,15 @@ function pack(file) {
             attrs.TEXCOORD_0 = attrs.TEXCOORD_3;
             delete attrs.TEXCOORD_2;
             delete attrs.TEXCOORD_3;
+        }
+        // Non-crown AG-01 primitives: rocks never use UVs; trunks/crops store wind in TEXCOORD_0 so glTFast keeps it sequential.
+        const matName = doc.materials[p.material].name;
+        if (matName === 'ToonScenery_Rock_Triplanar') {
+            delete attrs.TEXCOORD_0;
+            delete attrs.TEXCOORD_1;
+        } else if (matName !== 'ToonScenery_Canopy' && attrs.TEXCOORD_1 != null) {
+            attrs.TEXCOORD_0 = attrs.TEXCOORD_1;
+            delete attrs.TEXCOORD_1;
         }
         for (const key of Object.keys(attrs)) attrs[key] = encode(attrs[key]);
         p.indices = encode(p.indices, true);

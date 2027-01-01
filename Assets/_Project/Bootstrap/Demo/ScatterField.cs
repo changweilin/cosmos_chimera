@@ -856,6 +856,15 @@ namespace Cosmimera.Bootstrap.Demo
                 // REQ: destructibles.md#碰撞 — grass, ferns, reeds and flowers never block (ScatterItem.Blocks).
             }
 
+            // Compute species/biome/age/health palettes before override branches so modular & legacy GLBs harmonize.
+            Palette firstPalette = item.Shape == ScatterShape.Tree && look.RoleA == Role.Bark && item.Health > 0
+                ? AgedBark(look.A, item.Age)
+                : look.A;
+            Palette secondPalette = look.VariantsB == null ? look.B
+                : item.KindIndex == _geodeKind && _gemElementOf != null ? look.VariantsB[(int)_gemElementOf(item.CellKey)]
+                : look.VariantsB[(int)((hash >> 4) % (uint)look.VariantsB.Length)];
+            if (item.Shape == ScatterShape.Tree && look.RoleB == Role.Leaf) secondPalette = Ailing(secondPalette, item.Health);
+
             // Mix imported GLBs 50/50 with the 8 varied procedural variants so consecutive items never stamp one GLB.
             StoneFinish finish = look.RoleA == Role.Rock ? FinishFor(_planner.Kinds[item.KindIndex].Id) : StoneFinish.None;
             bool useImported = (hash & 0x80000000u) == 0 && !(item.Shape == ScatterShape.Tree && look.Bare);
@@ -886,9 +895,13 @@ namespace Cosmimera.Bootstrap.Demo
                     float visualHeight = item.Shape == ScatterShape.Tree
                         ? VisualTreeScale(item).y
                         : size * (0.90f + (((hash >> 16) & 0xFFu) / 255f) * 0.22f);
-                    NormalizeModularScatterTransform(modGo, visualHeight, MaxOverrideRadiusM(item.Shape, size));
+                    float sinkM = item.Shape == ScatterShape.Tree ? 0.06f : math.min(0.16f, visualHeight * 0.10f);
+                    NormalizeModularScatterTransform(modGo, visualHeight, MaxOverrideRadiusM(item.Shape, size), sinkM);
                     ApplyDeterministicTilt(parent, modGo.transform, item.Shape);
-                    _modular.Bind(modGo, modLod1, _sceneryShader, (int)finish);
+                    _modular.Bind(modGo, modLod1, _sceneryShader, (int)finish,
+                        firstPalette.Color, firstPalette.Top,
+                        secondPalette.Color, secondPalette.Top,
+                        harmonize: 1f);
                     return;
                 }
             }
@@ -903,6 +916,41 @@ namespace Cosmimera.Bootstrap.Demo
                 GameObject model = AssetOverrideTable.InstantiateVisual(ov, parent, "Model", visualHeight,
                     MaxOverrideRadiusM(item.Shape, size));
                 ApplyDeterministicTilt(parent, model.transform, item.Shape);
+                GameObject farModel = null;
+                if (_assetOverrides.TryResolveVariant(AssetDomain.FloraRocks, look.Archetype.ToString(), _regionHint,
+                        AssetOverrideTable.AnyHint, 1, hash, out AssetOverrideEntry ovFar) &&
+                    ovFar.prefab != null)
+                {
+                    farModel = AssetOverrideTable.InstantiateVisual(ovFar, parent, "Model_LOD1", visualHeight,
+                        MaxOverrideRadiusM(item.Shape, size));
+                    farModel.transform.localRotation = model.transform.localRotation;
+                }
+                if (_sceneryShader != null)
+                {
+                    bool isFoliage = item.Shape is ScatterShape.Tree or ScatterShape.Bamboo
+                        or ScatterShape.Fern or ScatterShape.Flowers or ScatterShape.TallGrass or ScatterShape.Reed;
+                    Color tintSource = isFoliage && look.RoleB == Role.Leaf ? secondPalette.Color : firstPalette.Color;
+                    float blend = isFoliage ? 0.38f : 0.45f;
+                    Color legacyTint = Color.Lerp(Color.white, tintSource, blend);
+                    float sway = item.Shape switch
+                    {
+                        ScatterShape.Tree => TreeSway,
+                        ScatterShape.Bamboo => CaneSway,
+                        ScatterShape.Fern or ScatterShape.Flowers or ScatterShape.TallGrass or ScatterShape.Reed => GrassSway,
+                        _ => 0f,
+                    };
+                    float translucency = item.Shape is ScatterShape.Tree or ScatterShape.Fern or ScatterShape.Flowers or ScatterShape.TallGrass or ScatterShape.Reed
+                        ? 0.45f : item.Shape == ScatterShape.Bamboo ? 0.25f : 0f;
+                    float surfaceKind = item.Shape == ScatterShape.Crystal ? 1f
+                        : item.Shape == ScatterShape.Spire && look.RoleA == Role.Crystal ? 1f : firstPalette.SurfaceKind;
+                    bool castShadows = item.Shape is not (ScatterShape.Flowers or ScatterShape.TallGrass or ScatterShape.Fern or ScatterShape.Reed);
+                    _modular.BindLegacy(model, farModel, _sceneryShader, legacyTint, firstPalette.Top,
+                        sway, translucency, firstPalette.Glow, surfaceKind, (int)finish, castShadows);
+                }
+                else if (farModel != null)
+                {
+                    Destroy(farModel);
+                }
                 return;
             }
 
@@ -920,9 +968,6 @@ namespace Cosmimera.Bootstrap.Demo
                 float sz = 0.90f + (((hash >> 24) & 0xFFu) / 255f) * 0.20f;
                 scale = new Vector3(size * sx, size * sy, size * sz);
             }
-            Palette firstPalette = item.Shape == ScatterShape.Tree && look.RoleA == Role.Bark && item.Health > 0
-                ? AgedBark(look.A, item.Age)
-                : look.A;
             Material first = MaterialFor(firstPalette.Color, look.RoleA, firstPalette, finish);
             if (mesh.subMeshCount < 2)
             {
@@ -930,11 +975,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            Palette second = look.VariantsB == null ? look.B
-                : item.KindIndex == _geodeKind && _gemElementOf != null ? look.VariantsB[(int)_gemElementOf(item.CellKey)]
-                : look.VariantsB[(int)((hash >> 4) % (uint)look.VariantsB.Length)];
-            if (item.Shape == ScatterShape.Tree && look.RoleB == Role.Leaf) second = Ailing(second, item.Health);
-            Model(parent, mesh, scale, item.Shape, first, MaterialFor(second.Color, look.RoleB, second));
+            Model(parent, mesh, scale, item.Shape, first, MaterialFor(secondPalette.Color, look.RoleB, secondPalette));
         }
 
         private static void StripChildColliders(GameObject target)
@@ -947,7 +988,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private static void NormalizeModularScatterTransform(GameObject modGo, float targetHeightM, float maxRadiusM)
+        private static void NormalizeModularScatterTransform(GameObject modGo, float targetHeightM, float maxRadiusM, float slopeSinkM = 0f)
         {
             if (modGo == null || targetHeightM <= 0.001f)
             {
@@ -998,7 +1039,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             root.localScale *= scale;
-            root.localPosition = new Vector3(0f, -combined.min.y * scale, 0f);
+            root.localPosition = new Vector3(0f, -combined.min.y * scale - slopeSinkM, 0f);
         }
 
         // REQ: docs/design/planet-world.md#自然生物 — tree age shifts bark tone and root moss (sapling lighter/cleaner,
@@ -1075,8 +1116,11 @@ namespace Cosmimera.Bootstrap.Demo
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterials = materials;
+            renderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            renderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
             // Match GrassField's shadow budget for small ground cover.
-            if (shape is ScatterShape.Flowers or ScatterShape.TallGrass)
+            if (shape is ScatterShape.Flowers or ScatterShape.TallGrass or ScatterShape.Fern or ScatterShape.Reed)
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
@@ -1204,6 +1248,19 @@ namespace Cosmimera.Bootstrap.Demo
                     };
                 }
 
+                if (_sceneryShader != null)
+                {
+                    if (role == Role.Leaf)
+                    {
+                        m.EnableKeyword("_COSMI_LEAF_CLIP");
+                        m.SetFloat("_AlphaToMask", 1f);
+                    }
+                    else
+                    {
+                        m.DisableKeyword("_COSMI_LEAF_CLIP");
+                        m.SetFloat("_AlphaToMask", 0f);
+                    }
+                }
                 if (finish != StoneFinish.None && _sceneryShader != null)
                     m.SetFloat("_StoneFinish", (float)finish);
 
