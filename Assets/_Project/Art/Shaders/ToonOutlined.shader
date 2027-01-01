@@ -40,7 +40,7 @@ Shader "Cosmimera/ToonOutlined"
         CBUFFER_END
         // Optional albedo texture (ACG character hair strands, irises); the default white leaves untextured users unchanged.
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
-        struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; half4 color : COLOR; };
+        struct ToonAttributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; half4 color : COLOR; };
         ENDHLSL
 
         Pass
@@ -57,7 +57,7 @@ Shader "Cosmimera/ToonOutlined"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "CosmiAtmosphere.hlsl"
             struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float fog : TEXCOORD1; float3 positionWS : TEXCOORD2; float2 uv : TEXCOORD3; half4 color : COLOR; };
-            Varyings Vert(Attributes i)
+            Varyings Vert(ToonAttributes i)
             {
                 Varyings o;
                 VertexPositionInputs p = GetVertexPositionInputs(i.positionOS.xyz);
@@ -102,7 +102,7 @@ Shader "Cosmimera/ToonOutlined"
             #pragma fragment Frag
             #include "CosmiAtmosphere.hlsl"
             struct OutlineVaryings { float4 positionCS : SV_POSITION; half4 color : COLOR; };
-            OutlineVaryings Vert(Attributes i)
+            OutlineVaryings Vert(ToonAttributes i)
             {
                 OutlineVaryings o = (OutlineVaryings)0;
                 if (_OutlineWidth <= 0.0)
@@ -138,6 +138,22 @@ Shader "Cosmimera/ToonOutlined"
             ENDHLSL
         }
 
-        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
+        // Keep the forward UnityPerMaterial layout for SRP batching, including shadow draws.
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On
+            ColorMask 0
+            Cull [_Cull]
+            HLSLPROGRAM
+            #pragma vertex ShadowPassVertex
+            #pragma fragment ShadowPassFragment
+            #pragma multi_compile_instancing
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
+            ENDHLSL
+        }
     }
 }

@@ -151,7 +151,7 @@ Shader "Cosmimera/ToonScenery"
             bool windActive = flex > 0.0 && (_CosmiWind.x > 0.0 || _CosmiVortexCount > 0.5);
             float snowLoad = _Sway > 0.001 ? _CosmiSceneryWeather.x : 0.0;
             bool checkBounce = _Sway >= 0.09 && _CosmiBenderCount > 0.5;
-            if (!windActive && snowLoad <= 0.01 && !checkBounce)
+            UNITY_BRANCH if (!windActive && snowLoad <= 0.01 && !checkBounce)
             {
                 return ws;
             }
@@ -195,7 +195,8 @@ Shader "Cosmimera/ToonScenery"
             }
 
             // V23: Flexible understory/shrubs part and spring back around nearby characters/creatures.
-            if (checkBounce)
+            // Rigid vertices cannot receive any of the accumulated displacement.
+            if (checkBounce && i.wind.x != 0.0)
             {
                 int bCount = min((int)_CosmiBenderCount, COSMI_MAX_BENDERS);
                 float3 bounce = 0.0;

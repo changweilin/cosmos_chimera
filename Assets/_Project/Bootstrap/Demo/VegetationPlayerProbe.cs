@@ -14,9 +14,7 @@ using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
-#if DEVELOPMENT_BUILD
 using Unity.Profiling;
-#endif
 
 namespace Cosmimera.Bootstrap.Demo
 {
@@ -836,15 +834,39 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 #else
-        private const string FrameCsvHeader = BaseFrameCsvHeader + "\n";
-        private const string InputCsvHeader = BaseInputCsvHeader + "\n";
+        private const string RenderColumns = ",drawCalls,shadowCasters,triangles\n";
+        private const string FrameCsvHeader = BaseFrameCsvHeader + RenderColumns;
+        private const string InputCsvHeader = BaseInputCsvHeader + RenderColumns;
 
         private readonly struct DevProfilers : System.IDisposable
         {
-            internal DevProfilers(int count) { }
-            internal void Record(int i) { }
-            internal void AppendCsv(StringBuilder sb, int i) { }
-            public void Dispose() { }
+            private readonly ProfilerRecorder _draws, _casters, _triangles;
+            private readonly (long draws, long casters, long triangles)[] _samples;
+
+            internal DevProfilers(int count)
+            {
+                _samples = new (long, long, long)[count];
+                _draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
+                _casters = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Shadow Casters Count");
+                _triangles = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+            }
+
+            internal void Record(int i) => _samples[i] = (_draws.LastValue, _casters.LastValue, _triangles.LastValue);
+
+            internal void AppendCsv(StringBuilder sb, int i)
+            {
+                var sample = _samples[i];
+                sb.Append(',').Append(sample.draws).Append(',').Append(sample.casters).Append(',').Append(sample.triangles);
+            }
+
+            /// <summary>Release frame counters.</summary>
+            /// <remarks>Pre: constructed. Post: recording stopped. Side effects: releases profiler handles.</remarks>
+            public void Dispose()
+            {
+                _draws.Dispose();
+                _casters.Dispose();
+                _triangles.Dispose();
+            }
         }
 #endif
 

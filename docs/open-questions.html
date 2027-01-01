@@ -106,6 +106,16 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-P7-SHADOW">
+  <header><a class="id" href="#VP-P7-SHADOW">VP-P7-SHADOW</a><span class="tag">森林陰影與體積光</span></header>
+  <p><a href="../Logs/ShadowAB/FinalProof/compare.html">17 組同幀原圖對照</a> · 請檢查樹根接地、草叢受光、風中光斑與晨霧光束。每組左側是原版，右側是優化版。</p>
+  <div class="shots">
+    <a href="../Logs/ShadowAB/FinalProof/old-v16-soft-roots.png"><img loading="lazy" src="../Logs/ShadowAB/FinalProof/old-v16-soft-roots.png" alt="樹根軟陰影原版">樹根原版</a>
+    <a href="../Logs/ShadowAB/FinalProof/v16-soft-roots.png"><img loading="lazy" src="../Logs/ShadowAB/FinalProof/v16-soft-roots.png" alt="樹根軟陰影優化版">樹根優化版</a>
+    <a href="../Logs/ShadowAB/FinalProof/old-v18-dawn-pc.png"><img loading="lazy" src="../Logs/ShadowAB/FinalProof/old-v18-dawn-pc.png" alt="晨霧光束原版">晨霧原版</a>
+    <a href="../Logs/ShadowAB/FinalProof/v18-dawn-pc.png"><img loading="lazy" src="../Logs/ShadowAB/FinalProof/v18-dawn-pc.png" alt="晨霧光束優化版">晨霧優化版</a>
+  </div>
+</article>
 <article id="VP-AG01-HARMONY">
   <header><a class="id" href="#VP-AG01-HARMONY">VP-AG01-HARMONY</a><span class="tag">植被地質調色協調與最大輕量化</span></header>
   <p>修正模組岩石紫紅偏色與樹冠向陽過曝，改由星球主題、岩層配色、年齡與健康度統一驅動；移除岩石全部 UV、將樹幹/作物風權重收斂至 <code>TEXCOORD_0</code>，非葉片材質停用 <code>_COSMI_LEAF_CLIP</code> / <code>AlphaToMask</code> 恢復 Early-Z 陰影。34 檔 GLB 壓至 1,683,176 B（較原版 −41.1%）、62 網格記憶體 5,517,504 B（−20.2%），種子 42 實景降至 807 draws / 1,799,257 tris / p95 3.881 ms。</p>
@@ -965,6 +975,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-P7-SHADOW':[
+    R('verdict','陰影與體積光',['外觀一致','需調整']),
+    T('picks','差異位置','請註明場景與畫面位置'),
+  ],
   'VP-AG01-HARMONY':[
     R('verdict','植被地質協調與輕量化',['外觀協調','需調整']),
     T('picks','差異位置','請註明星球、樹種或岩型與視覺問題'),

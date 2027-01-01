@@ -212,6 +212,26 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(deck.msaaSampleCount, Is.EqualTo(1));
         }
 
+        [TestCase("ToonTerrain", "DepthOnly")]
+        [TestCase("ToonOutlined", "Outline")]
+        public void Opaque_toon_materials_keep_their_shadow_and_auxiliary_passes(string name, string auxiliary)
+        {
+            var shader = UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>(
+                $"Assets/_Project/Art/Shaders/{name}.shader");
+            Assert.That(shader, Is.Not.Null);
+            Assert.That(UnityEditor.ShaderUtil.ShaderHasError(shader), Is.False);
+            var material = new Material(shader);
+            try
+            {
+                foreach (string pass in new[] { "ToonForward", "ShadowCaster", auxiliary })
+                    Assert.That(material.FindPass(pass), Is.GreaterThanOrEqualTo(0), pass);
+            }
+            finally
+            {
+                Object.DestroyImmediate(material);
+            }
+        }
+
         [Test]
         public void Outlined_and_road_shaders_expose_p1_20_properties_and_passes()
         {

@@ -58,7 +58,7 @@ Shader "Cosmimera/ToonGrass"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_vertex _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "CosmiBiome.hlsl"
@@ -75,7 +75,7 @@ Shader "Cosmimera/ToonGrass"
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
-                float3 rootWS : TEXCOORD1;
+                nointerpolation half rootShadow : TEXCOORD1;
                 float4 upAndCloud : TEXCOORD2; // xyz = up, w = cloudLight
                 half3 albedo : TEXCOORD3;
                 half3 sh : TEXCOORD4;
@@ -319,7 +319,9 @@ Shader "Cosmimera/ToonGrass"
                 // V15: Subtle cool-root / warm-tip value split for readable swards across overcast & backlit angles.
                 albedo *= lerp(half3(0.95, 0.99, 1.04), half3(1.04, 1.02, 0.95), h * (1.0 - snowCover));
                 o.positionWS = ws;
-                o.rootWS = root;
+                // Every vertex in a clump shares the same root and radial up. Keep the
+                // full URP filter at blade height without repeating it per covered pixel.
+                o.rootShadow = GetMainLight(TransformWorldToShadowCoord(root + up * 0.25)).shadowAttenuation;
                 o.positionCS = TransformWorldToHClip(ws);
                 o.upAndCloud = float4(up, CosmiCloudLight(root));
                 o.albedo = albedo;
@@ -332,9 +334,8 @@ Shader "Cosmimera/ToonGrass"
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 up = i.upAndCloud.xyz;
-                // Shadow lookup from blade height, not the buried root (which the ground itself would shadow).
-                Light light = GetMainLight(TransformWorldToShadowCoord(i.rootWS + up * 0.25));
-                float shadowAtten = light.shadowAttenuation;
+                Light light = GetMainLight();
+                float shadowAtten = i.rootShadow;
                 // V16: Share terrain's shadow-aware contact fusion so grass bases and forest floor never double-crush.
                 half3 albedo = CosmiFloorShadowBlend(i.albedo, i.floorMask.xy, shadowAtten);
                 float lambert = saturate(dot(up, light.direction));
@@ -355,7 +356,7 @@ Shader "Cosmimera/ToonGrass"
                 // V17: Wind-synced canopy dappled light on grass & ferns under trees.
                 if (i.floorMask.y > 0.08)
                 {
-                    float dapple = CosmiCanopyDapple(i.positionWS, up, light.direction, i.floorMask.xy, i.upAndCloud.w, light.shadowAttenuation);
+                    float dapple = CosmiCanopyDapple(i.positionWS, up, light.direction, i.floorMask.xy, i.upAndCloud.w, i.rootShadow);
                     lit = CosmiCanopyLight(lit, albedo, light.color, dapple);
                 }
 

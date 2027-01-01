@@ -6,6 +6,7 @@
 |---|---|---|---|
 | P7-01 | Profiling & presets (`RuntimePerformanceMonitor`, PC 60 / Deck 40 / Low 30). Local PC 1080p probe: verdant med 11.82 ms (p95 18.32 ms, 2044 batches), ocean med 10.03 ms (p95 16.09 ms, 1384 batches). Pending: Steam Deck measurement | Min PC 60 fps; Deck 800p 30–40 fps; no GC spikes | 🟦 |
 | P7-01a | Parallel planet load gen (`SettlementPlanner` v11+, `LandformSynth.GenerateAll`) | Major R=1280 load speedup; bit-identical synth; green tests | ✅ |
+| P7-01b | Shadow rendering and submission on PC ([visual comparison](../open-questions.html#VP-P7-SHADOW)) | Compare standalone 1080p CPU, GPU, draw calls, FPS and P95 on four routes with unchanged shadow settings | ✅ |
 | P7-07 | Steam Deck Verified checks (`SteamDeckCompliance`, 14 px text, accessibility). Pending: hardware verification | Passes Valve Deck compatibility checklist | 🟦 |
 | P7-02 | Beginner Quest ([beginner-quest.md](../design/beginner-quest.md), P7-02a–i) | New player grasps summon & switch within 10 min | 🟨 |
 | P7-02a | Onboarding save & 0–8 state machine (lobby lock, legacy migration) | New saves enter quest; old saves go to lobby; migration tested | 🟨 |
