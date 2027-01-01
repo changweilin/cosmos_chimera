@@ -192,7 +192,14 @@ namespace Cosmimera.Bootstrap.Demo
             var db = (GameDatabase)_assets[0];
             string grassPlanet = System.Environment.GetEnvironmentVariable("COSMI_GRASSLAND_PLANET");
             bool grassland = !string.IsNullOrEmpty(grassPlanet);
-            string planetId = grassland ? grassPlanet : "verdant_planet";
+            string bedrock = System.Environment.GetEnvironmentVariable("COSMI_BEDROCK");
+            string planetId = bedrock switch
+            {
+                "Shelf" => "twilight_planet",
+                "Range" => "storm_planet",
+                null => grassland ? grassPlanet : "verdant_planet",
+                _ => throw new System.ArgumentException("COSMI_BEDROCK must be Shelf or Range")
+            };
             var wild = new List<CreatureDef>();
             var party = new List<CreatureDef>();
             PlanetTypeDef type = null;
@@ -212,6 +219,8 @@ namespace Cosmimera.Bootstrap.Demo
             string mode = System.Environment.GetEnvironmentVariable("COSMI_INPUT");
             bool input = mode == "1" || mode == "manual";
             bool v42 = System.Environment.GetEnvironmentVariable("COSMI_V42") == "1";
+            if (bedrock != null && (grassland || input || v42))
+                throw new System.ArgumentException("Bedrock requires a dedicated camera route");
             if (grassland && (!input || v42))
                 throw new System.ArgumentException("COSMI_GRASSLAND_PLANET requires COSMI_INPUT=1 or manual without COSMI_V42");
 
@@ -233,7 +242,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             string kind = grassland ? "grassland" : "forest";
             int routeStamp = -1;
-            ulong routeSeed = 0;
+            ulong routeSeed = bedrock == "Shelf" ? 2UL : bedrock == "Range" ? 1UL : 0UL;
             float3 routeDir = default, routeRight = default;
             for (ulong s = 1; s <= 80 && routeSeed == 0; s++)
             {
@@ -258,7 +267,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
             ulong meadowSeed = 0;
             float3 meadowDir = default, meadowRight = default;
-            for (ulong s = 1; !input && s <= 60 && meadowSeed == 0; s++)
+            for (ulong s = 1; bedrock == null && !input && s <= 60 && meadowSeed == 0; s++)
             {
                 using PlanetTemplates t = TemplatePlanner.Build(config, s, type.TerrainTags, BossDraw.SizeFor(Stage));
                 for (int i = 0; i < t.View.Count && meadowSeed == 0; i++)
@@ -278,7 +287,7 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
             }
-            (string name, ulong seed, Season season, float3 dir, float3 right, bool storm, bool glide)[] routes =
+            (string name, ulong seed, Season? season, float3 dir, float3 right, bool storm, bool glide)[] routes =
             {
                 ("dense_forest", routeSeed, Season.Summer, routeDir, routeRight, false, false),
                 ("flower_meadow", meadowSeed, Season.Spring, meadowDir, meadowRight, false, false),
@@ -286,13 +295,16 @@ namespace Cosmimera.Bootstrap.Demo
                 ("storm_run", routeSeed, Season.Autumn, routeDir, routeRight, true, false),
                 ("high_altitude_glide", routeSeed, Season.Summer, routeDir, routeRight, false, true),
             };
-            if (routeSeed == 0 || (!input && meadowSeed == 0))
+            if (bedrock != null)
+                routes = new[] { (bedrock, routeSeed, Seasons.ForPlanet(routeSeed, planetId), float3.zero, float3.zero, false, false) };
+            if (routeSeed == 0 || (bedrock == null && !input && meadowSeed == 0))
                 throw new System.InvalidOperationException($"Missing benchmark biome for {planetId} ({kind})");
             int weatherPeriod = cycles >= 4 && cycles % 4 == 0 ? 480 : 120;
             int clearing = weatherPeriod == 480 ? 220 : 72;
             var csv = new StringBuilder(FrameCsvHeader);
-            foreach (var route in routes)
+            foreach (var planned in routes)
             {
+                var route = planned;
                 if (input && route.name != "storm_run") continue;
                 if (cycles > 1 && route.name == "flower_meadow") continue;
                 var session = new GameObject($"RunV40_{preset}_{route.name}").AddComponent<RunSession>();
@@ -321,6 +333,13 @@ namespace Cosmimera.Bootstrap.Demo
                 session.ApplyPerformancePreset(preset);
                 if (!input) session.SuspendCameraForTests();
 
+                Transform rock = null;
+                if (bedrock != null)
+                {
+                    rock = FindFirstObjectByType<PlanetTerrain>().transform.Find("Bedrock_" + bedrock);
+                    if (!rock) throw new System.InvalidOperationException("Missing " + bedrock);
+                    route.dir = math.normalize((float3)(rock.position - rock.forward * 14f));
+                }
                 float3 cur = session.DirectionForTests(session.PlayerPositionForTests);
                 for (int h = 0; h < 8 && math.dot(cur, route.dir) < 0.9999f; h++)
                 {
@@ -338,6 +357,12 @@ namespace Cosmimera.Bootstrap.Demo
                     yield return new WaitForFixedUpdate();
                 }
 
+                if (bedrock != null)
+                {
+                    yield return MeasureBedrock(session, rock, bedrock, samples);
+                    Application.Quit();
+                    yield break;
+                }
                 // Staged cross-planet jumps otherwise leave companions fighting at the landing site.
                 if (grassland)
                 {
@@ -822,6 +847,50 @@ namespace Cosmimera.Bootstrap.Demo
             public void Dispose() { }
         }
 #endif
+
+        private static IEnumerator MeasureBedrock(RunSession session, Transform rock, string kind, int count)
+        {
+            float3 centre = rock.position, forward = rock.forward;
+            bool near = kind == "Shelf";
+            float3 up = math.normalize(near ? centre : centre - forward * 14f);
+            float3 right = math.cross(up, forward);
+            if (near) session.PlaceCharacterForTests(math.normalize(centre + right * 3f - forward * 9f), 8f);
+            float3 eye = near ? centre + right * 13f - forward * 12f + up * 6f
+                : centre - forward * 78f + up * 12f + right * 21f;
+            float3 look = near ? centre + right * 4f - forward * 4f + up * 8f
+                : centre + up * 11.7f + right * 8f;
+            var camera = session.StormCameraForTests;
+            camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye, up));
+            session.SyncSkyForTests();
+            var timing = new FrameTiming[1];
+            var frames = new FrameTiming[count];
+            float deadline = Time.realtimeSinceStartup + 60f;
+            for (int i = 0; i < 180 || !session.TerrainSettledForTests; i++)
+            {
+                if (Time.realtimeSinceStartup > deadline) throw new System.TimeoutException("Bedrock warmup");
+                FrameTimingManager.CaptureFrameTimings();
+                yield return null;
+            }
+            int valid = 0;
+            for (int i = 0; i < count * 2 && valid < count; i++)
+            {
+                FrameTimingManager.CaptureFrameTimings();
+                yield return null;
+                if (FrameTimingManager.GetLatestTimings(1, timing) == 0 || !(timing[0].gpuFrameTime > 0)) continue;
+                if (valid > 0 && timing[0].frameStartTimestamp <= frames[valid - 1].frameStartTimestamp) continue;
+                frames[valid++] = timing[0];
+            }
+            bool visible = rock.GetComponent<MeshRenderer>().isVisible;
+            float drift = math.distance(eye, camera.transform.position);
+            if (valid != count || session.ProbeEnded || !camera.enabled || !visible || drift > 0.01f)
+                throw new System.InvalidOperationException($"{kind} GPU {valid}/{count}, ended={session.ProbeEnded}, visible={visible}, drift={drift}");
+            var csv = new StringBuilder("timestamp,gpuMs,cpuMs\n");
+            foreach (var f in frames)
+                csv.AppendLine(System.FormattableString.Invariant($"{f.frameStartTimestamp},{f.gpuFrameTime:F6},{f.cpuFrameTime:F6}"));
+            File.WriteAllText(kind + ".csv", csv.ToString());
+            session.CapturePoseForTests(kind + ".png", eye, look, up);
+            Debug.Log($"Completed {kind} v{SceneryMeshes.FormationGeneratorVersion} {valid} GPU frames");
+        }
 
         private static IEnumerator Drive(RunSession session, Animator animator, int count, bool manual, Vector3 heading, int grassStamp)
         {

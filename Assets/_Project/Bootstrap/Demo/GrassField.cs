@@ -1071,7 +1071,7 @@ namespace Cosmimera.Bootstrap.Demo
                 float2 patch = (i / 5) switch
                 {
                     0 => new float2(5.9f, -4.3f),
-                    1 => new float2(2.3f, -5.65f),
+                    1 => new float2(1.7f, -5.1f),
                     2 => new float2(-3.1f, -6.1f),
                     _ => new float2(5.4f, 4.5f),
                 };
@@ -1079,14 +1079,15 @@ namespace Cosmimera.Bootstrap.Demo
                 Vector4 centre = contacts.GetRow(colony);
                 bool first = centre.w == 0f;
                 if (!first) patch = new float2(centre.x, centre.z);
-                float x = patch.x + (rng.NextFloat() - 0.5f) * 1.1f;
-                float z = patch.y + (rng.NextFloat() - 0.5f) * 0.65f;
+                float x = patch.x + (rng.NextFloat() - 0.5f) * (first ? 1.1f : 0.46f);
+                float z = patch.y + (rng.NextFloat() - 0.5f) * (first ? 0.65f : 0.38f);
                 if (!first)
                 {
                     // Fan out along the seam. The last pair reaches towards the open rim.
                     int slot = i % 5;
-                    x += (slot % 2 == 0 ? 1f : -1f) * (slot < 3 ? 0.46f : 0.27f);
-                    z += math.sign(patch.y) * (slot < 3 ? -0.09f : 0.34f);
+                    float along = (slot % 2 == 0 ? 1f : -1f) * (slot < 3 ? 0.54f : 0.31f);
+                    x += along;
+                    z += math.sign(patch.y) * (slot < 3 ? -0.09f : 0.39f) + along * (centre.x * 0.047f);
                 }
                 var ray = new Ray(frame.TransformPoint(x, 16f, z), -frame.up);
                 if (!rock.Raycast(ray, out RaycastHit hit, 12f * scale)) continue;
@@ -1116,11 +1117,15 @@ namespace Cosmimera.Bootstrap.Demo
                     _ => Cover.Rosette,
                 };
                 float size = (1.65f + rng.NextFloat() * 0.69f) * scale * (sheltered ? 1.18f : 1f);
-                if (first) size *= 1.57f;
+                if (first) size *= sheltered ? 1.48f : 1.28f;
                 else if (species == Cover.ShadeBush) size *= 0.72f;
                 else if (species == Cover.Rosette) size *= 0.63f;
                 float yaw = rng.NextFloat() * 360f;
-                _shelfPlants.Add((species, Place(dir, altitude, yaw, size, slope)));
+                var plant = Place(dir, altitude, yaw, size, slope);
+                // Exposed crowns spread close to the stone. Keep root shear and wind axes intact.
+                float crown = sheltered ? 1.08f : math.lerp(0.65f, 0.91f, math.smoothstep(0.78f, 1f, facing));
+                plant.SetColumn(1, plant.GetColumn(1) * crown);
+                _shelfPlants.Add((species, plant));
                 if (first || sheltered || i % 5 == 4)
                 {
                     bool moss = first || sheltered;

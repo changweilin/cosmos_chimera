@@ -106,6 +106,16 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-TERRAIN-85">
+  <header><a class="id" href="#VP-TERRAIN-85">VP-TERRAIN-85</a><span class="tag">風化岩緣、植群疏密與侵蝕山稜</span></header>
+  <p>左為第 84 輪，右為第 85 輪。相同種子和機位，風與粒子未同步。請看崖緣轉折與亮暗交界、植株是否貼合岩面，以及遠山是否還有平切的峰頂。<a href="roadmap/terrain-85/README.md">Player GPU 測試紀錄</a></p>
+  <div class="shots">
+    <a href="roadmap/terrain-85/shelf.jpg"><img loading="lazy" src="roadmap/terrain-85/shelf.jpg" alt="晨昏星風化岩緣">1．風化岩緣</a>
+    <a href="roadmap/terrain-85/plants.jpg"><img loading="lazy" src="roadmap/terrain-85/plants.jpg" alt="晨昏星岩縫植群">2．岩縫植群</a>
+    <a href="roadmap/terrain-85/talus.jpg"><img loading="lazy" src="roadmap/terrain-85/talus.jpg" alt="晨昏星坡腳岩面">3．坡腳岩面</a>
+    <a href="roadmap/terrain-85/range.jpg"><img loading="lazy" src="roadmap/terrain-85/range.jpg" alt="風暴星侵蝕山稜">4．遠景山稜</a>
+  </div>
+</article>
 <article id="VP-TERRAIN-84">
   <header><a class="id" href="#VP-TERRAIN-84">VP-TERRAIN-84</a><span class="tag">岩階缺口、岩縫植群與山脊沖蝕溝</span></header>
   <p>左為第 83 輪，右為第 84 輪。相同種子與機位，風和粒子未同步。請看懸岩邊緣與崖腳有沒有突兀的三角亮面、蕨叢下方能否看清低矮植株，以及遠山的溝谷和鞍部是否清楚。</p>
@@ -913,6 +923,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-TERRAIN-85':[
+    R('verdict','風化岩緣、植群與山稜',['保留第 85 輪','需調整','偏好第 84 輪']),
+    T('picks','圖號與原因','例：圖 3 岩塊轉折過圓'),
+  ],
   'VP-TERRAIN-84':[
     R('verdict','岩階、植群和山脊',['保留第 84 輪','需調整','偏好第 83 輪']),
     T('picks','圖號與原因','例：圖 1 懸岩下緣還有尖銳的三角亮面'),

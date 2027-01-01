@@ -436,6 +436,8 @@ Shader "Cosmimera/ToonScenery"
                         (wet * (glint * 0.48 + fresnel * fresnel * shelf * 0.16) + sparkle * half3(0.48, 0.72, 1.0));
                 }
                 float rim = smoothstep(0.62, 0.78, fresnel) * saturate(dot(n, light.direction) + 0.3);
+                // A broad, unbroken sky reflection reads as a white facet on weathered lips.
+                if (_StoneFinish == 9) rim *= (0.12 + 0.23 * patch) * light.shadowAttenuation;
                 // Broad proxy faces would otherwise turn the sky rim into a white cap.
                 if (_FarFade.y > 0.0 && i.color.a < 0.5) rim *= 0.22;
                 lit += _CosmiSkyHorizon.rgb * (rim * 0.18 * CosmiRimGain() * _CosmiSkyHorizon.a);

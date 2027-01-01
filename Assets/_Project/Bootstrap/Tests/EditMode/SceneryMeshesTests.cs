@@ -70,6 +70,7 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(mesh.subMeshCount, Is.EqualTo(1));
                 int[] indices = mesh.triangles;
                 Assert.That(indices.Length / 3, Is.LessThanOrEqualTo(budget), kind.ToString());
+                Assert.That(mesh.vertexCount, Is.LessThan(indices.Length / 3), $"{kind} lost shared contour vertices");
                 Vector3[] v = mesh.vertices;
                 Vector3[] normals = mesh.normals;
                 int flatFaces = 0;
@@ -730,8 +731,8 @@ namespace Cosmimera.Bootstrap.Tests
             Debug.Log(sb.ToString());
             Assert.That(totalBuild, Is.EqualTo(0xA70F4DC54FC2F819ul), "SceneryMeshes.Build digest must remain bit-identical");
             Assert.That(totalBare, Is.EqualTo(0xE3E2A13D4D89F84Eul), "SceneryMeshes.BuildBare digest must remain bit-identical");
-            Assert.That(SceneryMeshes.FormationGeneratorVersion, Is.EqualTo(4));
-            Assert.That(totalForm, Is.EqualTo(0xB7ABD2407C84C16Ful), "Weathered formation v4 digest must remain bit-identical");
+            Assert.That(SceneryMeshes.FormationGeneratorVersion, Is.EqualTo(5));
+            Assert.That(totalForm, Is.EqualTo(0x2A1A6EBD4C54CDCCul), "Weathered formation v5 digest must remain bit-identical");
         }
     }
 }

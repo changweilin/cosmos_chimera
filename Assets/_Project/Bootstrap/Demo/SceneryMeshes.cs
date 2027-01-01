@@ -2181,7 +2181,7 @@ namespace Cosmimera.Bootstrap.Demo
         // ---- rocks ---------------------------------------------------------------------------------------------
 
         internal enum Formation { Arch, Shelf, Range }
-        internal const int FormationGeneratorVersion = 4;
+        internal const int FormationGeneratorVersion = 5;
 
         // Bake the same vertical wash through separate courses. Sample once per source
         // vertex, before flat shading duplicates the corners.
@@ -2196,7 +2196,8 @@ namespace Cosmimera.Bootstrap.Demo
         // Closed courses share their chipped outline from the recessed soffit to the weathered cap.
         private static void ShelfCourse(MeshData data, float3 centre, float3 radius, float dip, ref Pcg32 rng)
         {
-            const int sides = 16, levels = 6;
+            // Spend one vertical band on extra perimeter samples instead.
+            const int sides = 19, levels = 5;
             var part = new Part();
             float turn = Signed(ref rng) * 0.24f;
             for (int i = 0; i < sides; i++)
@@ -2206,18 +2207,31 @@ namespace Cosmimera.Bootstrap.Demo
                 float chip = Signed(ref rng) * 0.21f;
                 float recess = rng.NextFloat() * 0.14f;
                 // A joint cuts through successive beds, widening at the exposed lip.
-                float joint = math.smoothstep(0.68f, 1f, math.cos(5f * a + centre.y * 0.19f));
+                float wash = noise.snoise(new float3((centre.xz + rim) * 0.32f, centre.y * 0.07f));
+                float joint = math.smoothstep(0.48f, 1f, math.cos(4f * a + wash * 1.8f + centre.y * 0.19f));
                 for (int level = 0; level < levels; level++)
                 {
-                    float reach = level switch { 0 => 0.69f, 1 => 0.93f, 2 => 0.91f - recess, 3 => 1f, 4 => 0.97f, _ => 0.86f };
-                    float h = level switch { 0 => -1f, 1 => -0.52f, 2 => -0.19f, 3 => 0.10f, 4 => 0.65f, _ => 1f };
+                    float reach = level switch { 0 => 0.68f, 1 => 0.94f, 2 => 0.92f - recess, 3 => 1f, _ => 0.82f };
+                    float h = level switch { 0 => -1f, 1 => -0.52f, 2 => -0.12f, 3 => 0.40f, _ => 1f };
                     float2 p = rim * (reach + Signed(ref rng) * 0.045f);
                     p *= 1f - joint * (0.12f + 0.16f * math.smoothstep(-1f, 0.4f, h));
-                    float y = (h + chip - joint * 0.22f) * radius.y + dip * p.x;
+                    float y = (h + chip + wash * 0.17f - joint * 0.26f) * radius.y + dip * p.x;
                     float tone = level == 2 ? 0.58f : 0.82f + h * 0.18f;
                     tone *= 1f - joint * 0.23f;
                     float3 point = centre + new float3(p.x, y, p.y);
                     part.Add(point, WeatheredStone(point, tone), float2.zero);
+                }
+            }
+            // Round isolated spikes along each contour without filling the recessed strata.
+            for (int j = 0; j < levels; j++)
+            {
+                float3 first = part.P[j], previous = part.P[(sides - 1) * levels + j];
+                for (int i = 0; i < sides; i++)
+                {
+                    int k = i * levels + j;
+                    float3 current = part.P[k], next = i + 1 == sides ? first : part.P[k + levels];
+                    part.P[k] = current + (previous + next - 2f * current) * 0.18f;
+                    previous = current;
                 }
             }
             int bottom = part.Add(centre - new float3(0, radius.y, 0), Tint(0.58f, 1f), float2.zero);
@@ -2233,7 +2247,7 @@ namespace Cosmimera.Bootstrap.Demo
                     part.Tri(b + j, b + j + 1, a + j + 1, centre);
                 }
             }
-            data.EmitFaceted(part, 0, 0.04f, s_archFinish, weathered: true);
+            data.EmitSmooth(part, 0, s_archFinish, weathered: true);
         }
 
         // A buried keel and a chipped crown straddle the actual cap triangle, even on tilted beds.
@@ -2346,7 +2360,7 @@ namespace Cosmimera.Bootstrap.Demo
                 DepositChip(part, start + 2, 0.24f + pitch * 0.37f, size * wear);
                 if (offset <= 0f) DepositChip(part, start + 2, 0.51f, size * 0.46f);
             }
-            data.EmitFaceted(part, 0, 0.04f, s_archFinish, weathered: true);
+            data.EmitSmooth(part, 0, s_archFinish, weathered: true);
         }
 
         internal static Mesh BuildFormation(Formation kind, ulong seed, Func<float, float, float> ground = null,
@@ -2653,10 +2667,11 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     // Broad winding gullies divide the shoulders and flare into spurs at the foot.
                     float azimuth = math.atan2(d.z, d.x) * flutes + offset.x;
-                    float channel = math.smoothstep(0.12f, 1f, math.cos(azimuth + d.y * 1.8f));
+                    float warp = noise.snoise(d * new float3(1.8f, 0.85f, 1.8f) + offset);
+                    float channel = math.smoothstep(0.08f, 1f, math.cos(azimuth + d.y * 1.8f + warp * 1.35f));
                     float exposure = math.smoothstep(-0.58f, 0.12f, d.y) * math.saturate(math.lengthsq(d.xz) * 6f);
-                    swell *= 1f - 0.33f * channel * exposure;
-                    d.xz *= 1.12f - 0.42f * math.smoothstep(-0.24f, 0.94f, d.y);
+                    swell *= 1f - 0.28f * channel * exposure;
+                    d.xz *= 1.24f - 0.57f * math.smoothstep(-0.24f, 0.94f, d.y);
                 }
                 else if (flutes > 0)
                 {
@@ -2693,7 +2708,12 @@ namespace Cosmimera.Bootstrap.Demo
                     if (over > 0f)
                     {
                         // On elongated formations orthogonal projection folds steep faces over adjacent beds.
-                        if (radialCuts) local[i] *= keep / (keep + over);
+                        if (radialCuts)
+                        {
+                            // Retain some of the original crest instead of cutting a perfectly planar summit.
+                            float cut = flutes > 0 ? 0.64f : 0.88f;
+                            local[i] *= 1f - cut * over / (keep + over);
+                        }
                         else local[i] -= dir * over;
                     }
                 }
@@ -2729,7 +2749,8 @@ namespace Cosmimera.Bootstrap.Demo
                 if (!radialCuts) part.FaceTone.Add(0.97f + variation * 0.06f);
             }
 
-            data.EmitFaceted(part, 0, radialCuts ? 0.04f : FacetCos, s_rockFinish, weathered: radialCuts);
+            if (radialCuts) data.EmitSmooth(part, 0, s_rockFinish, weathered: true);
+            else data.EmitFaceted(part, 0, FacetCos, s_rockFinish);
         }
 
         // ---- crystals ------------------------------------------------------------------------------------------
@@ -3583,7 +3604,7 @@ namespace Cosmimera.Bootstrap.Demo
             private static float3[] s_smoothNormals = Array.Empty<float3>();
 
             // Shared vertices, area-weighted normals: one continuous surface.
-            public void EmitSmooth(Part part, int subMesh, Finish finish)
+            public void EmitSmooth(Part part, int subMesh, Finish finish, bool weathered = false)
             {
                 int vertices = part.P.Count;
                 float3[] normals = Scratch(ref s_smoothNormals, vertices);
@@ -3599,6 +3620,8 @@ namespace Cosmimera.Bootstrap.Demo
                     int i2 = tList[t + 2];
                     float3 p0 = pList[i0];
                     float3 n = math.cross(pList[i1] - p0, pList[i2] - p0);
+                    // Square-root area weighting limits the pull of wide caps on narrow bevels.
+                    if (weathered) n *= math.rsqrt(math.max(math.length(n), 1e-10f));
                     normals[i0] += n;
                     normals[i1] += n;
                     normals[i2] += n;
@@ -3763,7 +3786,7 @@ namespace Cosmimera.Bootstrap.Demo
                 if (_hasLeaf && _leaf.Capacity < capacity) _leaf.Capacity = capacity;
             }
 
-            public void EmitFaceted(Part part, int subMesh, float creaseCos, Finish finish, bool weathered = false)
+            public void EmitFaceted(Part part, int subMesh, float creaseCos, Finish finish)
             {
                 List<float3> pList = part.P;
                 List<Color> cList = part.C;
@@ -3833,12 +3856,9 @@ namespace Cosmimera.Bootstrap.Demo
                         for (int a = start[v]; a < aEnd; a++)
                         {
                             int other = aroundFaces[a];
-                            float alignment = math.dot(faceUnit[other], flat);
-                            if (alignment >= creaseCos)
+                            if (math.dot(faceUnit[other], flat) >= creaseCos)
                             {
-                                // Long cap triangles otherwise dominate the narrow bevels beside them.
-                                sum += weathered ? faceUnit[other] * math.smoothstep(creaseCos, 0.48f, alignment)
-                                    : faceNormals[other];
+                                sum += faceNormals[other];
                             }
 
                             // PA-05-01 (P1): Zero-runtime-cost convex ridge highlight (+5~8%) & concave crease AO (-10~15%).

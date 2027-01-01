@@ -5,14 +5,16 @@
 // Anchor beds in local metres so the seams continue around chipped corners.
 float ShelfFinish(inout half3 color, float3 p, float patch, float grain, float shelf, float concavity)
 {
-    float phase = p.y * 2.7 + p.x * 0.19 - p.z * 0.12 + patch * 0.62;
+    float runoff = patch + (grain - 0.5) * 0.16;
+    float phase = p.y * 2.7 + p.x * 0.19 - p.z * 0.12 + runoff * 0.78;
     float detail = 1.0 - smoothstep(0.055, 0.34, fwidth(phase));
     float seam = frac(phase) - 0.5;
     float split = 1.0 - smoothstep(0.015, 0.105, abs(seam));
     float lip = 1.0 - smoothstep(0.02, 0.09, abs(seam - 0.135));
     float wall = (1.0 - shelf) * smoothstep(0.35, 0.63, patch + (grain - 0.5) * 0.22);
     float pores = 1.0 - smoothstep(0.09, 0.27, grain);
-    float recess = detail * (wall * split + pores * 0.32);
+    float stain = (1.0 - shelf) * (1.0 - smoothstep(0.22, 0.50, runoff));
+    float recess = detail * (wall * split + pores * 0.32 + stain * 0.48);
     half3 fleck = half3(0.17, 0.13, 0.08) * smoothstep(0.72, 0.88, grain);
     color *= 1.0 + detail * (fleck + wall * lip * 0.18) - recess * half3(0.45, 0.41, 0.32);
     // The mesh bakes its darkest vertices into the recessed band under each lip.
