@@ -1373,7 +1373,7 @@ namespace Cosmimera.Bootstrap.Tests
             long started = s.NowMsForTests;
             Assert.That((long)lastRoll.GetValue(s), Is.EqualTo(started));
             WeatherProfile weather = service.ProfileAt(here, started);
-            Assert.That(weather.PlayerRollCooldownMultiplier, Is.GreaterThan(1f));
+            Assert.That(weather.PlayerRollCooldownMultiplier, Is.EqualTo(1f));
             var modifiers = (TeamUtilityModifiers)typeof(RunSession).GetField("_utilityModifiers", Private).GetValue(s);
             var terrainAt = (System.Func<float3, TerrainProfile>)typeof(RunSession).GetField("_terrainAt", Private).GetValue(s);
             float baseMove = terrainAt(here).MoveSpeedMultiplier * modifiers.MoveSpeedPermille / 1000f;
@@ -1386,12 +1386,12 @@ namespace Cosmimera.Bootstrap.Tests
             clock.SetValue(s, started + env.Balance.Player.RollCooldownMs - 50L);
             roll.SetValue(s, true);
             Step(s);
-            Assert.That((long)lastRoll.GetValue(s), Is.EqualTo(started), "the sunny cooldown is too short in a thunderstorm");
-            long cooldown = (long)System.Math.Ceiling(env.Balance.Player.RollCooldownMs * weather.PlayerRollCooldownMultiplier);
-            clock.SetValue(s, started + cooldown - 50L);
+            Assert.That((long)lastRoll.GetValue(s), Is.EqualTo(started), "base cooldown still active");
+            long cooldown = env.Balance.Player.RollCooldownMs;
+            clock.SetValue(s, started + cooldown);
             roll.SetValue(s, true);
             Step(s);
-            Assert.That((long)lastRoll.GetValue(s), Is.EqualTo(started + cooldown), "the weather-adjusted deadline permits a roll");
+            Assert.That((long)lastRoll.GetValue(s), Is.EqualTo(started + cooldown), "GD-02: weather does not extend roll cooldown");
         }
 
         // REQ: creature-ecology.md#晝夜活動性 — in a real session a wild leaves the map outside its active phase and comes

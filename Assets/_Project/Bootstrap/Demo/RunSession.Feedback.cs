@@ -169,6 +169,14 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _feedback.ShowMiss(targetPos, targetFwd, targetUp, targetRadius);
             }
+            else if (ev.Kind == EncounterEventKind.Graze)
+            {
+                _feedback.ShowGraze(targetPos, targetFwd, targetUp, targetRadius, ev.Amount);
+            }
+            else if (ev.Kind == EncounterEventKind.CounterStance)
+            {
+                _feedback.ShowCounterStance(targetPos, targetFwd, targetUp, targetRadius);
+            }
             else if (ev.Kind == EncounterEventKind.Hit)
             {
                 if (ev.TargetId == Encounter.PlayerCharacterId)

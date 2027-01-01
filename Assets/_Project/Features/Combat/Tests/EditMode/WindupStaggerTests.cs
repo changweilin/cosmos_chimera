@@ -113,7 +113,9 @@ namespace Cosmimera.Combat.Tests
             for (long t = Dt; t <= 3000; t += Dt)
             {
                 e.Tick(t, Dt, feet, Free, mine.Id);
-                bool resolved = Has(e, EncounterEventKind.Hit, mine.Id, wild.Id) || Has(e, EncounterEventKind.Miss, mine.Id, wild.Id);
+                bool resolved = Has(e, EncounterEventKind.Hit, mine.Id, wild.Id) ||
+                    Has(e, EncounterEventKind.Graze, mine.Id, wild.Id) ||
+                    Has(e, EncounterEventKind.Miss, mine.Id, wild.Id);
                 if (castAt < 0 && Has(e, EncounterEventKind.Cast, mine.Id))
                 {
                     castAt = t;

@@ -159,6 +159,25 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: defined. Side effects: none.</remarks>
         public WeaponAnimGroup AnimGroup { get; }
 
+        /// <summary>Returns true iff this weapon's range band matches <paramref name="rangeClass"/>.</summary>
+        /// <remarks>
+        /// REQ: docs/design/crafting.md#武器數值模型 (GD-02 soft synergy).
+        /// Pre: rangeClass defined. Post: true iff Melee weapon with Melee move, or Ranged weapon with Mid/Long move.
+        /// Side effects: none.
+        /// </remarks>
+        public bool MatchesRange(RangeClass rangeClass) =>
+            (Range == WeaponRange.Melee) == (rangeClass == RangeClass.Melee);
+
+        /// <summary>Returns true iff this weapon carries an explicit Yin/Yang polarity matching <paramref name="polarity"/>.</summary>
+        /// <remarks>
+        /// REQ: docs/design/crafting.md#武器數值模型 (GD-02 soft synergy: only explicit 3-star polarity weapons grant the polarity resonance bonus).
+        /// Pre: polarity defined. Post: true iff (Yin, Yin) or (Yang, Yang); false for Balanced.
+        /// Side effects: none.
+        /// </remarks>
+        public bool MatchesExplicitPolarity(Polarity polarity) =>
+            (Polarity == WeaponPolarity.Yin && polarity == GameData.Polarity.Yin) ||
+            (Polarity == WeaponPolarity.Yang && polarity == GameData.Polarity.Yang);
+
         /// <summary>
         /// Returns true iff this weapon matches <paramref name="rangeClass"/> and (when <paramref name="dealsDamage"/>)
         /// <paramref name="polarity"/>.
@@ -171,11 +190,9 @@ namespace Cosmimera.Combat
         /// </remarks>
         public bool MatchesMove(RangeClass rangeClass, bool dealsDamage, Polarity polarity)
         {
-            bool rangeMatch = (Range == WeaponRange.Melee) == (rangeClass == RangeClass.Melee);
-            if (!rangeMatch) return false;
+            if (!MatchesRange(rangeClass)) return false;
             if (!dealsDamage || Polarity == WeaponPolarity.Balanced) return true;
-            return (Polarity == WeaponPolarity.Yin && polarity == GameData.Polarity.Yin) ||
-                   (Polarity == WeaponPolarity.Yang && polarity == GameData.Polarity.Yang);
+            return MatchesExplicitPolarity(polarity);
         }
     }
 
@@ -200,6 +217,14 @@ namespace Cosmimera.Combat
     /// </remarks>
     public readonly struct WeaponLoadout
     {
+        /// <summary>Default resonance bonus when weapon range matches move range class, percent (GD-02).</summary>
+        /// <remarks>Pre: none. Post: constant 10. Side effects: none.</remarks>
+        public const int DefaultRangeSynergyDamagePercent = 10;
+
+        /// <summary>Default resonance bonus when explicit 3-star weapon polarity matches move polarity, percent (GD-02).</summary>
+        /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
+        public const int DefaultPolaritySynergyDamagePercent = 8;
+
         /// <summary>Creates a loadout of zero, one or two alternating hands.</summary>
         /// <remarks>
         /// Pre: handCount 0..2; second hand only when handCount == 2; 0 &lt;= powerBonusPercent &lt;= 500;
@@ -209,7 +234,8 @@ namespace Cosmimera.Combat
         public WeaponLoadout(int handCount, in WeaponProfile first, in WeaponProfile second, int powerBonusPercent,
             int speedBonusPercent, bool hasShield)
             : this(handCount, first, second, powerBonusPercent, speedBonusPercent, hasShield,
-                hasShield && handCount == 1 && first.AnimGroup == WeaponAnimGroup.Sword1H)
+                hasShield && handCount == 1 && first.AnimGroup == WeaponAnimGroup.Sword1H, ShieldTrait.None,
+                DefaultRangeSynergyDamagePercent, DefaultPolaritySynergyDamagePercent)
         {
         }
 
@@ -222,7 +248,7 @@ namespace Cosmimera.Combat
         public WeaponLoadout(int handCount, in WeaponProfile first, in WeaponProfile second, int powerBonusPercent,
             int speedBonusPercent, bool hasShield, bool canAttackWhileBlocking)
             : this(handCount, first, second, powerBonusPercent, speedBonusPercent, hasShield, canAttackWhileBlocking,
-                ShieldTrait.None)
+                ShieldTrait.None, DefaultRangeSynergyDamagePercent, DefaultPolaritySynergyDamagePercent)
         {
         }
 
@@ -233,9 +259,26 @@ namespace Cosmimera.Combat
         /// </remarks>
         public WeaponLoadout(int handCount, in WeaponProfile first, in WeaponProfile second, int powerBonusPercent,
             int speedBonusPercent, bool hasShield, bool canAttackWhileBlocking, ShieldTrait shieldTrait)
+            : this(handCount, first, second, powerBonusPercent, speedBonusPercent, hasShield, canAttackWhileBlocking,
+                shieldTrait, DefaultRangeSynergyDamagePercent, DefaultPolaritySynergyDamagePercent)
+        {
+        }
+
+        /// <summary>Creates a loadout whose shield carries a block mechanic and explicit soft-synergy bonuses (GD-02).</summary>
+        /// <remarks>
+        /// Pre: as the shield-trait constructor; rangeSynergyDamagePercent and polaritySynergyDamagePercent in 0..200.
+        /// Post: properties equal the arguments. Side effects: none.
+        /// </remarks>
+        public WeaponLoadout(int handCount, in WeaponProfile first, in WeaponProfile second, int powerBonusPercent,
+            int speedBonusPercent, bool hasShield, bool canAttackWhileBlocking, ShieldTrait shieldTrait,
+            int rangeSynergyDamagePercent, int polaritySynergyDamagePercent)
         {
             Contract.Requires(shieldTrait >= ShieldTrait.None && shieldTrait <= ShieldTrait.Planted, "undefined ShieldTrait");
             Contract.Requires(shieldTrait == ShieldTrait.None || hasShield, "a shield trait requires a shield");
+            Contract.Requires(rangeSynergyDamagePercent >= 0 && rangeSynergyDamagePercent <= 200,
+                "rangeSynergyDamagePercent must be 0..200");
+            Contract.Requires(polaritySynergyDamagePercent >= 0 && polaritySynergyDamagePercent <= 200,
+                "polaritySynergyDamagePercent must be 0..200");
             ShieldTrait = shieldTrait;
             Contract.Requires(handCount >= 0 && handCount <= 2, "handCount must be 0..2");
             Contract.Requires(powerBonusPercent >= 0 && powerBonusPercent <= 500, "powerBonusPercent must be 0..500");
@@ -249,7 +292,17 @@ namespace Cosmimera.Combat
             SpeedBonusPercent = speedBonusPercent;
             HasShield = hasShield;
             CanAttackWhileBlocking = canAttackWhileBlocking;
+            RangeSynergyDamagePercent = rangeSynergyDamagePercent;
+            PolaritySynergyDamagePercent = polaritySynergyDamagePercent;
         }
+
+        /// <summary>Resonance damage bonus when weapon range matches the cast move's range class, percent (GD-02).</summary>
+        /// <remarks>Pre: none. Post: 0..200. Side effects: none.</remarks>
+        public int RangeSynergyDamagePercent { get; }
+
+        /// <summary>Resonance damage bonus when explicit Yin/Yang weapon polarity matches a damaging move, percent (GD-02).</summary>
+        /// <remarks>Pre: none. Post: 0..200. Side effects: none.</remarks>
+        public int PolaritySynergyDamagePercent { get; }
 
         /// <summary>Number of weapons; two means casts alternate first/second.</summary>
         /// <remarks>Pre: none. Post: 0..2. Side effects: none.</remarks>
@@ -308,6 +361,36 @@ namespace Cosmimera.Combat
         public int PowerPermille(in WeaponProfile hand)
         {
             long p = ((long)hand.PowerPermille * (100 + PowerBonusPercent) + 50) / 100;
+            return p < 1 ? 1 : p > DamageModel.MaxWeaponPermille ? DamageModel.MaxWeaponPermille : (int)p;
+        }
+
+        /// <summary>Power multiplier of <paramref name="hand"/> with grip bonus and soft-synergy resonance, permille (GD-02).</summary>
+        /// <remarks>
+        /// Pre: hand constructed; rangeClass and polarity defined.
+        /// Post: 1..DamageModel.MaxWeaponPermille; multiplies <see cref="PowerPermille(in WeaponProfile)"/> by
+        ///       (100 + rangeBonus + polarityBonus) / 100 rounded half up.
+        /// Side effects: none.
+        /// </remarks>
+        public int PowerPermille(in WeaponProfile hand, RangeClass rangeClass, bool dealsDamage, Polarity polarity)
+        {
+            int baseWithGrip = PowerPermille(hand);
+            int synergyPercent = 0;
+            if (hand.MatchesRange(rangeClass))
+            {
+                synergyPercent += RangeSynergyDamagePercent;
+            }
+
+            if (dealsDamage && hand.MatchesExplicitPolarity(polarity))
+            {
+                synergyPercent += PolaritySynergyDamagePercent;
+            }
+
+            if (synergyPercent == 0)
+            {
+                return baseWithGrip;
+            }
+
+            long p = ((long)baseWithGrip * (100 + synergyPercent) + 50L) / 100L;
             return p < 1 ? 1 : p > DamageModel.MaxWeaponPermille ? DamageModel.MaxWeaponPermille : (int)p;
         }
 

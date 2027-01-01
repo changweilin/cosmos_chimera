@@ -335,18 +335,35 @@ namespace Cosmimera.Combat
         }
     }
 
-    /// <summary>Grip bonuses for held weapons (<c>Data/balance.json#equipment</c>). REQ: crafting.md#穿戴與數值 (values provisional).</summary>
+    /// <summary>Grip and soft-synergy bonuses for held weapons (<c>Data/balance.json#equipment</c>). REQ: crafting.md#穿戴與數值 (values provisional).</summary>
     /// <remarks>Pre: build through the constructor. Post: immutable. Side effects: none.</remarks>
     public sealed class GripTuning
     {
-        /// <summary>Creates validated grip bonuses.</summary>
-        /// <remarks>Pre: both 0..500. Post: properties equal the arguments. Side effects: none.</remarks>
-        public GripTuning(int twoHandedDamagePercent, int dualWieldSpeedPercent)
+        /// <summary>Default damage resonance bonus when weapon range matches move range class, percent (GD-02).</summary>
+        /// <remarks>Pre: none. Post: constant 10. Side effects: none.</remarks>
+        public const int DefaultRangeSynergyDamagePercent = 10;
+
+        /// <summary>Default damage resonance bonus when 3-star weapon polarity matches move polarity, percent (GD-02).</summary>
+        /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
+        public const int DefaultPolaritySynergyDamagePercent = 8;
+
+        /// <summary>Creates validated grip and weapon-synergy bonuses.</summary>
+        /// <remarks>
+        /// Pre: grip bonuses 0..500; synergy bonuses 0..200.
+        /// Post: properties equal the arguments. Side effects: none.
+        /// </remarks>
+        public GripTuning(int twoHandedDamagePercent, int dualWieldSpeedPercent,
+            int rangeSynergyDamagePercent = DefaultRangeSynergyDamagePercent,
+            int polaritySynergyDamagePercent = DefaultPolaritySynergyDamagePercent)
         {
             Contract.Requires(twoHandedDamagePercent >= 0 && twoHandedDamagePercent <= 500, "equipment.two_handed_damage_percent must be 0..500");
             Contract.Requires(dualWieldSpeedPercent >= 0 && dualWieldSpeedPercent <= 500, "equipment.dual_wield_speed_percent must be 0..500");
+            Contract.Requires(rangeSynergyDamagePercent >= 0 && rangeSynergyDamagePercent <= 200, "equipment.range_synergy_damage_percent must be 0..200");
+            Contract.Requires(polaritySynergyDamagePercent >= 0 && polaritySynergyDamagePercent <= 200, "equipment.polarity_synergy_damage_percent must be 0..200");
             TwoHandedDamagePercent = twoHandedDamagePercent;
             DualWieldSpeedPercent = dualWieldSpeedPercent;
+            RangeSynergyDamagePercent = rangeSynergyDamagePercent;
+            PolaritySynergyDamagePercent = polaritySynergyDamagePercent;
         }
 
         /// <summary>Damage bonus while holding a two-handed weapon.</summary>
@@ -356,6 +373,14 @@ namespace Cosmimera.Combat
         /// <summary>Attack-speed bonus while dual wielding.</summary>
         /// <remarks>Pre: none. Post: 0..500. Side effects: none.</remarks>
         public int DualWieldSpeedPercent { get; }
+
+        /// <summary>Resonance damage bonus when weapon range matches the cast move's range class, percent (GD-02).</summary>
+        /// <remarks>Pre: none. Post: 0..200. Side effects: none.</remarks>
+        public int RangeSynergyDamagePercent { get; }
+
+        /// <summary>Resonance damage bonus when an explicit Yin/Yang weapon matches a damaging move's polarity, percent (GD-02).</summary>
+        /// <remarks>Pre: none. Post: 0..200. Side effects: none.</remarks>
+        public int PolaritySynergyDamagePercent { get; }
     }
 
     /// <summary>
@@ -1411,7 +1436,8 @@ namespace Cosmimera.Combat
                 d.cd.min_permille, d.cd.half_stat, d.cd.floor_ms,
                 d.speed.base_mm_s, d.speed.gain_mm_s, d.speed.half_stat,
                 d.evasion.cap_permille, d.evasion.half_stat, d.hit.floor_permille,
-                d.hp.per_point, d.shared_base_stat, d.damage.ratio_min_permille, d.damage.ratio_max_permille);
+                d.hp.per_point, d.shared_base_stat, d.damage.ratio_min_permille, d.damage.ratio_max_permille,
+                d.hit.graze_damage_permille == -1 ? DerivedStatsCoefficients.DefaultGrazeDamagePermille : d.hit.graze_damage_permille);
             HitVolumeDto h = d.hit_volume;
             var hit = new HitVolumeDefaults(h.height_mm, h.front_width_mm, h.sweep_angle_deg, h.cone_angle_deg,
                 h.line_width_mm, h.arc_landing_radius_mm, h.field_radius_mm, h.target_cast_mid_mm, h.target_cast_long_mm);
@@ -1685,7 +1711,7 @@ namespace Cosmimera.Combat
         [Serializable] private sealed class CdDto { public int min_permille; public int half_stat; public int floor_ms; }
         [Serializable] private sealed class SpeedDto { public int base_mm_s; public int gain_mm_s; public int half_stat; }
         [Serializable] private sealed class EvasionDto { public int cap_permille; public int half_stat; }
-        [Serializable] private sealed class HitDto { public int floor_permille; }
+        [Serializable] private sealed class HitDto { public int floor_permille; public int graze_damage_permille = -1; }
         [Serializable] private sealed class TeamDto { public int switch_cooldown_ms; public int moveset_switch_cooldown_ms = 2000; }
         [Serializable] private sealed class FieldDto { public int tick_ms; }
         [Serializable] private sealed class EffectsDto { public int multiplier_min_percent; public int multiplier_max_percent; }
@@ -1781,13 +1807,19 @@ namespace Cosmimera.Combat
         private static GripTuning RequireGrips(EquipmentDto e)
         {
             Contract.Requires(e != null, "balance json is missing equipment");
-            return new GripTuning(e.two_handed_damage_percent, e.dual_wield_speed_percent);
+            return new GripTuning(
+                e.two_handed_damage_percent,
+                e.dual_wield_speed_percent,
+                e.range_synergy_damage_percent == -1 ? GripTuning.DefaultRangeSynergyDamagePercent : e.range_synergy_damage_percent,
+                e.polarity_synergy_damage_percent == -1 ? GripTuning.DefaultPolaritySynergyDamagePercent : e.polarity_synergy_damage_percent);
         }
 
         [Serializable] private sealed class EquipmentDto
         {
             public int two_handed_damage_percent;
             public int dual_wield_speed_percent;
+            public int range_synergy_damage_percent = -1;
+            public int polarity_synergy_damage_percent = -1;
         }
 
         [Serializable] private sealed class WeaponTraitsDto

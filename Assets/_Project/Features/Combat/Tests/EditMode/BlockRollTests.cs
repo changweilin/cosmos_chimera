@@ -116,13 +116,19 @@ namespace Cosmimera.Combat.Tests
         {
             Encounter e = Arena(40, 1000, 0, out EncounterUnit mine, out EncounterUnit wild, 7, blockReductionMod);
             if (shield) mine.Combatant.SetWeapons(new WeaponLoadout(0, default, default, 0, 0, true));
-            e.SetBlockHeld(mine.Id, hold, 0);
+            // Hold block from t = -300 so by the time the wild strikes (t >= 50) the press-to-parry window has elapsed.
+            if (hold)
+            {
+                e.SetBlockHeld(mine.Id, true, -300);
+            }
+
             for (long t = Dt; t <= 5000; t += Dt)
             {
                 e.Tick(t, Dt, Feet, Free, mine.Id);
                 int dmg = Amount(e, EncounterEventKind.Hit, wild.Id, mine.Id);
                 if (dmg < 0) continue;
                 Assert.That(Has(e, EncounterEventKind.Blocked, wild.Id, mine.Id), Is.EqualTo(hold));
+                Assert.That(Has(e, EncounterEventKind.PerfectBlock, wild.Id, mine.Id), Is.False);
                 return dmg;
             }
 
@@ -288,23 +294,22 @@ namespace Cosmimera.Combat.Tests
             Assert.Throws<ContractException>(() => e.SetSupportMode((SupportMode)4));
         }
 
-        // Holds block, waits for the wild's 300 ms windup to start, releases `releaseBeforeHitMs` before it lands.
-        private Encounter ReleaseBeforeHit(int releaseBeforeHitMs, out bool perfect, out bool blocked)
+        // Waits for the wild's 300 ms windup to start, then presses block `pressBeforeHitMs` before it lands (GD-02).
+        private Encounter PressBeforeHit(int pressBeforeHitMs, out bool perfect, out bool blocked)
         {
-            return ReleaseBeforeHit(releaseBeforeHitMs, out perfect, out blocked, out _, out _);
+            return PressBeforeHit(pressBeforeHitMs, out perfect, out blocked, out _, out _);
         }
 
-        private Encounter ReleaseBeforeHit(int releaseBeforeHitMs, out bool perfect, out bool blocked, out EncounterUnit mine,
+        private Encounter PressBeforeHit(int pressBeforeHitMs, out bool perfect, out bool blocked, out EncounterUnit mine,
             out EncounterUnit wild, int blockReductionMod = 0, ShieldTrait? shield = null, MoveShape wildShape = MoveShape.Front,
             int wildPower = 40)
         {
             Encounter e = Arena(wildPower, 2000, 300, out mine, out wild, 7, blockReductionMod, wildShape);
             if (shield.HasValue) mine.Combatant.SetWeapons(ShieldOnly(shield.Value));
-            e.SetBlockHeld(mine.Id, true, 0);
             long hitAt = -1;
             for (long t = Dt; t <= 8000; t += Dt)
             {
-                if (hitAt > 0 && t == hitAt - releaseBeforeHitMs) e.SetBlockHeld(mine.Id, false, t);
+                if (hitAt > 0 && t == hitAt - pressBeforeHitMs) e.SetBlockHeld(mine.Id, true, t);
                 e.Tick(t, Dt, Feet, Free, mine.Id);
                 if (hitAt < 0 && Has(e, EncounterEventKind.Cast, wild.Id)) hitAt = wild.WindupEndsAtMs;
                 if (!Has(e, EncounterEventKind.Hit, wild.Id, mine.Id)) continue;
@@ -320,17 +325,19 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
-        public void Releasing_within_the_window_is_a_perfect_block()
+        public void Pressing_within_the_window_is_a_perfect_block_with_zero_damage_and_zero_stance()
         {
-            ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out bool perfect, out bool blocked);
+            PressBeforeHit(150, out bool perfect, out bool blocked, out EncounterUnit mine, out _);
             Assert.That(perfect, Is.True);
-            Assert.That(blocked, Is.True, "Q-C59: the defender still takes a normal block");
+            Assert.That(blocked, Is.True);
+            Assert.That(mine.Combatant.Hp, Is.EqualTo(mine.Combatant.MaxHp), "GD-02: perfect block takes 0 damage");
+            Assert.That(mine.StanceGaugeMilli, Is.Zero, "GD-02: perfect block adds 0 stance");
         }
 
         [Test]
         public void A_perfect_block_reflects_damage_that_fills_the_attackers_stagger_gauge()
         {
-            Encounter e = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out bool perfect, out _, out EncounterUnit mine,
+            Encounter e = PressBeforeHit(150, out bool perfect, out _, out EncounterUnit mine,
                 out EncounterUnit wild);
             Assert.That(perfect, Is.True);
             int reflected = Amount(e, EncounterEventKind.Reflected, mine.Id, wild.Id);
@@ -338,7 +345,7 @@ namespace Cosmimera.Combat.Tests
             Assert.That(wild.Combatant.MaxHp - wild.Combatant.Hp, Is.EqualTo(reflected));
             Assert.That(wild.StaggerGaugeMilli, Is.EqualTo(reflected * 1000L));
             int taken = Amount(e, EncounterEventKind.Hit, wild.Id, mine.Id);
-            Assert.That(reflected, Is.LessThan(taken), "25 % of the move's damage, below the 65 % the blocker took");
+            Assert.That(taken, Is.Zero, "GD-02: perfect block negates all incoming damage");
         }
 
         [Test]
@@ -359,11 +366,11 @@ namespace Cosmimera.Combat.Tests
         [Test]
         public void Block_value_over_100_percent_raises_the_perfect_block_reflect()
         {
-            Encounter plain = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out _, out _, out EncounterUnit m0,
+            Encounter plain = PressBeforeHit(150, out _, out _, out EncounterUnit m0,
                 out EncounterUnit w0);
             int baseReflect = Amount(plain, EncounterEventKind.Reflected, m0.Id, w0.Id);
             // 35 % base + 90 points = 125 %: the extra 25 points double the 25 % reflect.
-            Encounter boosted = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out bool perfect, out _,
+            Encounter boosted = PressBeforeHit(150, out bool perfect, out _,
                 out EncounterUnit m1, out EncounterUnit w1, 90);
             Assert.That(perfect, Is.True);
             Assert.That(Amount(boosted, EncounterEventKind.Hit, w1.Id, m1.Id), Is.Zero);
@@ -373,27 +380,40 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
-        public void A_late_release_reflects_nothing()
+        public void An_early_press_outside_the_window_is_a_normal_block_with_no_reflect()
         {
-            Encounter e = ReleaseBeforeHit(_balance.Block.PerfectWindowMs + Dt, out _, out _, out EncounterUnit mine,
-                out EncounterUnit wild);
+            Encounter e = PressBeforeHit(_balance.Block.PerfectWindowMs + 20, out bool perfect, out bool blocked,
+                out EncounterUnit mine, out EncounterUnit wild);
+            Assert.That(perfect, Is.False);
+            Assert.That(blocked, Is.True);
             Assert.That(Has(e, EncounterEventKind.Reflected, mine.Id, wild.Id), Is.False);
             Assert.That(wild.Combatant.Hp, Is.EqualTo(wild.Combatant.MaxHp));
+            Assert.That(mine.StanceGaugeMilli, Is.GreaterThan(0L), "normal block accumulates stance");
         }
 
         [Test]
-        public void Releasing_too_early_takes_the_full_hit()
+        public void Pressing_after_the_hit_misses_the_block()
         {
-            ReleaseBeforeHit(_balance.Block.PerfectWindowMs + Dt, out bool perfect, out bool blocked);
-            Assert.That(perfect, Is.False);
-            Assert.That(blocked, Is.False);
+            Encounter e = Arena(40, 2000, 300, out EncounterUnit mine, out EncounterUnit wild);
+            long hitAt = -1;
+            for (long t = Dt; t <= 8000; t += Dt)
+            {
+                e.Tick(t, Dt, Feet, Free, mine.Id);
+                if (hitAt < 0 && Has(e, EncounterEventKind.Cast, wild.Id)) hitAt = wild.WindupEndsAtMs;
+                if (!Has(e, EncounterEventKind.Hit, wild.Id, mine.Id)) continue;
+                Assert.That(Has(e, EncounterEventKind.PerfectBlock, wild.Id, mine.Id), Is.False);
+                Assert.That(Has(e, EncounterEventKind.Blocked, wild.Id, mine.Id), Is.False);
+                return;
+            }
+
+            Assert.Fail("wild never hit");
         }
 
         [Test]
         public void A_full_stance_gauge_breaks_the_guard()
         {
             Encounter e = Arena(400, 500, 0, out EncounterUnit mine, out EncounterUnit wild);
-            e.SetBlockHeld(mine.Id, true, 0);
+            e.SetBlockHeld(mine.Id, true, -300);
             int capacity = _balance.Block.CapacityHp(mine.Combatant.MaxHp);
             for (long t = Dt; t <= 20000; t += Dt)
             {
@@ -425,7 +445,7 @@ namespace Cosmimera.Combat.Tests
         public void Stance_recovers_only_after_the_regen_delay_without_blocking()
         {
             Encounter e = Arena(40, 1000, 0, out EncounterUnit mine, out EncounterUnit wild);
-            e.SetBlockHeld(mine.Id, true, 0);
+            e.SetBlockHeld(mine.Id, true, -300);
             long t = Dt;
             for (; t <= 5000 && mine.StanceGauge == 0; t += Dt) e.Tick(t, Dt, Feet, Free, mine.Id);
             Assert.That(mine.StanceGauge, Is.GreaterThan(0));
@@ -645,7 +665,7 @@ namespace Cosmimera.Combat.Tests
             Encounter e = Arena(40, 1000, 0, out mine, out wild);
             mine.Combatant.SetWeapons(ShieldOnly(trait));
             e.SetDirectControl(true);
-            e.SetBlockHeld(mine.Id, true, 0);
+            e.SetBlockHeld(mine.Id, true, -300);
             for (long t = Dt; t <= 5000; t += Dt)
             {
                 e.SetDirectInput(float3.zero, facing, wild.Id);
@@ -675,9 +695,9 @@ namespace Cosmimera.Combat.Tests
         public void A_spiked_shield_adds_thorns_to_the_perfect_block_reflect()
         {
             // Use power 120 so thorns_percent is not truncated to 0 after SM-19 Fire element_damage_permille tuning (760).
-            Encounter plain = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out _, out _, out EncounterUnit m0,
+            Encounter plain = PressBeforeHit(150, out _, out _, out EncounterUnit m0,
                 out EncounterUnit w0, 0, ShieldTrait.None, MoveShape.Front, wildPower: 120);
-            Encounter spiked = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out bool perfect, out _, out EncounterUnit m1,
+            Encounter spiked = PressBeforeHit(150, out bool perfect, out _, out EncounterUnit m1,
                 out EncounterUnit w1, 0, ShieldTrait.Thorns, MoveShape.Front, wildPower: 120);
             Assert.That(perfect, Is.True);
             Assert.That(Amount(spiked, EncounterEventKind.Reflected, m1.Id, w1.Id),
@@ -687,9 +707,9 @@ namespace Cosmimera.Combat.Tests
         [Test]
         public void A_mirror_shield_returns_a_perfectly_blocked_projectile_in_full()
         {
-            Encounter plain = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out _, out _, out EncounterUnit m0,
+            Encounter plain = PressBeforeHit(150, out _, out _, out EncounterUnit m0,
                 out EncounterUnit w0, 0, ShieldTrait.None, MoveShape.Line);
-            Encounter mirror = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out bool perfect, out _, out EncounterUnit m1,
+            Encounter mirror = PressBeforeHit(150, out bool perfect, out _, out EncounterUnit m1,
                 out EncounterUnit w1, 0, ShieldTrait.Mirror, MoveShape.Line);
             Assert.That(perfect, Is.True);
             int baseReflect = Amount(plain, EncounterEventKind.Reflected, m0.Id, w0.Id);
@@ -702,9 +722,9 @@ namespace Cosmimera.Combat.Tests
         [Test]
         public void A_mirror_shield_reflects_a_melee_blow_like_any_shield()
         {
-            Encounter plain = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out _, out _, out EncounterUnit m0,
+            Encounter plain = PressBeforeHit(150, out _, out _, out EncounterUnit m0,
                 out EncounterUnit w0, 0, ShieldTrait.None);
-            Encounter mirror = ReleaseBeforeHit(_balance.Block.PerfectWindowMs, out _, out _, out EncounterUnit m1,
+            Encounter mirror = PressBeforeHit(150, out _, out _, out EncounterUnit m1,
                 out EncounterUnit w1, 0, ShieldTrait.Mirror);
             Assert.That(Amount(mirror, EncounterEventKind.Reflected, m1.Id, w1.Id),
                 Is.EqualTo(Amount(plain, EncounterEventKind.Reflected, m0.Id, w0.Id)));

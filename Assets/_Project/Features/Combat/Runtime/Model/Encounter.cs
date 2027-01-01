@@ -237,6 +237,16 @@ namespace Cosmimera.Combat
         /// Amount = fainted unit id). REQ: docs/design/combat.md#角色追隨者與雙打.
         /// </summary>
         DualCharacterRelayed = 26,
+        /// <summary>
+        /// A hostile move touched but the evasion roll failed, dealing reduced non-crit glancing damage with no effects
+        /// or ailment buildup (Amount = damage; GD-02, combat.md#命中與閃避).
+        /// </summary>
+        Graze = 27,
+        /// <summary>
+        /// An AI unit entered a visible, breakable counter-stance (TargetId = SourceId = unit id; counterable with Plus
+        /// Move or BlockPierce weapon trait; GD-02, combat.md#電腦玩家-ai).
+        /// </summary>
+        CounterStance = 28,
     }
 
     /// <summary>How the player's support creature fights (combat.md#支援模式, Q-C60).</summary>
@@ -403,12 +413,30 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: true iff nowMs &lt; StaggeredUntilMs. Side effects: none.</remarks>
         public bool IsStaggered(long nowMs) => nowMs < StaggeredUntilMs;
 
-        // Block (combat.md#格擋). BlockHeld is the main's key state as last reported; IsBlocking is decided once per tick
-        // before anything resolves, so every hit in a tick sees the same state whatever the unit order.
+        // Block (combat.md#格擋, GD-02). BlockHeld is the main's key state as last reported; IsBlocking is decided once
+        // per tick before anything resolves, so every hit in a tick sees the same state whatever the unit order.
+        /// <summary>Duration (ms) an AI unit holds a readable counter-stance (GD-02).</summary>
+        /// <remarks>Pre: none. Post: constant 900. Side effects: none.</remarks>
+        public const int CounterStanceDurationMs = 900;
+
+        /// <summary>Cooldown (ms) after entering an AI counter-stance before the unit may enter another (GD-02).</summary>
+        /// <remarks>Pre: none. Post: constant 4000. Side effects: none.</remarks>
+        public const int CounterStanceCooldownMs = 4000;
+
         internal bool BlockHeld { get; set; }
-        internal long BlockReleasedAtMs { get; set; } = long.MinValue / 2;
+        internal long BlockPressedAtMs { get; set; } = long.MinValue / 2;
+        internal long CounterStanceUntilMs { get; set; } = long.MinValue / 2;
+        internal long CounterStanceCooldownUntilMs { get; set; } = long.MinValue / 2;
         internal long StanceGaugeMilli { get; set; }
         internal long LastBlockingMs { get; set; } = long.MinValue / 2;
+
+        /// <summary>Whether the unit is currently holding a telegraphed counter-stance (GD-02).</summary>
+        /// <remarks>Pre: none. Post: true iff nowMs &lt; CounterStanceUntilMs. Side effects: none.</remarks>
+        public bool IsInCounterStance(long nowMs) => nowMs < CounterStanceUntilMs;
+
+        /// <summary>Whether the unit may enter a counter-stance at <paramref name="nowMs"/> (GD-02).</summary>
+        /// <remarks>Pre: none. Post: true iff not currently in stance and cooldown elapsed. Side effects: none.</remarks>
+        public bool CanEnterCounterStance(long nowMs) => nowMs >= CounterStanceCooldownUntilMs && !IsInCounterStance(nowMs);
 
         /// <summary>Whether the unit blocks hits this tick (main: key held; support: auto-block; AI tiers: EvaluateDefense).</summary>
         /// <remarks>Pre: none. Post: false for Wild-tier AI units and for inactive, rolling or guard-broken units. Side effects: none.</remarks>
@@ -1136,11 +1164,21 @@ namespace Cosmimera.Combat
         private bool IsRolling(EncounterUnit u, long nowMs) =>
             nowMs >= u.RollStartedAtMs && nowMs - u.RollStartedAtMs < _balance.CreatureRoll.DurationMs;
 
-        private bool IsPerfectBlock(EncounterUnit t, long nowMs) =>
-            ((t.Side == EncounterSide.Player && IsMain(t)) ||
-             (t.Side == EncounterSide.Wild && t.AiTier != ComputerAiTier.Wild)) &&
-            !t.IsBlocking && t.IsActive && !t.IsGuardBroken(nowMs) &&
-            nowMs - t.BlockReleasedAtMs <= _balance.Block.PerfectWindowMs;
+        private bool IsPerfectBlock(EncounterUnit t, long nowMs)
+        {
+            if (!t.IsActive || t.IsGuardBroken(nowMs))
+            {
+                return false;
+            }
+
+            if (t.Side == EncounterSide.Player && IsMain(t))
+            {
+                return t.IsBlocking && nowMs >= t.BlockPressedAtMs &&
+                    nowMs - t.BlockPressedAtMs <= _balance.Block.PerfectWindowMs;
+            }
+
+            return t.Side == EncounterSide.Wild && t.AiTier != ComputerAiTier.Wild && t.IsInCounterStance(nowMs);
+        }
 
         // REQ: combat.md#格擋 (Q-C59): a perfect block returns reflect_percent of the move's damage, settled with the
         // attacker's own resist, and that damage fills the attacker's stagger gauge like any hit. A field can outlive
@@ -2942,19 +2980,20 @@ namespace Cosmimera.Combat
             }
         }
 
-        /// <summary>Reports the block key state for a player-side unit (combat.md#格擋; only the main's state is used).</summary>
+        /// <summary>Reports the block key state for a player-side unit (combat.md#格擋, GD-02; only the main's state is used).</summary>
         /// <remarks>
-        /// Pre: unitId is a Player-side unit. Post: a true → false change records nowMs as the release time, which makes a
-        ///       hit landing within block.perfect_window_ms afterwards a perfect block. Takes effect from the next Tick.
+        /// Pre: unitId is a Player-side unit. Post: a false → true press records nowMs as the press time, which makes a
+        ///       hit landing within block.perfect_window_ms afterwards a perfect block (0 damage, 0 stance). Takes effect
+        ///       from the next Tick.
         /// Side effects: mutates the unit's block key state only.
         /// </remarks>
         public void SetBlockHeld(int unitId, bool held, long nowMs)
         {
             EncounterUnit u = Get(unitId);
             Contract.Requires(u.Side == EncounterSide.Player, "only player-side units block");
-            if (u.BlockHeld && !held && u.IsBlocking)
+            if (!u.BlockHeld && held)
             {
-                u.BlockReleasedAtMs = nowMs;
+                u.BlockPressedAtMs = nowMs;
             }
 
             u.BlockHeld = held;
@@ -4364,8 +4403,25 @@ namespace Cosmimera.Combat
                     }
                 }
 
-                bool perfectBlock = IsPerfectBlock(t, nowMs);
-                bool blocked = t.IsBlocking || perfectBlock;
+                bool counterStanceActive = t.Side == EncounterSide.Wild && t.IsInCounterStance(nowMs);
+                bool counterShattered = counterStanceActive &&
+                    (effectiveCtx.IsPlusMove || effectiveCtx.WeaponTrait == WeaponTrait.BlockPierce);
+                bool perfectBlock;
+                bool blocked;
+                if (counterShattered)
+                {
+                    t.CounterStanceUntilMs = nowMs;
+                    t.AiBlockHeld = false;
+                    t.IsBlocking = false;
+                    perfectBlock = false;
+                    blocked = false;
+                }
+                else
+                {
+                    perfectBlock = IsPerfectBlock(t, nowMs);
+                    blocked = t.IsBlocking || perfectBlock;
+                }
+
                 long sinceRoll = nowMs - t.RollStartedAtMs;
                 bool invulnerable = sinceRoll >= 0 && sinceRoll < _balance.CreatureRoll.InvulnerableMs;
                 int blockTotal = blocked
@@ -4373,12 +4429,15 @@ namespace Cosmimera.Combat
                         casterId, anchor, t.Position, t.Forward))
                     : 0;
                 HitReport r = t.Combatant.ReceiveHostile(effectiveCtx, true, ref _rng, nowMs, bonus, math.min(1000, blockTotal),
-                    invulnerable);
+                    invulnerable, airborne: false, isPerfectBlock: perfectBlock);
                 bool hit = r.Outcome == HitOutcome.Hit;
+                bool grazed = r.Outcome == HitOutcome.Graze;
                 UpdateBossStage(t);
-                // An i-frame dodge (Invulnerable) shows the same MISS feedback as a missed roll.
-                _events.Add(new EncounterEvent(hit ? EncounterEventKind.Hit : EncounterEventKind.Miss, casterId, t.Id, slot,
-                    r.Damage, hit && r.Critical));
+                // An i-frame dodge (Invulnerable) shows MISS; a failed evasion roll shows Graze damage (GD-02).
+                EncounterEventKind outcomeEvent = hit ? EncounterEventKind.Hit
+                    : grazed ? EncounterEventKind.Graze
+                    : EncounterEventKind.Miss;
+                _events.Add(new EncounterEvent(outcomeEvent, casterId, t.Id, slot, r.Damage, hit && r.Critical));
                 if (hit)
                 {
                     if (_hazardRooms != null && r.Damage > 0)
@@ -4441,23 +4500,39 @@ namespace Cosmimera.Combat
                         _events.Add(new EncounterEvent(EncounterEventKind.Backstrike, casterId, t.Id, slot, r.Damage));
                     }
                 }
-
-                if (invulnerable && sinceRoll < _balance.CreatureRoll.PerfectDodgeMs)
+                else if (grazed && r.Damage > 0)
                 {
-                    _events.Add(new EncounterEvent(EncounterEventKind.PerfectDodge, casterId, t.Id, slot, 0));
                     if (targetIsAlly)
                     {
-                        PlayerOverloadGauge.Add(_balance.OverloadGauge.GainOnPerfectDodge);
+                        PlayerOverloadGauge.Add(_balance.OverloadGauge.GainOnDamageTaken);
                     }
                     else
                     {
-                        t.Combatant.OverloadGauge.Add(_balance.OverloadGauge.GainOnPerfectDodge);
+                        t.Combatant.OverloadGauge.Add(_balance.OverloadGauge.GainOnDamageTaken);
                     }
+                }
 
+                // REQ: docs/design/combat.md#電腦玩家-ai (GD-02) — enemy AI dodge rolls never stagger the player.
+                if (invulnerable && sinceRoll < _balance.CreatureRoll.PerfectDodgeMs && targetIsAlly && IsMain(t))
+                {
+                    _events.Add(new EncounterEvent(EncounterEventKind.PerfectDodge, casterId, t.Id, slot, 0));
+                    PlayerOverloadGauge.Add(_balance.OverloadGauge.GainOnPerfectDodge);
                     StaggerAttacker(casterId, t.Id, nowMs);
                 }
 
-                if (hit && blocked)
+                if (counterShattered && (hit || grazed) && !r.Fainted)
+                {
+                    t.StanceGaugeMilli = 0;
+                    t.GuardBrokenUntilMs = nowMs + _balance.Block.GuardBreakMs;
+                    t.IsBlocking = false;
+                    _events.Add(new EncounterEvent(EncounterEventKind.GuardBroken, casterId, t.Id, 0, 0));
+                    if (t.WindupSlot != EncounterUnit.NoWindup)
+                    {
+                        CancelWindup(t, nowMs);
+                    }
+                }
+
+                if ((hit || grazed) && blocked)
                 {
                     if (perfectBlock)
                     {
@@ -4470,10 +4545,16 @@ namespace Cosmimera.Combat
                         {
                             t.Combatant.OverloadGauge.Add(_balance.OverloadGauge.GainOnPerfectBlock);
                         }
+
+                        if (counterStanceActive)
+                        {
+                            t.CounterStanceUntilMs = nowMs;
+                            t.AiBlockHeld = false;
+                        }
                     }
 
                     _events.Add(new EncounterEvent(EncounterEventKind.Blocked, casterId, t.Id, slot, r.Damage));
-                    if (!r.Fainted)
+                    if (!perfectBlock && !r.Fainted)
                     {
                         AddStance(t, casterId, r.PreBlockDamage, nowMs);
                     }
@@ -4489,7 +4570,7 @@ namespace Cosmimera.Combat
                         OnPlayerSideUnitFainted(nowMs);
                     }
                 }
-                else if (hit && t.Side == EncounterSide.Wild)
+                else if ((hit || (grazed && r.Damage > 0)) && t.Side == EncounterSide.Wild)
                 {
                     if (t.AlertState != AlertState.Alerted)
                     {
@@ -4614,25 +4695,29 @@ namespace Cosmimera.Combat
             int chance = _balance.Stats.HitChancePermille(ctx.EffectiveAccuracyPercent, 0);
             HitOutcome outcome = HitResolver.Resolve(true, _player.IsInvulnerable(nowMs), chance, ref _rng);
             int dealt = 0;
-            if (outcome == HitOutcome.Hit && move.DealsDamage)
+            if ((outcome == HitOutcome.Hit || outcome == HitOutcome.Graze) && move.DealsDamage)
             {
                 int defence = move.Polarity == Polarity.Yang ? _playerYangDefence : _playerYinDefence;
                 int raw = DamageModel.Compute(ctx.EffectivePower, ctx.MasteryPercent, DamageModel.NeutralStat,
                     ctx.Attack, defence);
                 raw = CastContext.ScaleDamage(raw, ctx.DamageScalePermille);
                 bool playerCrit = false;
-                if (HitResolver.RollCrit(ctx.CritRatePermille, ref _rng))
+                if (outcome == HitOutcome.Graze)
+                {
+                    raw = CastContext.ScaleDamage(raw, _balance.Stats.Coefficients.GrazeDamagePermille);
+                }
+                else if (HitResolver.RollCrit(ctx.CritRatePermille, ref _rng))
                 {
                     playerCrit = true;
                     raw = DamageModel.ApplyCrit(raw, ctx.CritDamagePercent);
                 }
 
                 dealt = _player.ApplyDamage(raw, nowMs);
-                if (_hazardRooms != null)
+                if (_hazardRooms != null && outcome == HitOutcome.Hit)
                     DungeonImpact(casterId, _playerCenter, dealt, PlayerDamageBasisMaxHp(), DamageModel.NeutralStat,
                         _player.IsDowned, playerCrit, nowMs);
-                // An i-frame dodge (Invulnerable) shows the same MISS feedback as a missed roll.
-                _events.Add(new EncounterEvent(EncounterEventKind.Hit, casterId, PlayerCharacterId, slot, dealt, playerCrit));
+                EncounterEventKind evKind = outcome == HitOutcome.Graze ? EncounterEventKind.Graze : EncounterEventKind.Hit;
+                _events.Add(new EncounterEvent(evKind, casterId, PlayerCharacterId, slot, dealt, playerCrit));
                 if (_player.IsDowned)
                 {
                     _events.Add(new EncounterEvent(EncounterEventKind.PlayerDowned, casterId, PlayerCharacterId, slot, 0));
@@ -4640,8 +4725,9 @@ namespace Cosmimera.Combat
                 return;
             }
 
-            // An i-frame dodge (Invulnerable) shows the same MISS feedback as a missed roll.
-            _events.Add(new EncounterEvent(EncounterEventKind.Miss, casterId, PlayerCharacterId, slot, dealt));
+            // An i-frame dodge (Invulnerable) shows MISS; a non-damaging Graze deals 0.
+            _events.Add(new EncounterEvent(outcome == HitOutcome.Graze ? EncounterEventKind.Graze : EncounterEventKind.Miss,
+                casterId, PlayerCharacterId, slot, dealt));
             if (_player.IsDowned)
             {
                 _events.Add(new EncounterEvent(EncounterEventKind.PlayerDowned, casterId, PlayerCharacterId, slot, 0));

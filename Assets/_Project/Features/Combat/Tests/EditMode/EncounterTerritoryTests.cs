@@ -189,13 +189,20 @@ namespace Cosmimera.Combat.Tests
             Assert.That(timid.Engaged || timid.Combatant.IsFainted, Is.True, "being hit starts the fight");
         }
 
-        // E2-SOL-02: a field roll that misses must not engage a timid wild; the first Hit does.
+        // E2-SOL-02: a 0-damage field graze (GD-02: failed evasion roll on an effect move) must not engage a timid wild; the first Hit does.
         [Test]
         public void A_field_miss_does_not_engage_a_timid_wild_but_a_hit_does()
         {
             var e = new Encounter(_planet, _balance, new FlatSurface(), 1);
+            var effectField = ScriptableObject.CreateInstance<MoveDef>();
+            _created.Add(effectField);
+            effectField.SetId("field_m_effect");
+            effectField.Set(Element.Fire, MoveKind.Effect, 0,
+                new EffectDef(EffectType.MoveSpeedModPercent, false, default, -10, 0, 1),
+                3000, 3500, 1500, 1, RangeClass.Mid, MoveShape.Field, 12000,
+                MoveMovement.None, BurstOrigin.Target);
             EncounterUnit mine = e.AddCreature(EncounterSide.Player,
-                Creature("m", Habit.Tolerant, ShapedMove("field_m", MoveShape.Field, RangeClass.Mid, 12000, 1, 3500)),
+                Creature("m", Habit.Tolerant, effectField),
                 null, AtMeters(0f), 10);
             e.AddWildT(Creature("n", Habit.Tolerant), null, AtMeters(1f), 10);
             EncounterUnit timid = e.AddWildT(Creature("t", Habit.Avoidant), null, AtMeters(2f), 10);
@@ -209,18 +216,18 @@ namespace Cosmimera.Combat.Tests
                 {
                     if (ev.SourceId == mine.Id && ev.TargetId == timid.Id)
                     {
-                        misses += ev.Kind == EncounterEventKind.Miss ? 1 : 0;
+                        misses += ev.Kind == EncounterEventKind.Graze ? 1 : 0;
                         hit |= ev.Kind == EncounterEventKind.Hit;
                     }
                 }
 
                 if (!hit)
                 {
-                    Assert.That(timid.Engaged, Is.False, "tick " + t + ": only misses so far");
+                    Assert.That(timid.Engaged, Is.False, "tick " + t + ": only 0-damage grazes so far");
                 }
             }
 
-            Assert.That(misses, Is.GreaterThan(0), "accuracy 1 % produced at least one MISS on the timid wild");
+            Assert.That(misses, Is.GreaterThan(0), "accuracy 1 % produced at least one Graze on the timid wild");
             if (hit)
             {
                 Assert.That(timid.Engaged || timid.Combatant.IsFainted, Is.True, "the first Hit engages it");

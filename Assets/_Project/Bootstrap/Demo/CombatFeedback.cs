@@ -203,6 +203,39 @@ namespace Cosmimera.Bootstrap.Demo
             PlaySfx("sfx_hit_miss", worldPos, 0.55f, _missClip);
         }
 
+        /// <summary>Records a glancing Graze popup, subtle pulse and miss SFX with no hitstop (GD-02).</summary>
+        /// <remarks>Pre: not disposed; amount >= 0. Post: floating text and VFX queued. Side effects: plays SFX and spawns pooled VFX.</remarks>
+        public void ShowGraze(float3 worldPos, float3 forward, float3 localUp, float radiusM, int amount)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            string label = amount > 0 ? $"擦傷 -{amount}" : "擦傷";
+            AddText(worldPos + localUp * (radiusM + 0.55f), localUp, label, new Color(0.72f, 0.86f, 0.92f, 1f), 0.82f, false);
+            SpawnPulse(PrimitiveType.Sphere, worldPos + localUp * (radiusM * 0.5f), forward, localUp,
+                new Vector3(radiusM * 0.9f, radiusM * 0.7f, radiusM * 0.9f),
+                new Color(0.65f, 0.85f, 0.92f, 0.35f), 0.22f, expand: true);
+            PlaySfx("sfx_hit_miss", worldPos, 0.42f, _missClip);
+        }
+
+        /// <summary>Records a readable AI counter-stance telegraph ring, popup and SFX (GD-02).</summary>
+        /// <remarks>Pre: not disposed. Post: floating text and telegraph ring queued. Side effects: plays SFX and spawns pooled VFX.</remarks>
+        public void ShowCounterStance(float3 worldPos, float3 forward, float3 localUp, float radiusM)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            AddText(worldPos + localUp * (radiusM + 0.95f), localUp, "架招!", new Color(1f, 0.78f, 0.2f, 1f), 1.05f, true);
+            SpawnPulse(PrimitiveType.Cylinder, worldPos + localUp * 0.12f, forward, localUp,
+                new Vector3(radiusM * 2.4f, 0.08f, radiusM * 2.4f),
+                new Color(1f, 0.72f, 0.15f, 0.65f), 0.45f, expand: true);
+            PlaySfx("sfx_hit_light", worldPos, 0.6f, _missClip);
+        }
+
         /// <summary>Records a damage popup, hit flash and impact SFX scaled by <paramref name="tier"/> (combat-feel.md#命中回饋分級).</summary>
         /// <remarks>
         /// Pre: not disposed; amount >= 0; tier is Light..Knockout.

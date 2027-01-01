@@ -121,19 +121,21 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
-        public void PlayerVitals_TryRoll_scales_cooldown_in_extreme_weather()
+        public void PlayerVitals_TryRoll_cooldown_is_decoupled_from_weather()
         {
             var cfg = new PlayerVitalsConfig(100, 400, 300, 1000);
             var clearVitals = new PlayerVitals(cfg);
             var heatVitals = new PlayerVitals(cfg);
+            var blizzardVitals = new PlayerVitals(cfg);
 
             Assert.That(clearVitals.TryRoll(0, WeatherProfiles.Clear), Is.EqualTo(RollResult.Ok));
             Assert.That(heatVitals.TryRoll(0, WeatherProfiles.Heatwave), Is.EqualTo(RollResult.Ok));
+            Assert.That(blizzardVitals.TryRoll(0, WeatherProfiles.Blizzard), Is.EqualTo(RollResult.Ok));
 
-            // At 1000 ms, clear roll is ready (1000 ms * 1.0), while heatwave roll (1000 ms * 1.15 = 1150 ms) is still on cooldown.
+            // At 1000 ms, all weather states allow rolling again (GD-02: decoupled from weather).
             Assert.That(clearVitals.TryRoll(1000, WeatherProfiles.Clear), Is.EqualTo(RollResult.Ok));
-            Assert.That(heatVitals.TryRoll(1000, WeatherProfiles.Heatwave), Is.EqualTo(RollResult.OnCooldown));
-            Assert.That(heatVitals.TryRoll(1150, WeatherProfiles.Heatwave), Is.EqualTo(RollResult.Ok));
+            Assert.That(heatVitals.TryRoll(1000, WeatherProfiles.Heatwave), Is.EqualTo(RollResult.Ok));
+            Assert.That(blizzardVitals.TryRoll(1000, WeatherProfiles.Blizzard), Is.EqualTo(RollResult.Ok));
         }
 
         [Test]

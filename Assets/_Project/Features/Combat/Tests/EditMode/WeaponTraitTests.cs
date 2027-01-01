@@ -100,7 +100,8 @@ namespace Cosmimera.Combat.Tests
             wild.Combatant.SetWeapons(Held(trait));
             if (block) mine.Combatant.SetWeapons(new WeaponLoadout(0, default, default, 0, 0, true));
             e.Field(mine.Id, AtMeters(0f), false, 0);
-            e.SetBlockHeld(mine.Id, block, 0);
+            // Hold block from t = -300 so by the time the wild strikes (t >= 50) it is a normal held block, not a parry.
+            e.SetBlockHeld(mine.Id, block, block ? -300 : 0);
             for (long t = Dt; t <= 5000; t += Dt)
             {
                 e.Tick(t, Dt, Feet, Free, mine.Id);
@@ -290,8 +291,8 @@ namespace Cosmimera.Combat.Tests
             Assert.That(ctx.WeaponTrait, Is.EqualTo(WeaponTrait.AilmentBoost));
             Assert.That(ctx.AilmentBuildupPermille, Is.EqualTo(1000 + _balance.WeaponTraits.AilmentBuildupBonusPercent * 10));
             Assert.That(CastWith(WeaponTrait.AilmentBoost, false).AilmentBuildupPermille, Is.EqualTo(1000));
-            Assert.That(CastWith(WeaponTrait.AilmentBoost, true, RangeClass.Long).WeaponTrait, Is.EqualTo(WeaponTrait.None),
-                "a hand that does not match the move brings no trait");
+            Assert.That(CastWith(WeaponTrait.AilmentBoost, true, RangeClass.Long).WeaponTrait, Is.EqualTo(WeaponTrait.AilmentBoost),
+                "GD-02 soft synergy: mismatched range still retains the weapon trait");
             Assert.That(default(CastContext).AilmentBuildupPermille, Is.EqualTo(1000));
         }
 

@@ -18,6 +18,10 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
         public const int MaxCoefficient = 1_000_000;
 
+        /// <summary>Default damage share of a glancing graze hit when evasion roll fails, permille (GD-02).</summary>
+        /// <remarks>Pre: none. Post: constant 300. Side effects: none.</remarks>
+        public const int DefaultGrazeDamagePermille = 300;
+
         /// <summary>Formula / rounding convention this port implements.</summary>
         /// <remarks>Pre: none. Post: constant; a different model_version needs a new port. Side effects: none.</remarks>
         public const int SupportedModelVersion = 1;
@@ -28,7 +32,8 @@ namespace Cosmimera.Combat
         ///      every halfStat, hpBase, speedBaseMmS, cdFloorMs, rangedCapMm >= 1; both STR gains &lt;= 1000;
         ///      cdMinPermille in 1..1000; evasionCapPermille &lt;= 999; hitFloorPermille in 1..1000;
         ///      1 &lt;= hpPerPoint &lt;= 1000;
-        ///      1 &lt;= damageRatioMinPermille &lt;= 1000 &lt;= damageRatioMaxPermille &lt;= MaxDamageRatioPermille.
+        ///      1 &lt;= damageRatioMinPermille &lt;= 1000 &lt;= damageRatioMaxPermille &lt;= MaxDamageRatioPermille;
+        ///      1 &lt;= grazeDamagePermille &lt;= 999.
         /// Post: properties return the arguments unchanged.
         /// Side effects: allocates this instance.
         /// </remarks>
@@ -40,7 +45,8 @@ namespace Cosmimera.Combat
             int speedBaseMmS, int speedGainMmS, int speedHalfStat,
             int evasionCapPermille, int evasionHalfStat,
             int hitFloorPermille,
-            int hpPerPoint, int sharedBaseStat, int damageRatioMinPermille, int damageRatioMaxPermille)
+            int hpPerPoint, int sharedBaseStat, int damageRatioMinPermille, int damageRatioMaxPermille,
+            int grazeDamagePermille = DefaultGrazeDamagePermille)
         {
             Contract.Requires(modelVersion == SupportedModelVersion, "unsupported balance model_version");
             RequireRange(statEffectiveCap, 1, MaxCoefficient, "stat_effective_cap");
@@ -61,6 +67,7 @@ namespace Cosmimera.Combat
             RequireRange(evasionCapPermille, 0, DerivedStats.Permille - 1, "evasion.cap_permille");
             RequireRange(evasionHalfStat, 1, MaxCoefficient, "evasion.half_stat");
             RequireRange(hitFloorPermille, 1, DerivedStats.Permille, "hit.floor_permille");
+            RequireRange(grazeDamagePermille, 1, DerivedStats.Permille - 1, "hit.graze_damage_permille");
             RequireRange(hpPerPoint, 1, 1000, "hp.per_point");
             // Not bounded by stat_effective_cap: the curves saturate the input anyway.
             RequireRange(sharedBaseStat, 0, MaxCoefficient, "shared_base_stat");
@@ -70,6 +77,7 @@ namespace Cosmimera.Combat
             SharedBaseStat = sharedBaseStat;
             DamageRatioMinPermille = damageRatioMinPermille;
             DamageRatioMaxPermille = damageRatioMaxPermille;
+            GrazeDamagePermille = grazeDamagePermille;
 
             StatEffectiveCap = statEffectiveCap;
             HpBase = hpBase;
@@ -162,6 +170,10 @@ namespace Cosmimera.Combat
         /// <summary>Minimum post-geometry hit chance, permille.</summary>
         /// <remarks>Pre: none. Post: 1..1000. Side effects: none.</remarks>
         public int HitFloorPermille { get; }
+
+        /// <summary>Damage multiplier applied to a glancing graze hit when the evasion roll fails, permille (GD-02).</summary>
+        /// <remarks>Pre: none. Post: 1..999. Side effects: none.</remarks>
+        public int GrazeDamagePermille { get; }
 
         /// <summary>Largest attack/defence ratio cap accepted, permille (×10). Keeps DamageModel's Int64 product safe.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>

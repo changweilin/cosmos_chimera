@@ -866,11 +866,7 @@ namespace Cosmimera.Net.Runtime.Model
                 }
 
                 HitReport report = t.Combatant.ReceiveHostile(ctx, true, ref _rng, nowMs);
-                if (report.Outcome == HitOutcome.Miss)
-                {
-                    _events.Add(new ArenaEvent(ArenaEventKind.Miss, caster.ParticipantId, casterUnitId, t.UnitId, slot, 0));
-                }
-                else if (report.Outcome == HitOutcome.Hit)
+                if (report.Outcome == HitOutcome.Hit || (report.Outcome == HitOutcome.Graze && report.Damage > 0))
                 {
                     _events.Add(new ArenaEvent(ArenaEventKind.Hit, caster.ParticipantId, casterUnitId, t.UnitId, slot,
                         report.Damage));
@@ -878,6 +874,11 @@ namespace Cosmimera.Net.Runtime.Model
                     {
                         HandleUnitFainted(t, nowMs);
                     }
+                }
+                else if (report.Outcome == HitOutcome.Graze || report.Outcome == HitOutcome.Invulnerable ||
+                         report.Outcome == HitOutcome.Miss)
+                {
+                    _events.Add(new ArenaEvent(ArenaEventKind.Miss, caster.ParticipantId, casterUnitId, t.UnitId, slot, 0));
                 }
             }
 
@@ -896,15 +897,22 @@ namespace Cosmimera.Net.Runtime.Model
 
                 int chance = _balance.Stats.HitChancePermille(ctx.Move.AccuracyPercent, 0);
                 HitOutcome outcome = HitResolver.Resolve(true, p.Vitals.IsInvulnerable(nowMs), chance, ref _rng);
-                if (outcome == HitOutcome.Miss)
+                if (outcome == HitOutcome.Invulnerable || outcome == HitOutcome.Miss ||
+                    (outcome == HitOutcome.Graze && !ctx.Move.DealsDamage))
                 {
                     _events.Add(new ArenaEvent(ArenaEventKind.Miss, caster.ParticipantId, casterUnitId,
                         PlayerTargetBaseId + i, slot, 0));
                 }
-                else if (outcome == HitOutcome.Hit && ctx.Move.DealsDamage)
+                else if ((outcome == HitOutcome.Hit || outcome == HitOutcome.Graze) && ctx.Move.DealsDamage)
                 {
                     int power = DamageModel.ScalePower(ctx.Move.Power, ctx.PowerDeltaPercent);
                     int dmg = DamageModel.Compute(power, ctx.MasteryPercent, DamageModel.NeutralStat);
+                    if (outcome == HitOutcome.Graze && dmg > 0)
+                    {
+                        long scaled = ((long)dmg * _balance.Stats.Coefficients.GrazeDamagePermille + 500L) / 1000L;
+                        dmg = (int)(scaled <= 0 ? 1 : scaled);
+                    }
+
                     int dealt = p.Vitals.ApplyDamage(dmg, nowMs);
                     _events.Add(new ArenaEvent(ArenaEventKind.Hit, caster.ParticipantId, casterUnitId,
                         PlayerTargetBaseId + i, slot, dealt));

@@ -46,8 +46,8 @@ namespace Cosmimera.Combat
         None = 0,
         /// <summary>Hold block active this tick.</summary>
         HoldBlock = 1,
-        /// <summary>Release block on this tick inside the perfect-block window.</summary>
-        ReleasePerfectBlock = 2,
+        /// <summary>Enter a visible, breakable counter-stance before impact (GD-02).</summary>
+        EnterCounterStance = 2,
         /// <summary>Execute an evasive roll this tick.</summary>
         DodgeRoll = 3,
     }
@@ -62,12 +62,10 @@ namespace Cosmimera.Combat
         None = 1,
         /// <summary>Committed to a standard guard hold.</summary>
         Block = 2,
-        /// <summary>Committed to releasing guard inside the perfect-block window.</summary>
-        PerfectBlock = 3,
+        /// <summary>Committed to entering a telegraphed counter-stance (breakable by Plus Move or flail).</summary>
+        CounterStance = 3,
         /// <summary>Committed to rolling inside the i-frame window.</summary>
         Dodge = 4,
-        /// <summary>Committed to rolling inside the perfect-dodge window.</summary>
-        PerfectDodge = 5,
     }
 
     /// <summary>Validated operation parameters for one computer AI tier/personality.</summary>
@@ -228,7 +226,7 @@ namespace Cosmimera.Combat
                         math.min(100, BlockChancePercent + 10),
                         math.min(100, PerfectBlockChancePercent + 15),
                         math.min(100, DodgeChancePercent + 10),
-                        math.min(100, PerfectDodgeChancePercent + 15),
+                        PerfectDodgeChancePercent > 0 ? math.min(100, PerfectDodgeChancePercent + 15) : 0,
                         1000,
                         math.min(1000, StaggerFocusBonusPermille + 150),
                         MoveSetSwitchThresholdPermille,
@@ -342,7 +340,8 @@ namespace Cosmimera.Combat
         /// <summary>Creates a unit readiness snapshot.</summary>
         /// <remarks>Pre: maxHp >= 1; 0 &lt;= hp &lt;= maxHp; stanceCapacity >= 1; stanceGauge >= 0. Post: immutable. Side effects: none.</remarks>
         public ComputerAiUnitState(int hp, int maxHp, int stanceGauge, int stanceCapacity, bool isStaggered,
-            bool isGuardBroken, bool canRoll, bool isBlocking, bool isWindingUp)
+            bool isGuardBroken, bool canRoll, bool isBlocking, bool isWindingUp,
+            bool canCounterStance = false, bool isInCounterStance = false)
         {
             Contract.Requires(maxHp >= 1 && hp >= 0 && hp <= maxHp, "invalid hp/maxHp");
             Contract.Requires(stanceCapacity >= 1 && stanceGauge >= 0, "invalid stanceGauge/stanceCapacity");
@@ -355,6 +354,8 @@ namespace Cosmimera.Combat
             CanRoll = canRoll;
             IsBlocking = isBlocking;
             IsWindingUp = isWindingUp;
+            CanCounterStance = canCounterStance;
+            IsInCounterStance = isInCounterStance;
         }
 
         /// <summary>Current HP.</summary>
@@ -392,6 +393,14 @@ namespace Cosmimera.Combat
         /// <summary>True when currently winding up a move.</summary>
         /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
         public bool IsWindingUp { get; }
+
+        /// <summary>True when the AI's counter-stance is off cooldown and ready to enter (GD-02).</summary>
+        /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
+        public bool CanCounterStance { get; }
+
+        /// <summary>True while actively holding a telegraphed counter-stance (GD-02).</summary>
+        /// <remarks>Pre: none. Post: as constructed. Side effects: none.</remarks>
+        public bool IsInCounterStance { get; }
     }
 
     /// <summary>
@@ -435,6 +444,11 @@ namespace Cosmimera.Combat
                 return ComputerAiDefenseAction.None;
             }
 
+            if (self.IsInCounterStance)
+            {
+                return ComputerAiDefenseAction.HoldBlock;
+            }
+
             bool stanceSafe = profile.StanceSafeLimitPermille == 0 ||
                 (long)self.StanceGauge * 1000L < (long)self.StanceCapacity * profile.StanceSafeLimitPermille;
 
@@ -457,28 +471,17 @@ namespace Cosmimera.Combat
                         ? ComputerAiDefenseAction.HoldBlock
                         : ComputerAiDefenseAction.None;
 
-                case ComputerAiDefensePlan.PerfectBlock:
-                    if (self.IsBlocking && remainingMs <= perfectBlockWindowMs)
+                case ComputerAiDefensePlan.CounterStance:
+                    if (stanceSafe && !self.IsWindingUp && self.CanCounterStance)
                     {
                         plan = ComputerAiDefensePlan.None;
-                        return ComputerAiDefenseAction.ReleasePerfectBlock;
-                    }
-
-                    return stanceSafe && !self.IsWindingUp
-                        ? ComputerAiDefenseAction.HoldBlock
-                        : ComputerAiDefenseAction.None;
-
-                case ComputerAiDefensePlan.Dodge:
-                    if (self.CanRoll && remainingMs < rollInvulnerableMs)
-                    {
-                        plan = ComputerAiDefensePlan.None;
-                        return ComputerAiDefenseAction.DodgeRoll;
+                        return ComputerAiDefenseAction.EnterCounterStance;
                     }
 
                     return ComputerAiDefenseAction.None;
 
-                case ComputerAiDefensePlan.PerfectDodge:
-                    if (self.CanRoll && remainingMs < perfectDodgeWindowMs)
+                case ComputerAiDefensePlan.Dodge:
+                    if (self.CanRoll && remainingMs < rollInvulnerableMs)
                     {
                         plan = ComputerAiDefensePlan.None;
                         return ComputerAiDefenseAction.DodgeRoll;
@@ -494,22 +497,19 @@ namespace Cosmimera.Combat
         private static ComputerAiDefensePlan CommitPlan(in ComputerAiProfile profile, in ComputerAiUnitState self,
             bool stanceSafe, ref Pcg32 aiRng)
         {
+            // REQ: docs/design/combat.md#電腦玩家-ai (GD-02) — AI never performs random perfect dodges.
             if (self.CanRoll && profile.DodgeChancePercent > 0 && aiRng.NextInt(0, 100) < profile.DodgeChancePercent)
             {
-                if (profile.PerfectDodgeChancePercent > 0 && aiRng.NextInt(0, 100) < profile.PerfectDodgeChancePercent)
-                {
-                    return ComputerAiDefensePlan.PerfectDodge;
-                }
-
                 return ComputerAiDefensePlan.Dodge;
             }
 
             if (stanceSafe && !self.IsWindingUp && profile.BlockChancePercent > 0 &&
                 aiRng.NextInt(0, 100) < profile.BlockChancePercent)
             {
-                if (profile.PerfectBlockChancePercent > 0 && aiRng.NextInt(0, 100) < profile.PerfectBlockChancePercent)
+                if (self.CanCounterStance && profile.PerfectBlockChancePercent > 0 &&
+                    aiRng.NextInt(0, 100) < profile.PerfectBlockChancePercent)
                 {
-                    return ComputerAiDefensePlan.PerfectBlock;
+                    return ComputerAiDefensePlan.CounterStance;
                 }
 
                 return ComputerAiDefensePlan.Block;

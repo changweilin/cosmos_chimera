@@ -41,7 +41,7 @@ namespace Cosmimera.WorldGen.Tests
         {
             WeatherProfile blizzard = WeatherProfiles.Blizzard;
             Assert.That(blizzard.PlayerMoveSpeedMultiplier, Is.LessThan(1f));
-            Assert.That(blizzard.PlayerRollCooldownMultiplier, Is.GreaterThan(1f));
+            Assert.That(blizzard.PlayerRollCooldownMultiplier, Is.EqualTo(1f));
             Assert.That(blizzard.CreatureMoveSpeedMultiplier, Is.LessThan(1f));
             Assert.That(blizzard.AdaptedCreatureMoveSpeedMultiplier, Is.GreaterThan(1f));
             Assert.That(blizzard.IsFavouredElement(Element.Ice), Is.True);

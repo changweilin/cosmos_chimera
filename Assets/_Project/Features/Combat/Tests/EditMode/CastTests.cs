@@ -323,11 +323,12 @@ namespace Cosmimera.Combat.Tests
                 Pcg32 a = rng;
                 Pcg32 b = oracle;
                 Assert.AreEqual(b.NextUInt(), a.NextUInt(), "one hit draw per contact, plus one crit draw on a damaging hit");
-                if (r.Outcome == HitOutcome.Miss)
+                if (r.Outcome == HitOutcome.Graze)
                 {
                     misses++;
-                    Assert.AreEqual(0, r.Damage);
-                    Assert.AreEqual(r.HpBefore, r.HpAfter);
+                    Assert.Greater(r.Damage, 0, "GD-02: damaging Graze deals reduced non-crit damage");
+                    Assert.IsFalse(r.Critical, "GD-02: Graze never crits");
+                    Assert.AreEqual(r.HpBefore - r.Damage, r.HpAfter);
                 }
             }
 
@@ -464,11 +465,43 @@ namespace Cosmimera.Combat.Tests
                 Assert.AreEqual(0, r.Damage, "effect-only moves deal no damage");
                 Assert.AreEqual(r.Outcome == HitOutcome.Hit, r.EffectApplied);
                 Assert.AreEqual(r.Outcome == HitOutcome.Hit ? 1 : 0, target.Book.StacksOf("move_slow", 0, now));
-                sawMiss |= r.Outcome == HitOutcome.Miss;
+                sawMiss |= r.Outcome == HitOutcome.Graze;
                 sawHit |= r.Outcome == HitOutcome.Hit;
             }
 
             Assert.IsTrue(sawMiss && sawHit);
+        }
+
+        [Test]
+        public void Damaging_graze_deals_thirty_percent_non_crit_damage_without_effects_or_hit_taken()
+        {
+            var hitTakenBook = new EffectBook("on_hit",
+                new TriggerSpec(TriggerType.OnHitTaken, true, default, 0, 1000),
+                new[] { new EffectSpec(EffectType.HealPercentMaxHp, false, default, 0, 50, 1) });
+            Combatant target = Make(hitTakenBook, hp: 500, speed: 200);
+            Combatant caster = Make();
+            var bothMove = new CastMove("m_graze_both", Element.Fire, MoveKind.Both, 100, 1, 0, true,
+                Mod(EffectType.MoveSpeedModPercent, -30), 3000);
+            Pcg32 rng = Rng();
+            HitReport graze = default;
+            for (int i = 0; i < 400; i++)
+            {
+                long now = i * 10_000L;
+                HitReport r = target.ReceiveHostile(Cast(caster, bothMove, now), true, ref rng, now);
+                if (r.Outcome == HitOutcome.Graze)
+                {
+                    graze = r;
+                    break;
+                }
+            }
+
+            Assert.AreEqual(HitOutcome.Graze, graze.Outcome);
+            int fullDamage = DamageModel.Compute(100, 0, 0);
+            int expectedGraze = CastContext.ScaleDamage(fullDamage, _stats.Coefficients.GrazeDamagePermille);
+            Assert.AreEqual(expectedGraze, graze.Damage);
+            Assert.IsFalse(graze.Critical);
+            Assert.IsFalse(graze.EffectApplied);
+            Assert.AreEqual(0, graze.Healed, "GD-02: Graze must not trigger on_hit_taken");
         }
 
         [Test]

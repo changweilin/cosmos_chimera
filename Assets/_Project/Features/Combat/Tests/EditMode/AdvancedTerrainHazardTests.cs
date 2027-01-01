@@ -68,24 +68,20 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
-        public void WeatherWard_halves_weather_roll_cooldown_penalty_on_PlayerVitals()
+        public void WeatherWard_does_not_alter_weather_decoupled_roll_cooldown_on_PlayerVitals()
         {
             var vitalsNoWard = new PlayerVitals(new PlayerVitalsConfig(100, 600, 400, 1000));
+            var vitalsWarded = new PlayerVitals(new PlayerVitalsConfig(100, 600, 400, 1000));
             WeatherProfile blizzard = WeatherProfiles.For(WeatherKind.Blizzard);
-            Assert.Greater(blizzard.PlayerRollCooldownMultiplier, 1f);
-
-            int unwardedMs = (int)System.Math.Ceiling(1000 * blizzard.PlayerRollCooldownMultiplier);
-            int wardedMs = (int)System.Math.Ceiling(1000 * (1d + (blizzard.PlayerRollCooldownMultiplier - 1d) * 0.5d));
-            Assert.Less(wardedMs, unwardedMs);
+            Assert.AreEqual(1f, blizzard.PlayerRollCooldownMultiplier);
 
             Assert.AreEqual(RollResult.Ok, vitalsNoWard.TryRoll(0, blizzard, 0, hasWeatherWard: false));
-            Assert.AreEqual(RollResult.OnCooldown, vitalsNoWard.TryRoll(wardedMs, blizzard, 0, hasWeatherWard: false));
-            Assert.AreEqual(RollResult.Ok, vitalsNoWard.TryRoll(unwardedMs, blizzard, 0, hasWeatherWard: false));
+            Assert.AreEqual(RollResult.OnCooldown, vitalsNoWard.TryRoll(999, blizzard, 0, hasWeatherWard: false));
+            Assert.AreEqual(RollResult.Ok, vitalsNoWard.TryRoll(1000, blizzard, 0, hasWeatherWard: false));
 
-            var vitalsWarded = new PlayerVitals(new PlayerVitalsConfig(100, 600, 400, 1000));
             Assert.AreEqual(RollResult.Ok, vitalsWarded.TryRoll(0, blizzard, 0, hasWeatherWard: true));
-            Assert.AreEqual(RollResult.OnCooldown, vitalsWarded.TryRoll(wardedMs - 1, blizzard, 0, hasWeatherWard: true));
-            Assert.AreEqual(RollResult.Ok, vitalsWarded.TryRoll(wardedMs, blizzard, 0, hasWeatherWard: true));
+            Assert.AreEqual(RollResult.OnCooldown, vitalsWarded.TryRoll(999, blizzard, 0, hasWeatherWard: true));
+            Assert.AreEqual(RollResult.Ok, vitalsWarded.TryRoll(1000, blizzard, 0, hasWeatherWard: true));
         }
     }
 }

@@ -311,19 +311,19 @@ namespace Cosmimera.WorldGen
             (Element.Water, 20, -15), (Element.Wood, 10, -10), (Element.Fire, -20, 15));
 
         /// <summary>Thunderstorm.</summary>
-        public static readonly WeatherProfile Thunderstorm = Row(WeatherKind.Thunderstorm, 0.92f, 0.90f, 1.05f, 35f, 0.90f, 1.10f, 850, false, 5f,
+        public static readonly WeatherProfile Thunderstorm = Row(WeatherKind.Thunderstorm, 0.92f, 0.90f, 1.00f, 35f, 0.90f, 1.10f, 850, false, 5f,
             (Element.Thunder, 25, -15), (Element.Water, 15, 0), (Element.Earth, -10, 0));
 
         /// <summary>Blizzard.</summary>
-        public static readonly WeatherProfile Blizzard = Row(WeatherKind.Blizzard, 0.80f, 0.78f, 1.15f, 22f, 0.82f, 1.10f, 700, false, 8f,
+        public static readonly WeatherProfile Blizzard = Row(WeatherKind.Blizzard, 0.80f, 0.78f, 1.00f, 22f, 0.82f, 1.10f, 700, false, 8f,
             (Element.Ice, 25, -15), (Element.Fire, -20, 15), (Element.Wood, -15, 0));
 
         /// <summary>Sandstorm.</summary>
-        public static readonly WeatherProfile Sandstorm = Row(WeatherKind.Sandstorm, 0.82f, 0.80f, 1.10f, 20f, 0.84f, 1.06f, 650, false, 8f,
+        public static readonly WeatherProfile Sandstorm = Row(WeatherKind.Sandstorm, 0.82f, 0.80f, 1.00f, 20f, 0.84f, 1.06f, 650, false, 8f,
             (Element.Earth, 20, -10), (Element.Metal, 15, 0), (Element.Light, -15, 0), (Element.Water, -10, 0));
 
         /// <summary>Heatwave.</summary>
-        public static readonly WeatherProfile Heatwave = Row(WeatherKind.Heatwave, 0.92f, 0.85f, 1.15f, 60f, 0.94f, 1.08f, 1000, false, 0f,
+        public static readonly WeatherProfile Heatwave = Row(WeatherKind.Heatwave, 0.92f, 0.85f, 1.00f, 60f, 0.94f, 1.08f, 1000, false, 0f,
             (Element.Fire, 25, -15), (Element.Light, 10, 0), (Element.Ice, -20, 15), (Element.Water, -15, 0));
 
         /// <summary>Strong wind / gale.</summary>

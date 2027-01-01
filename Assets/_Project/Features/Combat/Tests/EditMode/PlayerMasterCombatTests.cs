@@ -537,23 +537,24 @@ namespace Cosmimera.Combat.Tests
             enc.SetPlayerEquipment(System.Array.Empty<EffectSpec>(), new WeaponLoadout(1, sword, default, 0, 0, true));
             EncounterUnit foe = enc.AddWildT(foeDef, null, foeDir, 10);
 
-            enc.SetPlayerBlockHeld(true, 100);
-            enc.Tick(100, 50, playerPos, Free, follower.Id);
+            // Press block at t = 0 and resolve hits at t = 300 (> 180 ms press-to-parry window) so hits are normal blocks.
+            enc.SetPlayerBlockHeld(true, 0);
+            enc.Tick(250, 50, playerPos, Free, follower.Id);
             Assert.That(enc.PlayerWeaponAnimGroup, Is.EqualTo(WeaponAnimGroup.Sword1H));
-            Assert.That(enc.TryPlayerCast(0, foe.Id, playerPos, new float3(1f, 0f, 0f), 100), Is.True);
+            Assert.That(enc.TryPlayerCast(0, foe.Id, playerPos, new float3(1f, 0f, 0f), 250), Is.True);
             Assert.That(enc.LastPlayerCastAnimGroup, Is.EqualTo(WeaponAnimGroup.Sword1H));
             Assert.That(enc.LastPlayerCastWasGuardAttack, Is.True);
 
             // Repeated blocked hits fill stance gauge (40% MaxHP) without KO'ing through the shield -> GuardBroken cancels windup.
             EncounterUnit crusher = enc.AddWildT(foeDef, null, foeDir, 10);
-            Assert.That(crusher.Combatant.BeginCast(0, crusher.Moves[0], 150, out CastContext crushCtx), Is.EqualTo(CastResult.Accepted));
-            for (int i = 0; i < 6 && !enc.IsPlayerGuardBroken(150); i++)
+            Assert.That(crusher.Combatant.BeginCast(0, crusher.Moves[0], 300, out CastContext crushCtx), Is.EqualTo(CastResult.Accepted));
+            for (int i = 0; i < 6 && !enc.IsPlayerGuardBroken(300); i++)
             {
-                enc.HitPlayerMaster(crusher.Id, 0, crushCtx, 150);
+                enc.HitPlayerMaster(crusher.Id, 0, crushCtx, 300);
             }
             Assert.That(vitals.IsDowned, Is.False);
-            Assert.That(enc.IsPlayerGuardBroken(150), Is.True);
-            Assert.That(enc.PlayerMoveCooldownRemainingMs(follower.Id, 0, 150), Is.EqualTo(0));
+            Assert.That(enc.IsPlayerGuardBroken(300), Is.True);
+            Assert.That(enc.PlayerMoveCooldownRemainingMs(follower.Id, 0, 300), Is.EqualTo(0));
             bool interrupted = false;
             for (int i = 0; i < enc.Events.Count; i++)
             {
@@ -564,6 +565,41 @@ namespace Cosmimera.Combat.Tests
                 }
             }
             Assert.That(interrupted, Is.True);
+        }
+
+        [Test]
+        public void Player_master_press_to_parry_negates_damage_stance_and_ailment_even_vs_plus_move()
+        {
+            var burnMove = ScriptableObject.CreateInstance<MoveDef>();
+            _created.Add(burnMove);
+            burnMove.SetId("pm_parry_burn");
+            burnMove.Set(Element.Fire, MoveKind.Both, 80,
+                new EffectDef(EffectType.ApplyAilment, false, default, 0, 0, 1, false, Ailment.Burn, 120),
+                0, 0, 1000, 100, RangeClass.Melee, MoveShape.Front, 4000, MoveMovement.None, BurstOrigin.Caster);
+            CreatureDef pDef = MakeCreature("pm_parry_p", 200, 100, 100, burnMove, null, Element.Metal, 20);
+            CreatureDef foeDef = MakeCreature("pm_parry_foe", 200, 100, 120, burnMove, null, Element.Fire, 20);
+
+            var enc = new Encounter(_planet, _balance, new FlatSurface(), 303UL);
+            var vitals = new PlayerVitals(_balance.Player);
+            enc.AttachPlayer(vitals, 100, 100);
+            float3 dir = math.normalize(new float3(0f, 1f, 0f));
+            float3 pos = _planet.ToWorld(dir, 0f);
+            EncounterUnit follower = enc.AddCreature(EncounterSide.Player, pDef, null, dir, 10);
+            enc.Field(follower.Id, dir, false, 0);
+            enc.SetPlayerMasterMode(true);
+            EncounterUnit foe = enc.AddWildT(foeDef, null, math.normalize(new float3(0.002f, 1f, 0f)), 10);
+            Assert.That(foe.Combatant.BeginCast(0, foe.Moves[0], 1000, WorldGen.WeatherProfiles.Clear, foe.Combatant.Cooldowns,
+                out CastContext plusCtx, isPlusMove: true, plusTuning: _balance.PlusMove), Is.EqualTo(CastResult.Accepted));
+
+            int hpBefore = vitals.Hp;
+            enc.SetPlayerBlockHeld(true, 1000);
+            enc.Tick(1100, 50, pos, Free, follower.Id);
+            enc.HitPlayerMaster(foe.Id, 0, plusCtx, 1100);
+
+            Assert.That(vitals.Hp, Is.EqualTo(hpBefore), "GD-02: press-to-parry negates damage even vs Plus Move");
+            Assert.That(enc.PlayerStanceFraction, Is.Zero, "GD-02: press-to-parry adds 0 stance");
+            Assert.That(enc.PlayerCombatant.Ailments.Gauge(Ailment.Burn), Is.Zero, "GD-02: press-to-parry adds 0 ailment buildup");
+            Assert.That(foe.Combatant.Hp, Is.LessThan(foe.Combatant.MaxHp), "GD-02: press-to-parry still reflects");
         }
 
         [Test]

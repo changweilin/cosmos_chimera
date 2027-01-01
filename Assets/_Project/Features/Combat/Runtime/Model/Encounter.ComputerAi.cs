@@ -26,6 +26,8 @@ namespace Cosmimera.Combat
             u.AiDefenseThreatKey = 0;
             u.AiDefensePlan = ComputerAiDefensePlan.Uncommitted;
             u.AiBlockHeld = false;
+            u.CounterStanceUntilMs = long.MinValue / 2;
+            u.CounterStanceCooldownUntilMs = long.MinValue / 2;
         }
 
         /// <summary>Assigns a 4-tier computer AI profile and optional personality to all units owned by <paramref name="trainerId"/>.</summary>
@@ -51,6 +53,8 @@ namespace Cosmimera.Combat
                     u.AiDefenseThreatKey = 0;
                     u.AiDefensePlan = ComputerAiDefensePlan.Uncommitted;
                     u.AiBlockHeld = false;
+                    u.CounterStanceUntilMs = long.MinValue / 2;
+                    u.CounterStanceCooldownUntilMs = long.MinValue / 2;
                 }
             }
         }
@@ -68,14 +72,23 @@ namespace Cosmimera.Combat
                     u.AiTier == ComputerAiTier.Wild)
                 {
                     u.AiBlockHeld = false;
+                    u.CounterStanceUntilMs = long.MinValue / 2;
                     continue;
                 }
 
-                if (u.Combatant.Ailments.IsFrozen(nowMs))
+                if (u.Combatant.Ailments.IsFrozen(nowMs) || u.IsGuardBroken(nowMs) || u.IsStaggered(nowMs))
                 {
                     u.AiBlockHeld = false;
+                    u.CounterStanceUntilMs = long.MinValue / 2;
                     u.AiDefenseThreatKey = 0;
                     u.AiDefensePlan = ComputerAiDefensePlan.Uncommitted;
+                    continue;
+                }
+
+                if (u.IsInCounterStance(nowMs) && !IsRolling(u, nowMs))
+                {
+                    u.AiBlockHeld = true;
+                    u.IsBlocking = true;
                     continue;
                 }
 
@@ -103,7 +116,9 @@ namespace Cosmimera.Combat
                     u.IsGuardBroken(nowMs),
                     canRoll,
                     u.AiBlockHeld,
-                    u.WindupSlot != EncounterUnit.NoWindup);
+                    u.WindupSlot != EncounterUnit.NoWindup,
+                    u.CanEnterCounterStance(nowMs),
+                    u.IsInCounterStance(nowMs));
 
                 long threatKey = u.AiDefenseThreatKey;
                 ComputerAiDefensePlan plan = u.AiDefensePlan;
@@ -128,17 +143,16 @@ namespace Cosmimera.Combat
                         u.IsBlocking = true;
                         break;
 
-                    case ComputerAiDefenseAction.ReleasePerfectBlock:
-                        if (u.AiBlockHeld)
-                        {
-                            u.BlockReleasedAtMs = nowMs;
-                        }
-
-                        u.AiBlockHeld = false;
-                        u.IsBlocking = false;
+                    case ComputerAiDefenseAction.EnterCounterStance:
+                        u.CounterStanceUntilMs = nowMs + EncounterUnit.CounterStanceDurationMs;
+                        u.CounterStanceCooldownUntilMs = nowMs + EncounterUnit.CounterStanceCooldownMs;
+                        u.AiBlockHeld = true;
+                        u.IsBlocking = true;
+                        _events.Add(new EncounterEvent(EncounterEventKind.CounterStance, u.Id, u.Id, 0, 0));
                         break;
 
                     case ComputerAiDefenseAction.DodgeRoll:
+                        u.CounterStanceUntilMs = nowMs;
                         u.AiBlockHeld = false;
                         u.IsBlocking = false;
                         float3 rollDir = ComputeAiDodgeDirection(u, threat.AttackerPosition);

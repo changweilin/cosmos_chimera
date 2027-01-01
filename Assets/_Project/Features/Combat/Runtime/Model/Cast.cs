@@ -742,13 +742,13 @@ namespace Cosmimera.Combat
 
         /// <summary>Formula damage (with any taken bonus) before a block reduced it; feeds the stance gauge.</summary>
         /// <remarks>
-        /// Pre: none. Post: 0 unless Outcome == Hit; >= Damage whenever the hit did not faint the target. Not clamped to HP.
+        /// Pre: none. Post: 0 on NoContact/Invulnerable/Miss; >= Damage whenever a Hit or damaging Graze did not faint the target. Not clamped to HP.
         /// Side effects: none.
         /// </remarks>
         public int PreBlockDamage { get; }
 
         /// <summary>HP removed by the move's damage.</summary>
-        /// <remarks>Pre: none. Post: 0 unless Outcome == Hit; &lt;= HpBefore. Side effects: none.</remarks>
+        /// <remarks>Pre: none. Post: 0 on NoContact/Invulnerable/Miss; &lt;= HpBefore on Hit and damaging Graze. Side effects: none.</remarks>
         public int Damage { get; }
 
         /// <summary>HP restored afterwards (move heal or trait heals).</summary>
@@ -1276,25 +1276,23 @@ namespace Cosmimera.Combat
             WeaponTrait trait = WeaponTrait.None;
             if (_weapons.HandCount > 0)
             {
-                // REQ: crafting.md#武器數值模型 — dual wield alternates hands per accepted cast; a mismatched hand
-                // (distance or polarity) grants zero weapon bonuses for that cast.
+                // REQ: crafting.md#武器數值模型 (GD-02 soft synergy) — dual wield alternates hands per accepted cast;
+                // base multipliers, grip bonuses, matching-element mastery, affixes, and weapon trait always apply,
+                // while matching range/polarity adds resonance damage via PowerPermille.
                 WeaponProfile hand = _weapons.Hand(_acceptedCasts);
                 _acceptedCasts++;
-                if (hand.MatchesMove(move.RangeClass, move.DealsDamage, move.Polarity))
+                if (hand.Element == move.Element)
                 {
-                    if (hand.Element == move.Element)
-                    {
-                        masteryDelta += hand.ElementMastery;
-                    }
-
-                    weaponPower = _weapons.PowerPermille(hand);
-                    speed = _weapons.SpeedPermille(hand);
-                    weaponAcc = hand.Affixes.AccuracyDelta;
-                    weaponCritRate = hand.Affixes.CritRateDelta;
-                    weaponCritDmg = hand.Affixes.CritDamageDelta;
-                    weaponCdPct = hand.Affixes.CdPercentDelta;
-                    trait = weaponTraits != null ? hand.Trait : WeaponTrait.None;
+                    masteryDelta += hand.ElementMastery;
                 }
+
+                weaponPower = _weapons.PowerPermille(hand, move.RangeClass, move.DealsDamage, move.Polarity);
+                speed = _weapons.SpeedPermille(hand);
+                weaponAcc = hand.Affixes.AccuracyDelta;
+                weaponCritRate = hand.Affixes.CritRateDelta;
+                weaponCritDmg = hand.Affixes.CritDamageDelta;
+                weaponCdPct = hand.Affixes.CdPercentDelta;
+                trait = weaponTraits != null ? hand.Trait : WeaponTrait.None;
             }
 
             int mastery = EffectMath.EffectiveMastery(_mastery[(int)move.Element], masteryDelta);
@@ -1658,17 +1656,20 @@ namespace Cosmimera.Combat
             return ReceiveHostile(cast, geometricContact, ref rng, nowMs, damageTakenBonusPercent, 0, false);
         }
 
-        /// <summary>As the five-argument overload, with a block reduction and roll i-frames.</summary>
+        /// <summary>As the five-argument overload, with a block reduction, roll i-frames, and optional perfect-block flag.</summary>
         /// <remarks>
-        /// REQ: combat.md#格擋, #完美閃避.
+        /// REQ: combat.md#格擋, #完美閃避, #命中與閃避 (GD-02).
         /// Pre: as the five-argument overload; 0 &lt;= blockPermille &lt;= 1000.
-        /// Post: invulnerable with contact → Outcome Invulnerable, no roll drawn, nothing changes (like a dodge-rolling
-        ///       character). Otherwise as the five-argument overload, except the bonus-scaled damage (PreBlockDamage) is then
-        ///       scaled by (1000 − blockPermille)/1000 rounded half up; a nonzero value stays >= 1 unless blockPermille == 1000.
-        /// Side effects: as the five-argument overload; no rng draw when invulnerable.
+        /// Post: invulnerable with contact → Outcome Invulnerable, no roll drawn, nothing changes.
+        ///       Failed evasion roll → Outcome Graze (30% non-crit damage, no MoveHitTaken/effects/ailments; 0 on perfect block).
+        ///       Hit with isPerfectBlock → 0 damage and 0 ailment buildup (bypasses Plus Move normal-block pierce).
+        ///       Otherwise as the five-argument overload, except the bonus-scaled damage (PreBlockDamage) is scaled by
+        ///       (1000 − blockPermille)/1000 rounded half up; a nonzero value stays >= 1 unless blockPermille == 1000.
+        /// Side effects: as the five-argument overload; no rng draw when invulnerable; no crit/effect draw on Graze.
         /// </remarks>
         public HitReport ReceiveHostile(in CastContext cast, bool geometricContact, ref Pcg32 rng, long nowMs,
-            int damageTakenBonusPercent, int blockPermille, bool invulnerable, bool airborne = false)
+            int damageTakenBonusPercent, int blockPermille, bool invulnerable, bool airborne = false,
+            bool isPerfectBlock = false)
         {
             Contract.Requires(!IsFainted, "a fainted combatant is not a target");
             Contract.Requires(blockPermille >= 0 && blockPermille <= 1000, "blockPermille must be 0..1000");
@@ -1684,9 +1685,69 @@ namespace Cosmimera.Combat
                 _rules);
             int chance = _stats.HitChancePermille(cast.EffectiveAccuracyPercent, evasion);
             HitOutcome outcome = HitResolver.Resolve(geometricContact, invulnerable, chance, ref rng);
-            if (outcome != HitOutcome.Hit)
+            if (outcome == HitOutcome.NoContact || outcome == HitOutcome.Invulnerable || outcome == HitOutcome.Miss)
             {
                 return new HitReport(outcome, 0, 0, hpBefore, hpBefore, false);
+            }
+
+            if (outcome == HitOutcome.Graze)
+            {
+                if (!move.DealsDamage)
+                {
+                    return new HitReport(HitOutcome.Graze, 0, 0, hpBefore, hpBefore, false);
+                }
+
+                int grazeResist = EffectMath.EffectiveResist(_resist[(int)move.Element], _totals.ResistDelta(move.Element));
+                int grazeRaw = DamageModel.Compute(cast.EffectivePower, cast.MasteryPercent, grazeResist,
+                    cast.Attack, _core.Defence(move.Polarity), cast.AttackerLevelPpm);
+                if (cast.IsPlusMove && grazeRaw > 0)
+                {
+                    int plusBonus = grazeResist < DamageModel.NeutralStat
+                        ? cast.PlusWeaknessDamageBonusPercent
+                        : cast.PlusDamageBonusPercent;
+                    if (plusBonus > 0)
+                    {
+                        grazeRaw = (int)System.Math.Min(int.MaxValue, ((long)grazeRaw * (100 + plusBonus) + 50) / 100);
+                    }
+                }
+
+                grazeRaw = CastContext.ScaleDamage(grazeRaw, cast.DamageScalePermille);
+                if (damageTakenBonusPercent > 0)
+                {
+                    grazeRaw = (int)System.Math.Min(int.MaxValue, ((long)grazeRaw * (100 + damageTakenBonusPercent) + 50) / 100);
+                }
+
+                grazeRaw = CastContext.ScaleDamage(grazeRaw, _stats.Coefficients.GrazeDamagePermille);
+                int grazePreBlock = grazeRaw;
+                if (isPerfectBlock)
+                {
+                    grazeRaw = 0;
+                }
+                else if (blockPermille > 0)
+                {
+                    int effBlock = blockPermille;
+                    if (cast.IsPlusMove && cast.PlusBlockPierceMinPercent > 0)
+                    {
+                        int maxBlock = System.Math.Max(0, 1000 - cast.PlusBlockPierceMinPercent * 10);
+                        effBlock = System.Math.Min(effBlock, maxBlock);
+                    }
+
+                    long kept = ((long)grazeRaw * (1000 - effBlock) + 500) / 1000;
+                    grazeRaw = (int)(grazeRaw > 0 && kept == 0 && effBlock < 1000 ? 1 : kept);
+                }
+
+                int grazeDamage = grazeRaw > Hp ? Hp : grazeRaw;
+                Hp -= grazeDamage;
+                if (Hp == 0)
+                {
+                    return new HitReport(HitOutcome.Graze, grazeDamage, 0, hpBefore, 0, false, grazePreBlock, false);
+                }
+
+                Book.NotifyHpChanged(hpBefore, Hp, MaxHp, nowMs, out int grazeCrossHeal);
+                int grazeHpBeforeHeal = Hp;
+                HealPercent(grazeCrossHeal, nowMs);
+                return new HitReport(HitOutcome.Graze, grazeDamage, Hp - grazeHpBeforeHeal, hpBefore, Hp, false,
+                    grazePreBlock, false);
             }
 
             int damage = 0;
@@ -1728,7 +1789,12 @@ namespace Cosmimera.Combat
                 }
 
                 preBlock = raw;
-                if (blockPermille > 0)
+                if (isPerfectBlock)
+                {
+                    // REQ: docs/design/combat.md#格擋 (GD-02) — perfect block fully negates damage (even against Plus Moves).
+                    raw = 0;
+                }
+                else if (blockPermille > 0)
                 {
                     int effBlock = blockPermille;
                     if (cast.IsPlusMove && cast.PlusBlockPierceMinPercent > 0)
@@ -1772,7 +1838,7 @@ namespace Cosmimera.Combat
                 int ailmentResistDelta = (int)ClampLong(_totals.AilmentResistDelta(ailment), -100, 100);
                 ailmentResult = Ailments.ApplyBuildup(
                     ailment, move.Effect.Buildup, elemResist, ailmentResistDelta,
-                    blockPermille > 0, false, cast.AilmentBuildupPermille, cast.AilmentDurationPermille,
+                    blockPermille > 0, isPerfectBlock, cast.AilmentBuildupPermille, cast.AilmentDurationPermille,
                     cast.MasteryPercent, cast.Attack, cast.AttackerLevelPpm, MaxHp, nowMs);
                 applied = ailmentResult.Triggered;
             }
@@ -1788,7 +1854,7 @@ namespace Cosmimera.Combat
             if (move.DealsDamage && Hp > 0)
             {
                 int hitElemResist = EffectMath.EffectiveResist(_resist[(int)move.Element], _totals.ResistDelta(move.Element));
-                if (move.Element == Element.Earth && blockPermille < 1000 &&
+                if (!isPerfectBlock && move.Element == Element.Earth && blockPermille < 1000 &&
                     (!move.HasEffect || move.Effect.Type != EffectType.ApplyAilment))
                 {
                     int resistDelta = (int)ClampLong(_totals.AilmentResistDelta(Ailment.Weighted), -100, 100);

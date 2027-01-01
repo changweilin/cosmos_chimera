@@ -200,11 +200,12 @@ namespace Cosmimera.Combat.Tests
             ComputerAiProfile mythic = _balance.ComputerAi.BossMythic.ApplyPersonality(ComputerAiPersonality.Mythic);
             Assert.That(mythic.ReactionDelayMs, Is.LessThanOrEqualTo(_balance.ComputerAi.BossMythic.ReactionDelayMs));
             Assert.That(mythic.PerfectBlockChancePercent, Is.GreaterThan(_balance.ComputerAi.BossMythic.PerfectBlockChancePercent));
+            Assert.That(mythic.PerfectDodgeChancePercent, Is.Zero, "GD-02: AI never gets random perfect dodge");
             Assert.That(mythic.WeaknessWeightPermille, Is.EqualTo(1000));
         }
 
         [Test]
-        public void EvaluateDefense_respects_reaction_delay_stance_limit_and_perfect_windows()
+        public void EvaluateDefense_respects_reaction_delay_stance_limit_and_counter_stance()
         {
             var blockProfile = new ComputerAiProfile(150, 100, 100, 0, 0, 0, 0, 0, 0, 700);
             var threat = new ComputerAiThreat(0, 1000, 1600, float3.zero, 42L);
@@ -213,47 +214,49 @@ namespace Cosmimera.Combat.Tests
             var rng = new Pcg32(99UL, 1UL);
             Pcg32 rngBefore = rng;
 
-            var safeState = new ComputerAiUnitState(100, 100, 0, 100, false, false, true, false, false);
+            var safeState = new ComputerAiUnitState(100, 100, 0, 100, false, false, true, false, false,
+                canCounterStance: true, isInCounterStance: false);
             // Before reaction delay: no action, RNG untouched.
             ComputerAiDefenseAction early = ComputerPlayerAi.EvaluateDefense(in blockProfile, in safeState, in threat,
-                1100, 150, 150, 400, ref key, ref plan, ref rng);
+                1100, 180, 150, 400, ref key, ref plan, ref rng);
             Assert.That(early, Is.EqualTo(ComputerAiDefenseAction.None));
             Assert.That(key, Is.Zero);
             Assert.That(rng, Is.EqualTo(rngBefore));
 
-            // After reaction delay: commits PerfectBlock and holds block.
-            ComputerAiDefenseAction hold = ComputerPlayerAi.EvaluateDefense(in blockProfile, in safeState, in threat,
-                1150, 150, 150, 400, ref key, ref plan, ref rng);
-            Assert.That(hold, Is.EqualTo(ComputerAiDefenseAction.HoldBlock));
-            Assert.That(plan, Is.EqualTo(ComputerAiDefensePlan.PerfectBlock));
+            // After reaction delay: commits CounterStance and immediately telegraphs it.
+            ComputerAiDefenseAction enter = ComputerPlayerAi.EvaluateDefense(in blockProfile, in safeState, in threat,
+                1150, 180, 150, 400, ref key, ref plan, ref rng);
+            Assert.That(enter, Is.EqualTo(ComputerAiDefenseAction.EnterCounterStance));
 
-            // Inside perfect block window while holding: releases for perfect block.
-            var holdingState = new ComputerAiUnitState(100, 100, 0, 100, false, false, true, true, false);
-            ComputerAiDefenseAction release = ComputerPlayerAi.EvaluateDefense(in blockProfile, in holdingState, in threat,
-                1500, 150, 150, 400, ref key, ref plan, ref rng);
-            Assert.That(release, Is.EqualTo(ComputerAiDefenseAction.ReleasePerfectBlock));
+            // While already in counter-stance: holds visible guard posture.
+            var holdingCounter = new ComputerAiUnitState(100, 100, 0, 100, false, false, true, true, false,
+                canCounterStance: false, isInCounterStance: true);
+            ComputerAiDefenseAction hold = ComputerPlayerAi.EvaluateDefense(in blockProfile, in holdingCounter, in threat,
+                1500, 180, 150, 400, ref key, ref plan, ref rng);
+            Assert.That(hold, Is.EqualTo(ComputerAiDefenseAction.HoldBlock));
 
             // Near stance limit (750 >= 700): refuses to block.
-            var highStance = new ComputerAiUnitState(100, 100, 75, 100, false, false, true, false, false);
+            var highStance = new ComputerAiUnitState(100, 100, 75, 100, false, false, true, false, false,
+                canCounterStance: true, isInCounterStance: false);
             long key2 = 0;
             ComputerAiDefensePlan plan2 = ComputerAiDefensePlan.Uncommitted;
             ComputerAiDefenseAction unsafeGuard = ComputerPlayerAi.EvaluateDefense(in blockProfile, in highStance, in threat,
-                1200, 150, 150, 400, ref key2, ref plan2, ref rng);
+                1200, 180, 150, 400, ref key2, ref plan2, ref rng);
             Assert.That(unsafeGuard, Is.EqualTo(ComputerAiDefenseAction.None));
 
-            // Perfect dodge waits until inside perfect_dodge_ms.
+            // Dodge roll always commits Dodge (never PerfectDodge) and triggers inside i-frame window.
             var dodgeProfile = new ComputerAiProfile(100, 0, 0, 100, 100, 0, 0, 0, 0, 0);
             long key3 = 0;
             ComputerAiDefensePlan plan3 = ComputerAiDefensePlan.Uncommitted;
             Assert.That(ComputerPlayerAi.EvaluateDefense(in dodgeProfile, in safeState, in threat,
-                1200, 150, 150, 400, ref key3, ref plan3, ref rng), Is.EqualTo(ComputerAiDefenseAction.None));
-            Assert.That(plan3, Is.EqualTo(ComputerAiDefensePlan.PerfectDodge));
+                1150, 180, 150, 400, ref key3, ref plan3, ref rng), Is.EqualTo(ComputerAiDefenseAction.None));
+            Assert.That(plan3, Is.EqualTo(ComputerAiDefensePlan.Dodge));
             Assert.That(ComputerPlayerAi.EvaluateDefense(in dodgeProfile, in safeState, in threat,
-                1500, 150, 150, 400, ref key3, ref plan3, ref rng), Is.EqualTo(ComputerAiDefenseAction.DodgeRoll));
+                1300, 180, 150, 400, ref key3, ref plan3, ref rng), Is.EqualTo(ComputerAiDefenseAction.DodgeRoll));
         }
 
         [Test]
-        public void Wild_never_blocks_or_rolls_while_higher_tiers_perfect_block_and_reflect()
+        public void Wild_never_blocks_or_rolls_while_higher_tiers_telegraph_counter_stance_and_reflect()
         {
             var sureBlock = new ComputerAiProfile(50, 100, 100, 0, 0, 0, 0, 0, 0, 1000);
             CombatBalance bal = WithProfiles(_balance.ComputerAi.Wild, sureBlock, sureBlock, sureBlock);
@@ -284,21 +287,59 @@ namespace Cosmimera.Combat.Tests
             encStory.Field(p2.Id, AtMeters(0f), false, 0);
             Assert.That(encStory.StartTrainerBattle(tid), Is.True);
 
+            bool sawCounterStance = false;
             bool storyPerfectBlocked = false;
             bool storyReflected = false;
             for (long t = Dt; t <= 1000; t += Dt)
             {
                 encStory.Tick(t, Dt, Feet, Free, p2.Id);
+                if (HasEvent(encStory, EncounterEventKind.CounterStance, storyUnit.Id, storyUnit.Id)) sawCounterStance = true;
                 if (HasEvent(encStory, EncounterEventKind.PerfectBlock, p2.Id, storyUnit.Id)) storyPerfectBlocked = true;
                 if (HasEvent(encStory, EncounterEventKind.Reflected, storyUnit.Id, p2.Id)) storyReflected = true;
             }
 
+            Assert.That(sawCounterStance, Is.True, "GD-02: AI must telegraph counter-stance before impact");
             Assert.That(storyPerfectBlocked, Is.True);
             Assert.That(storyReflected, Is.True);
         }
 
         [Test]
-        public void Ai_dodge_roll_triggers_perfect_dodge_and_respects_roll_cooldown()
+        public void Plus_move_and_flail_shatter_ai_counter_stance_into_guard_break()
+        {
+            var sureCounter = new ComputerAiProfile(50, 100, 100, 0, 0, 0, 0, 0, 0, 1000);
+            CombatBalance bal = WithProfiles(_balance.ComputerAi.Wild, sureCounter, sureCounter, sureCounter);
+
+            var enc = new Encounter(_planet, bal, new FlatSurface(), 17UL);
+            EncounterUnit p = enc.AddCreature(EncounterSide.Player,
+                Creature("p_flail", Move("swing", Element.Fire, 40, 2000, 500)), null, AtMeters(0f), 20);
+            var flail = new WeaponProfile(Element.Fire, 0, 1000, 1000, WeaponRange.Melee, WeaponPolarity.Balanced,
+                default, WeaponAnimGroup.Sword1H, WeaponTrait.BlockPierce);
+            p.Combatant.SetWeapons(new WeaponLoadout(1, flail, default, 0, 0, false));
+            int tid = enc.RegisterTrainer();
+            EncounterUnit ai = enc.AddTrainerCreature(
+                Creature("ai_cs", Move("idle", Element.Fire, 1, 600000, 0, 100), hp: 200), null, AtMeters(1.5f), 20, tid, 0);
+            enc.SetUnitAiProfile(ai.Id, ComputerAiTier.StoryPlayer);
+            enc.Field(p.Id, AtMeters(0f), false, 0);
+            Assert.That(enc.StartTrainerBattle(tid), Is.True);
+
+            bool sawCounterStance = false;
+            bool sawGuardBreak = false;
+            bool sawReflected = false;
+            for (long t = Dt; t <= 1200; t += Dt)
+            {
+                enc.Tick(t, Dt, Feet, Free, p.Id);
+                if (HasEvent(enc, EncounterEventKind.CounterStance, ai.Id, ai.Id)) sawCounterStance = true;
+                if (HasEvent(enc, EncounterEventKind.GuardBroken, p.Id, ai.Id)) sawGuardBreak = true;
+                if (HasEvent(enc, EncounterEventKind.Reflected, ai.Id, p.Id)) sawReflected = true;
+            }
+
+            Assert.That(sawCounterStance, Is.True);
+            Assert.That(sawGuardBreak, Is.True, "GD-02: BlockPierce flail must shatter AI counter-stance");
+            Assert.That(sawReflected, Is.False, "shattered counter-stance must not reflect");
+        }
+
+        [Test]
+        public void Ai_dodge_roll_never_triggers_perfect_dodge_or_staggers_player()
         {
             var sureDodge = new ComputerAiProfile(50, 0, 0, 100, 100, 0, 0, 0, 0, 0);
             CombatBalance bal = WithProfiles(_balance.ComputerAi.Wild, sureDodge, sureDodge, sureDodge);
@@ -314,6 +355,7 @@ namespace Cosmimera.Combat.Tests
             Assert.That(enc.StartTrainerBattle(tid), Is.True);
 
             bool sawPerfectDodge = false;
+            bool playerStaggered = false;
             long firstRollAt = long.MinValue;
             long secondRollAt = long.MinValue;
             for (long t = Dt; t <= 2500; t += Dt)
@@ -323,9 +365,11 @@ namespace Cosmimera.Combat.Tests
                 else if (ai.RollStartedAtMs > firstRollAt && secondRollAt < 0) secondRollAt = ai.RollStartedAtMs;
 
                 if (HasEvent(enc, EncounterEventKind.PerfectDodge, p.Id, ai.Id)) sawPerfectDodge = true;
+                if (HasEvent(enc, EncounterEventKind.Staggered, ai.Id, p.Id)) playerStaggered = true;
             }
 
-            Assert.That(sawPerfectDodge, Is.True);
+            Assert.That(sawPerfectDodge, Is.False, "GD-02: AI dodge rolls never trigger PerfectDodge");
+            Assert.That(playerStaggered, Is.False, "GD-02: AI dodge rolls never stagger the player");
             Assert.That(firstRollAt, Is.GreaterThan(0));
             if (secondRollAt > 0)
             {

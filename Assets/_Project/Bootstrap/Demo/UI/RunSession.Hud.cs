@@ -683,7 +683,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void SyncPlayerHud()
         {
             long rollCdLeft = math.max(0L, _lastRollAtMs + math.max(_balance.Player.RollDurationMs,
-                (long)Math.Ceiling(_balance.Player.RollCooldownMs * _playerWeather.PlayerRollCooldownMultiplier *
+                (long)Math.Ceiling(_balance.Player.RollCooldownMs *
                     (100 + _foodBuffs.GetRollCooldownModPercent(_nowMs) + _geothermalRollCdPercent + _winterSnowRollCdPercent) / 100d)) - _nowMs);
             int usesGamepad = _inputHints.UsesGamepad ? 1 : 0;
             int selectedUnitId = _encounter != null ? _encounter.PlayerSelectedUnitId : CombatAi.NoTarget;
@@ -847,7 +847,6 @@ namespace Cosmimera.Bootstrap.Demo
             WeatherKind weatherKind = _playerWeather.Kind;
             bool weatherPenalty = weatherKind != WeatherKind.Clear &&
                 (_playerWeather.PlayerMoveSpeedMultiplier < 0.99f ||
-                 _playerWeather.PlayerRollCooldownMultiplier > 1.01f ||
                  _playerWeather.PlayerVisibilityRadiusM < 90f);
             bool groundSlow = _playerWeather.PlayerGroundMultiplier < 0.99f;
 
@@ -1325,7 +1324,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             long rollCdTotal = math.max(_balance.Player.RollDurationMs,
-                (long)Math.Ceiling(_balance.Player.RollCooldownMs * _playerWeather.PlayerRollCooldownMultiplier *
+                (long)Math.Ceiling(_balance.Player.RollCooldownMs *
                     (100 + _foodBuffs.GetRollCooldownModPercent(_nowMs) + _geothermalRollCdPercent + _winterSnowRollCdPercent) / 100d));
             long rollCdLeft = math.max(0L, _lastRollAtMs + rollCdTotal - _nowMs);
             bool showRoll = rollCdLeft > 0;

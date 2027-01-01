@@ -50,12 +50,13 @@ namespace Cosmimera.Combat.Tests
             Combatant c = Make();
             c.SetWeapons(new WeaponLoadout(1, Fire, default, 35, 0, false));
             CastContext fire = Cast(c, Damage(Element.Fire), 0, 0);
-            Assert.That(fire.WeaponPowerPermille, Is.EqualTo(2025));
-            Assert.That(fire.EffectivePower, Is.EqualTo(101)); // 50 × 2.025 rounded half up
+            // Default Melee Balanced weapon matching Melee move: 1500 * 1.35 = 2025, then +10% range synergy = 2228.
+            Assert.That(fire.WeaponPowerPermille, Is.EqualTo(2228));
+            Assert.That(fire.EffectivePower, Is.EqualTo(111)); // 50 × 2.228 rounded half up
             Assert.That(fire.MasteryPercent, Is.EqualTo(20));
             CastContext water = Cast(c, Damage(Element.Water), 0, 1);
             Assert.That(water.MasteryPercent, Is.Zero, "element mastery only for the weapon's element");
-            Assert.That(water.WeaponPowerPermille, Is.EqualTo(2025));
+            Assert.That(water.WeaponPowerPermille, Is.EqualTo(2228));
         }
 
         [Test]
@@ -66,11 +67,12 @@ namespace Cosmimera.Combat.Tests
             Combatant c = Make();
             c.SetWeapons(new WeaponLoadout(2, Fire, Water, 0, 25, false));
             CastContext first = Cast(c, Damage(Element.Water), 0, 0);
-            Assert.That(first.WeaponPowerPermille, Is.EqualTo(1500));
+            // Melee Balanced weapon matching Melee move: 1500 * 1.10 = 1650; second hand: 800 * 1.10 = 880.
+            Assert.That(first.WeaponPowerPermille, Is.EqualTo(1650));
             Assert.That(first.MasteryPercent, Is.Zero, "first hand is fire");
             Assert.That(c.BeginCast(0, Damage(Element.Water), 1, out _), Is.EqualTo(CastResult.OnCooldown), "refused casts keep the hand");
             CastContext second = Cast(c, Damage(Element.Water), 1, 1);
-            Assert.That(second.WeaponPowerPermille, Is.EqualTo(800));
+            Assert.That(second.WeaponPowerPermille, Is.EqualTo(880));
             Assert.That(second.MasteryPercent, Is.EqualTo(10));
             Assert.That(second.CooldownMs, Is.LessThan(first.CooldownMs), "the faster hand shortens the cooldown");
             Assert.That(first.CooldownMs, Is.LessThan(baseCd), "dual wield speed bonus applies to every hand");
@@ -102,7 +104,7 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
-        public void Weapon_range_and_polarity_mismatch_grants_zero_bonuses_and_accessory_floor_clamps_to_100()
+        public void Weapon_soft_synergy_keeps_base_bonuses_and_adds_resonance_on_match()
         {
             var yinMelee = new WeaponProfile(Element.Fire, 25, 1500, 2000, WeaponRange.Melee, WeaponPolarity.Yin,
                 new WeaponAffixes(10, 15, 30, -20));
@@ -110,29 +112,39 @@ namespace Cosmimera.Combat.Tests
             c.SetWeapons(new WeaponLoadout(1, yinMelee, default, 35, 0, false));
             c.SetElementMasteryFloor(Element.Water, true);
 
-            // Matching melee + yin damage move gets all weapon bonuses.
+            // Matching melee + yin damage move gets grip (2025) + range 10% + polarity 8% = +18% -> 2390.
             var matchMove = new CastMove("m_match", Element.Fire, MoveKind.Damage, 50, 100, 2000, false, default, 0,
                 Polarity.Yin, RangeClass.Melee);
             CastContext matchCtx = Cast(c, matchMove, 0, 0);
             Assert.That(matchCtx.MasteryPercent, Is.EqualTo(25));
-            Assert.That(matchCtx.WeaponPowerPermille, Is.GreaterThan(1500));
+            Assert.That(matchCtx.WeaponPowerPermille, Is.EqualTo(2390));
             Assert.That(matchCtx.AccuracyDelta, Is.EqualTo(10));
 
-            // Mismatched polarity (Yang) or mismatched range (Long) grants zero weapon bonuses.
+            // Mismatched polarity (Yang) keeps base bonuses + range resonance (+10% -> 2228).
             var wrongPolarity = new CastMove("m_yang", Element.Fire, MoveKind.Damage, 50, 100, 2000, false, default, 0,
                 Polarity.Yang, RangeClass.Melee);
             CastContext yangCtx = Cast(c, wrongPolarity, 10000, 0);
-            Assert.That(yangCtx.MasteryPercent, Is.Zero);
-            Assert.That(yangCtx.WeaponPowerPermille, Is.EqualTo(1000));
-            Assert.That(yangCtx.AccuracyDelta, Is.Zero);
+            Assert.That(yangCtx.MasteryPercent, Is.EqualTo(25));
+            Assert.That(yangCtx.WeaponPowerPermille, Is.EqualTo(2228));
+            Assert.That(yangCtx.AccuracyDelta, Is.EqualTo(10));
 
+            // Mismatched range (Long) with matching polarity keeps base bonuses + polarity resonance (+8% -> 2187).
             var wrongRange = new CastMove("m_ranged", Element.Fire, MoveKind.Damage, 50, 100, 2000, false, default, 0,
                 Polarity.Yin, RangeClass.Long);
             CastContext rangedCtx = Cast(c, wrongRange, 20000, 0);
-            Assert.That(rangedCtx.MasteryPercent, Is.Zero);
-            Assert.That(rangedCtx.WeaponPowerPermille, Is.EqualTo(1000));
+            Assert.That(rangedCtx.MasteryPercent, Is.EqualTo(25));
+            Assert.That(rangedCtx.WeaponPowerPermille, Is.EqualTo(2187));
+            Assert.That(rangedCtx.AccuracyDelta, Is.EqualTo(10));
 
-            // Pure effect move checks distance only, and Water floor clamps mastery to 100%.
+            // Both mismatched (Long + Yang) still keeps base weapon + grip multiplier (2025), mastery, and affixes.
+            var bothWrong = new CastMove("m_both_wrong", Element.Fire, MoveKind.Damage, 50, 100, 2000, false, default, 0,
+                Polarity.Yang, RangeClass.Long);
+            CastContext bothWrongCtx = Cast(c, bothWrong, 25000, 0);
+            Assert.That(bothWrongCtx.MasteryPercent, Is.EqualTo(25));
+            Assert.That(bothWrongCtx.WeaponPowerPermille, Is.EqualTo(2025));
+            Assert.That(bothWrongCtx.AccuracyDelta, Is.EqualTo(10));
+
+            // Water floor clamps mastery to 100%.
             var pureEffect = new CastMove("m_buff", Element.Water, MoveKind.Effect, 0, 100, 2000, true,
                 new EffectSpec(EffectType.AccuracyMod, false, default, 5, 0, 1), 1000, Polarity.Yang, RangeClass.Melee);
             CastContext buffCtx = Cast(c, pureEffect, 30000, 0);

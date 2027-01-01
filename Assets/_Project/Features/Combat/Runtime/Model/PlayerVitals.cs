@@ -197,23 +197,24 @@ namespace Cosmimera.Combat
             return TryRoll(nowMs, WeatherProfiles.Clear);
         }
 
-        /// <summary>Starts a dodge roll under <paramref name="weather"/>, scaling the roll cooldown.</summary>
+        /// <summary>Starts a dodge roll; roll cooldown is decoupled from weather (GD-02).</summary>
         /// <remarks>
         /// Pre: 0 &lt;= nowMs &lt;= CombatTime.MaxMs; nowMs >= the time watermark; weather.PlayerRollCooldownMultiplier &gt; 0;
         ///      foodCooldownModPercent in -100..100.
         /// Post: Downed if IsDowned (checked first, even during cooldown); else OnCooldown if a roll started within
-        ///       the weather/food-scaled RollCooldownMs (at least RollDurationMs); else Ok and a roll starts at nowMs.
-        ///       Refusals leave HP and roll state unchanged.
+        ///       the food-scaled RollCooldownMs (at least RollDurationMs; weather does not modify roll cooldown); else Ok
+        ///       and a roll starts at nowMs. Refusals leave HP and roll state unchanged.
         /// Side effects: records the roll start on Ok; advances the watermark to nowMs.
         /// </remarks>
         public RollResult TryRoll(long nowMs, in WeatherProfile weather, int foodCooldownModPercent = 0) =>
             TryRoll(nowMs, weather, foodCooldownModPercent, hasWeatherWard: false);
 
-        /// <summary>Starts a dodge roll under <paramref name="weather"/> with optional <c>WeatherWard</c> penalty halving.</summary>
+        /// <summary>Starts a dodge roll; roll cooldown is decoupled from weather (GD-02).</summary>
         /// <remarks>
         /// Pre: 0 &lt;= nowMs &lt;= CombatTime.MaxMs; nowMs >= the time watermark; weather.PlayerRollCooldownMultiplier &gt; 0;
         ///      foodCooldownModPercent in -100..100.
-        /// Post: Downed if IsDowned; else OnCooldown if within the warded weather/food-scaled RollCooldownMs; else Ok and starts roll.
+        /// Post: Downed if IsDowned; else OnCooldown if within the food-scaled RollCooldownMs (at least RollDurationMs;
+        ///       weather does not modify roll cooldown); else Ok and starts roll.
         ///       Refusals leave HP and roll state unchanged.
         /// Side effects: records the roll start on Ok; advances the watermark to nowMs.
         /// </remarks>
@@ -228,11 +229,9 @@ namespace Cosmimera.Combat
                 return RollResult.Downed;
             }
 
-            double weatherMult = hasWeatherWard && weather.PlayerRollCooldownMultiplier > 1f
-                ? 1d + (weather.PlayerRollCooldownMultiplier - 1d) * 0.5d
-                : weather.PlayerRollCooldownMultiplier;
+            // REQ: docs/design/planet-world.md#天氣影響 (GD-02) — dodge-roll cooldown stays decoupled from weather.
             long effectiveCooldownMs = System.Math.Max(_config.RollDurationMs,
-                (long)System.Math.Ceiling(_config.RollCooldownMs * weatherMult * (100 + foodCooldownModPercent) / 100d));
+                (long)System.Math.Ceiling(_config.RollCooldownMs * (100 + foodCooldownModPercent) / 100d));
             if (_hasRolled && nowMs - _rollStartMs < effectiveCooldownMs)
             {
                 return RollResult.OnCooldown;

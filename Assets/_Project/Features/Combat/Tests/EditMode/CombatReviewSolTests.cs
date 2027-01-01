@@ -506,7 +506,7 @@ namespace Cosmimera.Combat.Tests
 
                 var atChance = new Pcg32(seed, 5UL);
                 var above = new Pcg32(seed, 5UL);
-                Assert.AreEqual(HitOutcome.Miss, HitResolver.Resolve(true, false, chance, ref atChance));
+                Assert.AreEqual(HitOutcome.Graze, HitResolver.Resolve(true, false, chance, ref atChance));
                 Assert.AreEqual(HitOutcome.Hit, HitResolver.Resolve(true, false, chance + 1, ref above));
                 return;
             }
@@ -533,6 +533,7 @@ namespace Cosmimera.Combat.Tests
         [TestCase("evasion.cap_permille", 0, 999)]
         [TestCase("evasion.half_stat", 1, 1_000_000)]
         [TestCase("hit.floor_permille", 1, 1000)]
+        [TestCase("hit.graze_damage_permille", 1, 999)]
         public void D1_each_coefficient_accepts_its_envelope_ends_and_rejects_one_past(string path, int min, int max)
         {
             Assert.DoesNotThrow(() => FromShippedWith(path, min), "min");

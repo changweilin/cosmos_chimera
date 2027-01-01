@@ -25,7 +25,7 @@ namespace Cosmimera.Combat
         private int _playerGearFlatYinDef;
         private bool _playerBlockHeld;
         private bool _playerIsBlocking;
-        private long _playerBlockReleasedAtMs = long.MinValue / 2;
+        private long _playerBlockPressedAtMs = long.MinValue / 2;
         private long _playerLastBlockingMs = long.MinValue / 2;
         private long _playerStanceGaugeMilli;
         private long _playerGuardBrokenUntilMs;
@@ -304,15 +304,15 @@ namespace Cosmimera.Combat
         /// <summary>Reports the player character's block key state in Player Master mode.</summary>
         /// <remarks>
         /// Pre: nowMs in CombatTime.
-        /// Post: releasing while blocking records nowMs for the 150 ms perfect-block window.
-        /// Side effects: mutates block held/release state.
+        /// Post: pressing block records nowMs for the press-to-parry perfect-block window (GD-02: 180 ms).
+        /// Side effects: mutates block held/press state.
         /// </remarks>
         public void SetPlayerBlockHeld(bool held, long nowMs)
         {
             CombatTime.Require(nowMs, 0);
-            if (_playerBlockHeld && !held && _playerIsBlocking)
+            if (!_playerBlockHeld && held)
             {
-                _playerBlockReleasedAtMs = nowMs;
+                _playerBlockPressedAtMs = nowMs;
             }
 
             _playerBlockHeld = held;
@@ -1053,8 +1053,9 @@ namespace Cosmimera.Combat
             EncounterUnit hpUnit = BeginPlayerHp();
             bool invulnerable = _player.IsInvulnerable(nowMs);
             bool perfectDodge = invulnerable && _player.IsPerfectDodge(nowMs, _balance.CreatureRoll.PerfectDodgeMs);
-            bool perfectBlock = !_playerIsBlocking && !IsPlayerGuardBroken(nowMs) &&
-                nowMs - _playerBlockReleasedAtMs <= _balance.Block.PerfectWindowMs;
+            bool perfectBlock = _playerIsBlocking && !IsPlayerGuardBroken(nowMs) &&
+                nowMs >= _playerBlockPressedAtMs &&
+                nowMs - _playerBlockPressedAtMs <= _balance.Block.PerfectWindowMs;
             bool blocked = _playerIsBlocking || perfectBlock;
             int blockTotal = 0;
             if (blocked)
@@ -1091,11 +1092,14 @@ namespace Cosmimera.Combat
             }
 
             HitReport r = _playerCombatant.ReceiveHostile(effectiveCtx, true, ref _rng, nowMs, bonus,
-                math.min(1000, blockTotal), invulnerable, PlayerAirborne);
+                math.min(1000, blockTotal), invulnerable, PlayerAirborne, isPerfectBlock: perfectBlock);
             CommitPlayerHp(hpUnit, nowMs);
             bool hit = r.Outcome == HitOutcome.Hit;
-            _events.Add(new EncounterEvent(hit ? EncounterEventKind.Hit : EncounterEventKind.Miss,
-                casterId, PlayerCharacterId, slot, r.Damage, hit && r.Critical));
+            bool grazed = r.Outcome == HitOutcome.Graze;
+            EncounterEventKind outcomeEvent = hit ? EncounterEventKind.Hit
+                : grazed ? EncounterEventKind.Graze
+                : EncounterEventKind.Miss;
+            _events.Add(new EncounterEvent(outcomeEvent, casterId, PlayerCharacterId, slot, r.Damage, hit && r.Critical));
             if (hit)
             {
                 if (_hazardRooms != null && r.Damage > 0)
@@ -1115,7 +1119,7 @@ namespace Cosmimera.Combat
                 StaggerAttacker(casterId, PlayerCharacterId, nowMs);
             }
 
-            if (hit && blocked)
+            if ((hit || grazed) && blocked)
             {
                 if (perfectBlock)
                 {
@@ -1124,7 +1128,7 @@ namespace Cosmimera.Combat
                 }
 
                 _events.Add(new EncounterEvent(EncounterEventKind.Blocked, casterId, PlayerCharacterId, slot, r.Damage));
-                if (!r.Fainted)
+                if (!perfectBlock && !r.Fainted)
                 {
                     BlockTuning b = _balance.Block;
                     long capMilli = (long)b.CapacityHp(_player.MaxHp) * 1000;
@@ -1149,15 +1153,15 @@ namespace Cosmimera.Combat
                     BlockReturnPercent(_playerCombatant.ShieldTrait, perfectBlock, volume.IsProjectile, blockTotal), nowMs);
             }
 
-            if (hit && r.Damage > 0 && !r.Fainted)
+            if ((hit || grazed) && r.Damage > 0 && !r.Fainted)
             {
                 PlayerOverloadGauge.Add(_balance.OverloadGauge.GainOnDamageTaken);
-                if (ctx.WeaponTrait == WeaponTrait.Bleed && !perfectBlock)
+                if (hit && ctx.WeaponTrait == WeaponTrait.Bleed && !perfectBlock)
                 {
                     TryBleed(_playerCombatant, r.Damage, nowMs);
                 }
 
-                if (r.AilmentResult.SpreadTriggered)
+                if (hit && r.AilmentResult.SpreadTriggered)
                 {
                     int excludeId = hpUnit != null ? hpUnit.Id : SelectedPlayerUnitId();
                     SpreadAilmentsFrom(excludeId, _playerCenter, EncounterSide.Player, _playerCombatant.Ailments, ctx, nowMs);

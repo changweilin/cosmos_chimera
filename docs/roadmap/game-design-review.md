@@ -8,7 +8,7 @@
 | ID | 優先級 | 項目 | 影響檔案／系統 | 驗收重點 | 狀態 |
 |---|---|---|---|---|---|
 | `GD-01` | P0 | 收斂規格 SSoT 衝突並移除裝備耐久 | `combat-feel.md`, `crafting.md`, `field-utilities.md`, `combat.md`, `creatures.md`, `planet-world.md`, `lobby-meta.md`, `DamageModel.cs` | 移除武器／防具耐久與維修循環（維修技轉型為限時增益）；修正 `DamageModel` 雙重等級差；統一副手生活技器皿規則、角色獨立 HP 敘述與主線解鎖星球尺寸單一口徑。 | 🟨 |
-| `GD-02` | P0 | 重做戰鬥手感與風險報酬（格擋／AI／武器協同／天氣／閃避） | `combat.md`, `crafting.md`, `planet-world.md`, `Data/balance.json`, `Combat/` | 完美格擋改「命中前按下 150–180 ms」且免傷（或 ≤10% 擦傷）不扣架勢；AI 取消 45% 隨機完美閃避反致玩家失衡，改為可讀架招姿態博弈；武器距離／陰陽不匹配改軟性協同（基礎倍率與通用附魔常駐、匹配加共鳴獎金）；翻滾 CD 與天氣脫鉤；閃避 `MISS` 改擦傷（Graze）。 | ⬜ |
+| `GD-02` | P0 | 重做戰鬥手感與風險報酬（格擋／AI／武器協同／天氣／閃避） | `combat.md`, `crafting.md`, `planet-world.md`, `Data/balance.json`, `Combat/` | 完美格擋改「命中前按下 150–180 ms」且免傷（或 ≤10% 擦傷）不扣架勢；AI 取消 45% 隨機完美閃避反致玩家失衡，改為可讀架招姿態博弈；武器距離／陰陽不匹配改軟性協同（基礎倍率與通用附魔常駐、匹配加共鳴獎金）；翻滾 CD 與天氣脫鉤；閃避 `MISS` 改擦傷（Graze）。 | 🟨 |
 | `GD-03` | P0 | 手把組合鍵消歧與 Steam Deck HUD 精簡 | `controls.md`, `ui.md`, `RunSession.Gui.cs`, `GameHudView` | 強化招式（Plus Move）改為點按 `RB` 切換「下一招強化（Arm Toggle）」，消除 `LB+RB+面鍵` 三鍵並按；解決探索 `Tab` 與 `LB+十字鍵` 衝突（安全區入口改單一互動或獨立捷徑）；依探索／戰鬥自動淡出非必要 HUD；殘留 IMGUI 互動選單遷入 UITK（註：重綁已於 P7-10 完成，保留實機 Deck 驗收）。 | ⬜ |
 | `GD-04` | P1 | 降低副手組隊與生活技「工具人」門檻、內建弱點記憶 | `creatures.md`, `field-utilities.md`, `field-utility-side-quests.md`, `PartnerLoadout` | 移除「副手 10 維先天元素 < 主力抗性×2」硬限制並提供進化前超階預警；命中或 `basic` 圖鑑永久在血條旁顯示已探明弱點／抗性（`scout_potential` 改為初見全透視＋詞綴／掉落預覽）；基礎通行／生活技持有即用、60 條支線改解鎖強化與配方；8 類製造技改綁聚落／家園解鎖。 | ⬜ |
 | `GD-05` | P1 | 壓平 3★ 裝備材料曲線、附魔可控化與料理跨場保留 | `crafting.md`, `cuisine.md`, `Food/`, `Save/` | 下修加工比（4:1–5:1）並移除 3★ 裝備疊 64 份 1★ 材需求；附魔改三選一或可保留原詞綴；食材與加工品常駐倉庫、出戰可攜帶上限（如 6 份）成品便當，野外現做保留品質／回血加成。 | ⬜ |

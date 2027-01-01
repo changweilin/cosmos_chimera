@@ -63,7 +63,8 @@ namespace Cosmimera.Combat.Tests
                 (int)b["evasion"]["cap_permille"], (int)b["evasion"]["half_stat"],
                 (int)b["hit"]["floor_permille"],
                 (int)b["hp"]["per_point"], (int)b["shared_base_stat"],
-                (int)b["damage"]["ratio_min_permille"], (int)b["damage"]["ratio_max_permille"]);
+                (int)b["damage"]["ratio_min_permille"], (int)b["damage"]["ratio_max_permille"],
+                (int)b["hit"]["graze_damage_permille"]);
         }
 
         // Equal attack and defence keep the attack/defence ratio at ×1, so damage expectations stay DamageModel.Compute.

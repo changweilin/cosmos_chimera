@@ -214,7 +214,7 @@ namespace Cosmimera.Combat.Tests
                 foreach (EncounterEvent ev in e.Events)
                 {
                     if (ev.SourceId == mine.Id && ev.TargetId == wild.Id &&
-                        (ev.Kind == EncounterEventKind.Hit || ev.Kind == EncounterEventKind.Miss))
+                        (ev.Kind == EncounterEventKind.Hit || ev.Kind == EncounterEventKind.Graze || ev.Kind == EncounterEventKind.Miss))
                     {
                         resolutions++;
                     }
