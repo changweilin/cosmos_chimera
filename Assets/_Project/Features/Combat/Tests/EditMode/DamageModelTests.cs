@@ -8,28 +8,27 @@ namespace Cosmimera.Combat.Tests
     // (testing.md), plus a few hand-computed points that pin the rounding rule.
     public sealed class DamageModelTests
     {
-        [TestCase(60, 100, 100, 100, 100, 0, 60)]     // all neutral (100) -> 1x
-        [TestCase(60, 150, 100, 100, 100, 0, 120)]    // mastery 150 -> 2x
-        [TestCase(60, 50, 100, 100, 100, 0, 30)]      // mastery 50 -> 0.5x
-        [TestCase(60, 0, 100, 100, 100, 0, 15)]       // mastery 0 -> 0.25x
-        [TestCase(60, 125, 100, 100, 100, 0, 85)]     // mastery 125 -> 60 * sqrt(2) = 84.85 -> 85
-        [TestCase(60, 100, 150, 100, 100, 0, 30)]     // resist 150 -> 0.5x
-        [TestCase(60, 100, 50, 100, 100, 0, 120)]     // resist 50 -> 2x
-        [TestCase(60, 100, 100, 150, 100, 0, 120)]    // atk 150 vs def 100 -> 2x
-        [TestCase(60, 100, 100, 50, 100, 0, 30)]      // atk 50 vs def 100 -> 0.5x
-        [TestCase(60, 100, 100, 100, 150, 0, 30)]     // atk 100 vs def 150 -> 0.5x
-        [TestCase(60, 100, 100, 100, 100, 25, 120)]   // +25 levels -> 2x
-        [TestCase(33, 100, 150, 100, 100, 0, 17)]     // 16.5 rounds half up
-        public void Hand_computed_points(int power, int mastery, int resist, int atk, int def, int levelDiff, int expected)
+        [TestCase(60, 100, 100, 100, 100, 60)]     // all neutral (100) -> 1x
+        [TestCase(60, 150, 100, 100, 100, 120)]    // mastery 150 -> 2x
+        [TestCase(60, 50, 100, 100, 100, 30)]      // mastery 50 -> 0.5x
+        [TestCase(60, 0, 100, 100, 100, 15)]       // mastery 0 -> 0.25x
+        [TestCase(60, 125, 100, 100, 100, 85)]     // mastery 125 -> 60 * sqrt(2) = 84.85 -> 85
+        [TestCase(60, 100, 150, 100, 100, 30)]     // resist 150 -> 0.5x
+        [TestCase(60, 100, 50, 100, 100, 120)]     // resist 50 -> 2x
+        [TestCase(60, 100, 100, 150, 100, 120)]    // atk 150 vs def 100 -> 2x
+        [TestCase(60, 100, 100, 50, 100, 30)]      // atk 50 vs def 100 -> 0.5x
+        [TestCase(60, 100, 100, 100, 150, 30)]     // atk 100 vs def 150 -> 0.5x
+        [TestCase(33, 100, 150, 100, 100, 17)]     // 16.5 rounds half up
+        public void Hand_computed_points(int power, int mastery, int resist, int atk, int def, int expected)
         {
-            Assert.AreEqual(expected, DamageModel.Compute(power, mastery, resist, atk, def, levelDiff));
+            Assert.AreEqual(expected, DamageModel.Compute(power, mastery, resist, atk, def));
         }
 
         [Test]
         public void Three_arg_overload_matches_neutral_attack_and_defence()
         {
             Assert.AreEqual(
-                DamageModel.Compute(60, 125, 75, DamageModel.NeutralStat, DamageModel.NeutralStat, 0),
+                DamageModel.Compute(60, 125, 75, DamageModel.NeutralStat, DamageModel.NeutralStat, LevelCurve.PpmOne),
                 DamageModel.Compute(60, 125, 75));
         }
 
@@ -49,7 +48,7 @@ namespace Cosmimera.Combat.Tests
         [Test]
         public void Extreme_inputs_saturate_without_overflow()
         {
-            int max = DamageModel.Compute(DamageModel.MaxPower, DamageModel.MaxMasteryPercent, -DamageModel.ResistClamp, 1000, 0, 100);
+            int max = DamageModel.Compute(DamageModel.MaxPower, DamageModel.MaxMasteryPercent, -DamageModel.ResistClamp, 1000, 0);
             Assert.AreEqual(int.MaxValue, max);
         }
 
@@ -89,8 +88,20 @@ namespace Cosmimera.Combat.Tests
         [Test]
         public void Level_100_attacker_is_unscaled_and_lower_levels_scale_down()
         {
-            Assert.AreEqual(60, DamageModel.Compute(60, 100, 100, 100, 100, 0, LevelCurve.Ppm(100)));
-            Assert.AreEqual(6, DamageModel.Compute(60, 100, 100, 100, 100, 0, LevelCurve.Ppm(1)));
+            Assert.AreEqual(60, DamageModel.Compute(60, 100, 100, 100, 100, LevelCurve.Ppm(100)));
+            Assert.AreEqual(6, DamageModel.Compute(60, 100, 100, 100, 100, LevelCurve.Ppm(1)));
+        }
+
+        [Test]
+        public void Ten_level_advantage_scales_solely_by_level_curve()
+        {
+            const int power = 100_000;
+            const int baseHp = 1_000_000_000;
+            double evenRatio = DamageModel.Compute(power, 100, 100, 100, 100, LevelCurve.Ppm(20)) /
+                (double)LevelCurve.Scale(baseHp, 20);
+            double advRatio = DamageModel.Compute(power, 100, 100, 100, 100, LevelCurve.Ppm(30)) /
+                (double)LevelCurve.Scale(baseHp, 20);
+            Assert.AreEqual(System.Math.Pow(10.0, 10.0 / 99.0), advRatio / evenRatio, 1e-3);
         }
 
         [TestCase(1, 1)]
@@ -106,7 +117,7 @@ namespace Cosmimera.Combat.Tests
             const int baseHp = 1_000_000_000;
             int diff = attackerLevel - targetLevel;
             double Ratio(int la, int ld) =>
-                DamageModel.Compute(power, 100, 100, 100, 100, 0, LevelCurve.Ppm(la)) / (double)LevelCurve.Scale(baseHp, ld);
+                DamageModel.Compute(power, 100, 100, 100, 100, LevelCurve.Ppm(la)) / (double)LevelCurve.Scale(baseHp, ld);
 
             int refTarget = diff >= 0 ? 1 : 1 - diff;
             int refAttacker = refTarget + diff;

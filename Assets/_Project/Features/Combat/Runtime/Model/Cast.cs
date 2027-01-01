@@ -1696,7 +1696,7 @@ namespace Cosmimera.Combat
             {
                 int resist = EffectMath.EffectiveResist(_resist[(int)move.Element], _totals.ResistDelta(move.Element));
                 int raw = DamageModel.Compute(cast.EffectivePower, cast.MasteryPercent, resist,
-                    cast.Attack, _core.Defence(move.Polarity), 0, cast.AttackerLevelPpm);
+                    cast.Attack, _core.Defence(move.Polarity), cast.AttackerLevelPpm);
                 if (cast.IsPlusMove && raw > 0)
                 {
                     int plusBonus = resist < DamageModel.NeutralStat
@@ -1860,7 +1860,7 @@ namespace Cosmimera.Combat
                 Book.Collect(nowMs, Hp, MaxHp, _totals);
                 int resist = EffectMath.EffectiveResist(_resist[(int)move.Element], _totals.ResistDelta(move.Element));
                 int raw = DamageModel.Compute(move.Power, cast.MasteryPercent, resist,
-                    cast.Attack, _core.Defence(move.Polarity), 0, cast.AttackerLevelPpm);
+                    cast.Attack, _core.Defence(move.Polarity), cast.AttackerLevelPpm);
                 damage = raw > Hp ? Hp : raw;
                 Hp -= damage;
                 if (Hp == 0)
@@ -1915,7 +1915,7 @@ namespace Cosmimera.Combat
             int resist = EffectMath.EffectiveResist(_resist[(int)move.Element], _totals.ResistDelta(move.Element));
             // combat.md#傷害公式: the reflected move turns back on its caster, so its own defence applies (like its resist).
             int raw = DamageModel.Compute(cast.EffectivePower, cast.MasteryPercent, resist,
-                cast.Attack, _core.Defence(move.Polarity), 0, cast.AttackerLevelPpm);
+                cast.Attack, _core.Defence(move.Polarity), cast.AttackerLevelPpm);
             raw = CastContext.ScaleDamage(raw, cast.DamageScalePermille);
             long scaled = ((long)raw * percent + 50) / 100;
             int amount = (int)System.Math.Min(int.MaxValue, raw > 0 && scaled == 0 ? 1 : scaled);

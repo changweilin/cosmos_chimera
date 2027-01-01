@@ -40,6 +40,7 @@ namespace Cosmimera.Bootstrap.Demo
         private FoodCatalog _foodCatalog;
         private readonly FoodInventory _foodInventory = new FoodInventory();
         private readonly ActiveFoodBuffs _foodBuffs = new ActiveFoodBuffs();
+        private readonly GearMaintenanceTracker _gearMaintenance = new GearMaintenanceTracker();
         private readonly TrapManager _traps = new TrapManager();
         private readonly List<GatheredStack> _gathered = new List<GatheredStack>();
         private readonly List<Combatant> _foodTargets = new List<Combatant>(6);
@@ -1091,6 +1092,41 @@ namespace Cosmimera.Bootstrap.Demo
                     if (!_enabledUtilities.Remove(utility)) _enabledUtilities.Add(utility);
                     ApplyUtilities();
                     GUIUtility.ExitGUI();
+                }
+                else if (utility == FieldUtility.RepairWeapon || utility == FieldUtility.RepairArmor)
+                {
+                    bool isWeapon = utility == FieldUtility.RepairWeapon;
+                    long remainingMs = isWeapon
+                        ? _gearMaintenance.WeaponCooldownRemainingMs(_nowMs)
+                        : _gearMaintenance.ArmorCooldownRemainingMs(_nowMs);
+                    string cdText = remainingMs == 0
+                        ? _copy.Ui("ui.hud.cd_ready")
+                        : _copy.Ui("ui.weather.cooldown")
+                            .Replace("{seconds}", Math.Ceiling(remainingMs / 1000d)
+                                .ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    ui.Label(cdText);
+                    if (ui.Button(_copy.Ui("ui.skills.use"), remainingMs == 0))
+                    {
+                        _foodTargets.Clear();
+                        if (_encounter != null)
+                        {
+                            if (_encounter.PlayerCombatant != null && !_encounter.PlayerCombatant.IsFainted)
+                                _foodTargets.Add(_encounter.PlayerCombatant);
+                            foreach (int id in _partyUnits)
+                            {
+                                Combatant unitCombatant = _encounter.Units[id].Combatant;
+                                if (!unitCombatant.IsFainted) _foodTargets.Add(unitCombatant);
+                            }
+                        }
+                        bool applied = isWeapon
+                            ? _gearMaintenance.TryApplyWeaponMaintenance(_utilityModifiers.CanRepairWeapon, _foodTargets, _nowMs)
+                            : _gearMaintenance.TryApplyArmorMaintenance(_utilityModifiers.CanRepairArmor, _foodTargets, _nowMs);
+                        ui.Message = applied
+                            ? (isWeapon ? "武器開鋒整備已生效（暴擊率 +10%、冷卻 -10%，300 秒）"
+                                        : "盾甲加固已生效（格擋減免 +10%、失衡槽容量 +20%，300 秒）")
+                            : "無法施放整備增益（冷卻中或無存活目標）";
+                        GUIUtility.ExitGUI();
+                    }
                 }
                 else if (utility == FieldUtility.ReturnVillage)
                 {

@@ -15,12 +15,13 @@ namespace Cosmimera.Combat
     }
 
     /// <summary>
-    /// Exponential damage rule: power × 2^((attack − defence + mastery − resist + 2·levelDiff) / 50).
+    /// Exponential damage rule: power × levelScale × 2^((attack − defence + mastery − resist) / 50).
     /// REQ: docs/design/combat.md#傷害公式.
     /// </summary>
     /// <remarks>
     /// Integer-only fixed-point (2^20 scale with a 50-entry table and one half-up rounding at the end) so host and
     /// clients agree bit-for-bit without floating-point pow drift. Non-zero power always deals at least 1 damage.
+    /// Level-difference scaling comes solely from <c>attackerLevelPpm</c> paired with HP's <see cref="LevelCurve"/>.
     /// Pre: per method. Post: deterministic results per method contract. Side effects: none.
     /// </remarks>
     public static class DamageModel
@@ -78,7 +79,7 @@ namespace Cosmimera.Combat
             1825677, 1851162, 1877004, 1903206, 1929773, 1956712, 1984027, 2011723, 2039805, 2068280,
         };
 
-        /// <summary>Damage dealt by a move of <paramref name="power"/> when attack equals defence and levelDiff is 0.</summary>
+        /// <summary>Damage dealt by a move of <paramref name="power"/> when attack equals defence and attacker level is unscaled.</summary>
         /// <remarks>
         /// Pre: 0 &lt;= power &lt;= MaxPower; 0 &lt;= masteryPercent &lt;= MaxMasteryPercent; resistPercent in -ResistClamp..ResistClamp.
         /// Post: 0 iff power == 0, else >= 1; non-decreasing in power and masteryPercent, non-increasing in resistPercent.
@@ -86,19 +87,20 @@ namespace Cosmimera.Combat
         /// </remarks>
         public static int Compute(int power, int masteryPercent, int resistPercent)
         {
-            return Compute(power, masteryPercent, resistPercent, NeutralStat, NeutralStat, 0);
+            return Compute(power, masteryPercent, resistPercent, NeutralStat, NeutralStat, LevelCurve.PpmOne);
         }
 
-        /// <summary>Damage dealt by a move of <paramref name="power"/> using exponential atk/def, mastery, resist, and levelDiff.</summary>
+        /// <summary>Damage dealt by a move of <paramref name="power"/> using exponential atk/def, mastery, resist, and attacker LevelCurve scale.</summary>
         /// <remarks>
         /// Pre: 0 &lt;= power &lt;= MaxPower; 0 &lt;= masteryPercent &lt;= MaxMasteryPercent;
-        ///      resistPercent in -ResistClamp..ResistClamp; attack >= 0; defence >= 0.
+        ///      resistPercent in -ResistClamp..ResistClamp; attack >= 0; defence >= 0;
+        ///      1 &lt;= attackerLevelPpm &lt;= LevelCurve.PpmOne.
         /// Post: 0 iff power == 0, else >= 1 (capped at int.MaxValue);
-        ///       approximates round_half_up(power × 2^((attack − defence + masteryPercent − resistPercent + 2·levelDiff) / 50));
-        ///       non-decreasing in power, masteryPercent, attack, levelDiff; non-increasing in resistPercent, defence.
+        ///       approximates round_half_up(power × (attackerLevelPpm / 1e6) × 2^((attack − defence + masteryPercent − resistPercent) / 50));
+        ///       non-decreasing in power, masteryPercent, attack, attackerLevelPpm; non-increasing in resistPercent, defence.
         /// Side effects: none (pure).
         /// </remarks>
-        public static int Compute(int power, int masteryPercent, int resistPercent, int attack, int defence, int levelDiff = 0,
+        public static int Compute(int power, int masteryPercent, int resistPercent, int attack, int defence,
             int attackerLevelPpm = LevelCurve.PpmOne)
         {
             Contract.Requires(attackerLevelPpm > 0 && attackerLevelPpm <= LevelCurve.PpmOne,
@@ -114,7 +116,7 @@ namespace Cosmimera.Combat
 
             int resist = resistPercent < -ResistClamp ? -ResistClamp
                 : resistPercent > ResistClamp ? ResistClamp : resistPercent;
-            long delta = (long)attack - defence + masteryPercent - resist + (long)levelDiff * 2;
+            long delta = (long)attack - defence + masteryPercent - resist;
             long k = delta >= 0 ? delta / 50 : (delta - 49) / 50;
             int r = (int)(delta - k * 50);
 

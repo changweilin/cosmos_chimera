@@ -110,8 +110,6 @@ namespace Cosmimera.Crafting
                 // A data update can move a saved item to another slot or wearer; throwing here would lock both the
                 // paper-doll page (no way to unequip) and departure, so it is treated like a retired id instead.
                 if (spec == null || !spec.Fits(entry.Slot) || !spec.Allows(owner)) continue;
-                // REQ: docs/design/crafting.md#製造擴充 — broken items keep their slot with zero bonuses until repaired.
-                if (entry.IsBroken) continue;
                 known.Add((entry.Slot, spec, entry));
                 if (entry.Slot == EquipmentSlots.MainHand) main = spec;
                 else if (entry.Slot == EquipmentSlots.OffHand) off = spec;

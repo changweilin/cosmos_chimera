@@ -206,7 +206,7 @@ namespace Cosmimera.Combat
                 {
                     int resist = u.Combatant.EffectiveResistPercent(ctx.Move.Element, nowMs);
                     int dmg = DamageModel.Compute(25, ctx.MasteryPercent, resist, ctx.Attack,
-                        u.Combatant.Core.Defence(ctx.Move.Polarity), 0, ctx.AttackerLevelPpm);
+                        u.Combatant.Core.Defence(ctx.Move.Polarity), ctx.AttackerLevelPpm);
                     int dealt = u.Combatant.ApplyDirectDamage(dmg, nowMs);
                     UpdateBossStage(u);
                     _events.Add(new EncounterEvent(EncounterEventKind.Hit, casterId, u.Id, 0, dealt));
@@ -446,7 +446,7 @@ namespace Cosmimera.Combat
                 int resist = best.Combatant.EffectiveResistPercent(Element.Light, nowMs);
                 int power = math.max(1, ctx.EffectivePower / 2);
                 int dmg = DamageModel.Compute(power, ctx.MasteryPercent, resist, ctx.Attack,
-                    best.Combatant.Core.Defence(ctx.Move.Polarity), 0, ctx.AttackerLevelPpm);
+                    best.Combatant.Core.Defence(ctx.Move.Polarity), ctx.AttackerLevelPpm);
                 int dealt = best.Combatant.ApplyDirectDamage(dmg, nowMs);
                 UpdateBossStage(best);
                 _events.Add(new EncounterEvent(EncounterEventKind.Hit, casterId, best.Id, 0, dealt));
@@ -679,7 +679,7 @@ namespace Cosmimera.Combat
                         if (hopPower > 0)
                         {
                             int dmg = DamageModel.Compute(hopPower, mastery, resist, attack,
-                                u.Combatant.Core.Defence(Polarity.Yin), 0, levelPpm);
+                                u.Combatant.Core.Defence(Polarity.Yin), levelPpm);
                             dealt = u.Combatant.ApplyDirectDamage(dmg, nowMs);
                             UpdateBossStage(u);
                         }

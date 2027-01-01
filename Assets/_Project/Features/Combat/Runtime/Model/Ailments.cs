@@ -578,7 +578,7 @@ namespace Cosmimera.Combat
             {
                 _activeUntilMs[(int)Ailment.Frostbite] = 0;
                 _isFrozen = false;
-                int dmg = Math.Max(1, DamageModel.Compute(65, attackerMastery, targetResist, attackerAttack, 100, 0, attackerLevelPpm));
+                int dmg = Math.Max(1, DamageModel.Compute(65, attackerMastery, targetResist, attackerAttack, 100, attackerLevelPpm));
                 int stagger = Math.Max(1, targetMaxHp * 8 / 100);
                 return new AilmentActionResult(false, default, AilmentReactionKind.Shatter, dmg, stagger, false,
                     element, Polarity.Yang);
@@ -590,7 +590,7 @@ namespace Cosmimera.Combat
                 _activeUntilMs[(int)Ailment.Frostbite] = 0;
                 _isFrozen = false;
                 _activeUntilMs[(int)Ailment.Soaked] = Math.Max(_activeUntilMs[(int)Ailment.Soaked], nowMs + 3000);
-                int dmg = Math.Max(1, DamageModel.Compute(55, attackerMastery, targetResist, attackerAttack, 100, 0, attackerLevelPpm));
+                int dmg = Math.Max(1, DamageModel.Compute(55, attackerMastery, targetResist, attackerAttack, 100, attackerLevelPpm));
                 return new AilmentActionResult(false, default, AilmentReactionKind.MeltBurst, dmg, 0, false,
                     Element.Fire, Polarity.Yang);
             }
@@ -599,7 +599,7 @@ namespace Cosmimera.Combat
             if (element == Element.Earth && (airborne || IsActive(Ailment.Turbulent, nowMs)))
             {
                 _activeUntilMs[(int)Ailment.Turbulent] = 0;
-                int dmg = Math.Max(1, DamageModel.Compute(50, attackerMastery, targetResist, attackerAttack, 100, 0, attackerLevelPpm));
+                int dmg = Math.Max(1, DamageModel.Compute(50, attackerMastery, targetResist, attackerAttack, 100, attackerLevelPpm));
                 int stagger = Math.Max(1, targetMaxHp * 12 / 100);
                 return new AilmentActionResult(false, default, AilmentReactionKind.HeavySlam, dmg, stagger, false,
                     Element.Earth, Polarity.Yin);
@@ -669,7 +669,7 @@ namespace Cosmimera.Combat
         /// <summary>Computes Sunder laceration damage using the frozen attacker stats and target's Metal resist / Yang defence.</summary>
         /// <remarks>Pre: none. Post: &gt;= 1. Side effects: none.</remarks>
         public int ComputeSunderDamage(int targetMetalResist, int targetYangDef)
-            => Math.Max(1, DamageModel.Compute(14, _sunderMastery, targetMetalResist, _sunderAttack, targetYangDef, 0, _sunderLevelPpm));
+            => Math.Max(1, DamageModel.Compute(14, _sunderMastery, targetMetalResist, _sunderAttack, targetYangDef, _sunderLevelPpm));
 
         /// <summary>Advances fixed-step decay, Toxin DoT, Burn DoT, and Shock pulses up to <paramref name="nowMs"/>.</summary>
         /// <remarks>
@@ -716,7 +716,7 @@ namespace Cosmimera.Combat
             {
                 while (_nextBurnTickMs <= nowMs && _nextBurnTickMs <= _activeUntilMs[(int)Ailment.Burn])
                 {
-                    burnDmg += Math.Max(1, DamageModel.Compute(_tuning.BurnDotPower, _burnMastery, fireResist, _burnAttack, yangDef, 0, _burnLevelPpm));
+                    burnDmg += Math.Max(1, DamageModel.Compute(_tuning.BurnDotPower, _burnMastery, fireResist, _burnAttack, yangDef, _burnLevelPpm));
                     _nextBurnTickMs += AilmentTuning.TickStepMs;
                 }
             }
@@ -730,7 +730,7 @@ namespace Cosmimera.Combat
                 {
                     shockPulse = true;
                     shockChainExpanded = IsActive(Ailment.Soaked, _nextShockTickMs);
-                    shockDmg += Math.Max(1, DamageModel.Compute(14, _shockMastery, thunderResist, _shockAttack, yinDef, 0, _shockLevelPpm));
+                    shockDmg += Math.Max(1, DamageModel.Compute(14, _shockMastery, thunderResist, _shockAttack, yinDef, _shockLevelPpm));
                     _nextShockTickMs += AilmentTuning.ShockPulseMs;
                 }
             }

@@ -266,11 +266,11 @@ namespace Cosmimera.Creatures
         /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
         public bool CanCampBeacon { get; }
 
-        /// <summary>True when the team can repair weapons at the discounted 25% damage-scaled material cost.</summary>
+        /// <summary>True when the team can activate the temporary weapon maintenance buff (<c>repair_weapon</c>: +10% crit rate, -10% move CD).</summary>
         /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
         public bool CanRepairWeapon { get; }
 
-        /// <summary>True when the team can repair armor (shields, upper, lower) at the discounted 25% damage-scaled material cost.</summary>
+        /// <summary>True when the team can activate the temporary armor maintenance buff (<c>repair_armor</c>: +10% block reduction, +20% stagger capacity).</summary>
         /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
         public bool CanRepairArmor { get; }
 

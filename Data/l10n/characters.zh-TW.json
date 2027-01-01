@@ -318,14 +318,14 @@
   "chr_quest_repair_armor": {
     "name": "布蘭卡·補甲",
     "title": "堡壘補甲軍械師",
-    "quest_name": "盾甲應急補",
-    "quest_goal": "於野外以損壞率 25% 素材即時修補受損盾牌與護甲"
+    "quest_name": "盾甲加固",
+    "quest_goal": "於野外加固盾牌與防具，賦予隊伍限時格擋減免與抗失衡增益"
   },
   "chr_quest_repair_weapon": {
     "name": "鍛冶·鋒",
     "title": "鐵匠街礪鋒技師",
-    "quest_name": "礪鋒現場修",
-    "quest_goal": "於野外以損壞率 25% 素材即時整修磨利受損武器"
+    "quest_name": "礪鋒整備",
+    "quest_goal": "於野外為武器開鋒整備，賦予隊伍限時暴擊與冷卻縮減增益"
   },
   "chr_quest_salvage_gear": {
     "name": "蓋爾·拆解",

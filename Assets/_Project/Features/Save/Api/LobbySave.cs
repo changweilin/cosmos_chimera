@@ -99,8 +99,8 @@ namespace Cosmimera.Save
     /// Version 28 (combat.md#角色追隨者與雙打, P2-24): adds active character follower configuration
     /// (<c>follower_character_id</c>, <c>follower_loadout_mode</c>, <c>follower_custom_creature_id</c>,
     /// <c>follower_custom_equipment</c>); formats 1–27 load with <see cref="CharacterFollowerConfig.Empty"/>.
-    /// Version 29 (crafting.md#製造擴充, D0-U4): equipment entries add <c>durability</c>, <c>max_durability</c>,
-    /// and independent <c>enchants</c> slots; formats 1–28 load with full durability (100/100) and no enchants.
+    /// Version 29 (crafting.md#製造擴充, D0-U4): equipment entries add independent <c>enchants</c> slots
+    /// (legacy <c>durability</c>/<c>max_durability</c> fields are normalized to full on load; GD-01 removed durability wear).
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// Post: maintains type invariants across operations as documented per member.
     /// </remarks>
@@ -3025,8 +3025,8 @@ namespace Cosmimera.Save
                 slot = item.Slot,
                 item = item.Item,
                 look = ToDto(item.Look),
-                durability = item.Durability,
-                max_durability = item.MaxDurability > 0 ? item.MaxDurability : EquippedItem.DefaultMaxDurability,
+                durability = EquippedItem.DefaultMaxDurability,
+                max_durability = EquippedItem.DefaultMaxDurability,
                 enchants = enchantDtos,
             };
         }
@@ -3039,11 +3039,11 @@ namespace Cosmimera.Save
                 Check(TryFromDto(eq.look, out ItemLook parsed), "invalid equipment look");
                 look = parsed;
             }
-            if (version < 29 || eq.max_durability <= 0)
+            if (version < 29)
             {
                 return new EquippedItem(eq.owner, slot, eq.item, look);
             }
-            Check(eq.durability >= 0 && eq.durability <= eq.max_durability, "equipment durability out of range");
+            // REQ: crafting.md#製造擴充 (GD-01) — normalize any legacy v29 durability values to full on load.
             List<EquippedEnchantSlot> enchants = null;
             if (eq.enchants != null && eq.enchants.Length > 0)
             {
@@ -3077,7 +3077,8 @@ namespace Cosmimera.Save
                     enchants.Add(EquippedEnchantSlot.FromAffixEffects(ed.slot_index, rawEffects, floor));
                 }
             }
-            return new EquippedItem(eq.owner, slot, eq.item, look, eq.durability, eq.max_durability, enchants);
+            return new EquippedItem(eq.owner, slot, eq.item, look,
+                EquippedItem.DefaultMaxDurability, EquippedItem.DefaultMaxDurability, enchants);
         }
 
 #pragma warning disable 0649, IDE1006

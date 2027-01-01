@@ -318,14 +318,14 @@
   "chr_quest_repair_armor": {
     "name": "Blanca Rivet",
     "title": "Bastion Armor Armorer",
-    "quest_name": "Emergency Armor Patch",
-    "quest_goal": "Patch damaged shields and armor in the field using 25% of damaged-rate materials."
+    "quest_name": "Armor Reinforcement",
+    "quest_goal": "Reinforce shields and armor in the field to grant a timed block and stagger-capacity buff."
   },
   "chr_quest_repair_weapon": {
     "name": "Tanji Edge",
     "title": "Field Blade Maintainer",
-    "quest_name": "Field Edge Repair",
-    "quest_goal": "Repair and sharpen damaged weapons in the field using 25% of damaged-rate materials."
+    "quest_name": "Blade Honing",
+    "quest_goal": "Hone weapons in the field to grant a timed crit-rate and cooldown-reduction buff."
   },
   "chr_quest_salvage_gear": {
     "name": "Gale Salvage",

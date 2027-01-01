@@ -603,28 +603,9 @@ namespace Cosmimera.Bootstrap.Demo
                 Texture2D eqThumb = hasItem ? LiveThumbnails.GetCraftItem(item, look) : null;
                 ui.BeginVisualCard(eqThumb, _copy.Ui("ui.craft.slot." + slot) + "：" + _copy.Ui(equippedId));
                 if (hasItem) CraftJournal.DrawGearStats(ui, _copy, item);
-                if (hasEntry)
-                {
-                    string durText = _copy.Ui("ui.craft.durability")
-                        .Replace("{cur}", eqEntry.Durability.ToString())
-                        .Replace("{max}", eqEntry.MaxDurability.ToString());
-                    if (eqEntry.IsBroken) durText += " " + _copy.Ui("ui.craft.broken");
-                    ui.Label(durText);
-                }
 
-                bool doRepair = false;
                 int enchantSlotToRoll = -1;
                 IReadOnlyCollection<FieldUtility> activeUtilities = CollectActiveLobbyUtilities();
-                if (hasEntry && eqEntry.Durability < eqEntry.MaxDurability)
-                {
-                    bool isWeapon = hasItem && item.Equipment != null && item.Equipment.IsWeapon;
-                    bool canFieldRepair = _fieldLoadoutContext == null ||
-                        CraftingExpansionRules.CanRepair(RepairLocation.FieldWithSkill, CraftSkillCategory.Smith, activeUtilities);
-                    if (canFieldRepair && ui.Button(_copy.Ui("ui.craft.repair")))
-                    {
-                        doRepair = true;
-                    }
-                }
 
                 if (hasEntry && hasItem && item.Equipment != null)
                 {
@@ -661,24 +642,6 @@ namespace Cosmimera.Bootstrap.Demo
                 bool uneq = ui.Button(_copy.Ui("ui.craft.unequip") + " (" + _copy.Ui("ui.craft.slot." + slot) + ")");
                 ui.EndCard();
 
-                if (doRepair)
-                {
-                    var candidate = _save.Clone();
-                    bool isWeapon = hasItem && item.Equipment != null && item.Equipment.IsWeapon;
-                    bool discount = CraftingExpansionRules.HasRepairDiscountUtility(isWeapon, activeUtilities);
-                    bool repaired = ShopAndRepairRules.TryRepairEquippedSlot(candidate.Equipment, _equipmentOwner, slot,
-                        candidate.CraftStock, CraftCatalog, discount);
-                    if (repaired && CommitLobby(candidate))
-                    {
-                        ui.Message = _copy.Ui("ui.craft.repair_ok");
-                        _onEquipmentChanged?.Invoke();
-                    }
-                    else
-                    {
-                        ui.Message = repaired ? _partyMsg : _copy.Ui("ui.craft.repair_failed");
-                    }
-                    GUIUtility.ExitGUI();
-                }
                 if (enchantSlotToRoll >= 0)
                 {
                     var candidate = _save.Clone();

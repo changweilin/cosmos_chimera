@@ -55,21 +55,11 @@ namespace Cosmimera.Crafting.Tests
         }
 
         [Test]
-        public void Durability_degrades_to_zero_and_repairs_to_max()
+        public void Equipment_instance_holds_enchants_and_fashion_without_durability()
         {
-            var d = new DurabilityState(10);
-            Assert.That(d.IsBroken, Is.False);
-            d.Degrade(4);
-            Assert.That(d.Current, Is.EqualTo(6));
-            d.Degrade(10);
-            Assert.That(d.Current, Is.EqualTo(0));
-            Assert.That(d.IsBroken, Is.True);
-            d.Repair();
-            Assert.That(d.Current, Is.EqualTo(10));
-            Assert.That(d.IsBroken, Is.False);
-
-            Assert.Throws<ContractException>(() => new DurabilityState(0));
-            Assert.Throws<ContractException>(() => d.Degrade(-1));
+            var item = new EquipmentInstance("iron_sword", 10, EquipmentKind.OneHanded);
+            Assert.That(item.EnchantSlotCount, Is.EqualTo(CraftingExpansionRules.WeaponEnchantSlotCount));
+            Assert.Throws<ContractException>(() => new EquipmentInstance("iron_sword", 0));
         }
 
         [Test]
@@ -250,13 +240,6 @@ namespace Cosmimera.Crafting.Tests
             Assert.That(gear.DyeColorId, Is.EqualTo("dye_crimson"));
             gear.SetFashion(null);
             Assert.That(gear.DyeColorId, Is.Null);
-
-            Assert.That(CraftingExpansionRules.CanRepair(RepairLocation.Lobby, CraftSkillCategory.Smith, null), Is.True);
-            Assert.That(CraftingExpansionRules.CanRepair(RepairLocation.VillageNpc, CraftSkillCategory.Tailor, null), Is.True);
-            Assert.That(CraftingExpansionRules.CanRepair(RepairLocation.FieldWithSkill, CraftSkillCategory.Smith,
-                new[] { FieldUtility.ForageBerries }), Is.False);
-            Assert.That(CraftingExpansionRules.CanRepair(RepairLocation.FieldWithSkill, CraftSkillCategory.Smith,
-                new[] { FieldUtility.CraftSmithFire }), Is.True);
         }
 
         [Test]
@@ -291,7 +274,7 @@ namespace Cosmimera.Crafting.Tests
         }
 
         [Test]
-        public void Broken_equipped_item_grants_zero_bonuses_until_repaired_and_enchants_survive_repair()
+        public void Equipped_item_never_breaks_and_retains_bonuses_and_enchants()
         {
             string itemsJson = "[" +
                 "{\"id\":\"raw_copper_ore\",\"category\":\"raw\",\"tier\":1,\"sources\":[],\"utility\":\"none\",\"quantity\":1,\"season\":\"all\"}," +
@@ -321,23 +304,19 @@ namespace Cosmimera.Crafting.Tests
             Assert.That(stock.Count("craft_edge_sigil_t1"), Is.EqualTo(0));
 
             var tuning = new GripTuning(35, 25);
-            EquipmentModifiers beforeBreak = EquipmentRules.Collect(0, loadout.Snapshot(), catalog, EquipmentRules.PlayerGrips, tuning);
-            Assert.That(beforeBreak.Weapons.HandCount, Is.EqualTo(1));
-            Assert.That(beforeBreak.CreatureEffects.Count, Is.EqualTo(2));
+            EquipmentModifiers before = EquipmentRules.Collect(0, loadout.Snapshot(), catalog, EquipmentRules.PlayerGrips, tuning);
+            Assert.That(before.Weapons.HandCount, Is.EqualTo(1));
+            Assert.That(before.CreatureEffects.Count, Is.EqualTo(2));
 
-            Assert.That(loadout.DegradeSlot(0, EquipmentSlots.MainHand, EquippedItem.DefaultMaxDurability), Is.True);
-            Assert.That(loadout.TryGetEntry(0, EquipmentSlots.MainHand, out EquippedItem brokenEntry) && brokenEntry.IsBroken, Is.True);
+            Assert.That(loadout.DegradeSlot(0, EquipmentSlots.MainHand, EquippedItem.DefaultMaxDurability), Is.False);
+            Assert.That(loadout.TryGetEntry(0, EquipmentSlots.MainHand, out EquippedItem entry) && !entry.IsBroken, Is.True);
 
-            EquipmentModifiers whileBroken = EquipmentRules.Collect(0, loadout.Snapshot(), catalog, EquipmentRules.PlayerGrips, tuning);
-            Assert.That(whileBroken.Weapons.HandCount, Is.EqualTo(0));
-            Assert.That(whileBroken.CreatureEffects.Count, Is.EqualTo(0));
-
-            Assert.That(ShopAndRepairRules.TryRepairEquippedSlot(loadout, 0, EquipmentSlots.MainHand, stock, catalog, hasRepairUtility: true), Is.True);
-            Assert.That(stock.Count("raw_copper_ore"), Is.EqualTo(3)); // 25% of 4 = 1
-
-            EquipmentModifiers afterRepair = EquipmentRules.Collect(0, loadout.Snapshot(), catalog, EquipmentRules.PlayerGrips, tuning);
-            Assert.That(afterRepair.Weapons.HandCount, Is.EqualTo(1));
-            Assert.That(afterRepair.CreatureEffects.Count, Is.EqualTo(2));
+            // Even a legacy zero-durability EquippedItem keeps all bonuses and enchants.
+            var legacyZero = new EquippedItem(0, EquipmentSlots.MainHand, "craft_bronze_sword", entry.Look, 0, 100, entry.Enchants);
+            Assert.That(legacyZero.IsBroken, Is.False);
+            EquipmentModifiers fromLegacy = EquipmentRules.Collect(0, new[] { legacyZero }, catalog, EquipmentRules.PlayerGrips, tuning);
+            Assert.That(fromLegacy.Weapons.HandCount, Is.EqualTo(1));
+            Assert.That(fromLegacy.CreatureEffects.Count, Is.EqualTo(2));
         }
     }
 }

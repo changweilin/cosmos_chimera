@@ -15,7 +15,7 @@ namespace Cosmimera.Save.Tests
         private static LobbySave Parse(string json) => LobbySave.FromJson(json, P, _ => CreatureStage.Juvenile);
 
         [Test]
-        public void V29_round_trips_equipment_durability_enchants_and_fashion_overlays()
+        public void V29_round_trips_enchants_and_fashion_overlays_and_normalizes_legacy_durability()
         {
             var save = new LobbySave();
             save.ChooseStarter("line_sun", "sun_0", P.XpThreshold(10));
@@ -30,16 +30,17 @@ namespace Cosmimera.Save.Tests
                 });
             var worn = new EquippedItem(0, EquipmentSlots.Accessory, "craft_gem_pendant",
                 ItemLook.Default("craft_gem_pendant", 0), 37, 100, new[] { slot0, slot3 });
-            var brokenHelm = new EquippedItem(0, EquipmentSlots.Head, "craft_iron_helm",
+            var legacyZeroHelm = new EquippedItem(0, EquipmentSlots.Head, "craft_iron_helm",
                 ItemLook.Default("craft_iron_helm", 0), 0, 100);
-            save.Equipment.Restore(new[] { worn, brokenHelm });
+            save.Equipment.Restore(new[] { worn, legacyZeroHelm });
             save.SetFashionOverlay("fashion_traveler_coat", "craft_dye_azure", "fashion_ranger_trousers", "craft_dye_emerald");
 
             LobbySave loaded = Parse(save.ToJson());
             Assert.That(loaded.LoadedFormatVersion, Is.EqualTo(LobbySave.FormatVersion));
             Assert.That(loaded.Equipment.TryGetEntry(0, EquipmentSlots.Accessory, out EquippedItem loadedAcc), Is.True);
-            Assert.That(loadedAcc.Durability, Is.EqualTo(37));
-            Assert.That(loadedAcc.MaxDurability, Is.EqualTo(100));
+            Assert.That(loadedAcc.Durability, Is.EqualTo(EquippedItem.DefaultMaxDurability));
+            Assert.That(loadedAcc.MaxDurability, Is.EqualTo(EquippedItem.DefaultMaxDurability));
+            Assert.That(loadedAcc.IsBroken, Is.False);
             Assert.That(loadedAcc.Enchants.Count, Is.EqualTo(2));
             Assert.That(loadedAcc.Enchants[0].SlotIndex, Is.EqualTo(0));
             Assert.That(loadedAcc.Enchants[0].FloorElement, Is.EqualTo(Element.Light));
@@ -47,8 +48,8 @@ namespace Cosmimera.Save.Tests
             Assert.That(loadedAcc.Enchants[1].Effects.Count, Is.EqualTo(3));
 
             Assert.That(loaded.Equipment.TryGetEntry(0, EquipmentSlots.Head, out EquippedItem loadedHelm), Is.True);
-            Assert.That(loadedHelm.IsBroken, Is.True);
-            Assert.That(loadedHelm.Durability, Is.EqualTo(0));
+            Assert.That(loadedHelm.IsBroken, Is.False);
+            Assert.That(loadedHelm.Durability, Is.EqualTo(EquippedItem.DefaultMaxDurability));
 
             Assert.That(loaded.ActiveUpperFashionId, Is.EqualTo("fashion_traveler_coat"));
             Assert.That(loaded.ActiveUpperDyeId, Is.EqualTo("craft_dye_azure"));

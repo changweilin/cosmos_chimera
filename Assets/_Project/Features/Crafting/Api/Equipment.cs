@@ -224,9 +224,9 @@ namespace Cosmimera.Crafting
         /// <summary>Maximum durability (&gt;= 1).</summary>
         /// <remarks>Pre: constructed entry. Post: &gt;= 1. Side effects: none.</remarks>
         public int MaxDurability { get; }
-        /// <summary>Whether durability has reached zero (bonuses disabled until repaired).</summary>
-        /// <remarks>Pre: constructed entry. Post: true iff Durability == 0 and MaxDurability &gt; 0. Side effects: none.</remarks>
-        public bool IsBroken => MaxDurability > 0 && Durability <= 0;
+        /// <summary>Whether durability has reached zero (always false; equipment has no wear/repair loop, crafting.md#製造擴充).</summary>
+        /// <remarks>Pre: constructed entry. Post: always false. Side effects: none.</remarks>
+        public bool IsBroken => false;
         /// <summary>Independent enchant slots stored on this equipped copy.</summary>
         /// <remarks>Pre: constructed entry. Post: non-null immutable list sorted by SlotIndex. Side effects: none.</remarks>
         public IReadOnlyList<EquippedEnchantSlot> Enchants { get; }
@@ -636,18 +636,12 @@ namespace Cosmimera.Crafting
             _entries.RemoveAt(index); return true;
         }
 
-        /// <summary>Reduces durability of the item equipped in (<paramref name="owner"/>, <paramref name="slot"/>) by <paramref name="amount"/>.</summary>
-        /// <remarks>Pre: owner nonnegative; slot valid; amount >= 0. Post: true iff an entry existed and its durability decreased; clamped at 0. Side effects: mutates entry.</remarks>
+        /// <summary>No-op kept for API compatibility; equipment never degrades (crafting.md#製造擴充).</summary>
+        /// <remarks>Pre: owner nonnegative; slot valid; amount >= 0. Post: always returns false without mutating entries. Side effects: none.</remarks>
         public bool DegradeSlot(int owner, string slot, int amount)
         {
             Contract.Requires(owner >= 0 && EquipmentSlots.IsValid(slot) && amount >= 0, "valid arguments required");
-            if (amount == 0) return false;
-            int index = _entries.FindIndex(e => e.Owner == owner && e.Slot == slot);
-            if (index < 0) return false;
-            EquippedItem current = _entries[index];
-            if (current.Durability <= 0) return false;
-            _entries[index] = current.WithDurability(current.Durability - amount);
-            return true;
+            return false;
         }
 
         /// <summary>Restores the item equipped in (<paramref name="owner"/>, <paramref name="slot"/>) to full durability.</summary>

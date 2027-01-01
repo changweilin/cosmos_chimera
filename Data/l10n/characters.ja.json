@@ -318,14 +318,14 @@
   "chr_quest_repair_armor": {
     "name": "ブランカ・リベット",
     "title": "要塞の補甲整備師",
-    "quest_name": "盾甲応急補修",
-    "quest_goal": "野外で損耗率25%分の素材を使い、破損した盾や防具を即座に補修する。"
+    "quest_name": "盾甲補強",
+    "quest_goal": "野外で盾や防具を補強し、部隊に時限のガード軽減・体勢値強化バフを付与する。"
   },
   "chr_quest_repair_weapon": {
     "name": "鍛冶・鋒",
     "title": "鍛冶街の研ぎ師",
-    "quest_name": "現場研ぎ修繕",
-    "quest_goal": "野外で損耗率25%分の素材を使い、傷んだ武器を即座に研ぎ修繕する。"
+    "quest_name": "研ぎ整備",
+    "quest_goal": "野外で武器を研ぎ整備し、部隊に時限の会心率・CT短縮バフを付与する。"
   },
   "chr_quest_salvage_gear": {
     "name": "ゲイル・サルベージ",

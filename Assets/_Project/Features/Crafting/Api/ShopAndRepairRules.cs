@@ -1,14 +1,16 @@
 using System;
 using System.Collections.Generic;
+using Cosmimera.Combat;
 using Cosmimera.Core.Contracts;
+using Cosmimera.GameData;
 
 namespace Cosmimera.Crafting
 {
     /// <summary>
     /// Pure rules for gold currency, 1-star equipment shop access (unlocked after dwarf planet),
-    /// material selling, and durability repair across all tiers (50% of crafting materials scaled by damage ratio).
+    /// material selling, salvaging, and pre-combat gear maintenance buffs (<c>repair_weapon</c> / <c>repair_armor</c>).
     /// </summary>
-    /// <remarks>REQ: docs/design/crafting.md#製造擴充, docs/design/lobby-meta.md#進度保存. Pre: per method. Post: deterministic results per method contract. Side effects: none.</remarks>
+    /// <remarks>REQ: docs/design/crafting.md#製造擴充, docs/design/field-utilities.md. Pre: per method. Post: deterministic results per method contract. Side effects: none.</remarks>
     public static class ShopAndRepairRules
     {
         /// <summary>Base gold price for a 1-star one-handed weapon or armor piece.</summary>
@@ -55,14 +57,6 @@ namespace Cosmimera.Crafting
             return opponentCount * GoldPerTrainerOpponent;
         }
 
-        /// <summary>Default repair material ratio in permille of crafting inputs scaled by damage (50%).</summary>
-        /// <remarks>Pre: none. Post: constant 500. Side effects: none.</remarks>
-        public const int DefaultRepairDamagePermille = 500;
-
-        /// <summary>Discounted repair material ratio in permille when holding a matching repair utility (25%).</summary>
-        /// <remarks>Pre: none. Post: constant 250. Side effects: none.</remarks>
-        public const int UtilityRepairDamagePermille = 250;
-
         /// <summary>Gold purchase discount percentage granted by <see cref="FieldUtility.MerchantHaggle"/> (15%).</summary>
         /// <remarks>Pre: none. Post: constant 15. Side effects: none.</remarks>
         public const int MerchantBuyDiscountPercent = 15;
@@ -71,98 +65,37 @@ namespace Cosmimera.Crafting
         /// <remarks>Pre: none. Post: constant 20. Side effects: none.</remarks>
         public const int MerchantSellBonusPercent = 20;
 
-        /// <summary>
-        /// Computes material costs to fully repair equipment of any tier from its crafting inputs,
-        /// scaled by 50% (or 25% with <see cref="UtilityRepairDamagePermille"/>) of the damage ratio, minimum 1 per input when damaged.
-        /// </summary>
-        /// <remarks>
-        /// Pre: recipeInputs != null; maxDurability &gt; 0; 0 &lt;= currentDurability &lt;= maxDurability.
-        /// Post: empty list when currentDurability == maxDurability; otherwise one positive CraftStack per unique input id.
-        /// Side effects: allocates result list.
-        /// </remarks>
-        public static List<CraftStack> ComputeRepairCosts(IReadOnlyList<CraftStack> recipeInputs, int currentDurability, int maxDurability)
-            => ComputeRepairCosts(recipeInputs, currentDurability, maxDurability, false);
+        /// <summary>Duration in ms for temporary pre-combat weapon/armor maintenance buffs (300 s).</summary>
+        /// <remarks>Pre: none. Post: constant 300_000. Side effects: none.</remarks>
+        public const int GearMaintenanceDurationMs = 300_000;
 
-        /// <summary>
-        /// Computes material costs to fully repair equipment of any tier from its crafting inputs,
-        /// scaled by 50% (default) or 25% (<paramref name="hasRepairUtility"/> == true) of the damage ratio:
-        /// ceil(qty * ratePermille * (Max - Current) / (1000 * Max)), minimum 1 per input when damaged.
-        /// </summary>
-        /// <remarks>
-        /// Pre: recipeInputs != null; maxDurability &gt; 0; 0 &lt;= currentDurability &lt;= maxDurability.
-        /// Post: empty list when currentDurability == maxDurability; otherwise one positive CraftStack per unique input id.
-        /// Side effects: allocates result list.
-        /// </remarks>
-        public static List<CraftStack> ComputeRepairCosts(IReadOnlyList<CraftStack> recipeInputs, int currentDurability, int maxDurability, bool hasRepairUtility)
+        /// <summary>Cooldown in ms for each pre-combat gear maintenance field utility (180 s).</summary>
+        /// <remarks>Pre: none. Post: constant 180_000. Side effects: none.</remarks>
+        public const int GearMaintenanceCooldownMs = 180_000;
+
+        /// <summary>Effect source id used for weapon maintenance buffs (<c>repair_weapon</c>).</summary>
+        /// <remarks>Pre: none. Post: constant string. Side effects: none.</remarks>
+        public const string WeaponMaintenanceSourceId = "field_utility:repair_weapon";
+
+        /// <summary>Effect source id used for armor maintenance buffs (<c>repair_armor</c>).</summary>
+        /// <remarks>Pre: none. Post: constant string. Side effects: none.</remarks>
+        public const string ArmorMaintenanceSourceId = "field_utility:repair_armor";
+
+        /// <summary>Temporary offensive buff granted by <c>repair_weapon</c> (+10% crit rate, -10% all move CD).</summary>
+        /// <remarks>Pre: none. Post: immutable 2-element list. Side effects: none.</remarks>
+        public static IReadOnlyList<EffectSpec> WeaponMaintenanceEffects { get; } = Array.AsReadOnly(new[]
         {
-            Contract.Requires(recipeInputs != null, "recipeInputs required");
-            Contract.Requires(maxDurability > 0, "maxDurability must be positive");
-            Contract.Requires(currentDurability >= 0 && currentDurability <= maxDurability, "invalid currentDurability");
+            new EffectSpec(EffectType.CritRateMod, false, Element.Metal, 10, 0, 1),
+            new EffectSpec(EffectType.CdModPercent, true, Element.Metal, -10, 0, 1),
+        });
 
-            var result = new List<CraftStack>();
-            int missing = maxDurability - currentDurability;
-            if (missing <= 0 || recipeInputs.Count == 0)
-            {
-                return result;
-            }
-
-            List<(string Id, int Qty)> merged = MergeValidInputs(recipeInputs);
-            if (merged.Count == 0)
-            {
-                return result;
-            }
-
-            int ratePermille = hasRepairUtility ? UtilityRepairDamagePermille : DefaultRepairDamagePermille;
-            // Integer ceiling of (qty * missing * ratePermille) / (1000 * max) avoids floating-point drift.
-            long denom = 1000L * maxDurability;
-            for (int i = 0; i < merged.Count; i++)
-            {
-                (string id, int qty) = merged[i];
-                long num = (long)qty * missing * ratePermille;
-                int required = (int)((num + denom - 1) / denom);
-                if (required < 1) required = 1;
-                result.Add(new CraftStack(id, required));
-            }
-
-            return result;
-        }
-
-        /// <summary>Repairs <paramref name="instance"/> by consuming 50% damage-scaled crafting materials from <paramref name="stock"/>.</summary>
-        /// <remarks>
-        /// Pre: stock != null; recipeInputs != null; instance != null.
-        /// Post: returns true and restores instance.CurrentDurability to MaxDurability if stock has enough materials; false leaves both unchanged.
-        /// Side effects: mutates stock and instance on success.
-        /// </remarks>
-        public static bool TryRepairEquipment(CraftInventory stock, IReadOnlyList<CraftStack> recipeInputs, EquipmentInstance instance)
-            => TryRepairEquipment(stock, recipeInputs, instance, false);
-
-        /// <summary>
-        /// Repairs <paramref name="instance"/> by consuming damage-scaled crafting materials from <paramref name="stock"/>
-        /// (50% default, 25% when <paramref name="hasRepairUtility"/> is true).
-        /// </summary>
-        /// <remarks>
-        /// Pre: stock != null; recipeInputs != null; instance != null.
-        /// Post: returns true and restores instance.CurrentDurability to MaxDurability if stock has enough materials; false leaves both unchanged.
-        /// Side effects: mutates stock and instance on success.
-        /// </remarks>
-        public static bool TryRepairEquipment(CraftInventory stock, IReadOnlyList<CraftStack> recipeInputs, EquipmentInstance instance, bool hasRepairUtility)
+        /// <summary>Temporary defensive buff granted by <c>repair_armor</c> (+10% block reduction, +20% stagger capacity).</summary>
+        /// <remarks>Pre: none. Post: immutable 2-element list. Side effects: none.</remarks>
+        public static IReadOnlyList<EffectSpec> ArmorMaintenanceEffects { get; } = Array.AsReadOnly(new[]
         {
-            Contract.Requires(stock != null && recipeInputs != null && instance != null, "stock, recipeInputs, and instance required");
-            List<CraftStack> costs = ComputeRepairCosts(recipeInputs, instance.CurrentDurability, instance.MaxDurability, hasRepairUtility);
-            if (costs.Count == 0)
-            {
-                instance.Repair();
-                return true;
-            }
-
-            if (!stock.TryExchange(costs, Array.Empty<CraftStack>()))
-            {
-                return false;
-            }
-
-            instance.Repair();
-            return true;
-        }
+            new EffectSpec(EffectType.BlockReductionMod, false, Element.Earth, 10, 0, 1),
+            new EffectSpec(EffectType.StaggerCapacityModPercent, false, Element.Earth, 20, 0, 1),
+        });
 
         /// <summary>Computes salvageable crafting materials from <paramref name="recipeInputs"/> (25% floor, minimum 1 per valid input).</summary>
         /// <remarks>
@@ -328,24 +261,95 @@ namespace Cosmimera.Crafting
             }
             return Array.Empty<CraftStack>();
         }
+    }
 
-        /// <summary>Repairs the equipped item in (<paramref name="owner"/>, <paramref name="slot"/>) atomically from <paramref name="stock"/>.</summary>
-        /// <remarks>
-        /// Pre: loadout, stock, catalog non-null; owner &gt;= 0; EquipmentSlots.IsValid(slot).
-        /// Post: returns true and restores durability to MaxDurability when entry exists and materials suffice (or already full); false leaves both unchanged.
-        /// Side effects: mutates stock and loadout on success.
-        /// </remarks>
-        public static bool TryRepairEquippedSlot(EquipmentLoadout loadout, int owner, string slot,
-            CraftInventory stock, CraftCatalog catalog, bool hasRepairUtility)
+    /// <summary>
+    /// Tracks independent cooldowns and applies temporary pre-combat maintenance buffs for
+    /// <c>repair_weapon</c> and <c>repair_armor</c>.
+    /// </summary>
+    /// <remarks>
+    /// REQ: docs/design/field-utilities.md#4-主動生活主動技.
+    /// Pre: per method (valid CombatTime timestamps and non-null target lists).
+    /// Post: buffs coexist with food buffs and refresh duration when re-applied; cooldowns are never consumed on failure.
+    /// Side effects: instance cooldown fields and target EffectBooks on successful apply.
+    /// </remarks>
+    public sealed class GearMaintenanceTracker
+    {
+        private long _weaponReadyAtMs;
+        private long _armorReadyAtMs;
+
+        /// <summary>Remaining cooldown in ms before <c>repair_weapon</c> can be activated again.</summary>
+        /// <remarks>Pre: nowMs in CombatTime (&gt;= 0). Post: nonnegative remaining ms (0 when ready). Side effects: none.</remarks>
+        public long WeaponCooldownRemainingMs(long nowMs)
         {
-            Contract.Requires(loadout != null && stock != null && catalog != null, "loadout, stock and catalog required");
-            Contract.Requires(owner >= 0 && EquipmentSlots.IsValid(slot), "valid owner and slot required");
-            if (!loadout.TryGetEntry(owner, slot, out EquippedItem entry)) return false;
-            if (entry.Durability >= entry.MaxDurability) return true;
-            IReadOnlyList<CraftStack> recipeCosts = FindRecipeCosts(catalog, entry.Item);
-            List<CraftStack> costs = ComputeRepairCosts(recipeCosts, entry.Durability, entry.MaxDurability, hasRepairUtility);
-            if (costs.Count > 0 && !stock.TryExchange(costs, Array.Empty<CraftStack>())) return false;
-            return loadout.RepairSlot(owner, slot);
+            CombatTime.Require(nowMs, 0);
+            return _weaponReadyAtMs > nowMs ? _weaponReadyAtMs - nowMs : 0;
+        }
+
+        /// <summary>Remaining cooldown in ms before <c>repair_armor</c> can be activated again.</summary>
+        /// <remarks>Pre: nowMs in CombatTime (&gt;= 0). Post: nonnegative remaining ms (0 when ready). Side effects: none.</remarks>
+        public long ArmorCooldownRemainingMs(long nowMs)
+        {
+            CombatTime.Require(nowMs, 0);
+            return _armorReadyAtMs > nowMs ? _armorReadyAtMs - nowMs : 0;
+        }
+
+        /// <summary>Applies the timed weapon maintenance buff to every living target in <paramref name="targets"/>.</summary>
+        /// <remarks>
+        /// Pre: targets != null; nowMs in CombatTime (&gt;= 0).
+        /// Post: returns false (cooldown untouched) if !hasUtility, on cooldown, or no non-null living target exists;
+        ///       otherwise applies WeaponMaintenanceEffects for GearMaintenanceDurationMs and sets cooldown to GearMaintenanceCooldownMs.
+        /// Side effects: mutates targets' EffectBooks and weapon cooldown on success.
+        /// </remarks>
+        public bool TryApplyWeaponMaintenance(bool hasUtility, IReadOnlyList<Combatant> targets, long nowMs)
+            => TryApply(hasUtility, targets, nowMs, ref _weaponReadyAtMs,
+                ShopAndRepairRules.WeaponMaintenanceSourceId, ShopAndRepairRules.WeaponMaintenanceEffects);
+
+        /// <summary>Applies the timed armor maintenance buff to every living target in <paramref name="targets"/>.</summary>
+        /// <remarks>
+        /// Pre: targets != null; nowMs in CombatTime (&gt;= 0).
+        /// Post: returns false (cooldown untouched) if !hasUtility, on cooldown, or no non-null living target exists;
+        ///       otherwise applies ArmorMaintenanceEffects for GearMaintenanceDurationMs and sets cooldown to GearMaintenanceCooldownMs.
+        /// Side effects: mutates targets' EffectBooks and armor cooldown on success.
+        /// </remarks>
+        public bool TryApplyArmorMaintenance(bool hasUtility, IReadOnlyList<Combatant> targets, long nowMs)
+            => TryApply(hasUtility, targets, nowMs, ref _armorReadyAtMs,
+                ShopAndRepairRules.ArmorMaintenanceSourceId, ShopAndRepairRules.ArmorMaintenanceEffects);
+
+        private static bool TryApply(
+            bool hasUtility,
+            IReadOnlyList<Combatant> targets,
+            long nowMs,
+            ref long readyAtMs,
+            string sourceId,
+            IReadOnlyList<EffectSpec> effects)
+        {
+            Contract.Requires(targets != null, "targets required");
+            CombatTime.Require(nowMs, 0);
+            if (!hasUtility || nowMs < readyAtMs)
+            {
+                return false;
+            }
+
+            int appliedTargets = 0;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                Combatant target = targets[i];
+                if (target == null || target.IsFainted) continue;
+                for (int e = 0; e < effects.Count; e++)
+                {
+                    target.Book.Apply(sourceId, e, effects[e], ShopAndRepairRules.GearMaintenanceDurationMs, nowMs);
+                }
+                appliedTargets++;
+            }
+
+            if (appliedTargets == 0)
+            {
+                return false;
+            }
+
+            readyAtMs = nowMs + ShopAndRepairRules.GearMaintenanceCooldownMs;
+            return true;
         }
     }
 }

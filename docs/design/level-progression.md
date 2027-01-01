@@ -6,7 +6,7 @@
 
 - 個體等級為整數 **LV1–100**；新取得的初始御三家為 **LV10**。
 - 只有 **HP 與速度** 隨等級縮放：LV1 為該型態基準值的 **10%**，LV100 為 **100%**。**速度線性插值；HP 為指數曲線** `10^((L − 100) / 99)`（`GameData/LevelCurve.cs`，ppm 整數表，Python 參考 `tools/balance/level_progression.py#level_scale_ppm`），與戰鬥基礎傷害共用，使相同等級差的對戰有相同的傷害／HP 比值（[combat.md#傷害公式](combat.md#傷害公式)）。
-- **陰攻／陽攻／陰守／陽守**、屬性、基礎抗性、元素攻擊與主動技威力不隨等級線性縮放（等級差改由 [combat.md#傷害公式](combat.md#傷害公式) 的等級差倍率處理）。戰鬥中的被動技與效果修正仍依 [combat.md](combat.md) 處理。
+- **陰攻／陽攻／陰守／陽守**、屬性、基礎抗性、元素攻擊與主動技威力不隨等級線性縮放（等級差僅由 [combat.md#傷害公式](combat.md#傷害公式) 與最大 HP 共用的 `LevelCurve` `10^((L_atk − L_def) / 99)` 表達，不另設第二層倍率）。戰鬥中的被動技與效果修正仍依 [combat.md](combat.md) 處理。
 - 每種宙獸分別指定固定解鎖門檻，不在取得個體時隨機擲骰；幼年 → 少年為 **LV20–30**，少年 → 成年為 **LV35–50**，超載為 **LV60–80**，區間含兩端。
 - 升級經驗來源為 **戰鬥、收服、任務、BOSS 戰**；經驗需求採 **指數曲線**。
 - 進化以**等級取代舊經驗門檻**，仍需要並消耗屬性素材；進化保留個體等級，不重置經驗。
@@ -78,7 +78,7 @@ W = sum(w(i))
 - 玩家等級 P 為 LV1–100，新存檔 **LV1**；需求曲線為宙獸的 **6 倍**：`T_player(L) = 6 × T(L)`（`balance.json#progression.player.xp_multiplier`）。
 - 玩家經驗 = 每個事件中**各主力實得**經驗之和（整數結算且套 LV100 上限後的實際增加量）；副手額外份額**不計入**；死亡主力為 0。上限 `6 × T(100)`，超出丟棄。
 - 宙獸經驗分配不變（主力 4／2 權重、副手額外 `floor(a/2)`，見〈經驗分配〉與〈獎勵量〉）。
-- 用途：決定星球 BOSS 階段的抽選範圍，見 [planet-world.md#boss-尺寸](planet-world.md#boss-尺寸)。
+- 用途：記錄玩家整體進度指標。**隨機星球尺寸與 BOSS 階段解鎖已改以主線進度為唯一口徑**（`StarSelectRules.MaxUnlockedSize`，見 [lobby-meta.md#母星球](lobby-meta.md#母星球) 與 [planet-world.md#boss-尺寸](planet-world.md#boss-尺寸)）；`Progression.MaxBossStage` 僅保留作為舊介面相容輔助。
 - 實作：`Progression.PlayerXpThreshold/PlayerLevelOf/MaxBossStage`；存檔 `LobbySave` 格式 4 `player_exp`（格式 1–3 載入為 0，不回溯）。
 
 ## 實作狀態

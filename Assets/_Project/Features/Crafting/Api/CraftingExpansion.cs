@@ -101,14 +101,6 @@ namespace Cosmimera.Crafting
         Grimoire = 21,
     }
 
-    /// <summary>Where equipment durability repair is attempted.</summary>
-    public enum RepairLocation
-    {
-        Lobby = 0,
-        FieldWithSkill = 1,
-        VillageNpc = 2,
-    }
-
     /// <summary>Quality grade inherited from primary crafting material.</summary>
     public enum ItemQuality
     {
@@ -199,60 +191,29 @@ namespace Cosmimera.Crafting
         public IReadOnlyList<EffectSpec> Effects { get; }
     }
 
-    /// <summary>Durability tracker for D0-U4 equipment; broken items keep their slot with zero bonuses.</summary>
-    /// <remarks>Pre: constructed with valid parameters per constructor contract. Post: represents a valid value; immutable after construction where readonly. Side effects: none.</remarks>
-    public struct DurabilityState
-    {
-        /// <summary>Initializes a <see cref="DurabilityState"/> instance.</summary>
-        /// <remarks>Pre: arguments satisfy durability invariants enforced by the constructor. Post: returns an immutable durability state. Side effects: none.</remarks>
-        public DurabilityState(int max)
-        {
-            Contract.Requires(max >= 1, "max durability must be >= 1");
-            Max = max;
-            Current = max;
-        }
-
-        public int Current { get; private set; }
-        public int Max { get; }
-        public bool IsBroken => Current <= 0;
-
-        /// <summary>Reduces durability by <paramref name="amount"/>, clamped at 0.</summary>
-        /// <remarks>Pre: amount >= 0. Post: 0 &lt;= Current &lt;= Max. Side effects: mutates Current.</remarks>
-        public void Degrade(int amount)
-        {
-            Contract.Requires(amount >= 0, "amount must be non-negative");
-            Current = Math.Max(0, Current - amount);
-        }
-
-        /// <summary>Restores durability to Max.</summary>
-        /// <remarks>Pre: none. Post: Current == Max. Side effects: mutates Current.</remarks>
-        public void Repair() => Current = Max;
-    }
-
-    /// <summary>Per-item mutable instance state for durability, independent enchant slots (2/4/8), and dyed fashion overlay.</summary>
-    /// <remarks>Pre: valid item id and max durability >= 1. Post: bounded state. Side effects: mutates instance.</remarks>
+    /// <summary>Per-item mutable instance state for independent enchant slots (2/4/8) and dyed fashion overlay.</summary>
+    /// <remarks>Pre: valid item id and enchant slot count. Post: bounded state. Side effects: mutates instance.</remarks>
     public sealed class EquipmentInstance
     {
         private readonly List<EffectSpec>[] _slots;
         private readonly Element?[] _floorElements;
-        private DurabilityState _durability;
 
         /// <summary>Creates an equipment instance with the default maximum enchant slot count (<see cref="CraftingExpansionRules.MaxEnchantSlots"/>).</summary>
-        /// <remarks>Pre: valid itemId; maxDurability >= 1. Post: EnchantSlotCount == MaxEnchantSlots. Side effects: allocates slot storage.</remarks>
+        /// <remarks>Pre: valid itemId; maxDurability >= 1 (kept for caller compatibility). Post: EnchantSlotCount == MaxEnchantSlots. Side effects: allocates slot storage.</remarks>
         public EquipmentInstance(string itemId, int maxDurability)
             : this(itemId, maxDurability, CraftingExpansionRules.MaxEnchantSlots)
         {
         }
 
         /// <summary>Creates an equipment instance sized for <paramref name="kind"/> (armor 2, weapon 4, accessory 8).</summary>
-        /// <remarks>Pre: valid itemId; maxDurability >= 1; kind defined. Post: EnchantSlotCount == EnchantSlotCountFor(kind). Side effects: allocates slot storage.</remarks>
+        /// <remarks>Pre: valid itemId; maxDurability >= 1 (kept for caller compatibility); kind defined. Post: EnchantSlotCount == EnchantSlotCountFor(kind). Side effects: allocates slot storage.</remarks>
         public EquipmentInstance(string itemId, int maxDurability, EquipmentKind kind)
             : this(itemId, maxDurability, CraftingExpansionRules.EnchantSlotCountFor(kind))
         {
         }
 
         /// <summary>Creates an equipment instance with <paramref name="enchantSlotCount"/> independent enchant slots.</summary>
-        /// <remarks>Pre: valid itemId; maxDurability >= 1; 1 &lt;= enchantSlotCount &lt;= MaxEnchantSlots. Post: slots initialized empty. Side effects: allocates slot storage.</remarks>
+        /// <remarks>Pre: valid itemId; maxDurability >= 1 (kept for caller compatibility); 1 &lt;= enchantSlotCount &lt;= MaxEnchantSlots. Post: slots initialized empty. Side effects: allocates slot storage.</remarks>
         public EquipmentInstance(string itemId, int maxDurability, int enchantSlotCount)
         {
             Contract.Requires(CraftInventory.ValidId(itemId), "valid itemId required");
@@ -267,16 +228,12 @@ namespace Cosmimera.Crafting
             {
                 _slots[i] = new List<EffectSpec>(3);
             }
-            _durability = new DurabilityState(maxDurability);
         }
 
         public string ItemId { get; }
         /// <summary>Number of independent enchant slots on this equipment instance.</summary>
         /// <remarks>Pre: none. Post: 1..MaxEnchantSlots. Side effects: none.</remarks>
         public int EnchantSlotCount { get; }
-        public int CurrentDurability => _durability.Current;
-        public int MaxDurability => _durability.Max;
-        public bool IsBroken => _durability.IsBroken;
         public Element? FloorElement0 => _floorElements[0];
         public Element? FloorElement1 => EnchantSlotCount > 1 ? _floorElements[1] : null;
         public string FashionItemId { get; private set; }
@@ -311,14 +268,6 @@ namespace Cosmimera.Crafting
             }
             return all;
         }
-
-        /// <summary>Reduces durability on hit, block, or attack.</summary>
-        /// <remarks>Pre: amount >= 0. Post: 0 &lt;= CurrentDurability &lt;= MaxDurability. Side effects: mutates durability.</remarks>
-        public void Degrade(int amount) => _durability.Degrade(amount);
-
-        /// <summary>Restores full durability.</summary>
-        /// <remarks>Pre: none. Post: CurrentDurability == MaxDurability. Side effects: mutates durability.</remarks>
-        public void Repair() => _durability.Repair();
 
         /// <summary>Overwrites only enchant slot <paramref name="slotIndex"/> (leaving all other slots untouched).</summary>
         /// <remarks>Pre: 0 &lt;= slotIndex &lt; EnchantSlotCount; effects non-null. Post: slot holds a copy of effects. Side effects: mutates slot.</remarks>
@@ -877,36 +826,6 @@ namespace Cosmimera.Crafting
             }
 
             return effects.AsReadOnly();
-        }
-
-        /// <summary>Checks whether the team holds a matching repair-discount utility (<see cref="FieldUtility.RepairWeapon"/> or <see cref="FieldUtility.RepairArmor"/>).</summary>
-        /// <remarks>Pre: utilities may be null. Post: true iff utilities contains the matching repair discount utility. Side effects: none.</remarks>
-        public static bool HasRepairDiscountUtility(bool isWeapon, IReadOnlyCollection<FieldUtility> utilities)
-        {
-            if (utilities == null) return false;
-            FieldUtility target = isWeapon ? FieldUtility.RepairWeapon : FieldUtility.RepairArmor;
-            foreach (FieldUtility u in utilities)
-            {
-                if (u == target) return true;
-            }
-            return false;
-        }
-
-        /// <summary>Checks whether equipment can be repaired at <paramref name="location"/>.</summary>
-        /// <remarks>Pre: utilities non-null when location == FieldWithSkill. Post: bool. Side effects: none.</remarks>
-        public static bool CanRepair(RepairLocation location, CraftSkillCategory materialCategory,
-            IReadOnlyCollection<FieldUtility> utilities)
-        {
-            if (location == RepairLocation.Lobby || location == RepairLocation.VillageNpc) return true;
-            Contract.Requires(utilities != null, "utilities required for field repair");
-            FieldUtility fallback = FallbackUtility(materialCategory);
-            foreach (FieldUtility u in utilities)
-            {
-                if (u == fallback) return true;
-                if (u == FieldUtility.RepairWeapon || u == FieldUtility.RepairArmor) return true;
-                if (TryGetCategory(u, out CraftSkillCategory cat) && cat == materialCategory) return true;
-            }
-            return false;
         }
 
         /// <summary>Number of random affixes rolled for <paramref name="quality"/>.</summary>

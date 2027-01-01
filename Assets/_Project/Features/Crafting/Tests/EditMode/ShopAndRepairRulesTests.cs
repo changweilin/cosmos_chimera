@@ -1,83 +1,43 @@
 using System;
 using System.Collections.Generic;
+using Cosmimera.Combat;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Crafting;
+using Cosmimera.GameData;
 using NUnit.Framework;
 
 namespace Cosmimera.Crafting.Tests.EditMode
 {
     public sealed class ShopAndRepairRulesTests
     {
+        private static Combatant CreateCombatant(int hp = 100)
+        {
+            var coeffs = new DerivedStatsCoefficients(
+                1, 10000, 600, 900, 100, 1000, 100, 500, 100, 36000, 400, 100, 250, 4000, 2000, 100, 400, 150, 50, 10, 100, 250, 4000);
+            var stats = new DerivedStats(coeffs);
+            var rules = new EffectRulesConfig(10, 300, 1000, 50, 150);
+            var core = new CreatureStats(hp, 50, 50, 50, 50, 50);
+            var neutral = new[] { 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 };
+            return new Combatant(stats, rules, core, neutral, neutral, new EffectBook(), 2);
+        }
+
+        private static CastMove BasicMove() =>
+            new CastMove("move_test", Element.Metal, MoveKind.Damage, 50, 100, 2000, false, default, 0);
+
+        private static Combatant CreateFaintedCombatant()
+        {
+            Combatant fainted = CreateCombatant(1);
+            var killer = CreateCombatant(100);
+            killer.BeginCast(0, new CastMove("move_ko", Element.Fire, MoveKind.Damage, 5000, 100, 1000, false, default, 0), 0, out CastContext ko);
+            fainted.ReceiveSupport(ko, 0);
+            return fainted;
+        }
+
         [Test]
         public void Tier1_shop_access_requires_dwarf_planet_unlock()
         {
             Assert.That(ShopAndRepairRules.CanAccessTier1EquipmentShop(false), Is.False);
             Assert.That(ShopAndRepairRules.CanAccessTier1EquipmentShop(true), Is.True);
-        }
-
-        [Test]
-        public void Repair_costs_scale_by_fifty_percent_of_damage_ratio_for_all_tiers()
-        {
-            var t1Inputs = new[] { new CraftStack("bronze_ingot", 4) };
-            var t3Inputs = new[]
-            {
-                new CraftStack("bronze_ingot", 64),
-                new CraftStack("steel_ingot", 16),
-                new CraftStack("mithril_ingot", 4),
-            };
-
-            // Full durability -> no cost
-            Assert.That(ShopAndRepairRules.ComputeRepairCosts(t1Inputs, 100, 100), Is.Empty);
-
-            // Half damaged (50% missing) -> 25% of crafting materials (4 * 0.25 = 1)
-            List<CraftStack> halfT1 = ShopAndRepairRules.ComputeRepairCosts(t1Inputs, 50, 100);
-            Assert.That(halfT1.Count, Is.EqualTo(1));
-            Assert.That(halfT1[0], Is.EqualTo(new CraftStack("bronze_ingot", 1)));
-
-            // Fully broken (100% missing) -> 50% of crafting materials for Tier 3 (32, 8, 2)
-            List<CraftStack> brokenT3 = ShopAndRepairRules.ComputeRepairCosts(t3Inputs, 0, 100);
-            Assert.That(brokenT3, Is.EqualTo(new[]
-            {
-                new CraftStack("bronze_ingot", 32),
-                new CraftStack("steel_ingot", 8),
-                new CraftStack("mithril_ingot", 2),
-            }));
-
-            // Slight damage (99/100) still requires at least 1 of each input
-            List<CraftStack> slightT1 = ShopAndRepairRules.ComputeRepairCosts(t1Inputs, 99, 100);
-            Assert.That(slightT1[0].Quantity, Is.EqualTo(1));
-        }
-
-        [Test]
-        public void Compute_repair_costs_validates_contracts()
-        {
-            Assert.Throws<ContractException>(() =>
-                ShopAndRepairRules.ComputeRepairCosts(null, 50, 100));
-            Assert.Throws<ContractException>(() =>
-                ShopAndRepairRules.ComputeRepairCosts(Array.Empty<CraftStack>(), 0, 0));
-            Assert.Throws<ContractException>(() =>
-                ShopAndRepairRules.ComputeRepairCosts(Array.Empty<CraftStack>(), 120, 100));
-        }
-
-        [Test]
-        public void Try_repair_equipment_consumes_materials_and_restores_durability()
-        {
-            var stock = new CraftInventory();
-            stock.TryExchange(Array.Empty<CraftStack>(), new[] { new CraftStack("bronze_ingot", 2) });
-
-            var gear = new EquipmentInstance("bronze_sword", 100);
-            gear.Degrade(100);
-            Assert.That(gear.IsBroken, Is.True);
-
-            var inputs = new[] { new CraftStack("bronze_ingot", 4) }; // 100% damaged -> 50% = 2
-            Assert.That(ShopAndRepairRules.TryRepairEquipment(stock, inputs, gear), Is.True);
-            Assert.That(gear.CurrentDurability, Is.EqualTo(100));
-            Assert.That(stock.Count("bronze_ingot"), Is.EqualTo(0));
-
-            // Insufficient stock leaves damaged state unchanged
-            gear.Degrade(100);
-            Assert.That(ShopAndRepairRules.TryRepairEquipment(stock, inputs, gear), Is.False);
-            Assert.That(gear.IsBroken, Is.True);
         }
 
         [Test]
@@ -107,54 +67,60 @@ namespace Cosmimera.Crafting.Tests.EditMode
         }
 
         [Test]
-        public void Repair_utility_reduces_material_costs_to_twenty_five_percent_of_damage_ratio()
+        public void Gear_maintenance_applies_timed_buffs_enforces_cooldown_and_skips_fainted_targets()
         {
-            var t1Inputs = new[] { new CraftStack("bronze_ingot", 4) };
-            var t3Inputs = new[]
-            {
-                new CraftStack("bronze_ingot", 64),
-                new CraftStack("steel_ingot", 16),
-                new CraftStack("mithril_ingot", 4),
-            };
+            var tracker = new GearMaintenanceTracker();
+            Combatant alive = CreateCombatant(100);
+            Combatant fainted = CreateFaintedCombatant();
+            Assert.That(fainted.IsFainted, Is.True);
 
-            // Full durability -> no cost even with utility
-            Assert.That(ShopAndRepairRules.ComputeRepairCosts(t1Inputs, 100, 100, true), Is.Empty);
+            var targets = new[] { alive, fainted, null };
 
-            // Half damaged T1 (4 * 0.25 * 0.5 = 0.5 -> ceil 1)
-            Assert.That(ShopAndRepairRules.ComputeRepairCosts(t1Inputs, 50, 100, true), Is.EqualTo(new[]
-            {
-                new CraftStack("bronze_ingot", 1),
-            }));
+            // Contract validation
+            Assert.Throws<ContractException>(() => tracker.TryApplyWeaponMaintenance(true, null, 0));
+            Assert.Throws<ContractException>(() => tracker.TryApplyArmorMaintenance(true, null, 0));
+            Assert.Throws<ContractException>(() => tracker.WeaponCooldownRemainingMs(-1));
+            Assert.Throws<ContractException>(() => tracker.ArmorCooldownRemainingMs(-1));
 
-            // Fully broken T3 (64/16/4 * 0.25 -> 16/4/1)
-            Assert.That(ShopAndRepairRules.ComputeRepairCosts(t3Inputs, 0, 100, true), Is.EqualTo(new[]
-            {
-                new CraftStack("bronze_ingot", 16),
-                new CraftStack("steel_ingot", 4),
-                new CraftStack("mithril_ingot", 1),
-            }));
+            // Missing utility rejects without starting cooldown
+            Assert.That(tracker.TryApplyWeaponMaintenance(false, targets, 1000), Is.False);
+            Assert.That(tracker.WeaponCooldownRemainingMs(1000), Is.EqualTo(0));
 
-            // Half damaged T3 (64/16/4 * 0.25 * 0.5 -> 8/2/ceil(0.5)=1)
-            Assert.That(ShopAndRepairRules.ComputeRepairCosts(t3Inputs, 50, 100, true), Is.EqualTo(new[]
-            {
-                new CraftStack("bronze_ingot", 8),
-                new CraftStack("steel_ingot", 2),
-                new CraftStack("mithril_ingot", 1),
-            }));
+            // Only fainted targets rejects without starting cooldown
+            Assert.That(tracker.TryApplyArmorMaintenance(true, new[] { fainted }, 1000), Is.False);
+            Assert.That(tracker.ArmorCooldownRemainingMs(1000), Is.EqualTo(0));
 
-            // TryRepairEquipment consumes discounted 25% amount
-            var stock = new CraftInventory();
-            stock.TryExchange(Array.Empty<CraftStack>(), new[] { new CraftStack("bronze_ingot", 1) });
-            var gear = new EquipmentInstance("bronze_sword", 100);
-            gear.Degrade(100);
-            Assert.That(ShopAndRepairRules.TryRepairEquipment(stock, t1Inputs, gear, false), Is.False);
-            Assert.That(ShopAndRepairRules.TryRepairEquipment(stock, t1Inputs, gear, true), Is.True);
-            Assert.That(gear.CurrentDurability, Is.EqualTo(100));
-            Assert.That(stock.Count("bronze_ingot"), Is.EqualTo(0));
+            // Nominal weapon buff applies crit +10 and cd -10 to living targets only
+            CastMove move = BasicMove();
+            Assert.That(alive.BeginCast(0, move, 0, out CastContext beforeCtx), Is.EqualTo(CastResult.Accepted));
+            Assert.That(tracker.TryApplyWeaponMaintenance(true, targets, 1000), Is.True);
+            Assert.That(alive.BeginCast(1, move, 1000, out CastContext afterCtx), Is.EqualTo(CastResult.Accepted));
+            Assert.That(afterCtx.CritRatePermille, Is.EqualTo(beforeCtx.CritRatePermille + 100));
+            Assert.That(afterCtx.CooldownMs, Is.LessThan(beforeCtx.CooldownMs));
+            Assert.That(tracker.WeaponCooldownRemainingMs(1000), Is.EqualTo(ShopAndRepairRules.GearMaintenanceCooldownMs));
+
+            // Cooldown prevents re-apply
+            Assert.That(tracker.TryApplyWeaponMaintenance(true, targets, 1000 + ShopAndRepairRules.GearMaintenanceCooldownMs - 1), Is.False);
+
+            // Independent armor buff still applies while weapon buff is on cooldown
+            Assert.That(tracker.TryApplyArmorMaintenance(true, targets, 1500), Is.True);
+            Assert.That(alive.BlockReductionDelta(1500), Is.EqualTo(10));
+            Assert.That(alive.StaggerCapacityPercent(1500), Is.EqualTo(20));
+            Assert.That(tracker.ArmorCooldownRemainingMs(1500), Is.EqualTo(ShopAndRepairRules.GearMaintenanceCooldownMs));
+
+            // Re-apply after cooldown refreshes duration without stacking
+            long refreshTime = 1000 + ShopAndRepairRules.GearMaintenanceCooldownMs;
+            Assert.That(tracker.TryApplyWeaponMaintenance(true, targets, refreshTime), Is.True);
+            Assert.That(alive.BeginCast(0, move, refreshTime, out CastContext refreshCtx), Is.EqualTo(CastResult.Accepted));
+            Assert.That(refreshCtx.CritRatePermille, Is.EqualTo(beforeCtx.CritRatePermille + 100));
+            Assert.That(alive.BeginCast(1, move, refreshTime + ShopAndRepairRules.GearMaintenanceDurationMs - 1, out CastContext stillOnCtx), Is.EqualTo(CastResult.Accepted));
+            Assert.That(stillOnCtx.CritRatePermille, Is.EqualTo(beforeCtx.CritRatePermille + 100));
+            Assert.That(alive.BeginCast(0, move, refreshTime + ShopAndRepairRules.GearMaintenanceDurationMs, out CastContext expiredCtx), Is.EqualTo(CastResult.Accepted));
+            Assert.That(expiredCtx.CritRatePermille, Is.EqualTo(beforeCtx.CritRatePermille));
         }
 
         [Test]
-        public void Salvage_merchant_haggle_and_repair_utility_checks_follow_contracts()
+        public void Salvage_and_merchant_haggle_follow_contracts()
         {
             var t2Inputs = new[]
             {
@@ -180,15 +146,6 @@ namespace Cosmimera.Crafting.Tests.EditMode
             Assert.That(ShopAndRepairRules.ApplyMerchantBuyDiscount(120, true), Is.EqualTo(102));
             Assert.That(ShopAndRepairRules.ApplyMerchantSellBonus(20, false), Is.EqualTo(20));
             Assert.That(ShopAndRepairRules.ApplyMerchantSellBonus(20, true), Is.EqualTo(24));
-
-            var weaponOnly = new[] { Cosmimera.GameData.FieldUtility.RepairWeapon };
-            var armorOnly = new[] { Cosmimera.GameData.FieldUtility.RepairArmor };
-            Assert.That(CraftingExpansionRules.HasRepairDiscountUtility(true, weaponOnly), Is.True);
-            Assert.That(CraftingExpansionRules.HasRepairDiscountUtility(false, weaponOnly), Is.False);
-            Assert.That(CraftingExpansionRules.HasRepairDiscountUtility(false, armorOnly), Is.True);
-            Assert.That(CraftingExpansionRules.HasRepairDiscountUtility(true, armorOnly), Is.False);
-            Assert.That(CraftingExpansionRules.CanRepair(RepairLocation.FieldWithSkill, CraftSkillCategory.Smith, weaponOnly), Is.True);
-            Assert.That(CraftingExpansionRules.CanRepair(RepairLocation.FieldWithSkill, CraftSkillCategory.Tailor, armorOnly), Is.True);
         }
     }
 }
