@@ -106,6 +106,14 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-AG01-13">
+  <header><a class="id" href="#VP-AG01-13">VP-AG01-13</a><span class="tag">植栽、岩層與四階段作物</span></header>
+  <p>每組左為 v12，右為 v13。請看樹枝與葉簇銜接、岩面斷層，以及稻麥辨識度。離線 GLB 預覽未套用遊戲風場與季節材質。<a href="../Logs/AG01/index.html">完整雙 LOD 與分期對照</a></p>
+  <div class="shots">
+    <a href="roadmap/ag01-v13/focus.png"><img loading="lazy" src="roadmap/ag01-v13/focus.png" alt="兩版樹木、作物和岩石同機位比較">1．同機位比較</a>
+    <a href="roadmap/ag01-v13/stages0.png"><img loading="lazy" src="roadmap/ag01-v13/stages0.png" alt="霜莓、金稻與星麥各生長階段">2．生長階段</a>
+  </div>
+</article>
 <article id="VP-TERRAIN-85">
   <header><a class="id" href="#VP-TERRAIN-85">VP-TERRAIN-85</a><span class="tag">風化岩緣、植群疏密與侵蝕山稜</span></header>
   <p>左為第 84 輪，右為第 85 輪。相同種子和機位，風與粒子未同步。請看崖緣轉折與亮暗交界、植株是否貼合岩面，以及遠山是否還有平切的峰頂。<a href="roadmap/terrain-85/README.md">Player GPU 測試紀錄</a></p>
@@ -923,6 +931,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-AG01-13':[
+    R('verdict','植栽與岩石',['採用 v13','需調整','保留 v12']),
+    T('picks','物件與原因','請註明樹種、作物階段或岩型與 LOD'),
+  ],
   'VP-TERRAIN-85':[
     R('verdict','風化岩緣、植群與山稜',['保留第 85 輪','需調整','偏好第 84 輪']),
     T('picks','圖號與原因','例：圖 3 岩塊轉折過圓'),
