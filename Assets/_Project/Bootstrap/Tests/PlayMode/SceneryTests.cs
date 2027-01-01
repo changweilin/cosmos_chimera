@@ -392,6 +392,13 @@ namespace Cosmimera.Bootstrap.Tests
             GrassField other = Grass(_ => 5f, null, 0.5f, up, 999);
             yield return Settle();
             Assert.That(a.InstanceCount, Is.GreaterThan(1000), "a 30 m disc of meadow is thousands of clumps");
+            int generated = 0, inner = 0;
+            foreach (Matrix4x4 root in a.RootsForTests())
+            {
+                generated++;
+                if (math.distance((float3)(Vector3)root.GetColumn(3), up * Radius) <= GrassField.NearM) inner++;
+            }
+            Assert.That(a.InstanceCount, Is.InRange(inner, generated - 1), "retain the inner ring and cull faded fringe roots");
             Assert.That(b.InstanceCount, Is.EqualTo(a.InstanceCount), "same seed, same place: same grass");
             Assert.That(a.CoverCount, Is.InRange(1, a.NearCount - 1));
             Assert.That(b.CoverCount, Is.EqualTo(a.CoverCount));

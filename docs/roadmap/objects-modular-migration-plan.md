@@ -59,7 +59,7 @@
 | 代號 | 狀態 | 負責雲端來源（唯讀） | 雲端新建輸出目錄 | 本機資產目錄 | 採用路線 | 優先序 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **AG-00** | ✅ 已完成 | `world_props/landmarks/` | `objects_landmarks_modular/` | `WorldProps/landmarks_modular/` | 分流＋模組化（Track A 6座 + Track B 5座） | 基線 |
-| **AG-01** | 🟨 [v13 美術待審](../open-questions.html#VP-AG01-13) · [輕量版比對](../open-questions.html#VP-AG01-LITE) | `FloraRocks_v5`、`SeasonEcology_v2` | `objects_flora_rocks_modular/` | `WorldProps/flora_rocks_modular/`、`crops_modular/` | 混合管線（草/碎石程序化 Instancing＋樹幹/葉簇模組＋六面岩石 Triplanar＋作物階段模組） | **P0** |
+| **AG-01** | 🟨 [v13 美術待審](../open-questions.html#VP-AG01-13) · [輕量版比對](../open-questions.html#VP-AG01-LITE) · [繪製比對](../open-questions.html#VP-AG01-DRAW) | `FloraRocks_v5`、`SeasonEcology_v2` | `objects_flora_rocks_modular/` | `WorldProps/flora_rocks_modular/`、`crops_modular/` | 混合管線（草/碎石程序化 Instancing＋樹幹/葉簇模組＋六面岩石 Triplanar＋作物階段模組） | **P0** |
 | **AG-02** | ⬜ 待派發 | `WorldArt_v10`、`objects_ateliers_v5`、`objects_vehicle_structures_v4` | `objects_world_settlements_modular/` | `WorldProps/settlements_modular/`、`dungeon_walls_modular/` | Track A 規則模組化（建築模數＋工坊機能槽位＋15 時代頂飾/材質） | **P0** |
 | **AG-03** | ⬜ 待派發 | `Gear_v14`、`objects_weapons_gear`、`objects_hafted`、`objects_*_tools_supplement` | `objects_gear_tools_modular/` | `WorldProps/gear_modular/`、`Objects/Hafted_modular/` | Track A 零件模組化（握柄×護手/接頭×刃身/工具頭標準掛點） | **P1** |
 | **AG-04** | ⬜ 待派發 | `objects_vehicle_v8`、`objects_vehicle_expansion_v5`、`objects_vehicle_livery_v3`、`Fleet_Models_v6` | `objects_vehicles_fleet_modular/` | `Objects/Vehicle_modular/` | Track B 分流模組化（Hero Core 車體/艦體＋輪胎/砲塔/貨架掛點＋Livery 塗裝層） | **P1** |

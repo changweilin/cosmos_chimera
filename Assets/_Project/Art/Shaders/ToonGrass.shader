@@ -53,6 +53,8 @@ Shader "Cosmimera/ToonGrass"
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
+            // Only object-to-world is used. Even sheared clumps derive their normal from the radial up.
+            #pragma instancing_options assumeuniformscaling
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE

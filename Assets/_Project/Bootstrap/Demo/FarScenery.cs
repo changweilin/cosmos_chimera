@@ -80,6 +80,9 @@ namespace Cosmimera.Bootstrap.Demo
             public MeshRenderer Renderer;
             public bool Built;
             public bool Parked;
+            // Each 6x6 tile has one bit per cell. Parked tiles still receive near-model changes.
+            public ulong Occupied;
+            public ulong Masked;
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
             public readonly List<(long key, float3 world, float scaledSize, FarShape shape)> ItemsForTests = new();
 #endif
@@ -312,6 +315,7 @@ namespace Cosmimera.Bootstrap.Demo
             using var _ = BuildTileMarker.Auto();
             Tile tile = _tiles[id];
             tile.Built = true;
+            tile.Occupied = tile.Masked = 0;
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
             tile.ItemsForTests.Clear();
 #endif
@@ -362,6 +366,8 @@ namespace Cosmimera.Bootstrap.Demo
                     FarSceneryMeshes.Append(shape, _vertices, _normals, _colors, _anchors, _triangles,
                         new Vector3(world.x, world.y, world.z), rotation, scale, body, accent, top, h);
                     BakeNeutralRidgeValue(startVert, _vertices.Count, world, frame, scale.y, FarSceneryMeshes.CrownPaint(shape));
+                    ulong bit = 1UL << ((j - j0) * TileCells + i - i0);
+                    tile.Occupied |= bit;
                     var maskUv = new Vector2((i + 0.5f) / n, (face * n + j + 0.5f) / (6f * n));
                     for (int v = startVert; v < _vertices.Count; v++) _slots.Add(maskUv);
                     if (_field.HasNearModel(key) && _maskPixels[key] == 0)
@@ -369,6 +375,7 @@ namespace Cosmimera.Bootstrap.Demo
                         _maskPixels[key] = 255;
                         _maskDirty = true;
                     }
+                    if (_maskPixels[key] != 0) tile.Masked |= bit;
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
                     tile.ItemsForTests.Add((key, world, scale.y, shape));
 #endif
@@ -421,6 +428,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
 
+            tile.Renderer.forceRenderingOff = (tile.Occupied & ~tile.Masked) == 0;
             tile.Go.SetActive(true);
             tile.Mesh.Clear();
             tile.Mesh.SetVertices(_vertices);
@@ -429,7 +437,6 @@ namespace Cosmimera.Bootstrap.Demo
             tile.Mesh.SetUVs(1, _slots);
             tile.Mesh.SetUVs(2, _anchors);
             tile.Mesh.SetTriangles(_triangles, 0);
-            tile.Mesh.RecalculateBounds();
             // PA-24: Drop CPU-side tile mesh buffers at runtime while preserving EditMode test readability.
             if (Application.isPlaying && tile.Mesh.isReadable
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
@@ -518,6 +525,15 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 _maskPixels[key] = val;
                 _maskDirty = true;
+                int id = TileIndex(key, out int slot);
+                if (_tiles.TryGetValue(id, out Tile tile) && tile.Renderer != null)
+                {
+                    ulong bit = 1UL << slot;
+                    if (visible) tile.Masked |= bit;
+                    else tile.Masked &= ~bit;
+                    // The shader would collapse every triangle to its anchor. Avoid submitting it.
+                    tile.Renderer.forceRenderingOff = (tile.Occupied & ~tile.Masked) == 0;
+                }
             }
         }
 
@@ -540,11 +556,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void OnItemGone(long key)
         {
             // V26: Keep the slot masked while its tile rebuilds so destroyed trees never flash back for a frame.
-            if (_maskPixels != null && key >= 0 && key < _maskPixels.Length && _maskPixels[key] == 0)
-            {
-                _maskPixels[key] = 255;
-                _maskDirty = true;
-            }
+            SetNear(key, true);
 
             int id = TileIndex(key, out _);
             if (_tiles.TryGetValue(id, out Tile tile) && tile.Built)

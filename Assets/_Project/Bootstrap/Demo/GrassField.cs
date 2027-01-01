@@ -157,6 +157,12 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            internal void AddInRange(Matrix4x4[] source, int count, float3 focus, float reachSq, int stride = 1)
+            {
+                for (int i = 0; i < count; i += stride)
+                    if (InRange(source[i], focus, reachSq)) Add(source[i]);
+            }
+
             public void Draw(in RenderParams renderParams, Mesh mesh)
             {
                 for (int b = 0; b * BatchSize < Total; b++)
@@ -176,6 +182,7 @@ namespace Cosmimera.Bootstrap.Demo
         internal Camera ViewCamera { private get; set; }
         private float _viewAltitude = float.MinValue;
         private Material _material;
+        private bool _usesGrassRange;
         private Material _nearMaterial;
         private float _density;
         private float _maxAltitudeM;
@@ -441,6 +448,7 @@ namespace Cosmimera.Bootstrap.Demo
             _terrainId = terrainId;
             _focus = focus;
             _material = material;
+            _usesGrassRange = material.shader.name == "Cosmimera/ToonGrass";
             _mineralFlora = material.HasProperty("_HabitatLight") && material.GetColor("_HabitatLight").a > 0f;
             _density = density;
             _maxAltitudeM = maxAltitudeM;
@@ -1149,7 +1157,17 @@ namespace Cosmimera.Bootstrap.Demo
         private bool ShelfInRange(in Matrix4x4 matrix)
         {
             float reach = _nearFadeM + CellM;
-            return math.distancesq((float3)(Vector3)matrix.GetColumn(3), _lastFocus) <= reach * reach;
+            return InRange(matrix, _lastFocus, reach * reach);
+        }
+
+        // CosmiGrassRange uses max(eye distance, focus distance). Keep the entire movement
+        // budget until the next rebatch so no clump can enter its fade before it is submitted.
+        private static bool InRange(in Matrix4x4 root, float3 focus, float reachSq)
+        {
+            float x = root.m03 - focus.x;
+            float y = root.m13 - focus.y;
+            float z = root.m23 - focus.z;
+            return x * x + y * y + z * z <= reachSq;
         }
 
         private void Rebatch()
@@ -1165,17 +1183,39 @@ namespace Cosmimera.Bootstrap.Demo
             _rockMossBatches.Clear();
             CoverCount = 0;
             LitterCount = 0;
+            float baseReach = _usesGrassRange
+                ? _material.GetFloat(FadeId) + RefreshMoveM + 0.01f : float.PositiveInfinity;
+            float nearReach = _usesGrassRange ? _nearFadeM + RefreshMoveM + 0.01f : float.PositiveInfinity;
+            float baseSq = baseReach * baseReach;
+            float nearSq = nearReach * nearReach;
             foreach (Cell cell in _cells.Values)
             {
-                _grassBatches.AddRange(cell.Grass, cell.GrassCount);
-                _flowerBatches.AddRange(cell.Flowers, cell.FlowerCount);
+                // Bulk copy interior cells. Only the fringe needs individual range checks.
+                float distance = math.distance(cell.Centre, _lastFocus);
+                if (distance + CellM < baseReach)
+                {
+                    _grassBatches.AddRange(cell.Grass, cell.GrassCount);
+                    _flowerBatches.AddRange(cell.Flowers, cell.FlowerCount);
+                }
+                else
+                {
+                    _grassBatches.AddInRange(cell.Grass, cell.GrassCount, _lastFocus, baseSq);
+                    _flowerBatches.AddInRange(cell.Flowers, cell.FlowerCount, _lastFocus, baseSq);
+                }
                 if (cell.NearBuilt && InNearRing(cell))
                 {
-                    if (_nearBladeStride == 1) _nearBatches.AddRange(cell.Near, cell.NearCount);
+                    bool interior = distance + CellM < nearReach;
+                    if (_nearBladeStride == 1 && interior)
+                        _nearBatches.AddRange(cell.Near, cell.NearCount);
                     else
-                        for (int k = 0; k < cell.NearCount; k += _nearBladeStride) _nearBatches.Add(cell.Near[k]);
+                        _nearBatches.AddInRange(cell.Near, cell.NearCount, _lastFocus, nearSq, _nearBladeStride);
                     for (int k = 0; k < cell.CoverCount; k++)
-                        _coverBatches[(int)cell.Species[k]].Add(cell.Near[NearPerCell - 1 - k]);
+                    {
+                        ref readonly var root = ref cell.Near[NearPerCell - 1 - k];
+                        if (!interior && !InRange(root, _lastFocus, nearSq)) continue;
+                        _coverBatches[(int)cell.Species[k]].Add(root);
+                        CoverCount++;
+                    }
                     if (_drawMicroLitter)
                     {
                         for (int k = 0; k < cell.TwigCount; k++)
@@ -1186,7 +1226,6 @@ namespace Cosmimera.Bootstrap.Demo
                         for (int k = 0; k < cell.MossCount; k++) _rockMossBatches.Add(cell.Moss[k]);
                         LitterCount += cell.TwigCount + cell.MossCount;
                     }
-                    CoverCount += cell.CoverCount;
                 }
             }
 

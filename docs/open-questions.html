@@ -106,6 +106,16 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-AG01-DRAW">
+  <header><a class="id" href="#VP-AG01-DRAW">VP-AG01-DRAW</a><span class="tag">植被繪製與移動邊界</span></header>
+  <p><a href="../Logs/AG01/Draw/index.html">比較 v13 輕量版與本輪優化的固定畫面及實際遊戲量測</a>。草地測試以青色背景凸顯空隙，請看更新前後是否缺株，並檢查遠景換級與陰影。</p>
+  <div class="shots">
+    <a href="../Logs/AG01/Draw/control/grass2.png"><img loading="lazy" src="../Logs/AG01/Draw/control/grass2.png" alt="原版跨過草地更新門檻">原版 · 移動 2.1 m</a>
+    <a href="../Logs/AG01/Draw/compare/grass2.png"><img loading="lazy" src="../Logs/AG01/Draw/compare/grass2.png" alt="優化後跨過草地更新門檻">優化後 · 移動 2.1 m</a>
+    <a href="../Logs/AG01/Draw/control/load--1.png"><img loading="lazy" src="../Logs/AG01/Draw/control/load--1.png" alt="原版換級與投影">原版 · 自動 LOD</a>
+    <a href="../Logs/AG01/Draw/compare/load--1.png"><img loading="lazy" src="../Logs/AG01/Draw/compare/load--1.png" alt="優化後換級與投影">優化後 · 自動 LOD</a>
+  </div>
+</article>
 <article id="VP-AG01-LITE">
   <header><a class="id" href="#VP-AG01-LITE">VP-AG01-LITE</a><span class="tag">v13 輕量版同機位比對</span></header>
   <p><a href="../Logs/AG01/Lite/index.html">切換原版與輕量版，檢查四季、風場、投影、岩面覆層與遠近換級</a>。美術方向仍由 <a href="#VP-AG01-13">v13 原卡</a>決定。</p>
@@ -943,6 +953,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-AG01-DRAW':[
+    R('verdict','植被繪製',['外觀一致','需調整']),
+    T('picks','差異位置','請註明圖名、移動位置或陰影範圍'),
+  ],
   'VP-AG01-LITE':[
     R('verdict','v13 輕量版',['外觀一致','需調整']),
     T('picks','差異位置','請註明圖名、物件及差異'),

@@ -101,6 +101,7 @@ namespace Cosmimera.Bootstrap.Tests
                     filter.sharedMesh.GetUVs(1, slots);
                     filter.sharedMesh.GetUVs(2, anchors);
                     Assert.That(slots.Count, Is.EqualTo(anchors.Count));
+                    bool allMasked = true;
                     for (int i = 0; i < slots.Count; i++)
                     {
                         if (i > 0 && anchors[i] == anchors[i - 1]) continue;
@@ -110,9 +111,11 @@ namespace Cosmimera.Bootstrap.Tests
                         bool collapsed = point > 0.5f;
                         Assert.That(collapsed, Is.EqualTo(near.Contains(anchors[i])),
                             $"step={step} anchor={anchors[i]} uv={slots[i]} px=({px},{py}) point={point:F3} near={near.Contains(anchors[i])}");
+                        allMasked &= collapsed;
                         if (collapsed) hidden++;
                         else visible++;
                     }
+                    Assert.AreEqual(allMasked, tileRenderer.forceRenderingOff, filter.name);
                 }
                 Debug.Log($"V07 step={step} hidden={hidden} visible={visible}");
                 Assert.That(math.min(hidden, visible), Is.Positive);
