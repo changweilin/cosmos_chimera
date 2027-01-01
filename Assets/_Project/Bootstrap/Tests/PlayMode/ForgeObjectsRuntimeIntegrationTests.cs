@@ -272,10 +272,18 @@ namespace Cosmimera.Bootstrap.Tests
             var cropGo = new GameObject("CropFieldView");
             cropGo.transform.SetParent(_stage.transform, false);
             CropFieldView cropView = cropGo.AddComponent<CropFieldView>();
+            var cropTimer = System.Diagnostics.Stopwatch.StartNew();
             cropView.Configure(planet, fields, _ => 0f, scenery, table);
+            cropTimer.Stop();
+            Debug.Log($"AG01 crops plants={cropView.Plants.Count} ms={cropTimer.Elapsed.TotalMilliseconds:F3} " +
+                $"renderers={cropGo.GetComponentsInChildren<Renderer>(true).Length} objects={cropGo.GetComponentsInChildren<Transform>(true).Length}");
             Assert.That(cropView.Plants.Count, Is.GreaterThan(0));
             for (int i = 0; i < cropView.Plants.Count; i++)
             {
+                var group = cropView.Plants[i].GetComponentInChildren<LODGroup>();
+                Assert.IsNotNull(group);
+                Assert.AreEqual(2, group.GetLODs().Length);
+                Assert.AreEqual(2, group.GetComponentsInChildren<Renderer>(true).Length);
                 Assert.That(cropView.Plants[i].GetComponentsInChildren<CapsuleCollider>(true).Length, Is.LessThanOrEqualTo(1),
                     $"Crop plant {i} has duplicate CapsuleCollider");
             }
@@ -551,7 +559,7 @@ namespace Cosmimera.Bootstrap.Tests
                 for (int f = 0; f < 5; f++) yield return null;
                 if (Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE_AG01") == "1")
                 {
-                    const string output = "Logs/AG01/Unity/";
+                    string output = Ag01GraphicsTests.Output;
                     Directory.CreateDirectory(output);
                     for (int frame = 0; frame < 100; frame++) yield return null;
                     var camera = session.StormCameraForTests;

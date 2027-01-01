@@ -7,7 +7,7 @@ namespace Cosmimera.Bootstrap.Demo
     internal sealed class ModularScenery
     {
         private enum Part { Bark = 1, Crown, Crop, Stone, Evergreen }
-        private readonly Dictionary<(Part, int, Color), Material> _materials = new();
+        private readonly Dictionary<(Part, int, Color, bool), Material> _materials = new();
 
         internal void Bind(GameObject near, GameObject far, Shader shader, int finish = 0)
         {
@@ -42,9 +42,12 @@ namespace Cosmimera.Bootstrap.Demo
 
                 var source = renderer.sharedMaterial;
                 Color tint = source.HasProperty("baseColorFactor") ? source.GetColor("baseColorFactor") : Color.white;
-                if (!_materials.TryGetValue((part, finish, tint), out Material mat))
+                bool crown = part == Part.Crown || part == Part.Evergreen;
+                bool packed = crown && !renderer.GetComponent<MeshFilter>().sharedMesh.HasVertexAttribute(
+                    UnityEngine.Rendering.VertexAttribute.TexCoord3);
+                var key = (part, finish, tint, packed);
+                if (!_materials.TryGetValue(key, out Material mat))
                 {
-                    bool crown = part == Part.Crown || part == Part.Evergreen;
                     bool crop = part == Part.Crop;
                     float sway = part == Part.Stone ? 0f : crop ? 0.048f : 0.06f;
                     mat = PlanetLook.SceneryMaterial(shader, tint, new Color(1f, 0.88f, 0.61f),
@@ -52,7 +55,8 @@ namespace Cosmimera.Bootstrap.Demo
                     mat.SetFloat("_ModularPart", (float)part);
                     mat.SetFloat("_SceneryCull", crown || crop ? 0f : 2f);
                     if (part == Part.Stone) mat.SetFloat("_StoneFinish", finish);
-                    _materials.Add((part, finish, tint), mat);
+                    if (packed) mat.SetFloat("_PackedCrown", 1f);
+                    _materials.Add(key, mat);
                 }
                 renderer.SetPropertyBlock(null, 0);
                 renderer.sharedMaterial = mat;

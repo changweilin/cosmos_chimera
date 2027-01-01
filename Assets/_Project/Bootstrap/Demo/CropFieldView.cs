@@ -76,6 +76,16 @@ namespace Cosmimera.Bootstrap.Demo
                     assetOverrides.TryResolve(AssetDomain.Crops, CropOverrideKey(field.Kind),
                         AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out ov) &&
                     ov.prefab != null;
+                // Fields never advance growth stages. Keep the multi-stage prefab for interactive crops.
+                Transform mature = hasOverride ? ov.prefab.transform.Find("Stage_Mature") : null;
+                Transform distantStage = hasOverride && assetOverrides.TryResolve(AssetDomain.Crops,
+                    CropOverrideKey(field.Kind), AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 1, out var far)
+                    && far.prefab != null ? far.prefab.transform.Find("Stage_Mature") : null;
+                bool singleStage = mature != null && distantStage != null && ov.prefab.transform.childCount == 4
+                    && ov.prefab.transform.localScale.Equals(Vector3.one) && mature.localPosition.Equals(Vector3.zero)
+                    && mature.localRotation.Equals(Quaternion.identity) && mature.localScale.Equals(Vector3.one)
+                    && ov.prefab.transform.Find("Stage_Seed") && ov.prefab.transform.Find("Stage_Growing")
+                    && ov.prefab.transform.Find("Stage_Harvest");
                 float cropHeight = CropFields.HeightM(field.Kind);
                 bool orchard = field.Form == CropForm.Orchard;
                 int variantCount = CropMeshes.VariantCount(field.Kind);
@@ -103,19 +113,20 @@ namespace Cosmimera.Bootstrap.Demo
 
                     if (hasOverride)
                     {
-                        GameObject cropGo = null;
-                        bool assembled = FloraRocksModularKit.TryAssembleCrop(
-                            assetOverrides,
-                            CropOverrideKey(field.Kind),
-                            "Stage_Mature",
-                            AssetOverrideTable.AnyHint,
-                            AssetOverrideTable.AnyHint,
-                            isOrchard: false,
-                            orchardHeightM: 0f,
-                            new FloraRocksTintPalette(Color.white, Color.white, Color.white, Color.black),
-                            root.transform,
-                            out cropGo);
-                        if (assembled && cropGo != null)
+                        GameObject cropGo;
+                        if (singleStage)
+                        {
+                            cropGo = Instantiate(mature.gameObject, root.transform, false);
+                            cropGo.name = "ModularCrop_" + CropOverrideKey(field.Kind);
+                        }
+                        else
+                        {
+                            FloraRocksModularKit.TryAssembleCrop(assetOverrides, CropOverrideKey(field.Kind), "Stage_Mature",
+                                AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, false, 0f,
+                                new FloraRocksTintPalette(Color.white, Color.white, Color.white, Color.black),
+                                root.transform, out cropGo);
+                        }
+                        if (cropGo != null)
                         {
                             float scale = ov.naturalHeightM > 0.001f ? (cropHeight * sy) / ov.naturalHeightM : 1f;
                             float maxR = CropFields.PlantSpacingM * 0.42f;
@@ -127,11 +138,9 @@ namespace Cosmimera.Bootstrap.Demo
                             cropGo.transform.localScale *= scale;
                             cropGo.transform.localPosition = new Vector3(0f, -ov.naturalMinY * scale, 0f);
                             cropGo.transform.localRotation = Quaternion.Euler(tiltX, 0f, tiltZ);
-                            if (assetOverrides.TryResolve(AssetDomain.Crops, CropOverrideKey(field.Kind),
-                                AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 1, out var far) &&
-                                far.prefab != null && far.prefab.transform.Find("Stage_Mature") is Transform mature)
+                            if (distantStage != null)
                             {
-                                var distant = Instantiate(mature.gameObject, root.transform, false);
+                                var distant = Instantiate(distantStage.gameObject, root.transform, false);
                                 _modular.Bind(cropGo, distant, sceneryShader);
                             }
                         }

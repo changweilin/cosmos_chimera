@@ -8,6 +8,7 @@ Shader "Cosmimera/ToonScenery"
 {
     Properties
     {
+        [HideInInspector] _PackedCrown ("Blade profile in UV0", Float) = 0
         [HideInInspector] _ModularPart ("Imported scenery part", Float) = 0
         [HideInInspector] _SceneryCull ("Cull", Float) = 2
         _BaseColor ("Base Color", Color) = (1, 1, 1, 1)
@@ -40,6 +41,7 @@ Shader "Cosmimera/ToonScenery"
             half4 _Shadow;
             float _Bands;
             float _ModularPart;
+            float _PackedCrown;
             float _Sway;
             float _Translucency;
             float _Glow;
@@ -58,6 +60,7 @@ Shader "Cosmimera/ToonScenery"
             float4 positionOS : POSITION;
             float3 normalOS : NORMAL;
             half4 color : COLOR;
+            float2 profile : TEXCOORD0;
             float2 wind : TEXCOORD1;
             float3 anchor : TEXCOORD2; // far layer only: the item's ground point, in object space
             float2 leaf : TEXCOORD3; // lateral offset, 1 + distance along blade. Zero outside crown blades.
@@ -70,6 +73,7 @@ Shader "Cosmimera/ToonScenery"
             i.wind.y = 1.0 - i.wind.y;
             bool evergreen = _ModularPart == 5;
             bool crown = _ModularPart == 2 || evergreen;
+            if (_PackedCrown > 0.5) i.leaf = i.profile;
             i.leaf = crown ? float2(i.leaf.x, 1.0 - i.leaf.y) : 0;
             if (_ModularPart == 3)
             {

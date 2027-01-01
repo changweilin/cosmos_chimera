@@ -15,7 +15,8 @@ namespace Cosmimera.Bootstrap.Tests
     public sealed class Ag01GraphicsTests
     {
         const string Folder = "Assets/_Project/Art/WorldProps/flora_rocks/";
-        const string Output = "Logs/AG01/Unity/";
+        internal static readonly string Output =
+            (System.Environment.GetEnvironmentVariable("COSMIMERA_AG01_OUTPUT") ?? "Logs/AG01/Unity").TrimEnd('/', '\\') + "/";
         readonly ModularScenery _materials = new();
         readonly List<LODGroup> _groups = new();
         readonly Dictionary<string, Vector4> _saved = new();
@@ -49,6 +50,13 @@ namespace Cosmimera.Bootstrap.Tests
             _verdant = Shader.GetGlobalFloat("_CosmiVerdant");
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) Assert.Ignore("Requires a graphics device");
             Directory.CreateDirectory(Output);
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            var meshes = new[] { "modules", "samples" }.SelectMany(dir => Directory.GetFiles(Folder + dir, "*.glb"))
+                .SelectMany(path => AssetDatabase.LoadAllAssetsAtPath(path.Replace('\\', '/'))).OfType<Mesh>().Distinct().ToArray();
+            timer.Stop();
+            Debug.Log($"AG01 assets load={timer.Elapsed.TotalMilliseconds:F2}ms meshes={meshes.Length} " +
+                $"vertices={meshes.Sum(m => m.vertexCount)} vb={meshes.Sum(m => m.vertexCount * Enumerable.Range(0, m.vertexBufferCount).Sum(m.GetVertexBufferStride))} " +
+                $"memory={meshes.Sum(m => UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(m))}");
             var table = AssetDatabase.LoadAssetAtPath<AssetOverrideTable>("Assets/_Project/Bootstrap/Demo/AssetOverrideTable.asset");
             var shader = Shader.Find("Cosmimera/ToonScenery");
             Assert.IsTrue(shader != null && shader.isSupported && !ShaderUtil.ShaderHasError(shader));
@@ -75,7 +83,11 @@ namespace Cosmimera.Bootstrap.Tests
                         used.Add(AssetDatabase.GetAssetPath(mesh));
                         Assert.AreEqual(mesh.vertexCount, mesh.uv2.Length);
                         if (renderer.sharedMaterial.GetFloat("_ModularPart") is 2 or 5)
-                            Assert.IsTrue(mesh.uv4.Any(uv => uv.y < -0.9f));
+                        {
+                            bool packed = renderer.sharedMaterial.GetFloat("_PackedCrown") > 0.5f;
+                            Assert.AreEqual(!packed, mesh.HasVertexAttribute(VertexAttribute.TexCoord3));
+                            Assert.IsTrue((packed ? mesh.uv : mesh.uv4).Any(uv => uv.y < -0.9f));
+                        }
                     }
                 }
                 var bounds = levels[0].renderers[0].bounds;
@@ -227,6 +239,7 @@ namespace Cosmimera.Bootstrap.Tests
                         if (frame>=20) times.Add((Time.realtimeSinceStartupAsDouble-start)*1000);
                         RenderTexture.active = previous;
                     }
+                    Debug.Log($"AG01 draws {level} batches={UnityStats.batches} calls={UnityStats.drawCalls} triangles={UnityStats.triangles}");
                     times.Sort();
                     Debug.Log($"AG01 timing {level} p50={times[30]:F3} p95={times[56]:F3} ms");
                     ScatterFieldTests.Shoot(_camera, Output + "load-" + level + ".png");

@@ -106,6 +106,16 @@
 <section id="visual-proofs">
 <h2>證據選圖</h2>
 <div class="cards">
+<article id="VP-AG01-LITE">
+  <header><a class="id" href="#VP-AG01-LITE">VP-AG01-LITE</a><span class="tag">v13 輕量版同機位比對</span></header>
+  <p><a href="../Logs/AG01/Lite/index.html">切換原版與輕量版，檢查四季、風場、投影、岩面覆層與遠近換級</a>。美術方向仍由 <a href="#VP-AG01-13">v13 原卡</a>決定。</p>
+  <div class="shots">
+    <a href="../Logs/AG01/Lite/control/0-gust.png"><img loading="lazy" src="../Logs/AG01/Lite/control/0-gust.png" alt="v13 樹冠陣風">原版 · 陣風</a>
+    <a href="../Logs/AG01/Lite/lite/0-gust.png"><img loading="lazy" src="../Logs/AG01/Lite/lite/0-gust.png" alt="輕量版樹冠陣風">輕量版 · 陣風</a>
+    <a href="../Logs/AG01/Lite/control/load--1.png"><img loading="lazy" src="../Logs/AG01/Lite/control/load--1.png" alt="v13 自動換級">原版 · 自動 LOD</a>
+    <a href="../Logs/AG01/Lite/lite/load--1.png"><img loading="lazy" src="../Logs/AG01/Lite/lite/load--1.png" alt="輕量版自動換級">輕量版 · 自動 LOD</a>
+  </div>
+</article>
 <article id="VP-AG01-13">
   <header><a class="id" href="#VP-AG01-13">VP-AG01-13</a><span class="tag">植栽、岩層與四階段作物</span></header>
   <p>每組左為 v12，右為 v13。請看樹枝與葉簇銜接、岩面斷層，以及稻麥辨識度。頭兩張為離線比較，後兩張為 Unity PlayMode 實測。<a href="../Logs/AG01/UnityReview/index.html">遊戲近拍、風場、季節、LOD 與效能</a> · <a href="../Logs/AG01/index.html">離線模型對照</a></p>
@@ -933,6 +943,10 @@ const C=(k,label,opts)=>({t:'c',k,label,opts});
 const G=(k,label,min,max,step,def,unit)=>({t:'g',k,label,min,max,step,def,unit});
 const T=(k,label,ph)=>({t:'t',k,label,ph});
 const SPEC={
+  'VP-AG01-LITE':[
+    R('verdict','v13 輕量版',['外觀一致','需調整']),
+    T('picks','差異位置','請註明圖名、物件及差異'),
+  ],
   'VP-AG01-13':[
     R('verdict','植栽與岩石',['採用 v13','需調整','保留 v12']),
     T('picks','物件與原因','請註明樹種、作物階段或岩型與 LOD'),
