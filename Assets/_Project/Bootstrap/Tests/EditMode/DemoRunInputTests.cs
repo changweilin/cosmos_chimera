@@ -34,7 +34,8 @@ namespace Cosmimera.Bootstrap.Tests
                 sharedMap.Disable();
                 InputActionMap map = RunSession.RequireRunMap(asset);
                 Assert.That(map.enabled, Is.False, "validation does not enable the shared asset");
-                Assert.That(map.actions.Count, Is.EqualTo(17));
+                Assert.That(map.actions.Count, Is.EqualTo(18));
+                Assert.That(map.FindAction("SelectThird"), Is.Not.Null, "GD-03 keyboard quick-dock track 3");
                 Assert.That(map.FindAction("CycleTarget"), Is.Not.Null, "D0-W4 target cycling");
                 Assert.That(map.FindAction("Interact"), Is.Not.Null, "D0-W3 close interaction");
                 Assert.That(map.FindAction("Roll"), Is.Not.Null, "Q-C33 player roll");
@@ -112,6 +113,19 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(mapAction, Is.Not.Null);
             Assert.That(HasBinding(mapAction, "<Keyboard>/m", "Keyboard&Mouse"), Is.True);
             Assert.That(HasBinding(mapAction, "<Gamepad>/select", "Gamepad"), Is.True);
+
+            // GD-03: keyboard 3 selects quick-dock track 3; safe-zone chords avoid dpad/left & dpad/right.
+            InputAction selectThird = asset.FindAction("DemoRun/SelectThird", throwIfNotFound: false);
+            Assert.That(selectThird, Is.Not.Null);
+            Assert.That(HasBinding(selectThird, "<Keyboard>/3", "Keyboard&Mouse"), Is.True);
+
+            InputAction creatureBox = asset.FindAction("DemoGlobal/CreatureBox", throwIfNotFound: true);
+            Assert.That(HasBinding(creatureBox, "<Gamepad>/select", "Gamepad"), Is.True);
+            Assert.That(HasBinding(creatureBox, "<Gamepad>/dpad/left", "Gamepad"), Is.False);
+
+            InputAction starPortal = asset.FindAction("DemoGlobal/StarPortal", throwIfNotFound: true);
+            Assert.That(HasBinding(starPortal, "<Gamepad>/leftTrigger", "Gamepad"), Is.True);
+            Assert.That(HasBinding(starPortal, "<Gamepad>/dpad/right", "Gamepad"), Is.False);
         }
 
         private static bool HasBinding(InputAction action, string path, string group)

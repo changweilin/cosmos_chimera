@@ -13,6 +13,7 @@
   - **世界空間偵查與捕獲準星**：鎖定野生顯示習性警覺／弱點情報與失衡條；倒地可收服目標於瞄準時呈現捕獲率色環與副手功能提示。
   - **和紙書卷選單**：冒險手冊與宙獸盒子採用暖和紙底色配深墨褐字體、書籤式頂部分頁與靛青／朱紅印章重點；底部置中對話框搭配凸出說話者名牌。
 - **簡潔 HUD 模式（Pro HUD）**：系統設定提供開關，開啟時隱藏小地圖外環儀表與底緣情境按鍵提示條，僅保留核心戰鬥／生存指標。
+- **情境自動淡出**：閒置探索且滿血無異常時淡化左上生存卡、左下探索隊伍列與底緣按鍵列；安全區外淡化右上捷徑；戰鬥中收折任務卡與小地圖外環儀表，並淡化右上捷徑與小地圖本體以突出戰鬥視野。
 
 ## 2. 主畫面 HUD 空間佈局與融合元件規格
 
@@ -53,7 +54,7 @@
 - **冒險手冊與宙獸盒子（和紙書卷 `Washi Scroll`）**：
   - `AdventureHandbook` 與 `CreatureBox` 共用暖和紙底色（`rgb(243, 237, 224)`）＋深墨頂底欄＋靛青／朱紅重點；頂部 6 書籤分頁（`夥伴`／`背包與道具`／`生活技能`／`圖鑑`／`任務清單`／`系統設定`），標示攜帶上限（`6 × 5`）、`#1–#4` 上場組合／`#5–#6` 後備與即時 HP／昏厥；取得摯友圖鑑後於`夥伴`分頁開放**角色追隨者欄位**（自已達 `complete` 之圖鑑角色擇一，切換「原生宙獸＋裝備組合」或「玩家自組」並佔用 1 個上場組合額度）；野外支援非戰鬥將 0 HP 宙獸移作副手，「系統設定」含語言切換與簡潔 HUD 模式開關。
   - `CreatureBoxView` 僅可在聚落／家園安全區（非戰鬥、非訓練家對戰、非室內地城、非新手鎖定）透過 HUD 按鈕、快捷鍵或手冊「夥伴」開啟，支援多層目錄樹、智慧目錄、圖示／清單雙檢視、9 項排序與多關鍵字篩選。
-- **UI 框架與雙層主題一致性**：全數以 Unity UI Toolkit 實作於 `Assets/_Project/Bootstrap/Resources/UI/`（`CosmimeraPanelSettings.asset` `1280×720` ScaleWithScreenSize、`CosmimeraTheme.tss`、`CosmimeraTheme.uss`、`GameHud.*`、`AdventureHandbook.*`、`CreatureBox.*`、`GameOverlay.*`）與 `Assets/_Project/Bootstrap/Demo/UI/`。`GameHud` 與 `GameOverlay`（星界入口、家園管理、建造調色盤、NPC 服務、選角、結算）共用暗墨古銅金主題與 `AddRichPlanetCard`。
+- **UI 框架與雙層主題一致性**：全數以 Unity UI Toolkit 實作於 `Assets/_Project/Bootstrap/Resources/UI/`（`CosmimeraPanelSettings.asset` `1280×720` ScaleWithScreenSize、`CosmimeraTheme.tss`、`CosmimeraTheme.uss`、`GameHud.*`、`AdventureHandbook.*`、`CreatureBox.*`、`GameOverlay.*`）與 `Assets/_Project/Bootstrap/Demo/UI/`。`RunSession` 已無執行期 `OnGUI()`：世界血條／警戒／失衡／捕獲率、鎖定準星、潛水氧氣條、浮動傷害數字、受擊紅暈與日耀眩光全數經由 `GameHudView` 物件池渲染。`GameHud` 與 `GameOverlay`（星界入口、家園管理、建造調色盤、NPC 服務、選角、結算）共用暗墨古銅金主題與 `AddRichPlanetCard`。
 - **程序化 UI 紋理與字型保底**：`UiProceduralArt.cs` 產生並快取無縫和紙紋理、橫幅漸層、9-slice 金框／紙框／投影框、血條高光、世界條底軌、10 屬性圓徽、3 器皿剪影、系統圖示與星球球體；`UitkRuntimeHost.cs` 負責跨語系 OS CJK 保底字型解析。
 - **手把優先導覽與建造模式**：`AdventurePanel`、`GameOverlayView` 與 `CreatureBoxView` 皆以 `MenuFocus` 支援方向鍵／手把焦點高亮（`.btn-focused`）與自動捲動；家園沙盒建造使用獨立 `DemoBuild` Action Map 與 `HomesteadHologram.shader`，球面導航光柱採用 `LightShaft.shader`。
 - **熱路徑零配置與 USS 相容規範**：`RunSession.Hud.cs`（`LateUpdate`）與 `GameHudView.cs` 透過狀態欄位 dirty check 搭配預配 buffer 與 `VisualElement` pool 更新，禁止每幀 `Clear()` 重建或產生 LINQ／字串配置；USS 嚴格禁用 `gap`、`box-shadow`、`backdrop-filter`、`linear-gradient`，動畫 `transition-duration` 定義於基底 class。

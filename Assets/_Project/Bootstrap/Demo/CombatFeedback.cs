@@ -622,6 +622,42 @@ namespace Cosmimera.Bootstrap.Demo
             SyncFields(activeFields, planet);
         }
 
+        internal readonly struct FloatingTextSnapshot
+        {
+            internal readonly float3 WorldPos;
+            internal readonly string Text;
+            internal readonly Color Color;
+            internal readonly float Alpha;
+            internal readonly bool Large;
+
+            internal FloatingTextSnapshot(float3 worldPos, string text, Color color, float alpha, bool large)
+            {
+                WorldPos = worldPos;
+                Text = text;
+                Color = color;
+                Alpha = alpha;
+                Large = large;
+            }
+        }
+
+        internal int CopyFloatingTexts(List<FloatingTextSnapshot> target)
+        {
+            target.Clear();
+            if (_disposed || _texts.Count == 0)
+            {
+                return 0;
+            }
+
+            for (int i = 0; i < _texts.Count; i++)
+            {
+                FloatingText t = _texts[i];
+                float alpha = 1f - Mathf.Clamp01(t.Age / t.Duration);
+                target.Add(new FloatingTextSnapshot(t.WorldPos, t.Text, t.Color, alpha, t.Large));
+            }
+
+            return target.Count;
+        }
+
         /// <summary>Draws floating combat text projected onto the active camera.</summary>
         /// <remarks>Pre: called from OnGUI; cam may be null. Post: none. Side effects: draws GUI labels.</remarks>
         public void DrawFloatingTexts(Camera cam)

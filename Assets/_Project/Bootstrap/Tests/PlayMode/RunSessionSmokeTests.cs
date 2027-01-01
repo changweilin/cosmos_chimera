@@ -152,6 +152,31 @@ namespace Cosmimera.Bootstrap.Tests
 
                 yield return Press(gamepad, new GamepadState().WithButton(GamepadButton.LeftShoulder).WithButton(GamepadButton.RightStick));
                 Assert.That(session.FirstPersonForTests, Is.EqualTo(view), "overload leaves the view alone");
+
+                // GD-03: keyboard 1/2/3 directly switch quick-dock tracks without Tab collision.
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Digit3));
+                yield return null;
+                yield return null;
+                Assert.That(session.DockTrackForTests, Is.EqualTo(RunSession.QuickDockTrack.Tool), "3 selects quick-dock Tool track");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Digit1));
+                yield return null;
+                yield return null;
+                Assert.That(session.DockTrackForTests, Is.EqualTo(RunSession.QuickDockTrack.Creature), "1 selects quick-dock Creature track");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Digit2));
+                yield return null;
+                yield return null;
+                Assert.That(session.DockTrackForTests, Is.EqualTo(RunSession.QuickDockTrack.Vessel), "2 selects quick-dock Vessel track");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+
+                // GD-03: Plus Move toggle refuses when gauge is empty and arms/disarms cleanly once >= 1 segment is filled.
+                session.TogglePlusMoveForTests();
+                Assert.That(session.PlusMoveArmedForTests, Is.False, "Plus Move stays disarmed with 0 gauge or outside direct combat");
+
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.T));
                 yield return null;
                 yield return null;
@@ -259,6 +284,19 @@ namespace Cosmimera.Bootstrap.Tests
 
             Assert.That(hit, Is.True, "some fielded creature or the character took damage within 60 s");
 
+            // GD-03: Plus Move Arm Toggle in direct combat (0-gauge refuses, >=1 segment arms/disarms, rejected cast keeps armed).
+            if (session.IsDirectControllingForTests)
+            {
+                session.TogglePlusMoveForTests();
+                Assert.That(session.PlusMoveArmedForTests, Is.False, "0 gauge cannot arm Plus Move");
+                session.AddPlayerOverloadGaugeForTests(250);
+                session.TogglePlusMoveForTests();
+                Assert.That(session.PlusMoveArmedForTests, Is.True, "1 segment arms Plus Move");
+                session.TogglePlusMoveForTests();
+                Assert.That(session.PlusMoveArmedForTests, Is.False, "second press disarms Plus Move");
+                session.TogglePlusMoveForTests();
+                Assert.That(session.PlusMoveArmedForTests, Is.True, "re-arms Plus Move");
+            }
 
             // P3-09 acceptance: scatter exists around the player and nothing floats or sinks into the ground.
             var scatter = session.GetComponent<ScatterField>();

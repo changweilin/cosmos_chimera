@@ -675,6 +675,7 @@ namespace Cosmimera.Bootstrap.Demo
         private InputActionMap _runInput;
         private InputAction _selectFirstAction;
         private InputAction _selectSecondAction;
+        private InputAction _selectThirdAction;
         private InputAction _switchAction;
         private InputAction _focusAction;
         private InputAction _cycleTargetAction;
@@ -696,6 +697,7 @@ namespace Cosmimera.Bootstrap.Demo
         private int _pendingCastSlot = -1;
         private int _pendingCastTargetId = CombatAi.NoTarget;
         private bool _pendingCastPlusMove;
+        private bool _plusMoveArmed;
         private bool _pendingCaptureAfterStandUp;
         private RunSetup _setup;
         private Func<float3, TerrainProfile> _terrainAt;
@@ -929,13 +931,6 @@ namespace Cosmimera.Bootstrap.Demo
         private string _toast = string.Empty;
         private long _toastUntilMs;
         private ConceptPortraitTable _portraits;
-        private GUIStyle _label;
-        private GUIStyle _weatherLabel;
-        private GUIStyle _worldBarLabelStyle;
-        private GUIStyle _worldBarShadowStyle;
-        private GUIStyle _affixPlateStyle;
-        private GUIStyle _markerStyle;
-        private GUIStyle _markerShadowStyle;
         private Material _terrainMaterial;
         private Material _playerMaterial;
 
@@ -1061,6 +1056,7 @@ namespace Cosmimera.Bootstrap.Demo
             _runInput = runMap.Clone();
             _selectFirstAction = _runInput.FindAction("SelectFirst", true);
             _selectSecondAction = _runInput.FindAction("SelectSecond", true);
+            _selectThirdAction = _runInput.FindAction("SelectThird", throwIfNotFound: false);
             _switchAction = _runInput.FindAction("Switch", true);
             _focusAction = _runInput.FindAction("Focus", true);
             _cycleTargetAction = _runInput.FindAction("CycleTarget", true);
@@ -2723,7 +2719,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             TryClickBeginnerStarterInWorld();
 
-            if (_selectFirstAction.WasPressedThisFrame())
+            if (PressedWithoutCommand(_selectFirstAction))
             {
                 if (_selectFirstAction.activeControl?.device is Gamepad)
                 {
@@ -2735,7 +2731,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            if (_selectSecondAction.WasPressedThisFrame())
+            if (PressedWithoutCommand(_selectSecondAction))
             {
                 if (_selectSecondAction.activeControl?.device is Gamepad)
                 {
@@ -2747,15 +2743,28 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
+            if (_selectThirdAction != null && PressedWithoutCommand(_selectThirdAction))
+            {
+                _dockTrack = QuickDockTrack.Tool;
+            }
+
             if (_switchAction.WasPressedThisFrame())
             {
-                if (_switchAction.activeControl?.device is Gamepad)
+                if (_encounter != null && _encounter.HasCharacterFollower)
                 {
-                    SwitchMain();
+                    if (_encounter.TrySwitchLeadCharacter(_nowMs))
+                    {
+                        _mainId = _encounter.CurrentLeadUnitId;
+                        _characterAnimDriver?.TriggerMoveSetSwitch();
+                    }
+                    else if (_encounter.LeadSwitchCooldownRemainingMs(_nowMs) > 0)
+                    {
+                        Toast(_copy.Ui("ui.hud.switch_cooldown"));
+                    }
                 }
                 else
                 {
-                    CycleDockTrack(1);
+                    SwitchMain();
                 }
             }
 
@@ -2764,7 +2773,7 @@ namespace Cosmimera.Bootstrap.Demo
                 FocusNearest();
             }
 
-            if (_cycleTargetAction.WasPressedThisFrame())
+            if (PressedWithoutCommand(_cycleTargetAction))
             {
                 CycleTarget();
             }
@@ -3214,7 +3223,7 @@ namespace Cosmimera.Bootstrap.Demo
             Core.Contracts.Contract.Requires(actions != null, "actions are required");
             InputActionMap map = actions.FindActionMap("DemoRun");
             Core.Contracts.Contract.Requires(map != null, "actions must contain the DemoRun map");
-            foreach (string name in new[] { "SelectFirst", "SelectSecond", "Switch", "Focus", "CycleTarget", "Free", "Follow",
+            foreach (string name in new[] { "SelectFirst", "SelectSecond", "SelectThird", "Switch", "Focus", "CycleTarget", "Free", "Follow",
                          "Retreat", "CycleVessel", "Capture", "Abandon", "Interact", "Roll", "Overload" })
             {
                 Core.Contracts.Contract.Requires(map.FindAction(name) != null, "DemoRun is missing " + name);

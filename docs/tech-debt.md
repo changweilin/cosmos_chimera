@@ -18,7 +18,7 @@
 | `Combat/Runtime/Model/Encounter.cs` | D0-E3 | low | steering 為直線大圓移動，無障礙迴避：野生遇海只停在岸邊，不繞行海灣（已接 move_speed 效果、野生只在陸地） |
 | `Combat/Runtime/Model/Encounter.cs` | D0-W2 | low | 推開在每 tick 全部移動與施招之後執行：本 tick 主動技用的是推開前位置（偏差 ≤ 一個身體寬）；推開不看地形起伏（海面已擋野生，玩家宙獸仍可被推入水面）；人群每 tick 只掃 2 輪，重疊靠後續 tick 收斂 |
 | `Bootstrap/Demo/RunSession.cs` | D0-W2 | low | 角色被推開是直接改 Rigidbody／transform 位置（瞬移），不經物理；夥伴 Follow 貼身時角色可能被持續推擠，待人工試玩確認手感 |
-| `Bootstrap/Demo/RunSession.cs` | D0-W3 | low | 互動選單／世界覆蓋層仍殘留 IMGUI（`RunSession.Gui.cs`），互動選單開啟時停用角色移動輸入但戰鬥時間照走；目標遊蕩超過 2× 互動距離即自動關閉 |
+| `Bootstrap/Demo/RunSession.cs` | D0-W3 | low | `GD-03` 已將互動選單與世界覆蓋層（血條、鎖定、氧氣、浮動數字、紅暈／眩光）全數遷入 UITK（移除 `RunSession.OnGUI()`）；互動選單開啟時停用角色移動輸入但戰鬥時間照走，目標遊蕩超過 2× 互動距離即自動關閉 |
 | `Bootstrap/Demo/DemoGame.cs` | D0-B2 | low | BOSS 等級仍由固定 d=1 決定，不隨階段變化 |
 | `Bootstrap/Demo/DemoGame.cs` | D0-U1 | med | 探索及大廳／選星／結算已支援手把；尚無遊戲內重綁，仍需實體手把與 Steam Deck／Proton 實機驗收（P7-07） |
 | `Bootstrap/Demo/RunSession.cs` | D0-X3 | low | 星球難度 d 尚無資料欄（planet-type schema），D0 固定 d=1（BOSS LV5、普通野生 LV1）；等級公式已實作 |

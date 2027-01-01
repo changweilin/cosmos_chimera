@@ -925,6 +925,14 @@ namespace Cosmimera.Bootstrap.Demo
             _encounter.PlayerOverloadGauge.Add(amount);
         }
 
+        /// <summary>True when the next direct-combat cast is armed as a Plus Move (GD-03).</summary>
+        /// <remarks>Pre: none. Post: current toggle state. Side effects: none.</remarks>
+        internal bool PlusMoveArmedForTests => _plusMoveArmed;
+
+        /// <summary>Invokes the Plus Move arm toggle directly in tests (GD-03).</summary>
+        /// <remarks>Pre: Configure ran. Post: toggles _plusMoveArmed when direct combat and gauge permit. Side effects: may emit insufficiency toast.</remarks>
+        internal void TogglePlusMoveForTests() => TogglePlusMoveArmed();
+
         /// <summary>Attempts a direct cast through Encounter using the current main slot with Plus Move flag (P2-22).</summary>
         /// <remarks>Pre: Configure ran and IsDirectControllingForTests. Post: cast result. Side effects: encounter cast state &amp; gauge.</remarks>
         internal bool TryPlayerCastPlusForTests(int slot, int targetId)

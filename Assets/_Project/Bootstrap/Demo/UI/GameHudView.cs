@@ -230,8 +230,109 @@ namespace Cosmimera.Bootstrap.Demo.UI
             }
         }
 
+        internal readonly struct WorldBarDisplay
+        {
+            internal readonly float PanelLeft;
+            internal readonly float PanelTop;
+            internal readonly string AlertGlyph;
+            internal readonly bool AlertEngaged;
+            internal readonly float AlertFrac;
+            internal readonly string AffixPlate;
+            internal readonly string Name;
+            internal readonly bool ShowHpBar;
+            internal readonly float HpFrac;
+            internal readonly bool IsWild;
+            internal readonly bool ShowStagger;
+            internal readonly float StaggerFrac;
+            internal readonly bool IsStaggered;
+            internal readonly string CaptureText;
+            internal readonly Color CaptureColor;
+
+            internal WorldBarDisplay(
+                float panelLeft,
+                float panelTop,
+                string alertGlyph,
+                bool alertEngaged,
+                float alertFrac,
+                string affixPlate,
+                string name,
+                bool showHpBar,
+                float hpFrac,
+                bool isWild,
+                bool showStagger,
+                float staggerFrac,
+                bool isStaggered,
+                string captureText,
+                Color captureColor)
+            {
+                PanelLeft = panelLeft;
+                PanelTop = panelTop;
+                AlertGlyph = alertGlyph ?? string.Empty;
+                AlertEngaged = alertEngaged;
+                AlertFrac = alertFrac;
+                AffixPlate = affixPlate ?? string.Empty;
+                Name = name ?? string.Empty;
+                ShowHpBar = showHpBar;
+                HpFrac = hpFrac;
+                IsWild = isWild;
+                ShowStagger = showStagger;
+                StaggerFrac = staggerFrac;
+                IsStaggered = isStaggered;
+                CaptureText = captureText ?? string.Empty;
+                CaptureColor = captureColor;
+            }
+        }
+
+        internal readonly struct FloatingTextDisplay
+        {
+            internal readonly float PanelLeft;
+            internal readonly float PanelTop;
+            internal readonly string Text;
+            internal readonly Color Color;
+            internal readonly float Alpha;
+            internal readonly bool Large;
+
+            internal FloatingTextDisplay(float panelLeft, float panelTop, string text, Color color, float alpha, bool large)
+            {
+                PanelLeft = panelLeft;
+                PanelTop = panelTop;
+                Text = text ?? string.Empty;
+                Color = color;
+                Alpha = alpha;
+                Large = large;
+            }
+        }
+
+        private sealed class WorldBarItem
+        {
+            internal VisualElement Root;
+            internal Label AlertLabel;
+            internal VisualElement AlertTrack;
+            internal VisualElement AlertFill;
+            internal Label AffixLabel;
+            internal Label NameLabel;
+            internal VisualElement HpTrack;
+            internal VisualElement HpFill;
+            internal VisualElement StaggerTrack;
+            internal VisualElement StaggerFill;
+            internal Label StaggerLabel;
+            internal Label CaptureLabel;
+        }
+
         private readonly UIDocument _doc;
         private readonly VisualElement _hudRoot;
+        private readonly VisualElement _worldBarsLayer;
+        private readonly VisualElement _lockMarkerAnchor;
+        private readonly Label _lockScoutLabel;
+        private readonly Label _lockChevronLabel;
+        private readonly VisualElement _oxygenHudAnchor;
+        private readonly Label _oxygenLabel;
+        private readonly VisualElement _oxygenFill;
+        private readonly VisualElement _floatingTextLayer;
+        private readonly VisualElement _hitVignetteOverlay;
+        private readonly VisualElement _solarFlareOverlay;
+        private readonly VisualElement _rightCol;
+        private readonly VisualElement _minimapFrame;
         private readonly VisualElement _loadingOverlay;
         private readonly Label _loadingLabel;
         private readonly VisualElement _questCard;
@@ -374,8 +475,27 @@ namespace Cosmimera.Bootstrap.Demo.UI
             = new List<(VisualElement, Image, Label, Label)>(4);
         private readonly List<QuickWheelEntryDisplay> _quickWheelStates = new List<QuickWheelEntryDisplay>(4);
         private readonly List<VisualElement> _minimapMarkerDots = new List<VisualElement>(32);
+        private readonly List<WorldBarItem> _worldBarPool = new List<WorldBarItem>(12);
+        private readonly List<Label> _floatingTextPool = new List<Label>(16);
+
+        private int _worldBarActiveCount;
+        private int _floatingTextActiveCount;
+        private bool _lockMarkerVisible;
+        private bool _oxygenVisible;
+        private bool _oxygenLow;
+        private bool _oxygenFlash;
+        private int _oxygenPct = -1;
+        private float _lastHitVignetteAlpha = -1f;
+        private Texture2D _lastHitVignetteTex;
+        private float _lastSolarFlareAlpha = -1f;
 
         private bool _proHudMode;
+        private bool _hudContextInitialized;
+        private bool _hudInCombat;
+        private bool _hudInSafeZone;
+        private bool _hudPlayerAttention;
+        private bool _hudPartyAttention;
+        private bool _hudPromptsPulsing;
         private string _envPhaseText;
         private string _envWeatherText;
         private bool _envWeatherControlled;
@@ -469,6 +589,18 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _doc = UitkRuntimeHost.CreateDocument("GameHudUI", "UI/GameHud", 50, parent);
             VisualElement root = _doc.rootVisualElement;
             _hudRoot = root.Q<VisualElement>("hudRoot");
+            _worldBarsLayer = root.Q<VisualElement>("worldBarsLayer");
+            _lockMarkerAnchor = root.Q<VisualElement>("lockMarkerAnchor");
+            _lockScoutLabel = root.Q<Label>("lockScoutLabel");
+            _lockChevronLabel = root.Q<Label>("lockChevronLabel");
+            _oxygenHudAnchor = root.Q<VisualElement>("oxygenHudAnchor");
+            _oxygenLabel = root.Q<Label>("oxygenLabel");
+            _oxygenFill = root.Q<VisualElement>("oxygenFill");
+            _floatingTextLayer = root.Q<VisualElement>("floatingTextLayer");
+            _hitVignetteOverlay = root.Q<VisualElement>("hitVignetteOverlay");
+            _solarFlareOverlay = root.Q<VisualElement>("solarFlareOverlay");
+            _rightCol = root.Q<VisualElement>("rightCol");
+            _minimapFrame = root.Q<VisualElement>("minimapFrame");
             _loadingOverlay = root.Q<VisualElement>("loadingOverlay");
             _loadingLabel = root.Q<Label>("loadingLabel");
             _questCard = root.Q<VisualElement>("questCard");
@@ -608,8 +740,42 @@ namespace Cosmimera.Bootstrap.Demo.UI
             PrewarmCombatElements();
         }
 
+        internal int KeyPromptCountForTests => _keyPromptStates.Count;
+        internal bool RightColFadedForTests => _rightCol != null &&
+            (_rightCol.ClassListContains("hud-fade-quiet") || _rightCol.ClassListContains("hud-fade-combat-dim"));
+        internal bool PlayerCardQuietForTests => _playerCombatCard != null &&
+            _playerCombatCard.ClassListContains("hud-fade-quiet");
+        internal bool MinimapEnvVisibleForTests => _minimapEnvRow != null && !_minimapEnvRow.ClassListContains("hidden");
+        internal int WorldBarActiveCountForTests => _worldBarActiveCount;
+        internal int FloatingTextActiveCountForTests => _floatingTextActiveCount;
+        internal bool OxygenVisibleForTests => _oxygenVisible;
+        internal bool LockMarkerVisibleForTests => _lockMarkerVisible;
+
         private void PrewarmCombatElements()
         {
+            if (_worldBarsLayer != null)
+            {
+                while (_worldBarPool.Count < 12)
+                {
+                    WorldBarItem item = CreateWorldBarItem();
+                    SetShown(item.Root, false);
+                    _worldBarsLayer.Add(item.Root);
+                    _worldBarPool.Add(item);
+                }
+            }
+
+            if (_floatingTextLayer != null)
+            {
+                while (_floatingTextPool.Count < 16)
+                {
+                    var lbl = new Label { pickingMode = PickingMode.Ignore };
+                    lbl.AddToClassList("hud-floating-text");
+                    SetShown(lbl, false);
+                    _floatingTextLayer.Add(lbl);
+                    _floatingTextPool.Add(lbl);
+                }
+            }
+
             if (_activeMovesGroup != null)
             {
                 while (_moveSlotItems.Count < 5)
@@ -644,6 +810,68 @@ namespace Cosmimera.Bootstrap.Demo.UI
                     _keyPromptItems.Add(pill);
                 }
             }
+        }
+
+        private static WorldBarItem CreateWorldBarItem()
+        {
+            var root = new VisualElement { pickingMode = PickingMode.Ignore };
+            root.AddToClassList("hud-world-bar");
+
+            var alertLbl = new Label { pickingMode = PickingMode.Ignore };
+            alertLbl.AddToClassList("hud-world-alert");
+            var alertTrack = new VisualElement { pickingMode = PickingMode.Ignore };
+            alertTrack.AddToClassList("hud-world-alert-track");
+            var alertFill = new VisualElement { pickingMode = PickingMode.Ignore };
+            alertFill.AddToClassList("hud-world-alert-fill");
+            alertTrack.Add(alertFill);
+
+            var affixLbl = new Label { pickingMode = PickingMode.Ignore };
+            affixLbl.AddToClassList("hud-world-affix");
+            var nameLbl = new Label { pickingMode = PickingMode.Ignore };
+            nameLbl.AddToClassList("hud-world-name");
+
+            var hpTrack = new VisualElement { pickingMode = PickingMode.Ignore };
+            hpTrack.AddToClassList("hud-world-hp-track");
+            var hpFill = new VisualElement { pickingMode = PickingMode.Ignore };
+            hpFill.AddToClassList("hud-world-hp-fill");
+            UiProceduralArt.ApplyBarSheen(hpFill);
+            hpTrack.Add(hpFill);
+
+            var staggerTrack = new VisualElement { pickingMode = PickingMode.Ignore };
+            staggerTrack.AddToClassList("hud-world-stagger-track");
+            var staggerFill = new VisualElement { pickingMode = PickingMode.Ignore };
+            staggerFill.AddToClassList("hud-world-stagger-fill");
+            staggerTrack.Add(staggerFill);
+            var staggerLbl = new Label("失衡 +25%") { pickingMode = PickingMode.Ignore };
+            staggerLbl.AddToClassList("hud-world-stagger-label");
+
+            var captureLbl = new Label { pickingMode = PickingMode.Ignore };
+            captureLbl.AddToClassList("hud-world-capture");
+
+            root.Add(alertLbl);
+            root.Add(alertTrack);
+            root.Add(affixLbl);
+            root.Add(nameLbl);
+            root.Add(hpTrack);
+            root.Add(staggerTrack);
+            root.Add(staggerLbl);
+            root.Add(captureLbl);
+
+            return new WorldBarItem
+            {
+                Root = root,
+                AlertLabel = alertLbl,
+                AlertTrack = alertTrack,
+                AlertFill = alertFill,
+                AffixLabel = affixLbl,
+                NameLabel = nameLbl,
+                HpTrack = hpTrack,
+                HpFill = hpFill,
+                StaggerTrack = staggerTrack,
+                StaggerFill = staggerFill,
+                StaggerLabel = staggerLbl,
+                CaptureLabel = captureLbl,
+            };
         }
 
         private static (VisualElement card, VisualElement curtain, Label key, Label cd, Label name) CreateMoveSlotItem(bool gamepadLayout)
@@ -1755,8 +1983,250 @@ namespace Cosmimera.Bootstrap.Demo.UI
         {
             if (_proHudMode == enabled) return;
             _proHudMode = enabled;
-            SetShown(_minimapEnvRow, !enabled);
+            SetShown(_minimapEnvRow, !enabled && !_hudInCombat);
             SetShown(_keyPromptsRow, !enabled);
+        }
+
+        internal void SetHudContextState(
+            bool inCombat,
+            bool inSafeZone,
+            bool playerNeedsAttention,
+            bool partyNeedsAttention,
+            bool promptsPulsing)
+        {
+            if (_hudContextInitialized &&
+                _hudInCombat == inCombat &&
+                _hudInSafeZone == inSafeZone &&
+                _hudPlayerAttention == playerNeedsAttention &&
+                _hudPartyAttention == partyNeedsAttention &&
+                _hudPromptsPulsing == promptsPulsing)
+            {
+                return;
+            }
+
+            _hudContextInitialized = true;
+            _hudInCombat = inCombat;
+            _hudInSafeZone = inSafeZone;
+            _hudPlayerAttention = playerNeedsAttention;
+            _hudPartyAttention = partyNeedsAttention;
+            _hudPromptsPulsing = promptsPulsing;
+
+            if (_rightCol != null)
+            {
+                SetClass(_rightCol, "hud-fade-combat-dim", inCombat);
+                SetClass(_rightCol, "hud-fade-quiet", !inCombat && !inSafeZone);
+            }
+
+            SetClass(_playerCombatCard, "hud-fade-quiet", !inCombat && !playerNeedsAttention);
+            SetClass(_partyCompactRow, "hud-fade-quiet", !inCombat && !partyNeedsAttention);
+            SetShown(_minimapEnvRow, !_proHudMode && !inCombat);
+            SetClass(_minimapFrame, "hud-minimap-combat-dim", inCombat);
+            SetClass(_keyPromptsRow, "hud-keybar-idle", !promptsPulsing);
+        }
+
+        internal void SetWorldBars(IReadOnlyList<WorldBarDisplay> bars)
+        {
+            if (_worldBarsLayer == null) return;
+            int count = bars != null ? bars.Count : 0;
+            _worldBarActiveCount = count;
+
+            while (_worldBarPool.Count < count)
+            {
+                WorldBarItem created = CreateWorldBarItem();
+                _worldBarsLayer.Add(created.Root);
+                _worldBarPool.Add(created);
+            }
+
+            for (int i = 0; i < _worldBarPool.Count; i++)
+            {
+                WorldBarItem item = _worldBarPool[i];
+                bool show = i < count;
+                SetShown(item.Root, show);
+                if (!show) continue;
+
+                WorldBarDisplay d = bars[i];
+                item.Root.style.left = d.PanelLeft - 110f;
+                item.Root.style.top = d.PanelTop;
+
+                bool showAlert = d.AlertGlyph.Length > 0;
+                SetShown(item.AlertLabel, showAlert);
+                if (showAlert)
+                {
+                    SetText(item.AlertLabel, d.AlertGlyph);
+                    SetClass(item.AlertLabel, "hud-world-alert-engaged", d.AlertEngaged);
+                }
+
+                bool showAlertBar = showAlert && d.AlertFrac >= 0f;
+                SetShown(item.AlertTrack, showAlertBar);
+                if (showAlertBar)
+                {
+                    item.AlertFill.style.width = Length.Percent(Mathf.Clamp01(d.AlertFrac) * 100f);
+                    item.AlertFill.style.backgroundColor = d.AlertEngaged
+                        ? new Color(1f, 0.32f, 0.28f)
+                        : new Color(1f, 0.84f, 0.24f);
+                }
+
+                bool showAffix = d.AffixPlate.Length > 0;
+                SetShown(item.AffixLabel, showAffix);
+                if (showAffix) SetText(item.AffixLabel, d.AffixPlate);
+
+                bool showName = d.Name.Length > 0;
+                SetShown(item.NameLabel, showName);
+                if (showName) SetText(item.NameLabel, d.Name);
+
+                SetShown(item.HpTrack, d.ShowHpBar);
+                if (d.ShowHpBar)
+                {
+                    float frac = Mathf.Clamp01(d.HpFrac);
+                    item.HpFill.style.width = Length.Percent(frac * 100f);
+                    SetClass(item.HpFill, "hud-world-hp-wild", d.IsWild);
+                    if (!d.IsWild)
+                    {
+                        ApplyHpColorClass(item.HpFill, Mathf.RoundToInt(frac * 100f), 100);
+                    }
+                    else
+                    {
+                        SetClass(item.HpFill, "bar-fill-hp-mid", false);
+                        SetClass(item.HpFill, "bar-fill-hp-low", false);
+                    }
+                }
+
+                SetShown(item.StaggerTrack, d.ShowStagger);
+                if (d.ShowStagger)
+                {
+                    item.StaggerFill.style.width = Length.Percent(Mathf.Clamp01(d.IsStaggered ? 1f : d.StaggerFrac) * 100f);
+                    SetClass(item.StaggerFill, "hud-world-stagger-full", d.IsStaggered);
+                }
+                SetShown(item.StaggerLabel, d.ShowStagger && d.IsStaggered);
+
+                bool showCapture = d.CaptureText.Length > 0;
+                SetShown(item.CaptureLabel, showCapture);
+                if (showCapture)
+                {
+                    SetText(item.CaptureLabel, d.CaptureText);
+                    item.CaptureLabel.style.color = d.CaptureColor;
+                }
+            }
+        }
+
+        internal void SetLockMarker(bool visible, float panelLeft, float panelTop, string scoutLine)
+        {
+            if (_lockMarkerAnchor == null) return;
+            _lockMarkerVisible = visible;
+            SetShown(_lockMarkerAnchor, visible);
+            if (!visible) return;
+
+            _lockMarkerAnchor.style.left = panelLeft - 110f;
+            _lockMarkerAnchor.style.top = panelTop;
+            string safeScout = scoutLine ?? string.Empty;
+            SetShown(_lockScoutLabel, safeScout.Length > 0);
+            if (safeScout.Length > 0) SetText(_lockScoutLabel, safeScout);
+        }
+
+        internal void SetOxygenHud(
+            bool visible,
+            float panelLeft,
+            float panelTop,
+            float ratio01,
+            int percent,
+            bool lowWarning,
+            bool flashPhase)
+        {
+            if (_oxygenHudAnchor == null) return;
+            _oxygenVisible = visible;
+            SetShown(_oxygenHudAnchor, visible);
+            if (!visible) return;
+
+            _oxygenHudAnchor.style.left = panelLeft;
+            _oxygenHudAnchor.style.top = panelTop;
+            if (_oxygenPct != percent)
+            {
+                _oxygenPct = percent;
+                SetText(_oxygenLabel, "O2 " + percent + "%");
+            }
+            if (_oxygenFill != null)
+            {
+                _oxygenFill.style.width = Length.Percent(Mathf.Clamp01(ratio01) * 100f);
+                if (_oxygenLow != lowWarning || _oxygenFlash != flashPhase)
+                {
+                    _oxygenLow = lowWarning;
+                    _oxygenFlash = flashPhase;
+                    SetClass(_oxygenFill, "hud-oxygen-fill-low", lowWarning && !flashPhase);
+                    SetClass(_oxygenFill, "hud-oxygen-fill-flash", lowWarning && flashPhase);
+                }
+            }
+        }
+
+        internal void SetFloatingTexts(IReadOnlyList<FloatingTextDisplay> texts)
+        {
+            if (_floatingTextLayer == null) return;
+            int count = texts != null ? texts.Count : 0;
+            _floatingTextActiveCount = count;
+
+            while (_floatingTextPool.Count < count)
+            {
+                var created = new Label { pickingMode = PickingMode.Ignore };
+                created.AddToClassList("hud-floating-text");
+                _floatingTextLayer.Add(created);
+                _floatingTextPool.Add(created);
+            }
+
+            for (int i = 0; i < _floatingTextPool.Count; i++)
+            {
+                Label lbl = _floatingTextPool[i];
+                bool show = i < count;
+                SetShown(lbl, show);
+                if (!show) continue;
+
+                FloatingTextDisplay d = texts[i];
+                SetClass(lbl, "hud-floating-text-large", d.Large);
+                float halfW = d.Large ? 110f : 80f;
+                float halfH = d.Large ? 15f : 12f;
+                lbl.style.left = d.PanelLeft - halfW;
+                lbl.style.top = d.PanelTop - halfH;
+                SetText(lbl, d.Text);
+                lbl.style.color = new Color(d.Color.r, d.Color.g, d.Color.b, d.Color.a * d.Alpha);
+            }
+        }
+
+        internal void SetScreenOverlays(float hitVignetteAlpha, Texture2D hitVignetteTex, float solarFlareAlpha)
+        {
+            if (_hitVignetteOverlay != null)
+            {
+                bool showVignette = hitVignetteAlpha > 0.005f && hitVignetteTex != null;
+                SetShown(_hitVignetteOverlay, showVignette);
+                if (showVignette)
+                {
+                    if (!ReferenceEquals(_lastHitVignetteTex, hitVignetteTex))
+                    {
+                        _lastHitVignetteTex = hitVignetteTex;
+                        _hitVignetteOverlay.style.backgroundImage = new StyleBackground(hitVignetteTex);
+                    }
+                    if (!Mathf.Approximately(_lastHitVignetteAlpha, hitVignetteAlpha))
+                    {
+                        _lastHitVignetteAlpha = hitVignetteAlpha;
+                        _hitVignetteOverlay.style.unityBackgroundImageTintColor = new Color(0.9f, 0.08f, 0.05f, hitVignetteAlpha);
+                    }
+                }
+            }
+
+            if (_solarFlareOverlay != null)
+            {
+                bool showFlare = solarFlareAlpha > 0.01f;
+                SetShown(_solarFlareOverlay, showFlare);
+                if (showFlare && !Mathf.Approximately(_lastSolarFlareAlpha, solarFlareAlpha))
+                {
+                    _lastSolarFlareAlpha = solarFlareAlpha;
+                    _solarFlareOverlay.style.opacity = solarFlareAlpha;
+                }
+            }
+        }
+
+        private static void SetClass(VisualElement el, string className, bool enabled)
+        {
+            if (el == null) return;
+            if (enabled) el.AddToClassList(className);
+            else el.RemoveFromClassList(className);
         }
 
         internal void SetKeyPromptPulse(bool pulse)
@@ -2180,7 +2650,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
         }
 
         internal void SetInteractMenu(bool visible, string title, IReadOnlyList<(string label, Action onClick)> options,
-            Texture portrait = null, string promptText = null)
+            Texture portrait = null, string promptText = null, int selectedIndex = -1)
         {
             SetShown(_interactMenu, visible);
             if (!visible) return;
@@ -2204,6 +2674,10 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 var btn = new Button(() => cb?.Invoke()) { text = options[i].label };
                 btn.AddToClassList("btn");
                 btn.AddToClassList("btn-primary");
+                if (i == selectedIndex)
+                {
+                    btn.AddToClassList("btn-focused");
+                }
                 _interactButtons.Add(btn);
             }
         }

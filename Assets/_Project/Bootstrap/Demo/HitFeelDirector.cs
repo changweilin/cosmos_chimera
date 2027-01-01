@@ -242,6 +242,10 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
+        internal float VignetteAlpha => _disposed || _vignetteLeft <= 0f ? 0f : 0.55f * (_vignetteLeft / VignetteSeconds);
+
+        internal Texture2D GetOrBuildVignetteTexture() => _vignetteTex ??= BuildVignette();
+
         /// <summary>Draws the player-hit red edge.</summary>
         /// <remarks>Pre: called from OnGUI. Post: none. Side effects: GUI draw; lazily creates one texture.</remarks>
         public void DrawOverlay()

@@ -112,37 +112,33 @@ namespace Cosmimera.Bootstrap.Demo
 
         // REQ: docs/design/underwater.md#2 — oxygen gauge displayed when submerged (> 1 m) and not infinite;
         // flashes red below 25%.
-        private void DrawOxygenHud()
+        private void SyncOxygenHud(Camera cam, float scaleX, float scaleY)
         {
+            if (_hud == null)
+            {
+                return;
+            }
+
             if (_encounter == null || _encounter.PlayerOxygen == null || !_encounter.PlayerOxygen.ShouldShowHud)
             {
+                _hud.SetOxygenHud(false, 0f, 0f, 0f, 0, false, false);
                 return;
             }
 
             PlayerOxygen o2 = _encounter.PlayerOxygen;
             Vector3 worldAnchor = (Vector3)PlayerPosition() + (Vector3)_rig.Config.ToDirection(PlayerPosition()) * 2.1f;
-            Vector3 sp = _rig.Camera != null ? _rig.Camera.WorldToScreenPoint(worldAnchor) : new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, 1f);
-            if (sp.z <= 0f) return;
+            Vector3 sp = cam != null ? cam.WorldToScreenPoint(worldAnchor) : new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, 1f);
+            if (sp.z <= 0f)
+            {
+                _hud.SetOxygenHud(false, 0f, 0f, 0f, 0, false, false);
+                return;
+            }
 
-            float x = sp.x + 28f;
-            float y = Screen.height - sp.y - 16f;
-            float w = 84f;
-            float h = 12f;
-
-            Color prev = GUI.color;
+            float left = (sp.x + 28f) * scaleX;
+            float top = (Screen.height - sp.y - 34f) * scaleY;
             bool flash = o2.IsLowWarning && ((_nowMs / 250L) % 2L == 0L);
-            GUI.color = new Color(0.05f, 0.12f, 0.20f, 0.82f);
-            GUI.Box(new Rect(x - 2f, y - 2f, w + 4f, h + 4f), GUIContent.none);
-
-            GUI.color = o2.IsLowWarning
-                ? (flash ? new Color(1f, 0.22f, 0.22f, 0.95f) : new Color(0.85f, 0.15f, 0.15f, 0.7f))
-                : new Color(0.24f, 0.86f, 0.98f, 0.92f);
-            GUI.Box(new Rect(x, y, w * math.saturate(o2.Ratio), h), GUIContent.none);
-
-            GUI.color = Color.white;
             int pct = (int)math.round(o2.Ratio * 100f);
-            GUI.Label(new Rect(x, y - 18f, w + 24f, 18f), "O2 " + pct + "%", _weatherLabel);
-            GUI.color = prev;
+            _hud.SetOxygenHud(true, left, top, math.saturate(o2.Ratio), pct, o2.IsLowWarning, flash);
         }
     }
 }

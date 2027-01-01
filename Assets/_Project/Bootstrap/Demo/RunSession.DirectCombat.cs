@@ -37,6 +37,7 @@ namespace Cosmimera.Bootstrap.Demo
             else
             {
                 _recallHoldSeconds = 0f;
+                _plusMoveArmed = false;
                 _combatInput?.Disable();
                 _encounter.SetPlayerBlockHeld(false, _nowMs);
             }
@@ -55,12 +56,29 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             // Keyboard 1/2 are bound to Cast2/Cast3 in combat; only Gamepad D-pad left/right trigger SelectFirst/SelectSecond directly.
-            if (_selectFirstAction.WasPressedThisFrame() && _selectFirstAction.activeControl?.device is Gamepad &&
+            if (PressedWithoutCommand(_selectFirstAction) && _selectFirstAction.activeControl?.device is Gamepad &&
                 _team.Active.Count > 0)
             {
-                if (_encounter.TrySwitchPlayerMoveSet(_team.Active[0], _nowMs))
+                if (_encounter.HasCharacterFollower)
+                {
+                    if (_encounter.ActiveLeadRole != DualLeadRole.Primary)
+                    {
+                        if (_encounter.TrySwitchLeadCharacter(_nowMs))
+                        {
+                            _mainId = _encounter.CurrentLeadUnitId;
+                            _plusMoveArmed = false;
+                            if (_characterAnimDriver != null) _characterAnimDriver.TriggerMoveSetSwitch();
+                        }
+                        else if (_encounter.LeadSwitchCooldownRemainingMs(_nowMs) > 0)
+                        {
+                            Toast(_copy.Ui("ui.hud.switch_cooldown"));
+                        }
+                    }
+                }
+                else if (_encounter.TrySwitchPlayerMoveSet(_team.Active[0], _nowMs))
                 {
                     _mainId = _encounter.ActivePlayerMoveSetUnitId;
+                    _plusMoveArmed = false;
                     if (_characterAnimDriver != null) _characterAnimDriver.TriggerMoveSetSwitch();
                 }
                 else if (_encounter.PlayerMoveSetSwitchRemainingMs(_nowMs) > 0)
@@ -69,12 +87,29 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            if (_selectSecondAction.WasPressedThisFrame() && _selectSecondAction.activeControl?.device is Gamepad &&
+            if (PressedWithoutCommand(_selectSecondAction) && _selectSecondAction.activeControl?.device is Gamepad &&
                 _team.Active.Count > 1)
             {
-                if (_encounter.TrySwitchPlayerMoveSet(_team.Active[1], _nowMs))
+                if (_encounter.HasCharacterFollower)
+                {
+                    if (_encounter.ActiveLeadRole != DualLeadRole.Follower)
+                    {
+                        if (_encounter.TrySwitchLeadCharacter(_nowMs))
+                        {
+                            _mainId = _encounter.CurrentLeadUnitId;
+                            _plusMoveArmed = false;
+                            if (_characterAnimDriver != null) _characterAnimDriver.TriggerMoveSetSwitch();
+                        }
+                        else if (_encounter.LeadSwitchCooldownRemainingMs(_nowMs) > 0)
+                        {
+                            Toast(_copy.Ui("ui.hud.switch_cooldown"));
+                        }
+                    }
+                }
+                else if (_encounter.TrySwitchPlayerMoveSet(_team.Active[1], _nowMs))
                 {
                     _mainId = _encounter.ActivePlayerMoveSetUnitId;
+                    _plusMoveArmed = false;
                     if (_characterAnimDriver != null) _characterAnimDriver.TriggerMoveSetSwitch();
                 }
                 else if (_encounter.PlayerMoveSetSwitchRemainingMs(_nowMs) > 0)
@@ -90,6 +125,7 @@ namespace Cosmimera.Bootstrap.Demo
                     if (_encounter.TrySwitchLeadCharacter(_nowMs))
                     {
                         _mainId = _encounter.CurrentLeadUnitId;
+                        _plusMoveArmed = false;
                         if (_characterAnimDriver != null) _characterAnimDriver.TriggerMoveSetSwitch();
                     }
                     else if (_encounter.LeadSwitchCooldownRemainingMs(_nowMs) > 0)
@@ -103,6 +139,7 @@ namespace Cosmimera.Bootstrap.Demo
                     if (_encounter.TrySwitchPlayerMoveSet(otherId, _nowMs))
                     {
                         _mainId = _encounter.ActivePlayerMoveSetUnitId;
+                        _plusMoveArmed = false;
                         if (_characterAnimDriver != null) _characterAnimDriver.TriggerMoveSetSwitch();
                     }
                     else if (_encounter.PlayerMoveSetSwitchRemainingMs(_nowMs) > 0)
@@ -112,7 +149,7 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            if (_cycleTargetAction.WasPressedThisFrame())
+            if (PressedWithoutCommand(_cycleTargetAction))
             {
                 CycleTarget();
             }
@@ -144,26 +181,39 @@ namespace Cosmimera.Bootstrap.Demo
                 TryCapture();
             }
 
+            if (!_quickWheelOpen && _plusMoveAction != null && _plusMoveAction.WasPressedThisFrame())
+            {
+                TogglePlusMoveArmed();
+            }
+
             if (!_quickWheelOpen && _castActions != null)
             {
+                OverloadGauge overloadGauge = _encounter.PlayerOverloadGauge;
+                bool overloadActive = _mainId >= 0 && _mainId < _encounter.Units.Count &&
+                    _encounter.Units[_mainId].Combatant.IsOverloaded;
+                if (_plusMoveArmed && (overloadActive || overloadGauge == null || overloadGauge.AvailableSegments <= 0))
+                {
+                    _plusMoveArmed = false;
+                }
+
                 int targetId = CurrentDirectTargetId();
                 float3 playerPos = PlayerPosition();
                 float3 playerFwd = _rig != null && _rig.Character != null
                     ? (float3)_rig.Character.transform.forward
                     : new float3(0f, 0f, 1f);
-                bool plusHeld = _plusMoveAction != null && _plusMoveAction.IsPressed();
+                bool plusArmed = _plusMoveArmed;
                 bool blockedByHud = _castActions[0].activeControl?.device is Mouse &&
                     _hud != null && _hud.IsPointerOverInteractiveButton;
                 if (!blockedByHud && PressedWithoutCommand(_castActions[0]))
                 {
-                    TriggerPlayerCast(0, targetId, playerPos, playerFwd, plusHeld);
+                    TriggerPlayerCast(0, targetId, playerPos, playerFwd, plusArmed);
                 }
 
                 for (int s = 1; s < _castActions.Length; s++)
                 {
                     if (_castActions[s].WasPressedThisFrame())
                     {
-                        TriggerPlayerCast(s, targetId, playerPos, playerFwd, plusHeld);
+                        TriggerPlayerCast(s, targetId, playerPos, playerFwd, plusArmed);
                     }
                 }
             }
@@ -227,6 +277,38 @@ namespace Cosmimera.Bootstrap.Demo
             Toast($"支援模式：{label}");
         }
 
+        // REQ: controls.md#戰鬥層 (GD-03) — tap RB / Left Alt toggles next cast as a Plus Move without 3-key chording.
+        private void TogglePlusMoveArmed()
+        {
+            if (!IsDirectControlling || _encounter == null || _mainId < 0 || _mainId >= _encounter.Units.Count)
+            {
+                _plusMoveArmed = false;
+                return;
+            }
+
+            if (_encounter.Units[_mainId].Combatant.IsOverloaded)
+            {
+                _plusMoveArmed = false;
+                return;
+            }
+
+            if (_plusMoveArmed)
+            {
+                _plusMoveArmed = false;
+                return;
+            }
+
+            OverloadGauge gauge = _encounter.PlayerOverloadGauge;
+            if (gauge != null && gauge.AvailableSegments > 0)
+            {
+                _plusMoveArmed = true;
+            }
+            else
+            {
+                Toast("超載量表不足（需 1 格）");
+            }
+        }
+
         private void TriggerPlayerCast(int slot, int targetId, float3 playerPos, float3 playerFwd, bool requestPlusMove = false)
         {
             if (_rig != null && _rig.Character != null &&
@@ -236,10 +318,18 @@ namespace Cosmimera.Bootstrap.Demo
                 _pendingCastSlot = slot;
                 _pendingCastTargetId = targetId;
                 _pendingCastPlusMove = requestPlusMove;
+                if (requestPlusMove)
+                {
+                    _plusMoveArmed = false;
+                }
                 return;
             }
 
-            _encounter.TryPlayerCast(slot, targetId, playerPos, playerFwd, _nowMs, requestPlusMove);
+            bool accepted = _encounter.TryPlayerCast(slot, targetId, playerPos, playerFwd, _nowMs, requestPlusMove);
+            if (accepted && requestPlusMove)
+            {
+                _plusMoveArmed = false;
+            }
         }
 
         private void ReturnToPlayerInCombat()
@@ -247,6 +337,7 @@ namespace Cosmimera.Bootstrap.Demo
             _quickWheelOpen = false;
             _pendingCastSlot = -1;
             _pendingCastPlusMove = false;
+            _plusMoveArmed = false;
             _pendingCaptureAfterStandUp = false;
             for (int i = _team.Active.Count - 1; i >= 0; i--)
             {

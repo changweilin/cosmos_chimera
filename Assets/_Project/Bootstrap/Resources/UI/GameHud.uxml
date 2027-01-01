@@ -2,6 +2,21 @@
     <ui:Style src="CosmimeraTheme.uss" />
     <ui:Style src="GameHud.uss" />
     <ui:VisualElement name="hudRoot" picking-mode="Ignore" class="hud-root">
+        <ui:VisualElement name="worldBarsLayer" picking-mode="Ignore" class="hud-overlay-layer" />
+        <ui:VisualElement name="lockMarkerAnchor" picking-mode="Ignore" class="hud-lock-marker hidden">
+            <ui:Label name="lockScoutLabel" text="" picking-mode="Ignore" class="hud-lock-scout" />
+            <ui:Label name="lockChevronLabel" text="▼" picking-mode="Ignore" class="hud-lock-chevron" />
+        </ui:VisualElement>
+        <ui:VisualElement name="oxygenHudAnchor" picking-mode="Ignore" class="hud-oxygen-anchor hidden">
+            <ui:Label name="oxygenLabel" text="O2 100%" picking-mode="Ignore" class="hud-oxygen-label" />
+            <ui:VisualElement picking-mode="Ignore" class="hud-oxygen-track">
+                <ui:VisualElement name="oxygenFill" picking-mode="Ignore" class="hud-oxygen-fill" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="floatingTextLayer" picking-mode="Ignore" class="hud-overlay-layer" />
+        <ui:VisualElement name="hitVignetteOverlay" picking-mode="Ignore" class="hud-screen-overlay hidden" />
+        <ui:VisualElement name="solarFlareOverlay" picking-mode="Ignore" class="hud-screen-overlay hud-solar-flare hidden" />
+
         <ui:VisualElement name="loadingOverlay" picking-mode="Ignore" class="screen-backdrop hidden">
             <ui:Label name="loadingLabel" text="載入星球中..." class="hud-loading-pill" />
         </ui:VisualElement>

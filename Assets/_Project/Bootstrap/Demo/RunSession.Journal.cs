@@ -249,8 +249,8 @@ namespace Cosmimera.Bootstrap.Demo
             _commandModifierAction = _actions.FindAction("Player/CommandModifier", true);
             ConfigureHomesteadBuildInput();
             _inputHints = _buildInput != null
-                ? new InputHints(_actions.FindActionMap("Player", true), _runInput, _menuInput, _globalInput, _buildInput)
-                : new InputHints(_actions.FindActionMap("Player", true), _runInput, _menuInput, _globalInput);
+                ? new InputHints(_actions.FindActionMap("Player", true), _runInput, _combatInput, _menuInput, _globalInput, _buildInput)
+                : new InputHints(_actions.FindActionMap("Player", true), _runInput, _combatInput, _menuInput, _globalInput);
             if (isActiveAndEnabled) _globalInput.Enable();
             _foodCatalog = FoodCatalog.CreateDefault();
             _foodRng = new Pcg32(_setup.Seed, 'F');
@@ -383,6 +383,7 @@ namespace Cosmimera.Bootstrap.Demo
             Time.timeScale = 0;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+            _journal.Draw(DrawJournal, CloseJournal);
         }
 
         private void CloseJournal()

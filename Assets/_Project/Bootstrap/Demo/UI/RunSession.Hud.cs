@@ -26,6 +26,9 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<GameHudView.StatusBadgeDisplay> _hudStatusBuffer = new List<GameHudView.StatusBadgeDisplay>(8);
         private readonly List<GameHudView.MoveSlotDisplay> _hudMoveSlotBuffer = new List<GameHudView.MoveSlotDisplay>(5);
         private readonly List<GameHudView.QuickWheelEntryDisplay> _hudQuickWheelBuffer = new List<GameHudView.QuickWheelEntryDisplay>(4);
+        private readonly List<GameHudView.WorldBarDisplay> _hudWorldBarBuffer = new List<GameHudView.WorldBarDisplay>(12);
+        private readonly List<GameHudView.FloatingTextDisplay> _hudFloatingTextBuffer = new List<GameHudView.FloatingTextDisplay>(16);
+        private readonly List<CombatFeedback.FloatingTextSnapshot> _hudFloatingSnapshotBuffer = new List<CombatFeedback.FloatingTextSnapshot>(16);
         private static readonly string[] AilmentLabels =
         {
             "裂傷", "劇毒", "潮濕", "灼燒", "沉重", "凍傷", "亂流", "感電", "致盲", "蝕暗",
@@ -159,10 +162,18 @@ namespace Cosmimera.Bootstrap.Demo
                     () => TryOpenSafeZoneStarPortal(),
                     () => ToggleHomesteadBuildMode());
                 var labels = new System.Text.StringBuilder(_copy.Ui("ui.hud.command_focus"));
+                labels.Append("!?0123456789% · 需擊倒後收服失衡+CRITMISSSTAGGERGRAZE反制架勢弱:O2◈菁英▼");
+                labels.Append(_copy.Ui("ui.vessel." + VesselKey(_vessel)));
                 labels.Append(BindingLabel(_focusAction)).Append(BindingLabel(_rollAction));
                 labels.Append(BindingLabel(_supportModeAction)).Append(BindingLabel(_plusMoveAction))
                     .Append(BindingLabel(_blockAction)).Append(BindingLabel(_returnToPlayerAction))
                     .Append(BindingLabel(_combatCaptureAction));
+                if (_plan != null)
+                {
+                    var species = new HashSet<string>();
+                    foreach (var spawn in _plan.Spawns)
+                        if (species.Add(spawn.CreatureId)) labels.Append(_copy.Name(spawn.CreatureId));
+                }
                 foreach (int id in _partyUnits)
                 {
                     foreach (var move in _encounter.Units[id].Moves) labels.Append(_copy.Name(move.Id));
@@ -195,6 +206,7 @@ namespace Cosmimera.Bootstrap.Demo
             SyncControlsAndPromptsHud();
             SyncTutorialHud();
             SyncDialogueHud();
+            SyncWorldOverlaysHud();
         }
 
         private void RefreshCachedWeatherStrings()
@@ -908,8 +920,7 @@ namespace Cosmimera.Bootstrap.Demo
             EncounterUnit activeUnit = _encounter.Units[_mainId];
             bool overloadActive = activeUnit.Combatant.IsOverloaded;
             OverloadGauge overloadGauge = _encounter.PlayerOverloadGauge;
-            bool plusHeld = _plusMoveAction != null && _plusMoveAction.IsPressed();
-            bool plusArmed = overloadActive || (plusHeld && overloadGauge != null && overloadGauge.AvailableSegments > 0);
+            bool plusArmed = overloadActive || (_plusMoveArmed && overloadGauge != null && overloadGauge.AvailableSegments > 0);
             _hudMoveSlotBuffer.Clear();
             int moveCount = math.min(5, activeUnit.Moves.Count);
             for (int s = 0; s < moveCount; s++)
@@ -1235,7 +1246,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             bool usesGamepad = _inputHints.UsesGamepad;
-            string trackKey = usesGamepad ? "←/→" : BindingLabel(_switchAction);
+            string trackKey = usesGamepad ? "←/→" : "1/2/3";
             string cycleKeys = usesGamepad ? "L/R" : (BindingLabel(_cycleItemPrevAction) + "/" + BindingLabel(_cycleVesselAction));
             string useKey = BindingLabel(_captureAction);
 
@@ -1453,12 +1464,10 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 else if (directControl)
                 {
-                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_plusMoveAction), "強化招"));
-                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_combatCaptureAction), "戰鬥收服"));
                     _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_blockAction), "格擋"));
                     _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_rollAction), "翻滾"));
                     _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_cycleTargetAction), "鎖定"));
-                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_returnToPlayerAction), "回角色"));
+                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_combatCaptureAction), "戰鬥收服"));
                 }
                 else if (inCombat)
                 {
@@ -1481,21 +1490,40 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_captureAction), "投擲收服"));
                         _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_cycleVesselAction), "切器皿"));
+                        _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_cycleTargetAction), "鎖定"));
+                        _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_hudJumpAction), "跳躍"));
                     }
                     else
                     {
                         _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_interactAction), hasInteractable ? "互動" : "觀察"));
+                        _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_hudJumpAction), "跳躍"));
+                        _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_rollAction), "翻滾"));
+                        _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_cycleTargetAction), "鎖定"));
                     }
-
-                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_hudJumpAction), "跳躍"));
-                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_cycleTargetAction), "鎖定"));
-                    _hudKeyPromptBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_journalAction), _copy.Ui("ui.journal.open")));
                 }
 
                 _hud.SetKeyPrompts(_hudKeyPromptBuffer);
             }
 
-            _hud.SetKeyPromptPulse(_nowMs < _hudKeyPromptPulseUntilMs);
+            bool promptsPulsing = _nowMs < _hudKeyPromptPulseUntilMs;
+            _hud.SetKeyPromptPulse(promptsPulsing);
+
+            bool playerNeedsAttention = _vitals.Hp < _vitals.MaxHp || _hudStatusBuffer.Count > 0 ||
+                _hudPlayerRollCd > 0 || (_encounter != null && _encounter.IsPlayerBlocking);
+            bool partyNeedsAttention = false;
+            if (_team != null && _encounter != null)
+            {
+                for (int i = 0; i < _team.Pool.Count; i++)
+                {
+                    EncounterUnit pu = _encounter.Units[_team.Pool[i]];
+                    if (pu.Combatant.Hp < pu.Combatant.MaxHp || pu.Combatant.IsFainted)
+                    {
+                        partyNeedsAttention = true;
+                        break;
+                    }
+                }
+            }
+            _hud.SetHudContextState(inCombat, inSafeZone, playerNeedsAttention, partyNeedsAttention, promptsPulsing);
 
             SyncHomesteadBuildBarHud(inCombat, directControl, interactMenuOpen);
 
@@ -1533,7 +1561,7 @@ namespace Cosmimera.Bootstrap.Demo
                         ? $"發現野生的「{title}」（LV{interactUnit.Level}），請選擇互動方式："
                         : _observeText;
                     Texture2D thumb = Thumbnails().GetCreature(interactUnit.Def);
-                    _hud.SetInteractMenu(true, title, options, thumb, prompt);
+                    _hud.SetInteractMenu(true, title, options, thumb, prompt, (int)_interactChoice);
                 }
                 return;
             }

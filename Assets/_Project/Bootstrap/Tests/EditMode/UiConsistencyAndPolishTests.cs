@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using Cosmimera.Bootstrap.Demo;
 using Cosmimera.Bootstrap.Demo.UI;
@@ -197,6 +198,54 @@ namespace Cosmimera.Bootstrap.Tests
                 hud.SetKeyPromptPulse(false);
                 hud.SetProHud(true);
                 hud.SetProHud(false);
+
+                // GD-03: context-driven auto-fade & UITK-migrated world/screen overlays.
+                hud.SetHudContextState(inCombat: false, inSafeZone: false, playerNeedsAttention: false, partyNeedsAttention: false, promptsPulsing: false);
+                Assert.That(hud.RightColFadedForTests, Is.True);
+                Assert.That(hud.PlayerCardQuietForTests, Is.True);
+                Assert.That(hud.MinimapEnvVisibleForTests, Is.True);
+
+                hud.SetHudContextState(inCombat: true, inSafeZone: false, playerNeedsAttention: true, partyNeedsAttention: true, promptsPulsing: true);
+                Assert.That(hud.RightColFadedForTests, Is.True);
+                Assert.That(hud.PlayerCardQuietForTests, Is.False);
+                Assert.That(hud.MinimapEnvVisibleForTests, Is.False);
+
+                hud.SetWorldBars(new[]
+                {
+                    new GameHudView.WorldBarDisplay(640f, 300f, "!", true, 0.7f, "◈ Elite", "Spark", true, 0.5f, true, true, 0.4f, false, "75% · Talisman", Color.green),
+                });
+                Assert.That(hud.WorldBarActiveCountForTests, Is.EqualTo(1));
+                hud.SetWorldBars(Array.Empty<GameHudView.WorldBarDisplay>());
+                Assert.That(hud.WorldBarActiveCountForTests, Is.EqualTo(0));
+
+                hud.SetLockMarker(true, 640f, 220f, "LV5 ! 弱:水");
+                Assert.That(hud.LockMarkerVisibleForTests, Is.True);
+                hud.SetLockMarker(false, 0f, 0f, null);
+                Assert.That(hud.LockMarkerVisibleForTests, Is.False);
+
+                hud.SetOxygenHud(true, 660f, 320f, 0.2f, 20, lowWarning: true, flashPhase: true);
+                Assert.That(hud.OxygenVisibleForTests, Is.True);
+                hud.SetOxygenHud(false, 0f, 0f, 0f, 0, lowWarning: false, flashPhase: false);
+                Assert.That(hud.OxygenVisibleForTests, Is.False);
+
+                hud.SetFloatingTexts(new[]
+                {
+                    new GameHudView.FloatingTextDisplay(640f, 260f, "CRIT 42", Color.yellow, 0.9f, large: true),
+                });
+                Assert.That(hud.FloatingTextActiveCountForTests, Is.EqualTo(1));
+                hud.SetFloatingTexts(Array.Empty<GameHudView.FloatingTextDisplay>());
+                Assert.That(hud.FloatingTextActiveCountForTests, Is.EqualTo(0));
+
+                hud.SetScreenOverlays(0.35f, UiProceduralArt.BarSheenTexture(), 0.5f);
+                hud.SetScreenOverlays(0f, null, 0f);
+
+                hud.SetInteractMenu(true, "Spark", new (string, Action)[] { ("Observe", () => { }), ("Provoke", () => { }) }, null, "Hello", selectedIndex: 1);
+                hud.SetInteractMenu(false, null, null);
+
+                Assert.That(
+                    typeof(RunSession).GetMethod("OnGUI", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public),
+                    Is.Null,
+                    "GD-03: RunSession must not define runtime OnGUI()");
             }
 
             using (var overlay = new GameOverlayView())

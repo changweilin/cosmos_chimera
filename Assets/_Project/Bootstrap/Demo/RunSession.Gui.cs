@@ -10,96 +10,65 @@ namespace Cosmimera.Bootstrap.Demo
 {
     public sealed partial class RunSession
     {
-        private bool _worldLabelsReady;
-
-        // IMGUI and the Toolkit HUD maintain separate font caches. Prime the world labels
-        // during loading, including the bold capture percentage and alert popups.
-        private void PrepareWorldLabels()
+        private void SyncWorldOverlaysHud()
         {
-            var names = new System.Text.StringBuilder("!?0123456789% · 需擊倒後收服失衡 +");
-            names.Append(_copy.Ui("ui.vessel." + VesselKey(_vessel)));
-            var species = new System.Collections.Generic.HashSet<string>();
-            foreach (var spawn in _plan.Spawns)
-                if (species.Add(spawn.CreatureId)) names.Append(_copy.Name(spawn.CreatureId));
+            if (_hud == null || _rig == null || _rig.Camera == null || Screen.width <= 0 || Screen.height <= 0)
+            {
+                return;
+            }
 
-            string text = names.ToString();
-            var style = new GUIStyle(_worldBarLabelStyle) { fontSize = 13, fontStyle = FontStyle.Bold };
-            var rect = new Rect(0, 0, Screen.width, 22);
-            Color previous = GUI.color;
-            try
+            Vector2 panelSize = _hud.PanelLayoutSize();
+            float scaleX = panelSize.x / Screen.width;
+            float scaleY = panelSize.y / Screen.height;
+            Camera cam = _rig.Camera;
+
+            SyncWorldBarsHud(cam, scaleX, scaleY);
+            SyncOxygenHud(cam, scaleX, scaleY);
+            SyncFloatingTextsHud(cam, scaleX, scaleY);
+            SyncLockMarkerHud(cam, scaleX, scaleY);
+
+            float vignetteAlpha = _hitFeel != null ? _hitFeel.VignetteAlpha : 0f;
+            Texture2D vignetteTex = vignetteAlpha > 0.005f ? _hitFeel.GetOrBuildVignetteTexture() : null;
+            float flareAlpha = 0f;
+            if (_encounter != null && _encounter.IsSolarFlareFlashing && !IsInsideAnyInterior)
             {
-                GUI.color = Color.clear;
-                GUI.Label(rect, text, style);
-                GUI.Label(rect, text, _worldBarLabelStyle);
-                style.fontSize = 21;
-                GUI.Label(rect, "!?-0123456789 CRITMISSSTAGGER", style);
-                style.fontSize = 16;
-                GUI.Label(rect, "!?-0123456789 CRITMISSSTAGGER", style);
-                _worldLabelsReady = true;
+                // REQ: weather.md#屬性 (P3-34) — 0.5 s full-screen glare pulse every 20 s during SolarFlare.
+                float elapsed01 = math.clamp((_nowMs % 20000L) / 500f, 0f, 1f);
+                flareAlpha = (1f - elapsed01 * elapsed01) * 0.78f;
             }
-            finally
-            {
-                GUI.color = previous;
-            }
+            _hud.SetScreenOverlays(vignetteAlpha, vignetteTex, flareAlpha);
         }
 
-        private void OnGUI()
+        private void SyncFloatingTextsHud(Camera cam, float scaleX, float scaleY)
         {
-            if (_rig == null || _ended)
+            _hudFloatingTextBuffer.Clear();
+            if (_feedback != null && _feedback.CopyFloatingTexts(_hudFloatingSnapshotBuffer) > 0)
             {
-                return;
+                for (int i = 0; i < _hudFloatingSnapshotBuffer.Count; i++)
+                {
+                    CombatFeedback.FloatingTextSnapshot s = _hudFloatingSnapshotBuffer[i];
+                    Vector3 sp = cam.WorldToScreenPoint((Vector3)s.WorldPos);
+                    if (sp.z <= 0f)
+                    {
+                        continue;
+                    }
+
+                    _hudFloatingTextBuffer.Add(new GameHudView.FloatingTextDisplay(
+                        sp.x * scaleX,
+                        (Screen.height - sp.y) * scaleY,
+                        s.Text,
+                        s.Color,
+                        s.Alpha,
+                        s.Large));
+                }
             }
 
-            _label ??= new GUIStyle(GUI.skin.label) { fontSize = 18, richText = true };
-            _weatherLabel ??= new GUIStyle(_label) { fontSize = 14, wordWrap = true };
-            _worldBarLabelStyle ??= new GUIStyle(_label) { fontSize = 14, alignment = TextAnchor.MiddleCenter };
-            if (!_worldLabelsReady && _plan != null && Event.current.type == EventType.Repaint)
-                PrepareWorldLabels();
-            if (!_started)
-            {
-                return;
-            }
-
-            if (Event.current.type == EventType.Repaint)
-            {
-                DrawWorldBars();
-                DrawOxygenHud();
-                _feedback?.DrawFloatingTexts(_rig.Camera);
-                _hitFeel?.DrawOverlay();
-                DrawSolarFlareGlare();
-                DrawLockMarker();
-            }
-
-            if (_journal != null)
-            {
-                _journal.Draw(DrawJournal, CloseJournal);
-            }
+            _hud.SetFloatingTexts(_hudFloatingTextBuffer);
         }
 
-        private void DrawSolarFlareGlare()
-        {
-            if (_encounter == null || !_encounter.IsSolarFlareFlashing || IsInsideAnyInterior)
-            {
-                return;
-            }
-
-            // REQ: weather.md#屬性 (P3-34) — 0.5 s full-screen glare pulse every 20 s during SolarFlare.
-            float elapsed01 = math.clamp((_nowMs % 20000L) / 500f, 0f, 1f);
-            float alpha = (1f - elapsed01 * elapsed01) * 0.78f;
-            if (alpha <= 0.01f)
-            {
-                return;
-            }
-
-            Color prev = GUI.color;
-            GUI.color = new Color(1f, 0.96f, 0.82f, alpha);
-            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
-            GUI.color = prev;
-        }
-
-        // REQ: combat.md#指定目標 (D0-W4). Drawn for idle targets too (DrawWorldBars skips those), above where the HP bar
+        // REQ: combat.md#指定目標 (D0-W4). Drawn for idle targets too (SyncWorldBarsHud skips those), above where the HP bar
         // and name sit, so the lock is visible before the fight starts.
-        private void DrawLockMarker()
+        private void SyncLockMarkerHud(Camera cam, float scaleX, float scaleY)
         {
             Vector3 head;
             if (_lockedObjectId >= 0)
@@ -108,33 +77,26 @@ namespace Cosmimera.Bootstrap.Demo
                 head = (Vector3)_lockedObject.Center +
                     (Vector3)_rig.Config.ToDirection(_lockedObject.Center) * (_lockedObject.HitRadiusM + 0.3f);
             }
-            else if (_lockedTarget >= 0 && _views[_lockedTarget].Root.gameObject.activeSelf)
+            else if (_lockedTarget >= 0 && _views.TryGetValue(_lockedTarget, out ICreatureView lockedView) &&
+                lockedView.Root.gameObject.activeSelf)
             {
                 EncounterUnit u = _encounter.Units[_lockedTarget];
                 head = (Vector3)u.Position + (Vector3)_rig.Config.ToDirection(u.Position) * (u.BodyRadiusM * 2.6f + 0.3f);
             }
             else
             {
+                _hud.SetLockMarker(false, 0f, 0f, null);
                 return;
             }
 
-            Vector3 sp = _rig.Camera.WorldToScreenPoint(head);
+            Vector3 sp = cam.WorldToScreenPoint(head);
             if (sp.z <= 0f)
             {
+                _hud.SetLockMarker(false, 0f, 0f, null);
                 return;
             }
 
-            _markerStyle ??= new GUIStyle(_label)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontSize = 28,
-                normal = { textColor = new Color(1f, 0.85f, 0.2f) },
-            };
-            _markerShadowStyle ??= new GUIStyle(_markerStyle)
-            {
-                normal = { textColor = new Color(0.06f, 0.08f, 0.11f, 0.85f) },
-            };
-            var markerRect = new Rect(sp.x - 20, Screen.height - sp.y - 58, 40, 32);
+            string scoutLine = string.Empty;
             if (_lockedTarget >= 0 && _views.TryGetValue(_lockedTarget, out ICreatureView lv) && lv.Root.gameObject.activeSelf)
             {
                 EncounterUnit lu = _encounter.Units[_lockedTarget];
@@ -144,7 +106,7 @@ namespace Cosmimera.Bootstrap.Demo
                     Habit.Vigilant or Habit.Avoidant => "?",
                     _ => "·",
                 });
-                string scoutLine = $"LV{lu.Level} {habitGlyph}";
+                scoutLine = $"LV{lu.Level} {habitGlyph}";
                 if (_utilities != null && _utilities.Contains(FieldUtility.ScoutPotential))
                 {
                     int minResist = 0;
@@ -165,22 +127,14 @@ namespace Cosmimera.Bootstrap.Demo
                         scoutLine += " 弱:" + _copy.Element(weakElem.ToString());
                     }
                 }
-
-                _worldBarShadowStyle ??= new GUIStyle(_worldBarLabelStyle)
-                {
-                    normal = { textColor = new Color(0.05f, 0.07f, 0.10f, 0.88f) },
-                };
-                var scoutRect = new Rect(sp.x - 110, Screen.height - sp.y - 78, 220, 20);
-                GUI.Label(new Rect(scoutRect.x + 1f, scoutRect.y + 1f, scoutRect.width, scoutRect.height), scoutLine, _worldBarShadowStyle);
-                GUI.Label(scoutRect, scoutLine, _worldBarLabelStyle);
             }
-            GUI.Label(new Rect(markerRect.x + 1f, markerRect.y + 1.5f, markerRect.width, markerRect.height), "▼", _markerShadowStyle);
-            GUI.Label(markerRect, "▼", _markerStyle);
+
+            _hud.SetLockMarker(true, sp.x * scaleX, (Screen.height - sp.y - 78f) * scaleY, scoutLine);
         }
 
-        private void DrawWorldBars()
+        private void SyncWorldBarsHud(Camera cam, float scaleX, float scaleY)
         {
-            Camera cam = _rig.Camera;
+            _hudWorldBarBuffer.Clear();
             foreach (EncounterUnit u in _encounter.Units)
             {
                 // Units whose view was disposed (finished trainer and trial battles) stay in the encounter.
@@ -208,134 +162,69 @@ namespace Cosmimera.Bootstrap.Demo
                     continue;
                 }
 
+                float panelLeft = sp.x * scaleX;
+                float panelTop = (Screen.height - sp.y - 44f) * scaleY;
+
+                string alertGlyph = string.Empty;
+                bool alertEngaged = false;
+                float alertFrac = -1f;
                 if (hasAlertCue)
                 {
-                    _worldBarShadowStyle ??= new GUIStyle(_worldBarLabelStyle)
-                    {
-                        normal = { textColor = new Color(0.05f, 0.07f, 0.10f, 0.88f) },
-                    };
-                    string glyph = u.AlertState == AlertState.Alerted ? "!" : "?";
-                    Color oldCue = GUI.color;
-                    GUI.color = u.AlertState == AlertState.Alerted ? new Color(1f, 0.32f, 0.28f) : new Color(1f, 0.84f, 0.24f);
-                    var cueRect = new Rect(sp.x - 20, Screen.height - sp.y - 44, 40, 22);
-                    GUI.Label(new Rect(cueRect.x + 1f, cueRect.y + 1f, cueRect.width, cueRect.height), glyph, _worldBarShadowStyle);
-                    GUI.Label(cueRect, glyph, _worldBarLabelStyle);
-                    GUI.color = oldCue;
+                    alertEngaged = u.AlertState == AlertState.Alerted;
+                    alertGlyph = alertEngaged ? "!" : "?";
                     if (_balance != null && _balance.StealthEncounter.AlertThreshold > 0)
                     {
-                        float alertFrac = Mathf.Clamp01(u.AlertGauge / (float)_balance.StealthEncounter.AlertThreshold);
-                        var alertTrack = new Rect(sp.x - 24, Screen.height - sp.y - 22, 48, 4);
-                        GUI.DrawTexture(alertTrack, UiProceduralArt.WorldBarTrackTexture());
-                        if (alertFrac > 0.02f)
-                        {
-                            Color prevBar = GUI.color;
-                            GUI.color = u.AlertState == AlertState.Alerted ? new Color(1f, 0.32f, 0.28f) : new Color(1f, 0.84f, 0.24f);
-                            GUI.DrawTexture(new Rect(alertTrack.x + 1, alertTrack.y + 1, (alertTrack.width - 2) * alertFrac, 2), Texture2D.whiteTexture);
-                            GUI.color = prevBar;
-                        }
+                        alertFrac = Mathf.Clamp01(u.AlertGauge / (float)_balance.StealthEncounter.AlertThreshold);
                     }
 
                     if (!plated)
                     {
+                        _hudWorldBarBuffer.Add(new GameHudView.WorldBarDisplay(
+                            panelLeft, panelTop, alertGlyph, alertEngaged, alertFrac,
+                            string.Empty, string.Empty, false, 0f, wild, false, 0f, false, string.Empty, Color.white));
                         continue;
                     }
                 }
 
-                if (plated)
+                if (plated && !u.Engaged)
                 {
-                    _affixPlateStyle ??= new GUIStyle(_worldBarLabelStyle)
-                    {
-                        fontSize = 13,
-                        fontStyle = FontStyle.Bold,
-                        normal = { textColor = new Color(1f, 0.74f, 0.28f) },
-                    };
-                    GUI.Label(new Rect(sp.x - 160, Screen.height - sp.y - 44, 320, 20), affixPlate, _affixPlateStyle);
-                    if (!u.Engaged)
-                    {
-                        GUI.Label(new Rect(sp.x - 120, Screen.height - sp.y - 24, 240, 22), _copy.Name(u.Def.Id),
-                            _worldBarLabelStyle);
-                        continue;
-                    }
+                    _hudWorldBarBuffer.Add(new GameHudView.WorldBarDisplay(
+                        panelLeft, panelTop, alertGlyph, alertEngaged, alertFrac,
+                        affixPlate, _copy.Name(u.Def.Id), false, 0f, wild, false, 0f, false, string.Empty, Color.white));
+                    continue;
                 }
 
-                var rect = new Rect(sp.x - 43, Screen.height - sp.y, 86, 10);
-                GUI.DrawTexture(rect, UiProceduralArt.WorldBarTrackTexture());
-                float frac = Mathf.Clamp01(u.Combatant.Hp / (float)u.Combatant.MaxHp);
-                Color old = GUI.color;
-                Color fillCol = wild
-                    ? new Color(0.86f, 0.26f, 0.22f)
-                    : (frac <= 0.20f ? new Color(0.84f, 0.26f, 0.22f) : (frac <= 0.50f ? new Color(0.90f, 0.68f, 0.22f) : new Color(0.36f, 0.78f, 0.52f)));
-                var fillRect = new Rect(rect.x + 2, rect.y + 2, (rect.width - 4) * frac, rect.height - 4);
-                if (fillRect.width > 0.5f)
-                {
-                    GUI.color = fillCol;
-                    GUI.DrawTexture(fillRect, Texture2D.whiteTexture);
-                    GUI.color = Color.white;
-                    GUI.DrawTexture(fillRect, UiProceduralArt.BarSheenTexture());
-                }
-                GUI.color = old;
-                _worldBarShadowStyle ??= new GUIStyle(_worldBarLabelStyle)
-                {
-                    normal = { textColor = new Color(0.05f, 0.07f, 0.10f, 0.88f) },
-                };
-                float captureRateY = rect.y + rect.height + 3f;
+                float hpFrac = u.Combatant.MaxHp > 0 ? Mathf.Clamp01(u.Combatant.Hp / (float)u.Combatant.MaxHp) : 0f;
+                bool showStagger = false;
+                float staggerFrac = 0f;
+                bool isStaggered = false;
                 if (wild && u.Engaged && !u.Combatant.IsFainted)
                 {
-                    float staggerFrac = _encounter.UnitStaggerFraction(u.Id, _nowMs);
-                    bool isStaggered = u.IsStaggered(_nowMs);
-                    if (staggerFrac > 0.005f || isStaggered)
-                    {
-                        var staggerRect = new Rect(rect.x, rect.y + rect.height + 2f, rect.width, 4f);
-                        GUI.DrawTexture(staggerRect, UiProceduralArt.WorldBarTrackTexture());
-                        float fillW = (staggerRect.width - 2f) * Mathf.Clamp01(isStaggered ? 1f : staggerFrac);
-                        if (fillW > 0.5f)
-                        {
-                            GUI.color = isStaggered ? new Color(1f, 0.88f, 0.40f) : new Color(0.95f, 0.79f, 0.30f);
-                            GUI.DrawTexture(new Rect(staggerRect.x + 1f, staggerRect.y + 1f, fillW, staggerRect.height - 2f), Texture2D.whiteTexture);
-                            GUI.color = old;
-                        }
-                        captureRateY = staggerRect.y + 6f;
-                        if (isStaggered)
-                        {
-                            var stagRect = new Rect(sp.x - 80, staggerRect.y + 5f, 160, 18);
-                            GUI.Label(new Rect(stagRect.x + 1f, stagRect.y + 1f, stagRect.width, stagRect.height), "失衡 +25%", _worldBarShadowStyle);
-                            GUI.Label(stagRect, "失衡 +25%", _worldBarLabelStyle);
-                            captureRateY = stagRect.y + 18f;
-                        }
-                    }
+                    staggerFrac = _encounter.UnitStaggerFraction(u.Id, _nowMs);
+                    isStaggered = u.IsStaggered(_nowMs);
+                    showStagger = staggerFrac > 0.005f || isStaggered;
                 }
 
+                string captureText = string.Empty;
+                Color captureColor = Color.white;
                 if (wild && !u.IsTrainerOwned && math.distance(u.Position, PlayerPosition()) <= CaptureReachM &&
                     (u.Combatant.IsFainted || u.Id == _lockedTarget || u.Engaged || (_rig.Character != null && _rig.Character.IsCrouching)))
                 {
                     bool bossOrMythic = (_wild.TryGetValue(u.Id, out WildInfo wildEntry) && RoleOf(wildEntry) == SpawnRole.Boss) || u.Def.IsMythic;
-                    string rateText;
-                    Color rateColor;
                     if (bossOrMythic && !u.Combatant.IsFainted)
                     {
-                        rateText = "需擊倒後收服";
-                        rateColor = new Color(0.94f, 0.36f, 0.32f);
+                        captureText = "需擊倒後收服";
+                        captureColor = new Color(0.94f, 0.36f, 0.32f);
                     }
                     else
                     {
                         int chance = EstimateCaptureChancePercent(u.Id);
-                        rateText = $"{chance}% · {_copy.Ui("ui.vessel." + VesselKey(_vessel))}";
-                        rateColor = chance >= 70 ? new Color(0.36f, 0.86f, 0.56f)
+                        captureText = $"{chance}% · {_copy.Ui("ui.vessel." + VesselKey(_vessel))}";
+                        captureColor = chance >= 70 ? new Color(0.36f, 0.86f, 0.56f)
                             : (chance >= 40 ? new Color(0.96f, 0.78f, 0.28f) : new Color(0.94f, 0.36f, 0.32f));
                     }
-
-                    var rateRect = new Rect(sp.x - 90, captureRateY, 180, 20);
-                    GUI.Label(new Rect(rateRect.x + 1f, rateRect.y + 1f, rateRect.width, rateRect.height), rateText, _worldBarShadowStyle);
-                    _affixPlateStyle ??= new GUIStyle(_worldBarLabelStyle)
-                    {
-                        fontSize = 13,
-                        fontStyle = FontStyle.Bold,
-                    };
-                    Color prevPlateCol = _affixPlateStyle.normal.textColor;
-                    _affixPlateStyle.normal.textColor = rateColor;
-                    GUI.Label(rateRect, rateText, _affixPlateStyle);
-                    _affixPlateStyle.normal.textColor = prevPlateCol;
                 }
+
                 string name = _copy.Name(u.Def.Id);
                 if (wild && !u.IsTrainerOwned && _wild.TryGetValue(u.Id, out WildInfo nameWild) && RoleOf(nameWild) == SpawnRole.Boss)
                 {
@@ -351,10 +240,16 @@ namespace Cosmimera.Bootstrap.Demo
                     name += " · " + _copy.Ui("ui.hud.knocked_out");
                 }
 
-                var nameRect = new Rect(sp.x - 120, Screen.height - sp.y - 24, 240, 22);
-                GUI.Label(new Rect(nameRect.x + 1f, nameRect.y + 1f, nameRect.width, nameRect.height), name, _worldBarShadowStyle);
-                GUI.Label(nameRect, name, _worldBarLabelStyle);
+                _hudWorldBarBuffer.Add(new GameHudView.WorldBarDisplay(
+                    panelLeft, (Screen.height - sp.y - 24f) * scaleY,
+                    alertGlyph, alertEngaged, alertFrac,
+                    plated ? affixPlate : string.Empty,
+                    name, true, hpFrac, wild,
+                    showStagger, staggerFrac, isStaggered,
+                    captureText, captureColor));
             }
+
+            _hud.SetWorldBars(_hudWorldBarBuffer);
         }
     }
 }
