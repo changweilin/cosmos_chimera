@@ -61,6 +61,19 @@ namespace Cosmimera.Bootstrap.Demo
                         out modRoot,
                         out modLod1))
                     {
+                        if (modLod1 != null)
+                        {
+                            if (Application.isPlaying) Destroy(modLod1);
+                            else DestroyImmediate(modLod1);
+                        }
+
+                        Collider[] cols = modRoot.GetComponentsInChildren<Collider>(true);
+                        for (int c = 0; c < cols.Length; c++)
+                        {
+                            if (Application.isPlaying) Destroy(cols[c]);
+                            else DestroyImmediate(cols[c]);
+                        }
+
                         Bounds modBounds = ComputeLocalBounds(root.transform, modRoot);
                         if (item.Drafted)
                         {

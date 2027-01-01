@@ -202,20 +202,57 @@ namespace Cosmimera.Bootstrap.Demo
         {
             if (assetOverrides != null && !string.IsNullOrEmpty(slotKey))
             {
+                var palette = new GearTintPalette(Color.white, Color.white, Color.white, Color.white, Color.white, 0f);
                 GameObject modGo = null;
                 GameObject modLod1 = null;
-                if (GearModularKit.TryAssembleHeldGear(
-                    assetOverrides,
-                    slotKey,
-                    spec.Kind.ToString(),
-                    isGearV14Source: false,
-                    AssetOverrideTable.AnyHint,
-                    AssetOverrideTable.AnyHint,
-                    new GearTintPalette(Color.white, Color.white, Color.white, Color.white, Color.white, 0f),
-                    gearRoot,
-                    out modGo,
-                    out modLod1))
+                bool assembled = false;
+
+                // Prefer AG-03 modular weapon assembly (Grip/Guard/Head) for main-hand weapons.
+                if (string.Equals(slotKey, EquipmentSlots.MainHand, System.StringComparison.OrdinalIgnoreCase))
                 {
+                    assembled = GearModularKit.TryAssembleHeldGear(
+                        assetOverrides,
+                        spec.Kind.ToString(),
+                        spec.Kind.ToString(),
+                        isGearV14Source: false,
+                        AssetOverrideTable.AnyHint,
+                        AssetOverrideTable.AnyHint,
+                        palette,
+                        gearRoot,
+                        out modGo,
+                        out modLod1);
+                }
+
+                if (!assembled)
+                {
+                    assembled = GearModularKit.TryAssembleHeldGear(
+                        assetOverrides,
+                        slotKey,
+                        spec.Kind.ToString(),
+                        isGearV14Source: false,
+                        AssetOverrideTable.AnyHint,
+                        AssetOverrideTable.AnyHint,
+                        palette,
+                        gearRoot,
+                        out modGo,
+                        out modLod1);
+                }
+
+                if (assembled && modGo != null)
+                {
+                    if (modLod1 != null)
+                    {
+                        if (Application.isPlaying) UnityEngine.Object.Destroy(modLod1);
+                        else UnityEngine.Object.DestroyImmediate(modLod1);
+                    }
+
+                    Collider[] cols = modGo.GetComponentsInChildren<Collider>(true);
+                    for (int i = 0; i < cols.Length; i++)
+                    {
+                        if (Application.isPlaying) UnityEngine.Object.Destroy(cols[i]);
+                        else UnityEngine.Object.DestroyImmediate(cols[i]);
+                    }
+
                     modGo.name = "Gear_" + slotKey;
                     modGo.transform.position = at;
                     modGo.transform.rotation = modelRoot.rotation * rotation;

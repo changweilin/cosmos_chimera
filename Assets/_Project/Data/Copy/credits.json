@@ -128,6 +128,14 @@
           "scope": "SIMD-friendly vector/quaternion math library"
         },
         {
+          "id": "com.unity.meshopt.decompress",
+          "name": "meshoptimizer mesh compression for Unity",
+          "version": "0.3.0-exp.1",
+          "license": "Unity Terms of Service (bundles meshoptimizer under MIT)",
+          "copyright": "Unity Technologies / Arseny Kapoulkine",
+          "scope": "Runtime/import decoding of EXT_meshopt_compression GLB assets"
+        },
+        {
           "id": "com.unity.multiplayer.center",
           "name": "Unity Multiplayer Center",
           "version": "1.0.1",

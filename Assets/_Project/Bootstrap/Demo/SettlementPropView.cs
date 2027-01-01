@@ -144,7 +144,11 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     // SettlementPropView already seats root by sinkM; avoid double-sinking.
                     if (modRoot != null) modRoot.transform.localPosition = Vector3.zero;
-                    if (modLod1 != null) modLod1.transform.localPosition = Vector3.zero;
+                    if (modLod1 != null)
+                    {
+                        if (Application.isPlaying) Destroy(modLod1);
+                        else DestroyImmediate(modLod1);
+                    }
                 }
                 else if (ObjectMeshes.TryBuild(p.Look, kit, out Mesh mesh))
                 {

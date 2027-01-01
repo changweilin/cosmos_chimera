@@ -841,10 +841,16 @@ namespace Cosmimera.Bootstrap.Demo
                     new SettlementTintPalette(Color.white, Color.white, Color.white, Color.white, 0f),
                     root.transform,
                     out modBuilding,
-                    out modBuildingLod1);
+                    out modBuildingLod1,
+                    targetHeightM: body.y,
+                    maxFootprintRadiusM: math.min(b.WidthM, b.DepthM) * 0.55f);
             if (usedModularBuilding && modBuilding != null)
             {
-                // Modular kit visual attached; keep BoxCollider on root below.
+                if (modBuildingLod1 != null)
+                {
+                    if (Application.isPlaying) Destroy(modBuildingLod1);
+                    else DestroyImmediate(modBuildingLod1);
+                }
             }
             else if (_assetOverrides != null && !string.IsNullOrEmpty(overrideKey) && !string.IsNullOrEmpty(eraHint) &&
                 _assetOverrides.TryResolveVariant(AssetDomain.Settlements, overrideKey, settlementStyle.Tradition.ToString(),
@@ -887,7 +893,7 @@ namespace Cosmimera.Bootstrap.Demo
         private static string BuildingOverrideEraHint(ArchEra era) => era switch
         {
             ArchEra.Agrarian or ArchEra.Mercantile => "Medieval",
-            _ => string.Empty,
+            _ => era.ToString(),
         };
 
         private static string BuildingOverrideKey(BuildingKind kind, int index) => kind switch

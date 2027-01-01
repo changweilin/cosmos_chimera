@@ -274,6 +274,35 @@ namespace Cosmimera.Bootstrap.Tests
 
             Assert.That(built.TryResolve(AssetDomain.FloraRocks, "Baobab", "Gale", AssetOverrideTable.AnyHint, 0, out _), Is.False);
             Assert.That(built.TryResolve(AssetDomain.FloraRocks, "CaneClump", "Ocean", AssetOverrideTable.AnyHint, 0, out _), Is.True);
+
+            // AG-01 modular flora/rocks keys
+            Assert.That(built.TryResolve(AssetDomain.FloraRocks, "flora_tree_broadleaf_Trunk", AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out _), Is.True);
+            Assert.That(built.TryResolve(AssetDomain.FloraRocks, "flora_tree_broadleaf_Canopy", AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out _), Is.True);
+            Assert.That(built.TryResolve(AssetDomain.FloraRocks, "rock_tor", AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out _), Is.True);
+
+            // AG-02 era-specific settlements
+            Assert.That(built.TryResolve(AssetDomain.Settlements, "GuildHall", AssetOverrideTable.AnyHint, "Steampunk", 0, out _), Is.True);
+            Assert.That(built.TryResolve(AssetDomain.Settlements, "GuildHall", AssetOverrideTable.AnyHint, "Future", 0, out _), Is.True);
+            Assert.That(built.TryResolve(AssetDomain.Settlements, "GuildHall", AssetOverrideTable.AnyHint, "Wasteland", 0, out _), Is.True);
+
+            // AG-03 modular weapon parts
+            Assert.That(built.TryResolve(AssetDomain.Gear, "Sword_Grip", AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out _), Is.True);
+            Assert.That(built.TryResolve(AssetDomain.Gear, "Sword_Guard", AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out _), Is.True);
+            Assert.That(built.TryResolve(AssetDomain.Gear, "Sword_Head", AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out _), Is.True);
+
+            // AG-04 FieldForm vehicle aliases
+            foreach (string formKey in new[] { "Wagon", "Sled", "MineCart", "SteamCar", "Skiff", "Balloon" })
+            {
+                Assert.That(built.TryResolve(AssetDomain.Vehicles, formKey, AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out _),
+                    Is.True, $"Missing AG-04 vehicle alias {formKey}");
+            }
+
+            // AG-05 props furniture runtime keys
+            foreach (string propKey in new[] { "props.Table", "props.Forge", "props.Lantern", "props.Barrel" })
+            {
+                Assert.That(built.TryResolve(AssetDomain.Settlements, propKey, AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, out _),
+                    Is.True, $"Missing AG-05 prop key {propKey}");
+            }
         }
     }
 }

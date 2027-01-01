@@ -24,6 +24,12 @@ namespace Cosmimera.Bootstrap.Demo
         public const string ContractPath = "Assets/_Project/Art/WorldProps/procedural_override_contract.json";
         public const string TableAssetPath = "Assets/_Project/Bootstrap/Demo/AssetOverrideTable.asset";
 
+        private const string FloraRocksModularDirectory = WorldPropsDirectory + "/flora_rocks/modules";
+        private const string SettlementsModularDirectory = WorldPropsDirectory + "/objects_world_settlements_modular/AG02";
+        private const string GearModularDirectory = WorldPropsDirectory + "/gear/Gear_Modular_v17/modules";
+        private const string GearToolsDirectory = WorldPropsDirectory + "/gear/tools_v12";
+        private const string PropsFurnitureDirectory = WorldPropsDirectory + "/props_furniture/a7_props";
+
         // Split-stream + modular landmark kits (Track A: Base/Mid/Crown; Track B: Core + Attachments).
         private static readonly (string Folder, string Key, bool IsTrackA, string[] AttFiles)[] ModularLandmarks =
         {
@@ -77,7 +83,7 @@ namespace Cosmimera.Bootstrap.Demo
         public static AssetOverrideTable Build()
         {
             var entries = new List<AssetOverrideEntry>();
-            var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var seenKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             if (File.Exists(ContractPath))
             {
@@ -125,7 +131,7 @@ namespace Cosmimera.Bootstrap.Demo
                         }
 
                         string assetPath = ResolveAssetPath(relPath);
-                        TryAddWithLod1(entries, seenPaths, domain, key, regionHint, eraHint, assetPath);
+                        TryAddWithLod1(entries, seenKeys, domain, key, regionHint, eraHint, assetPath);
                     }
                 }
             }
@@ -133,12 +139,16 @@ namespace Cosmimera.Bootstrap.Demo
             foreach ((string fileName, string key, string regionHint) extra in ExtraFloraRocks)
             {
                 string assetPath = $"{WorldPropsDirectory}/flora_rocks/{extra.fileName}";
-                TryAddWithLod1(entries, seenPaths, AssetDomain.FloraRocks, extra.key, extra.regionHint,
+                TryAddWithLod1(entries, seenKeys, AssetDomain.FloraRocks, extra.key, extra.regionHint,
                     AssetOverrideTable.AnyHint, assetPath);
             }
 
-            IndexModularLandmarks(entries, seenPaths);
-            IndexVehicles(entries, seenPaths);
+            IndexFloraRocksModular(entries, seenKeys);
+            IndexModularLandmarks(entries, seenKeys);
+            IndexSettlementsModular(entries, seenKeys);
+            IndexGearModular(entries, seenKeys);
+            IndexPropsFurniture(entries, seenKeys);
+            IndexVehicles(entries, seenKeys);
 
             var table = AssetDatabase.LoadAssetAtPath<AssetOverrideTable>(TableAssetPath);
             if (table == null)
@@ -174,7 +184,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private static void IndexModularLandmarks(List<AssetOverrideEntry> entries, HashSet<string> seenPaths)
+        private static void IndexModularLandmarks(List<AssetOverrideEntry> entries, HashSet<string> seenKeys)
         {
             string modRoot = $"{ModularLandmarksDirectory}/modules";
             if (!Directory.Exists(modRoot))
@@ -187,21 +197,21 @@ namespace Cosmimera.Bootstrap.Demo
                 string dir = $"{modRoot}/{item.folder}";
                 if (item.isTrackA)
                 {
-                    TryAddWithLod1(entries, seenPaths, AssetDomain.Landmarks, item.key + "_Base",
+                    TryAddWithLod1(entries, seenKeys, AssetDomain.Landmarks, item.key + "_Base",
                         AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, $"{dir}/{item.folder}_base.glb");
-                    TryAddWithLod1(entries, seenPaths, AssetDomain.Landmarks, item.key + "_Mid",
+                    TryAddWithLod1(entries, seenKeys, AssetDomain.Landmarks, item.key + "_Mid",
                         AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, $"{dir}/{item.folder}_mid.glb");
-                    TryAddWithLod1(entries, seenPaths, AssetDomain.Landmarks, item.key + "_Crown",
+                    TryAddWithLod1(entries, seenKeys, AssetDomain.Landmarks, item.key + "_Crown",
                         AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, $"{dir}/{item.folder}_crown.glb");
                 }
                 else
                 {
                     string corePath = $"{dir}/{item.folder}_core.glb";
-                    TryAddWithLod1(entries, seenPaths, AssetDomain.Landmarks, item.key + "_Core",
+                    TryAddWithLod1(entries, seenKeys, AssetDomain.Landmarks, item.key + "_Core",
                         AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, corePath);
                     for (int i = 0; i < item.attFiles.Length; i++)
                     {
-                        TryAddWithLod1(entries, seenPaths, AssetDomain.Landmarks, $"{item.key}_Att{i}",
+                        TryAddWithLod1(entries, seenKeys, AssetDomain.Landmarks, $"{item.key}_Att{i}",
                             AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint,
                             $"{dir}/{item.folder}_att_{item.attFiles[i]}.glb");
                     }
@@ -223,13 +233,198 @@ namespace Cosmimera.Bootstrap.Demo
                         continue;
                     }
 
-                    TryAddWithLod1(entries, seenPaths, AssetDomain.Landmarks, "EraOrnament",
+                    TryAddWithLod1(entries, seenKeys, AssetDomain.Landmarks, "EraOrnament",
                         AssetOverrideTable.AnyHint, eraHint, assetPath);
                 }
             }
         }
 
-        private static void IndexVehicles(List<AssetOverrideEntry> entries, HashSet<string> seenPaths)
+        private static readonly (string StemPrefix, string Key)[] FloraRocksModularParts =
+        {
+            ("flora_tree_broadleaf_trunk",  "flora_tree_broadleaf_Trunk"),
+            ("flora_tree_broadleaf_canopy", "flora_tree_broadleaf_Canopy"),
+            ("flora_tree_pine_trunk",       "flora_tree_pine_Trunk"),
+            ("flora_tree_pine_canopy",      "flora_tree_pine_Canopy"),
+            ("flora_tree_willow_trunk",     "flora_tree_willow_Trunk"),
+            ("flora_tree_willow_canopy",    "flora_tree_willow_Canopy"),
+            ("rock_boulder_6face",          "rock_boulder"),
+            ("rock_columns_6face",          "rock_columns"),
+            ("rock_ledge_6face",            "rock_ledge"),
+            ("rock_tor_6face",              "rock_tor"),
+        };
+
+        private static void IndexFloraRocksModular(List<AssetOverrideEntry> entries, HashSet<string> seenKeys)
+        {
+            if (!Directory.Exists(FloraRocksModularDirectory))
+            {
+                return;
+            }
+
+            foreach ((string stemPrefix, string key) part in FloraRocksModularParts)
+            {
+                string lod0Path = $"{FloraRocksModularDirectory}/{part.stemPrefix}_lod0.glb";
+                TryAddWithLod1(entries, seenKeys, AssetDomain.FloraRocks, part.key,
+                    AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, lod0Path);
+            }
+        }
+
+        private static readonly (string Folder, string EraHint)[] Ag02SettlementEraHints =
+        {
+            ("01_mythic",        "MythicDawn/Primal/Ancient"),
+            ("02_stone",         "StoneTotem/Primal"),
+            ("03_bronze",        "BronzeHeroic/Agrarian/Medieval"),
+            ("04_classical",     "ClassicalEmpire/Agrarian/Medieval"),
+            ("05_feudal",        "MedievalHighFantasy/Mercantile/Medieval"),
+            ("06_nautical",      "AgeOfSail/Mercantile/Medieval"),
+            ("07_aether_steam",  "AetherSteam/Steampunk"),
+            ("08_diesel",        "DieselIron/Industrial"),
+            ("09_electric_neon", "ElectricNeon/Industrial"),
+            ("10_crystal_cyber", "CrystalCyber/Future"),
+            ("11_solarpunk",     "Solarpunk/Future"),
+            ("12_near_orbit",    "NearOrbit/Future"),
+            ("13_space_opera",   "SpaceOpera/Future"),
+            ("14_void_string",   "VoidAscension/Future"),
+            ("15_post_apoc",     "PostApocalypse/Wasteland"),
+        };
+
+        private static readonly (string FileSlug, string Key)[] Ag02SettlementBuildingKeys =
+        {
+            ("settlement_alchemy_tower",  "AlchemyTower"),
+            ("settlement_astral_obelisk", "AstralObelisk"),
+            ("settlement_cottage_house",  "CottageHouse"),
+            ("settlement_dock_pier",      "DockPier"),
+            ("settlement_gatehouse",      "Gatehouse"),
+            ("settlement_guild_hall",     "GuildHall"),
+            ("settlement_market_stall",   "MarketStall"),
+            ("settlement_shrine_well",    "ShrineWell"),
+            ("settlement_smithy_forge",   "SmithyForge"),
+            ("settlement_tavern_inn",     "TavernInn"),
+            ("settlement_watchtower",     "Watchtower"),
+            ("settlement_windmill_mill",  "Windmill"),
+        };
+
+        private static void IndexSettlementsModular(List<AssetOverrideEntry> entries, HashSet<string> seenKeys)
+        {
+            if (!Directory.Exists(SettlementsModularDirectory))
+            {
+                return;
+            }
+
+            // Do not overwrite baseline DungeonWalls entries (DungeonDressing requires Wall_Straight_4m / Corner_Pillar).
+            foreach ((string folder, string eraHint) era in Ag02SettlementEraHints)
+            {
+                string eraDir = $"{SettlementsModularDirectory}/{era.folder}";
+                if (!Directory.Exists(eraDir))
+                {
+                    continue;
+                }
+
+                foreach ((string fileSlug, string key) b in Ag02SettlementBuildingKeys)
+                {
+                    string lod0Path = $"{eraDir}/{b.fileSlug}_lod0.glb";
+                    TryAddWithLod1(entries, seenKeys, AssetDomain.Settlements, b.key,
+                        AssetOverrideTable.AnyHint, era.eraHint, lod0Path);
+                }
+            }
+        }
+
+        private static readonly string[] ModularWeaponKinds = { "Dagger", "Greatsword", "Sword" };
+        private static readonly string[] ModularWeaponParts = { "Grip", "Guard", "Head" };
+
+        private static void IndexGearModular(List<AssetOverrideEntry> entries, HashSet<string> seenKeys)
+        {
+            if (Directory.Exists(GearModularDirectory))
+            {
+                foreach (string kind in ModularWeaponKinds)
+                {
+                    foreach (string part in ModularWeaponParts)
+                    {
+                        string path = $"{GearModularDirectory}/{kind}/gear.{kind}.t1.v0_{part}.glb";
+                        TryAddEntry(entries, seenKeys, AssetDomain.Gear, $"{kind}_{part}",
+                            AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 0, path);
+                    }
+                }
+            }
+
+            if (Directory.Exists(GearToolsDirectory))
+            {
+                foreach (string sub in new[] { "field_tools", "modules" })
+                {
+                    string dir = $"{GearToolsDirectory}/{sub}";
+                    if (!Directory.Exists(dir))
+                    {
+                        continue;
+                    }
+
+                    string[] glbFiles = Directory.GetFiles(dir, "*.glb", SearchOption.TopDirectoryOnly);
+                    Array.Sort(glbFiles, StringComparer.OrdinalIgnoreCase);
+                    for (int i = 0; i < glbFiles.Length; i++)
+                    {
+                        string assetPath = glbFiles[i].Replace('\\', '/');
+                        string stem = Path.GetFileNameWithoutExtension(assetPath);
+                        if (stem.EndsWith("_lod1", StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+
+                        string key = stem.EndsWith("_lod0", StringComparison.OrdinalIgnoreCase)
+                            ? stem.Substring(0, stem.Length - 5)
+                            : stem;
+                        TryAddWithLod1(entries, seenKeys, AssetDomain.Gear, key,
+                            AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, assetPath);
+                    }
+                }
+            }
+        }
+
+        private static void IndexPropsFurniture(List<AssetOverrideEntry> entries, HashSet<string> seenKeys)
+        {
+            if (!Directory.Exists(PropsFurnitureDirectory))
+            {
+                return;
+            }
+
+            string[] glbFiles = Directory.GetFiles(PropsFurnitureDirectory, "prop_*_modular.glb", SearchOption.AllDirectories);
+            Array.Sort(glbFiles, StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < glbFiles.Length; i++)
+            {
+                string assetPath = glbFiles[i].Replace('\\', '/');
+                string stem = Path.GetFileNameWithoutExtension(assetPath);
+                const string prefix = "prop_";
+                const string suffix = "_modular";
+                if (!stem.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
+                    !stem.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                string inner = stem.Substring(prefix.Length, stem.Length - prefix.Length - suffix.Length);
+                int sep = inner.IndexOf('_');
+                if (sep < 0 || sep + 1 >= inner.Length)
+                {
+                    continue;
+                }
+
+                string funcToken = inner.Substring(sep + 1);
+                string key = Enum.TryParse(funcToken, true, out ObjectFunction fn)
+                    ? "props." + fn
+                    : "props." + funcToken;
+                TryAddWithLod1(entries, seenKeys, AssetDomain.Settlements, key,
+                    AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, assetPath);
+            }
+        }
+
+        private static readonly (string Stem, string[] Keys, string RegionHint, string EraHint)[] VehicleFieldFormAliases =
+        {
+            ("Cart_Industrial_Ocean",             new[] { "Wagon", "Cart" },       "Ocean",      "Industrial"),
+            ("Sled_Wasteland_Radiant",            new[] { "Sled" },                "Radiant",    "Wasteland"),
+            ("Boat_Steampunk_Metropolis",         new[] { "Skiff", "Boat" },       "Metropolis", "Steampunk"),
+            ("Airship_Steampunk_Radiant",         new[] { "Balloon", "Airship" },  "Radiant",    "Steampunk"),
+            ("sample_f8_steamtrain_l0_modular_lod0", new[] { "MineCart" },         AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint),
+            ("sample_f8_truck_l0_modular_lod0",   new[] { "SteamCar" },            AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint),
+        };
+
+        private static void IndexVehicles(List<AssetOverrideEntry> entries, HashSet<string> seenKeys)
         {
             string vehRoot = $"{WorldPropsDirectory}/vehicles";
             if (!Directory.Exists(vehRoot))
@@ -251,8 +446,30 @@ namespace Cosmimera.Bootstrap.Demo
                 string key = stem.EndsWith("_lod0", StringComparison.OrdinalIgnoreCase)
                     ? stem.Substring(0, stem.Length - 5)
                     : stem;
-                TryAddWithLod1(entries, seenPaths, AssetDomain.Vehicles, key,
+                TryAddWithLod1(entries, seenKeys, AssetDomain.Vehicles, key,
                     AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, assetPath);
+
+                for (int a = 0; a < VehicleFieldFormAliases.Length; a++)
+                {
+                    var alias = VehicleFieldFormAliases[a];
+                    if (!string.Equals(stem, alias.Stem, StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    foreach (string aliasKey in alias.Keys)
+                    {
+                        // Register both exact region+era match and wildcard fallback so FieldSpecimenView resolves on any planet.
+                        TryAddWithLod1(entries, seenKeys, AssetDomain.Vehicles, aliasKey,
+                            alias.RegionHint, alias.EraHint, assetPath);
+                        if (!string.Equals(alias.RegionHint, AssetOverrideTable.AnyHint, StringComparison.OrdinalIgnoreCase) ||
+                            !string.Equals(alias.EraHint, AssetOverrideTable.AnyHint, StringComparison.OrdinalIgnoreCase))
+                        {
+                            TryAddWithLod1(entries, seenKeys, AssetDomain.Vehicles, aliasKey,
+                                AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, assetPath);
+                        }
+                    }
+                }
             }
         }
 
@@ -325,21 +542,23 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static void TryAddWithLod1(
             List<AssetOverrideEntry> entries,
-            HashSet<string> seenPaths,
+            HashSet<string> seenKeys,
             AssetDomain domain,
             string key,
             string regionHint,
             string eraHint,
             string lod0Path)
         {
-            TryAddEntry(entries, seenPaths, domain, key, regionHint, eraHint, 0, lod0Path);
+            TryAddEntry(entries, seenKeys, domain, key, regionHint, eraHint, 0, lod0Path);
 
             if (lod0Path.EndsWith(".glb", StringComparison.OrdinalIgnoreCase))
             {
-                string lod1Path = lod0Path.Substring(0, lod0Path.Length - 4) + "_lod1.glb";
+                string lod1Path = lod0Path.EndsWith("_lod0.glb", StringComparison.OrdinalIgnoreCase)
+                    ? lod0Path.Substring(0, lod0Path.Length - 9) + "_lod1.glb"
+                    : lod0Path.Substring(0, lod0Path.Length - 4) + "_lod1.glb";
                 if (File.Exists(lod1Path))
                 {
-                    TryAddEntry(entries, seenPaths, domain, key, regionHint, eraHint, 1, lod1Path);
+                    TryAddEntry(entries, seenKeys, domain, key, regionHint, eraHint, 1, lod1Path);
                 }
             }
         }
@@ -417,7 +636,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private static void TryAddEntry(
             List<AssetOverrideEntry> entries,
-            HashSet<string> seenPaths,
+            HashSet<string> seenKeys,
             AssetDomain domain,
             string key,
             string regionHint,
@@ -425,7 +644,15 @@ namespace Cosmimera.Bootstrap.Demo
             int lodLevel,
             string assetPath)
         {
-            if (string.IsNullOrEmpty(assetPath) || !File.Exists(assetPath) || !seenPaths.Add(assetPath))
+            if (string.IsNullOrEmpty(assetPath) || !File.Exists(assetPath))
+            {
+                return;
+            }
+
+            string normRegion = NormalizeEnumKey(regionHint);
+            string normEra = NormalizeEnumKey(eraHint);
+            string dedupeKey = $"{(int)domain}|{key}|{normRegion}|{normEra}|{lodLevel}|{assetPath}";
+            if (!seenKeys.Add(dedupeKey))
             {
                 return;
             }
@@ -442,11 +669,17 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             MeasureBounds(prefab, out float heightM, out float radiusM, out float minY);
+            if (heightM <= 0f)
+            {
+                Debug.LogWarning($"[AssetOverrideTableBuilder] Skipping zero-height asset: {assetPath}");
+                return;
+            }
+
             entries.Add(new AssetOverrideEntry(
                 domain,
                 key,
-                NormalizeEnumKey(regionHint),
-                NormalizeEnumKey(eraHint),
+                normRegion,
+                normEra,
                 lodLevel,
                 prefab,
                 heightM,
@@ -496,8 +729,8 @@ namespace Cosmimera.Bootstrap.Demo
             GameObject instance = UnityEngine.Object.Instantiate(prefab);
             try
             {
+                // Preserve authored root localScale (required by KHR_mesh_quantization GLBs, e.g. AG-02/AG-04).
                 instance.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-                instance.transform.localScale = Vector3.one;
 
                 bool hasBounds = false;
                 Bounds combined = default;
@@ -505,13 +738,13 @@ namespace Cosmimera.Bootstrap.Demo
                 foreach (MeshFilter mf in instance.GetComponentsInChildren<MeshFilter>(true))
                 {
                     if (mf.sharedMesh == null) continue;
-                    EncapsulateLocalMesh(mf.transform, instance.transform, mf.sharedMesh.bounds, ref hasBounds, ref combined);
+                    EncapsulateWorldMesh(mf.transform, mf.sharedMesh.bounds, ref hasBounds, ref combined);
                 }
 
                 foreach (SkinnedMeshRenderer smr in instance.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 {
                     if (smr.sharedMesh == null) continue;
-                    EncapsulateLocalMesh(smr.transform, instance.transform, smr.sharedMesh.bounds, ref hasBounds, ref combined);
+                    EncapsulateWorldMesh(smr.transform, smr.sharedMesh.bounds, ref hasBounds, ref combined);
                 }
 
                 if (hasBounds)
@@ -535,10 +768,10 @@ namespace Cosmimera.Bootstrap.Demo
             }
         }
 
-        private static void EncapsulateLocalMesh(Transform child, Transform root, Bounds localBounds,
+        private static void EncapsulateWorldMesh(Transform child, Bounds localBounds,
             ref bool hasBounds, ref Bounds combined)
         {
-            Matrix4x4 m = root.worldToLocalMatrix * child.localToWorldMatrix;
+            Matrix4x4 m = child.localToWorldMatrix;
             Vector3 c = localBounds.center;
             Vector3 e = localBounds.extents;
             for (int sx = -1; sx <= 1; sx += 2)

@@ -23,6 +23,7 @@ Cosmos Chimera incorporates or relies on the following third-party software pack
 | `com.unity.ide.visualstudio` | Visual Studio Editor Integration | `2.0.26` | Unity Companion License | Unity Technologies | IDE project generation (Editor-only) |
 | `com.unity.inputsystem` | Unity Input System | `1.20.1` | Unity Companion License | Unity Technologies | Cross-platform keyboard, mouse, XInput, and Steam Deck gamepad input |
 | `com.unity.mathematics` | Unity Mathematics | `1.3.3` | MIT | Unity Technologies | SIMD-friendly vector/quaternion math library |
+| `com.unity.meshopt.decompress` | meshoptimizer mesh compression for Unity | `0.3.0-exp.1` | Unity Terms of Service (bundles meshoptimizer under MIT) | Unity Technologies / Arseny Kapoulkine | Runtime/import decoding of `EXT_meshopt_compression` GLB assets (ADR-0017) |
 | `com.unity.multiplayer.center` | Unity Multiplayer Center | `1.0.1` | Unity Companion License | Unity Technologies | Multiplayer setup tooling (Editor-only) |
 | `com.unity.nuget.newtonsoft-json` | Newtonsoft.Json (Json.NET) | `3.2.2` | MIT | James Newton-King | JSON serialization for game catalogs, saves, and telemetry |
 | `com.unity.pipeline` | Unity Pipeline Core | `0.10.0-exp.1` | Unity Companion License | Unity Technologies | Render pipeline infrastructure |
@@ -95,7 +96,7 @@ The following open-source Python packages are used strictly for offline catalog 
 
 ## 5. Reference Open-Source License Texts
 
-### MIT License (Applies to `com.unity.nuget.newtonsoft-json`, `com.unity.mathematics`, `com.unity.test-framework` / NUnit, `jsonschema`, `pytest`, `PyYAML`)
+### MIT License (Applies to `com.unity.nuget.newtonsoft-json`, `com.unity.mathematics`, `com.unity.meshopt.decompress` bundled meshoptimizer, `com.unity.test-framework` / NUnit, `jsonschema`, `pytest`, `PyYAML`)
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining a copy

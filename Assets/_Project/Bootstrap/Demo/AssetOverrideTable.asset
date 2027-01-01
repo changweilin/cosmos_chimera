@@ -616,6 +616,186 @@ MonoBehaviour:
     naturalHeightM: 7.7052717
     naturalRadiusM: 2.927422
     naturalMinY: 0
+  - domain: 0
+    key: flora_tree_broadleaf_Trunk
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 493276325906499897, guid: 8918b6796d4827345b1b5d9af4bb9f78, type: 3}
+    naturalHeightM: 3.458263
+    naturalRadiusM: 1.6916372
+    naturalMinY: -0.08335602
+  - domain: 0
+    key: flora_tree_broadleaf_Trunk
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 493276325906499897, guid: bd8c73b06233c414b929d783a89c9841, type: 3}
+    naturalHeightM: 3.458263
+    naturalRadiusM: 1.6916372
+    naturalMinY: -0.08335602
+  - domain: 0
+    key: flora_tree_broadleaf_Canopy
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -538617888753692580, guid: ea59faae7b1792c4f9a515b5f3a27e80, type: 3}
+    naturalHeightM: 2.2508602
+    naturalRadiusM: 3.0451474
+    naturalMinY: 2.093361
+  - domain: 0
+    key: flora_tree_broadleaf_Canopy
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -538617888753692580, guid: 206b720f266db7d4cbd2796546da82a5, type: 3}
+    naturalHeightM: 2.2508602
+    naturalRadiusM: 2.9206593
+    naturalMinY: 2.093361
+  - domain: 0
+    key: flora_tree_pine_Trunk
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 4366479425789630418, guid: ee58fdf434a99724c850a4a2c03944c7, type: 3}
+    naturalHeightM: 4.3500004
+    naturalRadiusM: 1.6293447
+    naturalMinY: -0.049999952
+  - domain: 0
+    key: flora_tree_pine_Trunk
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 4366479425789630418, guid: 508423f0aace77b41a43e070f9ce0e3e, type: 3}
+    naturalHeightM: 4.3500004
+    naturalRadiusM: 1.6293447
+    naturalMinY: -0.049999952
+  - domain: 0
+    key: flora_tree_pine_Canopy
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 1278193577656970317, guid: 9367d313dfb31d1428a78f3e03c94547, type: 3}
+    naturalHeightM: 4.1169467
+    naturalRadiusM: 2.3363023
+    naturalMinY: 0.99785185
+  - domain: 0
+    key: flora_tree_pine_Canopy
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 1278193577656970317, guid: 3afb9b35bc5cb9b4e820e6b1c3775302, type: 3}
+    naturalHeightM: 3.720622
+    naturalRadiusM: 2.278624
+    naturalMinY: 1.2154961
+  - domain: 0
+    key: flora_tree_willow_Trunk
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -1606943757195933641, guid: 629e5d64936ce084d97bea7e82a05958, type: 3}
+    naturalHeightM: 3.001467
+    naturalRadiusM: 2.0487053
+    naturalMinY: -0.08512735
+  - domain: 0
+    key: flora_tree_willow_Trunk
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -1606943757195933641, guid: 2010e08d729025b47af5c6b7ff76fbda, type: 3}
+    naturalHeightM: 2.9646513
+    naturalRadiusM: 2.0487053
+    naturalMinY: -0.08512735
+  - domain: 0
+    key: flora_tree_willow_Canopy
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -658091814768239865, guid: a244d5db645e01245b960001eb5f9ea8, type: 3}
+    naturalHeightM: 2.6739826
+    naturalRadiusM: 3.5372431
+    naturalMinY: 1.2609315
+  - domain: 0
+    key: flora_tree_willow_Canopy
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -658091814768239865, guid: 3068ab55abf006344b0ca5bfe5401748, type: 3}
+    naturalHeightM: 2.5407705
+    naturalRadiusM: 3.404946
+    naturalMinY: 1.394144
+  - domain: 0
+    key: rock_boulder
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -3902920371758093825, guid: b7af52c241e8da741b9736a46d228fa1, type: 3}
+    naturalHeightM: 1.5590742
+    naturalRadiusM: 1.747865
+    naturalMinY: -0.04000002
+  - domain: 0
+    key: rock_boulder
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -3902920371758093825, guid: 552c62f59d922d844805acdfe151e89e, type: 3}
+    naturalHeightM: 1.5587308
+    naturalRadiusM: 1.7473335
+    naturalMinY: -0.04000002
+  - domain: 0
+    key: rock_columns
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 6559823945964025713, guid: e1ac77ed00f63034ba8d146db91fac56, type: 3}
+    naturalHeightM: 1.8085647
+    naturalRadiusM: 1.1563083
+    naturalMinY: -0.04000002
+  - domain: 0
+    key: rock_columns
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 6559823945964025713, guid: 5f515400a1225f14884b58284862fe27, type: 3}
+    naturalHeightM: 1.8720591
+    naturalRadiusM: 1.1279055
+    naturalMinY: -0.04000002
+  - domain: 0
+    key: rock_ledge
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -3369750695669322037, guid: b281c594ad298c34aa99df2d29573428, type: 3}
+    naturalHeightM: 1.1769593
+    naturalRadiusM: 2.0398831
+    naturalMinY: -0.04000002
+  - domain: 0
+    key: rock_ledge
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -3369750695669322037, guid: 7bb5a211abd8558479a8b9c6425aa139, type: 3}
+    naturalHeightM: 1.1497824
+    naturalRadiusM: 2.0380418
+    naturalMinY: -0.013713598
+  - domain: 0
+    key: rock_tor
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 6719855700469680550, guid: b9cfb334bef6a624d93ba2a3c772de91, type: 3}
+    naturalHeightM: 2.0862262
+    naturalRadiusM: 1.8062087
+    naturalMinY: -0.03999996
+  - domain: 0
+    key: rock_tor
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 6719855700469680550, guid: eaf7a9b13127b0047ba80949773e67e7, type: 3}
+    naturalHeightM: 2.086209
+    naturalRadiusM: 1.8062091
+    naturalMinY: -0.03999996
   - domain: 2
     key: Observatory_Base
     regionHint: any
@@ -640,9 +820,9 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 1
     prefab: {fileID: 8771091787928289351, guid: 5475e0b7c95c0a54f9fbab07a1fdf91b, type: 3}
-    naturalHeightM: 8.419231
-    naturalRadiusM: 6.2461095
-    naturalMinY: 2.15
+    naturalHeightM: 8.419388
+    naturalRadiusM: 6.246264
+    naturalMinY: 2.1498437
   - domain: 2
     key: Observatory_Crown
     regionHint: any
@@ -676,8 +856,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 1
     prefab: {fileID: 8771091787928289351, guid: 48cbdc89b561b0c4897eed0b218bb1ab, type: 3}
-    naturalHeightM: 4.2539077
-    naturalRadiusM: 10.351302
+    naturalHeightM: 4.253952
+    naturalRadiusM: 10.3512945
     naturalMinY: 0
   - domain: 2
     key: Stargate_Mid
@@ -685,9 +865,9 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -113866015853236086, guid: 0d22da8c356dcfa4d836c2edb9ff844a, type: 3}
-    naturalHeightM: 11.52
-    naturalRadiusM: 9.253748
-    naturalMinY: 0.97800016
+    naturalHeightM: 11.520039
+    naturalRadiusM: 9.253562
+    naturalMinY: 0.97796154
   - domain: 2
     key: Stargate_Mid
     regionHint: any
@@ -703,16 +883,16 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 7634759993942071232, guid: 3b4c6ba3a7d6d0248af1ff264ce7906d, type: 3}
-    naturalHeightM: 3.5170193
-    naturalRadiusM: 4.268176
-    naturalMinY: 9.784981
+    naturalHeightM: 3.517212
+    naturalRadiusM: 4.2681975
+    naturalMinY: 9.784788
   - domain: 2
     key: SunAltar_Base
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -4285614842034230310, guid: 6fbd9b3508eff994ebbe2a469a323691, type: 3}
-    naturalHeightM: 4.16
+    naturalHeightM: 4.1600533
     naturalRadiusM: 11.036523
     naturalMinY: 0
   - domain: 2
@@ -730,18 +910,18 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 1
     prefab: {fileID: 8771091787928289351, guid: a2cf8fbc6bd2060428c144d5aff06902, type: 3}
-    naturalHeightM: 6.633274
-    naturalRadiusM: 8.413722
-    naturalMinY: 2.2799997
+    naturalHeightM: 6.6332035
+    naturalRadiusM: 8.413646
+    naturalMinY: 2.2800703
   - domain: 2
     key: SunAltar_Crown
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 723169118212071078, guid: fb019a889f6fe8c4c93fe4cddfb6af35, type: 3}
-    naturalHeightM: 5.3199997
-    naturalRadiusM: 5.805711
-    naturalMinY: 7.4800005
+    naturalHeightM: 5.3200836
+    naturalRadiusM: 5.805528
+    naturalMinY: 7.4799166
   - domain: 2
     key: Spire_Base
     regionHint: any
@@ -757,9 +937,9 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -1880874007389219017, guid: 435467ac06fb8804da783b527d3d852b, type: 3}
-    naturalHeightM: 10.497601
-    naturalRadiusM: 6.976565
-    naturalMinY: 4.1024
+    naturalHeightM: 10.497635
+    naturalRadiusM: 6.976551
+    naturalMinY: 4.1023655
   - domain: 2
     key: Spire_Mid
     regionHint: any
@@ -802,35 +982,35 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -3616555321038551781, guid: 41e88a80bd4746f4a92851c6881fdf20, type: 3}
-    naturalHeightM: 10.467514
-    naturalRadiusM: 4.11372
-    naturalMinY: 2.9500008
+    naturalHeightM: 10.467602
+    naturalRadiusM: 4.1138964
+    naturalMinY: 2.949913
   - domain: 2
     key: Obelisk_Mid
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: 8771091787928289351, guid: 4702d872f5cef3e418aa021ae35c29e4, type: 3}
-    naturalHeightM: 10.467516
-    naturalRadiusM: 4.1137204
-    naturalMinY: 2.9499989
+    naturalHeightM: 10.467602
+    naturalRadiusM: 4.1138964
+    naturalMinY: 2.949913
   - domain: 2
     key: Obelisk_Crown
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -4356603356427603715, guid: 887d0315e681e1e4b82a4e695e320a8b, type: 3}
-    naturalHeightM: 6.1116657
-    naturalRadiusM: 2.630119
-    naturalMinY: 12.138334
+    naturalHeightM: 6.111553
+    naturalRadiusM: 2.6300113
+    naturalMinY: 12.138447
   - domain: 2
     key: SpaceElevator_Base
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -9102150789479170121, guid: c4cdbe2437d0b0040a5d474e73ab542a, type: 3}
-    naturalHeightM: 6.225535
-    naturalRadiusM: 12.463685
+    naturalHeightM: 6.225571
+    naturalRadiusM: 12.463611
     naturalMinY: 0
   - domain: 2
     key: SpaceElevator_Mid
@@ -838,27 +1018,27 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -6737152454041825344, guid: ff9264fd82c3cd64088b2fd0c8e0c79d, type: 3}
-    naturalHeightM: 15.200001
-    naturalRadiusM: 5.670189
-    naturalMinY: 5.3999996
+    naturalHeightM: 15.200256
+    naturalRadiusM: 5.670333
+    naturalMinY: 5.399744
   - domain: 2
     key: SpaceElevator_Mid
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: 8771091787928289351, guid: c779efa990f3b8242a7cc5f666e5c347, type: 3}
-    naturalHeightM: 15.200001
-    naturalRadiusM: 5.5679436
-    naturalMinY: 5.3999996
+    naturalHeightM: 15.200256
+    naturalRadiusM: 5.56793
+    naturalMinY: 5.399744
   - domain: 2
     key: SpaceElevator_Crown
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -7145898828192152090, guid: 6a9f4273c29fff74993eee7bd173d59a, type: 3}
-    naturalHeightM: 6.4000015
-    naturalRadiusM: 6.5336666
-    naturalMinY: 20.399998
+    naturalHeightM: 6.400036
+    naturalRadiusM: 6.5340834
+    naturalMinY: 20.399963
   - domain: 2
     key: WorldTreePillar_Att0
     regionHint: any
@@ -866,7 +1046,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: 4395993326685890621, guid: df2a2259fd3942a4cb2f64cf4bbb9739, type: 3}
     naturalHeightM: 4.35
-    naturalRadiusM: 1.084758
+    naturalRadiusM: 1.0847607
     naturalMinY: 0
   - domain: 2
     key: WorldTreePillar_Att1
@@ -874,8 +1054,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 998752153074655759, guid: d066f8762ae220a45bddb592600fcdaf, type: 3}
-    naturalHeightM: 2.7600002
-    naturalRadiusM: 1.3890194
+    naturalHeightM: 2.76
+    naturalRadiusM: 1.3890592
     naturalMinY: 0
   - domain: 2
     key: WorldTreePillar_Att2
@@ -884,7 +1064,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: 1621212257003195995, guid: dcd72d629eef7b547b9f856cf95b5d29, type: 3}
     naturalHeightM: 1.95
-    naturalRadiusM: 1.047448
+    naturalRadiusM: 1.047473
     naturalMinY: 0
   - domain: 2
     key: SkyshipWreck_Core
@@ -892,8 +1072,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 2061798729516982918, guid: d7e2d048c55195344af1f199fccf2581, type: 3}
-    naturalHeightM: 14.061877
-    naturalRadiusM: 9.789689
+    naturalHeightM: 14.061878
+    naturalRadiusM: 9.7897215
     naturalMinY: 0
   - domain: 2
     key: SkyshipWreck_Core
@@ -902,7 +1082,7 @@ MonoBehaviour:
     lodLevel: 1
     prefab: {fileID: 8771091787928289351, guid: 1e2092a0519401d4ea07e50fc9785c71, type: 3}
     naturalHeightM: 14.060653
-    naturalRadiusM: 9.195862
+    naturalRadiusM: 9.195772
     naturalMinY: 0
   - domain: 2
     key: SkyshipWreck_Att0
@@ -910,8 +1090,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 5092849909221532247, guid: 9503ad95c31c040419381ed5b55852f3, type: 3}
-    naturalHeightM: 1.31
-    naturalRadiusM: 1.7858821
+    naturalHeightM: 1.3099947
+    naturalRadiusM: 1.7858807
     naturalMinY: 0
   - domain: 2
     key: SkyshipWreck_Att1
@@ -920,7 +1100,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: -8881583259050982714, guid: e01b487122d01a14a838c0863f63116b, type: 3}
     naturalHeightM: 3.3
-    naturalRadiusM: 1.2567319
+    naturalRadiusM: 1.2567276
     naturalMinY: 0
   - domain: 2
     key: SkyshipWreck_Att2
@@ -928,9 +1108,9 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 6033973983301374326, guid: 4eb4610559a46534aabe6f14b656b204, type: 3}
-    naturalHeightM: 3.645
-    naturalRadiusM: 0.91923875
-    naturalMinY: 0.004999995
+    naturalHeightM: 3.6449876
+    naturalRadiusM: 0.9192043
+    naturalMinY: 0.0050126314
   - domain: 2
     key: OutpostArch_Core
     regionHint: any
@@ -947,7 +1127,7 @@ MonoBehaviour:
     lodLevel: 1
     prefab: {fileID: 8771091787928289351, guid: d0ca457a369a4094ead235d0df741820, type: 3}
     naturalHeightM: 11.665961
-    naturalRadiusM: 7.9028873
+    naturalRadiusM: 7.902888
     naturalMinY: 0
   - domain: 2
     key: OutpostArch_Att0
@@ -956,7 +1136,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: -5313959941665066347, guid: 9c746a51fb085ae4f845c89050071b71, type: 3}
     naturalHeightM: 4.25
-    naturalRadiusM: 1.2678722
+    naturalRadiusM: 1.267843
     naturalMinY: 0
   - domain: 2
     key: OutpostArch_Att1
@@ -965,7 +1145,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: -4999717102025292516, guid: 1dd3f1e0c46e22147b5674d92d0389b6, type: 3}
     naturalHeightM: 2.8
-    naturalRadiusM: 1.031843
+    naturalRadiusM: 1.0318441
     naturalMinY: 0
   - domain: 2
     key: OutpostArch_Att2
@@ -974,7 +1154,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: -5044243621470460644, guid: 15665de70f1d7cc4d9da853e095f8b8a, type: 3}
     naturalHeightM: 2.5
-    naturalRadiusM: 1.2567319
+    naturalRadiusM: 1.2566913
     naturalMinY: 0
   - domain: 2
     key: VolcanicCrater_Core
@@ -982,8 +1162,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 501078869305936344, guid: 294f345c4ee9bbb4c8895e8da3e895b2, type: 3}
-    naturalHeightM: 11.344347
-    naturalRadiusM: 23.4366
+    naturalHeightM: 11.344414
+    naturalRadiusM: 23.436686
     naturalMinY: 0
   - domain: 2
     key: VolcanicCrater_Core
@@ -991,8 +1171,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 1
     prefab: {fileID: 8771091787928289351, guid: fb019d9aece67e1489708a96ce0eb5e7, type: 3}
-    naturalHeightM: 11.344347
-    naturalRadiusM: 23.247965
+    naturalHeightM: 11.344414
+    naturalRadiusM: 23.247862
     naturalMinY: 0
   - domain: 2
     key: VolcanicCrater_Att0
@@ -1001,7 +1181,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: -2968429217734860351, guid: 7966740cd8453274f98346736fe73ffb, type: 3}
     naturalHeightM: 5.25
-    naturalRadiusM: 2.0250664
+    naturalRadiusM: 2.0250702
     naturalMinY: 0
   - domain: 2
     key: VolcanicCrater_Att1
@@ -1010,7 +1190,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: -1339728669011495886, guid: d99eee1b45792de4ebbc917565694720, type: 3}
     naturalHeightM: 6.25
-    naturalRadiusM: 1.6535946
+    naturalRadiusM: 1.6534855
     naturalMinY: 0
   - domain: 2
     key: VolcanicCrater_Att2
@@ -1019,7 +1199,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: 3866310149764246533, guid: a379567c9ad62b940bfd9b229db9cb02, type: 3}
     naturalHeightM: 4.25
-    naturalRadiusM: 1.4551632
+    naturalRadiusM: 1.4552058
     naturalMinY: 0
   - domain: 2
     key: AbyssTrench_Core
@@ -1036,8 +1216,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 1
     prefab: {fileID: 8771091787928289351, guid: 39e293b2fca84a64eb9808785432cf6d, type: 3}
-    naturalHeightM: 7.521489
-    naturalRadiusM: 15.774904
+    naturalHeightM: 7.521328
+    naturalRadiusM: 15.775015
     naturalMinY: 0
   - domain: 2
     key: AbyssTrench_Att0
@@ -1046,7 +1226,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: 850795937785196209, guid: 4e8382f1fdf7c534ca6f2e0b8ba29d6f, type: 3}
     naturalHeightM: 3.2223911
-    naturalRadiusM: 1.4551632
+    naturalRadiusM: 1.455145
     naturalMinY: 0
   - domain: 2
     key: AbyssTrench_Att1
@@ -1055,7 +1235,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: -8666134231217836696, guid: 295eab10f9facf44e81aef5c24a3bf44, type: 3}
     naturalHeightM: 4.37
-    naturalRadiusM: 1.1469089
+    naturalRadiusM: 1.1469017
     naturalMinY: 0
   - domain: 2
     key: AbyssTrench_Att2
@@ -1064,7 +1244,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: -7806040690087415092, guid: 5fc7f7fcbaf77ba42a54d3558c7b4e25, type: 3}
     naturalHeightM: 3.1999998
-    naturalRadiusM: 1.2567319
+    naturalRadiusM: 1.2567258
     naturalMinY: 0
   - domain: 2
     key: EraOrnament
@@ -1072,9 +1252,9 @@ MonoBehaviour:
     eraHint: MythicDawn/Primal/Ancient
     lodLevel: 0
     prefab: {fileID: 7726028120387184413, guid: c89ec6710c5b2ad4f8016728ae8f7355, type: 3}
-    naturalHeightM: 6
-    naturalRadiusM: 2.7260594
-    naturalMinY: -1.4
+    naturalHeightM: 6.000061
+    naturalRadiusM: 2.7260506
+    naturalMinY: -1.400061
   - domain: 2
     key: EraOrnament
     regionHint: any
@@ -1082,7 +1262,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: -6690963724276120079, guid: 974753f30cacd8a468f7b4af52693c2d, type: 3}
     naturalHeightM: 2.6
-    naturalRadiusM: 1.7938507
+    naturalRadiusM: 1.7938579
     naturalMinY: 0
   - domain: 2
     key: EraOrnament
@@ -1090,18 +1270,18 @@ MonoBehaviour:
     eraHint: BronzeHeroic/Agrarian
     lodLevel: 0
     prefab: {fileID: 7176845129338503964, guid: e43925b0be0375a45af8c995b661f294, type: 3}
-    naturalHeightM: 4.0968003
-    naturalRadiusM: 2.2120013
-    naturalMinY: -0.54840016
+    naturalHeightM: 4.0967903
+    naturalRadiusM: 2.21198
+    naturalMinY: -0.54839015
   - domain: 2
     key: EraOrnament
     regionHint: any
     eraHint: ClassicalEmpire/Agrarian
     lodLevel: 0
     prefab: {fileID: 3611955724900681284, guid: a30b2150fcddc30448fb7ebb525efe76, type: 3}
-    naturalHeightM: 2.275
-    naturalRadiusM: 2.0983624
-    naturalMinY: 0.024999976
+    naturalHeightM: 2.275011
+    naturalRadiusM: 2.0983562
+    naturalMinY: 0.024988532
   - domain: 2
     key: EraOrnament
     regionHint: any
@@ -1109,7 +1289,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: -9131906013152451482, guid: dbcc36183294d6a45b3e2820433a5c4e, type: 3}
     naturalHeightM: 3.55
-    naturalRadiusM: 1.5960968
+    naturalRadiusM: 1.5960838
     naturalMinY: 0
   - domain: 2
     key: EraOrnament
@@ -1117,8 +1297,8 @@ MonoBehaviour:
     eraHint: AgeOfSail/Mercantile
     lodLevel: 0
     prefab: {fileID: 6871959956203589449, guid: 47c8cae0b539af441a8ff96523ad45e0, type: 3}
-    naturalHeightM: 3.45
-    naturalRadiusM: 2.1496046
+    naturalHeightM: 3.4499998
+    naturalRadiusM: 2.1495337
     naturalMinY: 0
   - domain: 2
     key: EraOrnament
@@ -1126,18 +1306,18 @@ MonoBehaviour:
     eraHint: AetherSteam/Steampunk
     lodLevel: 0
     prefab: {fileID: -6543617431592323197, guid: b0c814ae5dee5774aabcc3f66449513a, type: 3}
-    naturalHeightM: 4.25
-    naturalRadiusM: 2.1721246
-    naturalMinY: -0.725
+    naturalHeightM: 4.2499666
+    naturalRadiusM: 2.1721077
+    naturalMinY: -0.7249665
   - domain: 2
     key: EraOrnament
     regionHint: any
     eraHint: DieselIron/Industrial
     lodLevel: 0
     prefab: {fileID: -5674881475486930938, guid: 0dacc5f9d97bc1d4399014d73fa1eb59, type: 3}
-    naturalHeightM: 2.8049998
-    naturalRadiusM: 1.4852945
-    naturalMinY: -0.004999995
+    naturalHeightM: 2.8050418
+    naturalRadiusM: 1.4852839
+    naturalMinY: -0.0050415993
   - domain: 2
     key: EraOrnament
     regionHint: any
@@ -1145,7 +1325,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: -688313423729718667, guid: acc15f096a8d4bf41b1b4049b09c04bb, type: 3}
     naturalHeightM: 2.5
-    naturalRadiusM: 1.7121367
+    naturalRadiusM: 1.7121387
     naturalMinY: 0
   - domain: 2
     key: EraOrnament
@@ -1153,9 +1333,9 @@ MonoBehaviour:
     eraHint: CrystalCyber/Future
     lodLevel: 0
     prefab: {fileID: 3466846233031967644, guid: 9be647c4c6eabd7439ca206ad782916b, type: 3}
-    naturalHeightM: 3.3
-    naturalRadiusM: 2.2471678
-    naturalMinY: 0.049999952
+    naturalHeightM: 3.300006
+    naturalRadiusM: 2.2471504
+    naturalMinY: 0.049993873
   - domain: 2
     key: EraOrnament
     regionHint: any
@@ -1163,7 +1343,7 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: 8996228376840769164, guid: cb4ba6b553c43f04087015f4e0f8687e, type: 3}
     naturalHeightM: 2.65
-    naturalRadiusM: 2.2772548
+    naturalRadiusM: 2.2772663
     naturalMinY: 0
   - domain: 2
     key: EraOrnament
@@ -1171,8 +1351,8 @@ MonoBehaviour:
     eraHint: NearOrbit/Future
     lodLevel: 0
     prefab: {fileID: 463516428307794371, guid: 83172b5143f6b3048bf382334d4e636c, type: 3}
-    naturalHeightM: 2.7000003
-    naturalRadiusM: 1.9929872
+    naturalHeightM: 2.7
+    naturalRadiusM: 1.9929744
     naturalMinY: 0
   - domain: 2
     key: EraOrnament
@@ -1180,18 +1360,18 @@ MonoBehaviour:
     eraHint: SpaceOpera/Future
     lodLevel: 0
     prefab: {fileID: 354128929840938445, guid: 612d20c60c49d97449ef3638e0bba1ba, type: 3}
-    naturalHeightM: 2.616054
-    naturalRadiusM: 3.2585046
-    naturalMinY: 0.59197295
+    naturalHeightM: 2.616098
+    naturalRadiusM: 3.2585194
+    naturalMinY: 0.59192884
   - domain: 2
     key: EraOrnament
     regionHint: any
     eraHint: VoidAscension/Future
     lodLevel: 0
     prefab: {fileID: -8303385855693981107, guid: d1cefaffa21fcca4e8ebd308663fcab5, type: 3}
-    naturalHeightM: 3.6030898
-    naturalRadiusM: 3.3547578
-    naturalMinY: 0.298455
+    naturalHeightM: 3.6030383
+    naturalRadiusM: 3.354775
+    naturalMinY: 0.29850674
   - domain: 2
     key: EraOrnament
     regionHint: any
@@ -1199,7 +1379,4084 @@ MonoBehaviour:
     lodLevel: 0
     prefab: {fileID: -273162010720989686, guid: b117e661cba3eb44baa1349e3da730f8, type: 3}
     naturalHeightM: 2.55
-    naturalRadiusM: 1.6978575
+    naturalRadiusM: 1.6978643
+    naturalMinY: 0
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: b58230d1376d9a449a544dfd55d5bca3, type: 3}
+    naturalHeightM: 10.765999
+    naturalRadiusM: 5.2190237
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: c1497294beae8f14a9570df0a340bde7, type: 3}
+    naturalHeightM: 10.765999
+    naturalRadiusM: 5.1756215
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: 9e09f246aba470543b479be1ccce8b33, type: 3}
+    naturalHeightM: 9.311
+    naturalRadiusM: 5.147876
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: b397aa169b3faf448937e905f998b0d8, type: 3}
+    naturalHeightM: 9.293001
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: 084c7617ced4f1645871c480cebc48b6, type: 3}
+    naturalHeightM: 6.2904997
+    naturalRadiusM: 7.478842
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: b5a2dea664972134495c66ab3e34b28d, type: 3}
+    naturalHeightM: 6.283
+    naturalRadiusM: 7.158061
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: 00bc1934d5da18342ad3c59598d0d787, type: 3}
+    naturalHeightM: 6.5059996
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: accbb496b39395f4f89ef202aa3820a9, type: 3}
+    naturalHeightM: 6.489
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: 094eb53b7d62f664bad08d7c7ae2fede, type: 3}
+    naturalHeightM: 7.6295
+    naturalRadiusM: 7.7184515
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: 350aba5f17e5e814a892b40a1db38034, type: 3}
+    naturalHeightM: 7.622
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: 20fa2d7b52730f24d866a2edcdd37e9f, type: 3}
+    naturalHeightM: 7.2679996
+    naturalRadiusM: 10.554317
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: a2c776975ed044c49b22ac25d1ebafd1, type: 3}
+    naturalHeightM: 7.2559996
+    naturalRadiusM: 9.234418
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: 4ddeed0fa1f2baa4db24a318441f946b, type: 3}
+    naturalHeightM: 4.8279996
+    naturalRadiusM: 6.720495
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: eb2840108c8887c4eb21f7a1acc93302, type: 3}
+    naturalHeightM: 4.819
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: 6ac5f570878bba8458bb24a24f9e01d1, type: 3}
+    naturalHeightM: 4.869499
+    naturalRadiusM: 5.118834
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: abdbbd5bb3e07944b87afcef731b69c1, type: 3}
+    naturalHeightM: 4.8609996
+    naturalRadiusM: 5.1589336
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: 1a2f0654c662bf4438bf43b7f1541a6e, type: 3}
+    naturalHeightM: 7.8584995
+    naturalRadiusM: 6.50345
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: cc009abb6cc5a8642957e61f34d3b851, type: 3}
+    naturalHeightM: 7.858
+    naturalRadiusM: 6.4481244
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: b2840b82c76dac848b8ea9b9cb21ed96, type: 3}
+    naturalHeightM: 11.273499
+    naturalRadiusM: 8.316622
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: f2c062b2affdeb84eae3bc14fadff26d, type: 3}
+    naturalHeightM: 11.273998
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: b18fe5f458cd04f47ae8ca99464efcd1, type: 3}
+    naturalHeightM: 12.247
+    naturalRadiusM: 4.3418226
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: b61b800e36d48304ea5f82ce43e9b872, type: 3}
+    naturalHeightM: 12.237999
+    naturalRadiusM: 4.341624
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: b91e0a2f2d54c0c49a5a09998ee3bbb5, type: 3}
+    naturalHeightM: 9.323999
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: MythicDawn/Primal/Ancient
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: 7fa755b1b448dcd448952e955bb8de3e, type: 3}
+    naturalHeightM: 9.3185
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: 26603aeb154c9564093a53651149e4ce, type: 3}
+    naturalHeightM: 16.074999
+    naturalRadiusM: 5.357236
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: 8b54fdf35bd31be46aa8683eb5cf4aa8, type: 3}
+    naturalHeightM: 16.074999
+    naturalRadiusM: 5.473301
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: 51e0fdd28845c1645836c20d6faaf1fe, type: 3}
+    naturalHeightM: 11.913999
+    naturalRadiusM: 5.147876
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: ee470a3585bfda24581148975d4d4ce3, type: 3}
+    naturalHeightM: 11.913999
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: aafd06b7c6365f64889e0c614687ef07, type: 3}
+    naturalHeightM: 7.0264997
+    naturalRadiusM: 7.478842
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: 6b2bc8ff534111743ba5f50d0988eb4b, type: 3}
+    naturalHeightM: 6.933999
+    naturalRadiusM: 7.158061
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: 109ac9ab1585f8744921918340da4d0e, type: 3}
+    naturalHeightM: 7.8085
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: 12d3f60765b5d2b49855c9895067f4df, type: 3}
+    naturalHeightM: 7.8089995
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: 1e7d5dc4a47b5fa49a79205b2b042e5a, type: 3}
+    naturalHeightM: 10.553999
+    naturalRadiusM: 7.7184515
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: fe399a49ed96f95439fc480770099354, type: 3}
+    naturalHeightM: 10.364999
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: 76cd212bdd75bc24fb3a030d70084415, type: 3}
+    naturalHeightM: 10.499001
+    naturalRadiusM: 10.554318
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: 74d42160528595e4aab3bcca8d2493ae, type: 3}
+    naturalHeightM: 10.312999
+    naturalRadiusM: 9.234419
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: 31c753f4a075bbb4db6e3c35c9dc08dc, type: 3}
+    naturalHeightM: 6.5554996
+    naturalRadiusM: 6.72116
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: 17b36961a4e838f4ba4e3b76abcef262, type: 3}
+    naturalHeightM: 6.5559993
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: 51ad731ac92d82b45a633a0ed4cbfb93, type: 3}
+    naturalHeightM: 6.666999
+    naturalRadiusM: 5.118834
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: 0e9e4643fefd69344b6bad32ece2bea2, type: 3}
+    naturalHeightM: 6.5859995
+    naturalRadiusM: 5.1589336
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: d28814fe413bfd54d947fb5f96640e92, type: 3}
+    naturalHeightM: 7.2840004
+    naturalRadiusM: 6.5034494
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: ed5cd672b1acce546ac4decf7cbc211e, type: 3}
+    naturalHeightM: 7.2840004
+    naturalRadiusM: 6.4481244
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: 49021a69ba1c58b4381164a89ffffb34, type: 3}
+    naturalHeightM: 14.902999
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: 805ab97b4efe78345a74edf79f9912d1, type: 3}
+    naturalHeightM: 14.902999
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: aa19cde86cd2b984c96070d7859e52cd, type: 3}
+    naturalHeightM: 16.363998
+    naturalRadiusM: 4.3420854
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: 0b961b31037e9494a80b6bfa0fda594b, type: 3}
+    naturalHeightM: 16.217
+    naturalRadiusM: 4.341624
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: 2e667b5ce7ca20c4186b39273ee6b4b8, type: 3}
+    naturalHeightM: 11.410998
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: StoneTotem/Primal
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: 29fb8f1aef69b3b4eb50bf2b1cfe8de6, type: 3}
+    naturalHeightM: 11.224498
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: c065c321e363339408ab52e9458acaa7, type: 3}
+    naturalHeightM: 16.008999
+    naturalRadiusM: 5.2190237
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: 8f7bd9a3da0d5f542adb6fcd5a1cd679, type: 3}
+    naturalHeightM: 16.008999
+    naturalRadiusM: 5.164875
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: dc1899237ae6f514e885e5dd1df44ba5, type: 3}
+    naturalHeightM: 10.4
+    naturalRadiusM: 5.147876
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: eba1a6ef1f821a447ad0fe3945f24598, type: 3}
+    naturalHeightM: 10.4
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: 515b3ec420d57d5449e4319c57815b9c, type: 3}
+    naturalHeightM: 6.904
+    naturalRadiusM: 7.478842
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: 374ebf58c19581f499919eda1afa47a8, type: 3}
+    naturalHeightM: 6.891
+    naturalRadiusM: 7.158061
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: b7d140886817a87469cedcdf4925d2ad, type: 3}
+    naturalHeightM: 6.898
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: 7772fe39611816b41b2409f6f80a058f, type: 3}
+    naturalHeightM: 6.898
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: 118a356772616594aacd5801e3046616, type: 3}
+    naturalHeightM: 8.845999
+    naturalRadiusM: 7.7184515
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: 00d239e683de8994f888508583af4e53, type: 3}
+    naturalHeightM: 8.838999
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: ec6be9bb19f7933469bcd24846516c6d, type: 3}
+    naturalHeightM: 8.2109995
+    naturalRadiusM: 10.554319
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: 93f1d76b13584804e9994aa4288e25a7, type: 3}
+    naturalHeightM: 8.2109995
+    naturalRadiusM: 9.234419
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: 202d7e7030e5424488a5ea4536c98395, type: 3}
+    naturalHeightM: 5.4769993
+    naturalRadiusM: 6.720495
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: 5feab8ebc49ffd1408cc1fd7956c0f54, type: 3}
+    naturalHeightM: 5.4769993
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: 7278f85614066364ba054fe73d0daa70, type: 3}
+    naturalHeightM: 5.7584996
+    naturalRadiusM: 5.1948633
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: da88f2064ba8c234e826a6c0b41367cd, type: 3}
+    naturalHeightM: 5.7589993
+    naturalRadiusM: 5.1890326
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: 75cd55bb1e6db674caab3b3019140901, type: 3}
+    naturalHeightM: 6.9055004
+    naturalRadiusM: 6.50345
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: d415f62672a1cbd4990135ecdf4868e1, type: 3}
+    naturalHeightM: 6.9049997
+    naturalRadiusM: 6.4481244
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: 00c4a711f0f6f7d4abd00e4981b04ab6, type: 3}
+    naturalHeightM: 13.249499
+    naturalRadiusM: 8.316622
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: 1a47d6c52b9b04b43a6147d1a30496d3, type: 3}
+    naturalHeightM: 13.248999
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: 817dfcb548ade2e468be4387f1f2f2d7, type: 3}
+    naturalHeightM: 15.109999
+    naturalRadiusM: 4.3418226
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: f8282e8d61dce8e45abb6806549f7f68, type: 3}
+    naturalHeightM: 15.109999
+    naturalRadiusM: 4.341624
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: 9fb16f0bd317f4b4b8c2d7143af4a46e, type: 3}
+    naturalHeightM: 10.081
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: BronzeHeroic/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: 646a6c4ac4c917a4d97cb5bd08b60a17, type: 3}
+    naturalHeightM: 10.074243
+    naturalRadiusM: 5.374468
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: 93350e3ba5889474dac945b01032a18c, type: 3}
+    naturalHeightM: 16.427998
+    naturalRadiusM: 5.0884185
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: 57dd0a8e021d06d4eab6e9c6b80bd1b6, type: 3}
+    naturalHeightM: 16.427998
+    naturalRadiusM: 5.2981005
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: b18a4bd65ca5a094cae31095141a3181, type: 3}
+    naturalHeightM: 11.019999
+    naturalRadiusM: 5.147876
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: e55f545bc39537e47843be7c6112fed3, type: 3}
+    naturalHeightM: 11.019999
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: 304d055dc48e93e4cb933f7b8e624c96, type: 3}
+    naturalHeightM: 6.1679993
+    naturalRadiusM: 7.478842
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: 985b0261d33376749927bc42476e73d1, type: 3}
+    naturalHeightM: 5.958
+    naturalRadiusM: 7.158061
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: a22963da59e2d414da60466017c3af04, type: 3}
+    naturalHeightM: 7.321
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: e3d2efd3b59c5de479a6020f7362dadf, type: 3}
+    naturalHeightM: 7.321
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: 351c3cb3f1a169f41b818a0b6a7e3d6f, type: 3}
+    naturalHeightM: 8.8685
+    naturalRadiusM: 7.7184515
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: 2dbcecff44cd48d4888a5f2d00443f17, type: 3}
+    naturalHeightM: 8.504999
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: e6837b09afcd4a4419c4b5203fe6e0c0, type: 3}
+    naturalHeightM: 7.583
+    naturalRadiusM: 10.554318
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: c047670e95bbf0d41a7eb8050fe7d51a, type: 3}
+    naturalHeightM: 7.0839996
+    naturalRadiusM: 9.234419
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: 763f7ba5889b533448f298949fae15d0, type: 3}
+    naturalHeightM: 5.8729997
+    naturalRadiusM: 6.720495
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: 8ca288f1fd6e4b649a4ba799364e22bd, type: 3}
+    naturalHeightM: 5.8729997
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: c81f29ae4b43d7643828ddc2b3e3c93c, type: 3}
+    naturalHeightM: 5.6454997
+    naturalRadiusM: 5.118834
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: 271811c6fbb33754e931d08c12cfd782, type: 3}
+    naturalHeightM: 5.602
+    naturalRadiusM: 5.1890326
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: 70529617a12e349469e68898456b5aff, type: 3}
+    naturalHeightM: 7.0204997
+    naturalRadiusM: 6.50345
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: 101594f9eb6789343b9deffd351b202f, type: 3}
+    naturalHeightM: 7.021
+    naturalRadiusM: 6.4481244
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: 0ed98ba33532a31409d98549749bf384, type: 3}
+    naturalHeightM: 13.744499
+    naturalRadiusM: 8.316622
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: ac867cbfdfd7b3749a79f71399b623fb, type: 3}
+    naturalHeightM: 13.7439995
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: 1a04902b153d8ee499d31e641dae0996, type: 3}
+    naturalHeightM: 15.152999
+    naturalRadiusM: 4.3420854
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: 354bf6e275f44754ab1d6c56a7c759fe, type: 3}
+    naturalHeightM: 14.681998
+    naturalRadiusM: 4.341624
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: 7c0eb6c0b0bebc244bb440c2d882ec2a, type: 3}
+    naturalHeightM: 9.949241
+    naturalRadiusM: 5.3743687
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: ClassicalEmpire/Agrarian/Medieval
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: 444d55ca7382f8c4dab4107bfdd8d866, type: 3}
+    naturalHeightM: 9.615455
+    naturalRadiusM: 5.3743687
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: 8c8a62c4d019250429426662f5135bb8, type: 3}
+    naturalHeightM: 18.934
+    naturalRadiusM: 5.2594857
+    naturalMinY: -0.29999924
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: 02b2d115f5c7ecb4abe20cc6a20fad45, type: 3}
+    naturalHeightM: 18.934
+    naturalRadiusM: 5.164875
+    naturalMinY: -0.29999924
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: aaaf7d01d23ddbc488fb76419ae215f2, type: 3}
+    naturalHeightM: 13.861998
+    naturalRadiusM: 5.147876
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: a429d8425ea67fd4282552a111e4e04a, type: 3}
+    naturalHeightM: 13.861998
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: f0d4e42c37948e04db8b16f01fd2e38a, type: 3}
+    naturalHeightM: 8.858998
+    naturalRadiusM: 7.478842
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: 6c3cb0214d47de145a6cc758007e2323, type: 3}
+    naturalHeightM: 8.674
+    naturalRadiusM: 7.158061
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: 1fb4943410e2c90439e15f1bc3b66ce2, type: 3}
+    naturalHeightM: 9.251
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: ba574964954ed2b4eaad102eb5205217, type: 3}
+    naturalHeightM: 9.251
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: 3e12afaca80090c4a9f99df24ed938c4, type: 3}
+    naturalHeightM: 11.6785
+    naturalRadiusM: 7.7184515
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: da6794bf45ad1a24987e259085514277, type: 3}
+    naturalHeightM: 11.415
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: 1be8c1393f306ce4f9540c71bc482977, type: 3}
+    naturalHeightM: 13.298999
+    naturalRadiusM: 10.554317
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: c7cc0409f457e9044bcbdf89b90907fb, type: 3}
+    naturalHeightM: 13.29
+    naturalRadiusM: 9.234419
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: dcc559579d32ee24487bb4b6cdf90cc2, type: 3}
+    naturalHeightM: 7.742999
+    naturalRadiusM: 6.720495
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: 016313dd3ebfe3f4b84fbe4291a1b1ef, type: 3}
+    naturalHeightM: 7.742999
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: f813915fa8a4e7245b9bfe8045ad6f64, type: 3}
+    naturalHeightM: 7.626999
+    naturalRadiusM: 5.118834
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: 66e190f655abb2849a5777a230cba87a, type: 3}
+    naturalHeightM: 7.495999
+    naturalRadiusM: 5.1589336
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: 29f7976b16ab2224aac1794131ee6080, type: 3}
+    naturalHeightM: 9.489999
+    naturalRadiusM: 6.5034494
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: d9c9cc7674133c34080958a5136303b6, type: 3}
+    naturalHeightM: 9.489999
+    naturalRadiusM: 6.4481244
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: 980646ab0b8b3a1448c78b3cb68fce11, type: 3}
+    naturalHeightM: 16.022
+    naturalRadiusM: 8.316622
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: 74570f24c68929a4882f35c90495dbe5, type: 3}
+    naturalHeightM: 16.022
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: 59278e3786df7eb4e838005e1e5a77e5, type: 3}
+    naturalHeightM: 17.279
+    naturalRadiusM: 4.3418226
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: f19c14bc62faac94599b92e6384c5dce, type: 3}
+    naturalHeightM: 16.974003
+    naturalRadiusM: 4.341624
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: 4adaba953947525478a4a89c26a25f85, type: 3}
+    naturalHeightM: 12.212731
+    naturalRadiusM: 5.3743687
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: MedievalHighFantasy/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: d1755b7535a6719458d44154cd70e448, type: 3}
+    naturalHeightM: 11.95147
+    naturalRadiusM: 5.3743687
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: 099c9ccd0af487a4a985733fb8ef7914, type: 3}
+    naturalHeightM: 15.958998
+    naturalRadiusM: 5.2400584
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: 8ff4c60d36eb0d941a896912eb983faa, type: 3}
+    naturalHeightM: 15.958998
+    naturalRadiusM: 5.164875
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: 686bad90e72b5ae4b9d65a6a7ada542b, type: 3}
+    naturalHeightM: 11.823
+    naturalRadiusM: 5.147876
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: dc3b8fb0b86b1104e8ee4085b792d770, type: 3}
+    naturalHeightM: 11.823
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: c55370df37cf75f419f0a741fc13e577, type: 3}
+    naturalHeightM: 7.179
+    naturalRadiusM: 7.478842
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: aa83d20bcdddf3d4fa1e46c387888c3b, type: 3}
+    naturalHeightM: 7.032999
+    naturalRadiusM: 7.158061
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: a0f018266e32c0b43bc4e7f1c8c7398c, type: 3}
+    naturalHeightM: 8.072
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: 7b0f4b8ec5a791346bacaefcc0e41432, type: 3}
+    naturalHeightM: 8.072
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: 5be4cd0e382bafe40a0d9ffe997a6ec8, type: 3}
+    naturalHeightM: 10.078
+    naturalRadiusM: 7.7184515
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: 34cc9914ccc23f44f8e2d2d0f687f9b9, type: 3}
+    naturalHeightM: 9.9
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: 7f7d5635a44d2ff41883d440ab4b4fa1, type: 3}
+    naturalHeightM: 10.933
+    naturalRadiusM: 10.55432
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: 6ba068e1693c7404fa5be8d7c73f9499, type: 3}
+    naturalHeightM: 10.924999
+    naturalRadiusM: 9.23442
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: aa814131cd8805746b96d4be697e126d, type: 3}
+    naturalHeightM: 6.2379994
+    naturalRadiusM: 6.720495
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: a7ae6a74ff798df4ea59ce73dd504f8f, type: 3}
+    naturalHeightM: 6.2379994
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: deca4a15ef39040478dc87a130ca3917, type: 3}
+    naturalHeightM: 6.490999
+    naturalRadiusM: 5.118834
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: 3272848e3b60a304081677cd642e352b, type: 3}
+    naturalHeightM: 6.391
+    naturalRadiusM: 5.1589336
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: d652d7998489b714688769ce464805ee, type: 3}
+    naturalHeightM: 8.171
+    naturalRadiusM: 6.5034494
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: 2ad910a49630103488fea389d9f9a9d6, type: 3}
+    naturalHeightM: 8.171
+    naturalRadiusM: 6.4481254
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: b0e304fae666a9544bc44e9a25376c9e, type: 3}
+    naturalHeightM: 13.673499
+    naturalRadiusM: 8.316622
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: e3045cb5a61af9a479dc64884d2d7132, type: 3}
+    naturalHeightM: 13.672999
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: 7c95c775e2de8a7439a219e937b5adf2, type: 3}
+    naturalHeightM: 16.285
+    naturalRadiusM: 4.3418226
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: f7b6b6871d6ee8445b3cf4a3c3cf0b2c, type: 3}
+    naturalHeightM: 16.145998
+    naturalRadiusM: 4.341624
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: 05466783ce77b854eb3a3f2aa616fca5, type: 3}
+    naturalHeightM: 10.995889
+    naturalRadiusM: 5.3743687
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: AgeOfSail/Mercantile/Medieval
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: a187816bb21fad9419c2eb6b41fc586f, type: 3}
+    naturalHeightM: 10.836411
+    naturalRadiusM: 5.3743687
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: 6d34554307883ec44bf40042c9002dd5, type: 3}
+    naturalHeightM: 12.933999
+    naturalRadiusM: 5.087583
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: e1d33838cd0214c4e8bcee91e95db034, type: 3}
+    naturalHeightM: 12.933999
+    naturalRadiusM: 5.214854
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: 5f94a0f9706138d42a27f6f7d82d6008, type: 3}
+    naturalHeightM: 9.854
+    naturalRadiusM: 5.147876
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: 7297e15541db7fe47b82a71717a716a1, type: 3}
+    naturalHeightM: 9.854
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: f6f1fc7a34e64034296e023c28d3756a, type: 3}
+    naturalHeightM: 6.0169992
+    naturalRadiusM: 7.478842
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: 7c294e4f6c7d12a4aaa6a363a1f70eb6, type: 3}
+    naturalHeightM: 6.0169992
+    naturalRadiusM: 7.158061
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: c3c2859ea2412a84ba6c6a3117140b36, type: 3}
+    naturalHeightM: 6.708
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: 0564b01fb081b6c498e1b7eec7ea3dd7, type: 3}
+    naturalHeightM: 6.708
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: 4aae081cb28e8d749bc26d1eb61dc0eb, type: 3}
+    naturalHeightM: 8.489
+    naturalRadiusM: 7.7184515
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: 9d4f2eaf50f28554da8b34ea1b2387f1, type: 3}
+    naturalHeightM: 8.428
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: 7346eb95f6fb2264592ea7bf75aff53a, type: 3}
+    naturalHeightM: 7.9549994
+    naturalRadiusM: 10.554319
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: d65467925869a65479d1fa7304203d93, type: 3}
+    naturalHeightM: 7.6899996
+    naturalRadiusM: 9.234419
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: 0d654f7aa164cde4bbbb094c1c098c8a, type: 3}
+    naturalHeightM: 5.024999
+    naturalRadiusM: 6.720495
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: ff0bffabb5a54954589567437ca142c2, type: 3}
+    naturalHeightM: 5.024999
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: f73acdc3f8fc7d749a406de024dfbb68, type: 3}
+    naturalHeightM: 5.284499
+    naturalRadiusM: 5.118834
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: 933a66f7a818da644b06beffaf80f534, type: 3}
+    naturalHeightM: 5.2759995
+    naturalRadiusM: 5.1589336
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: 8784f4dd7be802b4694855a4dd2d0aa9, type: 3}
+    naturalHeightM: 7.3805
+    naturalRadiusM: 6.50345
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: 9a04f39150a1f79478bf61a1d2cc9a4c, type: 3}
+    naturalHeightM: 7.38
+    naturalRadiusM: 6.4481244
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: c2f612f6ba355f34cbf124ac266fef89, type: 3}
+    naturalHeightM: 12.2125
+    naturalRadiusM: 8.316622
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: 77d3ea2ab63edeb498388731cc902e0f, type: 3}
+    naturalHeightM: 12.211999
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: c95f9a59d6c33c847a501cf13f01d089, type: 3}
+    naturalHeightM: 14.155001
+    naturalRadiusM: 4.3418226
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: 9e978e887c6202849804186e70ca8b00, type: 3}
+    naturalHeightM: 13.954999
+    naturalRadiusM: 4.341624
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: 931076e748c9c4f419f672b11198dc0c, type: 3}
+    naturalHeightM: 9.884868
+    naturalRadiusM: 5.3743687
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: AetherSteam/Steampunk
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: 9e1d7f9ded4357f4a887e385d785ebd2, type: 3}
+    naturalHeightM: 9.8289
+    naturalRadiusM: 5.3743687
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: 9e3f5164dd8e8204caefb197c87c55c6, type: 3}
+    naturalHeightM: 11.089998
+    naturalRadiusM: 5.0892544
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: e0e0071a19742ec44ae124692a3c0cb8, type: 3}
+    naturalHeightM: 11.089998
+    naturalRadiusM: 5.150245
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: 53a98cce53b82c445a315fd003a39dfa, type: 3}
+    naturalHeightM: 9.273001
+    naturalRadiusM: 5.1482425
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: a3a715639bd6bbf4ab928ba877e9d190, type: 3}
+    naturalHeightM: 9.273001
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: a4f5ff29e25d89145bce700b0aaec405, type: 3}
+    naturalHeightM: 6.7345
+    naturalRadiusM: 7.478842
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: 6c382997ee84ef04981e4656cac40c89, type: 3}
+    naturalHeightM: 6.7349997
+    naturalRadiusM: 7.158061
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: c92d4d2e3a60eeb43958dc02254fe4c6, type: 3}
+    naturalHeightM: 6.426
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: 20218980b95813949b9a3a7301c80c83, type: 3}
+    naturalHeightM: 6.426
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: 578c97a0281d9e74da3175398050848a, type: 3}
+    naturalHeightM: 8.101999
+    naturalRadiusM: 7.7189245
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: 63e60903c848cb34cbb9458b99c535c3, type: 3}
+    naturalHeightM: 8.101999
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: ba96de94627c21e46b6a290bfc8e2b30, type: 3}
+    naturalHeightM: 10.276999
+    naturalRadiusM: 10.554317
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: 8f12950580897a54e9928c842a7d43a6, type: 3}
+    naturalHeightM: 10.27
+    naturalRadiusM: 9.234418
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: 277772c9d68ef4542a281ff93ccd568d, type: 3}
+    naturalHeightM: 4.781999
+    naturalRadiusM: 6.720495
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: 5a7e28d4eaaacdd4cac2be441f4b5aa4, type: 3}
+    naturalHeightM: 4.781999
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: ee9a0477829265e499ddaa4dac1788e2, type: 3}
+    naturalHeightM: 5.107
+    naturalRadiusM: 5.127228
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: a50f2955212db8141b0b78a5c1166c69, type: 3}
+    naturalHeightM: 5.107
+    naturalRadiusM: 5.1589336
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: 31ac3f9962137174990d4c06d95ace26, type: 3}
+    naturalHeightM: 8.448999
+    naturalRadiusM: 6.5034494
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: 316f21e6e0244404994ed74a3d1d0a81, type: 3}
+    naturalHeightM: 8.448999
+    naturalRadiusM: 6.4481244
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: 77a509a68a88f2440ba5639498cd30cc, type: 3}
+    naturalHeightM: 14.438999
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: a21c7032749fc2c4195a17b0ed0b7cc0, type: 3}
+    naturalHeightM: 14.438999
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: 1e70be41391dbdd4faf25d0f1a009db6, type: 3}
+    naturalHeightM: 13.030499
+    naturalRadiusM: 4.3420854
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: ba24b30681c5c8248b30a21d649ff1af, type: 3}
+    naturalHeightM: 13.03
+    naturalRadiusM: 4.341624
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: 7a58ae9b5b9625e43823c46e010cfacb, type: 3}
+    naturalHeightM: 9.655999
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: DieselIron/Industrial
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: 873c974c738b7bf4984c8e5b4b638ff9, type: 3}
+    naturalHeightM: 9.655999
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: 53fcc720ef97cbc459f47c70254576e2, type: 3}
+    naturalHeightM: 17.017
+    naturalRadiusM: 5.357236
+    naturalMinY: -0.29999924
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: 008cae72b8587554d99ca03e3ea6d17c, type: 3}
+    naturalHeightM: 17.017
+    naturalRadiusM: 5.473301
+    naturalMinY: -0.29999924
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: 1a9fd423985b87b4ca236ea029df79f0, type: 3}
+    naturalHeightM: 12.414
+    naturalRadiusM: 5.147876
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: 28f0349d80d2c8844a50720c0607691e, type: 3}
+    naturalHeightM: 12.414
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: 4089d12b1a7902f4d910239dcdf4c875, type: 3}
+    naturalHeightM: 7.583499
+    naturalRadiusM: 7.478842
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: 2a687b75652a92444afeffbfd8c2f01c, type: 3}
+    naturalHeightM: 7.582999
+    naturalRadiusM: 7.158061
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: e04d1fc96b352a644ae69a9c3f7f48d1, type: 3}
+    naturalHeightM: 8.217
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: 7efda4b41f3008b48b6e36a043b59133, type: 3}
+    naturalHeightM: 8.217
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: b54dd7a513efa074da92384bb687436b, type: 3}
+    naturalHeightM: 10.861
+    naturalRadiusM: 7.7189245
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: 8785e6218bc386c40a3a0bb21608f61b, type: 3}
+    naturalHeightM: 10.861
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: 7a6d052fde786ae4286c4187fa23bac6, type: 3}
+    naturalHeightM: 11.199499
+    naturalRadiusM: 10.554317
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: d3ec91a9193ea8b4b9d664d2d2446927, type: 3}
+    naturalHeightM: 11.190999
+    naturalRadiusM: 9.234419
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: 55dd87187531b3148af056100a7449c3, type: 3}
+    naturalHeightM: 6.824499
+    naturalRadiusM: 6.72116
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: f29f8966706708c4ca65828e5e161abf, type: 3}
+    naturalHeightM: 6.824999
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: 464c62573ddc9e94e9f80664ad6a3e53, type: 3}
+    naturalHeightM: 6.9429994
+    naturalRadiusM: 5.118834
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: 87f4da4eb3412344d928821a57a2467a, type: 3}
+    naturalHeightM: 6.9429994
+    naturalRadiusM: 5.1589336
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: b0acc6825bbd0564b89eacc43ed25c26, type: 3}
+    naturalHeightM: 7.62
+    naturalRadiusM: 6.5034494
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: 8641216677da7d1429d33c70e55d4b85, type: 3}
+    naturalHeightM: 7.62
+    naturalRadiusM: 6.4481244
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: 317cd62daecedc94c8956f2d53266045, type: 3}
+    naturalHeightM: 15.049998
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: 9b47edc5b71d18741ab2acec58c29068, type: 3}
+    naturalHeightM: 15.049998
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: 30a56927c0546474ea2f51fa890f75f7, type: 3}
+    naturalHeightM: 16.541
+    naturalRadiusM: 4.3420854
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: 730329963faab274198aa72b3a82ae02, type: 3}
+    naturalHeightM: 16.541
+    naturalRadiusM: 4.341624
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: ed1aa791d000be840be7362ee384b7df, type: 3}
+    naturalHeightM: 11.574999
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: ElectricNeon/Industrial
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: 68771b3b32ed4b14880d9849ffebac2b, type: 3}
+    naturalHeightM: 11.574999
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: bc068fca44178b94bbd87ed39cf1b8d3, type: 3}
+    naturalHeightM: 15.416999
+    naturalRadiusM: 5.2190237
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: 34e982447576a5b4d850cf07efd32fee, type: 3}
+    naturalHeightM: 15.416999
+    naturalRadiusM: 5.164875
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: 8f667d645a0ecad45a9a10b5ff2d72c1, type: 3}
+    naturalHeightM: 13.310999
+    naturalRadiusM: 5.147876
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: a4bb3f9060e408b43aa04074eb130899, type: 3}
+    naturalHeightM: 13.310999
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: f99f30d08572ab34faf307501e681509, type: 3}
+    naturalHeightM: 8.5789995
+    naturalRadiusM: 7.478842
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: 555fa2c77cee7e74899ebca9998983f0, type: 3}
+    naturalHeightM: 8.446
+    naturalRadiusM: 7.158061
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: 384df8761ac0d6f42b8981ec031a2ebd, type: 3}
+    naturalHeightM: 8.840999
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: 381bf183d136e0144a97344ab51d6c5a, type: 3}
+    naturalHeightM: 8.840999
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: 0b82546646cd7a748aa8ad2888416047, type: 3}
+    naturalHeightM: 11.926998
+    naturalRadiusM: 7.7184515
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: 97c5b25ef530e334fbd64f5511492d6b, type: 3}
+    naturalHeightM: 11.789999
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: 1cb6976787c1952408776c5c473766a4, type: 3}
+    naturalHeightM: 10.266998
+    naturalRadiusM: 10.55432
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: adb55666ed016844d90169087d3de397, type: 3}
+    naturalHeightM: 10.243999
+    naturalRadiusM: 9.234419
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: 9a028b05df049da49a15b93c79f36167, type: 3}
+    naturalHeightM: 7.4094996
+    naturalRadiusM: 6.72116
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: bbbd97b7179f0ac459ad38b295628176, type: 3}
+    naturalHeightM: 7.41
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: 8fbf44faaca807d47a2a12ddbaf08d2b, type: 3}
+    naturalHeightM: 7.8264995
+    naturalRadiusM: 5.118834
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: d6e329b77b216b94a8af33e1209fac85, type: 3}
+    naturalHeightM: 7.7469993
+    naturalRadiusM: 5.1589336
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: 902d0df625ec63946af98b852c4a6915, type: 3}
+    naturalHeightM: 9.396
+    naturalRadiusM: 6.5034494
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: 6c2a45e0d5c7e7040bfcb914ba89bf9a, type: 3}
+    naturalHeightM: 9.396
+    naturalRadiusM: 6.4481244
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: e363bc8d75412d84aa17aa596ae80ad6, type: 3}
+    naturalHeightM: 15.719999
+    naturalRadiusM: 8.316622
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: a5f8972024518284abcb15e2ad8fdcc4, type: 3}
+    naturalHeightM: 15.719999
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: 3071a7554f65314498de14fa161f6c8b, type: 3}
+    naturalHeightM: 17.003998
+    naturalRadiusM: 4.3418226
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: cf21a15b6bc51034ea9aaaacd58bbe05, type: 3}
+    naturalHeightM: 16.947895
+    naturalRadiusM: 4.341113
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: f4d99a4ebbbfa894ab25a777a40baf94, type: 3}
+    naturalHeightM: 12.5085
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: CrystalCyber/Future
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: a9c90c5efaaee3842b74382849754543, type: 3}
+    naturalHeightM: 12.373498
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: 5b22a79b0e68f5d47ab7b68c058421c8, type: 3}
+    naturalHeightM: 16.211998
+    naturalRadiusM: 5.273376
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: e5fa440bab0facc43a3db815bc3083a1, type: 3}
+    naturalHeightM: 16.211998
+    naturalRadiusM: 5.150245
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: b74bb5e8d06dd6d45b348ad1a26e18a0, type: 3}
+    naturalHeightM: 10.049999
+    naturalRadiusM: 5.147876
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: 4aea88163535d5c46828b8c9b9338f17, type: 3}
+    naturalHeightM: 10.049999
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: ef47122aac61bb24abcf7aef92a6cf98, type: 3}
+    naturalHeightM: 6.171999
+    naturalRadiusM: 7.478842
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: 9f66c113a0d0a2041af2a2f7adba0acc, type: 3}
+    naturalHeightM: 6.1589994
+    naturalRadiusM: 7.158061
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: 09d3c8a028d06aa45a5f158650916190, type: 3}
+    naturalHeightM: 6.763
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: 51c8195c938fba44e84bb53c3e4bb4c9, type: 3}
+    naturalHeightM: 6.763
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: 11dcc1075897aea4399700bb0f725d39, type: 3}
+    naturalHeightM: 8.347
+    naturalRadiusM: 7.7189245
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: 2c3e4bb921cd9b14da761f7d559dae42, type: 3}
+    naturalHeightM: 8.347
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: 4ab32a7a16abc1d419f49c00bc39c9da, type: 3}
+    naturalHeightM: 6.4519997
+    naturalRadiusM: 10.554319
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: 809fb3eec257a9c41889ac776bf33f6e, type: 3}
+    naturalHeightM: 6.3774996
+    naturalRadiusM: 9.234419
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: e66f913a6534d9048b356c8f244e3078, type: 3}
+    naturalHeightM: 5.190999
+    naturalRadiusM: 6.720495
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: 559d3b9f45fdfc049b2f03d7bbb8945e, type: 3}
+    naturalHeightM: 5.190999
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: 0fac7ef66e3c2db4885ea85c7774a9b6, type: 3}
+    naturalHeightM: 5.7035003
+    naturalRadiusM: 5.1948633
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: 40b9f7afcaa1d214b91b8e829e7f7365, type: 3}
+    naturalHeightM: 5.703
+    naturalRadiusM: 5.1890326
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: 4bbf95ac1c1928b46a05c0ff2063b934, type: 3}
+    naturalHeightM: 6.757
+    naturalRadiusM: 6.50345
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: 7ca822ed9f153e0409c8126bdef4c5e3, type: 3}
+    naturalHeightM: 6.757
+    naturalRadiusM: 6.4481244
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: b396ea2bf9cf23c43bd37c7121130c16, type: 3}
+    naturalHeightM: 12.622998
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: a9b163f4cc0bf334a8a8681d0e653a46, type: 3}
+    naturalHeightM: 12.622998
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: 88003ca54eaf289499d0e7f355d1fc79, type: 3}
+    naturalHeightM: 13.219999
+    naturalRadiusM: 4.3418226
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: e28cbed652c8b4e45bfe3cdf552abaa3, type: 3}
+    naturalHeightM: 13.219999
+    naturalRadiusM: 4.341624
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: 40503f39dd16e644a8996c062a06c4c9, type: 3}
+    naturalHeightM: 9.677941
+    naturalRadiusM: 5.3743963
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: Solarpunk/Future
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: 7ad0fddb8e952264c87a758e3ad18d56, type: 3}
+    naturalHeightM: 9.677758
+    naturalRadiusM: 5.3743687
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: 9f3b2a04cffbb5643b957b59e45cda1f, type: 3}
+    naturalHeightM: 11.17
+    naturalRadiusM: 5.357236
+    naturalMinY: -0.2999997
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: aac3465166e054c4f95a1d12247066b3, type: 3}
+    naturalHeightM: 11.17
+    naturalRadiusM: 5.473301
+    naturalMinY: -0.2999997
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: a1a790030559755429f547cb96dbff66, type: 3}
+    naturalHeightM: 9.434
+    naturalRadiusM: 5.147876
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: bd4af21d3128de643814294dfd8e884d, type: 3}
+    naturalHeightM: 9.434
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: e2cd8a6f1475c164bb2cf4ef0851ef44, type: 3}
+    naturalHeightM: 5.0620003
+    naturalRadiusM: 7.4727798
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: f1736e7298ca0664bab43e9e0d09c1fc, type: 3}
+    naturalHeightM: 5.0620003
+    naturalRadiusM: 7.151312
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: 98d8d7626372ff941975b712d0f29a1b, type: 3}
+    naturalHeightM: 6.6
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: 04f87200a0621a342b5f7c9efe4fd6e6, type: 3}
+    naturalHeightM: 6.6
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: af1b37f1de37e334497af6bde8cea9a7, type: 3}
+    naturalHeightM: 7.6719995
+    naturalRadiusM: 7.7189245
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: 516d062dc4b0ffd4aa7c6691bfaf86c1, type: 3}
+    naturalHeightM: 7.6719995
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: d95ced5dccfa555489475b15962689d6, type: 3}
+    naturalHeightM: 6.1879997
+    naturalRadiusM: 10.55432
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: bbb6ce916b220204e8392f19e163a189, type: 3}
+    naturalHeightM: 5.7490005
+    naturalRadiusM: 10.472847
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: 49d77b879010f1d4db64911e6fa7683c, type: 3}
+    naturalHeightM: 4.876999
+    naturalRadiusM: 6.720495
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: a2e622101826e434f9bc9d42a1dcaba4, type: 3}
+    naturalHeightM: 4.877499
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: c5c5bc5b80e87a14a845e3b3be323b81, type: 3}
+    naturalHeightM: 5.0765
+    naturalRadiusM: 5.1416445
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: bd74dab35c8239840a658752bc7cb221, type: 3}
+    naturalHeightM: 5.0759997
+    naturalRadiusM: 5.1589336
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: 3a350c535c8070c46ab01e4d7aabfb02, type: 3}
+    naturalHeightM: 6.444
+    naturalRadiusM: 6.4837646
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: 9c0baf2ddf86ab34a856188a998ea89c, type: 3}
+    naturalHeightM: 6.444
+    naturalRadiusM: 6.4183393
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: 05eacd719f0c3b94091e59a0ea4f8be4, type: 3}
+    naturalHeightM: 11.440499
+    naturalRadiusM: 8.316622
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: 7cac7a18a88e0bb40a04663388731ecf, type: 3}
+    naturalHeightM: 11.440999
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: 938d508c5dada8e42afff826aab28a1c, type: 3}
+    naturalHeightM: 12.33
+    naturalRadiusM: 4.3418226
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: 4796c63f520c8c042ac888eb0f57e923, type: 3}
+    naturalHeightM: 12.33
+    naturalRadiusM: 4.341624
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: 7476df82bf7c5cb439469b5175a1a080, type: 3}
+    naturalHeightM: 9.332999
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: NearOrbit/Future
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: 8f1a155882dd7d34596e14a9efb906a6, type: 3}
+    naturalHeightM: 9.332999
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: 49d9cc2a9cf113d47a79c9ac8de39fea, type: 3}
+    naturalHeightM: 17.919003
+    naturalRadiusM: 5.4246078
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: a566e9a666ec5d641b8e15b2e84219ca, type: 3}
+    naturalHeightM: 17.919003
+    naturalRadiusM: 5.282543
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: 2abb2407ec7510d439ceb9a16b99ccae, type: 3}
+    naturalHeightM: 11.59
+    naturalRadiusM: 5.147876
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: 8e166a67dce6c6940b2925777340a112, type: 3}
+    naturalHeightM: 11.59
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: 45536adfecba91348b81f996eb5de4bb, type: 3}
+    naturalHeightM: 7.492
+    naturalRadiusM: 7.478842
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: 4320e92ef5f3ca748948eca8cfe0e656, type: 3}
+    naturalHeightM: 7.4919996
+    naturalRadiusM: 7.158061
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: 638e0e60a7c94e045be2ff72211eb9a0, type: 3}
+    naturalHeightM: 7.838
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: 738075f2d07c0134c81599d27d2987f6, type: 3}
+    naturalHeightM: 7.838
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: d5229114a90a60244a53562e2ec42769, type: 3}
+    naturalHeightM: 10.183999
+    naturalRadiusM: 7.7184515
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: 4fa52432cb61bac429574e51cb49f468, type: 3}
+    naturalHeightM: 10.183999
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: 0b781ec87ef20384384d9c52e409dc29, type: 3}
+    naturalHeightM: 8.077999
+    naturalRadiusM: 10.554319
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: 80ccc80f593267b4090261a36a32f80d, type: 3}
+    naturalHeightM: 8.077999
+    naturalRadiusM: 9.669905
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: a75f1e672ca98b64ebdf002b36ff38e0, type: 3}
+    naturalHeightM: 6.1419992
+    naturalRadiusM: 6.720495
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: 0916634d7b113544896a9245b0e94ac9, type: 3}
+    naturalHeightM: 6.1419992
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: cb9bad64eca7b8746b160349ede0a3be, type: 3}
+    naturalHeightM: 7.0269995
+    naturalRadiusM: 5.1948633
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: 227ed4cbae8f8014f8ce7622e7ef6897, type: 3}
+    naturalHeightM: 7.0269995
+    naturalRadiusM: 5.1890326
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: 08bc82df1a0abf441a43b616e3854041, type: 3}
+    naturalHeightM: 10.2109995
+    naturalRadiusM: 6.50345
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: 5f15d6a8912d5714783da1345cee3d42, type: 3}
+    naturalHeightM: 10.2109995
+    naturalRadiusM: 6.4481254
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: 843ce0c9c44681f419a6d016b00d99e0, type: 3}
+    naturalHeightM: 13.7439995
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: a79b6f83ea2dd484493dc3097b135ffa, type: 3}
+    naturalHeightM: 13.7439995
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: 3f26e32e0b967d24188a89dd0ea03c35, type: 3}
+    naturalHeightM: 15.348999
+    naturalRadiusM: 4.3418226
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: 8bfad4a044e36c64f85b2d16b2cbdb9a, type: 3}
+    naturalHeightM: 15.348999
+    naturalRadiusM: 4.341624
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: a9bfd58795a30424585ee1f36ae644c3, type: 3}
+    naturalHeightM: 11.096093
+    naturalRadiusM: 5.3743687
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: SpaceOpera/Future
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: b3e1fc3f7b7f73041b38f746c2413df5, type: 3}
+    naturalHeightM: 11.096093
+    naturalRadiusM: 5.3743687
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: 9904c907e7aad66438c75c5bda94dc45, type: 3}
+    naturalHeightM: 18.799
+    naturalRadiusM: 5.087583
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: 61676c792a178a34a940ffb9231ff292, type: 3}
+    naturalHeightM: 18.799
+    naturalRadiusM: 5.150245
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: f87e90954c0923d4a975c38e96beb96d, type: 3}
+    naturalHeightM: 12.624998
+    naturalRadiusM: 5.147876
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: dac1c4387bdeff044b6976a0ebf7084a, type: 3}
+    naturalHeightM: 12.617999
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: 6024b149f14cf3049b476edc92b03f66, type: 3}
+    naturalHeightM: 7.707
+    naturalRadiusM: 7.478842
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: caec9af985be3d746808644e9b737ffe, type: 3}
+    naturalHeightM: 7.5150003
+    naturalRadiusM: 7.158061
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: e46bcbc7a64d8ea48bb5323a11cde816, type: 3}
+    naturalHeightM: 8.367
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: 75156e5c4b3bbd74ca07ef6fd2810e6f, type: 3}
+    naturalHeightM: 8.361
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: 1c445dbe96f8b2547a7f30c4624e31df, type: 3}
+    naturalHeightM: 10.7144985
+    naturalRadiusM: 7.7184515
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: 70ef8d18b27c4b845bcc0118d9c77c14, type: 3}
+    naturalHeightM: 10.424999
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: ec2ce307052b6b445acd5c5cc56a2914, type: 3}
+    naturalHeightM: 11.447
+    naturalRadiusM: 10.554317
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: df04c24f2ac64844ea8854d5b2f4166f, type: 3}
+    naturalHeightM: 11.438999
+    naturalRadiusM: 9.234419
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: 6997e72a45aebfe4e8498b2fdaf57dba, type: 3}
+    naturalHeightM: 6.959499
+    naturalRadiusM: 6.72116
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: 228161768b98c5c48ae8a5eb13051eba, type: 3}
+    naturalHeightM: 6.955999
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: 69ed5a0a8d647d54d8cf7a4284773ebc, type: 3}
+    naturalHeightM: 7.1274996
+    naturalRadiusM: 5.118834
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: 02ed1bf8f2a2f2f4aa86e9968b61abff, type: 3}
+    naturalHeightM: 7.0299997
+    naturalRadiusM: 5.1589336
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: de336242658c3db4ca6bac7ac0f36e2c, type: 3}
+    naturalHeightM: 8.549
+    naturalRadiusM: 6.5034494
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: 3834c2b711d27a94dbc9de1c3b0c2fc2, type: 3}
+    naturalHeightM: 8.549
+    naturalRadiusM: 6.4481244
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: b99bd809567132e45bec1d10156457c7, type: 3}
+    naturalHeightM: 15.198
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: 3fa4401a90cf8864d8c62d70ccc48f06, type: 3}
+    naturalHeightM: 15.198
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: ed3ec588f1f06804cb0a63edb872964f, type: 3}
+    naturalHeightM: 15.954998
+    naturalRadiusM: 4.3420854
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: b2000ef7c19092e47a003bf2f0869343, type: 3}
+    naturalHeightM: 15.753498
+    naturalRadiusM: 4.340936
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: 0ceb0443db33857469fbee141de20e69, type: 3}
+    naturalHeightM: 11.409498
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: VoidAscension/Future
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: 07539833c03a2bf49b1efb17b1efaa1c, type: 3}
+    naturalHeightM: 11.131999
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 0
+    prefab: {fileID: -8192351150072335650, guid: e917ef9e7e21b2f49a3caef35cfa7d0d, type: 3}
+    naturalHeightM: 13.449999
+    naturalRadiusM: 5.2190237
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AlchemyTower
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 1
+    prefab: {fileID: -8192351150072335650, guid: 8d2fdfc2c1350e84ab550e26c507ab14, type: 3}
+    naturalHeightM: 13.449999
+    naturalRadiusM: 5.164875
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 0
+    prefab: {fileID: 2353377649927735990, guid: 94f1493410473d4489237826a9c2ff07, type: 3}
+    naturalHeightM: 10.219
+    naturalRadiusM: 5.147876
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: AstralObelisk
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 1
+    prefab: {fileID: 2353377649927735990, guid: c0bf63f2f9e881c47b2ec34d6c2f912b, type: 3}
+    naturalHeightM: 10.219
+    naturalRadiusM: 5.1449428
+    naturalMinY: -0.12000036
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 0
+    prefab: {fileID: -6087822639149526546, guid: e150aaa1075a31c43a0611cfa57f08e1, type: 3}
+    naturalHeightM: 5.9900002
+    naturalRadiusM: 7.478842
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: CottageHouse
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 1
+    prefab: {fileID: -6087822639149526546, guid: 4c4efd67834e0154280c2756ec7a6180, type: 3}
+    naturalHeightM: 5.99
+    naturalRadiusM: 7.158061
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 0
+    prefab: {fileID: 6076057312918293441, guid: 9d871ba47f353e341ab9d2239dbb8221, type: 3}
+    naturalHeightM: 6.9185
+    naturalRadiusM: 8.065037
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: DockPier
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 1
+    prefab: {fileID: 6076057312918293441, guid: bfba0288f67d06b4093153ca222d1d2c, type: 3}
+    naturalHeightM: 6.918
+    naturalRadiusM: 7.9163675
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 0
+    prefab: {fileID: -5355062410738952908, guid: 352dd0fd362c4e740852267d935e6f8a, type: 3}
+    naturalHeightM: 8.424001
+    naturalRadiusM: 7.7189245
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Gatehouse
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 1
+    prefab: {fileID: -5355062410738952908, guid: 623d1de39bd9d68488fb923e5f1ade83, type: 3}
+    naturalHeightM: 8.424001
+    naturalRadiusM: 7.7179604
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 0
+    prefab: {fileID: -7653460957739527297, guid: 68b04e918b55d7449aebef8cfd2b8b45, type: 3}
+    naturalHeightM: 6.976
+    naturalRadiusM: 10.554318
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: GuildHall
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 1
+    prefab: {fileID: -7653460957739527297, guid: c4779ae6e67aa2548a0a1bb92675b765, type: 3}
+    naturalHeightM: 6.9760003
+    naturalRadiusM: 9.234419
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 0
+    prefab: {fileID: 8291673200315276471, guid: 538e6ecf956b11347b29ca1c361e2d04, type: 3}
+    naturalHeightM: 5.2714996
+    naturalRadiusM: 6.72116
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: MarketStall
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 1
+    prefab: {fileID: 8291673200315276471, guid: d9b61755b6a935240802fef1069f8ce1, type: 3}
+    naturalHeightM: 5.272
+    naturalRadiusM: 6.62663
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 0
+    prefab: {fileID: -2916133112237101515, guid: 73200e2567fd302469fb554896cceba6, type: 3}
+    naturalHeightM: 5.3509994
+    naturalRadiusM: 5.118834
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: ShrineWell
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 1
+    prefab: {fileID: -2916133112237101515, guid: 9a03a6982fe639448befdceee0635f80, type: 3}
+    naturalHeightM: 5.3509994
+    naturalRadiusM: 5.1589336
+    naturalMinY: -0.119999886
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 0
+    prefab: {fileID: 5124383479900109716, guid: d0561d5e6dbb4244b8d62eb403bfa015, type: 3}
+    naturalHeightM: 6.757
+    naturalRadiusM: 6.5034494
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: SmithyForge
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 1
+    prefab: {fileID: 5124383479900109716, guid: 73962c1826a9582408b200a6d3b1056d, type: 3}
+    naturalHeightM: 6.757
+    naturalRadiusM: 6.4481244
+    naturalMinY: -0.29999995
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 0
+    prefab: {fileID: -3480487271379273672, guid: fae41fa5419016740a703afa953c1e3b, type: 3}
+    naturalHeightM: 12.622998
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: TavernInn
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 1
+    prefab: {fileID: -3480487271379273672, guid: e5840fff1900bbd46aa25cf8a0aa01cc, type: 3}
+    naturalHeightM: 12.622998
+    naturalRadiusM: 8.31616
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 0
+    prefab: {fileID: 3700737627418720482, guid: d126617506d19dd49a3ab2d2e5c63a90, type: 3}
+    naturalHeightM: 14.0985
+    naturalRadiusM: 4.3420854
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Watchtower
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 1
+    prefab: {fileID: 3700737627418720482, guid: 44017e43b064a1c439d1d3b367956969, type: 3}
+    naturalHeightM: 14.098998
+    naturalRadiusM: 4.341624
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 0
+    prefab: {fileID: 2195806546712653186, guid: 93724c8da8d480b40b31b4edf560cd66, type: 3}
+    naturalHeightM: 9.734999
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 5
+    key: Windmill
+    regionHint: any
+    eraHint: PostApocalypse/Wasteland
+    lodLevel: 1
+    prefab: {fileID: 2195806546712653186, guid: 5c90ae236686bd944896d90497eeb268, type: 3}
+    naturalHeightM: 9.734999
+    naturalRadiusM: 5.3742223
+    naturalMinY: -0.3000002
+  - domain: 3
+    key: Dagger_Grip
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -3596655294154509745, guid: f99d0a8f90e4b6f489ce49157b2d1afb, type: 3}
+    naturalHeightM: 0.1290054
+    naturalRadiusM: 0.03312202
+    naturalMinY: -0.0646
+  - domain: 3
+    key: Dagger_Guard
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -7987279223367521184, guid: 7efb6ac4883917e4b8d8dee53b2df9d6, type: 3}
+    naturalHeightM: 0.0575909
+    naturalRadiusM: 0.06400636
+    naturalMinY: 0.050790466
+  - domain: 3
+    key: Dagger_Head
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -8102363346919685946, guid: 2d769536160370f478952ce7a8e920c3, type: 3}
+    naturalHeightM: 0.25421858
+    naturalRadiusM: 0.02827972
+    naturalMinY: 0.06118141
+  - domain: 3
+    key: Greatsword_Grip
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -3751911434470666782, guid: b6c6c8a8e1dc0f042bfc32f6ac3de81f, type: 3}
+    naturalHeightM: 0.42852414
+    naturalRadiusM: 0.0460682
+    naturalMinY: -0.217
+  - domain: 3
+    key: Greatsword_Guard
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -1692446876223576847, guid: 3d5ee2b8d9a0d6b42b49e2496519c895, type: 3}
+    naturalHeightM: 0.15397358
+    naturalRadiusM: 0.15451503
+    naturalMinY: 0.18640578
+  - domain: 3
+    key: Greatsword_Head
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 4681002112864249104, guid: 91e7c4204cf6ddb4e8f4a2aee1841925, type: 3}
+    naturalHeightM: 1.1253074
+    naturalRadiusM: 0.10216523
+    naturalMinY: 0.2076925
+  - domain: 3
+    key: Sword_Grip
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 5696574253949106576, guid: 73f72f1094b91f74a92b35e2b7fb416d, type: 3}
+    naturalHeightM: 0.21437117
+    naturalRadiusM: 0.039523143
+    naturalMinY: -0.12065
+  - domain: 3
+    key: Sword_Guard
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 540444297713173280, guid: 2f5501e457e588542895d769bf260244, type: 3}
+    naturalHeightM: 0.0906018
+    naturalRadiusM: 0.10123034
+    naturalMinY: 0.07496297
+  - domain: 3
+    key: Sword_Head
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -1012279579323857770, guid: 004c8970e34983b4a8d8af1e0aae6217, type: 3}
+    naturalHeightM: 0.7400358
+    naturalRadiusM: 0.034186255
+    naturalMinY: 0.08931425
+  - domain: 3
+    key: tryon_tool_arcgoggles_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 9c7d6a509d192ea45b26bc741dda9b5a, type: 3}
+    naturalHeightM: 0.06472899
+    naturalRadiusM: 0.1557577
+    naturalMinY: -0.031079384
+  - domain: 3
+    key: tryon_tool_arcgoggles_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 5eb24320bea27e94d9f3b491a6d9a796, type: 3}
+    naturalHeightM: 0.06664346
+    naturalRadiusM: 0.15575805
+    naturalMinY: -0.03185814
+  - domain: 3
+    key: tryon_tool_arcsmelttongs_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 105cbd9bb940e994f9e4871116505e8e, type: 3}
+    naturalHeightM: 0.5310246
+    naturalRadiusM: 0.05148334
+    naturalMinY: -0.14123322
+  - domain: 3
+    key: tryon_tool_arcsmelttongs_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 758d1df4a99b162429830b34f7edad62, type: 3}
+    naturalHeightM: 0.5310246
+    naturalRadiusM: 0.05148334
+    naturalMinY: -0.14123322
+  - domain: 3
+    key: tryon_tool_bugnet_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 0447e9685623866418bad030d2247070, type: 3}
+    naturalHeightM: 1.3228395
+    naturalRadiusM: 0.4141241
+    naturalMinY: -0.20050028
+  - domain: 3
+    key: tryon_tool_bugnet_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 18e3abfad0f2d2b49b696dc0b805dd17, type: 3}
+    naturalHeightM: 1.3228395
+    naturalRadiusM: 0.41413012
+    naturalMinY: -0.20050028
+  - domain: 3
+    key: tryon_tool_canteen_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: c5abd26fae95cb142926d18ae50bcdf0, type: 3}
+    naturalHeightM: 0.2410599
+    naturalRadiusM: 0.106568605
+    naturalMinY: -0.097217575
+  - domain: 3
+    key: tryon_tool_canteen_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 8d3b561d170e0bf48baadbf7e297095b, type: 3}
+    naturalHeightM: 0.2410599
+    naturalRadiusM: 0.10656671
+    naturalMinY: -0.097217575
+  - domain: 3
+    key: tryon_tool_chefknife_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: fa509443464fab8439342658fe739133, type: 3}
+    naturalHeightM: 0.375033
+    naturalRadiusM: 0.075064816
+    naturalMinY: -0.10557229
+  - domain: 3
+    key: tryon_tool_chefknife_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: bcbac19b5f1cb79498227ef221259ef4, type: 3}
+    naturalHeightM: 0.375033
+    naturalRadiusM: 0.075064816
+    naturalMinY: -0.10557229
+  - domain: 3
+    key: tryon_tool_cryocoolerbox_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 3c02934e6fc81514c9f65b5c68fd54c1, type: 3}
+    naturalHeightM: 0.26043382
+    naturalRadiusM: 0.19234027
+    naturalMinY: -0.08909783
+  - domain: 3
+    key: tryon_tool_cryocoolerbox_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: fc013246d8d337f4fb2f7a3b301ec1e7, type: 3}
+    naturalHeightM: 0.2604373
+    naturalRadiusM: 0.19234273
+    naturalMinY: -0.08909783
+  - domain: 3
+    key: tryon_tool_forgetongs_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 30dc954d7119b2e469b814df97b6675f, type: 3}
+    naturalHeightM: 0.5148201
+    naturalRadiusM: 0.042199243
+    naturalMinY: -0.13865691
+  - domain: 3
+    key: tryon_tool_forgetongs_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 3961a9f74abf56b49a220af4ea85d426, type: 3}
+    naturalHeightM: 0.5148201
+    naturalRadiusM: 0.042199243
+    naturalMinY: -0.13865691
+  - domain: 3
+    key: tryon_tool_fryingpan_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: e10b89b95458fa14ba38179242388610, type: 3}
+    naturalHeightM: 0.05216055
+    naturalRadiusM: 0.5020918
+    naturalMinY: -0.021928709
+  - domain: 3
+    key: tryon_tool_fryingpan_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: ba67df46c99f41c458a3a6d6e7a9df41, type: 3}
+    naturalHeightM: 0.052168272
+    naturalRadiusM: 0.5020918
+    naturalMinY: -0.021928709
+  - domain: 3
+    key: tryon_tool_gliderwing_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 8f60a67063ab2ae449edb70639719381, type: 3}
+    naturalHeightM: 0.3319056
+    naturalRadiusM: 1.0056256
+    naturalMinY: -0.09018205
+  - domain: 3
+    key: tryon_tool_gliderwing_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 0e093762ced4d1f45ace821af7f6d9f7, type: 3}
+    naturalHeightM: 0.33191082
+    naturalRadiusM: 1.0056256
+    naturalMinY: -0.09018205
+  - domain: 3
+    key: tryon_tool_iceaxe_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: ab70ace8db962294ea4a684867806c63, type: 3}
+    naturalHeightM: 0.81571126
+    naturalRadiusM: 0.19257696
+    naturalMinY: -0.32213843
+  - domain: 3
+    key: tryon_tool_iceaxe_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: f1681abc53896de4e886eb5d61005418, type: 3}
+    naturalHeightM: 0.8089303
+    naturalRadiusM: 0.19257696
+    naturalMinY: -0.32213843
+  - domain: 3
+    key: tryon_tool_ladle_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: b26855142715bcc439eca582fb6557b1, type: 3}
+    naturalHeightM: 0.43957877
+    naturalRadiusM: 0.21038336
+    naturalMinY: -0.12866817
+  - domain: 3
+    key: tryon_tool_ladle_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: df799dd9f9770894eab33aa87e4a54db, type: 3}
+    naturalHeightM: 0.43957877
+    naturalRadiusM: 0.21038693
+    naturalMinY: -0.12866817
+  - domain: 3
+    key: tryon_tool_tailorshears_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 0a5a5add559e87848b69b62173f124fb, type: 3}
+    naturalHeightM: 0.3308931
+    naturalRadiusM: 0.080050655
+    naturalMinY: -0.13532288
+  - domain: 3
+    key: tryon_tool_tailorshears_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: b23cc7e814f6b784a893ba8e00abf212, type: 3}
+    naturalHeightM: 0.3308931
+    naturalRadiusM: 0.080050655
+    naturalMinY: -0.13532288
+  - domain: 3
+    key: tryon_tool_threadspool_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: b01ef94e127fc9f408854a616d4077d0, type: 3}
+    naturalHeightM: 0.15249245
+    naturalRadiusM: 0.069010206
+    naturalMinY: -0.076246224
+  - domain: 3
+    key: tryon_tool_threadspool_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 1024f6d4f9ebf5345915781bce63ba4d, type: 3}
+    naturalHeightM: 0.15249245
+    naturalRadiusM: 0.06901099
+    naturalMinY: -0.076246224
+  - domain: 3
+    key: tryon_tool_wateringcan_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 0df5615c25aea4c4ab5bcb1391c5ed5d, type: 3}
+    naturalHeightM: 0.29173046
+    naturalRadiusM: 0.3407917
+    naturalMinY: -0.060008317
+  - domain: 3
+    key: tryon_tool_wateringcan_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 01c6e7c9e0fa0c642b8175079971d934, type: 3}
+    naturalHeightM: 0.29173046
+    naturalRadiusM: 0.3407917
+    naturalMinY: -0.060008317
+  - domain: 3
+    key: tryon_tool_weavingshuttle_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 0815269cb72ee784da706c0354d5a66d, type: 3}
+    naturalHeightM: 0.3550194
+    naturalRadiusM: 0.03992123
+    naturalMinY: -0.1775097
+  - domain: 3
+    key: tryon_tool_weavingshuttle_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: b73e99405f5147f40ab27f05c39e9640, type: 3}
+    naturalHeightM: 0.3550194
+    naturalRadiusM: 0.03992123
+    naturalMinY: -0.1775097
+  - domain: 3
+    key: tryon_tool_wok_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 36acbbc6aeb823547b9aa89a811a5319, type: 3}
+    naturalHeightM: 0.12484199
+    naturalRadiusM: 0.59959
+    naturalMinY: -0.055311017
+  - domain: 3
+    key: tryon_tool_wok_t3
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: b63c2aa9ef18c0a4e89381c58b2dd7d8, type: 3}
+    naturalHeightM: 0.12484038
+    naturalRadiusM: 0.5995902
+    naturalMinY: -0.055311017
+  - domain: 3
+    key: gear_part_blade_grip_v0
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -750269302839554749, guid: 253d01a7a27bb9e48a357bfc50c6bab5, type: 3}
+    naturalHeightM: 0.282
+    naturalRadiusM: 0.050911687
+    naturalMinY: -0.142
+  - domain: 3
+    key: gear_part_blade_grip_v0
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -750269302839554749, guid: cf733e5d60e731a499b9fe22bc582dc8, type: 3}
+    naturalHeightM: 0.282
+    naturalRadiusM: 0.050911687
+    naturalMinY: -0.142
+  - domain: 3
+    key: gear_part_blade_guard_v0
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -1758261409821266833, guid: c6ce2bffe0bb35a409742437bb6015b9, type: 3}
+    naturalHeightM: 0.055999994
+    naturalRadiusM: 0.15787654
+    naturalMinY: 0.132
+  - domain: 3
+    key: gear_part_blade_guard_v0
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -1758261409821266833, guid: 9c4d7d4ffcc1ddc4aacba3bb27bb81d9, type: 3}
+    naturalHeightM: 0.055998117
+    naturalRadiusM: 0.15787655
+    naturalMinY: 0.132
+  - domain: 3
+    key: gear_part_blade_head_v0
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 2998624177796578982, guid: 0d42971bb7e7f254fb3130c619a3ffdc, type: 3}
+    naturalHeightM: 0.65999997
+    naturalRadiusM: 0.037363328
+    naturalMinY: 0.18
+  - domain: 3
+    key: gear_part_blade_head_v0
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 2998624177796578982, guid: e2a453a4c84ce0043a8f6a533d382805, type: 3}
+    naturalHeightM: 0.65999997
+    naturalRadiusM: 0.037363328
+    naturalMinY: 0.18
+  - domain: 3
+    key: gear_ward_aura_bell_36
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 8771091787928289351, guid: d75011218740dd4448c808f8ef9351c0, type: 3}
+    naturalHeightM: 2.1834974
+    naturalRadiusM: 1.1633439
+    naturalMinY: -0.94
+  - domain: 3
+    key: gear_ward_aura_bell_36
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: b1cc1088dc57d564fa9f6f87cf56870a, type: 3}
+    naturalHeightM: 2.1335642
+    naturalRadiusM: 1.1633924
+    naturalMinY: -0.94
+  - domain: 3
+    key: gear_ward_magnetic_aegis_35
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 8771091787928289351, guid: 3c5a37c14cd170a42a24022aaaac3fcb, type: 3}
+    naturalHeightM: 1.0271041
+    naturalRadiusM: 0.6700222
+    naturalMinY: -0.5135531
+  - domain: 3
+    key: gear_ward_magnetic_aegis_35
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: 1be4ee2168a84fe429210e2ccfe2e232, type: 3}
+    naturalHeightM: 1.0442605
+    naturalRadiusM: 0.67002213
+    naturalMinY: -0.52212745
+  - domain: 5
+    key: props.GameConsole
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 8771091787928289351, guid: 932a65e82367ebd4bbe6dedc9699bef2, type: 3}
+    naturalHeightM: 1.3785683
+    naturalRadiusM: 1.4522437
+    naturalMinY: 0
+  - domain: 5
+    key: props.GameConsole
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: b8cf6652e35f5df4ba08c4183c947c3d, type: 3}
+    naturalHeightM: 1.3785683
+    naturalRadiusM: 1.4522437
+    naturalMinY: 0
+  - domain: 5
+    key: props.Radio
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 8771091787928289351, guid: fe207adfc4b9a304483b19ba113e8456, type: 3}
+    naturalHeightM: 2.0831974
+    naturalRadiusM: 1.242116
+    naturalMinY: 0
+  - domain: 5
+    key: props.Radio
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: 3a3e1226f36e66441bee6f8c230eab7c, type: 3}
+    naturalHeightM: 2.0831974
+    naturalRadiusM: 1.242116
+    naturalMinY: 0
+  - domain: 5
+    key: props.Terminal
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 8771091787928289351, guid: bda65990d36485d459bb8b7ed631d858, type: 3}
+    naturalHeightM: 1.3755839
+    naturalRadiusM: 1.3643397
+    naturalMinY: 0
+  - domain: 5
+    key: props.Terminal
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: 45120f354aa14bc4b960b827f369bc05, type: 3}
+    naturalHeightM: 1.3755763
+    naturalRadiusM: 1.3643397
+    naturalMinY: 0
+  - domain: 5
+    key: props.Book
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 8307a2099ae6d824686828869adabe7b, type: 3}
+    naturalHeightM: 2.1786947
+    naturalRadiusM: 0.8327741
+    naturalMinY: 0
+  - domain: 5
+    key: props.Book
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 68304703aa7160a468267205beefbf90, type: 3}
+    naturalHeightM: 2.1786947
+    naturalRadiusM: 0.8327741
+    naturalMinY: 0
+  - domain: 5
+    key: props.Map
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 5713e03dda96d994e9fe3d969248f072, type: 3}
+    naturalHeightM: 1.7121722
+    naturalRadiusM: 1.0962937
+    naturalMinY: 0
+  - domain: 5
+    key: props.Map
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 0a640de8eb757b245b82c21075bcefa3, type: 3}
+    naturalHeightM: 1.7121875
+    naturalRadiusM: 1.0962945
+    naturalMinY: 0
+  - domain: 5
+    key: props.Scroll
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 35e9280e3487b164aaa405220a38b4d6, type: 3}
+    naturalHeightM: 1.6379247
+    naturalRadiusM: 0.47623736
+    naturalMinY: 0
+  - domain: 5
+    key: props.Scroll
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 83ff52965b08b4040b9ed786de8e89d4, type: 3}
+    naturalHeightM: 1.6379247
+    naturalRadiusM: 0.47623736
+    naturalMinY: 0
+  - domain: 5
+    key: props.Chair
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 3889b39d1c8e4f94687009e61ee90acb, type: 3}
+    naturalHeightM: 1.1014348
+    naturalRadiusM: 0.9734789
+    naturalMinY: 0
+  - domain: 5
+    key: props.Chair
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 415fc548e3478084a8859a113f0408a7, type: 3}
+    naturalHeightM: 1.1014348
+    naturalRadiusM: 0.9734789
+    naturalMinY: 0
+  - domain: 5
+    key: props.Table
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 7525b87e36434a04f907858791085c87, type: 3}
+    naturalHeightM: 1.2914172
+    naturalRadiusM: 1.6062827
+    naturalMinY: 0
+  - domain: 5
+    key: props.Table
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: c91300650e769ef4480c6e1459955696, type: 3}
+    naturalHeightM: 1.2914172
+    naturalRadiusM: 1.6062827
+    naturalMinY: 0
+  - domain: 5
+    key: props.Workbench
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: e82fb1bdeffe17545991f2f7cb5a86ff, type: 3}
+    naturalHeightM: 1.6830478
+    naturalRadiusM: 1.684337
+    naturalMinY: 0
+  - domain: 5
+    key: props.Workbench
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 4bd1b649aebcc32479b9bf4d091a425e, type: 3}
+    naturalHeightM: 1.6830436
+    naturalRadiusM: 1.684337
+    naturalMinY: 0
+  - domain: 5
+    key: props.Candlestand
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 8771091787928289351, guid: 8d37501538113be43bce85f33909a916, type: 3}
+    naturalHeightM: 2.0347598
+    naturalRadiusM: 0.6884877
+    naturalMinY: 0
+  - domain: 5
+    key: props.Candlestand
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: 7ec15a6c7204c9c408f629502d7cd990, type: 3}
+    naturalHeightM: 2.0347598
+    naturalRadiusM: 0.6884877
+    naturalMinY: 0
+  - domain: 5
+    key: props.Lantern
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 8771091787928289351, guid: b9c885a8bfc25144e82d885bb693159a, type: 3}
+    naturalHeightM: 1.8145033
+    naturalRadiusM: 0.7543548
+    naturalMinY: 0
+  - domain: 5
+    key: props.Lantern
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: e0363eb660472f04cb8b1c2b2263c97e, type: 3}
+    naturalHeightM: 1.8145033
+    naturalRadiusM: 0.7543548
+    naturalMinY: 0
+  - domain: 5
+    key: props.Streetlamp
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 8771091787928289351, guid: 5076a62d350152640b822f088b7382c5, type: 3}
+    naturalHeightM: 3.695102
+    naturalRadiusM: 0.8953064
+    naturalMinY: 0
+  - domain: 5
+    key: props.Streetlamp
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: 584afdf6229f930419dce17303e743c1, type: 3}
+    naturalHeightM: 3.695102
+    naturalRadiusM: 0.8953064
+    naturalMinY: 0
+  - domain: 5
+    key: props.Anvil
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 629cbca69223cd847a45c401028a841c, type: 3}
+    naturalHeightM: 1.2761354
+    naturalRadiusM: 1.3012121
+    naturalMinY: 0
+  - domain: 5
+    key: props.Anvil
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 48b805c4d4eca9a429a0d2dd80e27c85, type: 3}
+    naturalHeightM: 1.276127
+    naturalRadiusM: 1.3012121
+    naturalMinY: 0
+  - domain: 5
+    key: props.Forge
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: dc32901b7866d024ea6594c823fce9b1, type: 3}
+    naturalHeightM: 1.7516782
+    naturalRadiusM: 1.3539599
+    naturalMinY: 0
+  - domain: 5
+    key: props.Forge
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 47975accd7f229a40b08e3dfdc3d0212, type: 3}
+    naturalHeightM: 1.7516935
+    naturalRadiusM: 1.3539627
+    naturalMinY: 0
+  - domain: 5
+    key: props.Kiln
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: cfe01d61329ed604ba9e2cbdc64dd312, type: 3}
+    naturalHeightM: 1.3331133
+    naturalRadiusM: 1.3818976
+    naturalMinY: 0
+  - domain: 5
+    key: props.Kiln
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: eb77b84b5c1c58046be2d7666b47296a, type: 3}
+    naturalHeightM: 1.3331133
+    naturalRadiusM: 1.3818976
+    naturalMinY: 0
+  - domain: 5
+    key: props.Backpack
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 5256645753789d241a00cabc29323362, type: 3}
+    naturalHeightM: 1.8169521
+    naturalRadiusM: 1.1175747
+    naturalMinY: 0
+  - domain: 5
+    key: props.Backpack
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: aaa5f5abc64b5e94192d6155800f599d, type: 3}
+    naturalHeightM: 1.8169521
+    naturalRadiusM: 1.1175747
+    naturalMinY: 0
+  - domain: 5
+    key: props.Banner
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 92a6b0852bbf10c46a2afdf24d11716a, type: 3}
+    naturalHeightM: 2.3896506
+    naturalRadiusM: 1.0034835
+    naturalMinY: 0
+  - domain: 5
+    key: props.Banner
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 903dac8f7cc58854c871078478a262f1, type: 3}
+    naturalHeightM: 2.3896506
+    naturalRadiusM: 1.0034835
+    naturalMinY: 0
+  - domain: 5
+    key: props.Sack
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: efe7b25f870c8be4dabb943fb4b9a704, type: 3}
+    naturalHeightM: 1.5161407
+    naturalRadiusM: 0.96315986
+    naturalMinY: 0
+  - domain: 5
+    key: props.Sack
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 453d8b32412cc194d8a686b8ea4b10bb, type: 3}
+    naturalHeightM: 1.5161407
+    naturalRadiusM: 0.96315986
+    naturalMinY: 0
+  - domain: 5
+    key: props.Barrel
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: a2e73b9d3d02aa84faee15fcca498086, type: 3}
+    naturalHeightM: 2.708322
+    naturalRadiusM: 1.0635964
+    naturalMinY: 0
+  - domain: 5
+    key: props.Barrel
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 8c2af3dafe0ed284587dae66823261ea, type: 3}
+    naturalHeightM: 2.708322
+    naturalRadiusM: 1.0635964
+    naturalMinY: 0
+  - domain: 5
+    key: props.Crate
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: a3744f0aec674694188977c0122ff4e7, type: 3}
+    naturalHeightM: 1.1585095
+    naturalRadiusM: 1.1057614
+    naturalMinY: 0
+  - domain: 5
+    key: props.Crate
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: b52dd7259cb88b34a839aa5f005ff115, type: 3}
+    naturalHeightM: 1.1585095
+    naturalRadiusM: 1.1057614
+    naturalMinY: 0
+  - domain: 5
+    key: props.Jar
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 0619ae74e9c38b14abeadec5d3de7dd8, type: 3}
+    naturalHeightM: 0.99853635
+    naturalRadiusM: 1.0143455
+    naturalMinY: 0
+  - domain: 5
+    key: props.Jar
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 86d6c35aeb188e04cb2dc6270541a8d3, type: 3}
+    naturalHeightM: 0.99853635
+    naturalRadiusM: 1.0143455
     naturalMinY: 0
   - domain: 6
     key: Airship_Steampunk_Radiant
@@ -1207,8 +5464,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -939564339562354088, guid: edb052439572fcf4bbdf77be13a57a1a, type: 3}
-    naturalHeightM: 2.4069767
-    naturalRadiusM: 1.5769525
+    naturalHeightM: 2.5905836
+    naturalRadiusM: 1.8727307
     naturalMinY: 0
   - domain: 6
     key: Airship_Steampunk_Radiant
@@ -1216,8 +5473,80 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -939564339562354088, guid: 7332c372ffc42a54d85f29bd2b606490, type: 3}
-    naturalHeightM: 2.4069767
-    naturalRadiusM: 1.5769525
+    naturalHeightM: 2.5905836
+    naturalRadiusM: 1.8537776
+    naturalMinY: 0
+  - domain: 6
+    key: Balloon
+    regionHint: Radiant
+    eraHint: Steampunk
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: edb052439572fcf4bbdf77be13a57a1a, type: 3}
+    naturalHeightM: 2.5905836
+    naturalRadiusM: 1.8727307
+    naturalMinY: 0
+  - domain: 6
+    key: Balloon
+    regionHint: Radiant
+    eraHint: Steampunk
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 7332c372ffc42a54d85f29bd2b606490, type: 3}
+    naturalHeightM: 2.5905836
+    naturalRadiusM: 1.8537776
+    naturalMinY: 0
+  - domain: 6
+    key: Balloon
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: edb052439572fcf4bbdf77be13a57a1a, type: 3}
+    naturalHeightM: 2.5905836
+    naturalRadiusM: 1.8727307
+    naturalMinY: 0
+  - domain: 6
+    key: Balloon
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 7332c372ffc42a54d85f29bd2b606490, type: 3}
+    naturalHeightM: 2.5905836
+    naturalRadiusM: 1.8537776
+    naturalMinY: 0
+  - domain: 6
+    key: Airship
+    regionHint: Radiant
+    eraHint: Steampunk
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: edb052439572fcf4bbdf77be13a57a1a, type: 3}
+    naturalHeightM: 2.5905836
+    naturalRadiusM: 1.8727307
+    naturalMinY: 0
+  - domain: 6
+    key: Airship
+    regionHint: Radiant
+    eraHint: Steampunk
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 7332c372ffc42a54d85f29bd2b606490, type: 3}
+    naturalHeightM: 2.5905836
+    naturalRadiusM: 1.8537776
+    naturalMinY: 0
+  - domain: 6
+    key: Airship
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: edb052439572fcf4bbdf77be13a57a1a, type: 3}
+    naturalHeightM: 2.5905836
+    naturalRadiusM: 1.8727307
+    naturalMinY: 0
+  - domain: 6
+    key: Airship
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 7332c372ffc42a54d85f29bd2b606490, type: 3}
+    naturalHeightM: 2.5905836
+    naturalRadiusM: 1.8537776
     naturalMinY: 0
   - domain: 6
     key: Glider_DieselIron_twilight_planet_L0_0
@@ -1225,8 +5554,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -939564339562354088, guid: 294897593ae836d468b9bb86190d502b, type: 3}
-    naturalHeightM: 1.3489714
-    naturalRadiusM: 3.7122293
+    naturalHeightM: 1.375
+    naturalRadiusM: 3.721747
     naturalMinY: 0
   - domain: 6
     key: Glider_DieselIron_twilight_planet_L0_0
@@ -1234,8 +5563,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -939564339562354088, guid: 272fc75ca4ff10c48b8818700b3d1b39, type: 3}
-    naturalHeightM: 1.3489714
-    naturalRadiusM: 3.7122293
+    naturalHeightM: 1.375
+    naturalRadiusM: 3.721747
     naturalMinY: 0
   - domain: 6
     key: Cart_Industrial_Ocean
@@ -1243,8 +5572,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -939564339562354088, guid: 4dac0c8d73f8d144ca234216abf9a7ad, type: 3}
-    naturalHeightM: 1.0447778
-    naturalRadiusM: 1.7136953
+    naturalHeightM: 1.283643
+    naturalRadiusM: 2.304894
     naturalMinY: 0
   - domain: 6
     key: Cart_Industrial_Ocean
@@ -1252,8 +5581,80 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -939564339562354088, guid: 87c3bfc4254c9814ea1d5d649b53ae75, type: 3}
-    naturalHeightM: 1.0447778
-    naturalRadiusM: 1.7136953
+    naturalHeightM: 1.283643
+    naturalRadiusM: 2.2992706
+    naturalMinY: 0
+  - domain: 6
+    key: Wagon
+    regionHint: Ocean
+    eraHint: Industrial
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 4dac0c8d73f8d144ca234216abf9a7ad, type: 3}
+    naturalHeightM: 1.283643
+    naturalRadiusM: 2.304894
+    naturalMinY: 0
+  - domain: 6
+    key: Wagon
+    regionHint: Ocean
+    eraHint: Industrial
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 87c3bfc4254c9814ea1d5d649b53ae75, type: 3}
+    naturalHeightM: 1.283643
+    naturalRadiusM: 2.2992706
+    naturalMinY: 0
+  - domain: 6
+    key: Wagon
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 4dac0c8d73f8d144ca234216abf9a7ad, type: 3}
+    naturalHeightM: 1.283643
+    naturalRadiusM: 2.304894
+    naturalMinY: 0
+  - domain: 6
+    key: Wagon
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 87c3bfc4254c9814ea1d5d649b53ae75, type: 3}
+    naturalHeightM: 1.283643
+    naturalRadiusM: 2.2992706
+    naturalMinY: 0
+  - domain: 6
+    key: Cart
+    regionHint: Ocean
+    eraHint: Industrial
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 4dac0c8d73f8d144ca234216abf9a7ad, type: 3}
+    naturalHeightM: 1.283643
+    naturalRadiusM: 2.304894
+    naturalMinY: 0
+  - domain: 6
+    key: Cart
+    regionHint: Ocean
+    eraHint: Industrial
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 87c3bfc4254c9814ea1d5d649b53ae75, type: 3}
+    naturalHeightM: 1.283643
+    naturalRadiusM: 2.2992706
+    naturalMinY: 0
+  - domain: 6
+    key: Cart
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 4dac0c8d73f8d144ca234216abf9a7ad, type: 3}
+    naturalHeightM: 1.283643
+    naturalRadiusM: 2.304894
+    naturalMinY: 0
+  - domain: 6
+    key: Cart
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 87c3bfc4254c9814ea1d5d649b53ae75, type: 3}
+    naturalHeightM: 1.283643
+    naturalRadiusM: 2.2992706
     naturalMinY: 0
   - domain: 6
     key: Sled_Wasteland_Radiant
@@ -1261,44 +5662,80 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -939564339562354088, guid: 59e2b5ed6d54cd7468628ef9238cce02, type: 3}
-    naturalHeightM: 1.0790772
-    naturalRadiusM: 1.6598439
-    naturalMinY: 0
+    naturalHeightM: 1.2466114
+    naturalRadiusM: 1.8315927
+    naturalMinY: 0.0039444566
   - domain: 6
     key: Sled_Wasteland_Radiant
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -939564339562354088, guid: 41874de9780b2114298b0bb78c4aad25, type: 3}
-    naturalHeightM: 1.0790772
-    naturalRadiusM: 1.6598439
-    naturalMinY: 0
+    naturalHeightM: 1.2468891
+    naturalRadiusM: 1.8211063
+    naturalMinY: 0.0039444566
+  - domain: 6
+    key: Sled
+    regionHint: Radiant
+    eraHint: Wasteland
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 59e2b5ed6d54cd7468628ef9238cce02, type: 3}
+    naturalHeightM: 1.2466114
+    naturalRadiusM: 1.8315927
+    naturalMinY: 0.0039444566
+  - domain: 6
+    key: Sled
+    regionHint: Radiant
+    eraHint: Wasteland
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 41874de9780b2114298b0bb78c4aad25, type: 3}
+    naturalHeightM: 1.2468891
+    naturalRadiusM: 1.8211063
+    naturalMinY: 0.0039444566
+  - domain: 6
+    key: Sled
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 59e2b5ed6d54cd7468628ef9238cce02, type: 3}
+    naturalHeightM: 1.2466114
+    naturalRadiusM: 1.8315927
+    naturalMinY: 0.0039444566
+  - domain: 6
+    key: Sled
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: 41874de9780b2114298b0bb78c4aad25, type: 3}
+    naturalHeightM: 1.2468891
+    naturalRadiusM: 1.8211063
+    naturalMinY: 0.0039444566
   - domain: 6
     key: veh_slot0_body_core
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -4675337490981582811, guid: 01aee47ff7a01904abb826fb6b93e08f, type: 3}
-    naturalHeightM: 0.6199999
-    naturalRadiusM: 1.78
-    naturalMinY: 0.47000003
+    naturalHeightM: 0.7075
+    naturalRadiusM: 1.8783625
+    naturalMinY: 0.49
   - domain: 6
     key: veh_slot0_body_core
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -4675337490981582811, guid: 72a05a47af335fa4ba9961d6bda24666, type: 3}
-    naturalHeightM: 0.6199999
-    naturalRadiusM: 1.78
-    naturalMinY: 0.47000003
+    naturalHeightM: 0.7075
+    naturalRadiusM: 1.8720943
+    naturalMinY: 0.49
   - domain: 6
     key: veh_slot1_running_chassis
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -4471110222230434394, guid: 6e2cd3bbd65c979468e34e73d9c5fc89, type: 3}
-    naturalHeightM: 0.24
-    naturalRadiusM: 1.6977926
+    naturalHeightM: 0.9
+    naturalRadiusM: 1.8433723
     naturalMinY: 0
   - domain: 6
     key: veh_slot1_running_chassis
@@ -1306,8 +5743,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -4471110222230434394, guid: 3e3cfffdb3a9f564787fae20c9d173fc, type: 3}
-    naturalHeightM: 0.24
-    naturalRadiusM: 1.6977926
+    naturalHeightM: 0.9
+    naturalRadiusM: 1.8404796
     naturalMinY: 0
   - domain: 6
     key: veh_slot2_power_engine
@@ -1315,62 +5752,71 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -3790991296010467951, guid: d84cc32c6e7bfe54ca95b1fe21a66b1e, type: 3}
-    naturalHeightM: 1.19
-    naturalRadiusM: 1.5844557
-    naturalMinY: 0.89999986
+    naturalHeightM: 1.0125332
+    naturalRadiusM: 1.6559337
+    naturalMinY: 1.0774667
   - domain: 6
     key: veh_slot2_power_engine
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -3790991296010467951, guid: bc1de10335837d740a57fb5d8092d863, type: 3}
-    naturalHeightM: 1.19
-    naturalRadiusM: 1.5844557
-    naturalMinY: 0.89999986
+    naturalHeightM: 1.0125332
+    naturalRadiusM: 1.6374627
+    naturalMinY: 1.0774667
   - domain: 6
     key: veh_slot3_rack_cargo
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 4904351880459227934, guid: b6ebf28365540c1498546c0fa65e54fc, type: 3}
-    naturalHeightM: 0.36000013
-    naturalRadiusM: 1.695059
-    naturalMinY: 1.06
+    naturalHeightM: 0.38699985
+    naturalRadiusM: 1.6938435
+    naturalMinY: 1.074
   - domain: 6
     key: veh_slot3_rack_cargo
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: 4904351880459227934, guid: f7b6b8549681e64439b6807da5a80b7f, type: 3}
-    naturalHeightM: 0.36000013
-    naturalRadiusM: 1.695059
-    naturalMinY: 1.06
+    naturalHeightM: 0.38699985
+    naturalRadiusM: 1.6938435
+    naturalMinY: 1.074
   - domain: 6
     key: veh_slot4_top_endSlot
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 16345721450175724, guid: 216a539b31d63f1429385a5a5d6a551a, type: 3}
-    naturalHeightM: 0.81999993
-    naturalRadiusM: 1.0564563
-    naturalMinY: 1.21
+    naturalHeightM: 0.9299998
+    naturalRadiusM: 1.0582976
+    naturalMinY: 1.1800001
   - domain: 6
     key: veh_slot4_top_endSlot
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: 16345721450175724, guid: 292b26042fe84164f8d08051a1c6c73b, type: 3}
-    naturalHeightM: 0.81999993
-    naturalRadiusM: 1.0564563
-    naturalMinY: 1.21
+    naturalHeightM: 0.9299998
+    naturalRadiusM: 1.0582976
+    naturalMinY: 1.1800001
   - domain: 6
     key: sample_f8_airship_l0_modular
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 8771091787928289351, guid: d01f75867a9cecf41a35bb35dc917d29, type: 3}
-    naturalHeightM: 2.8620474
-    naturalRadiusM: 2.5599813
+    naturalHeightM: 2.968909
+    naturalRadiusM: 2.6832905
+    naturalMinY: 0
+  - domain: 6
+    key: sample_f8_airship_l0_modular
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: a5a5753aa9fab5c4fa8d9d683d06c522, type: 3}
+    naturalHeightM: 2.9717274
+    naturalRadiusM: 2.6529129
     naturalMinY: 0
   - domain: 6
     key: sample_f8_steamtrain_l0_modular
@@ -1378,8 +5824,35 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 8771091787928289351, guid: dd8ec476ecf536b4ca335c530521d5c4, type: 3}
-    naturalHeightM: 2.2512383
-    naturalRadiusM: 2.1421998
+    naturalHeightM: 2.2540002
+    naturalRadiusM: 2.2965703
+    naturalMinY: 0
+  - domain: 6
+    key: sample_f8_steamtrain_l0_modular
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: a83e8e5a6b5b9d2418ece077e58fc22d, type: 3}
+    naturalHeightM: 2.2540002
+    naturalRadiusM: 2.2965703
+    naturalMinY: 0
+  - domain: 6
+    key: MineCart
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 8771091787928289351, guid: dd8ec476ecf536b4ca335c530521d5c4, type: 3}
+    naturalHeightM: 2.2540002
+    naturalRadiusM: 2.2965703
+    naturalMinY: 0
+  - domain: 6
+    key: MineCart
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: a83e8e5a6b5b9d2418ece077e58fc22d, type: 3}
+    naturalHeightM: 2.2540002
+    naturalRadiusM: 2.2965703
     naturalMinY: 0
   - domain: 6
     key: sample_f8_truck_l0_modular
@@ -1387,8 +5860,35 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 8771091787928289351, guid: 976fe34136728b6418ca532f95f306e3, type: 3}
-    naturalHeightM: 2.4327672
-    naturalRadiusM: 2.2053597
+    naturalHeightM: 2.332
+    naturalRadiusM: 2.1718853
+    naturalMinY: 0
+  - domain: 6
+    key: sample_f8_truck_l0_modular
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: c6329c662ae0ace41884ca8181611c28, type: 3}
+    naturalHeightM: 2.332
+    naturalRadiusM: 2.1718853
+    naturalMinY: 0
+  - domain: 6
+    key: SteamCar
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 8771091787928289351, guid: 976fe34136728b6418ca532f95f306e3, type: 3}
+    naturalHeightM: 2.332
+    naturalRadiusM: 2.1718853
+    naturalMinY: 0
+  - domain: 6
+    key: SteamCar
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: c6329c662ae0ace41884ca8181611c28, type: 3}
+    naturalHeightM: 2.332
+    naturalRadiusM: 2.1718853
     naturalMinY: 0
   - domain: 6
     key: Boat_Steampunk_Metropolis
@@ -1396,8 +5896,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -939564339562354088, guid: 918fe20e9c76c764e87ab8aacc25757f, type: 3}
-    naturalHeightM: 2.2509282
-    naturalRadiusM: 1.2514129
+    naturalHeightM: 2.4249232
+    naturalRadiusM: 1.3681625
     naturalMinY: 0
   - domain: 6
     key: Boat_Steampunk_Metropolis
@@ -1405,8 +5905,80 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -939564339562354088, guid: f9431bdd61f71da47ba1aac890cd1067, type: 3}
-    naturalHeightM: 2.2509282
-    naturalRadiusM: 1.2514129
+    naturalHeightM: 2.4276924
+    naturalRadiusM: 1.3732742
+    naturalMinY: 0
+  - domain: 6
+    key: Skiff
+    regionHint: Metropolis
+    eraHint: Steampunk
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 918fe20e9c76c764e87ab8aacc25757f, type: 3}
+    naturalHeightM: 2.4249232
+    naturalRadiusM: 1.3681625
+    naturalMinY: 0
+  - domain: 6
+    key: Skiff
+    regionHint: Metropolis
+    eraHint: Steampunk
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: f9431bdd61f71da47ba1aac890cd1067, type: 3}
+    naturalHeightM: 2.4276924
+    naturalRadiusM: 1.3732742
+    naturalMinY: 0
+  - domain: 6
+    key: Skiff
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 918fe20e9c76c764e87ab8aacc25757f, type: 3}
+    naturalHeightM: 2.4249232
+    naturalRadiusM: 1.3681625
+    naturalMinY: 0
+  - domain: 6
+    key: Skiff
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: f9431bdd61f71da47ba1aac890cd1067, type: 3}
+    naturalHeightM: 2.4276924
+    naturalRadiusM: 1.3732742
+    naturalMinY: 0
+  - domain: 6
+    key: Boat
+    regionHint: Metropolis
+    eraHint: Steampunk
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 918fe20e9c76c764e87ab8aacc25757f, type: 3}
+    naturalHeightM: 2.4249232
+    naturalRadiusM: 1.3681625
+    naturalMinY: 0
+  - domain: 6
+    key: Boat
+    regionHint: Metropolis
+    eraHint: Steampunk
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: f9431bdd61f71da47ba1aac890cd1067, type: 3}
+    naturalHeightM: 2.4276924
+    naturalRadiusM: 1.3732742
+    naturalMinY: 0
+  - domain: 6
+    key: Boat
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: -939564339562354088, guid: 918fe20e9c76c764e87ab8aacc25757f, type: 3}
+    naturalHeightM: 2.4249232
+    naturalRadiusM: 1.3681625
+    naturalMinY: 0
+  - domain: 6
+    key: Boat
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: -939564339562354088, guid: f9431bdd61f71da47ba1aac890cd1067, type: 3}
+    naturalHeightM: 2.4276924
+    naturalRadiusM: 1.3732742
     naturalMinY: 0
   - domain: 6
     key: Junk_DieselIron_twilight_planet_L1_1
@@ -1414,8 +5986,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -939564339562354088, guid: 4fffccb89d8735244ad96e28d3436a8c, type: 3}
-    naturalHeightM: 3.5822208
-    naturalRadiusM: 3.1006658
+    naturalHeightM: 3.578889
+    naturalRadiusM: 3.2484589
     naturalMinY: 0
   - domain: 6
     key: Junk_DieselIron_twilight_planet_L1_1
@@ -1423,8 +5995,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -939564339562354088, guid: d9a1987f790b29d4686c20e2a65b6549, type: 3}
-    naturalHeightM: 3.5822208
-    naturalRadiusM: 3.1006658
+    naturalHeightM: 3.5816667
+    naturalRadiusM: 3.253133
     naturalMinY: 0
   - domain: 6
     key: RescueTug_DieselIron_twilight_planet_L0_0
@@ -1432,8 +6004,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -939564339562354088, guid: 216a3e5e062f8c1448a84251044409fd, type: 3}
-    naturalHeightM: 2.3773289
-    naturalRadiusM: 2.4103801
+    naturalHeightM: 2.3829231
+    naturalRadiusM: 2.5322359
     naturalMinY: 0
   - domain: 6
     key: RescueTug_DieselIron_twilight_planet_L0_0
@@ -1441,6 +6013,6 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -939564339562354088, guid: 0650bda9dda3f664e8fdd9c347030033, type: 3}
-    naturalHeightM: 2.3773289
-    naturalRadiusM: 2.4103801
-    naturalMinY: 0
+    naturalHeightM: 2.3856153
+    naturalRadiusM: 2.529624
+    naturalMinY: 0.00007688999

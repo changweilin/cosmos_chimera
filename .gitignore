@@ -111,10 +111,10 @@ ehthumbs.db
 /Assets/_Project/Art/Objects/**/*.fbx
 /Assets/_Project/Art/Objects/**/*.fbx.meta
 
-# Synced Forge objects Release/ GLB packs (~875 MB local cache from Google Drive).
+# Synced Forge objects Release/ GLB packs (local cache from Google Drive).
 # Re-hydrate via tools/sync_objects_release_glbs.py; AssetOverrideTable falls back safely when absent.
-/Assets/_Project/Art/Creatures/background_v25_2/
-/Assets/_Project/Art/Creatures/background_v25_2.meta
+/Assets/_Project/Art/Creatures/background_lite3/
+/Assets/_Project/Art/Creatures/background_lite3.meta
 /Assets/_Project/Art/NPC/
 /Assets/_Project/Art/NPC.meta
 /Assets/_Project/Art/WorldProps/crops/aurora_runtime/
@@ -127,8 +127,6 @@ ehthumbs.db
 /Assets/_Project/Art/WorldProps/gear/Gear_Modular_v17.meta
 /Assets/_Project/Art/WorldProps/gear/tools_v12/
 /Assets/_Project/Art/WorldProps/gear/tools_v12.meta
-/Assets/_Project/Art/WorldProps/landmarks_modular/Assets/
-/Assets/_Project/Art/WorldProps/landmarks_modular/Assets.meta
 /Assets/_Project/Art/WorldProps/landmarks_modular/Optional/
 /Assets/_Project/Art/WorldProps/landmarks_modular/Optional.meta
 /Assets/_Project/Art/WorldProps/landmarks_modular/README.md
@@ -139,6 +137,12 @@ ehthumbs.db
 /Assets/_Project/Art/WorldProps/landmarks_modular/era_wings.json.meta
 /Assets/_Project/Art/WorldProps/landmarks_modular/manifest.json
 /Assets/_Project/Art/WorldProps/landmarks_modular/manifest.json.meta
+/Assets/_Project/Art/WorldProps/landmarks_modular/samples/
+/Assets/_Project/Art/WorldProps/landmarks_modular/samples.meta
+/Assets/_Project/Art/WorldProps/landmarks_modular/samples_toon/
+/Assets/_Project/Art/WorldProps/landmarks_modular/samples_toon.meta
+/Assets/_Project/Art/WorldProps/landmarks_modular_pbr_alt/
+/Assets/_Project/Art/WorldProps/landmarks_modular_pbr_alt.meta
 /Assets/_Project/Art/WorldProps/npc_archetypes/
 /Assets/_Project/Art/WorldProps/npc_archetypes.meta
 /Assets/_Project/Art/WorldProps/objects_world_settlements_modular/

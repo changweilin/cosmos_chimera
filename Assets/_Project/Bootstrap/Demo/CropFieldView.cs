@@ -109,13 +109,22 @@ namespace Cosmimera.Bootstrap.Demo
                             "Stage_Mature",
                             AssetOverrideTable.AnyHint,
                             AssetOverrideTable.AnyHint,
-                            orchard,
-                            cropHeight * sy,
+                            isOrchard: false,
+                            orchardHeightM: 0f,
                             new FloraRocksTintPalette(Color.white, Color.white, Color.white, Color.black),
                             root.transform,
                             out cropGo);
                         if (assembled && cropGo != null)
                         {
+                            float scale = ov.naturalHeightM > 0.001f ? (cropHeight * sy) / ov.naturalHeightM : 1f;
+                            float maxR = CropFields.PlantSpacingM * 0.42f;
+                            if (ov.naturalRadiusM > 0.001f && scale > maxR / ov.naturalRadiusM)
+                            {
+                                scale = maxR / ov.naturalRadiusM;
+                            }
+
+                            cropGo.transform.localScale *= scale;
+                            cropGo.transform.localPosition = new Vector3(0f, -ov.naturalMinY * scale, 0f);
                             cropGo.transform.localRotation = Quaternion.Euler(tiltX, 0f, tiltZ);
                         }
                         else

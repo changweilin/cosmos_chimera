@@ -307,10 +307,12 @@ namespace Cosmimera.Bootstrap.Demo
                     rend.GetPropertyBlock(block, i);
                     string matName = mat.name ?? string.Empty;
                     Color tint = ResolveColorForMaterialName(matName, palette, out bool isEmissive);
+                    Color orig = ReadBaseColor(mat);
+                    Color effectiveTint = new Color(orig.r * tint.r, orig.g * tint.g, orig.b * tint.b, orig.a);
 
-                    if (mat.HasProperty(BaseColorFactorId)) block.SetColor(BaseColorFactorId, tint);
-                    if (mat.HasProperty(BaseColorId)) block.SetColor(BaseColorId, tint);
-                    if (mat.HasProperty(LegacyColorId)) block.SetColor(LegacyColorId, tint);
+                    if (mat.HasProperty(BaseColorFactorId)) block.SetColor(BaseColorFactorId, effectiveTint);
+                    if (mat.HasProperty(BaseColorId)) block.SetColor(BaseColorId, effectiveTint);
+                    if (mat.HasProperty(LegacyColorId)) block.SetColor(LegacyColorId, effectiveTint);
 
                     if (isEmissive && palette.EmissiveStrength > 0f)
                     {
@@ -323,6 +325,14 @@ namespace Cosmimera.Bootstrap.Demo
                     rend.SetPropertyBlock(block, i);
                 }
             }
+        }
+
+        private static Color ReadBaseColor(Material mat)
+        {
+            if (mat.HasProperty(BaseColorFactorId)) return mat.GetColor(BaseColorFactorId);
+            if (mat.HasProperty(BaseColorId)) return mat.GetColor(BaseColorId);
+            if (mat.HasProperty(LegacyColorId)) return mat.GetColor(LegacyColorId);
+            return Color.white;
         }
 
         private static Color ResolveColorForMaterialName(string matName, in FloraRocksTintPalette palette, out bool isEmissive)

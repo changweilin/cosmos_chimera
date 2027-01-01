@@ -58,7 +58,7 @@ namespace Cosmimera.Bootstrap.Tests
 
             var table = (AssetOverrideTable)typeof(DemoGame).GetField("_assetOverrides", PrivateInstance)?.GetValue(game);
             Assert.That(table, Is.Not.Null, "DemoGame._assetOverrides must be wired in Demo.unity");
-            Assert.That(table.Entries.Count, Is.EqualTo(67), "Expected all 67 clean-geometry WorldProps GLB override entries");
+            Assert.That(table.Entries.Count, Is.GreaterThanOrEqualTo(67), "Expected at least the 67 clean-geometry WorldProps GLB override entries");
 
             var domains = new HashSet<AssetDomain>();
             for (int i = 0; i < table.Entries.Count; i++)

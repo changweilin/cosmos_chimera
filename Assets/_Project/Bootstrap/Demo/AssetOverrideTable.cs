@@ -251,7 +251,8 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            instance.transform.localScale = Vector3.one * scale;
+            // Preserve authored root localScale (required by KHR_mesh_quantization GLBs, e.g. AG-02/AG-04).
+            instance.transform.localScale = Vector3.Scale(entry.prefab.transform.localScale, Vector3.one * scale);
             instance.transform.localPosition = new Vector3(0f, -entry.naturalMinY * scale, 0f);
             instance.transform.localRotation = Quaternion.identity;
 

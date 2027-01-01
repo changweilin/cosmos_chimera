@@ -140,7 +140,9 @@ namespace Cosmimera.Bootstrap.Demo
             in SettlementTintPalette palette,
             Transform parent,
             out GameObject root,
-            out GameObject lod1Root)
+            out GameObject lod1Root,
+            float targetHeightM = 0f,
+            float maxFootprintRadiusM = 0f)
         {
             root = null;
             lod1Root = null;
@@ -152,6 +154,8 @@ namespace Cosmimera.Bootstrap.Demo
 
             root = UnityEngine.Object.Instantiate(ov.prefab, parent, false);
             root.name = "ModularSettlement_" + settlementKey;
+            StripColliders(root);
+            ApplyNormalizedScale(root, ov, targetHeightM, maxFootprintRadiusM);
             ApplyPaletteTint(root, palette);
 
             // Attach shared 15-era roof ornament if socket_building_fx exists and ornament resolves.
@@ -162,6 +166,7 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     var ornGo = UnityEngine.Object.Instantiate(ovOrn.prefab, fxSocket, false);
                     ornGo.name = "EraOrnament_" + slug;
+                    StripColliders(ornGo);
                     ApplyPaletteTint(ornGo, palette);
                 }
             }
@@ -170,6 +175,8 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 lod1Root = UnityEngine.Object.Instantiate(ovLod1.prefab, parent, false);
                 lod1Root.name = settlementKey + "_LOD1";
+                StripColliders(lod1Root);
+                lod1Root.transform.localScale = root.transform.localScale;
                 lod1Root.transform.localPosition = root.transform.localPosition;
                 lod1Root.transform.localRotation = root.transform.localRotation;
                 lod1Root.SetActive(false);
@@ -177,6 +184,34 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             return true;
+        }
+
+        private static void ApplyNormalizedScale(GameObject target, in AssetOverrideEntry entry, float targetHeightM, float maxFootprintRadiusM)
+        {
+            if (target == null || targetHeightM <= 0.001f || entry.naturalHeightM <= 0.001f)
+                return;
+
+            float scale = targetHeightM / entry.naturalHeightM;
+            if (maxFootprintRadiusM > 0.001f && entry.naturalRadiusM > 0.001f)
+            {
+                float maxScaleByRadius = maxFootprintRadiusM / entry.naturalRadiusM;
+                if (scale > maxScaleByRadius)
+                    scale = maxScaleByRadius;
+            }
+
+            target.transform.localScale *= scale;
+            target.transform.localPosition = new Vector3(0f, -entry.naturalMinY * scale, 0f);
+        }
+
+        private static void StripColliders(GameObject target)
+        {
+            if (target == null) return;
+            var colliders = target.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                if (Application.isPlaying) UnityEngine.Object.Destroy(colliders[i]);
+                else UnityEngine.Object.DestroyImmediate(colliders[i]);
+            }
         }
 
         /// <summary>
@@ -266,9 +301,12 @@ namespace Cosmimera.Bootstrap.Demo
                     else
                         tint = palette.WallOrBody;
 
-                    if (mat.HasProperty(BaseColorFactorId)) block.SetColor(BaseColorFactorId, tint);
-                    if (mat.HasProperty(BaseColorId)) block.SetColor(BaseColorId, tint);
-                    if (mat.HasProperty(LegacyColorId)) block.SetColor(LegacyColorId, tint);
+                    Color orig = ReadBaseColor(mat);
+                    Color effectiveTint = new Color(orig.r * tint.r, orig.g * tint.g, orig.b * tint.b, orig.a);
+
+                    if (mat.HasProperty(BaseColorFactorId)) block.SetColor(BaseColorFactorId, effectiveTint);
+                    if (mat.HasProperty(BaseColorId)) block.SetColor(BaseColorId, effectiveTint);
+                    if (mat.HasProperty(LegacyColorId)) block.SetColor(LegacyColorId, effectiveTint);
 
                     if (isGlow && palette.GlowStrength > 0f)
                     {
@@ -281,6 +319,14 @@ namespace Cosmimera.Bootstrap.Demo
                     rend.SetPropertyBlock(block, i);
                 }
             }
+        }
+
+        private static Color ReadBaseColor(Material mat)
+        {
+            if (mat.HasProperty(BaseColorFactorId)) return mat.GetColor(BaseColorFactorId);
+            if (mat.HasProperty(BaseColorId)) return mat.GetColor(BaseColorId);
+            if (mat.HasProperty(LegacyColorId)) return mat.GetColor(LegacyColorId);
+            return Color.white;
         }
     }
 }

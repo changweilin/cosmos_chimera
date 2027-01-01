@@ -880,6 +880,17 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 if (assembled && modGo != null)
                 {
+                    if (modLod1 != null)
+                    {
+                        if (Application.isPlaying) Destroy(modLod1);
+                        else DestroyImmediate(modLod1);
+                    }
+
+                    StripChildColliders(modGo);
+                    float visualHeight = item.Shape == ScatterShape.Tree
+                        ? VisualTreeScale(item).y
+                        : size * (0.90f + (((hash >> 16) & 0xFFu) / 255f) * 0.22f);
+                    NormalizeModularScatterTransform(modGo, visualHeight, MaxOverrideRadiusM(item.Shape, size));
                     ApplyDeterministicTilt(parent, modGo.transform, item.Shape);
                     return;
                 }
@@ -927,6 +938,70 @@ namespace Cosmimera.Bootstrap.Demo
                 : look.VariantsB[(int)((hash >> 4) % (uint)look.VariantsB.Length)];
             if (item.Shape == ScatterShape.Tree && look.RoleB == Role.Leaf) second = Ailing(second, item.Health);
             Model(parent, mesh, scale, item.Shape, first, MaterialFor(second.Color, look.RoleB, second));
+        }
+
+        private static void StripChildColliders(GameObject target)
+        {
+            Collider[] cols = target.GetComponentsInChildren<Collider>(true);
+            for (int c = 0; c < cols.Length; c++)
+            {
+                if (Application.isPlaying) Destroy(cols[c]);
+                else DestroyImmediate(cols[c]);
+            }
+        }
+
+        private static void NormalizeModularScatterTransform(GameObject modGo, float targetHeightM, float maxRadiusM)
+        {
+            if (modGo == null || targetHeightM <= 0.001f)
+            {
+                return;
+            }
+
+            Transform root = modGo.transform;
+            bool hasBounds = false;
+            Bounds combined = default;
+            MeshFilter[] mfs = modGo.GetComponentsInChildren<MeshFilter>(true);
+            for (int m = 0; m < mfs.Length; m++)
+            {
+                Mesh mesh = mfs[m].sharedMesh;
+                if (mesh == null) continue;
+                Matrix4x4 mat = root.worldToLocalMatrix * mfs[m].transform.localToWorldMatrix;
+                Bounds lb = mesh.bounds;
+                Vector3 c = lb.center;
+                Vector3 e = lb.extents;
+                for (int sx = -1; sx <= 1; sx += 2)
+                for (int sy = -1; sy <= 1; sy += 2)
+                for (int sz = -1; sz <= 1; sz += 2)
+                {
+                    Vector3 pt = mat.MultiplyPoint3x4(c + new Vector3(e.x * sx, e.y * sy, e.z * sz));
+                    if (!hasBounds)
+                    {
+                        combined = new Bounds(pt, Vector3.zero);
+                        hasBounds = true;
+                    }
+                    else
+                    {
+                        combined.Encapsulate(pt);
+                    }
+                }
+            }
+
+            if (!hasBounds || combined.size.y <= 0.001f)
+            {
+                return;
+            }
+
+            float scale = targetHeightM / combined.size.y;
+            float rx = Mathf.Max(Mathf.Abs(combined.min.x), Mathf.Abs(combined.max.x));
+            float rz = Mathf.Max(Mathf.Abs(combined.min.z), Mathf.Abs(combined.max.z));
+            float rad = Mathf.Sqrt(rx * rx + rz * rz);
+            if (maxRadiusM > 0.001f && rad > 0.001f && scale > maxRadiusM / rad)
+            {
+                scale = maxRadiusM / rad;
+            }
+
+            root.localScale *= scale;
+            root.localPosition = new Vector3(0f, -combined.min.y * scale, 0f);
         }
 
         // REQ: docs/design/planet-world.md#自然生物 — tree age shifts bark tone and root moss (sapling lighter/cleaner,

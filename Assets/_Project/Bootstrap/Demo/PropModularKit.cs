@@ -147,8 +147,13 @@ namespace Cosmimera.Bootstrap.Demo
 
             root = UnityEngine.Object.Instantiate(ov.prefab, parent, false);
             root.name = "ModularProp_" + propKey;
+            StripColliders(root);
+            float scale = (ov.naturalHeightM > 0.001f && propHeightM > 0.001f)
+                ? propHeightM / ov.naturalHeightM
+                : 1f;
+            root.transform.localScale *= scale;
             float sink = ComputeSinkM(propHeightM, isGroundedHeavy: propHeightM >= 1.0f);
-            root.transform.localPosition = new Vector3(0f, -sink, 0f);
+            root.transform.localPosition = new Vector3(0f, -ov.naturalMinY * scale - sink, 0f);
             if (flipMinusZToPlusZ)
                 root.transform.localRotation = MinusZToPlusZCorrection;
 
@@ -158,6 +163,8 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 lod1Root = UnityEngine.Object.Instantiate(ovLod1.prefab, parent, false);
                 lod1Root.name = propKey + "_LOD1";
+                StripColliders(lod1Root);
+                lod1Root.transform.localScale = root.transform.localScale;
                 lod1Root.transform.localPosition = root.transform.localPosition;
                 lod1Root.transform.localRotation = root.transform.localRotation;
                 lod1Root.SetActive(false);
@@ -165,6 +172,17 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             return true;
+        }
+
+        private static void StripColliders(GameObject target)
+        {
+            if (target == null) return;
+            var colliders = target.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                if (Application.isPlaying) UnityEngine.Object.Destroy(colliders[i]);
+                else UnityEngine.Object.DestroyImmediate(colliders[i]);
+            }
         }
 
         public static void ApplyPaletteAndGlow(GameObject target, string groupName, string functionName, float damage01, in PropTintPalette palette)
@@ -192,9 +210,11 @@ namespace Cosmimera.Bootstrap.Demo
                     bool isGlowSub = i == 1 || matName.IndexOf("glow", StringComparison.OrdinalIgnoreCase) >= 0;
 
                     Color tint = isGlowSub ? palette.Glow : (matName.IndexOf("accent", StringComparison.OrdinalIgnoreCase) >= 0 ? palette.Accent : palette.Body);
-                    if (mat.HasProperty(BaseColorFactorId)) block.SetColor(BaseColorFactorId, tint);
-                    if (mat.HasProperty(BaseColorId)) block.SetColor(BaseColorId, tint);
-                    if (mat.HasProperty(LegacyColorId)) block.SetColor(LegacyColorId, tint);
+                    Color orig = ReadBaseColor(mat);
+                    Color effectiveTint = new Color(orig.r * tint.r, orig.g * tint.g, orig.b * tint.b, orig.a);
+                    if (mat.HasProperty(BaseColorFactorId)) block.SetColor(BaseColorFactorId, effectiveTint);
+                    if (mat.HasProperty(BaseColorId)) block.SetColor(BaseColorId, effectiveTint);
+                    if (mat.HasProperty(LegacyColorId)) block.SetColor(LegacyColorId, effectiveTint);
 
                     float effective = isGlowSub ? (palette.GlowStrength * glowFactor) : 0f;
                     if (mat.HasProperty(GlowId)) block.SetFloat(GlowId, effective);
@@ -203,6 +223,14 @@ namespace Cosmimera.Bootstrap.Demo
                     rend.SetPropertyBlock(block, i);
                 }
             }
+        }
+
+        private static Color ReadBaseColor(Material mat)
+        {
+            if (mat.HasProperty(BaseColorFactorId)) return mat.GetColor(BaseColorFactorId);
+            if (mat.HasProperty(BaseColorId)) return mat.GetColor(BaseColorId);
+            if (mat.HasProperty(LegacyColorId)) return mat.GetColor(LegacyColorId);
+            return Color.white;
         }
     }
 }

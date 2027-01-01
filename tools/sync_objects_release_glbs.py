@@ -6,8 +6,8 @@ Covers all 7 modular split-stream tracks (AG-00 through AG-06) released under:
 
 Usage examples:
   python tools/sync_objects_release_glbs.py --dry-run --verify-sha256
-  python tools/sync_objects_release_glbs.py --tracks AG-01 AG-04 --verify-sha256
-  python tools/sync_objects_release_glbs.py --include-ag00-pbr --json-out sync_report.json
+  python tools/sync_objects_release_glbs.py --tracks AG-02 AG-04 --verify-sha256
+  python tools/sync_objects_release_glbs.py --include-ag00-pbr --json-out Logs/sync_objects_release_report.json
 """
 
 from __future__ import annotations
@@ -15,7 +15,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import shutil
 import sys
 import tarfile
@@ -57,37 +56,67 @@ class SyncItem:
     sha256: Optional[str] = None
     optional: bool = False
     pbr_only: bool = False
+    strip_prefix: Optional[str] = None
+    include_exact: Optional[tuple[str, ...]] = None
 
 
 SYNC_MANIFEST: tuple[SyncItem, ...] = (
-    # AG-00 Landmarks
+    # AG-00 Landmarks (4.2 Core: standard glTF 2.0 + PNG, avoids EXT_texture_webp)
     SyncItem(
         track="AG-00",
-        label="AG00_v9_lite",
-        src_rel="objects_landmarks_modular/Release/ten_realms_v4_lite/AG00_v9_lite.zip",
+        label="AG00_4.2_Core_Modules",
+        src_rel="objects_landmarks_modular/Release/AG00_4.2_Release/AG00_4.2_Core.tar.xz",
         dst_rel="Assets/_Project/Art/WorldProps/landmarks_modular",
-        kind="zip",
-        sha256="31fbbe11708980afc869a523e9e741f0cfaab2974b34c03db0131fad32a6d65d",
+        kind="tar.xz",
+        sha256="0e4c374ad7ca5e156836af9ac67db00d6810699bba618b10a455c3789bcef908",
+        strip_prefix="AG00_4.2_Core/AG00/Assets/CosmosChimera/ModularObjects/AG00_Landmarks/",
     ),
     SyncItem(
         track="AG-00",
-        label="AG00_PBR_modular",
-        src_rel="objects_landmarks_modular/Release/PBR_modular.zip",
-        dst_rel="Assets/_Project/Art/WorldProps/landmarks_modular_pbr_alt/modular",
-        kind="zip",
-        optional=True,
-        pbr_only=True,
+        label="AG00_4.2_Core_Meta",
+        src_rel="objects_landmarks_modular/Release/AG00_4.2_Release/AG00_4.2_Core.tar.xz",
+        dst_rel="Assets/_Project/Art/WorldProps/landmarks_modular",
+        kind="tar.xz",
+        sha256="0e4c374ad7ca5e156836af9ac67db00d6810699bba618b10a455c3789bcef908",
+        strip_prefix="AG00_4.2_Core/AG00/",
+        include_exact=(
+            "AG00_4.2_Core/AG00/README.md",
+            "AG00_4.2_Core/AG00/era_wings.json",
+            "AG00_4.2_Core/AG00/manifest.json",
+        ),
     ),
     SyncItem(
         track="AG-00",
-        label="AG00_PBR_batched",
-        src_rel="objects_landmarks_modular/Release/PBR_batched.zip",
+        label="AG00_4.2_Core_Optional",
+        src_rel="objects_landmarks_modular/Release/AG00_4.2_Release/AG00_4.2_Core.tar.xz",
+        dst_rel="Assets/_Project/Art/WorldProps/landmarks_modular/Optional",
+        kind="tar.xz",
+        sha256="0e4c374ad7ca5e156836af9ac67db00d6810699bba618b10a455c3789bcef908",
+        strip_prefix="AG00_4.2_Core/AG00/Optional/Assets/CosmosChimera/ModularObjects/",
+    ),
+    SyncItem(
+        track="AG-00",
+        label="AG00_4.2_Core_PBR_batched",
+        src_rel="objects_landmarks_modular/Release/AG00_4.2_Release/AG00_4.2_Core.tar.xz",
         dst_rel="Assets/_Project/Art/WorldProps/landmarks_modular_pbr_alt/batched",
-        kind="zip",
+        kind="tar.xz",
+        sha256="0e4c374ad7ca5e156836af9ac67db00d6810699bba618b10a455c3789bcef908",
+        strip_prefix="AG00_4.2_Core/batched/",
         optional=True,
         pbr_only=True,
     ),
-    # AG-01 Flora & Rocks
+    SyncItem(
+        track="AG-00",
+        label="AG00_4.2_Core_PBR_samples",
+        src_rel="objects_landmarks_modular/Release/AG00_4.2_Release/AG00_4.2_Core.tar.xz",
+        dst_rel="Assets/_Project/Art/WorldProps/landmarks_modular_pbr_alt/samples",
+        kind="tar.xz",
+        sha256="0e4c374ad7ca5e156836af9ac67db00d6810699bba618b10a455c3789bcef908",
+        strip_prefix="AG00_4.2_Core/samples/",
+        optional=True,
+        pbr_only=True,
+    ),
+    # AG-01 Flora & Rocks (unchanged at v12)
     SyncItem(
         track="AG-01",
         label="AG01_FloraRocks_v12_Release",
@@ -96,85 +125,90 @@ SYNC_MANIFEST: tuple[SyncItem, ...] = (
         kind="zip",
         sha256="2c8a6c024b2fdbb0480f3df55f160e1b751b71dc4e68f5f51c441455c8bee237",
     ),
-    # AG-02 World Settlements
+    # AG-02 World Settlements (V14 Ultra, EXT_meshopt_compression + KHR_mesh_quantization)
     SyncItem(
         track="AG-02",
-        label="AG02_v13",
-        src_rel="objects_world_settlements_modular/Release/AG02_v13.zip",
+        label="AG02_Settlements_v2026.12.31_Core",
+        src_rel="objects_world_settlements_modular/Release/AG02_Settlements_v2026.12.31_Core.zip",
         dst_rel="Assets/_Project/Art/WorldProps/objects_world_settlements_modular",
         kind="zip",
+        sha256="5238c0ab3a0bdaf4310982b157d79a435d7fbee590c0bce7fdd4b5e45d5fb418",
     ),
-    # AG-03 Gear & Tools
+    # AG-03 Gear & Tools (R1 Micro, EXT_meshopt_compression + KHR_mesh_quantization)
     SyncItem(
         track="AG-03",
-        label="AG03_01_Weapons_v17",
-        src_rel="objects_gear_tools_modular/Release/Gear_Modular_v17/AG03_01_Weapons_v17.tar.xz",
+        label="AG03_Gear_Modular_v17_R1_Micro",
+        src_rel="objects_gear_tools_modular/Release/AG03_R1_Micro_v2026.12.31/AG03_Micro_GLB.zip",
         dst_rel="Assets/_Project/Art/WorldProps/gear/Gear_Modular_v17",
-        kind="tar.xz",
+        kind="zip",
+        sha256="2d1d52d51309fa95e7226722d710b85d958f6eba980e8acdf750e8c5f9e365d6",
+        strip_prefix="AG03_GearTools/Gear_Modular_v17/",
     ),
     SyncItem(
         track="AG-03",
-        label="AG03_02_Shields_v17",
-        src_rel="objects_gear_tools_modular/Release/Gear_Modular_v17/AG03_02_Shields_v17.tar.xz",
-        dst_rel="Assets/_Project/Art/WorldProps/gear/Gear_Modular_v17",
-        kind="tar.xz",
-    ),
-    SyncItem(
-        track="AG-03",
-        label="AG03_03_Armor_v17",
-        src_rel="objects_gear_tools_modular/Release/Gear_Modular_v17/AG03_03_Armor_v17.tar.xz",
-        dst_rel="Assets/_Project/Art/WorldProps/gear/Gear_Modular_v17",
-        kind="tar.xz",
-    ),
-    SyncItem(
-        track="AG-03",
-        label="AG03_04_Accessories_v17",
-        src_rel="objects_gear_tools_modular/Release/Gear_Modular_v17/AG03_04_Accessories_v17.tar.xz",
-        dst_rel="Assets/_Project/Art/WorldProps/gear/Gear_Modular_v17",
-        kind="tar.xz",
-    ),
-    SyncItem(
-        track="AG-03",
-        label="AG03_Tools_v12_Release",
-        src_rel="objects_gear_tools_modular/Release/AG03_Tools_v12_Release.zip",
+        label="AG03_Tools_v12_R1_Micro",
+        src_rel="objects_gear_tools_modular/Release/AG03_R1_Micro_v2026.12.31/AG03_Micro_GLB.zip",
         dst_rel="Assets/_Project/Art/WorldProps/gear/tools_v12",
         kind="zip",
-        sha256="0df66bf02eb711ec5c16ec07bcfbb219dbca32875f222748314d770b0105e8d7",
+        sha256="2d1d52d51309fa95e7226722d710b85d958f6eba980e8acdf750e8c5f9e365d6",
+        strip_prefix="AG03_Tools_v12/",
     ),
-    # AG-04 Vehicles & Fleet
+    # AG-04 Vehicles & Fleet (v13 Micro Meshopt)
     SyncItem(
         track="AG-04",
-        label="AG04_Vehicles_v12_Release",
-        src_rel="objects_vehicles_fleet_modular/Release/AG04_Vehicles_v12_Release.zip",
+        label="AG04_v13_Micro_Meshopt",
+        src_rel="objects_vehicles_fleet_modular/Release/AG04_v13_Micro_Meshopt.zip",
         dst_rel="Assets/_Project/Art/WorldProps/vehicles",
         kind="zip",
-        sha256="b80876d2a5753b895e6680385a441fe375e377df9a046129cb9aad16905afbfd",
+        sha256="6dd95a96c2219baedfbe4f44db59ef7470599aaf9adc7c503a2fb8d8e1d09b3d",
     ),
-    # AG-05 Props, Furniture & Crops
+    # AG-05 Props, Furniture & Crops (Visual 1 Standard GLB)
     SyncItem(
         track="AG-05",
-        label="Aurora_Runtime",
-        src_rel="objects_props_furniture_modular/Release/Aurora_Runtime.zip",
+        label="AG05_Visual_Harvest",
+        src_rel="objects_props_furniture_modular/Release/AG05_PropsFurniture_v2026.12.31_Release/AG05_Visual_GLB.tar.xz",
         dst_rel="Assets/_Project/Art/WorldProps/crops/aurora_runtime",
-        kind="zip",
+        kind="tar.xz",
+        sha256="3e101aca3a25bebff36f14231221888a9041aaceeb7856dbebc65efd8e19d49a",
+        strip_prefix="Harvest/",
     ),
     SyncItem(
         track="AG-05",
-        label="Aurora_Runtime_index",
-        src_rel="objects_props_furniture_modular/Release/index.json",
-        dst_rel="Assets/_Project/Art/WorldProps/crops/aurora_runtime/index.json",
-        kind="file",
-        optional=True,
-    ),
-    SyncItem(
-        track="AG-05",
-        label="AG05_PropsFurniture_v12_Release",
-        src_rel="objects_props_furniture_modular/Release/AG05_PropsFurniture_v12_Release.zip",
+        label="AG05_Visual_Props_Main",
+        src_rel="objects_props_furniture_modular/Release/AG05_PropsFurniture_v2026.12.31_Release/AG05_Visual_GLB.tar.xz",
         dst_rel="Assets/_Project/Art/WorldProps/props_furniture",
-        kind="zip",
-        sha256="e9b208563c4a897f3c238a3a76c5eb98f0eca1d3b73eb3a0f8753f5850763cf6",
+        kind="tar.xz",
+        sha256="3e101aca3a25bebff36f14231221888a9041aaceeb7856dbebc65efd8e19d49a",
+        strip_prefix="Props/",
     ),
-    # AG-06 NPCs & Background Creatures
+    SyncItem(
+        track="AG-05",
+        label="AG05_Visual_Props_Tier0",
+        src_rel="objects_props_furniture_modular/Release/AG05_PropsFurniture_v2026.12.31_Release/AG05_Visual_GLB.tar.xz",
+        dst_rel="Assets/_Project/Art/WorldProps/props_furniture/Tier0",
+        kind="tar.xz",
+        sha256="3e101aca3a25bebff36f14231221888a9041aaceeb7856dbebc65efd8e19d49a",
+        strip_prefix="Tier0/",
+    ),
+    SyncItem(
+        track="AG-05",
+        label="AG05_Visual_Props_Tier1",
+        src_rel="objects_props_furniture_modular/Release/AG05_PropsFurniture_v2026.12.31_Release/AG05_Visual_GLB.tar.xz",
+        dst_rel="Assets/_Project/Art/WorldProps/props_furniture/Tier1",
+        kind="tar.xz",
+        sha256="3e101aca3a25bebff36f14231221888a9041aaceeb7856dbebc65efd8e19d49a",
+        strip_prefix="Tier1/",
+    ),
+    SyncItem(
+        track="AG-05",
+        label="AG05_Visual_Props_Index",
+        src_rel="objects_props_furniture_modular/Release/AG05_PropsFurniture_v2026.12.31_Release/AG05_Visual_GLB.tar.xz",
+        dst_rel="Assets/_Project/Art/WorldProps/props_furniture",
+        kind="tar.xz",
+        sha256="3e101aca3a25bebff36f14231221888a9041aaceeb7856dbebc65efd8e19d49a",
+        include_exact=("props_index.json",),
+    ),
+    # AG-06 NPCs & Background Creatures (Lite 3 Native3, KHR_mesh_quantization)
     SyncItem(
         track="AG-06",
         label="NPC_Modular_v18",
@@ -191,11 +225,11 @@ SYNC_MANIFEST: tuple[SyncItem, ...] = (
     ),
     SyncItem(
         track="AG-06",
-        label="BackgroundCreatures_v25.2_Merged_Release",
-        src_rel="objects_npc_ecology_rules/Release/BackgroundCreatures_v25.2_Merged_Release.zip",
-        dst_rel="Assets/_Project/Art/Creatures/background_v25_2",
+        label="AG06_Native3_Lite3",
+        src_rel="objects_npc_ecology_rules/Release/BackgroundCreatures_Lite3_Release/AG06_Native3.zip",
+        dst_rel="Assets/_Project/Art/Creatures/background_lite3",
         kind="zip",
-        sha256="3abbd9af175d0a1e788373b5d55eb581cf105e51d2c6ce5cc5f0b6cd40e18847",
+        sha256="333255be535765b501e79e48c2c65abd0ea3944908211dc336855c817e0262fc",
     ),
     SyncItem(
         track="AG-06",
@@ -207,6 +241,31 @@ SYNC_MANIFEST: tuple[SyncItem, ...] = (
     ),
 )
 
+# Stale directories/files replaced by the 2026-12-31 / 2027-01-01 releases.
+LEGACY_CLEANUP_PATHS: dict[str, tuple[str, ...]] = {
+    "AG-00": (
+        "Assets/_Project/Art/WorldProps/landmarks_modular/Assets",
+        "Assets/_Project/Art/WorldProps/landmarks_modular/Assets.meta",
+        "Assets/_Project/Art/WorldProps/landmarks_modular/Optional",
+        "Assets/_Project/Art/WorldProps/landmarks_modular/Optional.meta",
+    ),
+    "AG-06": (
+        "Assets/_Project/Art/Creatures/background_v25_2",
+        "Assets/_Project/Art/Creatures/background_v25_2.meta",
+    ),
+}
+
+# Target roots safe to clean completely when --clean-target is passed (excludes flora_rocks root!).
+CLEAN_SAFE_TARGETS: set[str] = {
+    "Assets/_Project/Art/WorldProps/objects_world_settlements_modular",
+    "Assets/_Project/Art/WorldProps/gear/Gear_Modular_v17",
+    "Assets/_Project/Art/WorldProps/gear/tools_v12",
+    "Assets/_Project/Art/WorldProps/vehicles",
+    "Assets/_Project/Art/WorldProps/crops/aurora_runtime",
+    "Assets/_Project/Art/WorldProps/props_furniture",
+    "Assets/_Project/Art/Creatures/background_lite3",
+}
+
 
 def compute_sha256(path: Path) -> str:
     h = hashlib.sha256()
@@ -216,22 +275,43 @@ def compute_sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def safe_resolve_member(dst_dir: Path, member_name: str) -> Optional[Path]:
-    clean = member_name.replace("\\", "/").lstrip("/")
+def normalize_member(raw_name: str) -> str:
+    clean = raw_name.replace("\\", "/")
+    while clean.startswith("./"):
+        clean = clean[2:]
+    return clean.lstrip("/")
+
+
+def map_member_relpath(raw_name: str, item: SyncItem) -> Optional[str]:
+    clean = normalize_member(raw_name)
     if not clean or clean.endswith("/"):
         return None
-    parts = [p for p in Path(clean).parts if p not in ("", ".")]
+    if item.include_exact is not None and clean not in item.include_exact:
+        return None
+    if item.strip_prefix:
+        if not clean.startswith(item.strip_prefix):
+            return None
+        clean = clean[len(item.strip_prefix):]
+    if not clean:
+        return None
+    return clean
+
+
+def safe_resolve_member(dst_dir: Path, member_rel: str) -> Optional[Path]:
+    parts = [p for p in Path(member_rel).parts if p not in ("", ".")]
+    if not parts:
+        return None
     if any(p == ".." for p in parts):
-        raise ValueError(f"Unsafe archive member path traversal: {member_name}")
+        raise ValueError(f"Unsafe archive member path traversal: {member_rel}")
     target = (dst_dir / Path(*parts)).resolve()
     dst_resolved = dst_dir.resolve()
     if dst_resolved not in target.parents and target != dst_resolved:
-        raise ValueError(f"Archive member escapes target root: {member_name}")
+        raise ValueError(f"Archive member escapes target root: {member_rel}")
     return target
 
 
-def should_skip_member(member_name: str, skip_solid_blob: bool) -> bool:
-    base = Path(member_name.replace("\\", "/")).name.lower()
+def should_skip_member(member_rel: str, skip_solid_blob: bool) -> bool:
+    base = Path(member_rel.replace("\\", "/")).name.lower()
     if not base or base.startswith("._") or base == ".ds_store":
         return True
     # Never extract stray C# sources/projects into Assets/_Project/Art/ (breaks Unity compilation).
@@ -242,17 +322,20 @@ def should_skip_member(member_name: str, skip_solid_blob: bool) -> bool:
     return False
 
 
-def extract_zip(src: Path, dst_dir: Path, dry_run: bool, skip_solid_blob: bool) -> tuple[int, int]:
+def extract_zip(src: Path, dst_dir: Path, item: SyncItem, dry_run: bool, skip_solid_blob: bool) -> tuple[int, int]:
     extracted = 0
     skipped = 0
     with zipfile.ZipFile(src, "r") as zf:
         for info in zf.infolist():
             if info.is_dir():
                 continue
-            if should_skip_member(info.filename, skip_solid_blob):
+            rel = map_member_relpath(info.filename, item)
+            if rel is None:
+                continue
+            if should_skip_member(rel, skip_solid_blob):
                 skipped += 1
                 continue
-            target = safe_resolve_member(dst_dir, info.filename)
+            target = safe_resolve_member(dst_dir, rel)
             if target is None:
                 continue
             if not dry_run:
@@ -263,17 +346,20 @@ def extract_zip(src: Path, dst_dir: Path, dry_run: bool, skip_solid_blob: bool) 
     return extracted, skipped
 
 
-def extract_tar_xz(src: Path, dst_dir: Path, dry_run: bool, skip_solid_blob: bool) -> tuple[int, int]:
+def extract_tar_xz(src: Path, dst_dir: Path, item: SyncItem, dry_run: bool, skip_solid_blob: bool) -> tuple[int, int]:
     extracted = 0
     skipped = 0
     with tarfile.open(src, "r:xz") as tf:
         for member in tf.getmembers():
             if not member.isfile():
                 continue
-            if should_skip_member(member.name, skip_solid_blob):
+            rel = map_member_relpath(member.name, item)
+            if rel is None:
+                continue
+            if should_skip_member(rel, skip_solid_blob):
                 skipped += 1
                 continue
-            target = safe_resolve_member(dst_dir, member.name)
+            target = safe_resolve_member(dst_dir, rel)
             if target is None:
                 continue
             if not dry_run:
@@ -299,24 +385,46 @@ def select_items(tracks: Optional[Iterable[str]], include_ag00_pbr: bool) -> lis
     return out
 
 
+def remove_legacy_paths(repo_root: Path, tracks: set[str], dry_run: bool) -> None:
+    for track in sorted(tracks):
+        for rel in LEGACY_CLEANUP_PATHS.get(track, ()):
+            path = repo_root / Path(rel)
+            if not path.exists():
+                continue
+            if dry_run:
+                print(f"[DRY-RUN] CLEAN legacy {rel}")
+                continue
+            if path.is_dir():
+                shutil.rmtree(path)
+            else:
+                path.unlink()
+            print(f"[CLEAN]   removed legacy {rel}")
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Sync Cosmos Chimera Forge objects Release/ GLBs into Unity Art/")
     parser.add_argument("--drive-root", type=Path, default=DEFAULT_DRIVE_ROOT, help="Local Google Drive objects/ directory")
     parser.add_argument("--repo-root", type=Path, default=DEFAULT_REPO_ROOT, help="Local cosmos_chimera Unity repo root")
     parser.add_argument("--tracks", nargs="*", help="Optional subset of tracks (e.g. AG-01 AG-04)")
-    parser.add_argument("--include-ag00-pbr", action="store_true", help="Also sync optional AG-00 PBR_modular/PBR_batched archives")
+    parser.add_argument("--include-ag00-pbr", action="store_true", help="Also sync optional AG-00 Core PBR batched/samples")
     parser.add_argument("--include-solid-blob", action="store_true", help="Include the 15 VP-P1-16 solid-blob canopy GLBs (skipped by default)")
     parser.add_argument("--verify-sha256", action="store_true", help="Verify SHA-256 checksums for archives with pinned digests")
-    parser.add_argument("--clean-target", action="store_true", help="Remove existing target directories before extracting")
+    parser.add_argument("--clean-target", action="store_true", help="Remove existing safe target directories before extracting")
+    parser.add_argument("--skip-legacy-cleanup", action="store_true", help="Keep superseded legacy folders (e.g. background_v25_2)")
     parser.add_argument("--dry-run", action="store_true", help="Inspect archives and report planned actions without writing files")
     parser.add_argument("--json-out", type=Path, help="Write structured JSON sync summary to this path")
     args = parser.parse_args(argv)
 
     items = select_items(args.tracks, args.include_ag00_pbr)
+    selected_tracks = {it.track.upper() for it in items}
     skip_solid_blob = not args.include_solid_blob
+    sha_cache: dict[Path, str] = {}
     cleaned_dirs: set[Path] = set()
     report: list[dict[str, object]] = []
     errors = 0
+
+    if not args.skip_legacy_cleanup:
+        remove_legacy_paths(args.repo_root, selected_tracks, args.dry_run)
 
     for item in items:
         src = args.drive_root / Path(item.src_rel)
@@ -343,7 +451,10 @@ def main(argv: Optional[list[str]] = None) -> int:
             continue
 
         if args.verify_sha256 and item.sha256:
-            actual = compute_sha256(src)
+            actual = sha_cache.get(src)
+            if actual is None:
+                actual = compute_sha256(src)
+                sha_cache[src] = actual
             entry["sha256_actual"] = actual
             entry["sha256_expected"] = item.sha256
             if actual.lower() != item.sha256.lower():
@@ -353,16 +464,16 @@ def main(argv: Optional[list[str]] = None) -> int:
                 report.append(entry)
                 continue
 
-        if args.clean_target and item.kind != "file" and dst not in cleaned_dirs:
+        if args.clean_target and item.kind != "file" and item.dst_rel in CLEAN_SAFE_TARGETS and dst not in cleaned_dirs:
             if not args.dry_run and dst.exists():
                 shutil.rmtree(dst)
             cleaned_dirs.add(dst)
 
         try:
             if item.kind == "zip":
-                extracted, skipped = extract_zip(src, dst, args.dry_run, skip_solid_blob)
+                extracted, skipped = extract_zip(src, dst, item, args.dry_run, skip_solid_blob)
             elif item.kind == "tar.xz":
-                extracted, skipped = extract_tar_xz(src, dst, args.dry_run, skip_solid_blob)
+                extracted, skipped = extract_tar_xz(src, dst, item, args.dry_run, skip_solid_blob)
             elif item.kind == "file":
                 if not args.dry_run:
                     dst.parent.mkdir(parents=True, exist_ok=True)

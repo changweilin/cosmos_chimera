@@ -227,9 +227,11 @@ namespace Cosmimera.Bootstrap.Demo
                     else if (matName.IndexOf("accent", StringComparison.OrdinalIgnoreCase) >= 0 || matName.IndexOf("fit", StringComparison.OrdinalIgnoreCase) >= 0) tint = palette.Accent;
                     else tint = palette.Body;
 
-                    if (mat.HasProperty(BaseColorFactorId)) block.SetColor(BaseColorFactorId, tint);
-                    if (mat.HasProperty(BaseColorId)) block.SetColor(BaseColorId, tint);
-                    if (mat.HasProperty(LegacyColorId)) block.SetColor(LegacyColorId, tint);
+                    Color orig = ReadBaseColor(mat);
+                    Color effectiveTint = new Color(orig.r * tint.r, orig.g * tint.g, orig.b * tint.b, orig.a);
+                    if (mat.HasProperty(BaseColorFactorId)) block.SetColor(BaseColorFactorId, effectiveTint);
+                    if (mat.HasProperty(BaseColorId)) block.SetColor(BaseColorId, effectiveTint);
+                    if (mat.HasProperty(LegacyColorId)) block.SetColor(LegacyColorId, effectiveTint);
 
                     if (isGlow && palette.GlowStrength > 0f)
                     {
@@ -242,6 +244,14 @@ namespace Cosmimera.Bootstrap.Demo
                     rend.SetPropertyBlock(block, i);
                 }
             }
+        }
+
+        private static Color ReadBaseColor(Material mat)
+        {
+            if (mat.HasProperty(BaseColorFactorId)) return mat.GetColor(BaseColorFactorId);
+            if (mat.HasProperty(BaseColorId)) return mat.GetColor(BaseColorId);
+            if (mat.HasProperty(LegacyColorId)) return mat.GetColor(LegacyColorId);
+            return Color.white;
         }
 
         private static void TryAttachLod1(

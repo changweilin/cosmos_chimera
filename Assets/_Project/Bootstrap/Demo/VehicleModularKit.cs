@@ -195,9 +195,11 @@ namespace Cosmimera.Bootstrap.Demo
                     bool isEnamel = nameHasEnamel || (!nameHasGlow && !nameHasBody && mats.Length >= 3 && i == 2);
                     bool isGlow = !isEnamel && (nameHasGlow || (!nameHasBody && mats.Length >= 3 && i == 1));
 
-                    if (mat.HasProperty(BaseColorFactorId)) block.SetColor(BaseColorFactorId, livery.BaseTint);
-                    if (mat.HasProperty(BaseColorId)) block.SetColor(BaseColorId, livery.BaseTint);
-                    if (mat.HasProperty(LegacyColorId)) block.SetColor(LegacyColorId, livery.BaseTint);
+                    Color orig = ReadBaseColor(mat);
+                    Color effectiveTint = new Color(orig.r * livery.BaseTint.r, orig.g * livery.BaseTint.g, orig.b * livery.BaseTint.b, orig.a);
+                    if (mat.HasProperty(BaseColorFactorId)) block.SetColor(BaseColorFactorId, effectiveTint);
+                    if (mat.HasProperty(BaseColorId)) block.SetColor(BaseColorId, effectiveTint);
+                    if (mat.HasProperty(LegacyColorId)) block.SetColor(LegacyColorId, effectiveTint);
                     if (mat.HasProperty(WeatherColorId)) block.SetColor(WeatherColorId, livery.WeatherColor);
                     if (mat.HasProperty(WeatherStrengthId)) block.SetFloat(WeatherStrengthId, livery.WeatherStrength);
 
@@ -216,6 +218,14 @@ namespace Cosmimera.Bootstrap.Demo
                     rend.SetPropertyBlock(block, i);
                 }
             }
+        }
+
+        private static Color ReadBaseColor(Material mat)
+        {
+            if (mat.HasProperty(BaseColorFactorId)) return mat.GetColor(BaseColorFactorId);
+            if (mat.HasProperty(BaseColorId)) return mat.GetColor(BaseColorId);
+            if (mat.HasProperty(LegacyColorId)) return mat.GetColor(LegacyColorId);
+            return Color.white;
         }
 
         private static void TryAttachSocketPart(IAssetMeshProvider provider, string partKey, string regionHint, string eraHint, Transform parent)
