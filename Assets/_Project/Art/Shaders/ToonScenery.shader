@@ -8,6 +8,8 @@ Shader "Cosmimera/ToonScenery"
 {
     Properties
     {
+        [HideInInspector] _ModularPart ("Imported scenery part", Float) = 0
+        [HideInInspector] _SceneryCull ("Cull", Float) = 2
         _BaseColor ("Base Color", Color) = (1, 1, 1, 1)
         _Accent ("Accent Color (a = strength)", Color) = (1, 1, 1, 0)
         _Shadow ("Shadow Tint", Color) = (0.55, 0.6, 0.78, 1)
@@ -25,6 +27,7 @@ Shader "Cosmimera/ToonScenery"
     {
         Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
 
+        Cull [_SceneryCull]
         HLSLINCLUDE
         #define _ALPHATEST_ON 1
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -36,6 +39,7 @@ Shader "Cosmimera/ToonScenery"
             half4 _Accent;
             half4 _Shadow;
             float _Bands;
+            float _ModularPart;
             float _Sway;
             float _Translucency;
             float _Glow;
@@ -58,6 +62,30 @@ Shader "Cosmimera/ToonScenery"
             float3 anchor : TEXCOORD2; // far layer only: the item's ground point, in object space
             float2 leaf : TEXCOORD3; // lateral offset, 1 + distance along blade. Zero outside crown blades.
         };
+
+        // glTFast inverts V on all UV sets. AG-01 encodes phase and blade distance there.
+        void DecodeModular(inout Attributes i)
+        {
+            if (_ModularPart < 0.5) return;
+            i.wind.y = 1.0 - i.wind.y;
+            bool evergreen = _ModularPart == 5;
+            bool crown = _ModularPart == 2 || evergreen;
+            i.leaf = crown ? float2(i.leaf.x, 1.0 - i.leaf.y) : 0;
+            if (_ModularPart == 3)
+            {
+                // Leave soil, trellises, grain and fruit at their authored hues.
+                half green = saturate((i.color.g - max(i.color.r, i.color.b)) * 6.0) * step(0.001, i.wind.x);
+                i.color.rgb *= 1.0 + green * (_CosmiSeason.x * half3(0.35, 0.20, -0.06)
+                    + _CosmiSeason.z * half3(0.94, -0.17, -0.46) + _CosmiSeason.w * half3(-0.14, -0.28, 0.06));
+            }
+            if (crown)
+            {
+                float tip = saturate(i.leaf.y - 1.0);
+                i.color.a = 1.0 - 0.55 * tip;
+                i.color.rgb *= 1.0 + _CosmiSeason.z * (evergreen ? half3(0.16, -0.04, -0.14) : half3(1.05, -0.36, -0.59))
+                    + _CosmiSeason.w * half3(-0.23, -0.17, 0.07);
+            }
+        }
 
         #include "CosmiCanopy.hlsl"
 
@@ -192,6 +220,7 @@ Shader "Cosmimera/ToonScenery"
             Varyings Vert(Attributes i)
             {
                 Varyings o;
+                DecodeModular(i);
                 o.leaf = LeafCoordinates(i);
                 float3 ws = SceneryWorld(i);
                 o.positionWS = ws;
@@ -319,6 +348,17 @@ Shader "Cosmimera/ToonScenery"
                         pocket += ShelfFinish(albedo, i.paint.xyz, patch, finePatch, shelf, concavity) * 0.52;
                     else if (_StoneFinish > 0 && _FarFade.y < 0.5)
                         pocket += WeatherStone(albedo, i.paint.xyz, patch, shelf) * 0.52;
+                    // Use the existing object-space noise on each projection. The radial shelf
+                    // mask follows the planet, even when the rock is turned onto another face.
+                    UNITY_BRANCH if (_ModularPart == 4 && _CosmiVerdant > 0.5)
+                    {
+                        float growth = patch * 0.57 + finePatch * 0.27 + shelf * 0.26 + pocket * 0.13;
+                        float cover = smoothstep(0.64, 0.79, growth) * smoothstep(0.18, 0.73, shelf);
+                        half3 moss = lerp(half3(0.052, 0.107, 0.049), half3(0.31, 0.42, 0.105), finePatch);
+                        moss *= 1.0 + _CosmiSeason.x * half3(0.12, 0.24, -0.05)
+                            + _CosmiSeason.z * half3(0.55, -0.12, -0.28) - _CosmiSeason.w * 0.19;
+                        albedo = lerp(albedo, moss, cover * 0.82);
+                    }
                     float postRainMask = rainMask * smoothstep(0.14, 0.48, pocket) * (1.0 - convexity * 0.8);
                     float wetMask = lerp(postRainMask, rainMask, smoothstep(0.02, 0.16, liveRain));
                     wet = weather.y * wetMask;
@@ -480,6 +520,7 @@ Shader "Cosmimera/ToonScenery"
             ShadowVaryings Vert(Attributes i)
             {
                 ShadowVaryings o;
+                DecodeModular(i);
                 o.leaf = LeafCoordinates(i);
                 float3 ws = SceneryWorld(i);
                 float3 n = TransformObjectToWorldNormal(i.normalOS);

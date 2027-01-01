@@ -306,10 +306,11 @@ namespace Cosmimera.WorldGen
         ///       7 = latitude/altitude climate flora;
         ///       8 = P3-25-S1/S2: plantations filter direct landform trees/logs to the stand's single species &amp; age,
         ///       and Log BlockRadiusM raised from 0.3S to 0.4S to match ScatterField's CapsuleCollider half-length;
-        ///       9 = river-aware vegetation and wild tree groups, with unchanged random draws.
+        ///       9 = river-aware vegetation and wild tree groups, with unchanged random draws;
+        ///       10 = ocean worlds reject submerged terrestrial vegetation outside sea stamps.
         /// Side effects: none.
         /// </remarks>
-        public const int GeneratorVersion = 9;
+        public const int GeneratorVersion = 10;
 
         /// <summary>Mean tree health (0–1000) outside secondary stands.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
@@ -386,6 +387,7 @@ namespace Cosmimera.WorldGen
         private readonly Func<float3, bool> _isInteriorIceDome;
         private readonly Func<float3, float> _riverCoverage;
         private readonly bool _groupWildTrees;
+        private readonly float? _seaLevelM;
         private readonly string _planetTypeId;
         private readonly float _maxCanopyBlockRadiusM;
         private readonly float _maxCanopyBlockingRadiusM;
@@ -510,20 +512,24 @@ namespace Cosmimera.WorldGen
         /// <remarks>
         /// Pre: as the geology constructor; optional riverCoverage returns deterministic [0,1] for unit directions.
         ///       Null substrateAt, isInteriorIceDome or riverCoverage disables the respective filter.
+        ///       seaLevelM is finite if provided. Omit it for worlds without a sea surface.
         /// Post: when substrateAt is non-null, every placed candidate is gated by <see cref="GeneralLandformRules.EvaluateScatterPlacement"/>
         ///       (keeping ice_field/glacier ice strictly vegetation-free, fresh lava bare, salt crust/sea ice sterile,
         ///       and basalt_terrace flora restricted to rock crevices), and ice spires thin inside dome centres.
         ///       With riverCoverage, terrestrial plants thin at the bank and leave the channel clear.
         ///       groupWildTrees varies wild canopy density in grassland, forest and river valleys.
+        ///       At or below seaLevelM, only rock, minerals, reeds and mangroves survive the shoreline filter.
         /// Side effects: none.
         /// </remarks>
         public ScatterPlanner(in PlanetConfig config, ulong seed, string planetTypeId, Func<float3, float> groundAltitude,
             Func<float3, bool> isSea, Func<float3, bool> isClear, Func<float3, float> placeChanceAt,
             Func<float3, uint, int> biomeAt, Func<float3, uint, Geology> geologyAt,
             Func<float3, SurfaceSubstrateKind> substrateAt, Func<float3, bool> isInteriorIceDome = null,
-            Func<float3, float> riverCoverage = null, bool groupWildTrees = false)
+            Func<float3, float> riverCoverage = null, bool groupWildTrees = false, float? seaLevelM = null)
             : this(config, seed, planetTypeId, groundAltitude, isSea, isClear, placeChanceAt, biomeAt, geologyAt)
         {
+            Contract.Requires(!seaLevelM.HasValue || math.isfinite(seaLevelM.Value), "seaLevelM must be finite");
+            _seaLevelM = seaLevelM;
             _substrateAt = substrateAt;
             _isInteriorIceDome = isInteriorIceDome;
             _riverCoverage = riverCoverage;
@@ -996,7 +1002,7 @@ namespace Cosmimera.WorldGen
             if (group && kind.Shape == ScatterShape.Tree)
                 chance *= math.lerp(0.42f, denseBoost, ScatterBiomes.GroveDensity(dir));
             if (placeRoll > chance) return false;
-            if (!FitsRiverBank(key, kind, dir)) return false;
+            if (!FitsWater(key, kind, dir, alt)) return false;
             if (_substrateAt != null && !PassesLandformSubstrate(biome, kind, dir, alt, slopeVal, kindRoll))
             {
                 return false;
@@ -1064,7 +1070,7 @@ namespace Cosmimera.WorldGen
             // Resolved after every draw: the habitat reads the altitude, and the stream must not depend on it.
             int kindIndex = ScatterBiomes.PickUnderstory(biome, roll, alt >= HighlandFractionOfRadius * _config.Radius);
             ScatterKind kind = _kinds[kindIndex];
-            if (!FitsRiverBank(key, kind, dir)) return false;
+            if (!FitsWater(key, kind, dir, alt)) return false;
             if (_substrateAt != null && !PassesLandformSubstrate(biome, kind, dir, alt, slopeVal, roll))
             {
                 return false;
@@ -1075,8 +1081,11 @@ namespace Cosmimera.WorldGen
             return !TouchesCanopy(item);
         }
 
-        private bool FitsRiverBank(long key, in ScatterKind kind, float3 dir)
+        private bool FitsWater(long key, in ScatterKind kind, float3 dir, float altitude)
         {
+            // Sea stamps do not cover every depression reached by the spherical water surface.
+            if (altitude <= _seaLevelM && kind.Id is not ("reed" or "mangrove") &&
+                MapCandidateKind(kind) != ScatterCandidateKind.MineralOrRock) return false;
             if (_riverCoverage == null || MapCandidateKind(kind) == ScatterCandidateKind.MineralOrRock) return true;
             float cover = _riverCoverage(dir);
             Contract.Requires(math.isfinite(cover) && cover >= 0f && cover <= 1f, "riverCoverage must return [0, 1]");

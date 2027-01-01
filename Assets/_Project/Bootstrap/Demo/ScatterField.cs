@@ -470,6 +470,7 @@ namespace Cosmimera.Bootstrap.Demo
         private Func<float3> _focus;
         private Shader _shader;
         private Shader _sceneryShader;
+        private readonly ModularScenery _modular = new();
         private IAssetMeshProvider _assetOverrides;
         private string _regionHint = AssetOverrideTable.AnyHint;
         private readonly Dictionary<long, List<GameObject>> _live = new Dictionary<long, List<GameObject>>();
@@ -857,7 +858,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             // Mix imported GLBs 50/50 with the 8 varied procedural variants so consecutive items never stamp one GLB.
             StoneFinish finish = look.RoleA == Role.Rock ? FinishFor(_planner.Kinds[item.KindIndex].Id) : StoneFinish.None;
-            bool useImported = (hash & 0x80000000u) == 0;
+            bool useImported = (hash & 0x80000000u) == 0 && !(item.Shape == ScatterShape.Tree && look.Bare);
             if (useImported && _assetOverrides != null)
             {
                 string modularKey = FloraRocksModularKit.NormalizeFloraRockKey(look.Archetype.ToString());
@@ -880,18 +881,14 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 if (assembled && modGo != null)
                 {
-                    if (modLod1 != null)
-                    {
-                        if (Application.isPlaying) Destroy(modLod1);
-                        else DestroyImmediate(modLod1);
-                    }
-
+                    if (modLod1 != null) StripChildColliders(modLod1);
                     StripChildColliders(modGo);
                     float visualHeight = item.Shape == ScatterShape.Tree
                         ? VisualTreeScale(item).y
                         : size * (0.90f + (((hash >> 16) & 0xFFu) / 255f) * 0.22f);
                     NormalizeModularScatterTransform(modGo, visualHeight, MaxOverrideRadiusM(item.Shape, size));
                     ApplyDeterministicTilt(parent, modGo.transform, item.Shape);
+                    _modular.Bind(modGo, modLod1, _sceneryShader, (int)finish);
                     return;
                 }
             }
@@ -1243,7 +1240,16 @@ namespace Cosmimera.Bootstrap.Demo
                 girth *= TreeVisualGirthFactor(item.Age, item.Health) * profile.x;
                 height *= profile.y;
             }
+            // Dense-stand widening compounds with age and girth. Taper the extremes
+            // without flattening all mature crowns to the same width in either LOD.
             float width = item.SizeM * girth;
+            float knee = height * 1.25f;
+            if (width > knee)
+            {
+                float excess = width - knee;
+                float range = height * 0.28f;
+                width = knee + range * excess / (range + excess);
+            }
             return new Vector3(width, height, width);
         }
 
@@ -1455,6 +1461,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void OnDestroy()
         {
+            _modular.Release();
             _floor?.Release();
             if (_ownsSeasonGlobal)
             {

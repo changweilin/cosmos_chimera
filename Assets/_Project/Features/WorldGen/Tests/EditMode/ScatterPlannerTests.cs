@@ -79,8 +79,8 @@ namespace Cosmimera.WorldGen.Tests
             // Version 6 (P3-19): weak trees become snags, so the canopy digest was re-pinned; understory unchanged.
             // Version 5 (P3-24 a): granite_tor joined the canopy catalog, shifting every understory kind index by one,
             // so the understory digest was re-pinned; the canopy digest is version 4's (no geology map → same items).
-            // Version 9 opts in at world setup. Both legacy digests must stay identical.
-            Assert.That(ScatterPlanner.GeneratorVersion, Is.EqualTo(9), "new version: re-pin the digests below");
+            // Version 10 opts in at world setup. Both legacy digests must stay identical.
+            Assert.That(ScatterPlanner.GeneratorVersion, Is.EqualTo(10), "new version: re-pin the digests below");
             float3 up = math.normalize(new float3(1, 1, 1));
             Assert.That(Digest(Planner(), up, true), Is.EqualTo(UnderstoryDigest));
             Assert.That(Digest(Planner(), up), Is.EqualTo(SnapshotDigest));
@@ -96,6 +96,45 @@ namespace Cosmimera.WorldGen.Tests
             ScatterPlanner p = PerPoint(_ => 0.55f);
             Assert.That(Digest(p, up), Is.EqualTo(SnapshotDigest));
             Assert.That(Digest(p, up, true), Is.EqualTo(UnderstoryDigest));
+        }
+
+        [Test]
+        public void Ocean_filter_preserves_dry_draws_and_submerged_rock()
+        {
+            int forest = ScatterBiomes.BiomeOf("forest");
+            ScatterPlanner Plan(float? sea) =>
+                new ScatterPlanner(Planet, 12345, "verdant_planet", _ => -1f, _ => false, null, _ => 1f,
+                    (_, _) => forest, (_, _) => Geology.Native, null, seaLevelM: sea);
+            Assert.Throws<ContractException>(() => Plan(float.NaN));
+            var dry = Plan(null);
+            float3 up = new float3(1, 0, 0);
+            Assert.AreEqual(Digest(dry, up), Digest(Plan(-1.1f), up));
+            Assert.AreEqual(Digest(dry, up, true), Digest(Plan(-1.1f), up, true));
+            var cells = new HashSet<long>();
+            dry.CollectCells(up, 90f, cells);
+            foreach (float sea in new[] { -1f, 0f })
+            {
+                var wet = Plan(sea);
+                int trees = 0, rocks = 0;
+                foreach (long key in cells)
+                {
+                    if (!dry.TryGetItem(key, out var original)) continue;
+                    bool kept = wet.TryGetItem(key, out var item);
+                    if (original.Shape == ScatterShape.Tree)
+                    {
+                        trees++;
+                        Assert.IsFalse(kept);
+                    }
+                    if (original.Shape == ScatterShape.Rock)
+                    {
+                        rocks++;
+                        Assert.IsTrue(kept);
+                        Assert.AreEqual(original.Direction, item.Direction);
+                    }
+                }
+                Assert.Positive(trees);
+                Assert.Positive(rocks);
+            }
         }
 
         [Test]

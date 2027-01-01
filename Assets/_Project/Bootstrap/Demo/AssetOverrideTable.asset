@@ -441,19 +441,37 @@ MonoBehaviour:
     regionHint: any
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: 8771091787928289351, guid: e777b936898b4814ca92f7429f78fa16, type: 3}
-    naturalHeightM: 1.3682148
-    naturalRadiusM: 0.34500983
-    naturalMinY: -0.052000046
+    prefab: {fileID: 8771091787928289351, guid: 20b2fe90d136ff84e85940d3a9301420, type: 3}
+    naturalHeightM: 1.359473
+    naturalRadiusM: 0.37129092
+    naturalMinY: -0.050000012
+  - domain: 4
+    key: crop_star_wheat
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: faae11fd7b291554b8361525b73936a6, type: 3}
+    naturalHeightM: 1.2761638
+    naturalRadiusM: 0.37285027
+    naturalMinY: -0.050000012
   - domain: 4
     key: crop_golden_rice
     regionHint: any
     eraHint: any
     lodLevel: 0
-    prefab: {fileID: 8771091787928289351, guid: 5d4dbf8358f85b343b78d35a94e9af80, type: 3}
-    naturalHeightM: 0.77619994
-    naturalRadiusM: 0.79225975
-    naturalMinY: -0.051999986
+    prefab: {fileID: 8771091787928289351, guid: 16fedb61324e93e4fa976e40e332c209, type: 3}
+    naturalHeightM: 0.7726401
+    naturalRadiusM: 0.6760748
+    naturalMinY: -0.050000012
+  - domain: 4
+    key: crop_golden_rice
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: b1d6c6efbd0f57643bb1c8628025c43a, type: 3}
+    naturalHeightM: 0.7725178
+    naturalRadiusM: 0.6778891
+    naturalMinY: -0.050000012
   - domain: 4
     key: crop_sun_melon
     regionHint: any
@@ -463,6 +481,24 @@ MonoBehaviour:
     naturalHeightM: 0.41
     naturalRadiusM: 0.6082961
     naturalMinY: 0
+  - domain: 4
+    key: crop_frost_berry
+    regionHint: any
+    eraHint: any
+    lodLevel: 0
+    prefab: {fileID: 8771091787928289351, guid: a16a21cf7b5703c43afba2cdc8dbe7db, type: 3}
+    naturalHeightM: 0.8317854
+    naturalRadiusM: 0.5819229
+    naturalMinY: -0.050000012
+  - domain: 4
+    key: crop_frost_berry
+    regionHint: any
+    eraHint: any
+    lodLevel: 1
+    prefab: {fileID: 8771091787928289351, guid: a74808d62d3c14d419b4fadfe7945550, type: 3}
+    naturalHeightM: 0.8227854
+    naturalRadiusM: 0.57685214
+    naturalMinY: -0.050000012
   - domain: 4
     key: crop_lunar_radish
     regionHint: any
@@ -622,44 +658,44 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 493276325906499897, guid: 8918b6796d4827345b1b5d9af4bb9f78, type: 3}
-    naturalHeightM: 3.458263
-    naturalRadiusM: 1.6916372
-    naturalMinY: -0.08335602
+    naturalHeightM: 3.9925117
+    naturalRadiusM: 1.9480228
+    naturalMinY: -0.049999952
   - domain: 0
     key: flora_tree_broadleaf_Trunk
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: 493276325906499897, guid: bd8c73b06233c414b929d783a89c9841, type: 3}
-    naturalHeightM: 3.458263
-    naturalRadiusM: 1.6916372
-    naturalMinY: -0.08335602
+    naturalHeightM: 3.8597753
+    naturalRadiusM: 1.8314124
+    naturalMinY: -0.049999952
   - domain: 0
     key: flora_tree_broadleaf_Canopy
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -538617888753692580, guid: ea59faae7b1792c4f9a515b5f3a27e80, type: 3}
-    naturalHeightM: 2.2508602
-    naturalRadiusM: 3.0451474
-    naturalMinY: 2.093361
+    naturalHeightM: 2.6476183
+    naturalRadiusM: 3.0160096
+    naturalMinY: 1.7278833
   - domain: 0
     key: flora_tree_broadleaf_Canopy
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -538617888753692580, guid: 206b720f266db7d4cbd2796546da82a5, type: 3}
-    naturalHeightM: 2.2508602
-    naturalRadiusM: 2.9206593
-    naturalMinY: 2.093361
+    naturalHeightM: 2.5639467
+    naturalRadiusM: 3.0169497
+    naturalMinY: 1.7296634
   - domain: 0
     key: flora_tree_pine_Trunk
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 4366479425789630418, guid: ee58fdf434a99724c850a4a2c03944c7, type: 3}
-    naturalHeightM: 4.3500004
-    naturalRadiusM: 1.6293447
+    naturalHeightM: 4.579422
+    naturalRadiusM: 1.5435103
     naturalMinY: -0.049999952
   - domain: 0
     key: flora_tree_pine_Trunk
@@ -667,8 +703,8 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 1
     prefab: {fileID: 4366479425789630418, guid: 508423f0aace77b41a43e070f9ce0e3e, type: 3}
-    naturalHeightM: 4.3500004
-    naturalRadiusM: 1.6293447
+    naturalHeightM: 4.5772753
+    naturalRadiusM: 1.5418199
     naturalMinY: -0.049999952
   - domain: 0
     key: flora_tree_pine_Canopy
@@ -676,126 +712,126 @@ MonoBehaviour:
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 1278193577656970317, guid: 9367d313dfb31d1428a78f3e03c94547, type: 3}
-    naturalHeightM: 4.1169467
-    naturalRadiusM: 2.3363023
-    naturalMinY: 0.99785185
+    naturalHeightM: 4.4636884
+    naturalRadiusM: 2.3870912
+    naturalMinY: 0.66597605
   - domain: 0
     key: flora_tree_pine_Canopy
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: 1278193577656970317, guid: 3afb9b35bc5cb9b4e820e6b1c3775302, type: 3}
-    naturalHeightM: 3.720622
-    naturalRadiusM: 2.278624
-    naturalMinY: 1.2154961
+    naturalHeightM: 4.374759
+    naturalRadiusM: 2.3574557
+    naturalMinY: 0.6958575
   - domain: 0
     key: flora_tree_willow_Trunk
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -1606943757195933641, guid: 629e5d64936ce084d97bea7e82a05958, type: 3}
-    naturalHeightM: 3.001467
-    naturalRadiusM: 2.0487053
-    naturalMinY: -0.08512735
+    naturalHeightM: 3.6860976
+    naturalRadiusM: 2.1652136
+    naturalMinY: -0.049999952
   - domain: 0
     key: flora_tree_willow_Trunk
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -1606943757195933641, guid: 2010e08d729025b47af5c6b7ff76fbda, type: 3}
-    naturalHeightM: 2.9646513
-    naturalRadiusM: 2.0487053
-    naturalMinY: -0.08512735
+    naturalHeightM: 3.5202775
+    naturalRadiusM: 2.098861
+    naturalMinY: -0.049999952
   - domain: 0
     key: flora_tree_willow_Canopy
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -658091814768239865, guid: a244d5db645e01245b960001eb5f9ea8, type: 3}
-    naturalHeightM: 2.6739826
-    naturalRadiusM: 3.5372431
-    naturalMinY: 1.2609315
+    naturalHeightM: 2.9663286
+    naturalRadiusM: 3.1942718
+    naturalMinY: 0.9705372
   - domain: 0
     key: flora_tree_willow_Canopy
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -658091814768239865, guid: 3068ab55abf006344b0ca5bfe5401748, type: 3}
-    naturalHeightM: 2.5407705
-    naturalRadiusM: 3.404946
-    naturalMinY: 1.394144
+    naturalHeightM: 3.011104
+    naturalRadiusM: 3.180719
+    naturalMinY: 0.97053695
   - domain: 0
     key: rock_boulder
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -3902920371758093825, guid: b7af52c241e8da741b9736a46d228fa1, type: 3}
-    naturalHeightM: 1.5590742
-    naturalRadiusM: 1.747865
-    naturalMinY: -0.04000002
+    naturalHeightM: 1.7095919
+    naturalRadiusM: 1.6328677
+    naturalMinY: -0.050000012
   - domain: 0
     key: rock_boulder
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -3902920371758093825, guid: 552c62f59d922d844805acdfe151e89e, type: 3}
-    naturalHeightM: 1.5587308
-    naturalRadiusM: 1.7473335
-    naturalMinY: -0.04000002
+    naturalHeightM: 1.7094417
+    naturalRadiusM: 1.5552257
+    naturalMinY: -0.050000012
   - domain: 0
     key: rock_columns
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 6559823945964025713, guid: e1ac77ed00f63034ba8d146db91fac56, type: 3}
-    naturalHeightM: 1.8085647
-    naturalRadiusM: 1.1563083
-    naturalMinY: -0.04000002
+    naturalHeightM: 1.9999774
+    naturalRadiusM: 1.1379871
+    naturalMinY: -0.050000012
   - domain: 0
     key: rock_columns
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: 6559823945964025713, guid: 5f515400a1225f14884b58284862fe27, type: 3}
-    naturalHeightM: 1.8720591
-    naturalRadiusM: 1.1279055
-    naturalMinY: -0.04000002
+    naturalHeightM: 1.9932415
+    naturalRadiusM: 1.1283278
+    naturalMinY: -0.050000012
   - domain: 0
     key: rock_ledge
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: -3369750695669322037, guid: b281c594ad298c34aa99df2d29573428, type: 3}
-    naturalHeightM: 1.1769593
-    naturalRadiusM: 2.0398831
-    naturalMinY: -0.04000002
+    naturalHeightM: 1.3709598
+    naturalRadiusM: 1.9079744
+    naturalMinY: -0.050000012
   - domain: 0
     key: rock_ledge
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: -3369750695669322037, guid: 7bb5a211abd8558479a8b9c6425aa139, type: 3}
-    naturalHeightM: 1.1497824
-    naturalRadiusM: 2.0380418
-    naturalMinY: -0.013713598
+    naturalHeightM: 1.3707697
+    naturalRadiusM: 1.902741
+    naturalMinY: -0.050000012
   - domain: 0
     key: rock_tor
     regionHint: any
     eraHint: any
     lodLevel: 0
     prefab: {fileID: 6719855700469680550, guid: b9cfb334bef6a624d93ba2a3c772de91, type: 3}
-    naturalHeightM: 2.0862262
-    naturalRadiusM: 1.8062087
-    naturalMinY: -0.03999996
+    naturalHeightM: 2.3433597
+    naturalRadiusM: 1.7308311
+    naturalMinY: -0.049999952
   - domain: 0
     key: rock_tor
     regionHint: any
     eraHint: any
     lodLevel: 1
     prefab: {fileID: 6719855700469680550, guid: eaf7a9b13127b0047ba80949773e67e7, type: 3}
-    naturalHeightM: 2.086209
-    naturalRadiusM: 1.8062091
-    naturalMinY: -0.03999996
+    naturalHeightM: 2.3431697
+    naturalRadiusM: 1.6903528
+    naturalMinY: -0.049999952
   - domain: 2
     key: Observatory_Base
     regionHint: any

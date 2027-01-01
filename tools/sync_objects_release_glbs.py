@@ -19,7 +19,7 @@ import shutil
 import sys
 import tarfile
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Iterable, Optional
 
@@ -406,6 +406,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--drive-root", type=Path, default=DEFAULT_DRIVE_ROOT, help="Local Google Drive objects/ directory")
     parser.add_argument("--repo-root", type=Path, default=DEFAULT_REPO_ROOT, help="Local cosmos_chimera Unity repo root")
     parser.add_argument("--tracks", nargs="*", help="Optional subset of tracks (e.g. AG-01 AG-04)")
+    parser.add_argument("--ag01-v13", action="store_true", help="Use the AG-01 v13 review archive instead of the v12 release")
     parser.add_argument("--include-ag00-pbr", action="store_true", help="Also sync optional AG-00 Core PBR batched/samples")
     parser.add_argument("--include-solid-blob", action="store_true", help="Include the 15 VP-P1-16 solid-blob canopy GLBs (skipped by default)")
     parser.add_argument("--verify-sha256", action="store_true", help="Verify SHA-256 checksums for archives with pinned digests")
@@ -416,6 +417,13 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     items = select_items(args.tracks, args.include_ag00_pbr)
+    if args.ag01_v13:
+        items = [
+            replace(it, label="AG01_FloraRocks_v13_Review",
+                    src_rel="objects_flora_rocks_modular/Review_v13/AG01_FloraRocks_v13_Review.zip",
+                    sha256="4505cadc45b0d86afef1d8d1f1d0bc4cd051c4b251e374a5e137ace7fe700a78")
+            if it.track == "AG-01" else it for it in items
+        ]
     selected_tracks = {it.track.upper() for it in items}
     skip_solid_blob = not args.include_solid_blob
     sha_cache: dict[Path, str] = {}

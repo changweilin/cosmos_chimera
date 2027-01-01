@@ -31,6 +31,7 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<float3> _fieldCenters = new List<float3>();
         private readonly Dictionary<(CropKind, int), Mesh> _meshes = new Dictionary<(CropKind, int), Mesh>();
         private Material[] _materials;
+        private readonly ModularScenery _modular = new();
 
 
         /// <summary>Plant roots in WorldObjects crop-id order (id − CropIdBase).</summary>
@@ -126,6 +127,13 @@ namespace Cosmimera.Bootstrap.Demo
                             cropGo.transform.localScale *= scale;
                             cropGo.transform.localPosition = new Vector3(0f, -ov.naturalMinY * scale, 0f);
                             cropGo.transform.localRotation = Quaternion.Euler(tiltX, 0f, tiltZ);
+                            if (assetOverrides.TryResolve(AssetDomain.Crops, CropOverrideKey(field.Kind),
+                                AssetOverrideTable.AnyHint, AssetOverrideTable.AnyHint, 1, out var far) &&
+                                far.prefab != null && far.prefab.transform.Find("Stage_Mature") is Transform mature)
+                            {
+                                var distant = Instantiate(mature.gameObject, root.transform, false);
+                                _modular.Bind(cropGo, distant, sceneryShader);
+                            }
                         }
                         else
                         {
@@ -232,6 +240,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void OnDestroy()
         {
+            _modular.Release();
             foreach (Mesh m in _meshes.Values)
             {
                 if (m != null) Destroy(m);

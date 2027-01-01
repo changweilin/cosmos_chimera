@@ -250,7 +250,9 @@ namespace Cosmimera.Bootstrap.Tests
                     {
                         tr.GetPropertyBlock(mpb, s);
                         Color c = mpb.GetColor(baseColorFactorId);
-                        if (c.r < 0.9f || c.g < 0.9f || c.b < 0.9f) foundNonWhiteAuthoredColor = true;
+                        Color authored = mat.GetColor(baseColorFactorId);
+                        Assert.AreEqual(authored, c, "White palette must preserve the imported material factor");
+                        if (authored != Color.white) foundNonWhiteAuthoredColor = true;
                     }
                 }
             }
@@ -547,6 +549,57 @@ namespace Cosmimera.Bootstrap.Tests
                         Load<Shader>(ShaderDir + "ToonScenery.shader")));
 
                 for (int f = 0; f < 5; f++) yield return null;
+                if (Environment.GetEnvironmentVariable("COSMIMERA_CAPTURE_AG01") == "1")
+                {
+                    const string output = "Logs/AG01/Unity/";
+                    Directory.CreateDirectory(output);
+                    for (int frame = 0; frame < 100; frame++) yield return null;
+                    var camera = session.StormCameraForTests;
+                    var target = new RenderTexture(1280, 720, 24);
+                    var previousTarget = camera.targetTexture;
+                    var frameTimes = new List<double>();
+                    try
+                    {
+                        camera.targetTexture = target;
+                        for (int frame = 0; frame < 100; frame++)
+                        {
+                            double start = Time.realtimeSinceStartupAsDouble;
+                            yield return null;
+                            if (frame >= 20) frameTimes.Add((Time.realtimeSinceStartupAsDouble - start) * 1000);
+                        }
+                        frameTimes.Sort();
+                        Debug.Log($"AG01 live frame p50={frameTimes[40]:F3} p95={frameTimes[75]:F3} ms");
+                    }
+                    finally
+                    {
+                        camera.targetTexture = previousTarget;
+                        Object.Destroy(target);
+                    }
+                    var groups = session.ScatterFieldForTests.GetComponentsInChildren<LODGroup>()
+                        .Where(g => g.name.StartsWith("Modular", StringComparison.Ordinal) &&
+                            g.GetLODs()[0].renderers[0].sharedMaterial.HasProperty("_ModularPart"))
+                        .OrderBy(g => Vector3.Distance(g.transform.position, session.PlayerPositionForTests)).ToArray();
+                    Debug.Log($"AG01 live scatter groups {groups.Length}");
+                    Assert.IsNotEmpty(groups);
+                    foreach (var tree in groups.Where(g => g.name.StartsWith("ModularTree", StringComparison.Ordinal)))
+                        Assert.Greater(session.SurfaceHeightForTests(tree.transform.parent.up), PlanetLook.SeaLevelM);
+                    ScatterFieldTests.Shoot(camera, output + "landing.png");
+                    session.SuspendCameraForTests();
+                    foreach (var group in groups.GroupBy(g => g.name).Select(g => g.OrderByDescending(t => session.AltitudeForTests(t.transform.position)).First()))
+                    {
+                        var model = group.transform;
+                        var centre = model.TransformPoint(group.localReferencePoint);
+                        var size = group.size * model.lossyScale.y;
+                        var up = model.parent.up;
+                        var toward = Vector3.ProjectOnPlane((Vector3)session.PlayerPositionForTests - centre, up).normalized;
+                        var eye = centre + (toward * 1.85f + up * 0.52f) * size;
+                        var dir = session.DirectionForTests(eye);
+                        float raise = Mathf.Max(0, session.SurfaceHeightForTests(dir)) + 1.5f - session.AltitudeForTests(eye);
+                        if (raise > 0) eye += (Vector3)dir * raise;
+                        Debug.Log($"AG01 live {group.name} ground={session.SurfaceHeightForTests(up)} altitude={session.AltitudeForTests(model.position)}");
+                        session.CapturePoseForTests(output + group.name + ".png", eye, centre, up);
+                    }
+                }
 
                 Assert.That(session.SettlementViewForTests, Is.Not.Null);
                 Assert.That(session.LandmarkViewForTests, Is.Not.Null);

@@ -131,6 +131,11 @@ namespace Cosmimera.Bootstrap.Demo
                         }
 
                         string assetPath = ResolveAssetPath(relPath);
+                        if (domain == AssetDomain.Crops)
+                        {
+                            string staged = $"{FloraRocksModularDirectory}/{key}_stages.glb";
+                            if (File.Exists(staged)) assetPath = staged;
+                        }
                         TryAddWithLod1(entries, seenKeys, domain, key, regionHint, eraHint, assetPath);
                     }
                 }

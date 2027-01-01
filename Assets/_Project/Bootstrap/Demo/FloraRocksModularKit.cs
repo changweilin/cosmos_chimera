@@ -181,7 +181,18 @@ namespace Cosmimera.Bootstrap.Demo
                 canopyGo.name = overrideKey + "_Canopy";
 
                 ApplyPaletteTint(root, palette);
-                TryAttachLod1(assetOverrides, AssetDomain.FloraRocks, overrideKey, regionHint, eraHint, palette, parent, root.transform.localPosition, root.transform.localRotation, out lod1Root);
+                if (assetOverrides.TryResolve(AssetDomain.FloraRocks, overrideKey + "_Trunk", regionHint, eraHint, 1, out var trunkFar) &&
+                    assetOverrides.TryResolve(AssetDomain.FloraRocks, overrideKey + "_Canopy", regionHint, eraHint, 1, out var canopyFar) &&
+                    trunkFar.prefab != null && canopyFar.prefab != null)
+                {
+                    lod1Root = new GameObject(overrideKey + "_LOD1");
+                    lod1Root.SetActive(false);
+                    lod1Root.transform.SetParent(parent, false);
+                    lod1Root.transform.localPosition = root.transform.localPosition;
+                    UnityEngine.Object.Instantiate(trunkFar.prefab, lod1Root.transform, false);
+                    UnityEngine.Object.Instantiate(canopyFar.prefab, lod1Root.transform, false);
+                    ApplyPaletteTint(lod1Root, palette);
+                }
                 return true;
             }
 

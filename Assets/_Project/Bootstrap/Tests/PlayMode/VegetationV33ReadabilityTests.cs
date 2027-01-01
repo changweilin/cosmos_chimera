@@ -339,6 +339,11 @@ namespace Cosmimera.Bootstrap.Tests
                         {
                             if (!child.gameObject.activeInHierarchy) continue;
                             Transform model = child.Find("Model");
+                            if (model == null)
+                            {
+                                var group = child.GetComponentInChildren<LODGroup>();
+                                if (group != null) model = group.transform;
+                            }
                             if (model == null) continue;
                             if (model.GetComponentsInChildren<Collider>(true).Length > 0)
                             {
@@ -353,7 +358,11 @@ namespace Cosmimera.Bootstrap.Tests
                                 for (int r = 1; r < rs.Length; r++) b.Encapsulate(rs[r].bounds);
                                 // Soft upper sanity bound against runaway unscaled GLBs (largest scatter trees ~14m).
                                 float horizRadius = math.max(b.extents.x, b.extents.z);
-                                if (horizRadius > 14f) report.glbOversizeViolations++;
+                                if (horizRadius > 14f)
+                                {
+                                    report.glbOversizeViolations++;
+                                    report.notes.Add($"{child.name} {model.name} radius={horizRadius:F1} m, scale={model.localScale}");
+                                }
                             }
                         }
                     }
@@ -480,7 +489,7 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(report.landmarkViolations, Is.EqualTo(0), "scatter/grass entered landmark");
             Assert.That(report.cropViolations, Is.EqualTo(0), "scatter/grass entered crop field");
             Assert.That(report.glbColliderViolations, Is.EqualTo(0), "imported GLB Model retained colliders");
-            Assert.That(report.glbOversizeViolations, Is.EqualTo(0), "imported GLB Model exceeded footprint sanity cap");
+            Assert.That(report.glbOversizeViolations, Is.EqualTo(0), "scatter model exceeded footprint sanity cap");
         }
     }
 }
