@@ -37,6 +37,23 @@ namespace Cosmimera.Combat.Tests
             }
         }
 
+        private sealed class Grove : IEncounterSurface
+        {
+            private readonly float3[] _trees = { At(3f), At(4f, 1f), At(5f, -0.5f) };
+
+            public float GroundAltitude(float3 direction) => 0f;
+            public bool IsSea(float3 direction) => false;
+
+            public bool IsBlocked(float3 direction, float clearanceM)
+            {
+                foreach (float3 tree in _trees)
+                {
+                    if (math.distance(direction, tree) * R <= clearanceM + 0.3f) return true;
+                }
+                return false;
+            }
+        }
+
         private const float R = 640f;
         private const int Dt = 50;
         // Float positions at R = 640 m are good to ~6e-5 m; 5 mm leaves room for re-grounding.
@@ -107,6 +124,29 @@ namespace Cosmimera.Combat.Tests
             e.AttachPlayer(new PlayerVitals(new PlayerVitalsConfig(100000, 600, 400, 800)), 100, 100);
             e.Provoke(wild.Id);
             return e;
+        }
+
+        [Test]
+        public void Charging_wild_anticipates_a_grove_and_replays_the_same_detour()
+        {
+            var grove = new Grove();
+            CreatureDef def = Creature("grove", Habit.Dominant);
+            Encounter e = Engaged(grove, def, At(0f), out EncounterUnit wild);
+            Encounter replay = Engaged(grove, def, At(0f), out EncounterUnit other);
+            float3 player = _planet.ToWorld(At(10f), 0f);
+            bool earlyTurn = false;
+            for (long now = Dt; now <= 10_000; now += Dt)
+            {
+                e.Tick(now, Dt, player, Free, CombatAi.NoTarget);
+                replay.Tick(now, Dt, player, Free, CombatAi.NoTarget);
+                Assert.That(other.Position, Is.EqualTo(wild.Position));
+                Assert.That(grove.IsBlocked(_planet.ToDirection(wild.Position), wild.CollisionRadiusM - TolM), Is.False);
+                float along = AlongOf(wild.Position);
+                earlyTurn |= along < 3f - wild.CollisionRadiusM - 0.3f && math.abs(LateralOf(wild.Position)) > TolM;
+                if (along > 6f) break;
+            }
+            Assert.That(earlyTurn, Is.True);
+            Assert.That(AlongOf(wild.Position), Is.GreaterThan(6f));
         }
 
         [Test]

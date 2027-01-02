@@ -293,7 +293,7 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         // REQ: combat.md#實體碰撞 (D0-W2) — the party fielded on the character's own spot is pushed apart from it, and the
-        // character's share reaches the physics body (Encounter.PlayerPush applied by RunSession).
+        // character stays in place while the party yields.
         // REQ: combat.md#近身互動 (D0-W3) — an idle wild within reach is offered; the open menu freezes the character's
         // input; Observe fills the detail; Provoke closes the menu, locks the target and starts the fight.
         [UnityTest]
@@ -324,8 +324,10 @@ namespace Cosmimera.Bootstrap.Tests
             float angle = 2f / Radius;
             float3 spot = math.normalize(wild * math.cos(angle) + PlanetFrame.FromUp(wild).North * math.sin(angle));
             ParkAt(s, spot);
+            float3 parked = s.PlayerPositionForTests;
             Step(s);
 
+            Assert.That(s.PlayerPositionForTests, Is.EqualTo(parked));
             // Smallest body (XS 0.2 m) + character 0.35 m, less float slack: before D0-W2 the party stood on the spot.
             float3 player = s.DirectionForTests(s.PlayerPositionForTests);
             foreach (int id in s.ActiveUnitsForTests)
@@ -337,7 +339,7 @@ namespace Cosmimera.Bootstrap.Tests
 
             Assert.That(s.InCombatForTests, Is.False, "parking next to a timid wild starts no fight");
 
-            // The push above moved the character up to ~2 m; stand 1.5 m south of the wild (the party is north of it).
+            // Stand 1.5 m south of the wild (the party is north of it).
             wild = s.DirectionForTests(s.UnitForTests(a).Position);
             MovePlayer(s, math.normalize(wild * math.cos(1.5f / Radius) - PlanetFrame.FromUp(wild).North * math.sin(1.5f / Radius)));
             Step(s);

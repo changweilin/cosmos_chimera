@@ -15,9 +15,9 @@
 | `P1-15` | P1-15-O1／O2 | low | 遠景淡入用 3D 距離，大高差處與近景真物件疊畫；天氣縮短視野時霧中 tile 仍照常繪製（量 Steam Deck 幀率時一併看） |
 | `Capture / WorldGen` | CE-O6 | low | `RunPlanner`／`SettlementPlanner` 以半徑反推尺寸（應用 `BossDraw.SizeFor`，下次升版時改） |
 | `D0-U1 / Capture` | D0-U1-O1～O3／CE-O1～O2 | low | `LobbySave.FromJson` 契約未列 v6–v8 拒絕條件；翻滾冷卻用浮點倍率（P6 改 permille）；同名副手被動技靜默不生效；逃跑動畫不隨手冊暫停；`VisualVessel` 尚無讀取端、轉換後孵化承襲哪個類別未定 |
-| `Combat/Runtime/Model/Encounter.cs` | D0-E3 | low | steering 為直線大圓移動，無障礙迴避：野生遇海只停在岸邊，不繞行海灣（已接 move_speed 效果、野生只在陸地） |
+| `Combat/Runtime/Model/Encounter.cs` | D0-E3 | low | 局部探測可繞過短岸線與林木，深凹海灣或封閉障礙仍可能卡位，無全域尋路保證。 |
 | `Combat/Runtime/Model/Encounter.cs` | D0-W2 | low | 推開在每 tick 全部移動與施招之後執行：本 tick 主動技用的是推開前位置（偏差 ≤ 一個身體寬）；推開不看地形起伏（海面已擋野生，玩家宙獸仍可被推入水面）；人群每 tick 只掃 2 輪，重疊靠後續 tick 收斂 |
-| `Bootstrap/Demo/RunSession.cs` | D0-W2 | low | 角色被推開是直接改 Rigidbody／transform 位置（瞬移），不經物理；夥伴 Follow 貼身時角色可能被持續推擠，待人工試玩確認手感 |
+| `Bootstrap/Demo/RunSession.cs` | D0-W2 | low | 野生碰撞仍由 RunSession 直接套用 Rigidbody／transform 位移，不經物理。己方夥伴單向讓位若受阻，可能暫時重疊。 |
 | `Bootstrap/Demo/RunSession.cs` | D0-W3 | low | `GD-03` 已將互動選單與世界覆蓋層（血條、鎖定、氧氣、浮動數字、紅暈／眩光）全數遷入 UITK（移除 `RunSession.OnGUI()`）；互動選單開啟時停用角色移動輸入但戰鬥時間照走，目標遊蕩超過 2× 互動距離即自動關閉 |
 | `Bootstrap/Demo/DemoGame.cs` | D0-B2 | low | BOSS 等級仍由固定 d=1 決定，不隨階段變化 |
 | `Bootstrap/Demo/DemoGame.cs` | D0-U1 | med | 探索及大廳／選星／結算已支援手把；尚無遊戲內重綁，仍需實體手把與 Steam Deck／Proton 實機驗收（P7-07） |

@@ -257,6 +257,39 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
+        public void Coincident_partner_takes_the_entire_overlap_without_moving_the_character()
+        {
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 7);
+            float3 dir = AtMeters(0f);
+            float3 feet = _planet.ToWorld(dir, 0f);
+            EncounterUnit ally = e.AddCreature(EncounterSide.Player, Creature("ally", CreatureSizeClass.XL), null, dir, 10);
+            e.Field(ally.Id, dir, false, 0);
+            e.Tick(Dt, Dt, feet, Free, ally.Id);
+
+            Assert.That(e.PlayerPush, Is.EqualTo(float3.zero));
+            Assert.That(Arc(feet, ally.Position), Is.EqualTo(BodyM("character") + ally.CollisionRadiusM).Within(ArcTolM));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Support_yields_to_direct_control_in_either_unit_order(bool mainFirst)
+        {
+            var e = new Encounter(_planet, _balance, new FlatSurface(), 7);
+            float3 dir = AtMeters(0f);
+            EncounterUnit a = e.AddCreature(EncounterSide.Player, Creature("a", CreatureSizeClass.M), null, dir, 10);
+            EncounterUnit b = e.AddCreature(EncounterSide.Player, Creature("b", CreatureSizeClass.M), null, dir, 10);
+            e.Field(a.Id, dir, false, 0);
+            e.Field(b.Id, dir, false, 0);
+            EncounterUnit main = mainFirst ? a : b;
+            float3 before = main.Position;
+            e.SetDirectControl(true);
+            e.Tick(Dt, Dt, _planet.ToWorld(AtMeters(5f), 0f), Free, main.Id);
+
+            Assert.That(main.Position, Is.EqualTo(before));
+            Assert.That(Arc(a.Position, b.Position), Is.EqualTo(a.CollisionRadiusM + b.CollisionRadiusM).Within(ArcTolM));
+        }
+
+        [Test]
         public void Character_overlap_is_reported_as_player_push_and_the_unit_yields_its_share()
         {
             var e = new Encounter(_planet, _balance, new FlatSurface(), 7);

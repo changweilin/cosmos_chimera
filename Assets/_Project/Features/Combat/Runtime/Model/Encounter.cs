@@ -1954,7 +1954,7 @@ namespace Cosmimera.Combat
 
         /// <summary>
         /// World-space displacement the caller must apply to the player character's feet after the last Tick so it no
-        /// longer overlaps an active unit (combat.md#實體碰撞). The character is driven by Unity physics outside this
+        /// longer overlaps a wild unit (combat.md#實體碰撞). The character is driven by Unity physics outside this
         /// model, hence the push is reported rather than applied.
         /// </summary>
         /// <remarks>
@@ -3447,12 +3447,11 @@ namespace Cosmimera.Combat
         ///       ends the leg; routes keep their progress. Engagement is capped at WildEngageCapPerPlayer wild units
         ///       (combat.md#交戰上限) except while a boss is engaged; others that want to fight wait for a slot.
         ///       Last, overlapping bodies are pushed apart (combat.md#實體碰撞): active units (CollisionRadiusM) and the
-        ///       character at playerPosition (balance body_mm.character), each pair split by inverse footprint area, in
-        ///       <see cref="SeparationPasses"/> sweeps in unit-id order; the character's share is in PlayerPush. A pair
-        ///       can still overlap afterwards only when a third body pushed it back (crowds settle over later ticks).
-        ///       No step, dash or push moves a unit from outside a building (IEncounterSurface.IsBlocked at its
-        ///       CollisionRadiusM) to inside one; a step into a wall slides along it (heading turned 45°, 90°, then 135°,
-        ///       toward the unit's last slide side, then the other side) or, if every turn is walled, does not move.
+        ///       character at playerPosition (balance body_mm.character), in two sweeps in unit-id order. Allies
+        ///       yield fully to the character and supports to the directly controlled main. Other pairs split by
+        ///       inverse footprint area. Crowds and blocked pushes may leave overlap. PlayerPush reports the feet shift.
+        ///       AI probes ahead for sea (wild only) and restricted areas. At contact a blocked step slides along
+        ///       the obstacle or stops when no turn is clear.
         ///       A unit already inside (spawned or pushed there) may move freely.
         ///       Windup (combat.md#前搖): an accepted cast with windup_ms > 0 (boss × boss.windup_permille) raises Cast and
         ///       resolves on the first Tick with nowMs >= WindupEndsAtMs, after that unit's steering, tracking the target
@@ -3943,10 +3942,12 @@ namespace Cosmimera.Combat
                             continue;
                         }
 
-                        if (PushApart(ref da, ra, ref db, rb, r))
+                        bool allied = a.Side == EncounterSide.Player && b.Side == EncounterSide.Player;
+                        bool controlled = allied && _directControl && !_playerMasterMode;
+                        if (PushApart(ref da, ra, ref db, rb, r, controlled && a.Id == _mainId, controlled && b.Id == _mainId))
                         {
-                            PlaceIfAllowed(a, da);
-                            PlaceIfAllowed(b, db);
+                            if (!math.all(da == _sepDirs[i])) PlaceIfAllowed(a, da);
+                            if (!math.all(db == _sepDirs[j])) PlaceIfAllowed(b, db);
                             da = Up(a.Position);
                             _sepDirs[i] = da;
                             _sepDirs[j] = Up(b.Position);
@@ -3959,7 +3960,7 @@ namespace Cosmimera.Combat
 
                     float playerChord = (ra + playerRadius) * invR + 1e-5f;
                     if (math.distancesq(da, playerDir) <= playerChord * playerChord &&
-                        PushApart(ref da, ra, ref playerDir, playerRadius, r))
+                        PushApart(ref da, ra, ref playerDir, playerRadius, r, false, a.Side == EncounterSide.Player))
                     {
                         PlaceIfAllowed(a, da);
                         _sepDirs[i] = Up(a.Position);
@@ -3998,9 +3999,14 @@ namespace Cosmimera.Combat
             Place(u, direction);
         }
 
-        private bool EntersRestrictedAreaCached(EncounterUnit u, float3 from, float3 to,
+        private bool IsStepBlocked(EncounterUnit u, float3 from, float3 to, long nowMs,
             ref int fromBlocked, ref int fromSettlement)
         {
+            if (u.Side == EncounterSide.Wild && IsEffectiveSea(to, nowMs))
+            {
+                return true;
+            }
+
             if (fromBlocked != 1 && _surface.IsBlocked(to, u.CollisionRadiusM))
             {
                 if (fromBlocked < 0)
@@ -4062,7 +4068,8 @@ namespace Cosmimera.Combat
         // Moves two unit directions apart along their great circle until the arc between them is ra + rb; the larger
         // footprint (radius²) yields less. Coincident directions fall back to a's East (b) and its opposite (a), so the pair
         // still separates deterministically. Returns whether they overlapped.
-        private static bool PushApart(ref float3 da, float ra, ref float3 db, float rb, float planetRadius)
+        private static bool PushApart(ref float3 da, float ra, ref float3 db, float rb, float planetRadius,
+            bool fixedA, bool fixedB)
         {
             float overlap = ra + rb - ArcM(da, db, planetRadius);
             if (overlap <= 0f)
@@ -4088,12 +4095,19 @@ namespace Cosmimera.Combat
                 headingA = -headingB;
             }
 
+            // REQ: docs/roadmap/game-design-review.md GD-09. Never re-normalize the stationary body.
             float wa = ra * ra;
             float wb = rb * rb;
-            float turnA = overlap * wb / (wa + wb) / planetRadius;
-            float turnB = overlap * wa / (wa + wb) / planetRadius;
-            da = math.normalize(da * math.cos(turnA) + headingA * math.sin(turnA));
-            db = math.normalize(db * math.cos(turnB) + headingB * math.sin(turnB));
+            if (!fixedA)
+            {
+                float turnA = fixedB ? overlap / planetRadius : overlap * wb / (wa + wb) / planetRadius;
+                da = math.normalize(da * math.cos(turnA) + headingA * math.sin(turnA));
+            }
+            if (!fixedB)
+            {
+                float turnB = fixedA ? overlap / planetRadius : overlap * wa / (wa + wb) / planetRadius;
+                db = math.normalize(db * math.cos(turnB) + headingB * math.sin(turnB));
+            }
             return true;
         }
 
@@ -5729,30 +5743,26 @@ namespace Cosmimera.Combat
             float step = math.min(aimAngle, speedMs * dtMs * 0.001f / r);
             float3 heading = Tangent(up, aim - up);
             float3 next = math.normalize(up * math.cos(step) + heading * math.sin(step));
-            if (u.Side == EncounterSide.Wild && IsEffectiveSea(next, nowMs))
-            {
-                return SteerResult.Blocked;
-            }
-
             int fromBlocked = -1;
             int fromSettlement = -1;
-            if (EntersRestrictedAreaCached(u, up, next, ref fromBlocked, ref fromSettlement))
+            bool blocked = IsStepBlocked(u, up, next, nowMs, ref fromBlocked, ref fromSettlement);
+            bool turned = false;
+            if (step > 0f && step < aimAngle && !(_directControl && !_playerMasterMode && u.Id == _mainId))
             {
-                if (!TrySlide(u, up, step, nowMs, ref heading, ref next, ref fromBlocked, ref fromSettlement))
+                // REQ: docs/roadmap/game-design-review.md GD-09. Five tangent rays: forward, ±45°, ±90°.
+                // Check the actual landing too, so a clear probe beyond a thin obstacle cannot admit a blocked step.
+                float probe = math.min(aimAngle, step + math.min(u.CollisionRadiusM, 0.4f) / r);
+                float3 ahead = math.normalize(up * math.cos(probe) + heading * math.sin(probe));
+                if (blocked || IsStepBlocked(u, up, ahead, nowMs, ref fromBlocked, ref fromSettlement))
                 {
-                    return SteerResult.Blocked;
+                    turned = TrySlide(u, up, step, probe, nowMs, ref heading, ref next, ref fromBlocked, ref fromSettlement);
                 }
-
-                u.Position = GroundPoint(next, u.BodyRadiusM);
-                u.Forward = Tangent(next, heading);
-                if (u.Combatant.Ailments.OnMoveDistance(step * r, nowMs))
-                {
-                    ApplySunderDamage(u, nowMs);
-                }
-
-                // A slide does not head at the destination, so measure what is actually left.
-                float left = math.acos(math.clamp(math.dot(next, dest), -1f, 1f));
-                return left * r <= ArriveM ? SteerResult.Arrived : SteerResult.Moving;
+            }
+            if (blocked && !turned)
+            {
+                // At contact retain tight turns (including 135°) for narrow passages and manual movement.
+                turned = TrySlide(u, up, step, step, nowMs, ref heading, ref next, ref fromBlocked, ref fromSettlement);
+                if (!turned) return SteerResult.Blocked;
             }
 
             u.Position = GroundPoint(next, u.BodyRadiusM);
@@ -5762,7 +5772,7 @@ namespace Cosmimera.Combat
                 ApplySunderDamage(u, nowMs);
             }
 
-            if (!aim.Equals(dest))
+            if (turned || !aim.Equals(dest))
             {
                 float rest = math.acos(math.clamp(math.dot(next, dest), -1f, 1f));
                 return rest * r <= ArriveM ? SteerResult.Arrived : SteerResult.Moving;
@@ -5782,7 +5792,7 @@ namespace Cosmimera.Combat
         // REQ: planet-world.md#道路與建築. Sliding (rather than stopping) keeps a chasing creature from pinning itself on
         // the near wall of a house the character walked around. The unit's last slide side is tried first, then the other;
         // sea rules still apply to every turned step.
-        private bool TrySlide(EncounterUnit u, float3 up, float step, long nowMs, ref float3 heading, ref float3 next,
+        private bool TrySlide(EncounterUnit u, float3 up, float step, float probe, long nowMs, ref float3 heading, ref float3 next,
             ref int fromBlocked, ref int fromSettlement)
         {
             float3 left = math.cross(up, heading);
@@ -5791,14 +5801,18 @@ namespace Cosmimera.Combat
                 int sideSign = k == 0 ? u.SlideSide : -u.SlideSide;
                 foreach (float2 turn in SlideTurns)
                 {
+                    if (probe > step && turn.x < 0f) break;
                     float3 h = heading * turn.x + left * (turn.y * sideSign);
-                    float3 n = math.normalize(up * math.cos(step) + h * math.sin(step));
-                    if (u.Side == EncounterSide.Wild && IsEffectiveSea(n, nowMs))
+                    if (probe > step)
                     {
-                        continue;
+                        float3 ahead = math.normalize(up * math.cos(probe) + h * math.sin(probe));
+                        if (IsStepBlocked(u, up, ahead, nowMs, ref fromBlocked, ref fromSettlement))
+                        {
+                            continue;
+                        }
                     }
-
-                    if (!EntersRestrictedAreaCached(u, up, n, ref fromBlocked, ref fromSettlement))
+                    float3 n = math.normalize(up * math.cos(step) + h * math.sin(step));
+                    if (!IsStepBlocked(u, up, n, nowMs, ref fromBlocked, ref fromSettlement))
                     {
                         heading = h;
                         next = n;

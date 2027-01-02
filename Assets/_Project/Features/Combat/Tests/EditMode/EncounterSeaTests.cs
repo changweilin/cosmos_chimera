@@ -17,10 +17,13 @@ namespace Cosmimera.Combat.Tests
             private readonly float _fromM;
             private readonly float _toM;
 
-            public BandSea(float fromM, float toM)
+            private readonly float _halfWidthM;
+
+            public BandSea(float fromM, float toM, float halfWidthM = float.PositiveInfinity)
             {
                 _fromM = fromM;
                 _toM = toM;
+                _halfWidthM = halfWidthM;
             }
 
             public float GroundAltitude(float3 direction) => 0f;
@@ -28,7 +31,7 @@ namespace Cosmimera.Combat.Tests
             public bool IsSea(float3 direction)
             {
                 float m = math.atan2(direction.x, direction.y) * R;
-                return m >= _fromM && m < _toM;
+                return m >= _fromM && m < _toM && math.abs(direction.z) * R < _halfWidthM;
             }
 
             public bool IsBlocked(float3 direction, float clearanceM) => false;
@@ -145,7 +148,29 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
-        public void A_charging_wild_stops_at_the_shore()
+        public void A_charging_wild_rounds_a_bay_without_entering_water()
+        {
+            var sea = new BandSea(2f, 6f, 2f);
+            var e = new Encounter(_planet, _balance, sea, 3);
+            EncounterUnit wild = e.AddWildT(Creature("bay", Habit.Dominant), null, AtMeters(0f), 10);
+            float3 player = _planet.ToWorld(AtMeters(10f), 0f);
+            e.AttachPlayer(new PlayerVitals(new PlayerVitalsConfig(100000, 600, 400, 800)), 100, 100);
+            bool rounded = false;
+            for (long now = Dt; now <= 10_000; now += Dt)
+            {
+                e.Tick(now, Dt, player, Free, CombatAi.NoTarget);
+                float3 dir = _planet.ToDirection(wild.Position);
+                Assert.That(sea.IsSea(dir), Is.False, $"t={now}");
+                rounded |= math.abs(dir.z) * R >= 2f;
+                if (MetersOf(wild.Position) > 6f) break;
+            }
+
+            Assert.That(rounded, Is.True);
+            Assert.That(MetersOf(wild.Position), Is.GreaterThan(6f));
+        }
+
+        [Test]
+        public void A_charging_wild_stays_on_land_along_an_unbroken_shore()
         {
             // The character stands 10 m east, across a strait from 2 m to 8 m: inside apex territory, out of reach.
             var sea = new BandSea(2f, 8f);

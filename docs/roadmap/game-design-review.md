@@ -15,7 +15,7 @@
 | `GD-06` | P1 | 母星前期導航傳送提前與「母星 vs 星隙」分工 | `lobby-meta.md`, `planet-world.md`, `demo-runbook.md` | 抵達 2 號部落即開放聚落間傳送、4 號小鎮「候鳥歸途」升級為野外隨時回城＋跨天體往返搖籃星；補齊 `M` 鍵球面地圖（聚落／道路／海陸／圖釘）；星隙改免費入場並強化詞綴個體／稀有蛋／高階附魔材獨佔回報，進化素材改作選配加詞綴／定向掉落。 | 🟨 |
 | `GD-07` | P1 | 消除隱藏屬性傷害乘數、修正 `d=1` 開局等級與補齊 TTK 模擬 | `Data/balance.json`, `level-progression.md`, `derived-stats.md`, `tools/balance/` | 逐步將 `element_damage_permille` 與 `ailment_buildup_permille` 收斂回 `1000`；`d=1` 開局調為野生 LV7–9／菁英 LV10／BOSS LV11–12（或下調御三家起始等級）；明定目標 TTK（野生 8–15 s、菁英 25–40 s、BOSS 90–180 s）並擴充 `LV15 1v1`、`LV50 2v2+裝備`、`LV75 BOSS` 三切面模擬。 | 🟨 |
 | `GD-08` | P2 | 新手前 10 分鐘補入「球形曲率 × 化學互動」記憶點 | `beginner-quest.md`, `BeginnerQuestFlow.cs` | 搖籃星第 5 階段首次捕獲後，必須[點燃觀測站乾草並乘上升氣流](../design/beginner-quest.md#grass-updraft)，鏡頭從天頂母星轉向弧形地平線與 BOSS 光柱。 | 🟨 |
-| `GD-09` | P2 | 規則層局部繞障與己方夥伴單向讓位 | `Encounter.cs`, `RunSession.cs`, `tech-debt.md` (`D0-E3`/`D0-W2`) | 加入確定性切平面 3–5 射線／勢場繞障以改善海灣與密林卡位；己方夥伴與主控間改採夥伴單向讓位，避免推擠瞄準或格擋中的玩家。 | ⬜ |
+| `GD-09` | P2 | 規則層局部繞障與己方夥伴單向讓位 | `Encounter.cs`, `RunSession.cs`, `tech-debt.md` (`D0-E3`/`D0-W2`) | 加入確定性切平面 3–5 射線／勢場繞障以改善海灣與密林卡位；己方夥伴與主控間改採夥伴單向讓位，避免推擠瞄準或格擋中的玩家。 | 🟨 |
 | `GD-10` | P2 | 多人合作（2–4P）動態縮放與跨玩家協同設計 | `multiplayer.md`, `Combat/`, `Net/` | 補齊 BOSS HP／失衡槽依人數縮放（如 `1.0/1.6/2.1/2.6×`）、跨玩家元素反應連攜提示與雙方超載充能、可中斷之隊友救援互動規則。 | ⬜ |
 
 ## 建議批次順序
