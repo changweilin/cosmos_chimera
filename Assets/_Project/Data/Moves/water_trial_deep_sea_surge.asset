@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_trial_deep_sea_surge
   element: 2
   kind: 2
-  power: 96
+  power: 101
   hasEffect: 1
   effect:
     type: 12

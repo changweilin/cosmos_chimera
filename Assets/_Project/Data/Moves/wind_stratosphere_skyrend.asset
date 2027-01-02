@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wind_stratosphere_skyrend
   element: 6
   kind: 0
-  power: 79
+  power: 101
   hasEffect: 0
   effect:
     type: 0

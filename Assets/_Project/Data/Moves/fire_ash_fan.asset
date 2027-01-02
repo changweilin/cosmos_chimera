@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fire_ash_fan
   element: 3
   kind: 2
-  power: 32
+  power: 30
   hasEffect: 1
   effect:
     type: 12

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_hadal_lure_snap
   element: 2
   kind: 2
-  power: 55
+  power: 49
   hasEffect: 1
   effect:
     type: 12

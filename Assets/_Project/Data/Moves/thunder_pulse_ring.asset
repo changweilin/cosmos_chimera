@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_pulse_ring
   element: 7
   kind: 0
-  power: 33
+  power: 51
   hasEffect: 0
   effect:
     type: 0

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_trial_labyrinth_surge
   element: 9
   kind: 2
-  power: 82
+  power: 104
   hasEffect: 1
   effect:
     type: 12

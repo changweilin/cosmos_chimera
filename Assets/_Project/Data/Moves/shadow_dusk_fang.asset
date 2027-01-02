@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_dusk_fang
   element: 9
   kind: 2
-  power: 35
+  power: 33
   hasEffect: 1
   effect:
     type: 12

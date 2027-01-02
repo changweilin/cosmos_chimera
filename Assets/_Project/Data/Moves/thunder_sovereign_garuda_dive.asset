@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_sovereign_garuda_dive
   element: 7
   kind: 2
-  power: 63
+  power: 92
   hasEffect: 1
   effect:
     type: 12

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_monsoon_swell
   element: 2
   kind: 0
-  power: 126
+  power: 132
   hasEffect: 0
   effect:
     type: 0

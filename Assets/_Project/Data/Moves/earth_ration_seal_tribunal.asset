@@ -15,7 +15,7 @@ MonoBehaviour:
   id: earth_ration_seal_tribunal
   element: 4
   kind: 2
-  power: 68
+  power: 18
   hasEffect: 1
   effect:
     type: 12
@@ -26,7 +26,7 @@ MonoBehaviour:
     maxStacks: 1
     anyAilment: 0
     ailment: 4
-    buildup: 35
+    buildup: 20
   effectDurationMs: 0
   fieldDurationMs: 6000
   cooldownMs: 5500

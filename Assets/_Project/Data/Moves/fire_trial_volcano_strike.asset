@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fire_trial_volcano_strike
   element: 3
   kind: 0
-  power: 55
+  power: 49
   hasEffect: 0
   effect:
     type: 0

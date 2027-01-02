@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_penumbra_spike
   element: 9
   kind: 2
-  power: 86
+  power: 80
   hasEffect: 1
   effect:
     type: 7

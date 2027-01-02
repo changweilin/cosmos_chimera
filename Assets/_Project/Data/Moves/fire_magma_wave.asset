@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fire_magma_wave
   element: 3
   kind: 2
-  power: 53
+  power: 49
   hasEffect: 1
   effect:
     type: 4

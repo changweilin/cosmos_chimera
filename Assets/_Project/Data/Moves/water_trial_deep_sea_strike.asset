@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_trial_deep_sea_strike
   element: 2
   kind: 0
-  power: 55
+  power: 39
   hasEffect: 0
   effect:
     type: 0

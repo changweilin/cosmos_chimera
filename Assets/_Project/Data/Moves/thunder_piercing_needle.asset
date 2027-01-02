@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_piercing_needle
   element: 7
   kind: 2
-  power: 52
+  power: 72
   hasEffect: 1
   effect:
     type: 11

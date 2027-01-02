@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wood_pitcher_mire
   element: 1
   kind: 2
-  power: 5
+  power: 4
   hasEffect: 1
   effect:
     type: 12

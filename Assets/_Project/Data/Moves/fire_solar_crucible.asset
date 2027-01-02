@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fire_solar_crucible
   element: 3
   kind: 2
-  power: 83
+  power: 80
   hasEffect: 1
   effect:
     type: 2

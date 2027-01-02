@@ -30,4 +30,4 @@
 | P7-11 | High-impact tech-debt closures (`D0-R1`, `CE-O3`, `CE-O5`, `P3-25-S1/S2`) | Closed with green EditMode/PlayMode regressions (mandatory review) | 🟨 |
 | P7-12 | CI PlayMode / release automation & 2–4 hr soak test (`SoakMemoryTracker`). Pending: first CI Nightly & allocator threshold tuning | CI builds/tests pass; soak memory flat with no leaks | 🟦 |
 | P7-13 | Steamworks integration (achievements, Steam Input, invites, Deck keyboard) & diagnostic bundle. Done: Achievement & Diagnostic Bundle runtime wiring (`AchievementRuntimeCatalog`, `DiagnosticBundleBuilder`, UI/export hooks). Pending: native Steamworks SDK bindings (ADR/SDK) | Deck keyboard & invites pass; reproducible bundle with no PII | 🟦 |
-| P7-14 | Game design review backlog ([game-design-review.md](game-design-review.md), `GD-01`–`GD-10`) | `GD-03/08/09` done (`✅`); remaining 7 code-reviewed (`🟨`), awaiting final balance sign-off & `v5_0` promotion | 🟨 |
+| P7-14 | Game design review backlog ([game-design-review.md](game-design-review.md), `GD-01`–`GD-10`) | All `GD-01`–`GD-10` reviewed, `v5_0` promoted to `Data/_catalog/` & re-imported, tests green | ✅ |

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wind_zephyr_pierce
   element: 6
   kind: 0
-  power: 44
+  power: 56
   hasEffect: 0
   effect:
     type: 0

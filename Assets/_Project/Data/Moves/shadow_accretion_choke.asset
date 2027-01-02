@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_accretion_choke
   element: 9
   kind: 2
-  power: 90
+  power: 84
   hasEffect: 1
   effect:
     type: 12

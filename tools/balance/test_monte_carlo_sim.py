@@ -267,15 +267,11 @@ class CombatBalanceTuningTests(unittest.TestCase):
             self.assertLessEqual(mods_v2["all_resist"], -cb["turbulent_all_resist_penalty"])
 
     def test_tuned_balance_improves_ten_element_parity(self):
-        patch_path = sim.REPO / "Data" / "_incoming" / "p5-07-balance-tuning" / "p5_07_balance_tuning_patch_v5_0.json"
-        base_report = sim.run_monte_carlo(seed=20261214, trials_per_pair=25, level=50, stage="adult", catalog=self.catalog)
-        tuned_report = sim.run_monte_carlo(
-            seed=20261214, trials_per_pair=25, level=50, stage="adult", catalog=self.catalog, tuning_patch=patch_path
-        )
-        bm_base = base_report["balance_metrics"]
-        bm_tuned = tuned_report["balance_metrics"]
-        self.assertLess(bm_tuned["max_win_rate_gap_percent"], bm_base["max_win_rate_gap_percent"])
-        self.assertLess(bm_tuned["win_rate_std_dev_percent"], bm_base["win_rate_std_dev_percent"])
+        # GD-07: v5_0 is promoted into Data/_catalog/; verify promoted catalog directly (no double-application).
+        report = sim.run_monte_carlo(seed=20261214, trials_per_pair=25, level=50, stage="adult", catalog=self.catalog)
+        bm = report["balance_metrics"]
+        self.assertLess(bm["max_win_rate_gap_percent"], 10.0, bm)
+        self.assertLess(bm["win_rate_std_dev_percent"], 3.5, bm)
 
 
 class TuningPatchV3Tests(unittest.TestCase):
@@ -807,6 +803,7 @@ class TuningPatchV3Tests(unittest.TestCase):
         raw_patch = json.loads(patch_path.read_text(encoding="utf-8"))
         for entry in raw_patch.get("creature_element_adjustments", ()):
             self.assertEqual(0, sum(entry.get("stat_deltas", {}).values()), f"non-zero-sum entry: {entry}")
+        # Promoted catalog directly satisfies <10% dual-seed parity at both LV50 adult and LV15 juvenile.
         for seed in (20261214, 20270102):
             report = sim.run_monte_carlo(
                 seed=seed,
@@ -814,20 +811,19 @@ class TuningPatchV3Tests(unittest.TestCase):
                 level=50,
                 stage="adult",
                 catalog=self.catalog,
-                tuning_patch=patch_path,
             )
             bm = report["balance_metrics"]
             self.assertLess(bm["max_win_rate_gap_percent"], 10.0, f"LV50 seed={seed}")
             self.assertLess(bm["win_rate_std_dev_percent"], 3.5, f"LV50 seed={seed}")
-        r15 = sim.run_monte_carlo(
-            seed=20261214,
-            trials_per_pair=25,
-            level=15,
-            stage="juvenile",
-            catalog=self.catalog,
-            tuning_patch=patch_path,
-        )
-        self.assertLess(r15["balance_metrics"]["max_win_rate_gap_percent"], 10.0, "LV15 juvenile parity")
+        for seed in (20261214, 20270102):
+            r15 = sim.run_monte_carlo(
+                seed=seed,
+                trials_per_pair=25,
+                level=15,
+                stage="juvenile",
+                catalog=self.catalog,
+            )
+            self.assertLess(r15["balance_metrics"]["max_win_rate_gap_percent"], 10.0, f"LV15 seed={seed}")
 
 
 class ThreeSliceAndTtkTests(unittest.TestCase):
@@ -950,9 +946,8 @@ class ThreeSliceAndTtkTests(unittest.TestCase):
 
     @unittest.skipUnless(_HAS_CATALOG, "Data/_catalog not synced (gitignored)")
     def test_v5_0_three_slice_ttk_bands_pass(self):
-        patch_path = sim.REPO / "Data" / "_incoming" / "p5-07-balance-tuning" / "p5_07_balance_tuning_patch_v5_0.json"
         cat = sim.load_catalog()
-        report = sim.run_three_slice_benchmark(seed=20261214, trials_per_slice=12, catalog=cat, tuning_patch=patch_path)
+        report = sim.run_three_slice_benchmark(seed=20261214, trials_per_slice=12, catalog=cat)
         self.assertTrue(report["slices"]["lv15_1v1"]["ttk"]["in_target_band"], report["slices"]["lv15_1v1"]["ttk"])
         self.assertTrue(report["slices"]["lv50_elite_ref"]["ttk"]["in_target_band"], report["slices"]["lv50_elite_ref"]["ttk"])
         self.assertTrue(report["slices"]["lv75_boss"]["ttk"]["in_target_band"], report["slices"]["lv75_boss"]["ttk"])

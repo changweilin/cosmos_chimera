@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wood_trial_rainforest_surge
   element: 1
   kind: 2
-  power: 90
+  power: 79
   hasEffect: 1
   effect:
     type: 12

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wind_blackwing_scythe
   element: 6
   kind: 0
-  power: 82
+  power: 104
   hasEffect: 0
   effect:
     type: 0

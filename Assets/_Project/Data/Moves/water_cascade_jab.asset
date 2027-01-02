@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_cascade_jab
   element: 2
   kind: 2
-  power: 52
+  power: 46
   hasEffect: 1
   effect:
     type: 12

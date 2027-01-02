@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_trial_tower_surge
   element: 7
   kind: 2
-  power: 82
+  power: 113
   hasEffect: 1
   effect:
     type: 12

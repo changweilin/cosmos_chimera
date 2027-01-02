@@ -15,7 +15,7 @@ MonoBehaviour:
   id: earth_dust_cloud
   element: 4
   kind: 2
-  power: 52
+  power: 78
   hasEffect: 1
   effect:
     type: 12

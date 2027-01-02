@@ -16,9 +16,9 @@
         "juvenile"
       ],
       "stat_deltas": {
-        "yin_def": 1,
-        "yang_def": 1,
-        "hp": -2
+        "yin_def": 2,
+        "yang_def": 2,
+        "hp": -4
       }
     },
     {
@@ -38,13 +38,24 @@
         "juvenile"
       ],
       "stat_deltas": {
+        "yin_def": 6,
+        "yang_def": 6,
+        "hp": -12
+      }
+    },
+    {
+      "element": "earth",
+      "stages": [
+        "juvenile"
+      ],
+      "stat_deltas": {
         "yin_def": 3,
         "yang_def": 3,
         "hp": -6
       }
     },
     {
-      "element": "earth",
+      "element": "wind",
       "stages": [
         "juvenile"
       ],
@@ -55,25 +66,14 @@
       }
     },
     {
-      "element": "wind",
-      "stages": [
-        "juvenile"
-      ],
-      "stat_deltas": {
-        "yin_def": 5,
-        "yang_def": 5,
-        "hp": -10
-      }
-    },
-    {
       "element": "thunder",
       "stages": [
         "juvenile"
       ],
       "stat_deltas": {
-        "yin_def": 8,
-        "yang_def": 8,
-        "hp": -16
+        "yin_def": 4,
+        "yang_def": 4,
+        "hp": -8
       }
     },
     {
@@ -93,9 +93,9 @@
         "juvenile"
       ],
       "stat_deltas": {
-        "yin_def": -17,
-        "yang_def": -17,
-        "hp": 34
+        "yin_def": -15,
+        "yang_def": -15,
+        "hp": 30
       }
     }
   ],
@@ -622,5 +622,7 @@
       "power": 81
     }
   ],
-  "trait_adjustments": []
+  "trait_adjustments": [],
+  "promoted_to_catalog": true,
+  "promoted_date": "2027-01-02"
 }

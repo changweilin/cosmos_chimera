@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_nightpaw_swipe
   element: 9
   kind: 2
-  power: 31
+  power: 29
   hasEffect: 1
   effect:
     type: 1

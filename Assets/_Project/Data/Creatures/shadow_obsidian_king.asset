@@ -30,7 +30,7 @@ MonoBehaviour:
   overloadForm: {fileID: 11400000, guid: a150806aa9e543d439ccbf0f3da28c56, type: 2}
   evolutionLevel: 0
   evolutionMaterials: []
-  resist: 6e00000064000000640000004b00000064000000780000006400000064000000460000007d000000
+  resist: 550000004b0000004b000000320000004b0000005f0000004b0000004b0000002d00000064000000
   mastery:
   - element: 0
     value: 65
@@ -39,12 +39,12 @@ MonoBehaviour:
   - element: 9
     value: 125
   stats:
-    hp: 82
-    speed: 58
-    yinAtk: 86
-    yangAtk: 44
-    yinDef: 78
-    yangDef: 72
+    hp: 92
+    speed: 65
+    yinAtk: 96
+    yangAtk: 49
+    yinDef: 87
+    yangDef: 81
   signatureMove: {fileID: 11400000, guid: d73c696b7a4ffbf44894fb5d291a2563, type: 2}
   trait: {fileID: 11400000, guid: 5f79b861b4ee8e8489ab0f7d636a97e1, type: 2}
   fieldUtility: 0

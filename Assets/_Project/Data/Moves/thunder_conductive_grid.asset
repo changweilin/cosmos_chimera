@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_conductive_grid
   element: 7
   kind: 2
-  power: 98
+  power: 135
   hasEffect: 1
   effect:
     type: 12

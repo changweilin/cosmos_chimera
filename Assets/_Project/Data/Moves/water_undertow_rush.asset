@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_undertow_rush
   element: 2
   kind: 0
-  power: 101
+  power: 89
   hasEffect: 0
   effect:
     type: 0

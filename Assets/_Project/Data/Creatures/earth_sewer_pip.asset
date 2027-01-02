@@ -42,12 +42,12 @@ MonoBehaviour:
   - element: 9
     value: 65
   stats:
-    hp: 89
+    hp: 83
     speed: 27
     yinAtk: 37
     yangAtk: 80
-    yinDef: 77
-    yangDef: 90
+    yinDef: 80
+    yangDef: 93
   signatureMove: {fileID: 11400000, guid: 7088e576544bbcf44902890a8359b42c, type: 2}
   trait: {fileID: 11400000, guid: 4d2cb62d277ff9c42b8aedaaebf21f71, type: 2}
   fieldUtility: 0

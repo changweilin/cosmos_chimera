@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wind_hurricane_sweep
   element: 6
   kind: 0
-  power: 118
+  power: 150
   hasEffect: 0
   effect:
     type: 0

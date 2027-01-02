@@ -15,7 +15,7 @@ MonoBehaviour:
   id: metal_citadel_halberd_cleave
   element: 0
   kind: 0
-  power: 197
+  power: 201
   hasEffect: 0
   effect:
     type: 0

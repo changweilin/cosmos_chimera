@@ -15,7 +15,7 @@ MonoBehaviour:
   id: earth_stone_skate
   element: 4
   kind: 2
-  power: 32
+  power: 48
   hasEffect: 1
   effect:
     type: 7

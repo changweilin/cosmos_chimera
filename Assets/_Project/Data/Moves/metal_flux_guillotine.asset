@@ -15,7 +15,7 @@ MonoBehaviour:
   id: metal_flux_guillotine
   element: 0
   kind: 2
-  power: 76
+  power: 74
   hasEffect: 1
   effect:
     type: 12

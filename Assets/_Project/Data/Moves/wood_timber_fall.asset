@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wood_timber_fall
   element: 1
   kind: 0
-  power: 80
+  power: 48
   hasEffect: 0
   effect:
     type: 0

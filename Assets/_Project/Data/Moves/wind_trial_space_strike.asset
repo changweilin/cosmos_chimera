@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wind_trial_space_strike
   element: 6
   kind: 0
-  power: 55
+  power: 84
   hasEffect: 0
   effect:
     type: 0

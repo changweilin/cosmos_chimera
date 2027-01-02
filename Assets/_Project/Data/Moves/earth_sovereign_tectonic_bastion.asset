@@ -15,7 +15,7 @@ MonoBehaviour:
   id: earth_sovereign_tectonic_bastion
   element: 4
   kind: 2
-  power: 84
+  power: 100
   hasEffect: 1
   effect:
     type: 12

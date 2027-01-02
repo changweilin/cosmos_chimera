@@ -42,17 +42,17 @@ MonoBehaviour:
   - element: 9
     value: 65
   stats:
-    hp: 59
+    hp: 51
     speed: 78
     yinAtk: 56
     yangAtk: 65
-    yinDef: 52
-    yangDef: 50
+    yinDef: 56
+    yangDef: 54
   signatureMove: {fileID: 11400000, guid: 4af114fdb9f48fc4da38651581ed5801, type: 2}
   trait: {fileID: 11400000, guid: f78035eeaf804524493308cf280c9cbf, type: 2}
   fieldUtility: 0
-  conceptJson: "{\"name_zh\":\"\u6697\u5F71\u6F5B\u884C\u58C1\u864E\",\"name_en\":\"Stealth
-    Gecko\",\"name_ja\":\"\u6697\u5F71\u6F5C\u884C\u30E4\u30E2\u30EA\",\"faction\":\"black_hole_party\",\"paired_character_id\":\"chr_blackhole_leader_scout\",\"no_weapon_verified\":true}"
+  conceptJson: "{\"name_zh\":\"\u5F71\u6F5B\u884C\u58C1\u864E\",\"name_en\":\"Stealth
+    Gecko\",\"name_ja\":\"\u5F71\u6F5C\u884C\u30E4\u30E2\u30EA\",\"faction\":\"black_hole_party\",\"paired_character_id\":\"chr_blackhole_leader_scout\",\"no_weapon_verified\":true}"
   needsSensitivityReview: 0
   mythic: 0
   affixCategory: 3

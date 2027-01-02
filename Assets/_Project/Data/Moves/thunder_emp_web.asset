@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_emp_web
   element: 7
   kind: 2
-  power: 74
+  power: 108
   hasEffect: 1
   effect:
     type: 12

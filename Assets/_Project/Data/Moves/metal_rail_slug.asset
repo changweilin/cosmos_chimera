@@ -15,7 +15,7 @@ MonoBehaviour:
   id: metal_rail_slug
   element: 0
   kind: 2
-  power: 88
+  power: 90
   hasEffect: 1
   effect:
     type: 1

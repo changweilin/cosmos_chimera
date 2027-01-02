@@ -15,7 +15,7 @@ MonoBehaviour:
   id: metal_trial_laboratory_strike
   element: 0
   kind: 0
-  power: 55
+  power: 54
   hasEffect: 0
   effect:
     type: 0

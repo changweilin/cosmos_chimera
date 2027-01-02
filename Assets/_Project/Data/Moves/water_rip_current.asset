@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_rip_current
   element: 2
   kind: 2
-  power: 76
+  power: 67
   hasEffect: 1
   effect:
     type: 5

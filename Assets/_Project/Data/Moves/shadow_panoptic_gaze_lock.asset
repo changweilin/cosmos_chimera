@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_panoptic_gaze_lock
   element: 9
   kind: 2
-  power: 64
+  power: 60
   hasEffect: 1
   effect:
     type: 4

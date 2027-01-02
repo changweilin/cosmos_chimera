@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_sovereign_abyssal_maelstrom
   element: 2
   kind: 2
-  power: 60
+  power: 53
   hasEffect: 1
   effect:
     type: 12

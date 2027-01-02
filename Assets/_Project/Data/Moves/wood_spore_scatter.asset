@@ -22,7 +22,7 @@ MonoBehaviour:
     anyElement: 0
     element: 0
     delta: 0
-    percent: 26
+    percent: 24
     maxStacks: 1
     anyAilment: 0
     ailment: 0
@@ -49,7 +49,7 @@ MonoBehaviour:
     anyElement: 0
     element: 0
     delta: 0
-    percent: 22
+    percent: 18
     maxStacks: 1
     anyAilment: 0
     ailment: 0
@@ -57,10 +57,28 @@ MonoBehaviour:
   downEffectDurationMs: -1
   effectChance: 100
   selfCostHpPercent: 0
-  selfEffects: []
-  selfEffectDurationMs: 0
+  selfEffects:
+  - type: 3
+    anyElement: 0
+    element: 0
+    delta: 12
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  selfEffectDurationMs: 4000
   downEffectChance: -1
   downSelfCostHpPercent: -1
-  downHasSelfEffects: 0
-  downSelfEffects: []
-  downSelfEffectDurationMs: -1
+  downHasSelfEffects: 1
+  downSelfEffects:
+  - type: 3
+    anyElement: 0
+    element: 0
+    delta: 8
+    percent: 0
+    maxStacks: 1
+    anyAilment: 0
+    ailment: 0
+    buildup: 0
+  downSelfEffectDurationMs: 3000

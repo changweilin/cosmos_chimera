@@ -15,7 +15,7 @@ MonoBehaviour:
   id: metal_magnet_strike
   element: 0
   kind: 2
-  power: 69
+  power: 71
   hasEffect: 1
   effect:
     type: 0

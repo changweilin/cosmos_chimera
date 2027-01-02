@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wood_trial_rainforest_strike
   element: 1
   kind: 0
-  power: 55
+  power: 49
   hasEffect: 0
   effect:
     type: 0

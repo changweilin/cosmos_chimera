@@ -18,19 +18,19 @@ MonoBehaviour:
   power: 0
   hasEffect: 1
   effect:
-    type: 12
+    type: 1
     anyElement: 0
-    element: 0
-    delta: 0
+    element: 3
+    delta: -16
     percent: 0
     maxStacks: 1
     anyAilment: 0
-    ailment: 3
-    buildup: 30
-  effectDurationMs: 0
-  fieldDurationMs: 5000
-  cooldownMs: 11500
-  windupMs: 700
+    ailment: 0
+    buildup: 0
+  effectDurationMs: 5000
+  fieldDurationMs: 4000
+  cooldownMs: 9000
+  windupMs: 500
   accuracy: 95
   rangeClass: 1
   shape: 10

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_longnight_lunge
   element: 9
   kind: 0
-  power: 109
+  power: 65
   hasEffect: 0
   effect:
     type: 0

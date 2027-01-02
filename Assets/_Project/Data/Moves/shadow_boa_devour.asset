@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_boa_devour
   element: 9
   kind: 2
-  power: 85
+  power: 51
   hasEffect: 1
   effect:
     type: 1

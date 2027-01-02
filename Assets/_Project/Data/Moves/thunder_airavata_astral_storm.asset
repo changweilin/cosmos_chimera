@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_airavata_astral_storm
   element: 7
   kind: 2
-  power: 114
+  power: 167
   hasEffect: 1
   effect:
     type: 12

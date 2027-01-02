@@ -15,7 +15,7 @@ MonoBehaviour:
   id: light_corona_sweep
   element: 8
   kind: 2
-  power: 35
+  power: 33
   hasEffect: 1
   effect:
     type: 12

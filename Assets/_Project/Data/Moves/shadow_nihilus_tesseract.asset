@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_nihilus_tesseract
   element: 9
   kind: 2
-  power: 115
+  power: 25
   hasEffect: 1
   effect:
     type: 1
@@ -40,7 +40,7 @@ MonoBehaviour:
   star: 3
   polarity: 0
   hasDowngraded: 1
-  downPower: 78
+  downPower: 13
   downCooldownMs: 11000
   downAccuracy: 90
   downHasEffect: 1

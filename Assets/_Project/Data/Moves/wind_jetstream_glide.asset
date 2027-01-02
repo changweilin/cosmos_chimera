@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wind_jetstream_glide
   element: 6
   kind: 0
-  power: 112
+  power: 143
   hasEffect: 0
   effect:
     type: 0

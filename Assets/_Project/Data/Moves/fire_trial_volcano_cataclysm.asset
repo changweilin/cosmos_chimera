@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fire_trial_volcano_cataclysm
   element: 3
   kind: 2
-  power: 112
+  power: 104
   hasEffect: 1
   effect:
     type: 12

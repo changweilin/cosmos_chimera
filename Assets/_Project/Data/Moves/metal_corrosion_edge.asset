@@ -15,7 +15,7 @@ MonoBehaviour:
   id: metal_corrosion_edge
   element: 0
   kind: 2
-  power: 58
+  power: 57
   hasEffect: 1
   effect:
     type: 12

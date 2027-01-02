@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wood_frond_dart
   element: 1
   kind: 0
-  power: 52
+  power: 31
   hasEffect: 0
   effect:
     type: 0

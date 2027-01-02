@@ -15,7 +15,7 @@ MonoBehaviour:
   id: light_trial_temple_surge
   element: 8
   kind: 2
-  power: 82
+  power: 101
   hasEffect: 1
   effect:
     type: 12

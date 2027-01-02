@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_trial_tower_strike
   element: 7
   kind: 0
-  power: 55
+  power: 85
   hasEffect: 0
   effect:
     type: 0

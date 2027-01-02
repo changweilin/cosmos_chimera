@@ -15,7 +15,7 @@ MonoBehaviour:
   id: earth_sand_sweep
   element: 4
   kind: 0
-  power: 130
+  power: 155
   hasEffect: 0
   effect:
     type: 0

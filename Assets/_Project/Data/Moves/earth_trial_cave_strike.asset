@@ -15,7 +15,7 @@ MonoBehaviour:
   id: earth_trial_cave_strike
   element: 4
   kind: 0
-  power: 55
+  power: 65
   hasEffect: 0
   effect:
     type: 0

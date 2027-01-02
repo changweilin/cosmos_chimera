@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wind_breeze_gust
   element: 6
   kind: 2
-  power: 34
+  power: 43
   hasEffect: 1
   effect:
     type: 12

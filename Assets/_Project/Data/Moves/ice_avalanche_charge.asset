@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ice_avalanche_charge
   element: 5
   kind: 0
-  power: 94
+  power: 72
   hasEffect: 0
   effect:
     type: 0

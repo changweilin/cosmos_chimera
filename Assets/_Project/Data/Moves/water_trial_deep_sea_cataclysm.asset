@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_trial_deep_sea_cataclysm
   element: 2
   kind: 2
-  power: 112
+  power: 99
   hasEffect: 1
   effect:
     type: 12

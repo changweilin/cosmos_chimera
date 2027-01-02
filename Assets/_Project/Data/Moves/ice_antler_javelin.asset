@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ice_antler_javelin
   element: 5
   kind: 2
-  power: 96
+  power: 66
   hasEffect: 1
   effect:
     type: 12

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wind_gale_claw
   element: 6
   kind: 2
-  power: 44
+  power: 67
   hasEffect: 1
   effect:
     type: 7

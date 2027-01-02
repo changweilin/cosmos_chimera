@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_b612_starfall
   element: 7
   kind: 2
-  power: 82
+  power: 127
   hasEffect: 1
   effect:
     type: 12

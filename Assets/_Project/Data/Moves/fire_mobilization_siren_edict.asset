@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fire_mobilization_siren_edict
   element: 3
   kind: 2
-  power: 92
+  power: 89
   hasEffect: 1
   effect:
     type: 12

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: earth_fault_dash
   element: 4
   kind: 2
-  power: 73
+  power: 87
   hasEffect: 1
   effect:
     type: 12

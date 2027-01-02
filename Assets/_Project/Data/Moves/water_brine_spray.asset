@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_brine_spray
   element: 2
   kind: 0
-  power: 82
+  power: 59
   hasEffect: 0
   effect:
     type: 0

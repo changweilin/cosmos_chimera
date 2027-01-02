@@ -15,7 +15,7 @@ MonoBehaviour:
   id: metal_trial_laboratory_cataclysm
   element: 0
   kind: 2
-  power: 112
+  power: 115
   hasEffect: 1
   effect:
     type: 12

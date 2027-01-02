@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_trial_tower_cataclysm
   element: 7
   kind: 2
-  power: 112
+  power: 164
   hasEffect: 1
   effect:
     type: 12

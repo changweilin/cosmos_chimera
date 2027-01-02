@@ -15,7 +15,7 @@ MonoBehaviour:
   id: earth_boulder_roll
   element: 4
   kind: 2
-  power: 58
+  power: 69
   hasEffect: 1
   effect:
     type: 12

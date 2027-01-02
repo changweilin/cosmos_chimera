@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ice_trial_ice_cap_cataclysm
   element: 5
   kind: 2
-  power: 112
+  power: 77
   hasEffect: 1
   effect:
     type: 12

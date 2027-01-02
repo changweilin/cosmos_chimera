@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wind_trial_space_cataclysm
   element: 6
   kind: 2
-  power: 112
+  power: 143
   hasEffect: 1
   effect:
     type: 12

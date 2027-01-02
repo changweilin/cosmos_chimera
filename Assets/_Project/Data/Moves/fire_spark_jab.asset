@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fire_spark_jab
   element: 3
   kind: 0
-  power: 32
+  power: 29
   hasEffect: 0
   effect:
     type: 0

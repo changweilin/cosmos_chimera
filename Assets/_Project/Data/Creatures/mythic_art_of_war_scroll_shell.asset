@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547f3b69f9239a44fad764ad75816d84, type: 3}
+  m_Name: mythic_art_of_war_scroll_shell
+  m_EditorClassIdentifier: Cosmimera.GameData::Cosmimera.GameData.CreatureDef
+  id: mythic_art_of_war_scroll_shell
+  lineId: line_mythic_art_of_war
+  stage: 1
+  sizeClass: 2
+  aiStyle: 3
+  bodyPlan: 15
+  niches:
+  - niche: {fileID: 11400000, guid: 65ac6b9f9d5f4f64588f374de8b5b7c8, type: 2}
+    weight: 5
+  - niche: {fileID: 11400000, guid: 6e8d0904dcb776a4d889623b9de52816, type: 2}
+    weight: 3
+  - niche: {fileID: 11400000, guid: 13c0a69aeebcda348bb767dacc987105, type: 2}
+    weight: 2
+  evolvesTo: {fileID: 11400000, guid: 513cad03d8928714690d823576d90924, type: 2}
+  overloadOf: {fileID: 0}
+  overloadForm: {fileID: 0}
+  evolutionLevel: 45
+  evolutionMaterials:
+  - element: 8
+    tier: 2
+    qty: 5
+  resist: 6e0000006e0000006e0000006e0000006e000000640000006e0000006e0000008c0000005a000000
+  mastery:
+  - element: 2
+    value: 55
+  - element: 3
+    value: 40
+  - element: 4
+    value: 45
+  - element: 6
+    value: 65
+  - element: 8
+    value: 125
+  stats:
+    hp: 90
+    speed: 80
+    yinAtk: 95
+    yangAtk: 60
+    yinDef: 90
+    yangDef: 85
+  signatureMove: {fileID: 11400000, guid: 3e4a5286e0e5a7c4894344be34f4e486, type: 2}
+  trait: {fileID: 11400000, guid: d99f894a6812a8b4b91a81f9833b09d4, type: 2}
+  fieldUtility: 0
+  conceptJson: "{\"name_zh\":\"\u7B56\u7C21\u7384\u9F9C\",\"name_en\":\"Scrollshell
+    Tortoise\",\"name_ja\":\"\u7B56\u7C21\u306E\u7384\u4E80\",\"base\":\"\u661F\u7B56\u7389\u7C21\u7384\u9F9C\uFF0F\u7389\u7C21\u661F\u9748\uFF08\u7121\u6B66\u5668\u7121\u8B77\u7532\uFF09\",\"q_m8_lock\":\"v3.0
+    Plan A\"}"
+  needsSensitivityReview: 0
+  mythic: 1
+  affixCategory: 3

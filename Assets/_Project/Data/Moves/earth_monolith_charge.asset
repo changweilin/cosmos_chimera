@@ -15,7 +15,7 @@ MonoBehaviour:
   id: earth_monolith_charge
   element: 4
   kind: 2
-  power: 77
+  power: 67
   hasEffect: 1
   effect:
     type: 12

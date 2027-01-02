@@ -15,7 +15,7 @@ MonoBehaviour:
   id: earth_conduit_collapse
   element: 4
   kind: 2
-  power: 119
+  power: 141
   hasEffect: 1
   effect:
     type: 12

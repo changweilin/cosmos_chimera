@@ -15,7 +15,7 @@ MonoBehaviour:
   id: water_archive_developer_mist
   element: 2
   kind: 2
-  power: 64
+  power: 46
   hasEffect: 1
   effect:
     type: 12

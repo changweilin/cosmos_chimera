@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_chronicle_redaction_bar
   element: 7
   kind: 2
-  power: 90
+  power: 124
   hasEffect: 1
   effect:
     type: 12

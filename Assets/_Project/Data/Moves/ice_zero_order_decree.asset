@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ice_zero_order_decree
   element: 5
   kind: 2
-  power: 65
+  power: 40
   hasEffect: 1
   effect:
     type: 12

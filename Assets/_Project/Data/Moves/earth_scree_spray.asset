@@ -15,7 +15,7 @@ MonoBehaviour:
   id: earth_scree_spray
   element: 4
   kind: 2
-  power: 96
+  power: 84
   hasEffect: 1
   effect:
     type: 5

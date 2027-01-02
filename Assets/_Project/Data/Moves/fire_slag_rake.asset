@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fire_slag_rake
   element: 3
   kind: 0
-  power: 72
+  power: 64
   hasEffect: 0
   effect:
     type: 0

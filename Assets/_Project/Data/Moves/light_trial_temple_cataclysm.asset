@@ -15,7 +15,7 @@ MonoBehaviour:
   id: light_trial_temple_cataclysm
   element: 8
   kind: 2
-  power: 112
+  power: 105
   hasEffect: 1
   effect:
     type: 12

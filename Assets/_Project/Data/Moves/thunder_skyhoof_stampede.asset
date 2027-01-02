@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thunder_skyhoof_stampede
   element: 7
   kind: 0
-  power: 161
+  power: 223
   hasEffect: 0
   effect:
     type: 0

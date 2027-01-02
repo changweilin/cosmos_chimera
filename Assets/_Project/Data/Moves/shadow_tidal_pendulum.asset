@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_tidal_pendulum
   element: 9
   kind: 2
-  power: 7
+  power: 9
   hasEffect: 1
   effect:
     type: 4

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fire_sovereign_caldera_rend
   element: 3
   kind: 2
-  power: 95
+  power: 88
   hasEffect: 1
   effect:
     type: 12

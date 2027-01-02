@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_ouroboros_eclipse
   element: 9
   kind: 2
-  power: 115
+  power: 145
   hasEffect: 1
   effect:
     type: 12

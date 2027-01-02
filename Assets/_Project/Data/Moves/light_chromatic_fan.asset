@@ -15,7 +15,7 @@ MonoBehaviour:
   id: light_chromatic_fan
   element: 8
   kind: 2
-  power: 111
+  power: 104
   hasEffect: 1
   effect:
     type: 12

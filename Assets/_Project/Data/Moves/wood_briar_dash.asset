@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wood_briar_dash
   element: 1
   kind: 0
-  power: 63
+  power: 56
   hasEffect: 0
   effect:
     type: 0

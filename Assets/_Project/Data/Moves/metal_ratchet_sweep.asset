@@ -15,7 +15,7 @@ MonoBehaviour:
   id: metal_ratchet_sweep
   element: 0
   kind: 0
-  power: 127
+  power: 130
   hasEffect: 0
   effect:
     type: 0

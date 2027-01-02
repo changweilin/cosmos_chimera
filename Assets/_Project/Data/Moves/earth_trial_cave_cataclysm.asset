@@ -15,7 +15,7 @@ MonoBehaviour:
   id: earth_trial_cave_cataclysm
   element: 4
   kind: 2
-  power: 112
+  power: 133
   hasEffect: 1
   effect:
     type: 12

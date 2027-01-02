@@ -15,7 +15,7 @@ MonoBehaviour:
   id: metal_anvil_drop
   element: 0
   kind: 2
-  power: 61
+  power: 62
   hasEffect: 1
   effect:
     type: 12

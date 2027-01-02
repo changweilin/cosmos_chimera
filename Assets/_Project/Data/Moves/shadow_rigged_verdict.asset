@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_rigged_verdict
   element: 9
   kind: 2
-  power: 136
+  power: 127
   hasEffect: 1
   effect:
     type: 1

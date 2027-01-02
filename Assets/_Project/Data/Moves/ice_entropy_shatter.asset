@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ice_entropy_shatter
   element: 5
   kind: 2
-  power: 49
+  power: 34
   hasEffect: 1
   effect:
     type: 12

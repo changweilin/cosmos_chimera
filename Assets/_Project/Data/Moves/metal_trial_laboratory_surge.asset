@@ -15,7 +15,7 @@ MonoBehaviour:
   id: metal_trial_laboratory_surge
   element: 0
   kind: 2
-  power: 82
+  power: 88
   hasEffect: 1
   effect:
     type: 12

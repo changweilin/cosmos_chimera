@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_lone_hunter_ambush
   element: 9
   kind: 2
-  power: 105
+  power: 133
   hasEffect: 1
   effect:
     type: 1

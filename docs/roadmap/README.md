@@ -60,6 +60,4 @@ D0 is playable end-to-end. Remaining open work:
    - **P7-02 Beginner Quest**: Manual gamepad playtest and `🟨` review.
    - **World & ecology**: P5-10 re-emit draft-02 3-stage trial BOSS lines.
    - **Content, MP & release**: P5-11..13 promote draft data into `Data/_catalog/`; P6-02 two-PC LAN test & P6-08 Linux headless build test; P7-05/P7-12 first CI Nightly/Release & soak threshold tuning; P7-07 Deck Verified & accessibility; P7-13 Steamworks SDK native bindings.
-- **Game design review backlog**: [遊戲設計審查與優化待辦](game-design-review.md)（必審已修正所有 High：0 High / 0 Med 契約審查；`GD-03`/`GD-08`/`GD-09` `✅`，其餘 7 項 `🟨` 僅待最終平衡數值確認與 `GD-07` `v5_0` 升格）。
-
 Keep this section future-only; rewrite or delete items once done.

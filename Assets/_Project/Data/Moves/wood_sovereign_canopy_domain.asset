@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wood_sovereign_canopy_domain
   element: 1
   kind: 2
-  power: 8
+  power: 7
   hasEffect: 1
   effect:
     type: 12

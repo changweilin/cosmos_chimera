@@ -15,7 +15,7 @@ MonoBehaviour:
   id: shadow_slogan_dazzle
   element: 9
   kind: 2
-  power: 46
+  power: 43
   hasEffect: 1
   effect:
     type: 12

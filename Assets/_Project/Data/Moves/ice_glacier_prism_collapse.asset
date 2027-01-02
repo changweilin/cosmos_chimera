@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ice_glacier_prism_collapse
   element: 5
   kind: 2
-  power: 102
+  power: 71
   hasEffect: 1
   effect:
     type: 12
