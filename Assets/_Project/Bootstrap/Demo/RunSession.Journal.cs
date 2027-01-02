@@ -369,13 +369,17 @@ namespace Cosmimera.Bootstrap.Demo
                 return true;
             }
 
+            if (ReadWorldMapInput())
+            {
+                return true;
+            }
+
             if (_journal != null)
             {
-                // Start / Select / I / K / M close the open journal (when not typing in search).
+                // Start / Select / I / K close the open journal (when not typing in search).
                 if (_menuCancel.WasPressedThisFrame() ||
                     (!_journal.EditingText &&
                         (PressedWithoutCommand(_journalAction) ||
-                         (_mapAction != null && PressedWithoutCommand(_mapAction)) ||
                          (_codexAction.WasPressedThisFrame() && _codexAction.activeControl?.device is Keyboard)))) CloseJournal();
                 else
                 {
@@ -387,7 +391,6 @@ namespace Cosmimera.Bootstrap.Demo
             if (_interactTarget < 0 && _journalAction != null)
             {
                 if (PressedWithoutCommand(_journalAction)) { OpenJournal(); return true; }
-                if (_mapAction != null && PressedWithoutCommand(_mapAction)) { OpenJournal(AdventurePanel.Page.Quests); return true; }
                 if (_codexAction.WasPressedThisFrame() && (_team == null || !_team.InCombat)) { OpenJournal(AdventurePanel.Page.Codex); return true; }
             }
             return false;
@@ -1180,7 +1183,7 @@ namespace Cosmimera.Bootstrap.Demo
                     {
                         for (int sIdx = 0; sIdx < _layout.Settlements.Count; sIdx++)
                         {
-                            if (!_discoveredSettlements.Contains(sIdx)) continue;
+                            if (!IsSettlementFastTravelTargetKnown(sIdx)) continue;
                             RunSettlement target = _layout.Settlements[sIdx];
                             string targetName = SettlementDisplayName(target);
                             if (ui.Button(_copy.Ui("utility.ReturnVillage") + " · " + targetName))
@@ -1191,11 +1194,15 @@ namespace Cosmimera.Bootstrap.Demo
                         }
                     }
 
-                    bool onCradle = _setup.PlanetType != null &&
-                        string.Equals(_setup.PlanetType.Id, "cradle_planet", StringComparison.Ordinal);
-                    bool canCrossPlanet = SpatialTraversalRules.CanReturnToCradleMoon(
-                        _utilityModifiers, _setup.TutorialDone || _setup.IsLobbyPlanet || onCradle).Allowed;
-                    if (canCrossPlanet)
+                    bool onCradle = IsOverworldCradle;
+                    if (FastTravelRules.CanTravelCrossPlanet(
+                            CurrentFastTravelTier(),
+                            _setup.TutorialDone || _setup.IsLobbyPlanet || onCradle,
+                            _team != null && _team.InCombat,
+                            _encounter != null && (_encounter.HasActiveTrainerBattle || _activeEncounterTrainerId >= 0),
+                            _trial != null && _trial.Inside,
+                            _setup.IsBeginnerQuest,
+                            alreadyOnTargetPlanet: false) == FastTravelRefusal.None)
                     {
                         if (!onCradle)
                         {
@@ -1297,6 +1304,56 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
             }
+            FastTravelTier ftTier = CurrentFastTravelTier();
+            if (ftTier > FastTravelTier.Locked)
+            {
+                string ftTitle = ftTier == FastTravelTier.WildernessAndCrossPlanet
+                    ? _copy.Ui("ui.world_map.tier_wild")
+                    : _copy.Ui("ui.world_map.tier_settlement");
+                ui.Heading(ftTitle);
+                if (ui.Button(_copy.Ui("ui.world_map.open_map_btn")))
+                {
+                    CloseJournal();
+                    OpenWorldMap();
+                    GUIUtility.ExitGUI();
+                }
+
+                if (_layout != null)
+                {
+                    for (int sIdx = 0; sIdx < _layout.Settlements.Count; sIdx++)
+                    {
+                        if (!IsSettlementFastTravelTargetKnown(sIdx)) continue;
+                        RunSettlement target = _layout.Settlements[sIdx];
+                        if (!LayoutClearance.IsInhabited(target.Kind)) continue;
+                        string targetName = SettlementDisplayName(target);
+                        if (ui.Button(_copy.Ui("ui.world_map.teleport_btn") + " · " + targetName))
+                        {
+                            ui.Message = TryReturnToSettlement(sIdx, targetName);
+                            GUIUtility.ExitGUI();
+                        }
+                    }
+                }
+
+                if (ftTier == FastTravelTier.WildernessAndCrossPlanet)
+                {
+                    bool onCradle = IsOverworldCradle;
+                    if (!onCradle && ui.Button(_copy.Ui("ui.world_map.travel_now") + " · " + _copy.Planet("cradle_planet")))
+                    {
+                        CloseJournal();
+                        _outcome.TravelToCradleMoon = true;
+                        End(true, false);
+                        GUIUtility.ExitGUI();
+                    }
+                    else if (onCradle && !_setup.IsBeginnerQuest && ui.Button(_copy.Ui("ui.world_map.travel_now") + " · 主星球"))
+                    {
+                        CloseJournal();
+                        _outcome.TravelToLobbyPlanet = true;
+                        End(true, false);
+                        GUIUtility.ExitGUI();
+                    }
+                }
+            }
+
             CookingStationKind station = CookingStation();
             var cooking = new CookingContext(station, _utilityModifiers, _partyElements);
             if (station == CookingStationKind.Kitchen) ui.Label(_copy.Ui("ui.skills.kitchen"));
@@ -1541,26 +1598,12 @@ namespace Cosmimera.Bootstrap.Demo
 
         private string TryReturnToSettlement(int settlementIndex, string targetName)
         {
-            if (_layout == null || settlementIndex < 0 || settlementIndex >= _layout.Settlements.Count)
+            if (TryFastTravelToSettlement(settlementIndex, out string msg))
             {
-                return _copy.Ui("ui.skills.unavailable");
+                return msg;
             }
 
-            RunSettlement target = _layout.Settlements[settlementIndex];
-            ReturnSettlementResult access = SpatialTraversalRules.CanReturnToSettlement(
-                _utilityModifiers, target.Domain, _discoveredSettlements.Contains(settlementIndex));
-            if (access.RequiresDive)
-            {
-                return _copy.Ui("ui.skills.return_needs_dive").Replace("{target}", targetName);
-            }
-
-            if (!access.Allowed)
-            {
-                return _copy.Ui("ui.skills.unavailable");
-            }
-
-            RelocatePlayerAndParty(target.Center, SettlementAltitudeAt(target) + 1f);
-            return _copy.Ui("ui.skills.returned").Replace("{target}", targetName);
+            return string.IsNullOrEmpty(msg) ? _copy.Ui("ui.skills.unavailable") : msg;
         }
 
         private void RelocatePlayerAndParty(float3 destination, float altitudeM)

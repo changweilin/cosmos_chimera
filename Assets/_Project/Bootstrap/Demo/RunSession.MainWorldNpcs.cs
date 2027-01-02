@@ -768,6 +768,30 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            if (IsStarRiftRun)
+            {
+                Element mainElement = _plan != null && _plan.Elements.Shares.Count > 0
+                    ? _plan.Elements.Shares[0].Element
+                    : Element.Metal;
+                StarRiftRewardRules.ResolveRiftBossEggReward(CurrentPlanetSize(), mainElement, _setup.RiftOffering,
+                    out int eggCount, out int eggAffixTier);
+                string preferredId = StarRiftRewardRules.PreferredEggIdForElement(mainElement);
+                if (!catalog.TryGet(preferredId, out EggDef riftDef) && !catalog.TryGet("egg_mixed", out riftDef))
+                {
+                    return;
+                }
+
+                var riftRng = new Pcg32(_setup.Seed ^ unchecked((ulong)(bossGroupId + 17) * 0x9E3779B97F4A7C15UL), 'G');
+                for (int i = 0; i < eggCount; i++)
+                {
+                    int vessel = (int)VesselKind.GlassBead;
+                    _outcome.AcquiredEggs.Add(IncubatingEgg.Acquire(riftDef, vessel, ref riftRng, eggAffixTier));
+                }
+
+                Toast($"星隙稀有蛋入手：{eggAffixTier}★ ×{eggCount}！");
+                return;
+            }
+
             string eggId = "egg_mixed";
             if (!catalog.TryGet(eggId, out EggDef def))
             {
@@ -775,9 +799,9 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             var rng = new Pcg32(_setup.Seed ^ unchecked((ulong)(bossGroupId + 17) * 0x9E3779B97F4A7C15UL), 'G');
-            int vessel = (int)VesselKind.GlassBead;
+            int defaultVessel = (int)VesselKind.GlassBead;
             int affixTier = _setup.BossStage == CreatureStage.Adult ? 2 : 1;
-            _outcome.AcquiredEggs.Add(IncubatingEgg.Acquire(def, vessel, ref rng, affixTier));
+            _outcome.AcquiredEggs.Add(IncubatingEgg.Acquire(def, defaultVessel, ref rng, affixTier));
         }
 
         private bool HatchEggAt(int eggIndex)

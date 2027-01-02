@@ -131,6 +131,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: non-null when PendingStarRiftLaunch is set. Side effects: none.</remarks>
         public PlanetTypeDef PendingStarRiftPlanetType;
 
+        /// <summary>Optional evolution-material offering chosen for <see cref="PendingStarRiftLaunch"/> (GD-06).</summary>
+        /// <remarks>Pre: none. Post: StarRiftOffering.Free for free base entry. Side effects: none.</remarks>
+        public StarRiftOffering PendingStarRiftOffering;
+
         /// <summary>Main-world Star Rift refresh epoch active when this session ended.</summary>
         /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
         public int NewRiftRefreshEpoch;
@@ -411,6 +415,10 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: null or valid rift indices. Post: none. Side effects: none.</remarks>
         public IReadOnlyCollection<int> ClearedRiftIndices;
 
+        /// <summary>Optional evolution-material offering active for a Star Rift run (GD-06).</summary>
+        /// <remarks>Pre: none. Post: StarRiftOffering.Free for base free runs. Side effects: none.</remarks>
+        public StarRiftOffering RiftOffering;
+
         /// <summary>Persistent Homestead id (> 0) when visiting a claimed NG+ Homestead planet.</summary>
         /// <remarks>REQ: docs/design/lobby-meta.md#星球家園系統. Pre: &gt;= 0. Post: IsHomesteadPlanet iff &gt; 0. Side effects: none.</remarks>
         public int HomesteadId;
@@ -675,6 +683,9 @@ namespace Cosmimera.Bootstrap.Demo
 
         private SeasonEcologyProfile _seasonEcology;
         internal SeasonEcologyProfile ActiveSeasonEcologyForTests => _seasonEcology;
+
+        private bool IsStarRiftRun => _setup != null && !_setup.IsLobbyPlanet && !IsOverworldCradle &&
+                                      !_setup.IsBeginnerQuest && !_setup.IsHomesteadPlanet;
 
         private bool IsOverworldCradle =>
             !_setup.IsBeginnerQuest &&
@@ -1162,6 +1173,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _discoveredSettlements.Add(0);
             }
             SyncDiscoveredSettlementsFromSave();
+            SyncVisitedMotherSettlementsFromSave();
             // 1.5 m keeps tree crowns and rocks off the road edge and out of doorways (scatter only; creature collision
             // passes its own body radius to IsInsideBuilding).
             var clearance = new LayoutClearance(config, _layout, 1.5f);
@@ -2533,27 +2545,67 @@ namespace Cosmimera.Bootstrap.Demo
                     TryDropEnemyEquipment(unitId);
                 }
 
-                if (_drops.TryRoll(role, _plan.Elements.Elements, _plan.Elements.Percents, ref _materialRng,
-                    _utilityModifiers.DropRateBonusPercent + _foodBuffs.GetDropRateBonusPercent(_nowMs),
-                    math.max(1, _utilityModifiers.PickupMultiplier), out MaterialStack drop))
+                IReadOnlyList<Element> dropElements = _plan.Elements.Elements;
+                IReadOnlyList<int> dropPercents = _plan.Elements.Percents;
+                int extraDropRolls = 0;
+                if (IsStarRiftRun)
                 {
-                    _outcome.Materials.Add(drop);
-                    if (dungeonFx)
+                    StarRiftRewardRules.ResolveDirectedMaterialDrop(role, _setup.RiftOffering,
+                        out bool isDirected, out Element dirElem, out extraDropRolls);
+                    if (isDirected)
                     {
-                        _feedback.ShowLootSpray(u.Position, u.Forward, koUp, u.BodyRadiusM, 2 + drop.Qty,
-                            new Color(1f, 0.8f, 0.32f));
+                        dropElements = new[] { dirElem };
+                        dropPercents = new[] { 100 };
                     }
+                }
 
-                    string msg = _copy.Ui("ui.hud.material_drop").Replace("{material}", _copy.Material(drop.Key));
-                    // One toast slot: keep the boss knock-out line visible instead of overwriting it.
-                    Toast(role == SpawnRole.Boss ? _copy.Ui("ui.hud.knocked_out") + "  " + msg : msg);
+                int dropBonus = _utilityModifiers.DropRateBonusPercent + _foodBuffs.GetDropRateBonusPercent(_nowMs);
+                int pickupMul = math.max(1, _utilityModifiers.PickupMultiplier);
+                bool droppedMaterial = false;
+                for (int r = 0; r <= extraDropRolls; r++)
+                {
+                    if (_drops.TryRoll(role, dropElements, dropPercents, ref _materialRng,
+                            dropBonus, pickupMul, out MaterialStack drop))
+                    {
+                        _outcome.Materials.Add(drop);
+                        droppedMaterial = true;
+                        if (dungeonFx)
+                        {
+                            _feedback.ShowLootSpray(u.Position, u.Forward, koUp, u.BodyRadiusM, 2 + drop.Qty,
+                                new Color(1f, 0.8f, 0.32f));
+                        }
+
+                        if (r == 0)
+                        {
+                            string msg = _copy.Ui("ui.hud.material_drop").Replace("{material}", _copy.Material(drop.Key));
+                            // One toast slot: keep the boss knock-out line visible instead of overwriting it.
+                            Toast(role == SpawnRole.Boss ? _copy.Ui("ui.hud.knocked_out") + "  " + msg : msg);
+                        }
+                    }
+                }
+
+                if (IsStarRiftRun && (role == SpawnRole.Elite || role == SpawnRole.Boss))
+                {
+                    var enchantDrops = new List<StarRiftCraftDrop>(4);
+                    StarRiftRewardRules.RollRiftEnchantMaterialDrops(CurrentPlanetSize(), role, _setup.RiftOffering,
+                        ref _materialRng, enchantDrops);
+                    for (int ed = 0; ed < enchantDrops.Count; ed++)
+                    {
+                        StarRiftCraftDrop item = enchantDrops[ed];
+                        if (_craftInventory.TryExchange(Array.Empty<CraftStack>(), new[] { new CraftStack(item.ItemId, item.Quantity) }))
+                        {
+                            if (!droppedMaterial && ed == 0)
+                            {
+                                Toast($"星隙掉落附魔材：{_copy.Ui(item.ItemId)} ×{item.Quantity}");
+                            }
+                        }
+                    }
                 }
 
                 // REQ: P3-07 — dungeon elites with affix_bounty grant an additional drop roll on KO.
                 if (_trial != null && _trial.BountyUnits.Remove(unitId) &&
-                    _drops.TryRoll(role, _plan.Elements.Elements, _plan.Elements.Percents, ref _materialRng,
-                        _utilityModifiers.DropRateBonusPercent + _foodBuffs.GetDropRateBonusPercent(_nowMs),
-                        math.max(1, _utilityModifiers.PickupMultiplier), out MaterialStack bonusDrop))
+                    _drops.TryRoll(role, dropElements, dropPercents, ref _materialRng,
+                        dropBonus, pickupMul, out MaterialStack bonusDrop))
                 {
                     _outcome.Materials.Add(bonusDrop);
                     if (dungeonFx)
@@ -3595,11 +3647,27 @@ namespace Cosmimera.Bootstrap.Demo
                 // A capture keeps its form, level and individual ecology (creature-ecology.md); it joins the reward roster only in the lobby.
                 WildIndividual ind = u.Individual;
                 CreatureAffix rolledAffix = null;
-                if (capturedDef.IsMythic || role == SpawnRole.Boss)
+                if (capturedDef.IsMythic)
                 {
-                    int affixTier = capturedDef.IsMythic
-                        ? CreatureAffixRules.MythicAffixTier
-                        : CreatureAffixRules.BossTierFor(w.BossTierSize);
+                    ulong affixSeed = _setup.Seed
+                        ^ ((ulong)(best + 1) * 0x9E3779B97F4A7C15UL)
+                        ^ ((ulong)_outcome.Captured.Count * 0xBF58476D1CE4E5B9UL);
+                    rolledAffix = CreatureAffixRules.RollForSpecies(capturedDef, CreatureAffixRules.MythicAffixTier, affixSeed);
+                }
+                else if (IsStarRiftRun)
+                {
+                    if (StarRiftRewardRules.TryRollRiftCaptureAffixTier(CurrentPlanetSize(), role, _setup.RiftOffering,
+                            ref _captureRng, out int riftTier))
+                    {
+                        ulong affixSeed = _setup.Seed
+                            ^ ((ulong)(best + 1) * 0x9E3779B97F4A7C15UL)
+                            ^ ((ulong)_outcome.Captured.Count * 0xBF58476D1CE4E5B9UL);
+                        rolledAffix = CreatureAffixRules.RollForSpecies(capturedDef, riftTier, affixSeed);
+                    }
+                }
+                else if (role == SpawnRole.Boss)
+                {
+                    int affixTier = CreatureAffixRules.BossTierFor(w.BossTierSize);
                     ulong affixSeed = _setup.Seed
                         ^ ((ulong)(best + 1) * 0x9E3779B97F4A7C15UL)
                         ^ ((ulong)_outcome.Captured.Count * 0xBF58476D1CE4E5B9UL);
@@ -3629,7 +3697,9 @@ namespace Cosmimera.Bootstrap.Demo
                         _encounter.Remove(otherId);
                     }
                 }
-                Toast(_copy.Ui("ui.hud.capture_success") + " " + _copy.Name(creatureId));
+                Toast(rolledAffix != null && IsStarRiftRun && role != SpawnRole.Boss
+                    ? $"{_copy.Ui("ui.hud.capture_success")} {_copy.Name(creatureId)}（{rolledAffix.Tier}★ 詞綴）"
+                    : _copy.Ui("ui.hud.capture_success") + " " + _copy.Name(creatureId));
                 if (role == SpawnRole.Boss &&
                     !_setup.IsLobbyPlanet &&
                     !IsOverworldCradle &&
@@ -3794,6 +3864,8 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 for (int i = 0; i < _layout.Settlements.Count; i++)
                 {
+                    // FENCE: Friend welcome duels (#2/#4/#6/#8) stay gated in _discoveredSettlements so StepLobbyGatekeepers
+                    // keeps firing; track visited Mother settlements separately to unlock early fast travel at #2 (GD-06).
                     bool gated = _setup.IsLobbyPlanet && i < LobbyPlanet.SettlementRoster.Count &&
                                  LobbyPlanet.GatekeeperForSettlement(i) != LobbyGatekeeper.None;
                     if (!gated && !_discoveredSettlements.Contains(i) && IsWithinSettlement(_layout.Settlements[i], player))
@@ -3802,6 +3874,26 @@ namespace Cosmimera.Bootstrap.Demo
                         TryEmitCheckpoint(CurrentWorldKind == SaveWorldKind.RandomPlanet
                             ? SaveCheckpointKind.RandomVillage
                             : SaveCheckpointKind.OverworldAuto);
+                    }
+
+                    if (_setup.IsLobbyPlanet && i < LobbyPlanet.SettlementRoster.Count &&
+                        LobbyPlanet.GatekeeperForSettlement(i) != LobbyGatekeeper.Rival &&
+                        !_visitedMotherSettlements.Contains(i) &&
+                        IsWithinSettlement(_layout.Settlements[i], player))
+                    {
+                        _visitedMotherSettlements.Add(i);
+                        LobbySave save = _setup.Services?.Save;
+                        if (save != null && !save.HasVisitedMotherSettlement(i))
+                        {
+                            LobbySave candidate = save.Clone();
+                            candidate.RecordMotherSettlementVisited(i);
+                            _setup.Services.CommitSave(candidate, out _);
+                        }
+
+                        if (i == 1)
+                        {
+                            Toast("抵達 2 號部落！已開放聚落間傳送（按 M 開啟球面星圖）。");
+                        }
                     }
                 }
             }
@@ -4364,6 +4456,7 @@ namespace Cosmimera.Bootstrap.Demo
             DisposeCradleLandmarks();
             DisposeCharacterFollowerView();
             DisposeStarRifts();
+            DisposeWorldMap();
             DisposeHarvestPileViews();
             _localThumbnails?.Dispose();
             _localThumbnails = null;

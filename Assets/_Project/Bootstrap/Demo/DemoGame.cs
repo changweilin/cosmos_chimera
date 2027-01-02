@@ -40,6 +40,7 @@ namespace Cosmimera.Bootstrap.Demo
             public bool IsBeginnerQuest;
             public bool IsLobbyPlanet;
             public int HomesteadId;
+            public StarRiftOffering RiftOffering;
         }
 
         internal const ulong BeginnerQuestSeed = 20261117UL;
@@ -467,11 +468,20 @@ namespace Cosmimera.Bootstrap.Demo
             return null;
         }
 
-        internal bool TryPayStarSelectCostFromServices(PlanetSize size, Element mainElement, out string error)
+        internal bool TryPayStarSelectCostFromServices(PlanetSize size, Element mainElement, out string error) =>
+            TryPayStarSelectCostFromServices(size, StarRiftOffering.Free, out error);
+
+        internal bool TryPayStarSelectCostFromServices(PlanetSize size, in StarRiftOffering offering, out string error)
         {
-            MaterialStack cost = StarSelectRules.LaunchCost(size, mainElement);
+            if (!offering.HasOffering)
+            {
+                error = string.Empty;
+                return true;
+            }
+
+            MaterialStack cost = StarSelectRules.OfferingCost(size, offering.Element);
             int held = _save.Materials.Count(cost.Key);
-            if (!TryPayStarSelectCost(size, mainElement))
+            if (!TryPayStarSelectCost(size, offering))
             {
                 error = $"元素素材不足：需要 {_copy.Material(cost.Key)} ×{cost.Qty}（目前持有 {held}）。";
                 return false;
@@ -612,15 +622,20 @@ namespace Cosmimera.Bootstrap.Demo
                 .Replace("{exp}", _save.PlayerExp.ToString(inv)).Replace("{next}", next);
         }
 
-        private bool TryPayStarSelectCost(PlanetSize size, Element mainElement)
+        private bool TryPayStarSelectCost(PlanetSize size, in StarRiftOffering offering)
         {
-            if (!StarSelectRules.CanLaunch(_save.Materials, size, mainElement))
+            if (!offering.HasOffering)
+            {
+                return true;
+            }
+
+            if (!StarSelectRules.CanLaunch(_save.Materials, size, offering))
             {
                 return false;
             }
 
             LobbySave candidate = _save.Clone();
-            if (!StarSelectRules.TryPayLaunchCost(candidate.Materials, size, mainElement))
+            if (!StarSelectRules.TryPayLaunchCost(candidate.Materials, size, offering))
             {
                 return false;
             }
@@ -870,6 +885,7 @@ namespace Cosmimera.Bootstrap.Demo
                 RiftRefreshEpoch = _riftRefreshEpoch,
                 ClearedRiftIndices = new HashSet<int>(_clearedRiftIndices),
                 HomesteadId = o.HomesteadId,
+                RiftOffering = o.RiftOffering,
                 EggCatalog = ResolveEggCatalog(),
             });
         }
@@ -1015,6 +1031,7 @@ namespace Cosmimera.Bootstrap.Demo
                     Radius = RadiusFor(rift.Size),
                     BossStage = rift.BossStage,
                     Elements = rift.Elements,
+                    RiftOffering = outcome.PendingStarRiftOffering,
                 });
                 return;
             }

@@ -105,6 +105,10 @@ namespace Cosmimera.Save
     /// Version 30 (cuisine.md, GD-05): root <c>food_pantry</c> (persistent ingredients &amp; processed goods) and
     /// <c>bento_box</c> (persistent prepared food servings, capped at <see cref="FoodPantryRules.MaxBentoCarryCount"/>);
     /// formats 1–29 load with empty pantry and bento box.
+    /// Version 31 (lobby-meta.md, GD-06): root <c>visited_mother_settlements</c> (unlocks early settlement-to-settlement
+    /// fast travel at Settlement #2), <c>map_pins</c>, <c>next_map_pin_id</c>, and <c>tracked_map_pin_id</c>
+    /// (persistent custom pins for the M-key spherical world map, up to <see cref="MaxMapPins"/> per planet);
+    /// formats 1–30 load with visited settlements derived from <c>defeated_gatekeepers</c> and empty pins.
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// Post: maintains type invariants across operations as documented per member.
     /// </remarks>
@@ -112,7 +116,64 @@ namespace Cosmimera.Save
     {
         /// <summary>Current save format version.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int FormatVersion = 30;
+        public const int FormatVersion = 31;
+
+        /// <summary>Maximum number of custom world-map pins persisted per planet.</summary>
+        /// <remarks>Pre: none. Post: constant 12. Side effects: none.</remarks>
+        public const int MaxMapPins = 12;
+
+        /// <summary>Persistent custom pin placed on the M-key spherical world map.</summary>
+        /// <remarks>Pre: valid planetId, finite non-zero direction, kind in 0..3. Post: immutable record with unit direction. Side effects: none.</remarks>
+        public readonly struct MapPinSaveEntry
+        {
+            /// <summary>Constructs a saved map pin entry.</summary>
+            /// <remarks>Pre: pinId &gt;= 1; planetId non-empty; direction finite non-zero; kind in 0..3. Post: fields assigned with normalized direction. Side effects: none.</remarks>
+            public MapPinSaveEntry(int pinId, string planetId, string label, float dirX, float dirY, float dirZ, int kind)
+            {
+                Contract.Requires(pinId >= 1, "pinId must be >= 1");
+                Contract.Requires(!string.IsNullOrEmpty(planetId), "planetId must be non-empty");
+                Contract.Requires(kind >= 0 && kind <= 3, "kind must be in 0..3");
+                float lenSq = dirX * dirX + dirY * dirY + dirZ * dirZ;
+                Contract.Requires(!float.IsNaN(lenSq) && !float.IsInfinity(lenSq) && lenSq > 1e-8f,
+                    "direction must be finite and non-zero");
+                float inv = 1f / (float)Math.Sqrt(lenSq);
+                PinId = pinId;
+                PlanetId = planetId;
+                Label = label ?? string.Empty;
+                DirX = dirX * inv;
+                DirY = dirY * inv;
+                DirZ = dirZ * inv;
+                Kind = kind;
+            }
+
+            /// <summary>Unique positive pin identifier.</summary>
+            /// <remarks>Pre: none. Post: &gt;= 1. Side effects: none.</remarks>
+            public int PinId { get; }
+
+            /// <summary>Host planet identifier (e.g. <c>mother_planet</c>, <c>cradle_planet</c>).</summary>
+            /// <remarks>Pre: none. Post: non-empty. Side effects: none.</remarks>
+            public string PlanetId { get; }
+
+            /// <summary>Display label.</summary>
+            /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+            public string Label { get; }
+
+            /// <summary>Normalized sphere direction X.</summary>
+            /// <remarks>Pre: none. Post: finite in [-1, 1]. Side effects: none.</remarks>
+            public float DirX { get; }
+
+            /// <summary>Normalized sphere direction Y.</summary>
+            /// <remarks>Pre: none. Post: finite in [-1, 1]. Side effects: none.</remarks>
+            public float DirY { get; }
+
+            /// <summary>Normalized sphere direction Z.</summary>
+            /// <remarks>Pre: none. Post: finite in [-1, 1]. Side effects: none.</remarks>
+            public float DirZ { get; }
+
+            /// <summary>Pin category code (0..3).</summary>
+            /// <remarks>Pre: none. Post: in 0..3. Side effects: none.</remarks>
+            public int Kind { get; }
+        }
 
         /// <summary>Maximum number of cosmetic favorite presets.</summary>
         /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
@@ -259,6 +320,10 @@ namespace Cosmimera.Save
         private readonly HashSet<string> _completedTrials = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> _discoveredRecipes = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<int> _defeatedGatekeepers = new HashSet<int>();
+        private readonly HashSet<int> _visitedMotherSettlements = new HashSet<int>();
+        private readonly List<MapPinSaveEntry> _mapPins = new List<MapPinSaveEntry>();
+        private int _nextMapPinId = 1;
+        private int _trackedMapPinId;
         private readonly HashSet<string> _completedStoryEvents = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> _capturedMythics = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<RoamingMythicSaveEntry> _roamingMythics = new List<RoamingMythicSaveEntry>();
@@ -1222,7 +1287,155 @@ namespace Cosmimera.Save
         public bool RecordGatekeeperDefeated(int settlementIndex)
         {
             Contract.Requires(settlementIndex >= 1 && settlementIndex <= 8, "settlementIndex must be in 1..8");
+            _visitedMotherSettlements.Add(settlementIndex);
             return _defeatedGatekeepers.Add(settlementIndex);
+        }
+
+        /// <summary>ID of the custom map pin currently tracked for navigation (0 = none).</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int TrackedMapPinId => _trackedMapPinId;
+
+        /// <summary>True when the player has walked into Mother Planet settlement <paramref name="settlementIndex"/> (0..8).</summary>
+        /// <remarks>Pre: 0 &lt;= settlementIndex &lt;= 8. Post: boolean state. Side effects: none.</remarks>
+        public bool HasVisitedMotherSettlement(int settlementIndex)
+        {
+            Contract.Requires(settlementIndex >= 0 && settlementIndex <= 8, "settlementIndex must be in 0..8");
+            return _visitedMotherSettlements.Contains(settlementIndex);
+        }
+
+        /// <summary>Records that the player has reached Mother Planet settlement <paramref name="settlementIndex"/> (0..8).</summary>
+        /// <remarks>Pre: 0 &lt;= settlementIndex &lt;= 8. Post: HasVisitedMotherSettlement(settlementIndex) == true; returns true iff newly added. Side effects: mutates this save.</remarks>
+        public bool RecordMotherSettlementVisited(int settlementIndex)
+        {
+            Contract.Requires(settlementIndex >= 0 && settlementIndex <= 8, "settlementIndex must be in 0..8");
+            return _visitedMotherSettlements.Add(settlementIndex);
+        }
+
+        /// <summary>Sorted snapshot of visited Mother Planet settlement indices (0..8).</summary>
+        /// <remarks>Pre: none. Post: ascending list. Side effects: allocates.</remarks>
+        public IReadOnlyList<int> VisitedMotherSettlementsSnapshot()
+        {
+            if (_visitedMotherSettlements.Count == 0)
+            {
+                return Array.Empty<int>();
+            }
+
+            var list = new List<int>(_visitedMotherSettlements);
+            list.Sort();
+            return list;
+        }
+
+        /// <summary>Adds a persistent custom map pin for <paramref name="planetId"/> up to <see cref="MaxMapPins"/> per planet.</summary>
+        /// <remarks>
+        /// Pre: planetId non-empty; direction finite non-zero; kind in 0..3.
+        /// Post: returns true and assigns created iff planet currently has fewer than MaxMapPins pins; otherwise returns false without mutation.
+        /// Side effects: mutates this save on true.
+        /// </remarks>
+        public bool AddMapPin(string planetId, string label, float dirX, float dirY, float dirZ, int kind,
+            out MapPinSaveEntry created)
+        {
+            Contract.Requires(!string.IsNullOrEmpty(planetId), "planetId must be non-empty");
+            Contract.Requires(kind >= 0 && kind <= 3, "kind must be in 0..3");
+            float lenSq = dirX * dirX + dirY * dirY + dirZ * dirZ;
+            Contract.Requires(!float.IsNaN(lenSq) && !float.IsInfinity(lenSq) && lenSq > 1e-8f,
+                "direction must be finite and non-zero");
+
+            int countForPlanet = 0;
+            for (int i = 0; i < _mapPins.Count; i++)
+            {
+                if (string.Equals(_mapPins[i].PlanetId, planetId, StringComparison.Ordinal))
+                {
+                    countForPlanet++;
+                }
+            }
+
+            if (countForPlanet >= MaxMapPins)
+            {
+                created = default;
+                return false;
+            }
+
+            int pinId = _nextMapPinId++;
+            created = new MapPinSaveEntry(pinId, planetId, label, dirX, dirY, dirZ, kind);
+            _mapPins.Add(created);
+            return true;
+        }
+
+        /// <summary>Removes the map pin with <paramref name="pinId"/>; clears tracking if it was tracked.</summary>
+        /// <remarks>Pre: pinId &gt;= 1. Post: returns true iff removed; TrackedMapPinId reset to 0 if matching. Side effects: mutates this save on true.</remarks>
+        public bool RemoveMapPin(int pinId)
+        {
+            Contract.Requires(pinId >= 1, "pinId must be >= 1");
+            for (int i = 0; i < _mapPins.Count; i++)
+            {
+                if (_mapPins[i].PinId != pinId) continue;
+                _mapPins.RemoveAt(i);
+                if (_trackedMapPinId == pinId) _trackedMapPinId = 0;
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Removes all custom map pins belonging to <paramref name="planetId"/>.</summary>
+        /// <remarks>Pre: planetId non-empty. Post: returns removed count; clears TrackedMapPinId if its pin was removed. Side effects: mutates this save.</remarks>
+        public int ClearMapPins(string planetId)
+        {
+            Contract.Requires(!string.IsNullOrEmpty(planetId), "planetId must be non-empty");
+            int removed = 0;
+            for (int i = _mapPins.Count - 1; i >= 0; i--)
+            {
+                if (!string.Equals(_mapPins[i].PlanetId, planetId, StringComparison.Ordinal)) continue;
+                if (_trackedMapPinId == _mapPins[i].PinId) _trackedMapPinId = 0;
+                _mapPins.RemoveAt(i);
+                removed++;
+            }
+
+            return removed;
+        }
+
+        /// <summary>Snapshot of saved custom map pins, optionally filtered to one <paramref name="planetId"/>.</summary>
+        /// <remarks>Pre: none. Post: read-only list of entries. Side effects: allocates when non-empty.</remarks>
+        public IReadOnlyList<MapPinSaveEntry> MapPinsSnapshot(string planetId = null)
+        {
+            if (_mapPins.Count == 0)
+            {
+                return Array.Empty<MapPinSaveEntry>();
+            }
+
+            if (string.IsNullOrEmpty(planetId))
+            {
+                return new List<MapPinSaveEntry>(_mapPins);
+            }
+
+            var list = new List<MapPinSaveEntry>();
+            for (int i = 0; i < _mapPins.Count; i++)
+            {
+                if (string.Equals(_mapPins[i].PlanetId, planetId, StringComparison.Ordinal))
+                {
+                    list.Add(_mapPins[i]);
+                }
+            }
+
+            return list;
+        }
+
+        /// <summary>Sets the tracked map pin id (0 clears pin tracking).</summary>
+        /// <remarks>Pre: pinId == 0 or matches an existing saved pin. Post: TrackedMapPinId == pinId. Side effects: mutates this save.</remarks>
+        public void SetTrackedMapPin(int pinId)
+        {
+            Contract.Requires(pinId >= 0, "pinId must be >= 0");
+            if (pinId != 0)
+            {
+                bool found = false;
+                for (int i = 0; i < _mapPins.Count; i++)
+                {
+                    if (_mapPins[i].PinId == pinId) { found = true; break; }
+                }
+                Contract.Requires(found, "pinId must reference an existing map pin");
+            }
+
+            _trackedMapPinId = pinId;
         }
 
         /// <summary>Sorted snapshot of settlement indices (1..8) whose gatekeeper battles have been won.</summary>
@@ -1844,6 +2057,16 @@ namespace Cosmimera.Save
             {
                 c._defeatedGatekeepers.Add(gk);
             }
+            foreach (int vs in _visitedMotherSettlements)
+            {
+                c._visitedMotherSettlements.Add(vs);
+            }
+            c._nextMapPinId = _nextMapPinId;
+            c._trackedMapPinId = _trackedMapPinId;
+            for (int i = 0; i < _mapPins.Count; i++)
+            {
+                c._mapPins.Add(_mapPins[i]);
+            }
             foreach (string ev in _completedStoryEvents)
             {
                 c._completedStoryEvents.Add(ev);
@@ -2268,6 +2491,29 @@ namespace Cosmimera.Save
             for (int i = 0; i < bento.Count; i++)
             {
                 dto.bento_box[i] = new FoodStackDto { id = bento[i].Id, qty = bento[i].Quantity };
+            }
+            IReadOnlyList<int> visitedMother = VisitedMotherSettlementsSnapshot();
+            dto.visited_mother_settlements = new int[visitedMother.Count];
+            for (int i = 0; i < visitedMother.Count; i++)
+            {
+                dto.visited_mother_settlements[i] = visitedMother[i];
+            }
+            dto.next_map_pin_id = _nextMapPinId;
+            dto.tracked_map_pin_id = _trackedMapPinId;
+            dto.map_pins = new MapPinDto[_mapPins.Count];
+            for (int i = 0; i < _mapPins.Count; i++)
+            {
+                MapPinSaveEntry p = _mapPins[i];
+                dto.map_pins[i] = new MapPinDto
+                {
+                    pin_id = p.PinId,
+                    planet_id = p.PlanetId,
+                    label = p.Label,
+                    dir_x = p.DirX,
+                    dir_y = p.DirY,
+                    dir_z = p.DirZ,
+                    kind = p.Kind,
+                };
             }
             dto.last_planet = new OriginDto { planet = LastPlanet.PlanetTypeId, seed = unchecked((long)LastPlanet.PlanetSeed) };
             IReadOnlyList<EquippedItem> equipment = _equipment.Snapshot();
@@ -2705,6 +2951,7 @@ namespace Cosmimera.Save
                 {
                     Check(gk >= 1 && gk <= 8 && seenGatekeepers.Add(gk), "invalid defeated gatekeeper index");
                     save._defeatedGatekeepers.Add(gk);
+                    save._visitedMotherSettlements.Add(gk);
                 }
 
                 var seenEvents = new HashSet<string>(StringComparer.Ordinal);
@@ -2987,6 +3234,40 @@ namespace Cosmimera.Save
                     bentoList.Add(new FoodStack(fs.id, fs.qty));
                 }
                 save.ReplaceBentoBox(bentoList);
+            }
+
+            if (dto.version >= 31)
+            {
+                var seenVisited = new HashSet<int>();
+                foreach (int vs in dto.visited_mother_settlements ?? Array.Empty<int>())
+                {
+                    Check(vs >= 0 && vs <= 8 && seenVisited.Add(vs), "invalid visited_mother_settlements index");
+                    save._visitedMotherSettlements.Add(vs);
+                }
+
+                int maxPinId = 0;
+                var seenPinIds = new HashSet<int>();
+                var countByPlanet = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach (MapPinDto mp in dto.map_pins ?? Array.Empty<MapPinDto>())
+                {
+                    float lenSq = mp == null ? 0f : mp.dir_x * mp.dir_x + mp.dir_y * mp.dir_y + mp.dir_z * mp.dir_z;
+                    Check(mp != null && mp.pin_id >= 1 && seenPinIds.Add(mp.pin_id) &&
+                          !string.IsNullOrEmpty(mp.planet_id) && mp.kind >= 0 && mp.kind <= 3 &&
+                          !float.IsNaN(lenSq) && !float.IsInfinity(lenSq) && lenSq > 1e-8f,
+                        "invalid map_pins entry");
+                    countByPlanet.TryGetValue(mp.planet_id, out int pc);
+                    Check(pc + 1 <= MaxMapPins, "map_pins exceeds max per planet");
+                    countByPlanet[mp.planet_id] = pc + 1;
+                    save._mapPins.Add(new MapPinSaveEntry(mp.pin_id, mp.planet_id, mp.label,
+                        mp.dir_x, mp.dir_y, mp.dir_z, mp.kind));
+                    if (mp.pin_id > maxPinId) maxPinId = mp.pin_id;
+                }
+
+                save._nextMapPinId = Math.Max(maxPinId + 1, Math.Max(1, dto.next_map_pin_id));
+                if (dto.tracked_map_pin_id != 0 && seenPinIds.Contains(dto.tracked_map_pin_id))
+                {
+                    save._trackedMapPinId = dto.tracked_map_pin_id;
+                }
             }
 
             foreach (OwnedCreature creature in save.Owned) save.Codex.Record(CodexEvent.Capture, creature.SpeciesId);
@@ -3304,6 +3585,21 @@ namespace Cosmimera.Save
             public int follower_loadout_mode;
             public int follower_custom_creature_id;
             public EquipmentDto[] follower_custom_equipment;
+            public int[] visited_mother_settlements;
+            public int next_map_pin_id;
+            public int tracked_map_pin_id;
+            public MapPinDto[] map_pins;
+        }
+
+        [Serializable] private sealed class MapPinDto
+        {
+            public int pin_id;
+            public string planet_id;
+            public string label;
+            public float dir_x;
+            public float dir_y;
+            public float dir_z;
+            public int kind;
         }
 
         [Serializable] private sealed class HomesteadDto

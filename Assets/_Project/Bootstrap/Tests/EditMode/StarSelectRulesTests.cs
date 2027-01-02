@@ -48,19 +48,33 @@ namespace Cosmimera.Bootstrap.Tests
         }
 
         [Test]
-        public void TryPayLaunchCost_refuses_when_short_and_consumes_when_sufficient()
+        public void TryPayLaunchCost_is_free_for_base_entry_and_atomic_for_optional_offering()
         {
             var stock = new MaterialInventory();
             var key = new MaterialKey(Element.Wood, 1);
 
-            Assert.That(StarSelectRules.CanLaunch(stock, PlanetSize.Moon, Element.Wood), Is.False);
-            Assert.That(StarSelectRules.TryPayLaunchCost(stock, PlanetSize.Moon, Element.Wood), Is.False);
+            // GD-06: base Star Rift entry is free even with empty material stock.
+            Assert.That(StarSelectRules.CanLaunch(stock, PlanetSize.Moon, Element.Wood), Is.True);
+            Assert.That(StarSelectRules.TryPayLaunchCost(stock, PlanetSize.Moon, Element.Wood), Is.True);
+            Assert.That(StarSelectRules.CanLaunch(stock, PlanetSize.Supergiant, StarRiftOffering.Free), Is.True);
+            Assert.That(StarSelectRules.TryPayLaunchCost(stock, PlanetSize.Supergiant, StarRiftOffering.Free), Is.True);
+            Assert.That(stock.Count(key), Is.EqualTo(0));
+
+            // Optional offering deducts 1/2/4/6 tier-1 material atomically.
+            StarRiftOffering boost = StarRiftOffering.ForAffixBoost(Element.Wood);
+            Assert.That(StarSelectRules.CanLaunch(stock, PlanetSize.Moon, boost), Is.False);
+            Assert.That(StarSelectRules.TryPayLaunchCost(stock, PlanetSize.Moon, boost), Is.False);
             Assert.That(stock.Count(key), Is.EqualTo(0));
 
             stock.Add(key, 3);
-            Assert.That(StarSelectRules.CanLaunch(stock, PlanetSize.Moon, Element.Wood), Is.True);
-            Assert.That(StarSelectRules.TryPayLaunchCost(stock, PlanetSize.Moon, Element.Wood), Is.True);
+            Assert.That(StarSelectRules.CanLaunch(stock, PlanetSize.Moon, boost), Is.True);
+            Assert.That(StarSelectRules.TryPayLaunchCost(stock, PlanetSize.Moon, boost), Is.True);
             Assert.That(stock.Count(key), Is.EqualTo(1));
+
+            StarRiftOffering directed = StarRiftOffering.ForDirectedDrop(Element.Wood);
+            Assert.That(StarSelectRules.CanLaunch(stock, PlanetSize.Asteroid, directed), Is.True);
+            Assert.That(StarSelectRules.TryPayLaunchCost(stock, PlanetSize.Asteroid, directed), Is.True);
+            Assert.That(stock.Count(key), Is.EqualTo(0));
         }
 
         [Test]

@@ -362,16 +362,28 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: none. Post: requests application exit. Side effects: Application.Quit.</remarks>
         public void QuitGame() => Application.Quit();
 
-        /// <summary>Verifies and deducts elemental material cost to enter a Star Rift.</summary>
+        /// <summary>Enters a Star Rift free of charge (GD-06 legacy overload).</summary>
         /// <remarks>
         /// Pre: planetType != null.
-        /// Post: returns true and persists updated material stock iff materials were sufficient and save commit succeeded.
-        /// Side effects: mutates Save.Materials and writes save on true.
+        /// Post: delegates to offering overload with <see cref="StarRiftOffering.Free"/>.
+        /// Side effects: none.
         /// </remarks>
         public bool TryPayForStarRift(StarRiftEntry rift, PlanetTypeDef planetType, out string error)
         {
             Contract.Requires(planetType != null, "planetType is required");
-            return _game.TryPayStarSelectCostFromServices(rift.Size, rift.MainElement, out error);
+            return TryPayForStarRift(rift, planetType, StarRiftOffering.Free, out error);
+        }
+
+        /// <summary>Verifies and deducts an optional evolution-material offering to enter a Star Rift (free when <see cref="StarRiftOffering.Free"/>).</summary>
+        /// <remarks>
+        /// Pre: planetType != null.
+        /// Post: returns true free when !offering.HasOffering; otherwise deducts offering cost and commits save iff affordable.
+        /// Side effects: mutates Save.Materials and writes save iff offering.HasOffering and affordable.
+        /// </remarks>
+        public bool TryPayForStarRift(StarRiftEntry rift, PlanetTypeDef planetType, in StarRiftOffering offering, out string error)
+        {
+            Contract.Requires(planetType != null, "planetType is required");
+            return _game.TryPayStarSelectCostFromServices(rift.Size, offering, out error);
         }
 
         /// <summary>

@@ -5,15 +5,76 @@ using Cosmimera.GameData;
 
 namespace Cosmimera.Lobby
 {
+    /// <summary>Optional evolution-material offering chosen when launching a Star Rift (GD-06).</summary>
+    /// <remarks>Pre: none. Post: defined enum. Side effects: none.</remarks>
+    public enum StarRiftOfferingKind
+    {
+        /// <summary>Free base entry with standard Star Rift exclusive rewards.</summary>
+        None = 0,
+
+        /// <summary>Spend optional 1★ element material to boost wild/elite affix rate and upgrade BOSS/egg affix tier (+1★ up to 3★).</summary>
+        AffixBoost = 1,
+
+        /// <summary>Spend optional 1★ element material to direct knockout drops to that element and grant bonus Elite/BOSS drops.</summary>
+        DirectedDrop = 2,
+    }
+
+    /// <summary>Immutable descriptor for an optional Star Rift evolution-material offering.</summary>
+    /// <remarks>
+    /// REQ: docs/design/lobby-meta.md#星海選星 (GD-06).
+    /// Pre: kind and element are defined enum values.
+    /// Post: <see cref="Free"/> has HasOffering == false; AffixBoost/DirectedDrop have HasOffering == true.
+    /// Side effects: none.
+    /// </remarks>
+    public readonly struct StarRiftOffering
+    {
+        /// <summary>Free base entry with no material offering.</summary>
+        /// <remarks>Pre: none. Post: Kind == None, HasOffering == false. Side effects: none.</remarks>
+        public static readonly StarRiftOffering Free = new StarRiftOffering(StarRiftOfferingKind.None, Element.Metal);
+
+        /// <summary>Offering kind.</summary>
+        /// <remarks>Pre: none. Post: defined StarRiftOfferingKind. Side effects: none.</remarks>
+        public StarRiftOfferingKind Kind { get; }
+
+        /// <summary>Chosen element for the offering cost (and directed drop element for <see cref="StarRiftOfferingKind.DirectedDrop"/>).</summary>
+        /// <remarks>Pre: none. Post: defined Element. Side effects: none.</remarks>
+        public Element Element { get; }
+
+        /// <summary>True when an optional evolution-material offering is active.</summary>
+        /// <remarks>Pre: none. Post: Kind != None. Side effects: none.</remarks>
+        public bool HasOffering => Kind != StarRiftOfferingKind.None;
+
+        /// <summary>Creates a Star Rift offering descriptor.</summary>
+        /// <remarks>Pre: kind and element defined. Post: properties initialized. Side effects: none.</remarks>
+        public StarRiftOffering(StarRiftOfferingKind kind, Element element)
+        {
+            Contract.Requires(Enum.IsDefined(typeof(StarRiftOfferingKind), kind), "kind must be defined");
+            Contract.Requires(Enum.IsDefined(typeof(Element), element), "element must be defined");
+            Kind = kind;
+            Element = element;
+        }
+
+        /// <summary>Creates an affix-boost offering spending <paramref name="element"/> 1★ material.</summary>
+        /// <remarks>Pre: element defined. Post: Kind == AffixBoost. Side effects: none.</remarks>
+        public static StarRiftOffering ForAffixBoost(Element element) =>
+            new StarRiftOffering(StarRiftOfferingKind.AffixBoost, element);
+
+        /// <summary>Creates a directed-drop offering spending and targeting <paramref name="element"/> 1★ material.</summary>
+        /// <remarks>Pre: element defined. Post: Kind == DirectedDrop. Side effects: none.</remarks>
+        public static StarRiftOffering ForDirectedDrop(Element element) =>
+            new StarRiftOffering(StarRiftOfferingKind.DirectedDrop, element);
+    }
+
     /// <summary>
-    /// Progression unlock and elemental material cost rules for star-sea random planet selection.
-    /// REQ: docs/design/lobby-meta.md#地球大廳 — initial access is Asteroid only; larger sizes unlock along the
-    /// main story (completed terrain trials), and departing to a random planet spends matching main-element material.
+    /// Progression unlock and optional offering rules for star-sea random planet selection.
+    /// REQ: docs/design/lobby-meta.md#母星球 (GD-06) — base Star Rift entry is FREE; evolution materials serve as optional
+    /// offerings for affix boosting or directed drops, while planet sizes unlock along the main story.
     /// </summary>
     /// <remarks>
     /// Pre: valid PlanetSize / Element / MaterialInventory values.
-    /// Post: pure rule evaluation except <see cref="TryPayLaunchCost"/> which atomically deducts from stock.
-    /// Side effects: none except <see cref="TryPayLaunchCost"/>.
+    /// Post: pure rule evaluation except <see cref="TryPayLaunchCost(MaterialInventory, PlanetSize, in StarRiftOffering)"/>
+    ///       which atomically deducts from stock when an optional offering is selected.
+    /// Side effects: none except optional offering deduction.
     /// </remarks>
     public static class StarSelectRules
     {
@@ -148,15 +209,15 @@ namespace Cosmimera.Lobby
             }
         }
 
-        /// <summary>Elemental material stack required to launch a random planet of <paramref name="size"/> and <paramref name="mainElement"/>.</summary>
+        /// <summary>Elemental material stack for an optional Star Rift offering (1/2/4/6 tier-1 material by planet size).</summary>
         /// <remarks>
-        /// Pre: size and mainElement are defined enum values.
-        /// Post: tier-1 material of mainElement; Qty is 1 (Asteroid), 2 (Moon), 4 (Planet), or 6 (Supergiant).
+        /// Pre: size and element are defined enum values.
+        /// Post: tier-1 material of element; Qty is 1 (Asteroid), 2 (Moon), 4 (Planet), or 6 (Supergiant).
         /// Side effects: none.
         /// </remarks>
-        public static MaterialStack LaunchCost(PlanetSize size, Element mainElement)
+        public static MaterialStack OfferingCost(PlanetSize size, Element element)
         {
-            Contract.Requires(Enum.IsDefined(typeof(Element), mainElement), "mainElement must be a defined Element");
+            Contract.Requires(Enum.IsDefined(typeof(Element), element), "element must be a defined Element");
             int qty;
             switch (size)
             {
@@ -176,32 +237,82 @@ namespace Cosmimera.Lobby
                     throw new ArgumentOutOfRangeException(nameof(size), size, "undefined PlanetSize");
             }
 
-            return new MaterialStack(new MaterialKey(mainElement, 1), qty);
+            return new MaterialStack(new MaterialKey(element, 1), qty);
         }
 
-        /// <summary>True when <paramref name="stock"/> holds enough elemental material to launch.</summary>
+        /// <summary>Legacy alias returning the optional offering cost for <paramref name="size"/> and <paramref name="mainElement"/>; base rift entry itself is FREE (GD-06).</summary>
+        /// <remarks>
+        /// Pre: size and mainElement are defined enum values.
+        /// Post: identical to <see cref="OfferingCost"/>.
+        /// Side effects: none.
+        /// </remarks>
+        public static MaterialStack LaunchCost(PlanetSize size, Element mainElement) => OfferingCost(size, mainElement);
+
+        /// <summary>True because base Star Rift entry is FREE (GD-06); validates arguments.</summary>
         /// <remarks>
         /// Pre: stock != null; size and mainElement defined.
-        /// Post: result == (stock.Count(LaunchCost(size, mainElement).Key) &gt;= LaunchCost(size, mainElement).Qty).
+        /// Post: always returns true after validating preconditions.
         /// Side effects: none.
         /// </remarks>
         public static bool CanLaunch(MaterialInventory stock, PlanetSize size, Element mainElement)
         {
             Contract.Requires(stock != null, "stock must not be null");
-            MaterialStack cost = LaunchCost(size, mainElement);
+            Contract.Requires(Enum.IsDefined(typeof(PlanetSize), size), "size must be a defined PlanetSize");
+            Contract.Requires(Enum.IsDefined(typeof(Element), mainElement), "mainElement must be a defined Element");
+            return true;
+        }
+
+        /// <summary>True when <paramref name="offering"/> is free or <paramref name="stock"/> covers its optional material cost.</summary>
+        /// <remarks>
+        /// Pre: stock != null; size, offering.Kind, and offering.Element defined.
+        /// Post: true iff !offering.HasOffering or stock holds OfferingCost(size, offering.Element).
+        /// Side effects: none.
+        /// </remarks>
+        public static bool CanLaunch(MaterialInventory stock, PlanetSize size, in StarRiftOffering offering)
+        {
+            Contract.Requires(stock != null, "stock must not be null");
+            Contract.Requires(Enum.IsDefined(typeof(PlanetSize), size), "size must be a defined PlanetSize");
+            Contract.Requires(Enum.IsDefined(typeof(StarRiftOfferingKind), offering.Kind), "offering.Kind must be defined");
+            if (!offering.HasOffering)
+            {
+                return true;
+            }
+
+            MaterialStack cost = OfferingCost(size, offering.Element);
             return stock.Count(cost.Key) >= cost.Qty;
         }
 
-        /// <summary>Atomically consumes the launch material cost from <paramref name="stock"/>.</summary>
+        /// <summary>Free base Star Rift entry (GD-06): validates preconditions and succeeds without consuming materials.</summary>
         /// <remarks>
         /// Pre: stock != null; size and mainElement defined.
-        /// Post: returns true and deducts LaunchCost(size, mainElement) iff CanLaunch was true; returns false leaving stock untouched.
-        /// Side effects: mutates stock on true.
+        /// Post: returns true leaving stock untouched.
+        /// Side effects: none.
         /// </remarks>
         public static bool TryPayLaunchCost(MaterialInventory stock, PlanetSize size, Element mainElement)
         {
             Contract.Requires(stock != null, "stock must not be null");
-            MaterialStack cost = LaunchCost(size, mainElement);
+            Contract.Requires(Enum.IsDefined(typeof(PlanetSize), size), "size must be a defined PlanetSize");
+            Contract.Requires(Enum.IsDefined(typeof(Element), mainElement), "mainElement must be a defined Element");
+            return true;
+        }
+
+        /// <summary>Atomically consumes the optional offering cost from <paramref name="stock"/>, or succeeds free when <see cref="StarRiftOffering.Free"/>.</summary>
+        /// <remarks>
+        /// Pre: stock != null; size, offering.Kind, and offering.Element defined.
+        /// Post: returns true without mutation if !offering.HasOffering; otherwise returns true and deducts OfferingCost iff affordable.
+        /// Side effects: mutates stock iff offering.HasOffering and affordable.
+        /// </remarks>
+        public static bool TryPayLaunchCost(MaterialInventory stock, PlanetSize size, in StarRiftOffering offering)
+        {
+            Contract.Requires(stock != null, "stock must not be null");
+            Contract.Requires(Enum.IsDefined(typeof(PlanetSize), size), "size must be a defined PlanetSize");
+            Contract.Requires(Enum.IsDefined(typeof(StarRiftOfferingKind), offering.Kind), "offering.Kind must be defined");
+            if (!offering.HasOffering)
+            {
+                return true;
+            }
+
+            MaterialStack cost = OfferingCost(size, offering.Element);
             return stock.TryConsume(new[] { cost });
         }
     }

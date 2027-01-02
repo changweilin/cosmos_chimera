@@ -199,6 +199,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void DrawPortalRandomPlanetsTab(LobbySave save)
         {
             EnsurePortalRifts();
+            AddRiftOfferingSelectorCard(OpenStarPortalOverlay);
             for (int i = 0; i < _portalRifts.Count; i++)
             {
                 StarRiftEntry rift = _portalRifts[i];
@@ -208,8 +209,8 @@ namespace Cosmimera.Bootstrap.Demo
                 string sizeLabel = _copy.Ui("ui.star_select.size_" + rift.Size.ToString().ToLowerInvariant());
                 string bossLabel = _copy.Ui("ui.stage." + rift.BossStage.ToString().ToLowerInvariant());
                 string planetName = _copy.PlanetName(rift.PlanetTypeId, rift.Seed);
-                MaterialStack cost = StarSelectRules.LaunchCost(rift.Size, rift.MainElement);
-                int held = save?.Materials.Count(cost.Key) ?? 0;
+                StarRiftOffering offering = BuildSelectedOffering(rift.MainElement);
+                string offeringSummary = FormatOfferingSummary(rift, save, out bool canAfford);
 
                 var elemDesc = new System.Text.StringBuilder();
                 for (int s = 0; s < rift.Elements.Shares.Count; s++)
@@ -224,9 +225,7 @@ namespace Cosmimera.Bootstrap.Demo
                     .Replace("{size}", sizeLabel)
                     .Replace("{boss}", bossLabel)
                     .Replace("{elements}", elemDesc.ToString())
-                    .Replace("{material}", _copy.Material(cost.Key))
-                    .Replace("{qty}", cost.Qty.ToString())
-                    .Replace("{held}", held.ToString())
+                    .Replace("{offering}", offeringSummary)
                     .Replace("{seed}", rift.Seed.ToString());
 
                 var elemSegments = new List<(Color color, float fraction)>(rift.Elements.Shares.Count);
@@ -248,10 +247,10 @@ namespace Cosmimera.Bootstrap.Demo
                     $"{starsStr} {constellationPrefix}{planetName}（{_copy.Planet(rift.PlanetTypeId)}{seasonSuffix}）",
                     body,
                     UiProceduralArt.PlanetGlobe(rift.PlanetTypeId, rift.MainElement),
-                    sizeLabel,
-                    held >= cost.Qty ? "badge-info" : "badge-err",
+                    offering.HasOffering ? sizeLabel : _copy.Ui("ui.star_rift.free_entry"),
+                    canAfford ? "badge-ok" : "badge-err",
                     elemSegments,
-                    (_copy.Ui("ui.star_rift.launch"), () => LaunchPortalRift(captured), held >= cost.Qty, true));
+                    (_copy.Ui("ui.star_rift.launch"), () => LaunchPortalRift(captured), canAfford, true));
             }
 
             List<PlanetTypeDef> selectable = _setup.Services != null
@@ -311,7 +310,8 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            if (!_setup.Services.TryPayForStarRift(rift, planetType, out string err))
+            StarRiftOffering offering = BuildSelectedOffering(rift.MainElement);
+            if (!_setup.Services.TryPayForStarRift(rift, planetType, offering, out string err))
             {
                 _portalError = err;
                 OpenStarPortalOverlay();
@@ -320,6 +320,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             _outcome.PendingStarRiftLaunch = rift;
             _outcome.PendingStarRiftPlanetType = planetType;
+            _outcome.PendingStarRiftOffering = offering;
             _outcome.NewRiftRefreshEpoch = _riftRefreshEpoch;
             CloseServiceOverlay();
             End(true, false);

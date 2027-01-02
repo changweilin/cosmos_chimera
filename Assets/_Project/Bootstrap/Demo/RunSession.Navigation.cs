@@ -134,6 +134,29 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            if (TryGetTrackedMapPin(out WorldMapPin pin))
+            {
+                detail = new QuestHintDetail(
+                    "map_pin_" + pin.PinId,
+                    QuestCategoryKind.SideQuest,
+                    pin.Label,
+                    string.Empty,
+                    true,
+                    false,
+                    "前往自訂圖釘：" + pin.Label,
+                    Array.Empty<string>(),
+                    QuestNavTargetKind.None,
+                    IsOverworldCradle ? StoryPlanetId.CradleMoon : StoryPlanetId.MotherPlanet,
+                    -1,
+                    string.Empty,
+                    -1,
+                    pin.Label);
+                hasWorldTarget = true;
+                targetDir = pin.Direction;
+                crossPlanetNote = string.Empty;
+                return;
+            }
+
             if (!_navDirty && !string.IsNullOrEmpty(_navDetailCached.QuestId))
             {
                 detail = _navDetailCached;

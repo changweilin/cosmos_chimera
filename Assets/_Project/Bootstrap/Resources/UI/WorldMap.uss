@@ -1,0 +1,152 @@
+.world-map-shell {
+    width: 960px;
+    max-width: 96%;
+    height: 620px;
+    max-height: 94%;
+    padding: 16px 20px;
+    flex-direction: column;
+}
+
+.world-map-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.world-map-title-group {
+    flex-direction: row;
+    align-items: center;
+}
+
+.world-map-status {
+    color: rgb(228, 212, 174);
+    margin-bottom: 10px;
+    min-height: 18px;
+}
+
+.world-map-content {
+    flex-direction: row;
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.world-map-left {
+    width: 356px;
+    flex-shrink: 0;
+    align-items: center;
+    margin-right: 16px;
+}
+
+.world-map-globe-frame {
+    width: 332px;
+    height: 332px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(8, 12, 18, 0.88);
+    border-width: 1px;
+    border-color: rgba(214, 182, 114, 0.65);
+    border-radius: 166px;
+    margin-bottom: 10px;
+}
+
+.world-map-globe-image {
+    width: 320px;
+    height: 320px;
+}
+
+.world-map-rotate-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+}
+
+.world-map-rot-btn {
+    min-width: 38px;
+    padding: 4px 8px;
+    margin-right: 6px;
+}
+
+.world-map-center-btn {
+    padding: 4px 10px;
+}
+
+.world-map-legend {
+    font-size: 12px;
+    color: rgb(212, 206, 190);
+    unity-text-align: middle-center;
+    white-space: normal;
+    margin-bottom: 4px;
+}
+
+.world-map-hint {
+    font-size: 11px;
+    color: rgb(164, 170, 182);
+    unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.world-map-side {
+    flex-grow: 1;
+    min-width: 0;
+    padding-right: 4px;
+}
+
+.world-map-section-title {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(236, 206, 134);
+    margin-top: 6px;
+    margin-bottom: 6px;
+}
+
+.world-map-card {
+    background-color: rgba(20, 26, 36, 0.84);
+    border-width: 1px;
+    border-color: rgba(198, 166, 102, 0.42);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+}
+
+.world-map-card-selected {
+    border-color: rgba(248, 212, 92, 0.92);
+    background-color: rgba(32, 38, 46, 0.94);
+}
+
+.world-map-card-title {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(246, 240, 224);
+    margin-bottom: 2px;
+}
+
+.world-map-card-body {
+    font-size: 12px;
+    color: rgb(206, 202, 190);
+    white-space: normal;
+    margin-bottom: 6px;
+}
+
+.world-map-btn-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.world-map-inline-btn {
+    margin-right: 6px;
+    margin-bottom: 4px;
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+.world-map-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.world-map-footer .btn {
+    margin-left: 8px;
+}

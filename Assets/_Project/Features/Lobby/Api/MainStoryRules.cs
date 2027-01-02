@@ -224,7 +224,7 @@ namespace Cosmimera.Lobby
                     "story.track.migratory.title",
                     "主線 3：4 號小鎮「候鳥歸途」→ 返鄉搖籃星對戰",
                     "story.track.migratory.summary",
-                    "習得「候鳥歸途」解鎖行星，並傳送回搖籃星與好友正式切磋解鎖好友圖鑑。",
+                    "「候鳥歸途」升級為野外隨時回城＋跨天體往返搖籃星，解鎖行星並返鄉與好友正式切磋解鎖好友圖鑑。",
                     progress.FoodQuestDone,
                     progress.MigratoryReturnDone && progress.CradleFriendDuelDone),
                 new StoryTrackStatus(

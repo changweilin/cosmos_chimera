@@ -5800,14 +5800,249 @@
     "ja": "ホームステッド (NG+)"
   },
   "ui.portal.rift_card_body": {
-    "zh-TW": "規模：{size} · BOSS 階段：{boss}\n屬性分佈：{elements}\n所需元素素材：{material} ×{qty}（持有：{held}）\nSeed：{seed}",
-    "en": "Size: {size} · BOSS Stage: {boss}\nElements: {elements}\nCost: {material} ×{qty} (Held: {held})\nSeed: {seed}",
-    "ja": "規模：{size} · BOSS段階：{boss}\n属性分布：{elements}\n必要素材：{material} ×{qty}（所持：{held}）\nSeed：{seed}"
+    "zh-TW": "規模：{size} · BOSS 階段：{boss}\n屬性分佈：{elements}\n入場／選配：{offering}\n獨佔回報：野生／菁英詞綴、稀有蛋、高階附魔材\nSeed：{seed}",
+    "en": "Size: {size} · BOSS Stage: {boss}\nElements: {elements}\nEntry/Offering: {offering}\nExclusive: Affixed Wild/Elites, Rare Eggs, Enchant Mats\nSeed: {seed}",
+    "ja": "規模：{size} · BOSS段階：{boss}\n属性分布：{elements}\n入場／選択：{offering}\n限定報酬：特性付き野生/精鋭・希少卵・上位付魔素材\nSeed：{seed}"
   },
   "ui.portal.custom_seed_body": {
-    "zh-TW": "自訂 Seed 與星球（目前：{planet}）；依規模與主屬性耗材。",
-    "en": "Set custom Seed & planet (Now: {planet}). Cost scales by size.",
-    "ja": "Seedと惑星（現在：{planet}）を指定。規模等に応じ素材消費。"
+    "zh-TW": "自訂 Seed 與星球（目前：{planet}）；基礎免費入場，可選配進化素材加詞綴或定向掉落。",
+    "en": "Set custom Seed & planet (Now: {planet}). Free base entry; optional material offering boosts affixes or directs drops.",
+    "ja": "Seedと惑星（現在：{planet}）を指定。基本入場無料、素材投入で特性強化・ドロップ指定可。"
+  },
+  "ui.star_rift.free_entry": {
+    "zh-TW": "免費入場",
+    "en": "Free Entry",
+    "ja": "入場無料"
+  },
+  "ui.star_rift.offering_title": {
+    "zh-TW": "選配進化素材投入（星隙獨佔強化）",
+    "en": "Optional Material Offering (Rift Boost)",
+    "ja": "進化素材オプション投入（星隙限定強化）"
+  },
+  "ui.star_rift.offering_desc": {
+    "zh-TW": "目前：{mode} · 定向屬性：{element}。基礎免費入場；選配投入 1★ 素材可加詞綴或定向掉落。",
+    "en": "Current: {mode} · Target Element: {element}. Base entry is free; optional 1★ material boosts affixes or directs drops.",
+    "ja": "現在：{mode} · 指定属性：{element}。基本無料、1★素材投入で特性強化またはドロップ指定が可能。"
+  },
+  "ui.star_rift.offering_free": {
+    "zh-TW": "免費（無投入）",
+    "en": "Free (None)",
+    "ja": "無料（なし）"
+  },
+  "ui.star_rift.offering_affix": {
+    "zh-TW": "加詞綴（+1★/機率）",
+    "en": "Boost Affix",
+    "ja": "特性強化"
+  },
+  "ui.star_rift.offering_directed": {
+    "zh-TW": "定向掉落",
+    "en": "Directed Drop",
+    "ja": "指定ドロップ"
+  },
+  "ui.star_rift.offering_element": {
+    "zh-TW": "屬性",
+    "en": "Element",
+    "ja": "属性"
+  },
+  "ui.world_map.tier_locked": {
+    "zh-TW": "尚未開放傳送",
+    "en": "Fast Travel Locked",
+    "ja": "ファストトラベル未解放"
+  },
+  "ui.world_map.tier_settlement": {
+    "zh-TW": "聚落間傳送（#2 部落）",
+    "en": "Settlement Travel (#2)",
+    "ja": "集落間移動（#2）"
+  },
+  "ui.world_map.tier_wild": {
+    "zh-TW": "候鳥歸途：野外回城＋跨天體",
+    "en": "Migratory Return: Recall + Cross-Planet",
+    "ja": "渡り鳥の帰路：野外帰還＋星間移動"
+  },
+  "ui.world_map.subtitle_default": {
+    "zh-TW": "使用方塊球面投影渲染（非等距圓柱）；拖曳旋轉星球、點擊插釘或選取聚落。",
+    "en": "Cube-sphere orthographic globe. Drag to rotate; click to pin or select settlements.",
+    "ja": "キューブスフィア正射投影マップ。ドラッグで回転、クリックでピン配置・集落選択。"
+  },
+  "ui.world_map.legend": {
+    "zh-TW": "● 玩家  ● 可傳送聚落  ○ 未開放  ◆ 星隙/圖釘  ■ 地城",
+    "en": "● You  ● Fast Travel  ○ Locked  ◆ Rift/Pin  ■ Dungeon",
+    "ja": "● 現在地  ● 移動可  ○ 未到達  ◆ 星隙/ピン  ■ ダンジョン"
+  },
+  "ui.world_map.hint": {
+    "zh-TW": "拖曳旋轉 · 點擊球面插釘或選取聚落 · [M] 關閉",
+    "en": "Drag to rotate · Click to pin/select · [M] Close",
+    "ja": "ドラッグ回転 · クリックでピン/選択 · [M] 閉じる"
+  },
+  "ui.world_map.open_quests": {
+    "zh-TW": "開啟任務清單",
+    "en": "Quest Journal",
+    "ja": "クエスト一覧"
+  },
+  "ui.world_map.open_map_btn": {
+    "zh-TW": "開啟球面星圖 [M]",
+    "en": "Open World Map [M]",
+    "ja": "球面マップを開く [M]"
+  },
+  "ui.world_map.close": {
+    "zh-TW": "關閉 [M]",
+    "en": "Close [M]",
+    "ja": "閉じる [M]"
+  },
+  "ui.world_map.section_cross_planet": {
+    "zh-TW": "跨天體航道（候鳥歸途）",
+    "en": "Cross-Planet Travel",
+    "ja": "星間移動（渡り鳥の帰路）"
+  },
+  "ui.world_map.section_settlements": {
+    "zh-TW": "聚落傳送",
+    "en": "Settlement Fast Travel",
+    "ja": "集落ファストトラベル"
+  },
+  "ui.world_map.section_pins": {
+    "zh-TW": "自訂圖釘",
+    "en": "Custom Map Pins",
+    "ja": "カスタムピン"
+  },
+  "ui.world_map.cross_ready": {
+    "zh-TW": "可立即跨天體前往「{planet}」。",
+    "en": "Ready to travel to {planet}.",
+    "ja": "「{planet}」へ移動できます。"
+  },
+  "ui.world_map.settlement_ready": {
+    "zh-TW": "已登錄，可立即傳送至此聚落。",
+    "en": "Unlocked for fast travel.",
+    "ja": "移動可能です。"
+  },
+  "ui.world_map.settlement_undiscovered": {
+    "zh-TW": "尚未造訪此聚落。",
+    "en": "Not yet visited.",
+    "ja": "未到達の集落です。"
+  },
+  "ui.world_map.focus_globe": {
+    "zh-TW": "定位",
+    "en": "Focus",
+    "ja": "表示"
+  },
+  "ui.world_map.teleport_btn": {
+    "zh-TW": "傳送",
+    "en": "Travel",
+    "ja": "移動"
+  },
+  "ui.world_map.travel_now": {
+    "zh-TW": "跨天體前往",
+    "en": "Depart",
+    "ja": "出発"
+  },
+  "ui.world_map.selected_settlement": {
+    "zh-TW": "已選取聚落",
+    "en": "Selected settlement",
+    "ja": "選択中の集落"
+  },
+  "ui.world_map.pin_tools_title": {
+    "zh-TW": "圖釘工具",
+    "en": "Pin Tools",
+    "ja": "ピン操作"
+  },
+  "ui.world_map.pin_tools_body": {
+    "zh-TW": "目前分類：{kind}。點擊球面空地或下方按鈕即可插釘並自動追蹤。",
+    "en": "Category: {kind}. Click the globe or button below to place and track a pin.",
+    "ja": "分類：{kind}。球面または下のボタンでピンを配置して追跡できます。"
+  },
+  "ui.world_map.pin_cycle_kind": {
+    "zh-TW": "分類",
+    "en": "Type",
+    "ja": "種類"
+  },
+  "ui.world_map.pin_drop_here": {
+    "zh-TW": "在目前位置插釘",
+    "en": "Pin Here",
+    "ja": "現在地にピン"
+  },
+  "ui.world_map.pin_clear_track": {
+    "zh-TW": "取消追蹤",
+    "en": "Clear Track",
+    "ja": "追跡解除"
+  },
+  "ui.world_map.pin_track": {
+    "zh-TW": "追蹤",
+    "en": "Track",
+    "ja": "追跡"
+  },
+  "ui.world_map.pin_untrack": {
+    "zh-TW": "取消追蹤",
+    "en": "Untrack",
+    "ja": "追跡解除"
+  },
+  "ui.world_map.pin_remove": {
+    "zh-TW": "刪除",
+    "en": "Delete",
+    "ja": "削除"
+  },
+  "ui.world_map.pin_placed": {
+    "zh-TW": "已放置圖釘",
+    "en": "Placed pin",
+    "ja": "ピンを配置しました"
+  },
+  "ui.world_map.pin_tracking": {
+    "zh-TW": "正在追蹤圖釘",
+    "en": "Tracking pin",
+    "ja": "ピンを追跡中"
+  },
+  "ui.world_map.pin_track_cleared": {
+    "zh-TW": "已清除圖釘追蹤，恢復任務導航。",
+    "en": "Pin tracking cleared; resumed quest navigation.",
+    "ja": "ピン追跡を解除しクエスト案内へ戻りました。"
+  },
+  "ui.world_map.pin_limit_reached": {
+    "zh-TW": "此星球圖釘已達上限（12 個）。",
+    "en": "Pin limit reached (12) on this planet.",
+    "ja": "この惑星のピン上限（12個）に達しました。"
+  },
+  "ui.world_map.pin_kind_landmark": {
+    "zh-TW": "地標",
+    "en": "Landmark",
+    "ja": "ランドマーク"
+  },
+  "ui.world_map.pin_kind_resource": {
+    "zh-TW": "資源",
+    "en": "Resource",
+    "ja": "資源"
+  },
+  "ui.world_map.pin_kind_danger": {
+    "zh-TW": "危險",
+    "en": "Danger",
+    "ja": "危険"
+  },
+  "ui.world_map.pin_kind_custom": {
+    "zh-TW": "自訂",
+    "en": "Custom",
+    "ja": "カスタム"
+  },
+  "ui.world_map.refusal_locked": {
+    "zh-TW": "抵達 2 號部落開放聚落間傳送；完成 4 號「候鳥歸途」升級野外回城與跨天體。",
+    "en": "Reach #2 Tribe for settlement travel; finish #4 Migratory Return for recall & cross-planet travel.",
+    "ja": "#2到達で集落間移動解放、#4「渡り鳥の帰路」完了で野外帰還＋星間移動へ強化。"
+  },
+  "ui.world_map.refusal_requires_settlement": {
+    "zh-TW": "目前僅開放聚落間傳送，請先進入聚落安全區（完成 #4 候鳥歸途後可於野外隨時回城）。",
+    "en": "Settlement-to-settlement only. Enter a safe zone first (complete #4 Migratory Return for wilderness recall).",
+    "ja": "現在は集落間移動のみ可能です。集落内から利用してください（#4完了で野外帰還解放）。"
+  },
+  "ui.world_map.refusal_in_combat": {
+    "zh-TW": "戰鬥中無法傳送。",
+    "en": "Cannot fast travel during battle.",
+    "ja": "戦闘中は移動できません。"
+  },
+  "ui.world_map.refusal_indoor": {
+    "zh-TW": "地城／室內無法傳送。",
+    "en": "Cannot fast travel indoors.",
+    "ja": "ダンジョン内からは移動できません。"
+  },
+  "ui.world_map.refusal_requires_dive": {
+    "zh-TW": "深海聚落需要潛水（dive）生活技才能傳送。",
+    "en": "Deep-sea settlement requires Dive utility.",
+    "ja": "深海集落への移動には潜水スキルが必要です。"
   },
   "ui.portal.custom_seed_cycle": {
     "zh-TW": "切換類型：{planet}",

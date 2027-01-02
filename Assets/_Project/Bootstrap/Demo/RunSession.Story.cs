@@ -376,7 +376,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (!_setup.Services.CommitSave(candidate, out _)) return false;
             RebuildActiveUtilities();
             InvalidateNavigationCache();
-            Toast("完成 #2 部落食物系列主線！已解鎖矮行星與料理採集生活技。");
+            Toast("完成 #2 部落食物系列主線！已解鎖矮行星、聚落間傳送（M 球面星圖）與料理採集生活技。");
             return true;
         }
 
@@ -390,7 +390,7 @@ namespace Cosmimera.Bootstrap.Demo
             if (!_setup.Services.CommitSave(candidate, out _)) return false;
             RebuildActiveUtilities();
             InvalidateNavigationCache();
-            Toast("完成 #4 小鎮候鳥歸途主線！已解鎖返鄉搖籃星與歸途傳送生活技。");
+            Toast("完成 #4 小鎮候鳥歸途主線！已升級為野外隨時回城＋跨天體往返搖籃星（M 球面星圖）。");
             return true;
         }
 

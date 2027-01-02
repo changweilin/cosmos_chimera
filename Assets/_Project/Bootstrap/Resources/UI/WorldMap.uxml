@@ -1,0 +1,37 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="CosmimeraTheme.uss" />
+    <ui:Style src="WorldMap.uss" />
+    <ui:VisualElement name="mapBackdrop" class="screen-backdrop hidden">
+        <ui:VisualElement name="mapShell" class="panel-shell world-map-shell">
+            <ui:VisualElement class="world-map-header">
+                <ui:VisualElement class="world-map-title-group">
+                    <ui:Label name="mapTitle" text="球面星圖" class="title-xl" />
+                    <ui:Label name="mapTierBadge" text="" class="badge badge-info" />
+                </ui:VisualElement>
+                <ui:Button name="mapCloseTopBtn" text="關閉" class="btn btn-secondary" />
+            </ui:VisualElement>
+            <ui:Label name="mapStatusLabel" text="" class="body-text world-map-status" />
+            <ui:VisualElement class="world-map-content">
+                <ui:VisualElement class="world-map-left">
+                    <ui:VisualElement name="globeFrame" class="world-map-globe-frame">
+                        <ui:Image name="globeImage" class="world-map-globe-image" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="world-map-rotate-row">
+                        <ui:Button name="rotLeftBtn" text="◀" class="btn btn-secondary world-map-rot-btn" />
+                        <ui:Button name="rotUpBtn" text="▲" class="btn btn-secondary world-map-rot-btn" />
+                        <ui:Button name="rotDownBtn" text="▼" class="btn btn-secondary world-map-rot-btn" />
+                        <ui:Button name="rotRightBtn" text="▶" class="btn btn-secondary world-map-rot-btn" />
+                        <ui:Button name="centerPlayerBtn" text="置中玩家" class="btn btn-accent world-map-center-btn" />
+                    </ui:VisualElement>
+                    <ui:Label name="mapLegend" text="● 玩家  ● 可傳送聚落  ○ 未開放聚落  ◆ 星隙/圖釘  ■ 地城" class="world-map-legend" />
+                    <ui:Label name="mapHint" text="拖曳球面旋轉 · 點擊球面插釘或選取聚落" class="world-map-hint" />
+                </ui:VisualElement>
+                <ui:ScrollView name="mapSideScroll" class="world-map-side" />
+            </ui:VisualElement>
+            <ui:VisualElement class="world-map-footer">
+                <ui:Button name="openQuestsBtn" text="開啟任務清單" class="btn btn-secondary" />
+                <ui:Button name="mapCloseFooterBtn" text="關閉地圖 [M]" class="btn btn-primary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

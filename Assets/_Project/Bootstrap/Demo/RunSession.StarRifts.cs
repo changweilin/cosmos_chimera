@@ -23,6 +23,73 @@ namespace Cosmimera.Bootstrap.Demo
         private string _customSeedInput = "20261124";
         private int _customPlanetTypeIndex;
         private string _riftError = string.Empty;
+        private StarRiftOfferingKind _selectedOfferingKind = StarRiftOfferingKind.None;
+        private Element _selectedDirectedElement = Element.Fire;
+
+        private StarRiftOffering BuildSelectedOffering(Element defaultElement)
+        {
+            return _selectedOfferingKind switch
+            {
+                StarRiftOfferingKind.AffixBoost => StarRiftOffering.ForAffixBoost(defaultElement),
+                StarRiftOfferingKind.DirectedDrop => StarRiftOffering.ForDirectedDrop(_selectedDirectedElement),
+                _ => StarRiftOffering.Free,
+            };
+        }
+
+        private string FormatOfferingSummary(StarRiftEntry rift, LobbySave save, out bool canAfford)
+        {
+            StarRiftOffering offering = BuildSelectedOffering(rift.MainElement);
+            if (!offering.HasOffering)
+            {
+                canAfford = true;
+                return _copy.Ui("ui.star_rift.free_entry");
+            }
+
+            MaterialStack cost = StarSelectRules.OfferingCost(rift.Size, offering.Element);
+            int held = save?.Materials.Count(cost.Key) ?? 0;
+            canAfford = held >= cost.Qty;
+            string modeLabel = offering.Kind == StarRiftOfferingKind.AffixBoost
+                ? _copy.Ui("ui.star_rift.offering_affix")
+                : _copy.Ui("ui.star_rift.offering_directed");
+            return $"{modeLabel}：{_copy.Material(cost.Key)} ×{cost.Qty}（持有：{held}）";
+        }
+
+        private void AddRiftOfferingSelectorCard(Action refreshOverlay)
+        {
+            string modeLabel = _selectedOfferingKind switch
+            {
+                StarRiftOfferingKind.AffixBoost => _copy.Ui("ui.star_rift.offering_affix"),
+                StarRiftOfferingKind.DirectedDrop => _copy.Ui("ui.star_rift.offering_directed"),
+                _ => _copy.Ui("ui.star_rift.offering_free"),
+            };
+            string body = _copy.Ui("ui.star_rift.offering_desc")
+                .Replace("{mode}", modeLabel)
+                .Replace("{element}", _copy.Element(_selectedDirectedElement.ToString()));
+            _serviceOverlay.AddActionCard(
+                _copy.Ui("ui.star_rift.offering_title"),
+                body,
+                (_copy.Ui("ui.star_rift.offering_free"), () =>
+                {
+                    _selectedOfferingKind = StarRiftOfferingKind.None;
+                    refreshOverlay();
+                }, true, _selectedOfferingKind == StarRiftOfferingKind.None),
+                (_copy.Ui("ui.star_rift.offering_affix"), () =>
+                {
+                    _selectedOfferingKind = StarRiftOfferingKind.AffixBoost;
+                    refreshOverlay();
+                }, true, _selectedOfferingKind == StarRiftOfferingKind.AffixBoost),
+                (_copy.Ui("ui.star_rift.offering_directed"), () =>
+                {
+                    _selectedOfferingKind = StarRiftOfferingKind.DirectedDrop;
+                    refreshOverlay();
+                }, true, _selectedOfferingKind == StarRiftOfferingKind.DirectedDrop),
+                ($"{_copy.Ui("ui.star_rift.offering_element")}：{_copy.Element(_selectedDirectedElement.ToString())}", () =>
+                {
+                    _selectedDirectedElement = (Element)(((int)_selectedDirectedElement + 1) % 10);
+                    _selectedOfferingKind = StarRiftOfferingKind.DirectedDrop;
+                    refreshOverlay();
+                }, true, false));
+        }
 
         internal int StarRiftCountForTests => _starRifts.Count;
 
@@ -275,15 +342,17 @@ namespace Cosmimera.Bootstrap.Demo
             string sizeLabel = _copy.Ui("ui.star_select.size_" + rift.Size.ToString().ToLowerInvariant());
             string bossLabel = _copy.Ui("ui.stage." + rift.BossStage.ToString().ToLowerInvariant());
             string planetName = _copy.PlanetName(rift.PlanetTypeId, rift.Seed);
-            MaterialStack cost = StarSelectRules.LaunchCost(rift.Size, rift.MainElement);
-            int held = save?.Materials.Count(cost.Key) ?? 0;
+            StarRiftOffering offering = BuildSelectedOffering(rift.MainElement);
+            string offeringSummary = FormatOfferingSummary(rift, save, out bool canAfford);
 
             string subtitle = string.IsNullOrEmpty(_riftError)
                 ? $"主世界星隙刷新輪次 #{_riftRefreshEpoch + 1}"
                 : _riftError;
             _serviceOverlay.Show($"{_copy.Ui("ui.star_rift.title")} ({starsStr})", subtitle);
             _serviceOverlay.AddDialogueBox("星隙結晶",
-                $"感應到前往「{planetName}」的時空裂隙。確認規模與屬性後，即可投入元素素材展開探索！");
+                $"感應到前往「{planetName}」的時空裂隙。星隙基礎免費入場，獨佔詞綴個體、稀有蛋與高階附魔材！");
+
+            AddRiftOfferingSelectorCard(() => OpenStarRiftOverlay(rift));
 
             var elemDesc = new System.Text.StringBuilder();
             var elemSegments = new List<(Color color, float fraction)>(rift.Elements.Shares.Count);
@@ -299,11 +368,12 @@ namespace Cosmimera.Bootstrap.Demo
                 $"{starsStr} {planetName}（{_copy.Planet(rift.PlanetTypeId)}）",
                 $"規模：{sizeLabel} · BOSS 階段：{bossLabel}\n" +
                 $"屬性分佈：{elemDesc}\n" +
-                $"所需元素素材：{_copy.Material(cost.Key)} ×{cost.Qty}（持有：{held}）\n" +
+                $"入場／選配：{offeringSummary}\n" +
+                $"獨佔回報：野生／菁英詞綴、稀有蛋、高階附魔材\n" +
                 $"Seed：{rift.Seed}",
                 UiProceduralArt.PlanetGlobe(rift.PlanetTypeId, rift.MainElement),
-                sizeLabel,
-                held >= cost.Qty ? "badge-info" : "badge-err",
+                offering.HasOffering ? sizeLabel : _copy.Ui("ui.star_rift.free_entry"),
+                canAfford ? "badge-ok" : "badge-err",
                 elemSegments,
                 (_copy.Ui("ui.star_rift.launch"), () =>
                 {
@@ -315,7 +385,7 @@ namespace Cosmimera.Bootstrap.Demo
                         return;
                     }
 
-                    if (!_setup.Services.TryPayForStarRift(rift, planetType, out string err))
+                    if (!_setup.Services.TryPayForStarRift(rift, planetType, offering, out string err))
                     {
                         _riftError = err;
                         OpenStarRiftOverlay(rift);
@@ -324,10 +394,11 @@ namespace Cosmimera.Bootstrap.Demo
 
                     _outcome.PendingStarRiftLaunch = rift;
                     _outcome.PendingStarRiftPlanetType = planetType;
+                    _outcome.PendingStarRiftOffering = offering;
                     _outcome.NewRiftRefreshEpoch = _riftRefreshEpoch;
                     CloseServiceOverlay();
                     End(true, false);
-                }, held >= cost.Qty, true));
+                }, canAfford, true));
 
             List<PlanetTypeDef> selectable = _setup.Services != null
                 ? _setup.Services.SelectablePlanetTypes()
@@ -338,7 +409,7 @@ namespace Cosmimera.Bootstrap.Demo
                 PlanetTypeDef customType = selectable[_customPlanetTypeIndex];
                 _serviceOverlay.AddSeedInputCard(
                     _copy.Ui("ui.star_rift.custom_seed"),
-                    $"輸入自訂 Seed 並選擇星球類型（目前：{_copy.Planet(customType.Id)}）；出發仍依實際尺寸與主屬性消耗元素素材。",
+                    $"輸入自訂 Seed 並選擇星球類型（目前：{_copy.Planet(customType.Id)}）；基礎免費入場，可選配進化素材加詞綴或定向掉落。",
                     _customSeedInput,
                     val => _customSeedInput = val,
                     $"切換類型：{_copy.Planet(customType.Id)}",
@@ -377,7 +448,8 @@ namespace Cosmimera.Bootstrap.Demo
                             return;
                         }
 
-                        if (!_setup.Services.TryPayForStarRift(customRift, customType, out string err))
+                        StarRiftOffering customOffering = BuildSelectedOffering(customRift.MainElement);
+                        if (!_setup.Services.TryPayForStarRift(customRift, customType, customOffering, out string err))
                         {
                             _riftError = err;
                             OpenStarRiftOverlay(rift);
@@ -386,6 +458,7 @@ namespace Cosmimera.Bootstrap.Demo
 
                         _outcome.PendingStarRiftLaunch = customRift;
                         _outcome.PendingStarRiftPlanetType = customType;
+                        _outcome.PendingStarRiftOffering = customOffering;
                         _outcome.NewRiftRefreshEpoch = _riftRefreshEpoch;
                         CloseServiceOverlay();
                         End(true, false);
