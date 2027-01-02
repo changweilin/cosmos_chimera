@@ -102,8 +102,9 @@ namespace Cosmimera.Crafting.Tests
         }
 
         [Test]
-        public void Node_tier_drops_and_equipment_recipe_costs_match_16_4_1_ratio()
+        public void Node_tier_drops_and_equipment_recipe_costs_match_flattened_curve()
         {
+            Assert.That(CraftingExpansionRules.ProcessingInputRatio, Is.EqualTo(5));
             for (int i = 0; i < 30; i++)
             {
                 Assert.That(CraftingExpansionRules.RollNodeMaterialTier(CraftMaterialTier.Tier1, 99UL, 10, i),
@@ -116,9 +117,118 @@ namespace Cosmimera.Crafting.Tests
                 Is.EqualTo(CraftingExpansionRules.RollNodeMaterialTier(CraftMaterialTier.Tier3, 12345UL, 7, 3)));
 
             Assert.That(CraftingExpansionRules.GetEquipmentRecipeCosts(CraftMaterialTier.Tier1, false), Is.EqualTo((4, 0, 0)));
-            Assert.That(CraftingExpansionRules.GetEquipmentRecipeCosts(CraftMaterialTier.Tier2, false), Is.EqualTo((16, 4, 0)));
-            Assert.That(CraftingExpansionRules.GetEquipmentRecipeCosts(CraftMaterialTier.Tier3, false), Is.EqualTo((64, 16, 4)));
-            Assert.That(CraftingExpansionRules.GetEquipmentRecipeCosts(CraftMaterialTier.Tier3, true), Is.EqualTo((128, 32, 8)));
+            Assert.That(CraftingExpansionRules.GetEquipmentRecipeCosts(CraftMaterialTier.Tier2, false), Is.EqualTo((4, 4, 0)));
+            Assert.That(CraftingExpansionRules.GetEquipmentRecipeCosts(CraftMaterialTier.Tier3, false), Is.EqualTo((0, 6, 4)));
+            Assert.That(CraftingExpansionRules.GetEquipmentRecipeCosts(CraftMaterialTier.Tier3, true), Is.EqualTo((0, 12, 8)));
+        }
+
+        [Test]
+        public void Three_choice_enchanting_is_deterministic_consumes_medium_and_allows_keeping_original()
+        {
+            string itemsJson = "[" +
+                "{\"id\":\"craft_edge_sigil_t1\",\"category\":\"processed\",\"tier\":1,\"sources\":[],\"utility\":\"none\",\"quantity\":1,\"season\":\"all\"}," +
+                "{\"id\":\"craft_ward_sigil_t1\",\"category\":\"processed\",\"tier\":1,\"sources\":[],\"utility\":\"none\",\"quantity\":1,\"season\":\"all\"}," +
+                "{\"id\":\"craft_magic_stone\",\"category\":\"processed\",\"tier\":3,\"sources\":[],\"utility\":\"none\",\"quantity\":1,\"season\":\"all\"}," +
+                "{\"id\":\"craft_bronze_sword\",\"category\":\"equipment\",\"tier\":1,\"sources\":[],\"utility\":\"none\",\"quantity\":1,\"season\":\"all\"," +
+                "\"equipment\":{\"kind\":\"one_handed\",\"target\":\"player\",\"player\":{\"max_hp_percent\":0,\"move_speed_percent\":0,\"roll_cooldown_percent\":0},\"creature_effects\":[]," +
+                "\"weapon\":{\"element\":\"metal\",\"element_mastery\":10,\"power_permille\":1000,\"speed_permille\":1000,\"range\":\"melee\",\"polarity\":\"balanced\",\"weapon_type\":\"sword_1h\"}}}," +
+                "{\"id\":\"craft_iron_helm\",\"category\":\"equipment\",\"tier\":1,\"sources\":[],\"utility\":\"none\",\"quantity\":1,\"season\":\"all\"," +
+                "\"equipment\":{\"kind\":\"head\",\"target\":\"player\",\"player\":{\"max_hp_percent\":5,\"move_speed_percent\":0,\"roll_cooldown_percent\":0},\"creature_effects\":[]}}," +
+                "{\"id\":\"craft_gem_pendant\",\"category\":\"equipment\",\"tier\":3,\"sources\":[],\"utility\":\"none\",\"quantity\":1,\"season\":\"all\"," +
+                "\"equipment\":{\"kind\":\"accessory\",\"target\":\"player\",\"player\":{\"max_hp_percent\":0,\"move_speed_percent\":0,\"roll_cooldown_percent\":0},\"creature_effects\":[]}}" +
+                "]";
+            var catalog = new CraftCatalog(itemsJson, "[]");
+            var stock = new CraftInventory();
+            stock.TryExchange(new CraftStack[0], new[]
+            {
+                new CraftStack("craft_bronze_sword", 1),
+                new CraftStack("craft_iron_helm", 1),
+                new CraftStack("craft_gem_pendant", 1),
+                new CraftStack("craft_edge_sigil_t1", 2),
+                new CraftStack("craft_ward_sigil_t1", 1),
+                new CraftStack("craft_magic_stone", 1),
+            });
+
+            var loadout = new EquipmentLoadout();
+            Assert.That(loadout.TryEquip(0, "craft_bronze_sword", EquipmentSlots.MainHand, EquipmentRules.PlayerGrips, catalog, stock), Is.True);
+            Assert.That(loadout.TryEquip(0, "craft_iron_helm", EquipmentSlots.Head, EquipmentRules.PlayerGrips, catalog, stock), Is.True);
+            Assert.That(loadout.TryEquip(0, "craft_gem_pendant", EquipmentSlots.Accessory, EquipmentRules.PlayerGrips, catalog, stock), Is.True);
+            var utils = new[] { FieldUtility.CraftEnchantLight };
+
+            // Weapon 3 distinct reproducible options
+            Assert.That(catalog.TryGetItem("craft_bronze_sword", out CraftItem swordItem), Is.True);
+            EnchantCandidate[] wA = CraftingExpansionRules.RollEnchantChoices(500UL, swordItem.Equipment, swordItem.Tier, 0, Element.Metal);
+            EnchantCandidate[] wB = CraftingExpansionRules.RollEnchantChoices(500UL, swordItem.Equipment, swordItem.Tier, 0, Element.Metal);
+            Assert.That(wA.Length, Is.EqualTo(CraftingExpansionRules.EnchantChoiceCount));
+            Assert.That(wA[0].Effects[0], Is.EqualTo(wB[0].Effects[0]));
+            Assert.That(wA[0].Effects[0].Type, Is.Not.EqualTo(wA[1].Effects[0].Type));
+            Assert.That(wA[1].Effects[0].Type, Is.Not.EqualTo(wA[2].Effects[0].Type));
+            Assert.That(wA[0].Effects[0].Type, Is.Not.EqualTo(wA[2].Effects[0].Type));
+
+            // Armor 3 distinct options
+            Assert.That(catalog.TryGetItem("craft_iron_helm", out CraftItem helmItem), Is.True);
+            EnchantCandidate[] aChoices = CraftingExpansionRules.RollEnchantChoices(600UL, helmItem.Equipment, helmItem.Tier, 0, Element.Earth);
+            Assert.That(aChoices.Length, Is.EqualTo(CraftingExpansionRules.EnchantChoiceCount));
+            Assert.That(aChoices[0].Effects[0].Type, Is.Not.EqualTo(aChoices[1].Effects[0].Type));
+            Assert.That(aChoices[1].Effects[0].Type, Is.Not.EqualTo(aChoices[2].Effects[0].Type));
+
+            // Accessory 1 elemental + 2 distinct 3-resist options
+            Assert.That(catalog.TryGetItem("craft_gem_pendant", out CraftItem accItem), Is.True);
+            EnchantCandidate[] accChoices = CraftingExpansionRules.RollEnchantChoices(700UL, accItem.Equipment, accItem.Tier, 0, Element.Fire);
+            int elemCount = 0;
+            var resistSets = new List<HashSet<Element>>();
+            for (int i = 0; i < accChoices.Length; i++)
+            {
+                if (accChoices[i].FloorElement.HasValue)
+                {
+                    elemCount++;
+                    Assert.That(accChoices[i].FloorElement, Is.EqualTo(Element.Fire));
+                }
+                else
+                {
+                    var s = new HashSet<Element>();
+                    foreach (EffectSpec e in accChoices[i].Effects) s.Add(e.Element);
+                    Assert.That(s.Count, Is.EqualTo(3));
+                    resistSets.Add(s);
+                }
+            }
+            Assert.That(elemCount, Is.EqualTo(1));
+            Assert.That(resistSets.Count, Is.EqualTo(2));
+            Assert.That(resistSets[0].SetEquals(resistSets[1]), Is.False);
+
+            // Missing skill refuses without consuming medium
+            Assert.That(CraftingExpansionRules.TryBeginEnchantChoices(loadout, 0, EquipmentSlots.MainHand, 0,
+                stock, catalog, System.Array.Empty<FieldUtility>(), 11UL, Element.Metal, out _), Is.False);
+            Assert.That(stock.Count("craft_edge_sigil_t1"), Is.EqualTo(2));
+
+            // First roll consumes 1 sigil and applies candidate #1
+            Assert.That(CraftingExpansionRules.TryBeginEnchantChoices(loadout, 0, EquipmentSlots.MainHand, 0,
+                stock, catalog, utils, 11UL, Element.Metal, out EnchantOffer offer1), Is.True);
+            Assert.That(stock.Count("craft_edge_sigil_t1"), Is.EqualTo(1));
+            Assert.That(offer1.HasExisting, Is.False);
+            Assert.That(CraftingExpansionRules.TryCommitEnchantChoice(loadout, offer1, 1), Is.True);
+            EffectSpec applied = loadout.TryGetEntry(0, EquipmentSlots.MainHand, out EquippedItem eqAfter1)
+                ? eqAfter1.Enchants[0].Effects[0] : default;
+            Assert.That(applied, Is.EqualTo(offer1.Candidates[1].Effects[0]));
+
+            // Second roll snapshots existing affix and KeepOriginalChoice preserves it
+            Assert.That(CraftingExpansionRules.TryBeginEnchantChoices(loadout, 0, EquipmentSlots.MainHand, 0,
+                stock, catalog, utils, 22UL, Element.Metal, out EnchantOffer offer2), Is.True);
+            Assert.That(stock.Count("craft_edge_sigil_t1"), Is.EqualTo(0));
+            Assert.That(offer2.HasExisting, Is.True);
+            Assert.That(offer2.Existing.Effects[0], Is.EqualTo(applied));
+            Assert.That(CraftingExpansionRules.TryCommitEnchantChoice(loadout, offer2, CraftingExpansionRules.KeepOriginalChoice), Is.True);
+            Assert.That(loadout.TryGetEntry(0, EquipmentSlots.MainHand, out EquippedItem eqAfterKeep)
+                && eqAfterKeep.Enchants[0].Effects[0].Equals(applied), Is.True);
+
+            // Out of mediums fails cleanly
+            Assert.That(CraftingExpansionRules.TryBeginEnchantChoices(loadout, 0, EquipmentSlots.MainHand, 0,
+                stock, catalog, utils, 33UL, Element.Metal, out _), Is.False);
+
+            // Contracts
+            Assert.Throws<ContractException>(() => CraftingExpansionRules.RollEnchantChoices(1UL, null, CraftMaterialTier.Tier1, 0, Element.Metal));
+            Assert.Throws<ContractException>(() => CraftingExpansionRules.TryCommitEnchantChoice(loadout, offer2, -2));
+            Assert.Throws<ContractException>(() => CraftingExpansionRules.TryCommitEnchantChoice(loadout, offer2, 3));
         }
 
         [Test]

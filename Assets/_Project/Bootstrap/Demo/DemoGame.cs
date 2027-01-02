@@ -852,6 +852,8 @@ namespace Cosmimera.Bootstrap.Demo
                 Partners = loadout,
                 CraftStock = _save.CraftStock.Snapshot(),
                 CraftLooks = _save.CraftStock.LookSnapshot(),
+                FoodPantry = _save.FoodPantrySnapshot(),
+                BentoBox = _save.BentoBoxSnapshot(),
                 Equipment = _save.Equipment.Snapshot(),
                 TrialBadges = _save.CompletedTrialsSnapshot(),
                 IsBeginnerQuest = o.IsBeginnerQuest,

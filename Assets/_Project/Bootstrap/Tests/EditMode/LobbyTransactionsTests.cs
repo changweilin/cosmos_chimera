@@ -6,6 +6,7 @@ using Cosmimera.Codex;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Creatures;
 using Cosmimera.Crafting;
+using Cosmimera.Food;
 using Cosmimera.GameData;
 using Cosmimera.Save;
 using Cosmimera.WorldGen;
@@ -75,6 +76,40 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(next.CraftStock.Count("craft_linen"), Is.EqualTo(3));
             Assert.That(next.Equipment.Snapshot()[0].Item, Is.EqualTo("retired_guard"));
             Assert.That(Reload().ToJson(), Is.EqualTo(next.ToJson()));
+        }
+
+        [Test]
+        public void Food_pantry_and_bento_settle_atomically_and_persist_on_abandon()
+        {
+            LobbySave live = Ready();
+            live.ReplaceFoodPantry(new[] { new FoodStack("ing_boar_flank", 2) });
+            live.TryAddToBentoBox("food_charred_boar_skewer", 2);
+            live.Write(_path);
+
+            RunOutcome outcome = Outcome(live.Get(1).Exp);
+            outcome.Abandoned = true;
+            outcome.FoodPantry = new[] { new FoodStack("ing_boar_flank", 5), new FoodStack("ing_wild_berry", 3) };
+            outcome.BentoBox = new[] { new FoodStack("food_charred_boar_skewer", 4), new FoodStack("food_aged_beast_ragout", 2) };
+
+            using (LockSave())
+            {
+                Assert.That(LobbyTransactions.Settle(live, live.Party, outcome, P, _path, out LobbySave unchanged, out _, out _),
+                    Is.EqualTo(CommitStatus.WriteFailed));
+                Assert.That(unchanged, Is.SameAs(live));
+                Assert.That(live.FoodPantryCount("ing_boar_flank"), Is.EqualTo(2));
+                Assert.That(live.BentoBoxTotalCount(), Is.EqualTo(2));
+            }
+
+            Assert.That(LobbyTransactions.Settle(live, live.Party, outcome, P, _path, out LobbySave next, out _, out _),
+                Is.EqualTo(CommitStatus.Committed));
+            Assert.That(next.FoodPantryCount("ing_boar_flank"), Is.EqualTo(5));
+            Assert.That(next.FoodPantryCount("ing_wild_berry"), Is.EqualTo(3));
+            Assert.That(next.BentoBoxTotalCount(), Is.EqualTo(6));
+            Assert.That(Reload().ToJson(), Is.EqualTo(next.ToJson()));
+
+            outcome.BentoBox = new[] { new FoodStack("food_charred_boar_skewer", 7) };
+            Assert.Throws<ContractException>(() => LobbyTransactions.Settle(next, next.Party, outcome, P, _path,
+                out _, out _, out _));
         }
 
         [Test]

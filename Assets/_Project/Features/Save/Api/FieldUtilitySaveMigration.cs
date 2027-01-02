@@ -24,9 +24,9 @@ namespace Cosmimera.Save
         /// <remarks>Pre: none. Post: constant 27. Side effects: none.</remarks>
         public const int Sm05BaselineVersion = 27;
 
-        /// <summary>Current authoritative LobbySave format version (9df5573b / 1f9a3a11).</summary>
-        /// <remarks>Pre: none. Post: constant 29. Side effects: none.</remarks>
-        public const int CurrentFormatVersion = 29;
+        /// <summary>Current authoritative LobbySave format version (GD-05 persistent food pantry &amp; bento box).</summary>
+        /// <remarks>Pre: none. Post: constant 30. Side effects: none.</remarks>
+        public const int CurrentFormatVersion = 30;
     }
 
     /// <summary>Classification of a field-utility save migration execution.</summary>

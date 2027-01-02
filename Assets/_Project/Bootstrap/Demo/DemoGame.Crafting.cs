@@ -24,6 +24,7 @@ namespace Cosmimera.Bootstrap.Demo
         private Action _onEquipmentChanged;
         private FieldLoadoutUiContext _fieldLoadoutContext;
         private ulong _enchantCounter;
+        private EnchantOffer? _pendingEnchantOffer;
 
         internal void DrawEquipmentInMenu(
             AdventurePanel ui,
@@ -107,6 +108,7 @@ namespace Cosmimera.Bootstrap.Demo
                     bool equipped = candidate.Equipment.TryEquip(_equipmentOwner, item.Id, slot, grips, CraftCatalog, candidate.CraftStock, copy);
                     if (equipped && CommitLobby(candidate))
                     {
+                        _pendingEnchantOffer = null;
                         ui.Message = string.Empty;
                         _onEquipmentChanged?.Invoke();
                     }
@@ -438,6 +440,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            _pendingEnchantOffer = null;
             SyncRunPartyIdsFromSave();
             if (_save.Party.Count > 0)
             {
@@ -524,6 +527,7 @@ namespace Cosmimera.Bootstrap.Demo
                     else if (!CommitLobby(candidate)) ui.Message = _partyMsg;
                     else
                     {
+                        _pendingEnchantOffer = null;
                         SyncRunPartyIdsFromSave();
                         ui.Message = (result.MissingCreatures + result.MissingItems == 0) ? string.Empty
                             : _copy.Ui("ui.preset.applied").Replace("{creatures}", result.MissingCreatures.ToString())
@@ -605,7 +609,11 @@ namespace Cosmimera.Bootstrap.Demo
                 if (hasItem) CraftJournal.DrawGearStats(ui, _copy, item);
 
                 int enchantSlotToRoll = -1;
+                int enchantChoiceToCommit = int.MinValue;
                 IReadOnlyCollection<FieldUtility> activeUtilities = CollectActiveLobbyUtilities();
+                bool hasPendingForSlot = _pendingEnchantOffer.HasValue &&
+                    _pendingEnchantOffer.Value.Owner == _equipmentOwner &&
+                    _pendingEnchantOffer.Value.EquipmentSlot == slot;
 
                 if (hasEntry && hasItem && item.Equipment != null)
                 {
@@ -617,42 +625,87 @@ namespace Cosmimera.Bootstrap.Demo
                     ui.Label(_copy.Ui("ui.craft.enchant_section") + $" ({eqEntry.Enchants.Count}/{slotCount})");
                     for (int s = 0; s < slotCount; s++)
                     {
-                        string existingText = "—";
+                        string existingText = _copy.Ui("ui.craft.enchant_empty");
                         for (int eIdx = 0; eIdx < eqEntry.Enchants.Count; eIdx++)
                         {
                             if (eqEntry.Enchants[eIdx].SlotIndex != s) continue;
-                            var parts = new List<string>(eqEntry.Enchants[eIdx].Effects.Count);
-                            foreach (Combat.EffectSpec ef in eqEntry.Enchants[eIdx].Effects)
-                            {
-                                parts.Add(_copy.Ui("ui.craft.effect." + ef.Type) + " " + ef.Delta.ToString("+0;-0;0"));
-                            }
-                            existingText = string.Join(", ", parts);
+                            existingText = FormatEnchantEffects(eqEntry.Enchants[eIdx].Effects, eqEntry.Enchants[eIdx].FloorElement);
                             break;
                         }
                         ui.BeginRow();
                         ui.Label($"#{s + 1}: {existingText}");
-                        if (ui.Button(_copy.Ui("ui.craft.enchant_slot").Replace("{n}", (s + 1).ToString()), canEnchant && hasMedium))
+                        if (ui.Button(_copy.Ui("ui.craft.enchant_slot").Replace("{n}", (s + 1).ToString()),
+                            canEnchant && hasMedium && !_pendingEnchantOffer.HasValue))
                         {
                             enchantSlotToRoll = s;
                         }
                         ui.EndRow();
+                    }
+
+                    if (hasPendingForSlot)
+                    {
+                        EnchantOffer offer = _pendingEnchantOffer.Value;
+                        ui.Label(_copy.Ui("ui.craft.enchant_pick_title"));
+                        string currentSummary = offer.HasExisting
+                            ? FormatEnchantEffects(offer.Existing.Effects, offer.Existing.FloorElement)
+                            : _copy.Ui("ui.craft.enchant_empty");
+                        ui.Label(_copy.Ui("ui.craft.enchant_current").Replace("{affix}", currentSummary));
+                        for (int c = 0; c < offer.Candidates.Count; c++)
+                        {
+                            string desc = FormatEnchantEffects(offer.Candidates[c].Effects, offer.Candidates[c].FloorElement);
+                            string label = _copy.Ui("ui.craft.enchant_choice").Replace("{n}", (c + 1).ToString()) + "：" + desc;
+                            if (ui.Button(label))
+                            {
+                                enchantChoiceToCommit = c;
+                            }
+                        }
+                        if (ui.Button(_copy.Ui("ui.craft.enchant_keep")))
+                        {
+                            enchantChoiceToCommit = CraftingExpansionRules.KeepOriginalChoice;
+                        }
                     }
                 }
 
                 bool uneq = ui.Button(_copy.Ui("ui.craft.unequip") + " (" + _copy.Ui("ui.craft.slot." + slot) + ")");
                 ui.EndCard();
 
+                if (enchantChoiceToCommit != int.MinValue && hasPendingForSlot)
+                {
+                    EnchantOffer offer = _pendingEnchantOffer.Value;
+                    if (enchantChoiceToCommit == CraftingExpansionRules.KeepOriginalChoice)
+                    {
+                        _pendingEnchantOffer = null;
+                        ui.Message = _copy.Ui("ui.craft.enchant_kept").Replace("{n}", (offer.EnchantSlotIndex + 1).ToString());
+                    }
+                    else
+                    {
+                        var candidate = _save.Clone();
+                        bool applied = CraftingExpansionRules.TryCommitEnchantChoice(candidate.Equipment, offer, enchantChoiceToCommit);
+                        if (applied && CommitLobby(candidate))
+                        {
+                            _pendingEnchantOffer = null;
+                            ui.Message = _copy.Ui("ui.craft.enchant_ok").Replace("{n}", (offer.EnchantSlotIndex + 1).ToString());
+                            _onEquipmentChanged?.Invoke();
+                        }
+                        else
+                        {
+                            ui.Message = applied ? _partyMsg : _copy.Ui("ui.craft.enchant_failed");
+                        }
+                    }
+                    GUIUtility.ExitGUI();
+                }
                 if (enchantSlotToRoll >= 0)
                 {
                     var candidate = _save.Clone();
                     Element primaryEl = PrimaryPartyElement();
                     ulong seed = _save.LastPlanet.PlanetSeed ^ ((ulong)(uint)slot.GetHashCode() << 16) ^ (ulong)(++_enchantCounter);
-                    bool ok = CraftingExpansionRules.TryEnchantEquippedSlot(candidate.Equipment, _equipmentOwner, slot,
-                        enchantSlotToRoll, candidate.CraftStock, CraftCatalog, activeUtilities, seed, primaryEl);
+                    bool ok = CraftingExpansionRules.TryBeginEnchantChoices(candidate.Equipment, _equipmentOwner, slot,
+                        enchantSlotToRoll, candidate.CraftStock, CraftCatalog, activeUtilities, seed, primaryEl,
+                        out EnchantOffer offer);
                     if (ok && CommitLobby(candidate))
                     {
-                        ui.Message = _copy.Ui("ui.craft.enchant_ok").Replace("{n}", (enchantSlotToRoll + 1).ToString());
-                        _onEquipmentChanged?.Invoke();
+                        _pendingEnchantOffer = offer;
+                        ui.Message = _copy.Ui("ui.craft.enchant_pick_title");
                     }
                     else
                     {
@@ -666,6 +719,7 @@ namespace Cosmimera.Bootstrap.Demo
                     bool unequipped = candidate.Equipment.TryUnequip(_equipmentOwner, slot, candidate.CraftStock);
                     if (unequipped && CommitLobby(candidate))
                     {
+                        _pendingEnchantOffer = null;
                         ui.Message = string.Empty;
                         _onEquipmentChanged?.Invoke();
                     }
@@ -680,6 +734,27 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 ui.Label(_copy.Ui("ui.craft.slot." + slot) + "：" + _copy.Ui("ui.paperdoll.empty_slot"));
             }
+        }
+
+        private string FormatEnchantEffects(IReadOnlyList<Combat.EffectSpec> effects, Element? floorElement)
+        {
+            if (effects == null || effects.Count == 0)
+            {
+                return _copy.Ui("ui.craft.enchant_empty");
+            }
+            var parts = new List<string>(effects.Count);
+            for (int i = 0; i < effects.Count; i++)
+            {
+                Combat.EffectSpec ef = effects[i];
+                bool scoped = ef.Type == EffectType.MasteryMod
+                    || ef.Type == EffectType.ResistMod
+                    || ef.Type == EffectType.CdModPercent;
+                string el = !scoped ? string.Empty
+                    : (ef.AnyElement ? _copy.Ui("ui.craft.any_element") : _copy.Element(ef.Element.ToString()));
+                parts.Add((string.IsNullOrEmpty(el) ? string.Empty : el + " ") + _copy.Ui("ui.craft.effect." + ef.Type) + " " + ef.Delta.ToString("+0;-0;0"));
+            }
+            string joined = string.Join(", ", parts);
+            return floorElement.HasValue ? joined + "・保底100%" : joined;
         }
 
         private IReadOnlyCollection<FieldUtility> CollectActiveLobbyUtilities()

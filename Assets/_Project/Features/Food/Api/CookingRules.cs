@@ -311,7 +311,17 @@ namespace Cosmimera.Food
         /// Post: 0 if basePercent == 0; otherwise basePercent + 0/5/10 clamped to 100.
         /// Side effects: none.
         /// </remarks>
-        public static int ScaleHealPercent(int basePercent, CookingQuality quality)
+        public static int ScaleHealPercent(int basePercent, CookingQuality quality) =>
+            ScaleHealPercent(basePercent, quality, freshlyCookedInField: false);
+
+        /// <summary>Returns the quality- and freshness-adjusted heal percentage clamped to 0..100.</summary>
+        /// <remarks>
+        /// REQ: docs/design/cuisine.md (GD-05) — dishes freshly cooked in the field grant +FieldFreshHealBonusPercent.
+        /// Pre: 0 &lt;= basePercent &lt;= 100; quality defined.
+        /// Post: 0 if basePercent == 0; otherwise basePercent + qualityBonus(0/5/10) + freshBonus(0/10) clamped to 100.
+        /// Side effects: none.
+        /// </remarks>
+        public static int ScaleHealPercent(int basePercent, CookingQuality quality, bool freshlyCookedInField)
         {
             Contract.Requires(basePercent >= 0 && basePercent <= 100, "basePercent must be 0..100");
             Contract.Requires(Enum.IsDefined(typeof(CookingQuality), quality), "quality must be defined");
@@ -321,6 +331,7 @@ namespace Cosmimera.Food
             }
 
             int bonus = quality == CookingQuality.Masterwork ? 10 : quality == CookingQuality.Tasty ? 5 : 0;
+            if (freshlyCookedInField) bonus += FoodPantryRules.FieldFreshHealBonusPercent;
             int total = basePercent + bonus;
             return total > 100 ? 100 : total;
         }

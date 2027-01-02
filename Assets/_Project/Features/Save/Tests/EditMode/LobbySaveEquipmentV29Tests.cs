@@ -63,7 +63,7 @@ namespace Cosmimera.Save.Tests
             var save = new LobbySave();
             save.ChooseStarter("line_sun", "sun_0", P.XpThreshold(10));
             save.Equipment.Restore(new[] { new EquippedItem(0, EquipmentSlots.MainHand, "craft_iron_blade") });
-            string v28Json = System.Text.RegularExpressions.Regex.Replace(save.ToJson(), "\"version\"\\s*:\\s*29", "\"version\": 28");
+            string v28Json = System.Text.RegularExpressions.Regex.Replace(save.ToJson(), "\"version\"\\s*:\\s*" + LobbySave.FormatVersion, "\"version\": 28");
 
             LobbySave loaded = Parse(v28Json);
             Assert.That(loaded.LoadedFormatVersion, Is.EqualTo(28));

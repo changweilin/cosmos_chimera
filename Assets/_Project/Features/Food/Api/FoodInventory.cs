@@ -5,6 +5,48 @@ using Cosmimera.GameData;
 
 namespace Cosmimera.Food
 {
+    /// <summary>Immutable quantity stack stored in a <see cref="FoodInventory"/>, pantry, or departure bento box.</summary>
+    /// <remarks>Pre: non-empty id and quantity &gt;= 1. Post: immutable value. Side effects: none.</remarks>
+    public readonly struct FoodStack : IEquatable<FoodStack>
+    {
+        /// <summary>Creates a validated food or ingredient stack.</summary>
+        /// <remarks>Pre: !string.IsNullOrEmpty(id); quantity &gt;= 1. Post: properties equal arguments. Side effects: none.</remarks>
+        public FoodStack(string id, int quantity)
+        {
+            Contract.Requires(!string.IsNullOrEmpty(id), "id must be non-empty");
+            Contract.Requires(quantity >= 1, "quantity must be >= 1");
+            Id = id;
+            Quantity = quantity;
+        }
+
+        /// <summary>Ingredient or food item identifier.</summary>
+        /// <remarks>Pre: none. Post: non-empty. Side effects: none.</remarks>
+        public string Id { get; }
+
+        /// <summary>Stack count.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 1. Side effects: none.</remarks>
+        public int Quantity { get; }
+
+        /// <summary>Compares two stacks by ordinal id and quantity.</summary>
+        /// <remarks>Pre: none. Post: true iff Id and Quantity match. Side effects: none.</remarks>
+        public bool Equals(FoodStack other) =>
+            string.Equals(Id, other.Id, StringComparison.Ordinal) && Quantity == other.Quantity;
+
+        /// <summary>Compares this stack with an object.</summary>
+        /// <remarks>Pre: none. Post: true iff other is an equal FoodStack. Side effects: none.</remarks>
+        public override bool Equals(object obj) => obj is FoodStack other && Equals(other);
+
+        /// <summary>Computes a hash code from ordinal id and quantity.</summary>
+        /// <remarks>Pre: none. Post: deterministic hash code. Side effects: none.</remarks>
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                return ((Id != null ? StringComparer.Ordinal.GetHashCode(Id) : 0) * 397) ^ Quantity;
+            }
+        }
+    }
+
     /// <summary>
     /// Run-scoped bag holding raw ingredients and prepared food items.
     /// REQ: docs/design/field-utilities.md, docs/design/lobby-meta.md (Q-M4 run-scoped consumables).
@@ -208,6 +250,67 @@ namespace Cosmimera.Food
         {
             _ingredients.Clear();
             _foods.Clear();
+        }
+
+        /// <summary>Returns an immutable snapshot of all ingredients sorted by ordinal id.</summary>
+        /// <remarks>Pre: none. Post: sorted non-null list with positive quantities. Side effects: allocates result list.</remarks>
+        public IReadOnlyList<FoodStack> SnapshotIngredients() => SnapshotDictionary(_ingredients);
+
+        /// <summary>Returns an immutable snapshot of all prepared foods sorted by ordinal id.</summary>
+        /// <remarks>Pre: none. Post: sorted non-null list with positive quantities. Side effects: allocates result list.</remarks>
+        public IReadOnlyList<FoodStack> SnapshotFoods() => SnapshotDictionary(_foods);
+
+        /// <summary>Returns the total number of prepared food servings held, saturating at <see cref="int.MaxValue"/>.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int TotalFoodCount()
+        {
+            long sum = 0;
+            foreach (int qty in _foods.Values)
+            {
+                sum += qty;
+                if (sum >= int.MaxValue) return int.MaxValue;
+            }
+            return (int)sum;
+        }
+
+        /// <summary>Atomically replaces all stored ingredients with <paramref name="stacks"/>.</summary>
+        /// <remarks>Pre: stacks != null; unique non-empty ids; all quantities &gt;= 1. Post: ingredient counts match stacks. Side effects: mutates ingredients only after validation passes.</remarks>
+        public void ReplaceIngredients(IReadOnlyList<FoodStack> stacks) => ReplaceDictionary(_ingredients, stacks);
+
+        /// <summary>Atomically replaces all stored prepared foods with <paramref name="stacks"/>.</summary>
+        /// <remarks>Pre: stacks != null; unique non-empty ids; all quantities &gt;= 1. Post: food counts match stacks. Side effects: mutates foods only after validation passes.</remarks>
+        public void ReplaceFoods(IReadOnlyList<FoodStack> stacks) => ReplaceDictionary(_foods, stacks);
+
+        private static IReadOnlyList<FoodStack> SnapshotDictionary(Dictionary<string, int> map)
+        {
+            if (map.Count == 0)
+            {
+                return Array.Empty<FoodStack>();
+            }
+            var list = new List<FoodStack>(map.Count);
+            foreach (KeyValuePair<string, int> kv in map)
+            {
+                list.Add(new FoodStack(kv.Key, kv.Value));
+            }
+            list.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+            return list.AsReadOnly();
+        }
+
+        private static void ReplaceDictionary(Dictionary<string, int> map, IReadOnlyList<FoodStack> stacks)
+        {
+            Contract.Requires(stacks != null, "stacks must not be null");
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                FoodStack s = stacks[i];
+                Contract.Requires(!string.IsNullOrEmpty(s.Id) && s.Quantity >= 1, "stack must have non-empty id and positive quantity");
+                Contract.Requires(seen.Add(s.Id), "duplicate stack id: " + s.Id);
+            }
+            map.Clear();
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                map[stacks[i].Id] = stacks[i].Quantity;
+            }
         }
 
         private bool TryPlanConsumption(RecipeSpec recipe, FoodCatalog catalog, Dictionary<string, int> outPlan)

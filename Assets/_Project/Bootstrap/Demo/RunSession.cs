@@ -87,6 +87,14 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: non-null entries valid. Post: replaces departure stock at settlement. Side effects: none.</remarks>
         public IReadOnlyList<CraftStack> CraftStock;
 
+        /// <summary>Final persistent ingredient &amp; processed food pantry; null for legacy outcomes.</summary>
+        /// <remarks>REQ: docs/design/cuisine.md (GD-05). Pre: non-null entries valid. Post: replaces lobby pantry at settlement. Side effects: none.</remarks>
+        public IReadOnlyList<FoodStack> FoodPantry;
+
+        /// <summary>Final persistent departure bento box (capped at MaxBentoCarryCount); null for legacy outcomes.</summary>
+        /// <remarks>REQ: docs/design/cuisine.md (GD-05). Pre: non-null entries valid, total &lt;= MaxBentoCarryCount. Post: replaces lobby bento box at settlement. Side effects: none.</remarks>
+        public IReadOnlyList<FoodStack> BentoBox;
+
         /// <summary>Final tagged copy looks matching <see cref="CraftStock"/>; null for legacy outcomes.</summary>
         /// <remarks>REQ: gear-looks.md#外觀與數值. Pre: consistent with CraftStock. Post: replaces lobby looks at settlement. Side effects: none.</remarks>
         public IReadOnlyList<ItemLookList> CraftLooks;
@@ -324,6 +332,14 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Persistent crafting stock copied into this run.</summary>
         /// <remarks>Pre: null or valid stacks. Post: never mutated by the run. Side effects: none.</remarks>
         public IReadOnlyList<CraftStack> CraftStock;
+
+        /// <summary>Departure persistent ingredient &amp; processed food pantry; null or empty means none.</summary>
+        /// <remarks>REQ: docs/design/cuisine.md (GD-05). Pre: valid stacks. Post: never mutated by the run. Side effects: none.</remarks>
+        public IReadOnlyList<FoodStack> FoodPantry;
+
+        /// <summary>Departure persistent bento box servings; null or empty means none.</summary>
+        /// <remarks>REQ: docs/design/cuisine.md (GD-05). Pre: valid stacks. Post: never mutated by the run. Side effects: none.</remarks>
+        public IReadOnlyList<FoodStack> BentoBox;
 
         /// <summary>Tagged copy looks of <see cref="CraftStock"/>, or null when nothing is tagged.</summary>
         /// <remarks>REQ: gear-looks.md#外觀與數值. Pre: no more looks per id than CraftStock holds. Post: never mutated by the run. Side effects: none.</remarks>
@@ -3965,6 +3981,8 @@ namespace Cosmimera.Bootstrap.Demo
             _outcome.NewRiftRefreshEpoch = _riftRefreshEpoch;
             _outcome.CraftStock = _craftInventory.Snapshot();
             _outcome.CraftLooks = _craftInventory.LookSnapshot();
+            _outcome.FoodPantry = _foodInventory.SnapshotIngredients();
+            _outcome.BentoBox = FoodPantryRules.TrimToBentoCap(_foodInventory.SnapshotFoods(), _foodCatalog);
             _outcome.Equipment = _runEquipment.Snapshot();
             _onEnd(_outcome);
         }

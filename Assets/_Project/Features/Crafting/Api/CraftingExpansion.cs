@@ -300,12 +300,91 @@ namespace Cosmimera.Crafting
         }
     }
 
+    /// <summary>One selectable affix option returned by controllable 3-choice enchanting (GD-05).</summary>
+    /// <remarks>Pre: effects non-null; floorElement null or defined Element. Post: immutable copy of effects. Side effects: allocates read-only wrapper.</remarks>
+    public readonly struct EnchantCandidate
+    {
+        /// <summary>Creates an enchant candidate.</summary>
+        /// <remarks>Pre: effects != null; floorElement null or defined Element. Post: immutable copy stored. Side effects: allocates array copy.</remarks>
+        public EnchantCandidate(IReadOnlyList<EffectSpec> effects, Element? floorElement = null)
+        {
+            Contract.Requires(effects != null, "effects required");
+            Contract.Requires(floorElement == null || Enum.IsDefined(typeof(Element), floorElement.Value), "invalid floorElement");
+            var copy = new EffectSpec[effects.Count];
+            for (int i = 0; i < effects.Count; i++) copy[i] = effects[i];
+            Effects = Array.AsReadOnly(copy);
+            FloorElement = floorElement;
+        }
+
+        /// <summary>Affix effects granted by this option.</summary>
+        /// <remarks>Pre: none. Post: non-null immutable list. Side effects: none.</remarks>
+        public IReadOnlyList<EffectSpec> Effects { get; }
+
+        /// <summary>Optional 100% elemental mastery floor granted by this option.</summary>
+        /// <remarks>Pre: none. Post: null or defined Element. Side effects: none.</remarks>
+        public Element? FloorElement { get; }
+    }
+
+    /// <summary>Pending 3-choice enchant offer whose medium has already been consumed (GD-05).</summary>
+    /// <remarks>Pre: valid owner, equipment slot, enchant slot index, and exactly 3 candidates. Post: immutable. Side effects: allocates read-only copy.</remarks>
+    public readonly struct EnchantOffer
+    {
+        /// <summary>Creates a pending 3-choice enchant offer.</summary>
+        /// <remarks>
+        /// Pre: owner &gt;= 0; EquipmentSlots.IsValid(equipmentSlot); 0 &lt;= enchantSlotIndex &lt; MaxEnchantSlots;
+        ///      candidates != null &amp;&amp; candidates.Count == EnchantChoiceCount.
+        /// Post: immutable offer containing defensive candidate copy and optional existing affix snapshot.
+        /// Side effects: allocates array copy.
+        /// </remarks>
+        public EnchantOffer(int owner, string equipmentSlot, int enchantSlotIndex,
+            IReadOnlyList<EnchantCandidate> candidates, bool hasExisting, EnchantCandidate existing)
+        {
+            Contract.Requires(owner >= 0, "owner must be nonnegative");
+            Contract.Requires(EquipmentSlots.IsValid(equipmentSlot), "invalid equipmentSlot");
+            Contract.Requires(enchantSlotIndex >= 0 && enchantSlotIndex < CraftingExpansionRules.MaxEnchantSlots, "enchantSlotIndex out of range");
+            Contract.Requires(candidates != null && candidates.Count == CraftingExpansionRules.EnchantChoiceCount,
+                "offer must have exactly EnchantChoiceCount candidates");
+            Owner = owner;
+            EquipmentSlot = equipmentSlot;
+            EnchantSlotIndex = enchantSlotIndex;
+            var copy = new EnchantCandidate[candidates.Count];
+            for (int i = 0; i < candidates.Count; i++) copy[i] = candidates[i];
+            Candidates = Array.AsReadOnly(copy);
+            HasExisting = hasExisting;
+            Existing = existing;
+        }
+
+        /// <summary>Equipment owner id (0 = player).</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int Owner { get; }
+
+        /// <summary>Equipment slot id being enchanted.</summary>
+        /// <remarks>Pre: none. Post: EquipmentSlots.IsValid. Side effects: none.</remarks>
+        public string EquipmentSlot { get; }
+
+        /// <summary>Independent enchant slot index targeted by this offer.</summary>
+        /// <remarks>Pre: none. Post: 0..MaxEnchantSlots-1. Side effects: none.</remarks>
+        public int EnchantSlotIndex { get; }
+
+        /// <summary>Three selectable affix candidates.</summary>
+        /// <remarks>Pre: none. Post: immutable list of length EnchantChoiceCount. Side effects: none.</remarks>
+        public IReadOnlyList<EnchantCandidate> Candidates { get; }
+
+        /// <summary>True when the targeted slot already held an affix before this offer.</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool HasExisting { get; }
+
+        /// <summary>Snapshot of the existing affix when <see cref="HasExisting"/> is true.</summary>
+        /// <remarks>Pre: none. Post: valid iff HasExisting. Side effects: none.</remarks>
+        public EnchantCandidate Existing { get; }
+    }
+
     /// <summary>Pure D0-U4 rules for crafting life-skills, material tiers, weapon types, enchanting, and repair.</summary>
     /// <remarks>Pre: per method. Post: deterministic results per method contract. Side effects: none.</remarks>
     public static class CraftingExpansionRules
     {
-        /// <summary>Unified raw-to-processed conversion ratio (10 raw -> 1 processed).</summary>
-        public const int ProcessingInputRatio = 10;
+        /// <summary>Unified raw-to-processed conversion ratio (5 raw -> 1 processed; GD-05).</summary>
+        public const int ProcessingInputRatio = 5;
 
         /// <summary>Base six-stat and enchant-slot multiplier for player-only armor (head/upper/hands/lower/shield).</summary>
         public const int ArmorBaseStatMultiplier = 2;
@@ -321,6 +400,12 @@ namespace Cosmimera.Crafting
 
         /// <summary>Independent enchant slot count for accessories (4× of 2 slots).</summary>
         public const int AccessoryEnchantSlotCount = 8;
+
+        /// <summary>Number of selectable affix candidates offered per enchant roll (GD-05).</summary>
+        public const int EnchantChoiceCount = 3;
+
+        /// <summary>Sentinel choice index to keep the existing affix unchanged when resolving an enchant offer.</summary>
+        public const int KeepOriginalChoice = -1;
 
         /// <summary>Largest independent enchant slot count on any equipment piece.</summary>
         public const int MaxEnchantSlots = AccessoryEnchantSlotCount;
@@ -432,9 +517,9 @@ namespace Cosmimera.Crafting
             return false;
         }
 
-        /// <summary>Deterministically rolls the material tier yielded by a gathering node (16:4:1 economy).</summary>
+        /// <summary>Deterministically rolls the material tier yielded by a gathering node (flattened GD-05 economy).</summary>
         /// <remarks>
-        /// REQ: docs/design/crafting.md#製造擴充 — T1: 100% T1; T2: 80% T1 / 20% T2; T3: 16/21 T1 / 4/21 T2 / 1/21 T3.
+        /// REQ: docs/design/crafting.md#製造擴充 — T1: 100% T1; T2: 50% T1 / 50% T2; T3: 20% T1 / 50% T2 / 30% T3.
         /// Pre: nodeTier defined. Post: 1..nodeTier. Side effects: none.
         /// </remarks>
         public static CraftMaterialTier RollNodeMaterialTier(CraftMaterialTier nodeTier, ulong seed, long nodeId, int rollIndex = 0)
@@ -443,15 +528,15 @@ namespace Cosmimera.Crafting
             if (nodeTier == CraftMaterialTier.Tier1) return CraftMaterialTier.Tier1;
             var rng = new Pcg32(seed ^ (ulong)nodeId ^ ((ulong)(uint)rollIndex * 0x9E3779B97F4A7C15UL), 0);
             if (nodeTier == CraftMaterialTier.Tier2)
-                return rng.NextUInt(100) < 80 ? CraftMaterialTier.Tier1 : CraftMaterialTier.Tier2;
+                return rng.NextUInt(100) < 50 ? CraftMaterialTier.Tier1 : CraftMaterialTier.Tier2;
 
-            uint roll = rng.NextUInt(21);
-            if (roll < 16) return CraftMaterialTier.Tier1;
-            return roll < 20 ? CraftMaterialTier.Tier2 : CraftMaterialTier.Tier3;
+            uint roll = rng.NextUInt(10);
+            if (roll < 2) return CraftMaterialTier.Tier1;
+            return roll < 7 ? CraftMaterialTier.Tier2 : CraftMaterialTier.Tier3;
         }
 
         /// <summary>Returns processed material counts (T1, T2, T3) required to craft an equipment item.</summary>
-        /// <remarks>Pre: tier defined. Post: (4,0,0), (16,4,0), or (64,16,4), doubled when isTwoHanded. Side effects: none.</remarks>
+        /// <remarks>Pre: tier defined. Post: (4,0,0), (4,4,0), or (0,6,4), doubled when isTwoHanded. Side effects: none.</remarks>
         public static (int Tier1, int Tier2, int Tier3) GetEquipmentRecipeCosts(CraftMaterialTier tier, bool isTwoHanded)
         {
             Contract.Requires(Enum.IsDefined(typeof(CraftMaterialTier), tier), "invalid tier");
@@ -459,8 +544,8 @@ namespace Cosmimera.Crafting
             return tier switch
             {
                 CraftMaterialTier.Tier1 => (4 * mult, 0, 0),
-                CraftMaterialTier.Tier2 => (16 * mult, 4 * mult, 0),
-                CraftMaterialTier.Tier3 => (64 * mult, 16 * mult, 4 * mult),
+                CraftMaterialTier.Tier2 => (4 * mult, 4 * mult, 0),
+                CraftMaterialTier.Tier3 => (0, 6 * mult, 4 * mult),
                 _ => (4 * mult, 0, 0),
             };
         }
@@ -874,6 +959,217 @@ namespace Cosmimera.Crafting
             int t = (int)tier;
             bool isWeapon = kind == EquipmentKind.OneHanded || kind == EquipmentKind.TwoHanded;
             return (isWeapon ? $"craft_edge_sigil_t{t}" : $"craft_ward_sigil_t{t}", $"craft_sigil_stone_t{t}");
+        }
+
+        /// <summary>Deterministically rolls 3 distinct enchant affix candidates for an equipment slot (GD-05).</summary>
+        /// <remarks>
+        /// REQ: docs/design/crafting.md#製造擴充.
+        /// Pre: spec != null; tier and primaryElement defined; 0 &lt;= slotIndex &lt; EnchantSlotCountFor(spec.Kind).
+        /// Post: returns an array of exactly EnchantChoiceCount (3) distinct candidates reproducible for identical inputs.
+        /// Side effects: allocates result array.
+        /// </remarks>
+        public static EnchantCandidate[] RollEnchantChoices(ulong seed, EquipmentSpec spec, CraftMaterialTier tier,
+            int slotIndex, Element primaryElement)
+        {
+            Contract.Requires(spec != null, "spec required");
+            Contract.Requires(Enum.IsDefined(typeof(CraftMaterialTier), tier), "invalid tier");
+            Contract.Requires(slotIndex >= 0 && slotIndex < EnchantSlotCountFor(spec.Kind), "slotIndex out of range");
+            Contract.Requires(Enum.IsDefined(typeof(Element), primaryElement), "invalid primaryElement");
+
+            var results = new EnchantCandidate[EnchantChoiceCount];
+            if (spec.IsWeapon)
+            {
+                var rng = new Pcg32(seed ^ ((ulong)tier * 0x517CC1B727220A95UL) ^ ((ulong)(slotIndex + 1) * 0x9E3779B97F4A7C15UL), 1);
+                int[] pool = { 0, 1, 2, 3, 4 };
+                for (int i = 0; i < EnchantChoiceCount; i++)
+                {
+                    int j = i + (int)rng.NextUInt((uint)(pool.Length - i));
+                    (pool[i], pool[j]) = (pool[j], pool[i]);
+                    results[i] = new EnchantCandidate(new[]
+                    {
+                        BuildWeaponEnchantEffect(pool[i], tier, spec.Weapon.Element, spec.Kind == EquipmentKind.TwoHanded),
+                    });
+                }
+                return results;
+            }
+
+            if (spec.Kind == EquipmentKind.Accessory)
+            {
+                var rng = new Pcg32(seed ^ ((ulong)(slotIndex + 1) * 0xBF58476D1CE4E5B9UL), 1);
+                int mastery = AccessoryElementMasteryFor(tier);
+                int resist = AccessoryResistFor(tier);
+
+                var elemCandidate = new EnchantCandidate(
+                    new[] { new EffectSpec(EffectType.MasteryMod, false, primaryElement, mastery, 0, 1) },
+                    primaryElement);
+
+                (Element s1, Element t1) = PickTwoOtherElements(primaryElement, ref rng);
+                (Element s2, Element t2) = PickTwoOtherElements(primaryElement, ref rng);
+                for (int guard = 0; guard < 16 && SameUnorderedPair(s1, t1, s2, t2); guard++)
+                {
+                    (s2, t2) = PickTwoOtherElements(primaryElement, ref rng);
+                }
+                if (SameUnorderedPair(s1, t1, s2, t2))
+                {
+                    // Deterministic fallback guaranteeing a distinct unordered pair.
+                    int alt = ((int)s1 + 1) % 10;
+                    if (alt == (int)primaryElement) alt = (alt + 1) % 10;
+                    int alt2 = ((int)t1 + 2) % 10;
+                    while (alt2 == (int)primaryElement || alt2 == alt) alt2 = (alt2 + 1) % 10;
+                    s2 = (Element)alt;
+                    t2 = (Element)alt2;
+                }
+
+                results[0] = elemCandidate;
+                results[1] = new EnchantCandidate(new[]
+                {
+                    new EffectSpec(EffectType.ResistMod, false, primaryElement, resist, 0, 1),
+                    new EffectSpec(EffectType.ResistMod, false, s1, resist, 0, 1),
+                    new EffectSpec(EffectType.ResistMod, false, t1, resist, 0, 1),
+                });
+                results[2] = new EnchantCandidate(new[]
+                {
+                    new EffectSpec(EffectType.ResistMod, false, primaryElement, resist, 0, 1),
+                    new EffectSpec(EffectType.ResistMod, false, s2, resist, 0, 1),
+                    new EffectSpec(EffectType.ResistMod, false, t2, resist, 0, 1),
+                });
+                for (int i = results.Length - 1; i > 0; i--)
+                {
+                    int j = (int)rng.NextUInt((uint)(i + 1));
+                    (results[i], results[j]) = (results[j], results[i]);
+                }
+                return results;
+            }
+
+            {
+                var rng = new Pcg32(seed ^ ((ulong)tier * 0x94D049BB133111EBUL) ^ ((ulong)(slotIndex + 1) * 0x9E3779B97F4A7C15UL), 1);
+                int[] pool = { 0, 1, 2, 3 };
+                for (int i = 0; i < EnchantChoiceCount; i++)
+                {
+                    int j = i + (int)rng.NextUInt((uint)(pool.Length - i));
+                    (pool[i], pool[j]) = (pool[j], pool[i]);
+                    results[i] = new EnchantCandidate(new[] { BuildArmorEnchantEffect(pool[i], tier) });
+                }
+                return results;
+            }
+        }
+
+        private static EffectSpec BuildWeaponEnchantEffect(int pick, CraftMaterialTier tier, Element weaponElement, bool isTwoHanded)
+        {
+            int tierBase = tier switch { CraftMaterialTier.Tier1 => 3, CraftMaterialTier.Tier2 => 6, _ => 10 };
+            int mult = isTwoHanded ? 2 : 1;
+            return pick switch
+            {
+                0 => new EffectSpec(EffectType.AccuracyMod, false, default, tierBase * mult, 0, 1),
+                1 => new EffectSpec(EffectType.CritRateMod, false, default, tierBase * mult, 0, 1),
+                2 => new EffectSpec(EffectType.CritDamageMod, false, default, tierBase * 2 * mult, 0, 1),
+                3 => new EffectSpec(EffectType.MasteryMod, false, weaponElement, tierBase * 2 * mult, 0, 1),
+                _ => new EffectSpec(EffectType.CdModPercent, true, weaponElement, -tierBase * mult, 0, 1),
+            };
+        }
+
+        private static EffectSpec BuildArmorEnchantEffect(int pick, CraftMaterialTier tier)
+        {
+            int tierBase = tier switch { CraftMaterialTier.Tier1 => 4, CraftMaterialTier.Tier2 => 8, _ => 12 };
+            return pick switch
+            {
+                0 => new EffectSpec(EffectType.StaggerCapacityModPercent, false, default, tierBase * 2, 0, 1),
+                1 => new EffectSpec(EffectType.BlockReductionMod, false, default, tierBase, 0, 1),
+                2 => new EffectSpec(EffectType.EvasionModPercent, false, default, tierBase, 0, 1),
+                _ => new EffectSpec(EffectType.MoveSpeedModPercent, false, default, tierBase, 0, 1),
+            };
+        }
+
+        private static (Element Second, Element Third) PickTwoOtherElements(Element primary, ref Pcg32 rng)
+        {
+            int secondIdx = (int)rng.NextUInt(9);
+            if (secondIdx >= (int)primary) secondIdx++;
+            int thirdIdx = (int)rng.NextUInt(8);
+            int a = Math.Min((int)primary, secondIdx);
+            int b = Math.Max((int)primary, secondIdx);
+            if (thirdIdx >= a) thirdIdx++;
+            if (thirdIdx >= b) thirdIdx++;
+            return ((Element)secondIdx, (Element)thirdIdx);
+        }
+
+        private static bool SameUnorderedPair(Element a1, Element b1, Element a2, Element b2) =>
+            (a1 == a2 && b1 == b2) || (a1 == b2 && b1 == a2);
+
+        /// <summary>
+        /// Atomically consumes one matching enchant medium from <paramref name="stock"/> and opens a 3-choice
+        /// <see cref="EnchantOffer"/> for slot <paramref name="slotIndex"/> on (<paramref name="owner"/>, <paramref name="slot"/>).
+        /// </summary>
+        /// <remarks>
+        /// REQ: docs/design/crafting.md#製造擴充 (GD-05).
+        /// Pre: loadout, stock, catalog, utilities non-null; owner &gt;= 0; EquipmentSlots.IsValid(slot); slotIndex &gt;= 0; primaryElement defined.
+        /// Post: true iff skill qualified, slotIndex valid, and 1 medium consumed; false sets offer = default and leaves stock and loadout unchanged.
+        /// Side effects: consumes 1 enchant medium from stock on true; does not mutate loadout.
+        /// </remarks>
+        public static bool TryBeginEnchantChoices(EquipmentLoadout loadout, int owner, string slot, int slotIndex,
+            CraftInventory stock, CraftCatalog catalog, IReadOnlyCollection<FieldUtility> utilities,
+            ulong seed, Element primaryElement, out EnchantOffer offer)
+        {
+            Contract.Requires(loadout != null && stock != null && catalog != null && utilities != null, "valid arguments required");
+            Contract.Requires(owner >= 0 && EquipmentSlots.IsValid(slot) && slotIndex >= 0, "valid owner, slot and slotIndex required");
+            Contract.Requires(Enum.IsDefined(typeof(Element), primaryElement), "invalid primaryElement");
+
+            offer = default;
+            if (!SatisfiesSkill(utilities, FieldUtility.CraftEnchantLight)) return false;
+            if (!loadout.TryGetEntry(owner, slot, out EquippedItem entry)) return false;
+            if (!catalog.TryGetItem(entry.Item, out CraftItem item) || item.Equipment == null) return false;
+            EquipmentSpec spec = item.Equipment;
+            int maxSlots = EnchantSlotCountFor(spec.Kind);
+            if (slotIndex >= maxSlots) return false;
+
+            (string primaryMedium, string fallbackMedium) = EnchantMediumIdsFor(spec.Kind, item.Tier);
+            string mediumToConsume = stock.Count(primaryMedium) > 0
+                ? primaryMedium
+                : (fallbackMedium != null && stock.Count(fallbackMedium) > 0 ? fallbackMedium : null);
+            if (mediumToConsume == null) return false;
+
+            EnchantCandidate[] candidates = RollEnchantChoices(seed, spec, item.Tier, slotIndex, primaryElement);
+            bool hasExisting = false;
+            EnchantCandidate existing = default;
+            if (entry.Enchants != null)
+            {
+                for (int i = 0; i < entry.Enchants.Count; i++)
+                {
+                    if (entry.Enchants[i].SlotIndex != slotIndex) continue;
+                    hasExisting = true;
+                    existing = new EnchantCandidate(entry.Enchants[i].Effects, entry.Enchants[i].FloorElement);
+                    break;
+                }
+            }
+
+            if (!stock.TryExchange(new[] { new CraftStack(mediumToConsume, 1) }, Array.Empty<CraftStack>()))
+                return false;
+
+            offer = new EnchantOffer(owner, slot, slotIndex, candidates, hasExisting, existing);
+            return true;
+        }
+
+        /// <summary>Resolves a pending <see cref="EnchantOffer"/> by applying one candidate or keeping the original affix.</summary>
+        /// <remarks>
+        /// REQ: docs/design/crafting.md#製造擴充 (GD-05).
+        /// Pre: loadout != null; offer.Candidates != null &amp;&amp; offer.Candidates.Count &gt; 0;
+        ///      KeepOriginalChoice &lt;= choiceIndex &lt; offer.Candidates.Count.
+        /// Post: choiceIndex == KeepOriginalChoice returns true without mutating loadout; otherwise overwrites only offer.EnchantSlotIndex.
+        /// Side effects: mutates loadout when applying a candidate.
+        /// </remarks>
+        public static bool TryCommitEnchantChoice(EquipmentLoadout loadout, in EnchantOffer offer, int choiceIndex)
+        {
+            Contract.Requires(loadout != null, "loadout required");
+            Contract.Requires(offer.Candidates != null && offer.Candidates.Count > 0, "offer must have candidates");
+            Contract.Requires(choiceIndex >= KeepOriginalChoice && choiceIndex < offer.Candidates.Count, "choiceIndex out of range");
+
+            if (choiceIndex == KeepOriginalChoice)
+            {
+                return true;
+            }
+
+            EnchantCandidate chosen = offer.Candidates[choiceIndex];
+            return loadout.TryEnchantSlot(offer.Owner, offer.EquipmentSlot, offer.EnchantSlotIndex,
+                chosen.Effects, chosen.FloorElement);
         }
 
         /// <summary>

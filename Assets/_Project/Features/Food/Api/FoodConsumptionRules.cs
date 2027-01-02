@@ -76,7 +76,8 @@ namespace Cosmimera.Food
             ActiveFoodBuffs activeBuffs,
             long nowMs,
             out ConsumeOutcome outcome,
-            CookingQuality quality = CookingQuality.Normal)
+            CookingQuality quality = CookingQuality.Normal,
+            bool freshlyCookedInField = false)
         {
             Contract.Requires(!string.IsNullOrEmpty(foodId), "foodId must be non-empty");
             Contract.Requires(catalog != null, "catalog must not be null");
@@ -112,7 +113,7 @@ namespace Cosmimera.Food
             int playerHealed = 0;
             if (hasPlayerTarget && eff.PlayerHealPercent > 0)
             {
-                int scaledPlayerHeal = CookingRules.ScaleHealPercent(eff.PlayerHealPercent, quality);
+                int scaledPlayerHeal = CookingRules.ScaleHealPercent(eff.PlayerHealPercent, quality, freshlyCookedInField);
                 playerHealed = player.HealPercent(scaledPlayerHeal, nowMs);
             }
 
@@ -121,7 +122,7 @@ namespace Cosmimera.Food
             int cleansed = 0;
             int buffsApplied = 0;
 
-            int scaledCreatureHeal = CookingRules.ScaleHealPercent(eff.CreatureHealPercent, quality);
+            int scaledCreatureHeal = CookingRules.ScaleHealPercent(eff.CreatureHealPercent, quality, freshlyCookedInField);
             int scaledDuration = CookingRules.ScaleDurationMs(eff.DurationMs, quality);
 
             if (creatures != null)

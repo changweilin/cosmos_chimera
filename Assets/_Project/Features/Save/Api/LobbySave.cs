@@ -7,6 +7,7 @@ using Cosmimera.Core;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Creatures;
 using Cosmimera.Crafting;
+using Cosmimera.Food;
 using Cosmimera.GameData;
 using UnityEngine;
 
@@ -101,6 +102,9 @@ namespace Cosmimera.Save
     /// <c>follower_custom_equipment</c>); formats 1–27 load with <see cref="CharacterFollowerConfig.Empty"/>.
     /// Version 29 (crafting.md#製造擴充, D0-U4): equipment entries add independent <c>enchants</c> slots
     /// (legacy <c>durability</c>/<c>max_durability</c> fields are normalized to full on load; GD-01 removed durability wear).
+    /// Version 30 (cuisine.md, GD-05): root <c>food_pantry</c> (persistent ingredients &amp; processed goods) and
+    /// <c>bento_box</c> (persistent prepared food servings, capped at <see cref="FoodPantryRules.MaxBentoCarryCount"/>);
+    /// formats 1–29 load with empty pantry and bento box.
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// Post: maintains type invariants across operations as documented per member.
     /// </remarks>
@@ -108,7 +112,7 @@ namespace Cosmimera.Save
     {
         /// <summary>Current save format version.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int FormatVersion = 29;
+        public const int FormatVersion = 30;
 
         /// <summary>Maximum number of cosmetic favorite presets.</summary>
         /// <remarks>Pre: none. Post: constant 8. Side effects: none.</remarks>
@@ -248,6 +252,8 @@ namespace Cosmimera.Save
         private int _nextInstanceId = 1;
         private readonly MaterialInventory _materials = new MaterialInventory();
         private readonly CraftInventory _craftStock = new CraftInventory();
+        private readonly Dictionary<string, int> _foodPantry = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly Dictionary<string, int> _bentoBox = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly EquipmentLoadout _equipment = new EquipmentLoadout();
         private readonly Dictionary<string, int> _trainerBattles = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly HashSet<string> _completedTrials = new HashSet<string>(StringComparer.Ordinal);
@@ -729,9 +735,124 @@ namespace Cosmimera.Save
             return _completedTrials.Add(terrainId);
         }
 
-        /// <summary>Persistent gathering and crafting inventory, separate from evolution materials and run-only food.</summary>
+        /// <summary>Persistent gathering and crafting inventory, separate from evolution materials and food.</summary>
         /// <remarks>Pre: main thread. Post: same inventory for this save's lifetime. Side effects: mutating it changes this save.</remarks>
         public CraftInventory CraftStock => _craftStock;
+
+        /// <summary>Returns an immutable snapshot of persistent ingredients &amp; processed goods sorted by id.</summary>
+        /// <remarks>REQ: docs/design/cuisine.md (GD-05). Pre: none. Post: sorted read-only list. Side effects: allocates result list.</remarks>
+        public IReadOnlyList<FoodStack> FoodPantrySnapshot() => SnapshotFoodMap(_foodPantry);
+
+        /// <summary>Returns the stored count of <paramref name="ingredientId"/> in the persistent pantry.</summary>
+        /// <remarks>Pre: ingredientId != null. Post: &gt;= 0. Side effects: none.</remarks>
+        public int FoodPantryCount(string ingredientId)
+        {
+            Contract.Requires(ingredientId != null, "ingredientId must not be null");
+            return _foodPantry.TryGetValue(ingredientId, out int qty) ? qty : 0;
+        }
+
+        /// <summary>Atomically replaces the persistent food pantry.</summary>
+        /// <remarks>Pre: stacks != null; unique valid snake_case ids; qty &gt;= 1. Post: pantry matches stacks. Side effects: mutates pantry after validation.</remarks>
+        public void ReplaceFoodPantry(IReadOnlyList<FoodStack> stacks)
+        {
+            Contract.Requires(stacks != null, "stacks must not be null");
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                FoodStack s = stacks[i];
+                Contract.Requires(CraftInventory.ValidId(s.Id) && s.Quantity >= 1 && seen.Add(s.Id), "invalid or duplicate pantry stack");
+            }
+            _foodPantry.Clear();
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                _foodPantry[stacks[i].Id] = stacks[i].Quantity;
+            }
+        }
+
+        /// <summary>Returns an immutable snapshot of the persistent departure bento box sorted by id.</summary>
+        /// <remarks>REQ: docs/design/cuisine.md (GD-05). Pre: none. Post: sorted read-only list, total &lt;= MaxBentoCarryCount. Side effects: allocates result list.</remarks>
+        public IReadOnlyList<FoodStack> BentoBoxSnapshot() => SnapshotFoodMap(_bentoBox);
+
+        /// <summary>Returns the total number of servings currently packed in the departure bento box.</summary>
+        /// <remarks>Pre: none. Post: 0..MaxBentoCarryCount. Side effects: none.</remarks>
+        public int BentoBoxTotalCount()
+        {
+            int sum = 0;
+            foreach (int qty in _bentoBox.Values) sum += qty;
+            return sum;
+        }
+
+        /// <summary>Returns the stored count of <paramref name="foodId"/> in the departure bento box.</summary>
+        /// <remarks>Pre: foodId != null. Post: &gt;= 0. Side effects: none.</remarks>
+        public int BentoBoxCount(string foodId)
+        {
+            Contract.Requires(foodId != null, "foodId must not be null");
+            return _bentoBox.TryGetValue(foodId, out int qty) ? qty : 0;
+        }
+
+        /// <summary>Atomically replaces the departure bento box, enforcing <see cref="FoodPantryRules.MaxBentoCarryCount"/>.</summary>
+        /// <remarks>Pre: stacks != null; unique valid snake_case ids; qty &gt;= 1; total &lt;= MaxBentoCarryCount. Post: bento box matches stacks. Side effects: mutates bento box after validation.</remarks>
+        public void ReplaceBentoBox(IReadOnlyList<FoodStack> stacks)
+        {
+            Contract.Requires(stacks != null, "stacks must not be null");
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            long total = 0;
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                FoodStack s = stacks[i];
+                Contract.Requires(CraftInventory.ValidId(s.Id) && s.Quantity >= 1 && seen.Add(s.Id), "invalid or duplicate bento stack");
+                total += s.Quantity;
+                Contract.Requires(total <= FoodPantryRules.MaxBentoCarryCount, "bento box exceeds max carry cap");
+            }
+            _bentoBox.Clear();
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                _bentoBox[stacks[i].Id] = stacks[i].Quantity;
+            }
+        }
+
+        /// <summary>Adds <paramref name="quantity"/> servings of <paramref name="foodId"/> to the bento box if within cap.</summary>
+        /// <remarks>Pre: valid snake_case foodId; quantity &gt;= 1. Post: returns true and adds iff total + quantity &lt;= MaxBentoCarryCount; false leaves bento unchanged. Side effects: mutates bento on true.</remarks>
+        public bool TryAddToBentoBox(string foodId, int quantity = 1)
+        {
+            Contract.Requires(CraftInventory.ValidId(foodId), "foodId must be a valid snake_case id");
+            Contract.Requires(quantity >= 1, "quantity must be >= 1");
+            if ((long)BentoBoxTotalCount() + quantity > FoodPantryRules.MaxBentoCarryCount)
+            {
+                return false;
+            }
+            _bentoBox[foodId] = BentoBoxCount(foodId) + quantity;
+            return true;
+        }
+
+        /// <summary>Removes <paramref name="quantity"/> servings of <paramref name="foodId"/> from the bento box if held.</summary>
+        /// <remarks>Pre: valid snake_case foodId; quantity &gt;= 1. Post: returns true and removes iff count &gt;= quantity; false leaves bento unchanged. Side effects: mutates bento on true.</remarks>
+        public bool TryRemoveFromBentoBox(string foodId, int quantity = 1)
+        {
+            Contract.Requires(CraftInventory.ValidId(foodId), "foodId must be a valid snake_case id");
+            Contract.Requires(quantity >= 1, "quantity must be >= 1");
+            int held = BentoBoxCount(foodId);
+            if (held < quantity)
+            {
+                return false;
+            }
+            int remaining = held - quantity;
+            if (remaining == 0) _bentoBox.Remove(foodId);
+            else _bentoBox[foodId] = remaining;
+            return true;
+        }
+
+        private static IReadOnlyList<FoodStack> SnapshotFoodMap(Dictionary<string, int> map)
+        {
+            if (map.Count == 0) return Array.Empty<FoodStack>();
+            var list = new List<FoodStack>(map.Count);
+            foreach (KeyValuePair<string, int> kv in map)
+            {
+                list.Add(new FoodStack(kv.Key, kv.Value));
+            }
+            list.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+            return list.AsReadOnly();
+        }
 
         /// <summary>Player and owned-creature equipment; item copies are reserved outside CraftStock.</summary>
         /// <remarks>Pre: main thread; callers validate owner ids against Owned. Post: same instance. Side effects: mutations change this save.</remarks>
@@ -1703,6 +1824,8 @@ namespace Cosmimera.Save
                 c._materials.Add(m.Key, m.Qty);
             }
             c._craftStock.CopyFrom(_craftStock);
+            foreach (KeyValuePair<string, int> kv in _foodPantry) c._foodPantry[kv.Key] = kv.Value;
+            foreach (KeyValuePair<string, int> kv in _bentoBox) c._bentoBox[kv.Key] = kv.Value;
             c._equipment.Restore(_equipment.Snapshot());
             c.Codex.Restore(Codex.Snapshot());
             foreach (KeyValuePair<string, int> kv in _trainerBattles)
@@ -2133,6 +2256,18 @@ namespace Cosmimera.Save
                     for (int k = 0; k < looks.Count; k++) cd.looks[k] = ToDto(looks[k]);
                 }
                 dto.craft_stock[i] = cd;
+            }
+            IReadOnlyList<FoodStack> pantry = FoodPantrySnapshot();
+            dto.food_pantry = new FoodStackDto[pantry.Count];
+            for (int i = 0; i < pantry.Count; i++)
+            {
+                dto.food_pantry[i] = new FoodStackDto { id = pantry[i].Id, qty = pantry[i].Quantity };
+            }
+            IReadOnlyList<FoodStack> bento = BentoBoxSnapshot();
+            dto.bento_box = new FoodStackDto[bento.Count];
+            for (int i = 0; i < bento.Count; i++)
+            {
+                dto.bento_box[i] = new FoodStackDto { id = bento[i].Id, qty = bento[i].Quantity };
             }
             dto.last_planet = new OriginDto { planet = LastPlanet.PlanetTypeId, seed = unchecked((long)LastPlanet.PlanetSeed) };
             IReadOnlyList<EquippedItem> equipment = _equipment.Snapshot();
@@ -2828,6 +2963,32 @@ namespace Cosmimera.Save
                     dto.follower_character_id, fMode, fCreatureId, fGear);
             }
 
+            if (dto.version >= 30)
+            {
+                var pantryList = new List<FoodStack>();
+                var seenPantry = new HashSet<string>(StringComparer.Ordinal);
+                foreach (FoodStackDto fs in dto.food_pantry ?? Array.Empty<FoodStackDto>())
+                {
+                    Check(fs != null && CraftInventory.ValidId(fs.id) && fs.qty >= 1 && seenPantry.Add(fs.id),
+                        "invalid food_pantry entry");
+                    pantryList.Add(new FoodStack(fs.id, fs.qty));
+                }
+                save.ReplaceFoodPantry(pantryList);
+
+                var bentoList = new List<FoodStack>();
+                var seenBento = new HashSet<string>(StringComparer.Ordinal);
+                long bentoTotal = 0;
+                foreach (FoodStackDto fs in dto.bento_box ?? Array.Empty<FoodStackDto>())
+                {
+                    Check(fs != null && CraftInventory.ValidId(fs.id) && fs.qty >= 1 && seenBento.Add(fs.id),
+                        "invalid bento_box entry");
+                    bentoTotal += fs.qty;
+                    Check(bentoTotal <= FoodPantryRules.MaxBentoCarryCount, "bento_box exceeds max carry cap");
+                    bentoList.Add(new FoodStack(fs.id, fs.qty));
+                }
+                save.ReplaceBentoBox(bentoList);
+            }
+
             foreach (OwnedCreature creature in save.Owned) save.Codex.Record(CodexEvent.Capture, creature.SpeciesId);
             return save;
         }
@@ -3094,6 +3255,8 @@ namespace Cosmimera.Save
             public PartnerDto[] partners;
             public EggDto[] eggs;
             public CraftDto[] craft_stock;
+            public FoodStackDto[] food_pantry;
+            public FoodStackDto[] bento_box;
             public EquipmentDto[] equipment;
             public CodexDto[] codex;
             public PresetDto[] presets;
@@ -3384,6 +3547,12 @@ namespace Cosmimera.Save
             // Element + 1 so JsonUtility's default 0 reads as "null" rather than Metal.
             public int floor_element;
             public CreatureAffixEffectDto[] effects;
+        }
+
+        [Serializable] private sealed class FoodStackDto
+        {
+            public string id;
+            public int qty;
         }
 
         [Serializable] private sealed class CraftDto

@@ -48,6 +48,8 @@ namespace Cosmimera.Crafting.Tests.EditMode
 
             int gold = 50;
             int sellPrice = ShopAndRepairRules.MaterialSellPrice(CraftMaterialTier.Tier1, false);
+            Assert.That(ShopAndRepairRules.MaterialSellPrice(CraftMaterialTier.Tier1, true),
+                Is.EqualTo(sellPrice * CraftingExpansionRules.ProcessingInputRatio));
             Assert.That(ShopAndRepairRules.TrySellMaterial(stock, "copper_ore", 10, sellPrice, gold, out gold), Is.True);
             Assert.That(stock.Count("copper_ore"), Is.EqualTo(0));
             Assert.That(gold, Is.EqualTo(50 + 10 * sellPrice));

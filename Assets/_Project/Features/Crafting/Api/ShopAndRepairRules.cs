@@ -46,7 +46,7 @@ namespace Cosmimera.Crafting
                 CraftMaterialTier.Tier3 => 80,
                 _ => 5,
             };
-            return isProcessed ? baseRaw * 10 : baseRaw;
+            return isProcessed ? baseRaw * CraftingExpansionRules.ProcessingInputRatio : baseRaw;
         }
 
         /// <summary>Computes gold earned from defeating a trainer battle with <paramref name="opponentCount"/> creatures.</summary>

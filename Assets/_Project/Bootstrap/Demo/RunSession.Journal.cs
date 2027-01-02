@@ -44,7 +44,8 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly TrapManager _traps = new TrapManager();
         private readonly List<GatheredStack> _gathered = new List<GatheredStack>();
         private readonly List<Combatant> _foodTargets = new List<Combatant>(6);
-        private readonly Dictionary<string, Queue<CookingQuality>> _foodQualities = new Dictionary<string, Queue<CookingQuality>>();
+        private readonly Dictionary<string, Queue<(CookingQuality Quality, bool FreshField)>> _foodQualities =
+            new Dictionary<string, Queue<(CookingQuality Quality, bool FreshField)>>();
         private readonly HashSet<FieldUtility> _utilities = new HashSet<FieldUtility>();
         private readonly HashSet<FieldUtility> _enhancedUtilities = new HashSet<FieldUtility>();
         private readonly HashSet<FieldUtility> _lockedUtilities = new HashSet<FieldUtility>();
@@ -262,6 +263,26 @@ namespace Cosmimera.Bootstrap.Demo
                 : new InputHints(_actions.FindActionMap("Player", true), _runInput, _combatInput, _menuInput, _globalInput);
             if (isActiveAndEnabled) _globalInput.Enable();
             _foodCatalog = FoodCatalog.CreateDefault();
+            if (_setup.FoodPantry != null)
+            {
+                for (int i = 0; i < _setup.FoodPantry.Count; i++)
+                {
+                    FoodStack s = _setup.FoodPantry[i];
+                    _foodInventory.AddIngredient(s.Id, s.Quantity);
+                }
+            }
+            if (_setup.BentoBox != null)
+            {
+                for (int i = 0; i < _setup.BentoBox.Count; i++)
+                {
+                    FoodStack s = _setup.BentoBox[i];
+                    if (!_foodCatalog.TryGetFood(s.Id, out _) && PotCookingRules.TryParseFreeDish(s.Id, out FoodItemSpec parsed))
+                    {
+                        _foodCatalog.RegisterFood(parsed);
+                    }
+                    _foodInventory.AddFood(s.Id, s.Quantity);
+                }
+            }
             _foodRng = new Pcg32(_setup.Seed, 'F');
             foreach (CreatureDef creature in _setup.Party)
             {
@@ -692,6 +713,8 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     LobbySave candidate = _setup.Services.Save.Clone();
                     candidate.CraftStock.CopyFrom(_craftInventory);
+                    candidate.ReplaceFoodPantry(_foodInventory.SnapshotIngredients());
+                    candidate.ReplaceBentoBox(FoodPantryRules.TrimToBentoCap(_foodInventory.SnapshotFoods(), _foodCatalog));
                     bool ok = _setup.Services.CommitSave(candidate, out string err) &&
                               TryEmitCheckpoint(SaveCheckpointKind.OverworldAuto);
                     ui.Message = ok ? "進度已儲存至主世界！" : (string.IsNullOrEmpty(err) ? "存檔失敗" : err);
@@ -753,6 +776,7 @@ namespace Cosmimera.Bootstrap.Demo
                 ui.BeginVisualCard(mThumb, _copy.Material(stack.Key) + " ×" + stack.Qty);
                 ui.EndCard();
             }
+            ui.Label($"成品便當：{_foodInventory.TotalFoodCount()}/{FoodPantryRules.MaxBentoCarryCount} 份（跨場保留上限 {FoodPantryRules.MaxBentoCarryCount} 份；野外現做享品質與 +{FoodPantryRules.FieldFreshHealBonusPercent}% 回復加成）");
             bool anyFood = false;
             foreach (IngredientSpec ingredient in _foodCatalog.Ingredients)
             {
@@ -843,12 +867,14 @@ namespace Cosmimera.Bootstrap.Demo
                 return false;
             }
 
-            _foodQualities.TryGetValue(food.Id, out Queue<CookingQuality> qualities);
-            CookingQuality quality = qualities != null && qualities.Count > 0 ? qualities.Peek() : CookingQuality.Normal;
+            _foodQualities.TryGetValue(food.Id, out Queue<(CookingQuality Quality, bool FreshField)> qualities);
+            (CookingQuality quality, bool freshField) = qualities != null && qualities.Count > 0
+                ? qualities.Peek()
+                : (CookingQuality.Normal, false);
             var before = new HashSet<int>();
             foreach (int id in _partyUnits) if (_encounter.Units[id].Combatant.IsFainted) before.Add(id);
             reason = FoodConsumptionRules.TryEatFood(food.Id, _foodCatalog, _foodInventory,
-                player, _foodTargets, _foodBuffs, _nowMs, out outcome, quality);
+                player, _foodTargets, _foodBuffs, _nowMs, out outcome, quality, freshField);
             if (reason != ConsumeRefusalReason.None)
             {
                 return false;
@@ -1310,7 +1336,8 @@ namespace Cosmimera.Bootstrap.Demo
                     reason = CookingRules.TryCook(recipe, _foodCatalog, _foodInventory, cooking, out CookOutcome outcome);
                     if (reason == CookRefusalReason.None)
                     {
-                        EnqueueQuality(outcome.Food.Id, outcome.QuantityProduced, outcome.Quality);
+                        EnqueueQuality(outcome.Food.Id, outcome.QuantityProduced, outcome.Quality,
+                            cooking.Station == CookingStationKind.Field);
                         ui.Message = _copy.Ui(outcome.Food.Id) + " ×" + outcome.QuantityProduced + " · " + _copy.Ui("quality." + outcome.Quality);
                     }
                     else ui.Message = _copy.Ui("cook." + reason);
@@ -1323,11 +1350,14 @@ namespace Cosmimera.Bootstrap.Demo
             .Replace("{method}", _copy.Ui("dish.method." + recipe.Method))
             .Replace("{category}", _copy.Ui("ingredient.category." + CookingRules.RecipeHintCategory(recipe, _foodCatalog)));
 
-        private void EnqueueQuality(string foodId, int quantity, CookingQuality quality)
+        private void EnqueueQuality(string foodId, int quantity, CookingQuality quality, bool freshField)
         {
-            if (!_foodQualities.TryGetValue(foodId, out Queue<CookingQuality> qualities))
-            { qualities = new Queue<CookingQuality>(); _foodQualities.Add(foodId, qualities); }
-            for (int i = 0; i < quantity; i++) qualities.Enqueue(quality);
+            if (!_foodQualities.TryGetValue(foodId, out Queue<(CookingQuality Quality, bool FreshField)> qualities))
+            {
+                qualities = new Queue<(CookingQuality Quality, bool FreshField)>();
+                _foodQualities.Add(foodId, qualities);
+            }
+            for (int i = 0; i < quantity; i++) qualities.Enqueue((quality, freshField));
         }
 
         // REQ: docs/design/cuisine.md#1 — a discovered inhabited settlement doubles as a kitchen that unlocks every method and process.
@@ -1411,7 +1441,8 @@ namespace Cosmimera.Bootstrap.Demo
             PotResolution cooked = PotCookingRules.TryCook(_potMethod, _pot, _foodCatalog, _foodInventory, cooking);
             if (cooked.Refusal == CookRefusalReason.None)
             {
-                EnqueueQuality(cooked.Food.Id, cooked.Quantity, cooked.Quality);
+                EnqueueQuality(cooked.Food.Id, cooked.Quantity, cooked.Quality,
+                    cooking.Station == CookingStationKind.Field);
                 _pot.Clear();
                 ui.Message = FoodName(cooked.Food) + " ×" + cooked.Quantity + " · " + _copy.Ui("quality." + cooked.Quality);
                 // Only a free-form pot can discover a recipe: the recipe list shows undiscovered ones as hints without buttons.

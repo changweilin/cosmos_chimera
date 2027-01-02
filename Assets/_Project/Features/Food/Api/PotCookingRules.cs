@@ -492,6 +492,119 @@ namespace Cosmimera.Food
             return sb.ToString();
         }
 
+        /// <summary>Parses a generated free-form dish id back into its <see cref="FoodItemSpec"/> (for persistent bento reload).</summary>
+        /// <remarks>
+        /// REQ: docs/design/cuisine.md#4 (GD-05).
+        /// Pre: none.
+        /// Post: returns true and sets spec matching BuildFreeDish iff id follows food_free_* encoding; false sets spec = null.
+        /// Side effects: none.
+        /// </remarks>
+        public static bool TryParseFreeDish(string id, out FoodItemSpec spec)
+        {
+            spec = null;
+            if (string.IsNullOrEmpty(id) || !id.StartsWith("food_free_", StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            string rest = id.Substring("food_free_".Length);
+            if (!TryMatchSnakeEnum(rest, out CookingMethod method, out rest))
+            {
+                return false;
+            }
+            if (!rest.StartsWith("_", StringComparison.Ordinal)) return false;
+            rest = rest.Substring(1);
+
+            if (!TryMatchSnakeEnum(rest, out DishTheme theme, out rest))
+            {
+                return false;
+            }
+
+            FoodEffectFamily family = FoodEffectFamily.None;
+            Element element = Element.Metal;
+            int level = 0;
+            if (!rest.StartsWith("_h", StringComparison.Ordinal))
+            {
+                if (!rest.StartsWith("_", StringComparison.Ordinal)) return false;
+                rest = rest.Substring(1);
+                if (!TryMatchSnakeEnum(rest, out family, out rest) || family == FoodEffectFamily.None)
+                {
+                    return false;
+                }
+                if (family == FoodEffectFamily.Mastery || family == FoodEffectFamily.Resist)
+                {
+                    if (!rest.StartsWith("_", StringComparison.Ordinal)) return false;
+                    rest = rest.Substring(1);
+                    if (!TryMatchSnakeEnum(rest, out element, out rest)) return false;
+                }
+                if (!rest.StartsWith("_lv", StringComparison.Ordinal)) return false;
+                rest = rest.Substring(3);
+                if (!TryReadLeadingInt(rest, out level, out rest) || level < 1 || level > 3) return false;
+            }
+
+            if (!rest.StartsWith("_h", StringComparison.Ordinal)) return false;
+            rest = rest.Substring(2);
+            if (!TryReadLeadingInt(rest, out int heal, out rest) || heal < 0 || heal > 100) return false;
+
+            if (!rest.StartsWith("_d", StringComparison.Ordinal)) return false;
+            rest = rest.Substring(2);
+            if (!TryReadLeadingInt(rest, out int durationMs, out rest) || durationMs < 0 || durationMs > EffectBook.MaxDurationMs) return false;
+
+            bool cleanse = false;
+            if (rest == "_c")
+            {
+                cleanse = true;
+            }
+            else if (rest.Length != 0)
+            {
+                return false;
+            }
+
+            if (family != FoodEffectFamily.None && family != FoodEffectFamily.Revive && durationMs == 0)
+            {
+                return false;
+            }
+
+            FoodEffectSpec effect = BuildEffect(family, element, level, heal, durationMs, cleanse);
+            var descriptor = new FreeDishDescriptor(method, theme, family, element, level);
+            spec = new FoodItemSpec(id, method, FoodTarget.PlayerAndParty, element, Math.Max(1, level), effect, descriptor);
+            return true;
+        }
+
+        private static bool TryMatchSnakeEnum<T>(string input, out T matched, out string remainder) where T : struct, Enum
+        {
+            matched = default;
+            remainder = input;
+            int bestLen = -1;
+            foreach (T value in Enum.GetValues(typeof(T)))
+            {
+                string snake = Snake(value.ToString());
+                if (snake.Length <= bestLen || !input.StartsWith(snake, StringComparison.Ordinal)) continue;
+                if (input.Length > snake.Length && input[snake.Length] != '_') continue;
+                bestLen = snake.Length;
+                matched = value;
+            }
+            if (bestLen < 0) return false;
+            remainder = input.Substring(bestLen);
+            return true;
+        }
+
+        private static bool TryReadLeadingInt(string input, out int value, out string remainder)
+        {
+            value = 0;
+            remainder = input;
+            int len = 0;
+            while (len < input.Length && input[len] >= '0' && input[len] <= '9') len++;
+            if (len == 0) return false;
+            if (!int.TryParse(input.Substring(0, len), System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture, out value))
+            {
+                return false;
+            }
+            remainder = input.Substring(len);
+            return true;
+        }
+
         private static string Snake(string pascal)
         {
             var sb = new StringBuilder(pascal.Length + 4);

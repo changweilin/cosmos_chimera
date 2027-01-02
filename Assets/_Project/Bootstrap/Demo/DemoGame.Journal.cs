@@ -55,6 +55,7 @@ namespace Cosmimera.Bootstrap.Demo
             _systemSettingsPanel?.Dispose();
             _paperdollPreview?.Dispose();
             _paperdollPreview = null;
+            _pendingEnchantOffer = null;
             _journal?.Dispose();
             _journal = null;
             if (_screen == Screen.Results)
@@ -120,6 +121,7 @@ namespace Cosmimera.Bootstrap.Demo
                 case AdventurePanel.Page.Items:
                     ui.Heading(_copy.Ui("ui.journal.tab.Items"));
                     DrawMaterialsInMenu(ui);
+                    DrawFoodPantryAndBento(ui);
                     CraftJournal.DrawStock(ui, _copy, _save.CraftStock, CraftCatalog, LiveThumbnails);
                     DrawEquipment(ui);
                     ui.Label(_copy.Ui("ui.journal.run_items"));
@@ -152,6 +154,50 @@ namespace Cosmimera.Bootstrap.Demo
                 case AdventurePanel.Page.System:
                     DrawSystemMenuPage(ui);
                     break;
+            }
+        }
+
+        private void DrawFoodPantryAndBento(AdventurePanel ui)
+        {
+            IReadOnlyList<FoodStack> pantry = _save.FoodPantrySnapshot();
+            ui.Heading($"食材倉庫（常駐：{pantry.Count} 項）");
+            if (pantry.Count == 0)
+            {
+                ui.Label("· " + _copy.Ui("ui.journal.empty"));
+            }
+            else
+            {
+                for (int i = 0; i < pantry.Count; i++)
+                {
+                    ui.Label($"· {_copy.Ui(pantry[i].Id)} ×{pantry[i].Quantity}");
+                }
+            }
+
+            IReadOnlyList<FoodStack> bento = _save.BentoBoxSnapshot();
+            int total = _save.BentoBoxTotalCount();
+            ui.Heading($"出戰便當（{total}/{FoodPantryRules.MaxBentoCarryCount} 份）");
+            if (bento.Count == 0)
+            {
+                ui.Label("· " + _copy.Ui("ui.journal.empty"));
+                return;
+            }
+
+            for (int i = 0; i < bento.Count; i++)
+            {
+                FoodStack stack = bento[i];
+                ui.BeginRow();
+                ui.Label($"{_copy.Ui(stack.Id)} ×{stack.Quantity}");
+                if (ui.Button("取出 1 份"))
+                {
+                    LobbySave candidate = _save.Clone();
+                    if (candidate.TryRemoveFromBentoBox(stack.Id, 1))
+                    {
+                        CommitLobby(candidate);
+                    }
+                    ui.EndRow();
+                    GUIUtility.ExitGUI();
+                }
+                ui.EndRow();
             }
         }
 

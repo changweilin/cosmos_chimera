@@ -7,6 +7,7 @@ using Cosmimera.Core.Contracts;
 using Cosmimera.Core.Random;
 using Cosmimera.Creatures;
 using Cosmimera.Crafting;
+using Cosmimera.Food;
 using Cosmimera.GameData;
 using Cosmimera.Lobby;
 using Cosmimera.Save;
@@ -281,6 +282,29 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 Contract.Requires(CraftInventory.ValidId(recipeId), "discovered recipe ids must be valid snake_case");
             }
+            if (outcome.FoodPantry != null)
+            {
+                var seenPantry = new HashSet<string>(StringComparer.Ordinal);
+                for (int i = 0; i < outcome.FoodPantry.Count; i++)
+                {
+                    FoodStack s = outcome.FoodPantry[i];
+                    Contract.Requires(CraftInventory.ValidId(s.Id) && s.Quantity >= 1 && seenPantry.Add(s.Id),
+                        "FoodPantry entries must have unique valid ids and qty >= 1");
+                }
+            }
+            if (outcome.BentoBox != null)
+            {
+                var seenBento = new HashSet<string>(StringComparer.Ordinal);
+                long bentoTotal = 0;
+                for (int i = 0; i < outcome.BentoBox.Count; i++)
+                {
+                    FoodStack s = outcome.BentoBox[i];
+                    Contract.Requires(CraftInventory.ValidId(s.Id) && s.Quantity >= 1 && seenBento.Add(s.Id),
+                        "BentoBox entries must have unique valid ids and qty >= 1");
+                    bentoTotal += s.Quantity;
+                }
+                Contract.Requires(bentoTotal <= FoodPantryRules.MaxBentoCarryCount, "BentoBox exceeds max carry cap");
+            }
             Contract.Requires(outcome.GoldEarned >= 0, "GoldEarned must be non-negative");
             if (live.WouldOverflow(outcome.Materials, out overflow))
             {
@@ -396,6 +420,8 @@ namespace Cosmimera.Bootstrap.Demo
                 return CommitStatus.WriteFailed;
             }
             if (outcome.CraftStock != null && outcome.CraftLooks != null) candidate.CraftStock.RestoreLooks(outcome.CraftLooks);
+            if (outcome.FoodPantry != null) candidate.ReplaceFoodPantry(outcome.FoodPantry);
+            if (outcome.BentoBox != null) candidate.ReplaceBentoBox(outcome.BentoBox);
             if (outcome.Equipment != null) candidate.Equipment.Restore(outcome.Equipment);
             if (!TryWrite(candidate, path, out error))
             {

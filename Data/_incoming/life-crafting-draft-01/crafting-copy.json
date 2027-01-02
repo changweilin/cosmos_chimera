@@ -879,6 +879,36 @@
     "en": "Missing enchant skill or sigil/magic stone.",
     "ja": "付与スキルまたは印石／魔法石が不足しています。"
   },
+  "ui.craft.enchant_pick_title": {
+    "zh-TW": "選擇附魔詞綴（三選一）或保留原詞綴",
+    "en": "Choose 1 of 3 affixes or keep current",
+    "ja": "3つの候補から選択、または現状維持"
+  },
+  "ui.craft.enchant_current": {
+    "zh-TW": "目前詞綴：{affix}",
+    "en": "Current: {affix}",
+    "ja": "現在：{affix}"
+  },
+  "ui.craft.enchant_choice": {
+    "zh-TW": "套用選項 {n}",
+    "en": "Pick #{n}",
+    "ja": "候補 {n} を適用"
+  },
+  "ui.craft.enchant_keep": {
+    "zh-TW": "保留原詞綴",
+    "en": "Keep current affix",
+    "ja": "元の特性を維持"
+  },
+  "ui.craft.enchant_kept": {
+    "zh-TW": "已保留附魔槽 #{n} 原詞綴。",
+    "en": "Kept existing affix on slot #{n}.",
+    "ja": "枠 #{n} の元の特性を維持しました。"
+  },
+  "ui.craft.enchant_empty": {
+    "zh-TW": "無",
+    "en": "None",
+    "ja": "なし"
+  },
   "ui.craft.fashion_title": {
     "zh-TW": "時裝與染色（純外觀）",
     "en": "Fashion & Dye (Cosmetic)",

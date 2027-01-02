@@ -1,6 +1,6 @@
 # 料理系統：原料 → 加工品 → 料理（Cuisine）
 
-參考《曠野之息》的「自由投料、食材決定效果、同類疊加、異類抵銷」，接上本作的生活技路線與屬性。生活技的持有、器皿生效規則見 [field-utilities.md](field-utilities.md)；採集節點規則見 [crafting.md](crafting.md#採集與技能來源)。食材、加工品與料理都屬 `Food` 背包，**僅本場有效**。
+參考《曠野之息》的「自由投料、食材決定效果、同類疊加、異類抵銷」，接上本作的生活技路線與屬性。生活技的持有、器皿生效規則見 [field-utilities.md](field-utilities.md)；採集節點規則見 [crafting.md](crafting.md#採集與技能來源)。**食材與加工品常駐保存於倉庫（`LobbySave` v30 `food_pantry`）；成品料理跨場可保留／攜帶上限為 6 份出戰便當（`bento_box`，結算依非失敗／高星等優先保留）。野外現做料理於本場內額外保留烹飪品質加成與 +10% 回復量（`FoodPantryRules.FieldFreshHealBonusPercent`）。**
 
 > 規則層：`Food`（`CookingRules`／`FoodDefinitions`）。數值均為**暫定**，實作時收斂至 `Data/balance.json#food` 與 `Data/food/**`。
 

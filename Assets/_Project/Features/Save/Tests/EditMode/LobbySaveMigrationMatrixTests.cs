@@ -93,6 +93,7 @@ namespace Cosmimera.Save.Tests
         [TestCase(27)]
         [TestCase(28)]
         [TestCase(29)]
+        [TestCase(30)]
         public void Every_historical_format_version_1_to_29_migrates_and_round_trips_cleanly(int version)
         {
             string raw = BuildMinimalValidJson(version);

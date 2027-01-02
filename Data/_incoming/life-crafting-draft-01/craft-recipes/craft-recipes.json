@@ -825,7 +825,7 @@
     "costs": [
       {
         "item": "raw_silver_ore",
-        "quantity": 10
+        "quantity": 5
       },
       {
         "item": "raw_coal",
@@ -845,7 +845,7 @@
     "costs": [
       {
         "item": "raw_gold_ore",
-        "quantity": 10
+        "quantity": 5
       },
       {
         "item": "raw_coal",
@@ -865,7 +865,7 @@
     "costs": [
       {
         "item": "raw_down",
-        "quantity": 10
+        "quantity": 5
       }
     ],
     "gains": [
@@ -882,7 +882,7 @@
     "costs": [
       {
         "item": "raw_timber",
-        "quantity": 10
+        "quantity": 5
       }
     ],
     "gains": [
@@ -899,7 +899,7 @@
     "costs": [
       {
         "item": "raw_timber",
-        "quantity": 10
+        "quantity": 5
       },
       {
         "item": "raw_coal",
@@ -1191,7 +1191,7 @@
     "costs": [
       {
         "item": "craft_copper_ingot",
-        "quantity": 16
+        "quantity": 4
       },
       {
         "item": "craft_iron_ingot",
@@ -1211,12 +1211,8 @@
     "utility": "craft_tailor_wood",
     "costs": [
       {
-        "item": "craft_linen",
-        "quantity": 64
-      },
-      {
         "item": "craft_cotton_cloth",
-        "quantity": 16
+        "quantity": 6
       },
       {
         "item": "craft_silk",
@@ -1238,12 +1234,8 @@
     "utility": "craft_tailor_wood",
     "costs": [
       {
-        "item": "craft_linen",
-        "quantity": 64
-      },
-      {
         "item": "craft_cotton_cloth",
-        "quantity": 16
+        "quantity": 6
       },
       {
         "item": "craft_sunwool_cloth",
@@ -1284,12 +1276,8 @@
     "utility": "craft_smith_metal",
     "costs": [
       {
-        "item": "craft_copper_ingot",
-        "quantity": 64
-      },
-      {
         "item": "craft_iron_ingot",
-        "quantity": 16
+        "quantity": 6
       },
       {
         "item": "craft_mithril_ingot",
@@ -1328,12 +1316,8 @@
     "utility": "craft_smith_metal",
     "costs": [
       {
-        "item": "craft_copper_ingot",
-        "quantity": 64
-      },
-      {
         "item": "craft_iron_ingot",
-        "quantity": 16
+        "quantity": 6
       },
       {
         "item": "craft_adamant_ingot",
@@ -1353,12 +1337,8 @@
     "utility": "craft_tailor_wood",
     "costs": [
       {
-        "item": "craft_linen",
-        "quantity": 64
-      },
-      {
         "item": "craft_cotton_cloth",
-        "quantity": 16
+        "quantity": 6
       },
       {
         "item": "craft_silk",
@@ -1380,12 +1360,8 @@
     "utility": "craft_smith_metal",
     "costs": [
       {
-        "item": "craft_copper_ingot",
-        "quantity": 64
-      },
-      {
         "item": "craft_iron_ingot",
-        "quantity": 16
+        "quantity": 6
       },
       {
         "item": "craft_adamant_ingot",
@@ -1422,12 +1398,8 @@
     "utility": "craft_carpentry_wood",
     "costs": [
       {
-        "item": "craft_laminated_wood",
-        "quantity": 64
-      },
-      {
         "item": "craft_charred_hardwood",
-        "quantity": 16
+        "quantity": 6
       },
       {
         "item": "craft_mooncedar_wood",
@@ -1481,12 +1453,8 @@
     "utility": "craft_smith_metal",
     "costs": [
       {
-        "item": "craft_copper_ingot",
-        "quantity": 64
-      },
-      {
         "item": "craft_iron_ingot",
-        "quantity": 16
+        "quantity": 6
       },
       {
         "item": "craft_mithril_ingot",
@@ -1506,12 +1474,8 @@
     "utility": "craft_smith_metal",
     "costs": [
       {
-        "item": "craft_copper_ingot",
-        "quantity": 128
-      },
-      {
         "item": "craft_iron_ingot",
-        "quantity": 32
+        "quantity": 12
       },
       {
         "item": "craft_adamant_ingot",
@@ -1531,12 +1495,8 @@
     "utility": "craft_carpentry_wood",
     "costs": [
       {
-        "item": "craft_laminated_wood",
-        "quantity": 128
-      },
-      {
         "item": "craft_charred_hardwood",
-        "quantity": 32
+        "quantity": 12
       },
       {
         "item": "craft_mooncedar_wood",
@@ -1556,12 +1516,8 @@
     "utility": "craft_carpentry_wood",
     "costs": [
       {
-        "item": "craft_laminated_wood",
-        "quantity": 128
-      },
-      {
         "item": "craft_charred_hardwood",
-        "quantity": 32
+        "quantity": 12
       },
       {
         "item": "craft_sunwheel_wood",

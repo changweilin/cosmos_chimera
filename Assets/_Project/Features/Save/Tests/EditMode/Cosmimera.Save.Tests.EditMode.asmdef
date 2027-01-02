@@ -7,6 +7,7 @@
         "Cosmimera.Codex.Api",
         "Cosmimera.Creatures",
         "Cosmimera.Crafting",
+        "Cosmimera.Food",
         "Cosmimera.GameData",
         "Cosmimera.Save",
         "UnityEngine.TestRunner",
