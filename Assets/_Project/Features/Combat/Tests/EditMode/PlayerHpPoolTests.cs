@@ -384,13 +384,13 @@ namespace Cosmimera.Combat.Tests
             enc.AttachPlayer(vitals, 100, 100);
             enc.SetPlayerHpPool(new[] { u0.Id, u1.Id });
 
-            vitals.ApplyDamage(120, 10);
+            vitals.ApplyDamage(200, 10);
             u1.Combatant.ApplyDirectDamage(40, 10);
             int u1DamagedHp = u1.Combatant.Hp;
 
             int healed = vitals.Heal(15, 20);
             Assert.That(healed, Is.EqualTo(15));
-            Assert.That(u0.Combatant.Hp, Is.EqualTo(u0.Combatant.MaxHp - 105));
+            Assert.That(u0.Combatant.Hp, Is.EqualTo(u0.Combatant.MaxHp - 185));
             Assert.That(u1.Combatant.Hp, Is.EqualTo(u1DamagedHp));
 
             int pctHealed = vitals.HealPercent(25, 30);

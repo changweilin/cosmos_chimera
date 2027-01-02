@@ -152,12 +152,12 @@ GEAR_NONE = GearProfile(name="none")
 
 GEAR_MID_2STAR = GearProfile(
     name="mid_2star",
-    hp_bonus=100,
-    speed_bonus=40,
-    yin_atk_bonus=40,
-    yang_atk_bonus=40,
-    yin_def_bonus=100,
-    yang_def_bonus=100,
+    hp_bonus=50,
+    speed_bonus=10,
+    yin_atk_bonus=10,
+    yang_atk_bonus=10,
+    yin_def_bonus=50,
+    yang_def_bonus=50,
     weapon_power_permille=1000,
     weapon_speed_permille=1000,
     primary_mastery_bonus=12,
@@ -168,12 +168,12 @@ GEAR_MID_2STAR = GearProfile(
 
 GEAR_LATE_3STAR = GearProfile(
     name="late_3star",
-    hp_bonus=150,
-    speed_bonus=60,
-    yin_atk_bonus=60,
-    yang_atk_bonus=60,
-    yin_def_bonus=150,
-    yang_def_bonus=150,
+    hp_bonus=75,
+    speed_bonus=15,
+    yin_atk_bonus=18,
+    yang_atk_bonus=18,
+    yin_def_bonus=75,
+    yang_def_bonus=75,
     weapon_power_permille=1150,
     weapon_speed_permille=1050,
     primary_mastery_bonus=24,
@@ -768,6 +768,7 @@ class AilmentState:
         self.frostbite_phase1_permille: int = int(cb.get("frostbite_phase1_permille", 500))
         self.frostbite_freeze_duration_ms: int = int(cb.get("frostbite_freeze_duration_ms", 1800))
         self.burn_dot_power: int = int(cb.get("burn_dot_power", 18))
+        self.boss_hp_multiplier: int = max(1, int(cb.get("boss_hp_multiplier", 3)))
         self.ailment_buildup_permille: dict[str, int] = {
             k: int(v) for k, v in cb.get("ailment_buildup_permille", {}).items()
         }
@@ -808,7 +809,7 @@ class AilmentState:
         return (base_t * dr_permille + 500) // 1000
 
     def _toxin_tick_damage(self, target_max_hp: int, wood_resist: int) -> int:
-        capped_hp = max(1, target_max_hp // 3) if self.is_boss else target_max_hp
+        capped_hp = max(1, target_max_hp // self.boss_hp_multiplier) if self.is_boss else target_max_hp
         base_dmg = max(1, min(MAX_POWER, capped_hp * 25 // 1000))
         return damage_compute(base_dmg, NEUTRAL_STAT, wood_resist)
 
@@ -1240,6 +1241,8 @@ class BattleEngine:
         )
         self.combat_balance: dict[str, Any] = dict(self.balance.get("combat_balance", {}))
         self.hp_base_flat: int = int(self.combat_balance.get("hp_base_flat", 0))
+        self.elite_hp_multiplier: int = max(1, int(self.combat_balance.get("elite_hp_multiplier", 1)))
+        self.boss_hp_multiplier: int = max(1, int(self.combat_balance.get("boss_hp_multiplier", 3)))
         self.element_damage_permille: dict[str, int] = {
             e: int(self.combat_balance.get("element_damage_permille", {}).get(e, PERMILLE))
             for e in ELEMENTS
@@ -1692,11 +1695,12 @@ class BattleEngine:
         team_b: list[Combatant],
         rng: random.Random,
         *,
+        team_a_waves: list[list[Combatant]] | None = None,
         team_b_waves: list[list[Combatant]] | None = None,
         max_battle_ms: int = MAX_BATTLE_MS,
         action_cadence_permille: int = PERMILLE,
     ) -> dict[str, Any]:
-        """Simulate a deterministic multi-unit battle (2v2, BOSS + follower waves).
+        """Simulate a deterministic multi-unit battle (2v2, BOSS + follower waves, party reserve relays).
 
         Pre: team_a and team_b non-empty; max_battle_ms >= TICK_MS; action_cadence_permille >= 1000.
         Post: deterministic outcome, first-KO timing, reaction stats, and BOSS enrage reach.
@@ -1711,6 +1715,7 @@ class BattleEngine:
 
         active_a = list(team_a)
         active_b = list(team_b)
+        pending_a_waves = [list(w) for w in (team_a_waves or ())]
         pending_b_waves = [list(w) for w in (team_b_waves or ())]
         stats: dict[str, Any] = {
             "damage_dealt": [0, 0],
@@ -1736,15 +1741,15 @@ class BattleEngine:
             return min(alive, key=lambda u: (u.hp / max(1, u.max_hp), u.spec.id))
 
         def maybe_spawn_wave() -> None:
+            if not living(active_a) and pending_a_waves:
+                active_a.extend(pending_a_waves.pop(0))
             if not living(active_b) and pending_b_waves:
                 active_b.extend(pending_b_waves.pop(0))
 
         while now_ms < max_battle_ms:
+            maybe_spawn_wave()
             alive_a = living(active_a)
             alive_b = living(active_b)
-            if not alive_b and pending_b_waves:
-                maybe_spawn_wave()
-                alive_b = living(active_b)
             if not alive_a or not alive_b:
                 break
 
@@ -1802,9 +1807,8 @@ class BattleEngine:
                 enemies = active_b if side == 0 else active_a
                 target = pick_target(enemies)
                 if target is None:
-                    if side == 0 and pending_b_waves:
-                        maybe_spawn_wave()
-                        target = pick_target(active_b)
+                    maybe_spawn_wave()
+                    target = pick_target(enemies)
                     if target is None:
                         break
                 if actor.casting_idx is not None:
@@ -1837,15 +1841,18 @@ class BattleEngine:
 
         alive_a = living(active_a)
         alive_b = living(active_b)
+        a_has_remaining = bool(alive_a) or bool(pending_a_waves)
         b_has_remaining = bool(alive_b) or bool(pending_b_waves)
-        if alive_a and not b_has_remaining:
+        if a_has_remaining and not b_has_remaining:
             winner = "A"
-        elif b_has_remaining and not alive_a:
+        elif b_has_remaining and not a_has_remaining:
             winner = "B"
         else:
-            ratio_a = sum(u.hp for u in active_a) / max(1, sum(u.max_hp for u in active_a))
+            total_a_hp = sum(u.hp for u in active_a) + sum(u.max_hp for w in pending_a_waves for u in w)
+            total_a_max = sum(u.max_hp for u in active_a) + sum(u.max_hp for w in pending_a_waves for u in w)
             total_b_hp = sum(u.hp for u in active_b) + sum(u.max_hp for w in pending_b_waves for u in w)
             total_b_max = sum(u.max_hp for u in active_b) + sum(u.max_hp for w in pending_b_waves for u in w)
+            ratio_a = total_a_hp / max(1, total_a_max)
             ratio_b = total_b_hp / max(1, total_b_max)
             winner = "draw" if abs(ratio_a - ratio_b) < 1e-9 else ("A" if ratio_a > ratio_b else "B")
 
@@ -2403,7 +2410,7 @@ def run_three_slice_benchmark(
             duel = engine.simulate_duel(spec_a, spec_b, 15, s1_rng)
             s1_durations_ms.append(duel["duration_ms"])
 
-    # Slice 2: LV50 2v2 + 2-star gear
+    # Slice 2: LV50 2v2 + 1x 2-star gear on master unit only (symmetric partner rotation & side swap)
     adult_pools = engine.catalog.creatures_by_element(stage="adult", include_mythic=include_mythic)
     s2_wins = {e: 0.0 for e in ELEMENTS}
     s2_games = {e: 0 for e in ELEMENTS}
@@ -2412,17 +2419,26 @@ def run_three_slice_benchmark(
     s2_reactions: Counter[str] = Counter()
     s2_total = 0
     for idx_a, e_a in enumerate(ELEMENTS):
-        partner_a = ELEMENTS[(idx_a + 3) % len(ELEMENTS)]
         for idx_b in range(idx_a + 1, len(ELEMENTS)):
             e_b = ELEMENTS[idx_b]
-            partner_b = ELEMENTS[(idx_b + 5) % len(ELEMENTS)]
             for t in range(trials_per_slice):
-                a1 = engine.spawn_combatant(adult_pools[e_a][rng.randrange(len(adult_pools[e_a]))], 50, gear=GEAR_MID_2STAR)
-                a2 = engine.spawn_combatant(adult_pools[partner_a][rng.randrange(len(adult_pools[partner_a]))], 50, gear=GEAR_MID_2STAR)
-                b1 = engine.spawn_combatant(adult_pools[e_b][rng.randrange(len(adult_pools[e_b]))], 50, gear=GEAR_MID_2STAR)
-                b2 = engine.spawn_combatant(adult_pools[partner_b][rng.randrange(len(adult_pools[partner_b]))], 50, gear=GEAR_MID_2STAR)
-                res = engine.simulate_team_battle([a1, a2], [b1, b2], rng, max_battle_ms=MAX_BATTLE_MS)
-                w_a = 1.0 if res["winner"] == "A" else (0.5 if res["winner"] == "draw" else 0.0)
+                partner_offset = (t % 9) + 1
+                partner_a = ELEMENTS[(idx_a + partner_offset) % len(ELEMENTS)]
+                partner_b = ELEMENTS[(idx_b + partner_offset) % len(ELEMENTS)]
+                spec_a1 = adult_pools[e_a][rng.randrange(len(adult_pools[e_a]))]
+                spec_a2 = adult_pools[partner_a][rng.randrange(len(adult_pools[partner_a]))]
+                spec_b1 = adult_pools[e_b][rng.randrange(len(adult_pools[e_b]))]
+                spec_b2 = adult_pools[partner_b][rng.randrange(len(adult_pools[partner_b]))]
+                a1 = engine.spawn_combatant(spec_a1, 50, gear=GEAR_MID_2STAR)
+                a2 = engine.spawn_combatant(spec_a2, 50)
+                b1 = engine.spawn_combatant(spec_b1, 50, gear=GEAR_MID_2STAR)
+                b2 = engine.spawn_combatant(spec_b2, 50)
+                if t % 2 == 1:
+                    res = engine.simulate_team_battle([b1, b2], [a1, a2], rng, max_battle_ms=MAX_BATTLE_MS)
+                    w_a = 1.0 if res["winner"] == "B" else (0.5 if res["winner"] == "draw" else 0.0)
+                else:
+                    res = engine.simulate_team_battle([a1, a2], [b1, b2], rng, max_battle_ms=MAX_BATTLE_MS)
+                    w_a = 1.0 if res["winner"] == "A" else (0.5 if res["winner"] == "draw" else 0.0)
                 s2_games[e_a] += 1
                 s2_wins[e_a] += w_a
                 s2_games[e_b] += 1
@@ -2436,28 +2452,42 @@ def run_three_slice_benchmark(
     s2_sorted = sorted(ELEMENTS, key=lambda e: s2_wr[e], reverse=True)
     s2_gap = round(s2_wr[s2_sorted[0]] - s2_wr[s2_sorted[-1]], 2)
 
-    # Elite reference: LV50 player (2-star gear) vs LV53 Elite (2x HP)
+    # Elite reference: 2-unit player team (1 geared master 2* + 1 follower) vs LV53 Elite (elite_hp_multiplier)
+    elite_cadence_permille = 1400
     elite_durations_ms: list[int] = []
+    elite_win_durations_ms: list[int] = []
     elite_wins = 0
     elite_total = 0
-    for e_b in ELEMENTS:
+    for idx_b, e_b in enumerate(ELEMENTS):
         for t in range(max(2, trials_per_slice // 2)):
-            p_elem = ELEMENTS[(ELEMENTS.index(e_b) + t + 1) % len(ELEMENTS)]
-            player_u = engine.spawn_combatant(
-                adult_pools[p_elem][rng.randrange(len(adult_pools[p_elem]))], 50, gear=GEAR_MID_2STAR
+            p1_e = ELEMENTS[(idx_b + t + 1) % len(ELEMENTS)]
+            p2_e = ELEMENTS[(idx_b + t + 4) % len(ELEMENTS)]
+            p1 = engine.spawn_combatant(
+                adult_pools[p1_e][rng.randrange(len(adult_pools[p1_e]))], 50, gear=GEAR_MID_2STAR
+            )
+            p2 = engine.spawn_combatant(
+                adult_pools[p2_e][rng.randrange(len(adult_pools[p2_e]))], 50
             )
             elite_u = engine.spawn_combatant(
-                adult_pools[e_b][rng.randrange(len(adult_pools[e_b]))], 53, hp_multiplier=2
+                adult_pools[e_b][rng.randrange(len(adult_pools[e_b]))],
+                53,
+                hp_multiplier=engine.elite_hp_multiplier,
             )
-            res = engine.simulate_team_battle([player_u], [elite_u], rng, max_battle_ms=MAX_BATTLE_MS)
+            res = engine.simulate_team_battle(
+                [p1, p2], [elite_u], rng, max_battle_ms=MAX_BATTLE_MS, action_cadence_permille=elite_cadence_permille
+            )
             elite_durations_ms.append(res["duration_ms"])
             if res["winner"] == "A":
                 elite_wins += 1
+                elite_win_durations_ms.append(res["duration_ms"])
             elite_total += 1
 
-    # Slice 3: LV75 BOSS (2-unit player team with 3-star gear vs BOSS 3x HP + 2 follower waves)
+    # Slice 3: LV75 BOSS (6-creature D0 player party: 2 active [1 geared 3* + 1 follower] + 2 reserve pairs
+    # vs BOSS boss_hp_multiplier + windup x1.5 + enrage + 2 follower waves)
+    boss_cadence_permille = 1400
     boss_by_elem: dict[str, dict[str, Any]] = {}
     boss_durations_ms: list[int] = []
+    boss_win_durations_ms: list[int] = []
     boss_wins = 0
     boss_total = 0
     enrage_hits = {1: 0, 2: 0}
@@ -2465,28 +2495,38 @@ def run_three_slice_benchmark(
         elem_durations: list[int] = []
         elem_wins = 0
         for t in range(trials_per_slice):
-            p1_e = ELEMENTS[(idx_b + t + 1) % len(ELEMENTS)]
-            p2_e = ELEMENTS[(idx_b + t + 4) % len(ELEMENTS)]
-            p1 = engine.spawn_combatant(adult_pools[p1_e][rng.randrange(len(adult_pools[p1_e]))], 75, gear=GEAR_LATE_3STAR)
-            p2 = engine.spawn_combatant(adult_pools[p2_e][rng.randrange(len(adult_pools[p2_e]))], 75, gear=GEAR_LATE_3STAR)
+            def _pick_p(offset: int, gear: GearProfile = GEAR_NONE) -> Combatant:
+                pe = ELEMENTS[(idx_b + t + offset) % len(ELEMENTS)]
+                return engine.spawn_combatant(adult_pools[pe][rng.randrange(len(adult_pools[pe]))], 75, gear=gear)
+
+            p_active = [_pick_p(1, GEAR_LATE_3STAR), _pick_p(4)]
+            p_reserves = [[_pick_p(2), _pick_p(5)], [_pick_p(3), _pick_p(6)]]
             boss_u = engine.spawn_combatant(
                 adult_pools[e_b][rng.randrange(len(adult_pools[e_b]))],
                 75,
                 is_boss=True,
-                hp_multiplier=3,
+                hp_multiplier=engine.boss_hp_multiplier,
                 windup_permille=engine.boss_windup_permille,
                 enrage_stages=engine.boss_enrage_stages,
             )
-            wave1 = [engine.spawn_combatant(adult_pools[e_b][rng.randrange(len(adult_pools[e_b]))], 72)]
-            wave2 = [engine.spawn_combatant(adult_pools[ELEMENTS[(idx_b + 2) % len(ELEMENTS)]][rng.randrange(len(adult_pools[ELEMENTS[(idx_b + 2) % len(ELEMENTS)]]))], 72)]
+            wave1 = [engine.spawn_combatant(adult_pools[e_b][rng.randrange(len(adult_pools[e_b]))], 72, hp_multiplier=2)]
+            wave2_e = ELEMENTS[(idx_b + 2) % len(ELEMENTS)]
+            wave2 = [engine.spawn_combatant(adult_pools[wave2_e][rng.randrange(len(adult_pools[wave2_e]))], 72, hp_multiplier=2)]
             res = engine.simulate_team_battle(
-                [p1, p2], [boss_u], rng, team_b_waves=[wave1, wave2], max_battle_ms=MAX_BOSS_BATTLE_MS
+                p_active,
+                [boss_u],
+                rng,
+                team_a_waves=p_reserves,
+                team_b_waves=[wave1, wave2],
+                max_battle_ms=MAX_BOSS_BATTLE_MS,
+                action_cadence_permille=boss_cadence_permille,
             )
             elem_durations.append(res["duration_ms"])
             boss_durations_ms.append(res["duration_ms"])
             if res["winner"] == "A":
                 elem_wins += 1
                 boss_wins += 1
+                boss_win_durations_ms.append(res["duration_ms"])
             if res["boss_max_enrage_stage"] >= 1:
                 enrage_hits[1] += 1
             if res["boss_max_enrage_stage"] >= 2:
@@ -2506,6 +2546,10 @@ def run_three_slice_benchmark(
             "trials_per_slice": trials_per_slice,
             "include_mythic": include_mythic,
             "tick_ms": TICK_MS,
+            "elite_hp_multiplier": engine.elite_hp_multiplier,
+            "boss_hp_multiplier": engine.boss_hp_multiplier,
+            "elite_cadence_permille": elite_cadence_permille,
+            "boss_cadence_permille": boss_cadence_permille,
             "ttk_targets_s": targets,
             **(patch_meta or {}),
         },
@@ -2533,20 +2577,24 @@ def run_three_slice_benchmark(
             "lv50_elite_ref": {
                 "player_level": 50,
                 "elite_level": 53,
+                "elite_hp_multiplier": engine.elite_hp_multiplier,
                 "gear": GEAR_MID_2STAR.name,
                 "total_battles": elite_total,
                 "player_win_rate_percent": round(elite_wins / max(1, elite_total) * 100.0, 2),
                 "ttk": _ttk_summary(elite_durations_ms, targets["elite_min"], targets["elite_max"]),
+                "win_ttk": _ttk_summary(elite_win_durations_ms, targets["elite_min"], targets["elite_max"]),
             },
             "lv75_boss": {
                 "stage": "adult",
                 "level": 75,
+                "boss_hp_multiplier": engine.boss_hp_multiplier,
                 "gear": GEAR_LATE_3STAR.name,
                 "total_battles": boss_total,
                 "player_clear_rate_percent": round(boss_wins / max(1, boss_total) * 100.0, 2),
                 "enrage_stage_1_rate_percent": round(enrage_hits[1] / max(1, boss_total) * 100.0, 2),
                 "enrage_stage_2_rate_percent": round(enrage_hits[2] / max(1, boss_total) * 100.0, 2),
                 "ttk": _ttk_summary(boss_durations_ms, targets["boss_min"], targets["boss_max"]),
+                "win_ttk": _ttk_summary(boss_win_durations_ms, targets["boss_min"], targets["boss_max"]),
                 "by_element": boss_by_elem,
             },
         },
@@ -2582,8 +2630,8 @@ def render_three_slice_markdown(report: dict[str, Any]) -> str:
         f"| `LV15 1v1` | juvenile, none | {s1['balance_metrics']['top_win_rate_percent']:.1f}% / {s1['balance_metrics']['bottom_win_rate_percent']:.1f}% | {s1['balance_metrics']['max_win_rate_gap_percent']:.2f}% | {s1['ttk']['median_s']:.2f} | {s1['ttk']['p10_s']:.2f}–{s1['ttk']['p90_s']:.2f} | {band_badge(s1['ttk'])} ({t['wild_min']}–{t['wild_max']} s) |",
         f"| `LV50 2v2+裝備` | adult, 2★ gear (first KO) | {s2['win_rates_percent'][s2['top_element']]:.1f}% / {s2['win_rates_percent'][s2['bottom_element']]:.1f}% | {s2['max_win_rate_gap_percent']:.2f}% | {s2['first_ko_ttk']['median_s']:.2f} | {s2['first_ko_ttk']['p10_s']:.2f}–{s2['first_ko_ttk']['p90_s']:.2f} | {band_badge(s2['first_ko_ttk'])} ({t['wild_min']}–{t['wild_max']} s) |",
         f"| `LV50 2v2+裝備` | adult, 2★ gear (clear) | — | — | {s2['team_clear_ttk']['median_s']:.2f} | {s2['team_clear_ttk']['p10_s']:.2f}–{s2['team_clear_ttk']['p90_s']:.2f} | {band_badge(s2['team_clear_ttk'])} ({t['elite_min']}–{t['elite_max']} s) |",
-        f"| `LV50 菁英參考` | 1v1 vs LV53 2×HP | {se['player_win_rate_percent']:.1f}% | — | {se['ttk']['median_s']:.2f} | {se['ttk']['p10_s']:.2f}–{se['ttk']['p90_s']:.2f} | {band_badge(se['ttk'])} ({t['elite_min']}–{t['elite_max']} s) |",
-        f"| `LV75 BOSS` | 2v(3×HP+2 waves), 3★ gear | {s3['player_clear_rate_percent']:.1f}% | — | {s3['ttk']['median_s']:.2f} | {s3['ttk']['p10_s']:.2f}–{s3['ttk']['p90_s']:.2f} | {band_badge(s3['ttk'])} ({t['boss_min']}–{t['boss_max']} s) |",
+        f"| `LV50 菁英參考` | 2v1 vs LV53 {se.get('elite_hp_multiplier', 1)}×HP | {se['player_win_rate_percent']:.1f}% | — | {se['ttk']['median_s']:.2f} (win {se.get('win_ttk', se['ttk'])['median_s']:.2f}) | {se['ttk']['p10_s']:.2f}–{se['ttk']['p90_s']:.2f} | {band_badge(se['ttk'])} ({t['elite_min']}–{t['elite_max']} s) |",
+        f"| `LV75 BOSS` | 6-party vs {s3.get('boss_hp_multiplier', 3)}×HP+2 waves, 3★ | {s3['player_clear_rate_percent']:.1f}% | — | {s3['ttk']['median_s']:.2f} (win {s3.get('win_ttk', s3['ttk'])['median_s']:.2f}) | {s3['ttk']['p10_s']:.2f}–{s3['ttk']['p90_s']:.2f} | {band_badge(s3['ttk'])} ({t['boss_min']}–{t['boss_max']} s) |",
         "",
         "## LV75 BOSS 分屬性表現",
         "",

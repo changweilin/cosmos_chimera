@@ -173,7 +173,7 @@ hit_chance = clamp(move.accuracy / 100 × (1 − target.evasion), hit_floor, 1)
 
 ## BOSS 階段（Q-C48）<a id="BOSS-階段"></a>
 - **BOSS 主控＋追隨者編制**：BOSS 戰以該**宙獸外觀擔任主控角色**，並另外配置追隨者（同時上場的第二隻副官或車輪戰依序遞補的後備群，`Encounter.AddBossFollower`）：
-  - BOSS 本體保留一般個體 ×3 基礎 MaxHP，再加總目前在場追隨者 MaxHP；非 HP 能力、特性與招式組合依目前切換對象（BOSS 本身或當前在場追隨者）即時同步，切換受同樣 **2 秒限制時間**與 **CD 凍結**約束；追隨者倒下時若無可用招式即強制切回並依 `FollowerWaveOrder` 遞補下一波車輪戰追隨者。
+  - BOSS 本體 MaxHP 倍率讀自 `Data/balance.json#combat_balance.boss_hp_multiplier`（預設 3、現行校準 **14×**），菁英讀自 `elite_hp_multiplier`（現行校準 **4×**）；BOSS 再加總目前在場追隨者 MaxHP，百分比異常（`toxin`、`light_shadow_clash`）以 `/ boss_hp_multiplier` 正規化回一般個體等價 HP。非 HP 能力、特性與招式組合依目前切換對象（BOSS 本身或當前在場追隨者）即時同步，切換受同樣 **2 秒限制時間**與 **CD 凍結**約束；追隨者倒下時若無可用招式即強制切回並依 `FollowerWaveOrder` 遞補下一波車輪戰追隨者。
   - BOSS 倒地時，所有未倒下的 BOSS 追隨者一併結束交戰退場。
 - HP 跌破各階段線（嚴格小於，與 `on_hp_below` 相同）即進入**狂暴**：移速與全屬性主動技 CD 獲得該階段的相對加成，與其他修正一起「先加總再乘」並套回上下限（〈效果疊加〉）。階段只升不降：被治療回線上也不解除；後一階段取代前一階段的數值，不疊加。
 - 數值：`Data/balance.json#boss.enrage`（暫定）：HP < 66% 移速 +15%、CD −15%；HP < 33% 移速 +30%、CD −30%。CD 在施放被接受時計算，所以進入新階段前已在冷卻中的主動技不提早轉好。

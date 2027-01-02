@@ -425,7 +425,9 @@
     }
   },
   "combat_balance": {
-    "hp_base_flat": 600,
+    "hp_base_flat": 2400,
+    "elite_hp_multiplier": 4,
+    "boss_hp_multiplier": 14,
     "speed_crit_permille_per_100": 200,
     "frostbite_phase1_permille": 750,
     "frostbite_freeze_duration_ms": 1100,

@@ -386,11 +386,11 @@ namespace Cosmimera.Crafting
         /// <summary>Unified raw-to-processed conversion ratio (5 raw -> 1 processed; GD-05).</summary>
         public const int ProcessingInputRatio = 5;
 
-        /// <summary>Base six-stat and enchant-slot multiplier for player-only armor (head/upper/hands/lower/shield).</summary>
-        public const int ArmorBaseStatMultiplier = 2;
+        /// <summary>Base six-stat multiplier for player-only armor (head/upper/hands/lower/shield; 1× = 15/30/45 per piece).</summary>
+        public const int ArmorBaseStatMultiplier = 1;
 
-        /// <summary>Base six-stat and enchant-slot multiplier for player-only weapons.</summary>
-        public const int WeaponBaseStatMultiplier = 4;
+        /// <summary>Base six-stat multiplier for player-only weapons (1× = 15/30/45 for 1H, ×2 for 2H).</summary>
+        public const int WeaponBaseStatMultiplier = 1;
 
         /// <summary>Independent enchant slot count for armor (including shield, head, upper, hands, lower).</summary>
         public const int ArmorEnchantSlotCount = 2;
@@ -692,8 +692,8 @@ namespace Cosmimera.Crafting
             return hand.Kind == EquipmentKind.OneHanded && hand.Weapon.AnimGroup == WeaponAnimGroup.Sword1H;
         }
 
-        /// <summary>Computes the six-stat budget for a player-only crafted weapon (4× baseline: 60/120/180 for 1H, ×2 for 2H).</summary>
-        /// <remarks>Pre: tier and polarity defined. Post: Total == 60 * tier * (isTwoHanded ? 2 : 1). Side effects: none.</remarks>
+        /// <summary>Computes the six-stat budget for a player-only crafted weapon (1× baseline: 15/30/45 for 1H, ×2 for 2H).</summary>
+        /// <remarks>Pre: tier and polarity defined. Post: Total == 15 * tier * (isTwoHanded ? 2 : 1). Side effects: none.</remarks>
         public static SixStatBonus ComputeWeaponSixStats(CraftMaterialTier tier, bool isTwoHanded, WeaponPolarity polarity)
         {
             Contract.Requires(Enum.IsDefined(typeof(CraftMaterialTier), tier), "invalid tier");
@@ -713,8 +713,8 @@ namespace Cosmimera.Crafting
                 : new SixStatBonus(0, speed, secondary, primary, 0, 0);
         }
 
-        /// <summary>Computes the six-stat budget for a player-only crafted armor piece (2× baseline: 30/60/90 across HP/YangDef/YinDef).</summary>
-        /// <remarks>Pre: tier and polarity defined. Post: Total == 30 * tier. Side effects: none.</remarks>
+        /// <summary>Computes the six-stat budget for a player-only crafted armor piece (1× baseline: 15/30/45 across HP/YangDef/YinDef).</summary>
+        /// <remarks>Pre: tier and polarity defined. Post: Total == 15 * tier. Side effects: none.</remarks>
         public static SixStatBonus ComputeArmorSixStats(CraftMaterialTier tier, WeaponPolarity polarity)
         {
             Contract.Requires(Enum.IsDefined(typeof(CraftMaterialTier), tier), "invalid tier");

@@ -133,11 +133,12 @@ namespace Cosmimera.Combat.Tests
             var e = new Encounter(_planet, _balance, new FlatSurface(), 7);
             // Small steps: a LV100 attacker against the LV1 boss hits at the ×4 ratio cap, and HP has no base any more
             // (Q-C72), so a big hit would skip the 33 % stage.
-            EncounterUnit mine = e.AddCreature(EncounterSide.Player, Creature("m", Move("smash", 5)), null, AtMeters(0f), 100);
+            EncounterUnit mine = e.AddCreature(EncounterSide.Player, Creature("m", Move("smash", 80)), null, AtMeters(0f), 100);
             CreatureDef bossDef = Creature("b", Move("bite", 1));
             EncounterUnit boss = e.AddBossT(bossDef, null, AtMeters(2f), 1);
             EncounterUnit plain = e.AddWildT(bossDef, null, AtMeters(300f), 1);
-            Assert.That(boss.Combatant.MaxHp, Is.EqualTo(3 * plain.Combatant.MaxHp), "Q-C48: boss HP is three times normal");
+            Assert.That(boss.Combatant.MaxHp, Is.EqualTo(_balance.Tuning.BossHpMultiplier * plain.Combatant.MaxHp),
+                "boss HP scales by combat_balance.boss_hp_multiplier");
             e.Field(mine.Id, AtMeters(0f), false, 0);
             float3 feet = _planet.ToWorld(AtMeters(0f), 0f);
 

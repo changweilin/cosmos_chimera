@@ -678,7 +678,7 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: constant > 0. Side effects: none.</remarks>
         public const float PlayerBodyRadiusM = 0.6f;
 
-        /// <summary>Boss MaxHp multiplier. REQ: docs/design/planet-world.md (D0-R2, 2026-11-10).</summary>
+        /// <summary>Default v1 boss MaxHp multiplier; runtime uses <c>combat_balance.boss_hp_multiplier</c> when configured.</summary>
         /// <remarks>Pre: none. Post: constant >= 1. Side effects: none.</remarks>
         public const int BossHpMultiplier = 3;
 
@@ -2029,6 +2029,10 @@ namespace Cosmimera.Combat
             Contract.Requires(individual != null, "wild units need an individual");
             EncounterUnit u = AddUnit(EncounterSide.Wild, def, partnerMove, direction, level, false, null, individual);
             u.IsElite = true;
+            if (_balance.Tuning.EliteHpMultiplier > 1)
+            {
+                u.Combatant.MultiplyMaxHp(_balance.Tuning.EliteHpMultiplier);
+            }
             float scale = _balance.StealthEncounter.EliteSizePermille / 1000f;
             u.BodyRadiusM *= scale;
             u.CollisionRadiusM *= scale;
@@ -2818,7 +2822,7 @@ namespace Cosmimera.Combat
             int collisionMm = _balance.Collision.BodyMm(def.SizeClass);
             if (boss)
             {
-                combatant.MultiplyMaxHp(BossHpMultiplier);
+                combatant.MultiplyMaxHp(_balance.Tuning.BossHpMultiplier);
                 combatant.Ailments.IsBoss = true;
                 radius = radius * BossSizePermille / 1000f;
                 // REQ: combat.md#實體碰撞 — a boss's body grows with its hit volume.
@@ -4699,7 +4703,7 @@ namespace Cosmimera.Combat
             {
                 int defence = move.Polarity == Polarity.Yang ? _playerYangDefence : _playerYinDefence;
                 int raw = DamageModel.Compute(ctx.EffectivePower, ctx.MasteryPercent, DamageModel.NeutralStat,
-                    ctx.Attack, defence);
+                    ctx.Attack, defence, ctx.AttackerLevelPpm);
                 raw = CastContext.ScaleDamage(raw, ctx.DamageScalePermille);
                 bool playerCrit = false;
                 if (outcome == HitOutcome.Graze)

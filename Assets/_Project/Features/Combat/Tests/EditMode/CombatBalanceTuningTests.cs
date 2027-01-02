@@ -473,12 +473,36 @@ namespace Cosmimera.Combat.Tests
             string json = System.IO.File.ReadAllText(BalanceFixture.RepoPath("Data", "balance.json"));
             CombatBalanceTuning t = CombatBalance.FromJson(json).Tuning;
 
+            Assert.That(t.HpBaseFlat, Is.EqualTo(2400));
+            Assert.That(t.EliteHpMultiplier, Is.EqualTo(4));
+            Assert.That(t.BossHpMultiplier, Is.EqualTo(14));
+
             for (int i = 0; i < CombatBalanceTuning.ElementCount; i++)
             {
                 var elem = (Element)i;
                 Assert.That(t.ElementDamagePermille(elem), Is.EqualTo(1000), $"element_damage_permille.{elem}");
                 Assert.That(t.AilmentBuildupPermille(elem), Is.EqualTo(1000), $"ailment_buildup_permille.{elem}");
             }
+        }
+
+        [Test]
+        public void EliteAndBossHpMultipliers_DefaultToV1AndNormalizeBossToxin()
+        {
+            CombatBalanceTuning v1 = CombatBalance.FromJson(V1Json()).Tuning;
+            Assert.That(v1.EliteHpMultiplier, Is.EqualTo(CombatBalanceTuning.DefaultEliteHpMultiplier));
+            Assert.That(v1.BossHpMultiplier, Is.EqualTo(CombatBalanceTuning.DefaultBossHpMultiplier));
+
+            Assert.Throws<ContractException>(() => new CombatBalanceTuning(0, 0, 500, 1800, 20, 18, 10, 0, null, null, 0, 3));
+            Assert.Throws<ContractException>(() => new CombatBalanceTuning(0, 0, 500, 1800, 20, 18, 10, 0, null, null, 21, 3));
+            Assert.Throws<ContractException>(() => new CombatBalanceTuning(0, 0, 500, 1800, 20, 18, 10, 0, null, null, 1, 0));
+            Assert.Throws<ContractException>(() => new CombatBalanceTuning(0, 0, 500, 1800, 20, 18, 10, 0, null, null, 1, 51));
+
+            var scaled = new CombatBalanceTuning(0, 0, 500, 1800, 20, 18, 10, 0, null, null, 4, 14);
+            var bossBook = new AilmentBook(isBoss: true, tuning: scaled);
+            // 14000 / 14 = 1000 equivalent HP -> 2.5% = 25 toxin damage per tick (not inflated by 14x HP).
+            bossBook.ApplyBuildup(Ailment.Toxin, 200, 100, 0, false, false, 1000, 1000, 100, 100, LevelCurve.PpmOne, 14000, 0);
+            AilmentStepResult step = bossBook.Step(1000, 14000, 100, 100, 100, 100, 100);
+            Assert.That(step.ToxinDamage, Is.EqualTo(25));
         }
     }
 }

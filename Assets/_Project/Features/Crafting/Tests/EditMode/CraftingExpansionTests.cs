@@ -238,10 +238,10 @@ namespace Cosmimera.Crafting.Tests
             SixStatBonus w2h3 = CraftingExpansionRules.ComputeWeaponSixStats(CraftMaterialTier.Tier3, true, WeaponPolarity.Yang);
             SixStatBonus a3 = CraftingExpansionRules.ComputeArmorSixStats(CraftMaterialTier.Tier3, WeaponPolarity.Yin);
 
-            Assert.That(w1.Total, Is.EqualTo(60));
-            Assert.That(w2h3.Total, Is.EqualTo(360));
+            Assert.That(w1.Total, Is.EqualTo(15));
+            Assert.That(w2h3.Total, Is.EqualTo(90));
             Assert.That(w2h3.YangAtk, Is.GreaterThan(w2h3.YinAtk));
-            Assert.That(a3.Total, Is.EqualTo(90));
+            Assert.That(a3.Total, Is.EqualTo(45));
             Assert.That(a3.YinDef, Is.GreaterThan(a3.YangDef));
 
             WeaponTypeSpec dagger = CraftingExpansionRules.GetWeaponTypeSpec(WeaponType.DaggerClaw);

@@ -152,8 +152,9 @@ python tools/validate_data.py
 - **隱藏屬性乘數收斂**：`combat_balance.element_damage_permille` 與 `combat_balance.ailment_buildup_permille` 全十屬性統一收斂回 `1000`（×1.0，保留鍵值以相容既有設定與 C# 載入器）。屬性勝率平衡改由公開可見的招式威力、冷卻、異常累積與零和六圍配置承擔（見 `Data/_incoming/p5-07-balance-tuning/p5_07_balance_tuning_patch_v5_0.json`）。
 - **三切面模擬基準**（`python tools/balance/monte_carlo_sim.py --mode three-slice`）：
   1. `LV15 1v1`（幼年、無裝備）：十屬性勝率平衡與野生 TTK。
-  2. `LV50 2v2+裝備`（成年、2★ 裝）：雙打協同、跨元素反應、首位倒下與清場 TTK。
-  3. `LV75 BOSS`（成年、3★ 裝 2 人隊 vs `3×` HP／前搖 ×1.5／狂暴兩段／2 波追隨者）：通關率、狂暴觸發率與 BOSS TTK；另附 `LV50 vs LV53` 菁英參考切面。
+  2. `LV50 2v2+裝備`（成年、主控 1× `2★` 裝＋未裝副手，對稱輪換搭檔）：雙打協同、跨元素反應、首位倒下與清場 TTK。
+  3. `LV75 BOSS`（成年、6 獸車輪隊：主控 1× `3★` 裝＋未裝副手＋2 組後備 vs `14×` HP／前搖 ×1.5／狂暴兩段／2 波追隨者）：通關率、狂暴觸發率與 BOSS TTK；另附 `LV50 2v1 vs LV53 4×HP` 菁英參考切面。
+- **裝備數值與 TTK 校準**：`hp_base_flat=2400`、`elite_hp_multiplier=4`、`boss_hp_multiplier=14`，且製作裝備六圍回歸 `1×` 基準（單手武器 `15/30/45`、雙手 `30/60/90`、防具每件 `15/30/45`），消除 `2^(delta/50)` 指數傷害膨脹；`Encounter.HitPlayer` 補齊 `ctx.AttackerLevelPpm`。
 
 ## 待確認 / 後續實驗
 

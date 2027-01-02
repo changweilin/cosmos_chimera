@@ -108,7 +108,9 @@ P2-05（Q-C32 方案 B）。規則見 [creatures.md#進化](../creatures.md#進�
 
 | Key | 說明 |
 |---|---|
-| `combat_balance.hp_base_flat` | 基礎 HP 下限補償（依 `LevelCurve` 縮放，600） |
+| `combat_balance.hp_base_flat` | 基礎 HP 下限補償（依 `LevelCurve` 縮放，2400） |
+| `combat_balance.elite_hp_multiplier` | 野外菁英 MaxHP 倍率（4；v1 預設 1） |
+| `combat_balance.boss_hp_multiplier` | 星球／副本 BOSS MaxHP 倍率與百分比異常（`toxin`、`light_shadow_clash`）正規化除數（14；v1 預設 3） |
 | `combat_balance.speed_crit_permille_per_100` | 速度高於 100 時每 100 點增加的暴擊率千分比（200） |
 | `combat_balance.frostbite_phase1_permille` / `frostbite_freeze_duration_ms` / `frostbite_cd_penalty_percent` | 凍傷第一階段門檻（750‰）、凍結時長（1100 ms）與冷卻懲罰（10%） |
 | `combat_balance.burn_dot_power` / `burn_attack_penalty` | 灼傷 DoT 威力（12）與攻擊減益（5） |

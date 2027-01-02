@@ -475,9 +475,9 @@ namespace Cosmimera.Combat.Tests
             int soft = FirstHit(1);
             int hard = FirstHit(int.MaxValue);
             Assert.That(soft, Is.GreaterThan(hard), "low defence takes more damage");
-            Assert.That(soft, Is.EqualTo(DamageModel.Compute(48, 15, DamageModel.NeutralStat, 25, 1)),
-                "HitPlayer uses DamageModel.Compute without hidden element multipliers");
-            Assert.That(hard, Is.EqualTo(DamageModel.Compute(48, 15, DamageModel.NeutralStat, 25, int.MaxValue)),
+            Assert.That(soft, Is.EqualTo(DamageModel.Compute(48, 15, DamageModel.NeutralStat, 25, 1, LevelCurve.Ppm(50))),
+                "HitPlayer uses DamageModel.Compute with attacker level curve and no hidden element multipliers");
+            Assert.That(hard, Is.EqualTo(DamageModel.Compute(48, 15, DamageModel.NeutralStat, 25, int.MaxValue, LevelCurve.Ppm(50))),
                 "maximum defence floors non-zero damage at 1");
         }
 
@@ -486,7 +486,7 @@ namespace Cosmimera.Combat.Tests
         {
             var e = new Encounter(_planet, _balance, new FlatSurface(), 3);
             EncounterUnit wild = e.AddWildT(Creature("w", Habit.Aggressive), null, AtMeters(0f), 50);
-            var vitals = new PlayerVitals(new PlayerVitalsConfig(60, 600, 400, 800));
+            var vitals = new PlayerVitals(new PlayerVitalsConfig(30, 600, 400, 800));
             e.AttachPlayer(vitals, 50, 25);
             int hits = 0;
             int downed = 0;
@@ -613,8 +613,10 @@ namespace Cosmimera.Combat.Tests
             Assert.That(boss.IsBoss, Is.True);
             Assert.That(boss.Side, Is.EqualTo(EncounterSide.Wild));
             Assert.That(boss.Fielded, Is.True);
-            Assert.That(boss.Combatant.MaxHp, Is.EqualTo(Encounter.BossHpMultiplier * normal.Combatant.MaxHp));
+            Assert.That(boss.Combatant.MaxHp, Is.EqualTo(_balance.Tuning.BossHpMultiplier * normal.Combatant.MaxHp));
             Assert.That(boss.Combatant.Hp, Is.EqualTo(boss.Combatant.MaxHp));
+            EncounterUnit elite = e.AddElite(def, ranged, AtMeters(50f), 30, TestWild.Individual(Habit.Aggressive));
+            Assert.That(elite.Combatant.MaxHp, Is.EqualTo(_balance.Tuning.EliteHpMultiplier * normal.Combatant.MaxHp));
             Assert.That(boss.BodyRadiusM, Is.EqualTo(normal.BodyRadiusM * 1.5f).Within(1e-6f));
             HitVolume nv = normal.Volumes[0];
             HitVolume bv = boss.Volumes[0];

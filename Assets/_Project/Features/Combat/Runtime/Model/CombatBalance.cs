@@ -1065,6 +1065,22 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: constant 0. Side effects: none.</remarks>
         public const int DefaultTurbulentAllResistPenalty = 0;
 
+        /// <summary>v1 default Elite MaxHP multiplier (1 = disabled).</summary>
+        /// <remarks>Pre: none. Post: constant 1. Side effects: none.</remarks>
+        public const int DefaultEliteHpMultiplier = 1;
+
+        /// <summary>Upper bound for <see cref="EliteHpMultiplier"/>.</summary>
+        /// <remarks>Pre: none. Post: constant 20. Side effects: none.</remarks>
+        public const int MaxEliteHpMultiplier = 20;
+
+        /// <summary>v1 default BOSS MaxHP multiplier (matches <see cref="Encounter.BossHpMultiplier"/>).</summary>
+        /// <remarks>Pre: none. Post: constant 3. Side effects: none.</remarks>
+        public const int DefaultBossHpMultiplier = Encounter.BossHpMultiplier;
+
+        /// <summary>Upper bound for <see cref="BossHpMultiplier"/>.</summary>
+        /// <remarks>Pre: none. Post: constant 50. Side effects: none.</remarks>
+        public const int MaxBossHpMultiplier = 50;
+
         /// <summary>Neutral elemental multiplier in permille (1.0x).</summary>
         /// <remarks>Pre: none. Post: constant 1000. Side effects: none.</remarks>
         public const int DefaultElementPermille = 1000;
@@ -1094,7 +1110,8 @@ namespace Cosmimera.Combat
         ///      frostbitePhase1Permille in 1..1000; frostbiteFreezeDurationMs in 1..MaxFrostbiteFreezeDurationMs;
         ///      frostbiteCdPenaltyPercent in 0..100; burnDotPower in 1..DamageModel.MaxPower;
         ///      burnAttackPenalty in 0..100; turbulentAllResistPenalty in 0..100;
-        ///      optional ailmentBuildupPermille and elementDamagePermille are null (all 1000) or length 10 with entries in 1..MaxElementPermille.
+        ///      optional ailmentBuildupPermille and elementDamagePermille are null (all 1000) or length 10 with entries in 1..MaxElementPermille;
+        ///      eliteHpMultiplier in 1..MaxEliteHpMultiplier; bossHpMultiplier in 1..MaxBossHpMultiplier.
         /// Post: properties and element lookups return the validated values; tables are defensively copied.
         /// Side effects: allocates this instance and two 10-element arrays.
         /// </remarks>
@@ -1108,7 +1125,9 @@ namespace Cosmimera.Combat
             int burnAttackPenalty,
             int turbulentAllResistPenalty,
             IReadOnlyList<int> ailmentBuildupPermille = null,
-            IReadOnlyList<int> elementDamagePermille = null)
+            IReadOnlyList<int> elementDamagePermille = null,
+            int eliteHpMultiplier = DefaultEliteHpMultiplier,
+            int bossHpMultiplier = DefaultBossHpMultiplier)
         {
             Contract.Requires(hpBaseFlat >= 0 && hpBaseFlat <= MaxHpBaseFlat,
                 "combat_balance.hp_base_flat must be 0..100000");
@@ -1126,6 +1145,10 @@ namespace Cosmimera.Combat
                 "combat_balance.burn_attack_penalty must be 0..100");
             Contract.Requires(turbulentAllResistPenalty >= 0 && turbulentAllResistPenalty <= 100,
                 "combat_balance.turbulent_all_resist_penalty must be 0..100");
+            Contract.Requires(eliteHpMultiplier >= 1 && eliteHpMultiplier <= MaxEliteHpMultiplier,
+                "combat_balance.elite_hp_multiplier must be 1..20");
+            Contract.Requires(bossHpMultiplier >= 1 && bossHpMultiplier <= MaxBossHpMultiplier,
+                "combat_balance.boss_hp_multiplier must be 1..50");
 
             HpBaseFlat = hpBaseFlat;
             SpeedCritPermillePer100 = speedCritPermillePer100;
@@ -1135,6 +1158,8 @@ namespace Cosmimera.Combat
             BurnDotPower = burnDotPower;
             BurnAttackPenalty = burnAttackPenalty;
             TurbulentAllResistPenalty = turbulentAllResistPenalty;
+            EliteHpMultiplier = eliteHpMultiplier;
+            BossHpMultiplier = bossHpMultiplier;
             _ailmentBuildupPermille = CopyElementTable(ailmentBuildupPermille, "combat_balance.ailment_buildup_permille");
             _elementDamagePermille = CopyElementTable(elementDamagePermille, "combat_balance.element_damage_permille");
         }
@@ -1142,6 +1167,14 @@ namespace Cosmimera.Combat
         /// <summary>Flat HP bonus added at LV100 (scaled by LevelCurve.Ppm at lower levels).</summary>
         /// <remarks>Pre: none. Post: 0..MaxHpBaseFlat. Side effects: none.</remarks>
         public int HpBaseFlat { get; }
+
+        /// <summary>MaxHP multiplier applied to wild Elite spawns.</summary>
+        /// <remarks>Pre: none. Post: 1..MaxEliteHpMultiplier. Side effects: none.</remarks>
+        public int EliteHpMultiplier { get; }
+
+        /// <summary>MaxHP multiplier applied to planet/dungeon BOSS spawns (and BOSS % DoT normalization).</summary>
+        /// <remarks>Pre: none. Post: 1..MaxBossHpMultiplier. Side effects: none.</remarks>
+        public int BossHpMultiplier { get; }
 
         /// <summary>Crit rate bonus in permille per 100 Speed points above neutral (100).</summary>
         /// <remarks>Pre: none. Post: 0..MaxSpeedCritPermillePer100. Side effects: none.</remarks>
@@ -1584,7 +1617,9 @@ namespace Cosmimera.Combat
                 ResolveOrDefault(cb.burn_attack_penalty, CombatBalanceTuning.DefaultBurnAttackPenalty),
                 ResolveOrDefault(cb.turbulent_all_resist_penalty, CombatBalanceTuning.DefaultTurbulentAllResistPenalty),
                 ParseElementPermille(cb.ailment_buildup_permille),
-                ParseElementPermille(cb.element_damage_permille));
+                ParseElementPermille(cb.element_damage_permille),
+                ResolveOrDefault(cb.elite_hp_multiplier, CombatBalanceTuning.DefaultEliteHpMultiplier),
+                ResolveOrDefault(cb.boss_hp_multiplier, CombatBalanceTuning.DefaultBossHpMultiplier));
         }
 
         private static int ResolveOrDefault(int raw, int fallback) => raw == int.MinValue ? fallback : raw;
@@ -1891,6 +1926,8 @@ namespace Cosmimera.Combat
             public int burn_dot_power = int.MinValue;
             public int burn_attack_penalty = int.MinValue;
             public int turbulent_all_resist_penalty = int.MinValue;
+            public int elite_hp_multiplier = int.MinValue;
+            public int boss_hp_multiplier = int.MinValue;
             public ElementPermilleDto ailment_buildup_permille;
             public ElementPermilleDto element_damage_permille;
         }

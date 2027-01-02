@@ -548,7 +548,7 @@ namespace Cosmimera.Combat
                 {
                     _activeUntilMs[(int)Ailment.Dazzle] = 0;
                     _activeUntilMs[(int)Ailment.Eclipse] = 0;
-                    int effectiveHp = _isBoss ? Math.Max(1, targetMaxHp / AilmentTuning.BossThresholdMultiplier) : targetMaxHp;
+                    int effectiveHp = _isBoss ? Math.Max(1, targetMaxHp / _tuning.BossHpMultiplier) : targetMaxHp;
                     bonusDamage = Math.Max(1, effectiveHp * 8 / 100);
                     bonusElement = ailment == Ailment.Dazzle ? Element.Light : Element.Shadow;
                     bonusPolarity = Polarity.Yang;
@@ -810,7 +810,7 @@ namespace Cosmimera.Combat
 
         private int ToxinTickDamage(int targetMaxHp, int woodResist)
         {
-            int cappedMaxHp = _isBoss ? Math.Max(1, targetMaxHp / 3) : targetMaxHp;
+            int cappedMaxHp = _isBoss ? Math.Max(1, targetMaxHp / _tuning.BossHpMultiplier) : targetMaxHp;
             int baseDmg = (int)Math.Clamp((long)cappedMaxHp * 25 / 1000, 1, DamageModel.MaxPower);
             return DamageModel.Compute(baseDmg, DamageModel.NeutralStat, woodResist);
         }

@@ -802,17 +802,30 @@ class TuningPatchV3Tests(unittest.TestCase):
     def test_v5_0_zero_hidden_multiplier_patch_meets_hard_cap_parity(self):
         patch_path = sim.REPO / "Data" / "_incoming" / "p5-07-balance-tuning" / "p5_07_balance_tuning_patch_v5_0.json"
         self.assertTrue(patch_path.is_file(), f"missing {patch_path}")
-        report = sim.run_monte_carlo(
+        raw_patch = json.loads(patch_path.read_text(encoding="utf-8"))
+        for entry in raw_patch.get("creature_element_adjustments", ()):
+            self.assertEqual(0, sum(entry.get("stat_deltas", {}).values()), f"non-zero-sum entry: {entry}")
+        for seed in (20261214, 20270102):
+            report = sim.run_monte_carlo(
+                seed=seed,
+                trials_per_pair=25,
+                level=50,
+                stage="adult",
+                catalog=self.catalog,
+                tuning_patch=patch_path,
+            )
+            bm = report["balance_metrics"]
+            self.assertLess(bm["max_win_rate_gap_percent"], 10.0, f"LV50 seed={seed}")
+            self.assertLess(bm["win_rate_std_dev_percent"], 3.5, f"LV50 seed={seed}")
+        r15 = sim.run_monte_carlo(
             seed=20261214,
             trials_per_pair=25,
-            level=50,
-            stage="adult",
+            level=15,
+            stage="juvenile",
             catalog=self.catalog,
             tuning_patch=patch_path,
         )
-        bm = report["balance_metrics"]
-        self.assertLess(bm["max_win_rate_gap_percent"], 10.0)
-        self.assertLess(bm["win_rate_std_dev_percent"], 3.5)
+        self.assertLess(r15["balance_metrics"]["max_win_rate_gap_percent"], 10.0, "LV15 juvenile parity")
 
 
 class ThreeSliceAndTtkTests(unittest.TestCase):
@@ -925,10 +938,23 @@ class ThreeSliceAndTtkTests(unittest.TestCase):
             enrage_stages=eng.boss_enrage_stages,
         )
         wave1 = [eng.spawn_combatant(b, 70)]
-        res = eng.simulate_team_battle([p1, p2], [boss], random.Random(7), team_b_waves=[wave1], max_battle_ms=60_000)
+        a_reserve = [eng.spawn_combatant(a, 75, gear=sim.GEAR_LATE_3STAR)]
+        res = eng.simulate_team_battle(
+            [p1, p2], [boss], random.Random(7), team_a_waves=[a_reserve], team_b_waves=[wave1], max_battle_ms=60_000
+        )
         self.assertIn(res["winner"], ("A", "B", "draw"))
         self.assertGreaterEqual(res["boss_max_enrage_stage"], 1)
         self.assertEqual(0, res["waves_remaining"])
+
+    @unittest.skipUnless(_HAS_CATALOG, "Data/_catalog not synced (gitignored)")
+    def test_v5_0_three_slice_ttk_bands_pass(self):
+        patch_path = sim.REPO / "Data" / "_incoming" / "p5-07-balance-tuning" / "p5_07_balance_tuning_patch_v5_0.json"
+        cat = sim.load_catalog()
+        report = sim.run_three_slice_benchmark(seed=20261214, trials_per_slice=12, catalog=cat, tuning_patch=patch_path)
+        self.assertTrue(report["slices"]["lv15_1v1"]["ttk"]["in_target_band"], report["slices"]["lv15_1v1"]["ttk"])
+        self.assertTrue(report["slices"]["lv50_elite_ref"]["ttk"]["in_target_band"], report["slices"]["lv50_elite_ref"]["ttk"])
+        self.assertTrue(report["slices"]["lv75_boss"]["ttk"]["in_target_band"], report["slices"]["lv75_boss"]["ttk"])
+        self.assertGreaterEqual(report["slices"]["lv75_boss"]["player_clear_rate_percent"], 50.0)
 
     @unittest.skipUnless(_HAS_CATALOG, "Data/_catalog not synced (gitignored)")
     def test_three_slice_benchmark_deterministic_and_cli(self):
