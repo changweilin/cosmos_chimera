@@ -76,6 +76,7 @@ namespace Cosmimera.Bootstrap.Demo
         private long _lastRemoteDepthCueTriggerMs = -1L;
         private int _coopBossUnitId = -1;
         private int _coopLastSyncedBossHp;
+        private int _coopLastSynergyTick = -1;
 
         private void EnsureLocalDungeonSyncHost()
         {
@@ -625,14 +626,23 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            int activeCount = Math.Clamp(participants.Count, 1, CoopTuning.PartySizeCount);
+            _encounter.SetCoopPlayerCount(activeCount);
+            int baseBossMaxHp = Math.Max(1, bossUnit.Combatant.SoloMaxHp);
+            CoopBattleRulesConfig rules = _balance != null
+                ? CoopBattleRulesConfig.FromBalance(_balance)
+                : CoopBattleRulesConfig.Default;
+
             _netCoopBattle = new CoopBattleAuthority(
                 _setup.Seed,
-                Math.Max(1, bossUnit.Combatant.MaxHp),
+                baseBossMaxHp,
                 Math.Max(5, bossUnit.Level / 2),
                 participants,
+                rules,
                 commandCooldownTicks: 1);
             _coopBossUnitId = bossUnit.Id;
             _coopLastSyncedBossHp = _netCoopBattle.BossHp;
+            _coopLastSynergyTick = -1;
             _netHost.AttachCoopBattle(_netCoopBattle);
             _netHost.BroadcastCoopBattleState();
         }
@@ -651,11 +661,46 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             EncounterUnit bossUnit = _encounter.Units[_coopBossUnitId];
+            int activePeers = Math.Clamp(_netHost.Peers.Count, 1, CoopTuning.PartySizeCount);
+            if (_netCoopBattle.DynamicScalingEnabled && _netCoopBattle.ActivePlayerCount != activePeers)
+            {
+                _netCoopBattle.SetActivePlayerCount(activePeers);
+                _encounter.SetCoopPlayerCount(activePeers);
+                _coopLastSyncedBossHp = _netCoopBattle.BossHp;
+                _netHost.BroadcastCoopBattleState();
+                int pct = (_balance != null ? _balance.Coop : CoopTuning.Default).BossHpPermille(activePeers) / 10;
+                Toast(_copy.Ui("ui.net.boss_scaled")
+                    .Replace("{count}", activePeers.ToString())
+                    .Replace("{pct}", pct.ToString()));
+            }
+
             int delta = _coopLastSyncedBossHp - _netCoopBattle.BossHp;
             if (delta > 0 && !bossUnit.Combatant.IsFainted)
             {
                 bossUnit.Combatant.ApplyAuthoritativeDamage(delta, _nowMs);
                 _coopLastSyncedBossHp = _netCoopBattle.BossHp;
+            }
+
+            if (_netCoopBattle.HasSynergy && _netCoopBattle.LastSynergy.ServerTick > _coopLastSynergyTick)
+            {
+                CoopSynergyEvent syn = _netCoopBattle.LastSynergy;
+                _coopLastSynergyTick = syn.ServerTick;
+                Toast(_copy.Ui("ui.net.synergy_prompt")
+                    .Replace("{primer}", syn.PrimerPeerId.ToString())
+                    .Replace("{trigger}", syn.TriggerPeerId.ToString())
+                    .Replace("{reaction}", syn.Reaction.ToString())
+                    .Replace("{gain}", syn.OverloadGainPerPlayer.ToString()));
+                if (_feedback != null && _rig != null)
+                {
+                    _feedback.ShowAilmentReaction(
+                        bossUnit.Position, bossUnit.Forward, _rig.Config.ToDirection(bossUnit.Position),
+                        bossUnit.BodyRadiusM, syn.Reaction, syn.BonusDamage);
+                }
+
+                if (syn.PrimerPeerId == 1 || syn.TriggerPeerId == 1)
+                {
+                    _encounter?.PlayerOverloadGauge.Add(syn.OverloadGainPerPlayer);
+                }
             }
 
             if (_netCoopBattle.IsVictory)
@@ -686,6 +731,7 @@ namespace Cosmimera.Bootstrap.Demo
             _netCoopBattle = null;
             _coopBossUnitId = -1;
             _coopLastSyncedBossHp = 0;
+            _coopLastSynergyTick = -1;
             _netHost?.AttachCoopBattle(null);
         }
 

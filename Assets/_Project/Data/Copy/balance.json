@@ -467,5 +467,25 @@
       "light": 1000,
       "shadow": 1000
     }
+  },
+  "coop": {
+    "boss_hp_permille": [
+      1000,
+      1600,
+      2100,
+      2600
+    ],
+    "boss_stagger_permille": [
+      1000,
+      1600,
+      2100,
+      2600
+    ],
+    "cross_player_overload_gain": 120,
+    "rescue_channel_ticks": 3,
+    "rescue_channel_ms": 3000,
+    "rescue_interrupt_damage_hp_permille": 50,
+    "rescue_revive_hp_permille": 500,
+    "rescue_interaction_range_mm": 3500
   }
 }

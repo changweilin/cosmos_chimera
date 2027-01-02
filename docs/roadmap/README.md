@@ -60,6 +60,6 @@ D0 is playable end-to-end. Remaining open work:
    - **P7-02 Beginner Quest**: Manual gamepad playtest and `🟨` review.
    - **World & ecology**: P5-10 re-emit draft-02 3-stage trial BOSS lines.
    - **Content, MP & release**: P5-11..13 promote draft data into `Data/_catalog/`; P6-02 two-PC LAN test & P6-08 Linux headless build test; P7-05/P7-12 first CI Nightly/Release & soak threshold tuning; P7-07 Deck Verified & accessibility; P7-13 Steamworks SDK native bindings.
-- **Game design review backlog**: [遊戲設計審查與優化待辦](game-design-review.md)（`GD-01`–`GD-10`，涵蓋 P0 規格收斂／戰鬥手感／手把 HUD、P1 構築經濟／母星與星隙節奏／TTK 平衡、P2 [GD-08 新手氣流與框景待審](../design/beginner-quest.md#grass-updraft)／GD-09 局部繞障與單向讓位待審／多人合作縮放）。
+- **Game design review backlog**: [遊戲設計審查與優化待辦](game-design-review.md)（`GD-01`–`GD-10` 皆已實作並待必審 `🟨`，涵蓋 P0 規格收斂／戰鬥手感／手把 HUD、P1 構築經濟／母星與星隙節奏／TTK 平衡、P2 [GD-08 新手氣流與框景](../design/beginner-quest.md#grass-updraft)／GD-09 局部繞障與單向讓位／[GD-10 多人合作縮放與協同](../design/multiplayer.md)）。
 
 Keep this section future-only; rewrite or delete items once done.

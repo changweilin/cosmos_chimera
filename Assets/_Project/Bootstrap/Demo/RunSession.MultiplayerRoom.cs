@@ -35,6 +35,8 @@ namespace Cosmimera.Bootstrap.Demo
         private float _roomPoseTimer;
         private bool _netLaunchHandled;
         private bool _netArenaReadyLocal;
+        private bool _coopClientSynergyHooked;
+        private int _coopClientLastSynergyTick = -1;
         private long _netTickCounter;
 
         private void TickMultiplayerRoom()
@@ -91,6 +93,12 @@ namespace Cosmimera.Bootstrap.Demo
                         _netClient.SendReconnectSyncRequest(-1L, string.Empty);
                     }
 
+                    if (!_coopClientSynergyHooked)
+                    {
+                        _coopClientSynergyHooked = true;
+                        _netClient.CoopSnapshotReceived += OnCoopBattleSnapshotReceived;
+                    }
+
                     // P6-04: Replicate local pose to host at 10 Hz.
                     _roomPoseTimer += Time.unscaledDeltaTime;
                     if (_roomPoseTimer >= RoomPoseSyncIntervalS)
@@ -120,6 +128,28 @@ namespace Cosmimera.Bootstrap.Demo
             TickDungeonSync();
         }
 
+        private void OnCoopBattleSnapshotReceived(NetCoopBattleSnapshot snap)
+        {
+            if (snap == null || !snap.HasSynergy || snap.LastSynergy.ServerTick <= _coopClientLastSynergyTick)
+            {
+                return;
+            }
+
+            NetCoopSynergySnapshot syn = snap.LastSynergy;
+            _coopClientLastSynergyTick = syn.ServerTick;
+            Toast(_copy.Ui("ui.net.synergy_prompt")
+                .Replace("{primer}", syn.PrimerPeerId.ToString())
+                .Replace("{trigger}", syn.TriggerPeerId.ToString())
+                .Replace("{reaction}", syn.Reaction.ToString())
+                .Replace("{gain}", syn.OverloadGainPerPlayer.ToString()));
+
+            int localPeerId = _netClient != null && _netClient.HandshakeCompleted ? _netClient.Handshake.AssignedPeerId : -1;
+            if (localPeerId > 0 && (syn.PrimerPeerId == localPeerId || syn.TriggerPeerId == localPeerId))
+            {
+                _encounter?.PlayerOverloadGauge.Add(syn.OverloadGainPerPlayer);
+            }
+        }
+
         private void DisposeMultiplayerRoom()
         {
             _netBeacon?.Dispose();
@@ -137,6 +167,9 @@ namespace Cosmimera.Bootstrap.Demo
             _netArenaMatch = null;
             _coopBossUnitId = -1;
             _coopLastSyncedBossHp = 0;
+            _coopLastSynergyTick = -1;
+            _coopClientSynergyHooked = false;
+            _coopClientLastSynergyTick = -1;
             _dungeonSyncClient = null;
             _dungeonSyncClientHooked = false;
             _dungeonSyncRequestedForCurrentTrial = false;

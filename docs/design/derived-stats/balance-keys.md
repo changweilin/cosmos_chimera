@@ -118,3 +118,18 @@ P2-05（Q-C32 方案 B）。規則見 [creatures.md#進化](../creatures.md#進�
 | `combat_balance.element_damage_permille.*` | 屬性傷害千分比覆寫；GD-07 已全十屬性收斂回 `1000`（×1.0，保留鍵值以維持相容） |
 | `combat_balance.ailment_buildup_permille.*` | 異常累積千分比覆寫；GD-07 已全十屬性收斂回 `1000`（×1.0，保留鍵值以維持相容） |
 | `combat_balance.ttk_targets_s.{wild,elite,boss}_{min,max}` | 三切面基準的目標 TTK 帶（秒）：野生 8–15、菁英 25–40、BOSS 90–180 |
+
+## coop
+
+2–4 人合作動態縮放、跨玩家連攜超載充能與可中斷救援規則（GD-10）。設計見 [multiplayer.md](../multiplayer.md)；C# 載入器：`Combat/Runtime/Model/CombatBalance.cs`（`CoopTuning`）。
+
+| Key | 說明 |
+|---|---|
+| `coop.boss_hp_permille[]` | 1–4 人合作 BOSS 最大 HP 倍率千分比（`[1000, 1600, 2100, 2600]`，須單調不減且 1P=1000） |
+| `coop.boss_stagger_permille[]` | 1–4 人合作 BOSS 失衡槽容量倍率千分比（`[1000, 1600, 2100, 2600]`，套用至 `SoloMaxHp` 基準不二次乘算） |
+| `coop.cross_player_overload_gain` | 跨玩家元素反應連攜時雙方各獲得的超載槽點數（120） |
+| `coop.rescue_channel_ticks` | 權威回合制隊友救援引導 ticks（3；0=相容舊版瞬間復活） |
+| `coop.rescue_channel_ms` | 即時制隊友救援引導毫秒數（3000） |
+| `coop.rescue_interrupt_damage_hp_permille` | 中斷救援引導的單擊傷害門檻（救援者最大 HP 千分比，50=5%） |
+| `coop.rescue_revive_hp_permille` | 救援完成回復 HP（目標最大 HP 千分比，500=50%） |
+| `coop.rescue_interaction_range_mm` | 隊友救援互動最大距離 mm（3500） |

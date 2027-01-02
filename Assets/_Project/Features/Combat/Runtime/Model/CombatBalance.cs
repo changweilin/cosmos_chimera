@@ -1272,6 +1272,156 @@ namespace Cosmimera.Combat
         }
     }
 
+    /// <summary>
+    /// Co-op dynamic scaling, cross-player synergy overload gain, and interruptible ally rescue tuning
+    /// (<c>Data/balance.json#coop</c>). REQ: docs/design/multiplayer.md (GD-10).
+    /// </summary>
+    /// <remarks>Pre: build through constructor or <see cref="Default"/>. Post: immutable. Side effects: none.</remarks>
+    public sealed class CoopTuning
+    {
+        /// <summary>Number of supported co-op party sizes (1..4 players).</summary>
+        /// <remarks>Pre: none. Post: constant 4. Side effects: none.</remarks>
+        public const int PartySizeCount = 4;
+
+        /// <summary>Default tuning matching <c>Data/balance.json#coop</c>.</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public static readonly CoopTuning Default = new CoopTuning(
+            new[] { 1000, 1600, 2100, 2600 },
+            new[] { 1000, 1600, 2100, 2600 },
+            crossPlayerOverloadGain: 120,
+            rescueChannelTicks: 3,
+            rescueChannelMs: 3000,
+            rescueInterruptDamageHpPermille: 50,
+            rescueReviveHpPermille: 500,
+            rescueInteractionRangeMm: 3500);
+
+        private readonly int[] _bossHpPermille;
+        private readonly int[] _bossStaggerPermille;
+
+        /// <summary>Creates validated co-op scaling and synergy tuning.</summary>
+        /// <remarks>
+        /// Pre: bossHpPermille and bossStaggerPermille non-null length 4 with index 0 == 1000 and monotonic non-decreasing values in 1000..10000;
+        ///      crossPlayerOverloadGain in 0..10000; rescueChannelTicks in 0..60; rescueChannelMs in 500..30000;
+        ///      rescueInterruptDamageHpPermille in 1..1000; rescueReviveHpPermille in 100..1000; rescueInteractionRangeMm in 500..10000.
+        /// Post: properties equal defensive copies/arguments.
+        /// Side effects: allocates copied scaling arrays.
+        /// </remarks>
+        public CoopTuning(
+            int[] bossHpPermille,
+            int[] bossStaggerPermille,
+            int crossPlayerOverloadGain,
+            int rescueChannelTicks,
+            int rescueChannelMs,
+            int rescueInterruptDamageHpPermille,
+            int rescueReviveHpPermille,
+            int rescueInteractionRangeMm)
+        {
+            _bossHpPermille = ValidateScalingTable(bossHpPermille, "coop.boss_hp_permille");
+            _bossStaggerPermille = ValidateScalingTable(bossStaggerPermille, "coop.boss_stagger_permille");
+            Contract.Requires(crossPlayerOverloadGain >= 0 && crossPlayerOverloadGain <= 10000,
+                "coop.cross_player_overload_gain must be 0..10000");
+            Contract.Requires(rescueChannelTicks >= 0 && rescueChannelTicks <= 60,
+                "coop.rescue_channel_ticks must be 0..60");
+            Contract.Requires(rescueChannelMs >= 500 && rescueChannelMs <= 30000,
+                "coop.rescue_channel_ms must be 500..30000");
+            Contract.Requires(rescueInterruptDamageHpPermille >= 1 && rescueInterruptDamageHpPermille <= 1000,
+                "coop.rescue_interrupt_damage_hp_permille must be 1..1000");
+            Contract.Requires(rescueReviveHpPermille >= 100 && rescueReviveHpPermille <= 1000,
+                "coop.rescue_revive_hp_permille must be 100..1000");
+            Contract.Requires(rescueInteractionRangeMm >= 500 && rescueInteractionRangeMm <= 10000,
+                "coop.rescue_interaction_range_mm must be 500..10000");
+
+            CrossPlayerOverloadGain = crossPlayerOverloadGain;
+            RescueChannelTicks = rescueChannelTicks;
+            RescueChannelMs = rescueChannelMs;
+            RescueInterruptDamageHpPermille = rescueInterruptDamageHpPermille;
+            RescueReviveHpPermille = rescueReviveHpPermille;
+            RescueInteractionRangeMm = rescueInteractionRangeMm;
+        }
+
+        /// <summary>Overload gauge awarded to both participants on a cross-player elemental reaction.</summary>
+        /// <remarks>Pre: none. Post: 0..10000. Side effects: none.</remarks>
+        public int CrossPlayerOverloadGain { get; }
+
+        /// <summary>Authoritative turn/tick duration of a co-op ally rescue channel (0 = instant legacy revive).</summary>
+        /// <remarks>Pre: none. Post: 0..60. Side effects: none.</remarks>
+        public int RescueChannelTicks { get; }
+
+        /// <summary>Real-time duration of an ally rescue channel in milliseconds.</summary>
+        /// <remarks>Pre: none. Post: 500..30000. Side effects: none.</remarks>
+        public int RescueChannelMs { get; }
+
+        /// <summary>Single-hit damage threshold (permille of rescuer MaxHp) that interrupts rescue channeling.</summary>
+        /// <remarks>Pre: none. Post: 1..1000. Side effects: none.</remarks>
+        public int RescueInterruptDamageHpPermille { get; }
+
+        /// <summary>HP restored to the revived ally upon rescue completion, permille of target MaxHp.</summary>
+        /// <remarks>Pre: none. Post: 100..1000. Side effects: none.</remarks>
+        public int RescueReviveHpPermille { get; }
+
+        /// <summary>Maximum distance between rescuer and downed ally to start/maintain rescue, in mm.</summary>
+        /// <remarks>Pre: none. Post: 500..10000. Side effects: none.</remarks>
+        public int RescueInteractionRangeMm { get; }
+
+        /// <summary>Returns boss MaxHP scaling multiplier (permille) for <paramref name="playerCount"/> players.</summary>
+        /// <remarks>Pre: playerCount in 1..4. Post: 1000..10000. Side effects: none.</remarks>
+        public int BossHpPermille(int playerCount)
+        {
+            Contract.Requires(playerCount >= 1 && playerCount <= PartySizeCount, "playerCount must be 1..4");
+            return _bossHpPermille[playerCount - 1];
+        }
+
+        /// <summary>Returns boss stagger capacity scaling multiplier (permille) for <paramref name="playerCount"/> players.</summary>
+        /// <remarks>Pre: playerCount in 1..4. Post: 1000..10000. Side effects: none.</remarks>
+        public int BossStaggerPermille(int playerCount)
+        {
+            Contract.Requires(playerCount >= 1 && playerCount <= PartySizeCount, "playerCount must be 1..4");
+            return _bossStaggerPermille[playerCount - 1];
+        }
+
+        /// <summary>Scales a solo boss MaxHP by the multiplier for <paramref name="playerCount"/> players.</summary>
+        /// <remarks>Pre: baseBossMaxHp &gt;= 1; playerCount in 1..4. Post: result clamped to [1, int.MaxValue]. Side effects: none.</remarks>
+        public int ScaleBossHp(int baseBossMaxHp, int playerCount)
+        {
+            Contract.Requires(baseBossMaxHp >= 1, "baseBossMaxHp must be >= 1");
+            return ScalePermilleRounded(baseBossMaxHp, BossHpPermille(playerCount));
+        }
+
+        /// <summary>Scales a solo boss stagger capacity by the multiplier for <paramref name="playerCount"/> players.</summary>
+        /// <remarks>Pre: baseStaggerCapacity &gt;= 1; playerCount in 1..4. Post: result clamped to [1, int.MaxValue]. Side effects: none.</remarks>
+        public int ScaleBossStaggerCapacity(int baseStaggerCapacity, int playerCount)
+        {
+            Contract.Requires(baseStaggerCapacity >= 1, "baseStaggerCapacity must be >= 1");
+            return ScalePermilleRounded(baseStaggerCapacity, BossStaggerPermille(playerCount));
+        }
+
+        private static int ScalePermilleRounded(int value, int permille)
+        {
+            long scaled = ((long)value * permille + 500L) / 1000L;
+            if (scaled < 1L)
+            {
+                return 1;
+            }
+
+            return scaled > int.MaxValue ? int.MaxValue : (int)scaled;
+        }
+
+        private static int[] ValidateScalingTable(int[] source, string key)
+        {
+            Contract.Requires(source != null && source.Length == PartySizeCount, key + " must have 4 entries (1..4P)");
+            Contract.Requires(source[0] == DerivedStats.Permille, key + "[0] (1P) must be 1000");
+            for (int i = 0; i < PartySizeCount; i++)
+            {
+                Contract.Requires(source[i] >= DerivedStats.Permille && source[i] <= 10000,
+                    key + " entries must be 1000..10000");
+                Contract.Requires(i == 0 || source[i] >= source[i - 1],
+                    key + " must be monotonically non-decreasing");
+            }
+
+            return (int[])source.Clone();
+        }
+    }
+
     /// <summary>All combat tunables parsed from <c>Data/balance.json</c> (the single source; the importer copies the text).</summary>
     /// <remarks>
     /// Pre: build through <see cref="FromJson"/>. Post: every member non-null and validated by its own constructor.
@@ -1287,13 +1437,15 @@ namespace Cosmimera.Combat
             BossEnrageTuning enrage, int bossWindupPermille, StaggerTuning stagger, BlockTuning block,
             CreatureRollTuning creatureRoll, GripTuning grips, int playerBaseDefence, int harvestDamagePermille,
             WeaponTraitTuning weaponTraits, OverloadGaugeTuning overloadGauge, PlusMoveTuning plusMove,
-            StealthEncounterTuning stealthEncounter, ChemistryTuning chemistry, CombatBalanceTuning tuning)
+            StealthEncounterTuning stealthEncounter, ChemistryTuning chemistry, CombatBalanceTuning tuning,
+            CoopTuning coop = null)
         {
             OverloadGauge = overloadGauge;
             PlusMove = plusMove;
             StealthEncounter = stealthEncounter;
             Chemistry = chemistry;
             Tuning = tuning;
+            Coop = coop ?? CoopTuning.Default;
             WeaponTraits = weaponTraits;
             PlayerBaseDefence = playerBaseDefence;
             HarvestDamagePermille = harvestDamagePermille;
@@ -1441,6 +1593,10 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
         public CombatBalanceTuning Tuning { get; }
 
+        /// <summary>Co-op dynamic scaling, synergy overload gain, and interruptible rescue tuning (<c>Data/balance.json#coop</c>).</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public CoopTuning Coop { get; }
+
         /// <summary>Parses balance.json text.</summary>
         /// <remarks>
         /// Pre: json is the content of Data/balance.json (all sections present; values within each config's Pre).
@@ -1557,13 +1713,15 @@ namespace Cosmimera.Combat
                     d.chemistry.wind_spread_radius_mm, d.chemistry.wind_spread_heat)
                 : ChemistryTuning.Default;
             CombatBalanceTuning combatTuning = ParseCombatBalance(d.combat_balance);
+            CoopTuning coopTuning = ParseCoopTuning(d.coop);
             return new CombatBalance(new DerivedStats(coefficients), hit, effects, ai, computerAi, d.team.switch_cooldown_ms,
                 d.team.moveset_switch_cooldown_ms, player,
                 d.capture.base_percent, d.capture.boss_percent, d.capture.friendly_bonus_percent,
                 d.capture.stage_higher_bonus_percent, d.capture.stage_lower_penalty_percent, territory, collision, horizon, enrage,
                 d.boss.windup_permille, stagger, block, creatureRoll,
                 RequireGrips(d.equipment), d.player.base_defense, d.field_utilities.harvest_damage_permille,
-                RequireWeaponTraits(d.weapon_traits), overloadGauge, plusMove, stealthEncounter, chemistry, combatTuning);
+                RequireWeaponTraits(d.weapon_traits), overloadGauge, plusMove, stealthEncounter, chemistry, combatTuning,
+                coopTuning);
         }
 
         private static ComputerAiTuning RequireComputerAi(ComputerProfilesDto c)
@@ -1598,6 +1756,38 @@ namespace Cosmimera.Combat
             Contract.Requires(w != null, "balance json is missing weapon_traits");
             return new WeaponTraitTuning(w.bleed_chance_percent, w.bleed_tick_percent, w.bleed_duration_ms, w.bleed_max_stacks,
                 w.ailment_buildup_bonus_percent, w.buff_bonus_percent, w.block_pierce_points, w.stagger_bonus_percent, w.pull_mm);
+        }
+
+        private static CoopTuning ParseCoopTuning(CoopDto c)
+        {
+            if (c == null)
+            {
+                return CoopTuning.Default;
+            }
+
+            // JsonUtility instantiates nested [Serializable] DTOs even when omitted from JSON (int[] defaults to empty, not null).
+            bool hasAnyField = (c.boss_hp_permille != null && c.boss_hp_permille.Length > 0)
+                || (c.boss_stagger_permille != null && c.boss_stagger_permille.Length > 0)
+                || c.cross_player_overload_gain != int.MinValue
+                || c.rescue_channel_ticks != int.MinValue
+                || c.rescue_channel_ms != int.MinValue
+                || c.rescue_interrupt_damage_hp_permille != int.MinValue
+                || c.rescue_revive_hp_permille != int.MinValue
+                || c.rescue_interaction_range_mm != int.MinValue;
+            if (!hasAnyField)
+            {
+                return CoopTuning.Default;
+            }
+
+            return new CoopTuning(
+                c.boss_hp_permille,
+                c.boss_stagger_permille,
+                c.cross_player_overload_gain,
+                c.rescue_channel_ticks,
+                c.rescue_channel_ms,
+                c.rescue_interrupt_damage_hp_permille,
+                c.rescue_revive_hp_permille,
+                c.rescue_interaction_range_mm);
         }
 
         private static CombatBalanceTuning ParseCombatBalance(CombatBalanceDto cb)
@@ -1680,6 +1870,19 @@ namespace Cosmimera.Combat
             public StealthEncounterDto encounter_stealth;
             public ChemistryDto chemistry;
             public CombatBalanceDto combat_balance;
+            public CoopDto coop;
+        }
+
+        [Serializable] private sealed class CoopDto
+        {
+            public int[] boss_hp_permille;
+            public int[] boss_stagger_permille;
+            public int cross_player_overload_gain = int.MinValue;
+            public int rescue_channel_ticks = int.MinValue;
+            public int rescue_channel_ms = int.MinValue;
+            public int rescue_interrupt_damage_hp_permille = int.MinValue;
+            public int rescue_revive_hp_permille = int.MinValue;
+            public int rescue_interaction_range_mm = int.MinValue;
         }
 
         [Serializable] private sealed class OverloadGaugeDto

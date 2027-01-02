@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using Cosmimera.Combat;
 using Cosmimera.Core.Contracts;
 using Cosmimera.Net.Api;
 using Cosmimera.Net.Runtime.Model;
@@ -96,22 +97,139 @@ namespace Cosmimera.Net
         public long Tick { get; }
     }
 
+    /// <summary>Replicated per-peer overload, synergy, and rescue channel details (GD-10).</summary>
+    /// <remarks>Pre: valid bounds. Post: immutable. Side effects: none.</remarks>
+    public readonly struct NetCoopParticipantSnapshot
+    {
+        /// <summary>Creates a participant detail snapshot.</summary>
+        /// <remarks>
+        /// Pre: peerId &gt;= 0; overloadMax &gt;= 1; overloadCurrent in 0..overloadMax; synergyCount &gt;= 0; rescueRemainingTicks &gt;= 0.
+        /// Post: properties equal arguments.
+        /// Side effects: none.
+        /// </remarks>
+        public NetCoopParticipantSnapshot(
+            int peerId,
+            int overloadCurrent,
+            int overloadMax,
+            int synergyCount,
+            int rescueTargetPeerId,
+            int rescueRemainingTicks)
+        {
+            Contract.Requires(peerId >= 0, "peerId must be >= 0");
+            Contract.Requires(overloadMax >= 1, "overloadMax must be >= 1");
+            Contract.Requires(overloadCurrent >= 0 && overloadCurrent <= overloadMax, "overloadCurrent out of range");
+            Contract.Requires(synergyCount >= 0, "synergyCount must be >= 0");
+            Contract.Requires(rescueRemainingTicks >= 0, "rescueRemainingTicks must be >= 0");
+
+            PeerId = peerId;
+            OverloadCurrent = overloadCurrent;
+            OverloadMax = overloadMax;
+            SynergyCount = synergyCount;
+            RescueTargetPeerId = rescueTargetPeerId;
+            RescueRemainingTicks = rescueRemainingTicks;
+        }
+
+        /// <summary>Participant peer identifier.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int PeerId { get; }
+
+        /// <summary>Current overload gauge value.</summary>
+        /// <remarks>Pre: none. Post: 0..OverloadMax. Side effects: none.</remarks>
+        public int OverloadCurrent { get; }
+
+        /// <summary>Maximum overload gauge capacity.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 1. Side effects: none.</remarks>
+        public int OverloadMax { get; }
+
+        /// <summary>Cumulative cross-player synergy count for this peer.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int SynergyCount { get; }
+
+        /// <summary>Target peer id currently being rescued, or -1 if idle.</summary>
+        /// <remarks>Pre: none. Post: &gt;= -1. Side effects: none.</remarks>
+        public int RescueTargetPeerId { get; }
+
+        /// <summary>Remaining server ticks until rescue completes, or 0 if idle.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int RescueRemainingTicks { get; }
+    }
+
+    /// <summary>Replicated cross-player elemental reaction synergy summary (GD-10).</summary>
+    /// <remarks>Pre: valid peer ids and reaction. Post: immutable. Side effects: none.</remarks>
+    public readonly struct NetCoopSynergySnapshot
+    {
+        /// <summary>Creates a synergy summary snapshot.</summary>
+        /// <remarks>
+        /// Pre: serverTick &gt;= 0; primerPeerId &gt; 0; triggerPeerId &gt; 0; primerPeerId != triggerPeerId; reaction != None;
+        ///      bonusDamage &gt;= 0; overloadGainPerPlayer &gt;= 0.
+        /// Post: properties equal arguments.
+        /// Side effects: none.
+        /// </remarks>
+        public NetCoopSynergySnapshot(
+            int primerPeerId,
+            int triggerPeerId,
+            AilmentReactionKind reaction,
+            int bonusDamage,
+            int overloadGainPerPlayer,
+            int serverTick)
+        {
+            Contract.Requires(serverTick >= 0, "serverTick must be >= 0");
+            Contract.Requires(primerPeerId > 0 && triggerPeerId > 0 && primerPeerId != triggerPeerId,
+                "synergy requires distinct positive peer ids");
+            Contract.Requires(reaction != AilmentReactionKind.None, "reaction must not be None");
+            Contract.Requires(bonusDamage >= 0, "bonusDamage must be >= 0");
+            Contract.Requires(overloadGainPerPlayer >= 0, "overloadGainPerPlayer must be >= 0");
+
+            PrimerPeerId = primerPeerId;
+            TriggerPeerId = triggerPeerId;
+            Reaction = reaction;
+            BonusDamage = bonusDamage;
+            OverloadGainPerPlayer = overloadGainPerPlayer;
+            ServerTick = serverTick;
+        }
+
+        /// <summary>Peer id that primed the initial ailment.</summary>
+        /// <remarks>Pre: none. Post: &gt; 0. Side effects: none.</remarks>
+        public int PrimerPeerId { get; }
+
+        /// <summary>Peer id that triggered the cross-element reaction.</summary>
+        /// <remarks>Pre: none. Post: &gt; 0 and != PrimerPeerId. Side effects: none.</remarks>
+        public int TriggerPeerId { get; }
+
+        /// <summary>Reaction category.</summary>
+        /// <remarks>Pre: none. Post: defined non-None AilmentReactionKind. Side effects: none.</remarks>
+        public AilmentReactionKind Reaction { get; }
+
+        /// <summary>Bonus reaction damage dealt to the boss.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int BonusDamage { get; }
+
+        /// <summary>Overload gauge awarded to both primer and trigger peers.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int OverloadGainPerPlayer { get; }
+
+        /// <summary>Authoritative server tick when the synergy occurred.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int ServerTick { get; }
+    }
+
     /// <summary>
-    /// Host-authoritative co-op battle summary snapshot replicated to clients (P6-04).
+    /// Host-authoritative co-op battle summary snapshot replicated to clients (P6-04, GD-10).
     /// </summary>
     /// <remarks>
     /// Pre: bossMaxHp &gt; 0; bossHp in 0..bossMaxHp; participantHps non-null.
-    /// Post: immutable snapshot of boss HP, battle outcome flags, and per-peer HP.
-    /// Side effects: allocates defensive array copy.
+    /// Post: immutable snapshot of boss HP, stagger, synergy, battle outcome flags, and per-peer state.
+    /// Side effects: allocates defensive array copies.
     /// </remarks>
     public sealed class NetCoopBattleSnapshot
     {
         private readonly (int PeerId, int Hp, int MaxHp)[] _participants;
+        private readonly NetCoopParticipantSnapshot[] _participantDetails;
 
-        /// <summary>Creates a co-op battle snapshot.</summary>
+        /// <summary>Creates a legacy P6-04 co-op battle snapshot.</summary>
         /// <remarks>
         /// Pre: bossMaxHp &gt; 0; bossHp in 0..bossMaxHp; serverTick &gt;= 0; participants non-null.
-        /// Post: properties initialized with defensive copy.
+        /// Post: properties initialized with defensive copy and neutral GD-10 defaults.
         /// Side effects: allocates array copy.
         /// </remarks>
         public NetCoopBattleSnapshot(
@@ -122,11 +240,47 @@ namespace Cosmimera.Net
             bool isVictory,
             bool isPartyWiped,
             IReadOnlyList<(int PeerId, int Hp, int MaxHp)> participants)
+            : this(serverTick, bossHp, bossMaxHp, isActive, isVictory, isPartyWiped, participants,
+                activePlayerCount: Math.Clamp(participants != null ? participants.Count : 1, 1, 4),
+                bossStaggerGauge: 0,
+                bossStaggerCapacity: 1,
+                bossIsStaggered: false,
+                hasSynergy: false,
+                lastSynergy: default,
+                participantDetails: null)
+        {
+        }
+
+        /// <summary>Creates an extended GD-10 co-op battle snapshot including stagger, synergy, overload, and rescue status.</summary>
+        /// <remarks>
+        /// Pre: bossMaxHp &gt; 0; bossHp in 0..bossMaxHp; serverTick &gt;= 0; participants non-null;
+        ///      activePlayerCount in 1..4; bossStaggerCapacity &gt;= 1; bossStaggerGauge in 0..bossStaggerCapacity.
+        /// Post: properties initialized with defensive copies.
+        /// Side effects: allocates array copies.
+        /// </remarks>
+        public NetCoopBattleSnapshot(
+            int serverTick,
+            int bossHp,
+            int bossMaxHp,
+            bool isActive,
+            bool isVictory,
+            bool isPartyWiped,
+            IReadOnlyList<(int PeerId, int Hp, int MaxHp)> participants,
+            int activePlayerCount,
+            int bossStaggerGauge,
+            int bossStaggerCapacity,
+            bool bossIsStaggered,
+            bool hasSynergy,
+            NetCoopSynergySnapshot lastSynergy,
+            IReadOnlyList<NetCoopParticipantSnapshot> participantDetails)
         {
             Contract.Requires(serverTick >= 0, "serverTick must be >= 0");
             Contract.Requires(bossMaxHp > 0, "bossMaxHp must be > 0");
             Contract.Requires(bossHp >= 0 && bossHp <= bossMaxHp, "bossHp must be in 0..bossMaxHp");
             Contract.Requires(participants != null, "participants must not be null");
+            Contract.Requires(activePlayerCount >= 1 && activePlayerCount <= 4, "activePlayerCount must be 1..4");
+            Contract.Requires(bossStaggerCapacity >= 1, "bossStaggerCapacity must be >= 1");
+            Contract.Requires(bossStaggerGauge >= 0 && bossStaggerGauge <= bossStaggerCapacity, "bossStaggerGauge out of range");
 
             ServerTick = serverTick;
             BossHp = bossHp;
@@ -134,10 +288,29 @@ namespace Cosmimera.Net
             IsActive = isActive;
             IsVictory = isVictory;
             IsPartyWiped = isPartyWiped;
+            ActivePlayerCount = activePlayerCount;
+            BossStaggerGauge = bossStaggerGauge;
+            BossStaggerCapacity = bossStaggerCapacity;
+            BossIsStaggered = bossIsStaggered;
+            HasSynergy = hasSynergy;
+            LastSynergy = lastSynergy;
             _participants = new (int, int, int)[participants.Count];
             for (int i = 0; i < participants.Count; i++)
             {
                 _participants[i] = participants[i];
+            }
+
+            if (participantDetails != null && participantDetails.Count > 0)
+            {
+                _participantDetails = new NetCoopParticipantSnapshot[participantDetails.Count];
+                for (int i = 0; i < participantDetails.Count; i++)
+                {
+                    _participantDetails[i] = participantDetails[i];
+                }
+            }
+            else
+            {
+                _participantDetails = Array.Empty<NetCoopParticipantSnapshot>();
             }
         }
 
@@ -165,9 +338,37 @@ namespace Cosmimera.Net
         /// <remarks>Pre: none. Post: boolean flag. Side effects: none.</remarks>
         public bool IsPartyWiped { get; }
 
+        /// <summary>Active co-op player count driving boss scaling (GD-10).</summary>
+        /// <remarks>Pre: none. Post: in 1..4. Side effects: none.</remarks>
+        public int ActivePlayerCount { get; }
+
+        /// <summary>Current boss stagger gauge (GD-10).</summary>
+        /// <remarks>Pre: none. Post: in 0..BossStaggerCapacity. Side effects: none.</remarks>
+        public int BossStaggerGauge { get; }
+
+        /// <summary>Maximum boss stagger capacity (GD-10).</summary>
+        /// <remarks>Pre: none. Post: &gt;= 1. Side effects: none.</remarks>
+        public int BossStaggerCapacity { get; }
+
+        /// <summary>True while boss is staggered (GD-10).</summary>
+        /// <remarks>Pre: none. Post: boolean. Side effects: none.</remarks>
+        public bool BossIsStaggered { get; }
+
+        /// <summary>True if <see cref="LastSynergy"/> holds a recorded cross-player elemental reaction (GD-10).</summary>
+        /// <remarks>Pre: none. Post: boolean. Side effects: none.</remarks>
+        public bool HasSynergy { get; }
+
+        /// <summary>Most recent cross-player elemental synergy snapshot when <see cref="HasSynergy"/> is true (GD-10).</summary>
+        /// <remarks>Pre: none. Post: valid when HasSynergy is true. Side effects: none.</remarks>
+        public NetCoopSynergySnapshot LastSynergy { get; }
+
         /// <summary>Authoritative per-peer HP tuples.</summary>
         /// <remarks>Pre: none. Post: non-null read-only list. Side effects: none.</remarks>
         public IReadOnlyList<(int PeerId, int Hp, int MaxHp)> Participants => _participants;
+
+        /// <summary>Authoritative per-peer overload, synergy, and rescue channel details (GD-10).</summary>
+        /// <remarks>Pre: none. Post: non-null read-only list. Side effects: none.</remarks>
+        public IReadOnlyList<NetCoopParticipantSnapshot> ParticipantDetails => _participantDetails;
     }
 
     /// <summary>

@@ -699,6 +699,58 @@ namespace Cosmimera.Combat
         /// <remarks>REQ: docs/design/combat.md#角色追隨者與雙打. Pre: none. Post: true iff WildEngageCap >= 2. Side effects: none.</remarks>
         public bool IsDoubleBattleMode => _wildEngageCap >= 2;
 
+        /// <summary>Current co-op party size (1..4) applied to boss HP and stagger scaling (GD-10).</summary>
+        /// <remarks>REQ: docs/design/multiplayer.md. Pre: none. Post: 1..4 (default 1 = solo). Side effects: none.</remarks>
+        public int CoopPlayerCount { get; private set; } = 1;
+
+        /// <summary>Updates the active co-op player count (1..4) and dynamically rescales live bosses (GD-10).</summary>
+        /// <remarks>
+        /// REQ: docs/design/multiplayer.md.
+        /// Pre: playerCount in 1..4.
+        /// Post: CoopPlayerCount == playerCount; every boss unit's MaxHp, Ailments.CoopHpScalePermille, and stagger capacity
+        ///       reflect Balance.Coop scaling while preserving current HP and stagger ratios.
+        /// Side effects: mutates CoopPlayerCount and live boss HP/stagger state.
+        /// </remarks>
+        public void SetCoopPlayerCount(int playerCount)
+        {
+            Contract.Requires(playerCount >= 1 && playerCount <= CoopTuning.PartySizeCount, "playerCount must be 1..4");
+            if (CoopPlayerCount == playerCount)
+            {
+                return;
+            }
+
+            long refMs = _lastTickMs >= 0L ? _lastTickMs : 0L;
+            int hpPermille = _balance.Coop.BossHpPermille(playerCount);
+            var oldStaggerCaps = new int[_units.Count];
+            for (int i = 0; i < _units.Count; i++)
+            {
+                if (_units[i].IsBoss)
+                {
+                    oldStaggerCaps[i] = StaggerCapacityHp(_units[i], refMs);
+                }
+            }
+
+            CoopPlayerCount = playerCount;
+            for (int i = 0; i < _units.Count; i++)
+            {
+                EncounterUnit u = _units[i];
+                if (!u.IsBoss)
+                {
+                    continue;
+                }
+
+                u.Combatant.ApplyCoopHpScalePermille(hpPermille);
+                u.Combatant.Ailments.CoopHpScalePermille = hpPermille;
+                int oldCap = oldStaggerCaps[i];
+                int newCap = StaggerCapacityHp(u, refMs);
+                if (oldCap > 0 && u.StaggerGaugeMilli > 0)
+                {
+                    long scaled = (u.StaggerGaugeMilli * newCap + oldCap / 2) / oldCap;
+                    u.StaggerGaugeMilli = Math.Clamp(scaled, 0L, (long)newCap * 1000L);
+                }
+            }
+        }
+
         /// <summary>Sets the non-boss wild engagement cap (1 for single 1 vs 1, 2 for double 2 vs 2).</summary>
         /// <remarks>
         /// REQ: docs/design/combat.md#交戰上限.
@@ -1235,7 +1287,10 @@ namespace Cosmimera.Combat
         // once with the shared relative-percent clamp like every other relative modifier.
         private int StaggerCapacityHp(EncounterUnit u, long nowMs)
         {
-            return EffectMath.ApplyPercent(_balance.Stagger.CapacityHp(u.Combatant.MaxHp),
+            int baseCap = u.IsBoss
+                ? _balance.Coop.ScaleBossStaggerCapacity(_balance.Stagger.CapacityHp(u.Combatant.SoloMaxHp), CoopPlayerCount)
+                : _balance.Stagger.CapacityHp(u.Combatant.MaxHp);
+            return EffectMath.ApplyPercent(baseCap,
                 u.Combatant.StaggerCapacityPercent(nowMs), _balance.Effects);
         }
 
@@ -2824,6 +2879,13 @@ namespace Cosmimera.Combat
             {
                 combatant.MultiplyMaxHp(_balance.Tuning.BossHpMultiplier);
                 combatant.Ailments.IsBoss = true;
+                if (CoopPlayerCount > 1)
+                {
+                    int coopHpPermille = _balance.Coop.BossHpPermille(CoopPlayerCount);
+                    combatant.ApplyCoopHpScalePermille(coopHpPermille);
+                    combatant.Ailments.CoopHpScalePermille = coopHpPermille;
+                }
+
                 radius = radius * BossSizePermille / 1000f;
                 // REQ: combat.md#實體碰撞 — a boss's body grows with its hit volume.
                 collisionMm = ScaleBoss(collisionMm);

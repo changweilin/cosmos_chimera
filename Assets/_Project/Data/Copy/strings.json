@@ -6824,6 +6824,31 @@
     "en": "Please enter a valid host address.",
     "ja": "有効なホストアドレスを入力してください。"
   },
+  "ui.net.synergy_prompt": {
+    "zh-TW": "跨玩家連攜！P{primer} × P{trigger} 觸發 {reaction}（超載 +{gain}）",
+    "en": "Co-op Synergy! P{primer} × P{trigger} triggered {reaction} (Overload +{gain})",
+    "ja": "協力連携！P{primer} × P{trigger} が {reaction} を発動（過負荷 +{gain}）"
+  },
+  "ui.net.rescue_started": {
+    "zh-TW": "P{rescuer} 正在救援 P{target}（受傷或行動會中斷）",
+    "en": "P{rescuer} is reviving P{target} (taking damage or acting interrupts)",
+    "ja": "P{rescuer} が P{target} を蘇生中（被弾・行動で中断）"
+  },
+  "ui.net.rescue_interrupted": {
+    "zh-TW": "救援中斷（{reason}）",
+    "en": "Revive interrupted ({reason})",
+    "ja": "蘇生が中断されました（{reason}）"
+  },
+  "ui.net.rescue_completed": {
+    "zh-TW": "P{rescuer} 成功救援 P{target}",
+    "en": "P{rescuer} revived P{target}",
+    "ja": "P{rescuer} が P{target} の蘇生に成功"
+  },
+  "ui.net.boss_scaled": {
+    "zh-TW": "BOSS 依 {count} 人合作動態縮放（HP／失衡槽 {pct}%）",
+    "en": "BOSS scaled for {count}-player co-op (HP/Stagger {pct}%)",
+    "ja": "BOSSが{count}人協力向けに動的調整（HP／体勢 {pct}%）"
+  },
   "settlement.0.name": {
     "zh-TW": "#1 潮見宿場 小鎮",
     "en": "#1 Shiomi Harbor Post Town",

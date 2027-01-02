@@ -123,7 +123,8 @@ namespace Cosmimera.Combat
     public readonly struct AilmentActionResult
     {
         internal AilmentActionResult(bool triggered, Ailment triggeredAilment, AilmentReactionKind reaction,
-            int bonusDamage, int staggerDamage, bool spreadTriggered, Element bonusElement, Polarity bonusPolarity)
+            int bonusDamage, int staggerDamage, bool spreadTriggered, Element bonusElement, Polarity bonusPolarity,
+            int primerOwnerId = -1, int triggerOwnerId = -1)
         {
             Triggered = triggered;
             TriggeredAilment = triggeredAilment;
@@ -133,6 +134,8 @@ namespace Cosmimera.Combat
             SpreadTriggered = spreadTriggered;
             BonusElement = bonusElement;
             BonusPolarity = bonusPolarity;
+            PrimerOwnerId = primerOwnerId;
+            TriggerOwnerId = triggerOwnerId;
         }
 
         /// <summary>Whether an ailment crossed its threshold (or entered Frostbite phase 1).</summary>
@@ -158,6 +161,16 @@ namespace Cosmimera.Combat
 
         /// <summary>Polarity of <see cref="BonusDamage"/>.</summary>
         public Polarity BonusPolarity { get; }
+
+        /// <summary>Owner id (e.g. peer id) that applied the priming ailment, or -1 if unattributed.</summary>
+        public int PrimerOwnerId { get; }
+
+        /// <summary>Owner id (e.g. peer id) that triggered the reaction, or -1 if unattributed.</summary>
+        public int TriggerOwnerId { get; }
+
+        /// <summary>True when a cross-element reaction was primed and triggered by two distinct positive owner ids (GD-10).</summary>
+        public bool IsCrossPlayerSynergy =>
+            Reaction != AilmentReactionKind.None && PrimerOwnerId > 0 && TriggerOwnerId > 0 && PrimerOwnerId != TriggerOwnerId;
     }
 
     /// <summary>Result of one fixed-step tick of <see cref="AilmentBook.Step"/>.</summary>
@@ -212,8 +225,10 @@ namespace Cosmimera.Combat
         private readonly long[] _lastHitMs = new long[AilmentTuning.Count];
         private readonly int[] _triggerCount = new int[AilmentTuning.Count];
         private readonly long[] _activeUntilMs = new long[AilmentTuning.Count];
+        private readonly int[] _ailmentOwnerId = new int[AilmentTuning.Count];
 
         private bool _isBoss;
+        private int _coopHpScalePermille = DerivedStats.Permille;
         private CombatBalanceTuning _tuning;
         private bool _isFrozen;
         private long _lastDecayStepMs;
@@ -244,6 +259,10 @@ namespace Cosmimera.Combat
         {
             _isBoss = isBoss;
             _tuning = tuning ?? CombatBalanceTuning.Default;
+            for (int i = 0; i < _ailmentOwnerId.Length; i++)
+            {
+                _ailmentOwnerId[i] = -1;
+            }
         }
 
         /// <summary>Active combat balance tuning applied to buildup scaling, Frostbite, Burn, and Turbulent.</summary>
@@ -264,6 +283,27 @@ namespace Cosmimera.Combat
         {
             get => _isBoss;
             internal set => _isBoss = value;
+        }
+
+        /// <summary>Co-op HP scaling permille applied to BOSS max HP; divided out of percent-HP reactions/Toxin (GD-10).</summary>
+        /// <remarks>Pre: value in 1000..10000 when set. Post: default 1000 (solo). Side effects: none.</remarks>
+        public int CoopHpScalePermille
+        {
+            get => _coopHpScalePermille;
+            set
+            {
+                Contract.Requires(value >= DerivedStats.Permille && value <= 10000, "coop HP permille must be 1000..10000");
+                _coopHpScalePermille = value;
+            }
+        }
+
+        /// <summary>Owner id (e.g. peer id) that last applied <paramref name="ailment"/> if still active at <paramref name="nowMs"/>.</summary>
+        /// <remarks>Pre: ailment defined; nowMs &gt;= 0. Post: -1 if inactive or unattributed. Side effects: none.</remarks>
+        public int ActiveOwner(Ailment ailment, long nowMs)
+        {
+            Contract.Requires(ailment >= Ailment.Sunder && ailment <= Ailment.Eclipse, "undefined Ailment");
+            Contract.Requires(nowMs >= 0, "nowMs must be >= 0");
+            return IsActive(ailment, nowMs) ? _ailmentOwnerId[(int)ailment] : -1;
         }
 
         /// <summary>True while <paramref name="ailment"/> is active at <paramref name="nowMs"/>.</summary>
@@ -309,6 +349,10 @@ namespace Cosmimera.Combat
             Array.Clear(_lastHitMs, 0, _lastHitMs.Length);
             Array.Clear(_triggerCount, 0, _triggerCount.Length);
             Array.Clear(_activeUntilMs, 0, _activeUntilMs.Length);
+            for (int i = 0; i < _ailmentOwnerId.Length; i++)
+            {
+                _ailmentOwnerId[i] = -1;
+            }
             _isFrozen = false;
             _lastDecayStepMs = 0;
             _nextToxinTickMs = 0;
@@ -334,6 +378,7 @@ namespace Cosmimera.Combat
             int idx = (int)ailment;
             _gauge[idx] = 0;
             _activeUntilMs[idx] = 0;
+            _ailmentOwnerId[idx] = -1;
             if (ailment == Ailment.Frostbite)
             {
                 _isFrozen = false;
@@ -398,7 +443,8 @@ namespace Cosmimera.Combat
             int attackerAttack,
             int attackerLevelPpm,
             int targetMaxHp,
-            long nowMs)
+            long nowMs,
+            int sourceOwnerId = -1)
         {
             Contract.Requires(ailment >= Ailment.Sunder && ailment <= Ailment.Eclipse, "undefined Ailment");
             Contract.Requires(baseBuildup >= 1, "baseBuildup must be >= 1");
@@ -454,6 +500,8 @@ namespace Cosmimera.Combat
             int staggerDamage = 0;
             Element bonusElement = AilmentTuning.ElementOf(ailment);
             Polarity bonusPolarity = Polarity.Yin;
+            int primerOwnerId = -1;
+            int triggerOwnerId = -1;
 
             // Frostbite phase 1 at >= frostbite_phase1_permille (default 500 = 50%) gauge (when not already frozen).
             if (ailment == Ailment.Frostbite
@@ -462,6 +510,7 @@ namespace Cosmimera.Combat
             {
                 _isFrozen = false;
                 _activeUntilMs[idx] = Math.Max(_activeUntilMs[idx], nowMs + AilmentTuning.BaseDurationMs(Ailment.Frostbite));
+                _ailmentOwnerId[idx] = sourceOwnerId;
                 triggered = true;
             }
 
@@ -471,6 +520,7 @@ namespace Cosmimera.Combat
                 _triggerCount[idx]++;
                 triggered = true;
 
+                int prevOwner = _ailmentOwnerId[idx];
                 int durationMs = AilmentTuning.BaseDurationMs(ailment);
                 if (ailment == Ailment.Frostbite)
                 {
@@ -488,6 +538,7 @@ namespace Cosmimera.Combat
 
                 durationMs = (int)(((long)durationMs * Math.Max(100, weatherDurationPermille) + 500) / 1000);
                 _activeUntilMs[idx] = nowMs + durationMs;
+                _ailmentOwnerId[idx] = sourceOwnerId;
 
                 if (ailment == Ailment.Toxin)
                 {
@@ -518,21 +569,31 @@ namespace Cosmimera.Combat
                 {
                     spreadTriggered = true;
                     reaction = AilmentReactionKind.AirflowSpread;
+                    triggerOwnerId = sourceOwnerId;
+                    primerOwnerId = FindSpreadPrimerOwner(nowMs, sourceOwnerId, prevOwner);
                 }
 
-                // Cross-element reactions on trigger.
+                // Cross-element reactions on trigger (capture primerOwnerId before clearing consumed ailment).
                 if (ailment == Ailment.Soaked && IsActive(Ailment.Burn, nowMs))
                 {
+                    primerOwnerId = _ailmentOwnerId[(int)Ailment.Burn];
+                    triggerOwnerId = sourceOwnerId;
                     _activeUntilMs[(int)Ailment.Burn] = 0;
+                    _ailmentOwnerId[(int)Ailment.Burn] = -1;
                     reaction = AilmentReactionKind.SteamExtinguish;
                 }
                 else if (ailment == Ailment.Burn && IsActive(Ailment.Soaked, nowMs))
                 {
+                    primerOwnerId = _ailmentOwnerId[(int)Ailment.Soaked];
+                    triggerOwnerId = sourceOwnerId;
                     _activeUntilMs[(int)Ailment.Burn] = 0;
+                    _ailmentOwnerId[(int)Ailment.Burn] = -1;
                     reaction = AilmentReactionKind.SteamExtinguish;
                 }
                 else if (ailment == Ailment.Burn && IsActive(Ailment.Toxin, nowMs))
                 {
+                    primerOwnerId = _ailmentOwnerId[(int)Ailment.Toxin];
+                    triggerOwnerId = sourceOwnerId;
                     long remainingMs = Math.Max(0, _activeUntilMs[(int)Ailment.Toxin] - nowMs);
                     int remainingTicks = (int)((remainingMs + 999) / 1000);
                     int perTick = ToxinTickDamage(targetMaxHp, targetElementResist);
@@ -540,24 +601,43 @@ namespace Cosmimera.Combat
                     bonusElement = Element.Fire;
                     bonusPolarity = Polarity.Yang;
                     _activeUntilMs[(int)Ailment.Toxin] = 0;
+                    _ailmentOwnerId[(int)Ailment.Toxin] = -1;
                     _activeUntilMs[(int)Ailment.Burn] = nowMs + 2000;
+                    _ailmentOwnerId[(int)Ailment.Burn] = sourceOwnerId;
                     reaction = AilmentReactionKind.ToxicIgnition;
                 }
                 else if ((ailment == Ailment.Dazzle && IsActive(Ailment.Eclipse, nowMs))
                       || (ailment == Ailment.Eclipse && IsActive(Ailment.Dazzle, nowMs)))
                 {
+                    Ailment existing = ailment == Ailment.Dazzle ? Ailment.Eclipse : Ailment.Dazzle;
+                    primerOwnerId = _ailmentOwnerId[(int)existing];
+                    triggerOwnerId = sourceOwnerId;
                     _activeUntilMs[(int)Ailment.Dazzle] = 0;
                     _activeUntilMs[(int)Ailment.Eclipse] = 0;
-                    int effectiveHp = _isBoss ? Math.Max(1, targetMaxHp / _tuning.BossHpMultiplier) : targetMaxHp;
+                    _ailmentOwnerId[(int)Ailment.Dazzle] = -1;
+                    _ailmentOwnerId[(int)Ailment.Eclipse] = -1;
+                    int effectiveHp = NormalizedMaxHp(targetMaxHp);
                     bonusDamage = Math.Max(1, effectiveHp * 8 / 100);
                     bonusElement = ailment == Ailment.Dazzle ? Element.Light : Element.Shadow;
                     bonusPolarity = Polarity.Yang;
                     reaction = AilmentReactionKind.LightShadowClash;
                 }
+                else if (ailment == Ailment.Shock && IsActive(Ailment.Soaked, nowMs))
+                {
+                    primerOwnerId = _ailmentOwnerId[(int)Ailment.Soaked];
+                    triggerOwnerId = sourceOwnerId;
+                    reaction = AilmentReactionKind.HighVoltageConduction;
+                }
+                else if (ailment == Ailment.Frostbite && IsActive(Ailment.Soaked, nowMs))
+                {
+                    primerOwnerId = _ailmentOwnerId[(int)Ailment.Soaked];
+                    triggerOwnerId = sourceOwnerId;
+                    reaction = AilmentReactionKind.FlashFreeze;
+                }
             }
 
             return new AilmentActionResult(triggered, ailment, reaction, bonusDamage, staggerDamage, spreadTriggered,
-                bonusElement, bonusPolarity);
+                bonusElement, bonusPolarity, primerOwnerId, triggerOwnerId);
         }
 
         /// <summary>Resolves hit-triggered cross-element reactions for any elemental damage hit.</summary>
@@ -567,63 +647,79 @@ namespace Cosmimera.Combat
         /// Side effects: mutates active windows on reaction.
         /// </remarks>
         public AilmentActionResult OnElementalHit(Element element, int targetResist, int targetMaxHp,
-            int attackerMastery, int attackerAttack, int attackerLevelPpm, long nowMs, bool airborne = false)
+            int attackerMastery, int attackerAttack, int attackerLevelPpm, long nowMs, bool airborne = false,
+            int sourceOwnerId = -1)
         {
             Contract.Requires(element >= Element.Metal && element <= Element.Shadow, "undefined Element");
             Contract.Requires(nowMs >= _watermarkMs, "nowMs must not move backwards");
             _watermarkMs = nowMs;
 
-            // Freeze + Metal -> Shatter.
-            if (IsFrozen(nowMs) && element == Element.Metal)
+            bool shatterEligible = IsFrozen(nowMs) ||
+                (_isBoss && _triggerCount[(int)Ailment.Frostbite] > 0 && IsActive(Ailment.Frostbite, nowMs));
+
+            // Freeze (or BOSS triggered Frostbite) + Metal -> Shatter.
+            if (shatterEligible && element == Element.Metal)
             {
+                int primer = _ailmentOwnerId[(int)Ailment.Frostbite];
                 _activeUntilMs[(int)Ailment.Frostbite] = 0;
+                _ailmentOwnerId[(int)Ailment.Frostbite] = -1;
                 _isFrozen = false;
                 int dmg = Math.Max(1, DamageModel.Compute(65, attackerMastery, targetResist, attackerAttack, 100, attackerLevelPpm));
-                int stagger = Math.Max(1, targetMaxHp * 8 / 100);
+                int stagger = Math.Max(1, NormalizedMaxHp(targetMaxHp) * 8 / 100);
                 return new AilmentActionResult(false, default, AilmentReactionKind.Shatter, dmg, stagger, false,
-                    element, Polarity.Yang);
+                    element, Polarity.Yang, primer, sourceOwnerId);
             }
 
-            // Freeze + Fire -> Melt Burst + 3s Soaked.
-            if (IsFrozen(nowMs) && element == Element.Fire)
+            // Freeze (or BOSS triggered Frostbite) + Fire -> Melt Burst + 3s Soaked.
+            if (shatterEligible && element == Element.Fire)
             {
+                int primer = _ailmentOwnerId[(int)Ailment.Frostbite];
                 _activeUntilMs[(int)Ailment.Frostbite] = 0;
+                _ailmentOwnerId[(int)Ailment.Frostbite] = -1;
                 _isFrozen = false;
                 _activeUntilMs[(int)Ailment.Soaked] = Math.Max(_activeUntilMs[(int)Ailment.Soaked], nowMs + 3000);
+                _ailmentOwnerId[(int)Ailment.Soaked] = sourceOwnerId;
                 int dmg = Math.Max(1, DamageModel.Compute(55, attackerMastery, targetResist, attackerAttack, 100, attackerLevelPpm));
                 return new AilmentActionResult(false, default, AilmentReactionKind.MeltBurst, dmg, 0, false,
-                    Element.Fire, Polarity.Yang);
+                    Element.Fire, Polarity.Yang, primer, sourceOwnerId);
             }
 
             // Airborne or Turbulent + Earth -> Heavy Slam.
             if (element == Element.Earth && (airborne || IsActive(Ailment.Turbulent, nowMs)))
             {
+                int primer = IsActive(Ailment.Turbulent, nowMs) ? _ailmentOwnerId[(int)Ailment.Turbulent] : -1;
                 _activeUntilMs[(int)Ailment.Turbulent] = 0;
+                _ailmentOwnerId[(int)Ailment.Turbulent] = -1;
                 int dmg = Math.Max(1, DamageModel.Compute(50, attackerMastery, targetResist, attackerAttack, 100, attackerLevelPpm));
-                int stagger = Math.Max(1, targetMaxHp * 12 / 100);
+                int stagger = Math.Max(1, NormalizedMaxHp(targetMaxHp) * 12 / 100);
                 return new AilmentActionResult(false, default, AilmentReactionKind.HeavySlam, dmg, stagger, false,
-                    Element.Earth, Polarity.Yin);
+                    Element.Earth, Polarity.Yin, primer, sourceOwnerId);
             }
 
             // Burn + Water -> Steam Extinguish.
             if (IsActive(Ailment.Burn, nowMs) && element == Element.Water)
             {
+                int primer = _ailmentOwnerId[(int)Ailment.Burn];
                 _activeUntilMs[(int)Ailment.Burn] = 0;
+                _ailmentOwnerId[(int)Ailment.Burn] = -1;
                 return new AilmentActionResult(false, default, AilmentReactionKind.SteamExtinguish, 0, 0, false,
-                    Element.Water, Polarity.Yin);
+                    Element.Water, Polarity.Yin, primer, sourceOwnerId);
             }
 
             // Toxin + Fire -> Toxic Ignition.
             if (IsActive(Ailment.Toxin, nowMs) && element == Element.Fire)
             {
+                int primer = _ailmentOwnerId[(int)Ailment.Toxin];
                 long remainingMs = Math.Max(0, _activeUntilMs[(int)Ailment.Toxin] - nowMs);
                 int remainingTicks = Math.Max(1, (int)((remainingMs + 999) / 1000));
                 int perTick = ToxinTickDamage(targetMaxHp, targetResist);
                 int dmg = (perTick * remainingTicks * 13 + 5) / 10;
                 _activeUntilMs[(int)Ailment.Toxin] = 0;
+                _ailmentOwnerId[(int)Ailment.Toxin] = -1;
                 _activeUntilMs[(int)Ailment.Burn] = Math.Max(_activeUntilMs[(int)Ailment.Burn], nowMs + 2000);
+                _ailmentOwnerId[(int)Ailment.Burn] = sourceOwnerId;
                 return new AilmentActionResult(false, default, AilmentReactionKind.ToxicIgnition, dmg, 0, false,
-                    Element.Fire, Polarity.Yang);
+                    Element.Fire, Polarity.Yang, primer, sourceOwnerId);
             }
 
             return default;
@@ -808,9 +904,49 @@ namespace Cosmimera.Combat
             }
         }
 
+        private int FindSpreadPrimerOwner(long nowMs, int sourceOwnerId, int fallbackOwner)
+        {
+            Ailment[] spreadable = { Ailment.Burn, Ailment.Soaked, Ailment.Frostbite, Ailment.Toxin, Ailment.Shock };
+            int anyActiveOwner = -1;
+            for (int i = 0; i < spreadable.Length; i++)
+            {
+                Ailment a = spreadable[i];
+                if (!IsActive(a, nowMs))
+                {
+                    continue;
+                }
+
+                int owner = _ailmentOwnerId[(int)a];
+                if (owner > 0 && owner != sourceOwnerId)
+                {
+                    return owner;
+                }
+
+                if (anyActiveOwner <= 0 && owner > 0)
+                {
+                    anyActiveOwner = owner;
+                }
+            }
+
+            return anyActiveOwner > 0 ? anyActiveOwner : fallbackOwner;
+        }
+
+        private int NormalizedMaxHp(int targetMaxHp)
+        {
+            if (!_isBoss)
+            {
+                return Math.Max(1, targetMaxHp);
+            }
+
+            long soloScaled = _coopHpScalePermille > DerivedStats.Permille
+                ? ((long)targetMaxHp * DerivedStats.Permille + _coopHpScalePermille / 2L) / _coopHpScalePermille
+                : targetMaxHp;
+            return Math.Max(1, (int)(soloScaled / _tuning.BossHpMultiplier));
+        }
+
         private int ToxinTickDamage(int targetMaxHp, int woodResist)
         {
-            int cappedMaxHp = _isBoss ? Math.Max(1, targetMaxHp / _tuning.BossHpMultiplier) : targetMaxHp;
+            int cappedMaxHp = NormalizedMaxHp(targetMaxHp);
             int baseDmg = (int)Math.Clamp((long)cappedMaxHp * 25 / 1000, 1, DamageModel.MaxPower);
             return DamageModel.Compute(baseDmg, DamageModel.NeutralStat, woodResist);
         }

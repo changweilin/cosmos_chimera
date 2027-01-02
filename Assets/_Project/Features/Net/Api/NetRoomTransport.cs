@@ -5,7 +5,9 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
+using Cosmimera.Combat;
 using Cosmimera.Core.Contracts;
+using Cosmimera.GameData;
 using Cosmimera.Net.Api;
 using Cosmimera.Net.Runtime.Model;
 
@@ -1427,8 +1429,22 @@ namespace Cosmimera.Net
             return true;
         }
 
-        public static string EncodeCoopCommand(in CoopCombatCommand cmd) =>
-            string.Join("\t",
+        public static string EncodeCoopCommand(in CoopCombatCommand cmd)
+        {
+            if (!cmd.HasElement)
+            {
+                return string.Join("\t",
+                    "COOP_CMD",
+                    cmd.CommandId.ToString(CultureInfo.InvariantCulture),
+                    cmd.ActorPeerId.ToString(CultureInfo.InvariantCulture),
+                    cmd.TargetId.ToString(CultureInfo.InvariantCulture),
+                    ((int)cmd.Kind).ToString(CultureInfo.InvariantCulture),
+                    cmd.ClientTick.ToString(CultureInfo.InvariantCulture),
+                    cmd.SequenceNumber.ToString(CultureInfo.InvariantCulture),
+                    cmd.BasePower.ToString(CultureInfo.InvariantCulture));
+            }
+
+            return string.Join("\t",
                 "COOP_CMD",
                 cmd.CommandId.ToString(CultureInfo.InvariantCulture),
                 cmd.ActorPeerId.ToString(CultureInfo.InvariantCulture),
@@ -1436,17 +1452,22 @@ namespace Cosmimera.Net
                 ((int)cmd.Kind).ToString(CultureInfo.InvariantCulture),
                 cmd.ClientTick.ToString(CultureInfo.InvariantCulture),
                 cmd.SequenceNumber.ToString(CultureInfo.InvariantCulture),
-                cmd.BasePower.ToString(CultureInfo.InvariantCulture));
+                cmd.BasePower.ToString(CultureInfo.InvariantCulture),
+                ((int)cmd.Element).ToString(CultureInfo.InvariantCulture),
+                cmd.AilmentBuildup.ToString(CultureInfo.InvariantCulture));
+        }
 
         public static bool TryDecodeCoopCommand(string frame, out CoopCombatCommand cmd)
         {
             cmd = default;
+            if (string.IsNullOrEmpty(frame)) return false;
             string[] p = frame.Split('\t');
-            if (p.Length != 8 || p[0] != "COOP_CMD") return false;
+            if ((p.Length != 8 && p.Length != 10) || p[0] != "COOP_CMD") return false;
             if (!int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int cmdId) || cmdId < 0 ||
                 !int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int actor) ||
                 !int.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int target) ||
                 !int.TryParse(p[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out int kind) ||
+                !Enum.IsDefined(typeof(CoopCommandKind), kind) ||
                 !int.TryParse(p[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out int tick) ||
                 !int.TryParse(p[6], NumberStyles.Integer, CultureInfo.InvariantCulture, out int seq) ||
                 !int.TryParse(p[7], NumberStyles.Integer, CultureInfo.InvariantCulture, out int power))
@@ -1454,13 +1475,28 @@ namespace Cosmimera.Net
                 return false;
             }
 
-            cmd = new CoopCombatCommand(cmdId, actor, target, (CoopCommandKind)kind, tick, seq, power);
+            if (p.Length == 8)
+            {
+                cmd = new CoopCombatCommand(cmdId, actor, target, (CoopCommandKind)kind, tick, seq, power);
+                return true;
+            }
+
+            if (!int.TryParse(p[8], NumberStyles.Integer, CultureInfo.InvariantCulture, out int elemInt) ||
+                !Enum.IsDefined(typeof(Element), elemInt) ||
+                !int.TryParse(p[9], NumberStyles.Integer, CultureInfo.InvariantCulture, out int buildup) ||
+                buildup < 0 || buildup > 1000)
+            {
+                return false;
+            }
+
+            cmd = new CoopCombatCommand(cmdId, actor, target, (CoopCommandKind)kind, tick, seq, power,
+                (Element)elemInt, buildup);
             return true;
         }
 
         public static string EncodeCoopSnapshot(CoopBattleAuthority battle)
         {
-            var sb = new StringBuilder(128);
+            var sb = new StringBuilder(256);
             sb.Append("COOP_SNAP\t")
                 .Append(battle.CurrentServerTick.ToString(CultureInfo.InvariantCulture)).Append('\t')
                 .Append(battle.BossHp.ToString(CultureInfo.InvariantCulture)).Append('\t')
@@ -1477,18 +1513,51 @@ namespace Cosmimera.Net
                     .Append(ps.MaxHp.ToString(CultureInfo.InvariantCulture));
             }
 
+            // GD-10 fields (8..11): activePlayerCount, stagger tuple, last synergy tuple, per-peer details.
+            sb.Append('\t').Append(battle.ActivePlayerCount.ToString(CultureInfo.InvariantCulture))
+                .Append('\t').Append(battle.BossStaggerGauge.ToString(CultureInfo.InvariantCulture))
+                .Append(':').Append(battle.BossStaggerCapacity.ToString(CultureInfo.InvariantCulture))
+                .Append(':').Append(battle.BossIsStaggered ? '1' : '0')
+                .Append('\t');
+
+            if (battle.HasSynergy)
+            {
+                CoopSynergyEvent syn = battle.LastSynergy;
+                sb.Append(syn.PrimerPeerId.ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(syn.TriggerPeerId.ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(((int)syn.Reaction).ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(syn.BonusDamage.ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(syn.OverloadGainPerPlayer.ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(syn.ServerTick.ToString(CultureInfo.InvariantCulture));
+            }
+
+            sb.Append('\t');
+            for (int i = 0; i < battle.Participants.Count; i++)
+            {
+                if (i > 0) sb.Append(';');
+                CoopParticipantState ps = battle.Participants[i];
+                sb.Append(ps.PeerId.ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(ps.OverloadCurrent.ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(ps.OverloadMax.ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(ps.CrossPlayerSynergyCount.ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(ps.RescueTargetPeerId.ToString(CultureInfo.InvariantCulture)).Append(':')
+                    .Append(ps.RescueRemainingTicks(battle.CurrentServerTick).ToString(CultureInfo.InvariantCulture));
+            }
+
             return sb.ToString();
         }
 
         public static bool TryDecodeCoopSnapshot(string frame, out NetCoopBattleSnapshot snap)
         {
             snap = null;
+            if (string.IsNullOrEmpty(frame)) return false;
             string[] p = frame.Split('\t');
-            if (p.Length != 8 || p[0] != "COOP_SNAP") return false;
+            if ((p.Length != 8 && p.Length != 12) || p[0] != "COOP_SNAP") return false;
             if (!int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int tick) || tick < 0 ||
                 !int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int bossHp) ||
                 !int.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int bossMaxHp) ||
-                bossMaxHp <= 0 || bossHp < 0 || bossHp > bossMaxHp)
+                bossMaxHp <= 0 || bossHp < 0 || bossHp > bossMaxHp ||
+                (p[4] != "0" && p[4] != "1") || (p[5] != "0" && p[5] != "1") || (p[6] != "0" && p[6] != "1"))
             {
                 return false;
             }
@@ -1501,9 +1570,10 @@ namespace Cosmimera.Net
                 {
                     string[] f = items[i].Split(':');
                     if (f.Length != 3 ||
-                        !int.TryParse(f[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int peerId) ||
+                        !int.TryParse(f[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int peerId) || peerId < 0 ||
                         !int.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int hp) ||
-                        !int.TryParse(f[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int maxHp))
+                        !int.TryParse(f[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int maxHp) ||
+                        maxHp <= 0 || hp < 0 || hp > maxHp)
                     {
                         return false;
                     }
@@ -1512,7 +1582,76 @@ namespace Cosmimera.Net
                 }
             }
 
-            snap = new NetCoopBattleSnapshot(tick, bossHp, bossMaxHp, p[4] == "1", p[5] == "1", p[6] == "1", list);
+            if (p.Length == 8)
+            {
+                snap = new NetCoopBattleSnapshot(tick, bossHp, bossMaxHp, p[4] == "1", p[5] == "1", p[6] == "1", list);
+                return true;
+            }
+
+            if (!int.TryParse(p[8], NumberStyles.Integer, CultureInfo.InvariantCulture, out int activeCount) ||
+                activeCount < 1 || activeCount > 4)
+            {
+                return false;
+            }
+
+            string[] st = p[9].Split(':');
+            if (st.Length != 3 ||
+                !int.TryParse(st[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int staggerGauge) ||
+                !int.TryParse(st[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int staggerCap) ||
+                staggerCap < 1 || staggerGauge < 0 || staggerGauge > staggerCap ||
+                (st[2] != "0" && st[2] != "1"))
+            {
+                return false;
+            }
+
+            bool hasSynergy = false;
+            NetCoopSynergySnapshot lastSynergy = default;
+            if (!string.IsNullOrEmpty(p[10]))
+            {
+                string[] sf = p[10].Split(':');
+                if (sf.Length != 6 ||
+                    !int.TryParse(sf[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int primerPeer) || primerPeer <= 0 ||
+                    !int.TryParse(sf[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int triggerPeer) || triggerPeer <= 0 ||
+                    primerPeer == triggerPeer ||
+                    !int.TryParse(sf[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int reactInt) ||
+                    !Enum.IsDefined(typeof(AilmentReactionKind), reactInt) || reactInt == (int)AilmentReactionKind.None ||
+                    !int.TryParse(sf[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int bonusDmg) || bonusDmg < 0 ||
+                    !int.TryParse(sf[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out int overloadGain) || overloadGain < 0 ||
+                    !int.TryParse(sf[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out int synTick) || synTick < 0)
+                {
+                    return false;
+                }
+
+                hasSynergy = true;
+                lastSynergy = new NetCoopSynergySnapshot(primerPeer, triggerPeer, (AilmentReactionKind)reactInt,
+                    bonusDmg, overloadGain, synTick);
+            }
+
+            var details = new List<NetCoopParticipantSnapshot>();
+            if (!string.IsNullOrEmpty(p[11]))
+            {
+                string[] items = p[11].Split(';');
+                for (int i = 0; i < items.Length; i++)
+                {
+                    string[] df = items[i].Split(':');
+                    if (df.Length != 6 ||
+                        !int.TryParse(df[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int peerId) || peerId < 0 ||
+                        !int.TryParse(df[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int ovCur) ||
+                        !int.TryParse(df[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int ovMax) ||
+                        ovMax < 1 || ovCur < 0 || ovCur > ovMax ||
+                        !int.TryParse(df[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int synCount) || synCount < 0 ||
+                        !int.TryParse(df[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out int rescueTarget) || rescueTarget < -1 ||
+                        !int.TryParse(df[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out int rescueRemain) || rescueRemain < 0)
+                    {
+                        return false;
+                    }
+
+                    details.Add(new NetCoopParticipantSnapshot(peerId, ovCur, ovMax, synCount, rescueTarget, rescueRemain));
+                }
+            }
+
+            snap = new NetCoopBattleSnapshot(tick, bossHp, bossMaxHp, p[4] == "1", p[5] == "1", p[6] == "1", list,
+                activeCount, staggerGauge, staggerCap, st[2] == "1", hasSynergy, lastSynergy, details);
             return true;
         }
 

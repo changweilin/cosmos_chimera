@@ -807,6 +807,7 @@ namespace Cosmimera.Combat
         private AilmentBook _boundAilments;
         private CombatBalanceTuning _combatBalance = CombatBalanceTuning.Default;
         private int _hpMultiplier = 1;
+        private int _coopHpScalePermille = DerivedStats.Permille;
         private int _gearHpPoints;
         private int _gearHpPercent;
         private int _level = 100;
@@ -852,7 +853,8 @@ namespace Cosmimera.Combat
             _core = core;
             Book = book;
             _ownAilments = new AilmentBook();
-            MaxHp = stats.MaxHpFromPoints(core.Hp);
+            SoloMaxHp = stats.MaxHpFromPoints(core.Hp);
+            MaxHp = SoloMaxHp;
             Hp = MaxHp;
             Cooldowns = new MoveCooldowns(moveSlots);
             OverloadGauge = new OverloadGauge(OverloadGaugeTuning.Default.Max, OverloadGaugeTuning.Default.SegmentCost);
@@ -909,9 +911,13 @@ namespace Cosmimera.Combat
             _boundAilments = source;
         }
 
-        /// <summary>Max HP from the HP stat (× the boss multiplier).</summary>
+        /// <summary>Max HP from the HP stat (× the boss multiplier and co-op player-count scaling).</summary>
         /// <remarks>Pre: none. Post: >= 1. Side effects: none.</remarks>
         public int MaxHp { get; private set; }
+
+        /// <summary>Solo Max HP before co-op player-count scaling is applied (used as stagger/boss baseline).</summary>
+        /// <remarks>Pre: none. Post: >= 1. Side effects: none.</remarks>
+        public int SoloMaxHp { get; private set; }
 
         /// <summary>Individual level whose <see cref="LevelCurve"/> scale multiplies this combatant's outgoing base damage.</summary>
         /// <remarks>
@@ -951,7 +957,7 @@ namespace Cosmimera.Combat
         ///       mastery/resist unchanged.
         /// Side effects: mutates this combatant.
         /// </remarks>
-        private int DeriveMaxHp(int hpPoints)
+        private int DeriveSoloMaxHp(int hpPoints)
         {
             int rawHp = _combatBalance.HpBaseFlat > 0
                 ? _stats.MaxHpFromPoints(hpPoints + _gearHpPoints, _combatBalance.HpBaseFlat, LevelCurve.Ppm(_level))
@@ -964,6 +970,58 @@ namespace Cosmimera.Combat
             }
 
             return scaled > int.MaxValue ? int.MaxValue : (int)scaled;
+        }
+
+        private int DeriveMaxHp(int hpPoints)
+        {
+            int soloMax = DeriveSoloMaxHp(hpPoints);
+            SoloMaxHp = soloMax;
+            if (_coopHpScalePermille == DerivedStats.Permille)
+            {
+                return soloMax;
+            }
+
+            long scaled = ((long)soloMax * _coopHpScalePermille + 500L) / DerivedStats.Permille;
+            if (scaled < 1L)
+            {
+                return 1;
+            }
+
+            return scaled > int.MaxValue ? int.MaxValue : (int)scaled;
+        }
+
+        /// <summary>Applies co-op MaxHP scaling permille (GD-10) while preserving the unit's current HP ratio.</summary>
+        /// <remarks>
+        /// Pre: permille in 1000..10000.
+        /// Post: SoloMaxHp unchanged; MaxHp == round(SoloMaxHp * permille / 1000); Hp keeps prior ratio (0 stays 0; living stays &gt;= 1).
+        /// Side effects: mutates _coopHpScalePermille, MaxHp, and Hp.
+        /// </remarks>
+        internal void ApplyCoopHpScalePermille(int permille)
+        {
+            Contract.Requires(permille >= DerivedStats.Permille && permille <= 10000, "coop HP permille must be 1000..10000");
+            if (_coopHpScalePermille == permille)
+            {
+                return;
+            }
+
+            int oldMax = MaxHp;
+            int oldHp = Hp;
+            _coopHpScalePermille = permille;
+            int newMax = DeriveMaxHp(_core.Hp);
+            MaxHp = newMax;
+            if (oldHp <= 0)
+            {
+                Hp = 0;
+            }
+            else if (oldHp >= oldMax)
+            {
+                Hp = newMax;
+            }
+            else
+            {
+                long scaledHp = ((long)oldHp * newMax + oldMax / 2L) / oldMax;
+                Hp = (int)System.Math.Clamp(scaledHp, 1L, newMax);
+            }
         }
 
         internal void Rescale(in CreatureStats core)
@@ -990,7 +1048,8 @@ namespace Cosmimera.Combat
             Contract.Requires(_hpMultiplier == 1 && Hp == MaxHp, "multiply MaxHp once, before any damage");
             Contract.Requires((long)MaxHp * multiplier <= int.MaxValue, "MaxHp would exceed Int32");
             _hpMultiplier = multiplier;
-            MaxHp *= multiplier;
+            SoloMaxHp = MaxHp * multiplier;
+            MaxHp = DeriveMaxHp(_core.Hp);
             Hp = MaxHp;
         }
 

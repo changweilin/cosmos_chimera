@@ -48,7 +48,7 @@ namespace Cosmimera.Bootstrap.Tests
         {
             string path = Path.Combine(Path.GetFullPath(Path.Combine(Application.dataPath, "..")), "Data", "balance.json");
             string json = File.ReadAllText(path);
-            Assert.DoesNotThrow(() => BalanceIntegerGuard.RequireIntegers(json, "materials", "progression", "field_utilities"));
+            Assert.DoesNotThrow(() => BalanceIntegerGuard.RequireIntegers(json, "materials", "progression", "field_utilities", "coop"));
             Assert.That(BalanceIntegerGuard.ReadPositiveInteger(json, "field_utilities", "weather_control_cooldown_ms"),
                 Is.EqualTo(180_000));
             Assert.That(BalanceIntegerGuard.ReadPositiveInteger(json, "field_utilities", "swim_speed_permille"),
