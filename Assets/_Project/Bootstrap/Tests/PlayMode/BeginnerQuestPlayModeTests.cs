@@ -6,6 +6,7 @@ using Cosmimera.Combat;
 using Cosmimera.Core.Random;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
+using Unity.Mathematics;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -192,8 +193,9 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(session.BeginnerTrackerForTests.Stage, Is.EqualTo(BeginnerQuestStage.FriendFieldTutorial));
                 Assert.That(session.BeginnerTrackerForTests.FriendBattleWon, Is.True);
 
-                // Stage 5: adventure -> 1v1 -> capture -> heal -> ReachBossLair.
-                session.CompleteBeginnerFieldStepsForTests();
+                // Stage 5: heal -> adventure -> capture -> thermal -> lair.
+                session.CompleteThroughCaptureForTests();
+                yield return RideTutorialThermal(session);
                 Assert.That(session.BeginnerTrackerForTests.FieldStep, Is.EqualTo(BeginnerFieldStep.ReachBossLair));
 
                 // Stage 6: Boss + Rival vs Player + Friend (2vs2).
@@ -326,6 +328,52 @@ namespace Cosmimera.Bootstrap.Tests
             {
                 Object.DestroyImmediate(go);
             }
+        }
+
+        private static IEnumerator RideTutorialThermal(RunSession session)
+        {
+            var tracker = session.BeginnerTrackerForTests;
+            Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.GrassUpdraft));
+            session.TriggerBeginnerBoss2v2ForTests();
+            Assert.That(session.BeginnerBossTrainerIdForTests, Is.EqualTo(-1));
+
+            var hill = session.CradleLandmarksPlanForTests.ObservationHill;
+            float3 patch = math.normalize(hill.Direction + hill.Facing * 0.005f);
+            session.TeleportCharacterForTests(patch);
+            session.StepCombatForTests();
+            Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.GrassUpdraft));
+            session.OpenInteractForTests();
+            session.OpenInteractForTests();
+            Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.GrassUpdraft));
+
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (tracker.FieldStep == BeginnerFieldStep.GrassUpdraft && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.ReachBossLair));
+            Assert.That(math.distance(session.PlayerPositionForTests, session.SurfacePointForTests(patch, 0f)), Is.GreaterThan(3f));
+
+            Vector3 mother = SkyMoon.MotherDirection(session.CradleLandmarksPlanForTests.VillageCenter, new float3(0f, 1f, 0f));
+            bool sawMother = false;
+            bool sawBeam = false;
+            long start = session.NowMsForTests;
+            while (session.NowMsForTests - start < 2700 && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+                if (Vector3.Dot(session.CameraForwardForTests, mother) > 0.98f)
+                    sawMother = true;
+                if (!sawMother || session.NowMsForTests - start < 1400)
+                    continue;
+
+                GameObject beam = GameObject.Find("QuestNavigationBeacon/BeaconBeam");
+                if (beam == null)
+                    continue;
+
+                Vector3 center = beam.GetComponent<Renderer>().bounds.center;
+                Vector3 screen = session.StormCameraForTests.WorldToViewportPoint(center);
+                sawBeam |= screen.z > 0f && screen.x > 0f && screen.x < 1f && screen.y > 0f && screen.y < 1f;
+            }
+            Assert.That(sawMother, Is.True, "pan starts at the mother planet");
+            Assert.That(sawBeam, Is.True, "pan brings the lair beacon into view");
         }
 
         [UnityTest]
@@ -466,7 +514,8 @@ namespace Cosmimera.Bootstrap.Tests
                 Assert.That(s2.BeginnerHealFoodCountForTests, Is.EqualTo(BeginnerQuestRules.TutorialHealGrantCount));
 
                 // Complete field steps -> Stage 6 2vs2 -> confirm dialogue queue -> win.
-                s2.CompleteBeginnerFieldStepsForTests();
+                s2.CompleteThroughCaptureForTests();
+                yield return RideTutorialThermal(s2);
                 s2.TriggerBeginnerBoss2v2ForTests();
                 Assert.That(s2.BeginnerTrackerForTests.Stage, Is.EqualTo(BeginnerQuestStage.BossAndRival2v2));
                 Assert.That(s2.DialogueQueueCountForTests, Is.EqualTo(1), "Stage 6 intro must queue both rival and friend lines");

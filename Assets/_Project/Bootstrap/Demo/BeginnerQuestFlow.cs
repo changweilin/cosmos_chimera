@@ -29,6 +29,8 @@ namespace Cosmimera.Bootstrap.Demo
         AdventureControls = 1,
         /// <summary>Throw a capture vessel to capture the first wild (non-boss) creature encountered.</summary>
         CaptureItem = 2,
+        /// <summary>Ride the observation hill thermal.</summary>
+        GrassUpdraft = 3,
         /// <summary>Travel to the planet BOSS lair.</summary>
         ReachBossLair = 4,
         /// <summary>Field tutorial completed; ready for Stage 6 (2vs2).</summary>
@@ -249,7 +251,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Records that the player captured a wild (non-boss) creature with a capture vessel in Stage 5.</summary>
         /// <remarks>
         /// Pre: none.
-        /// Post: advances CaptureItem → ReachBossLair; returns true iff step changed.
+        /// Post: advances CaptureItem → GrassUpdraft; returns true iff step changed.
         /// Side effects: may mutate FieldStep.
         /// </remarks>
         public bool OnWildCaptured()
@@ -259,18 +261,32 @@ namespace Cosmimera.Bootstrap.Demo
                 return false;
             }
 
+            FieldStep = BeginnerFieldStep.GrassUpdraft;
+            return true;
+        }
+
+        /// <summary>Unlock the lair after riding the observation hill thermal.</summary>
+        /// <remarks>Pre: none. Post: true only on GrassUpdraft → ReachBossLair. Side effects: may advance FieldStep.</remarks>
+        public bool OnGrassUpdraftRidden()
+        {
+            if (Stage != BeginnerQuestStage.FriendFieldTutorial || FieldStep != BeginnerFieldStep.GrassUpdraft)
+            {
+                return false;
+            }
+
             FieldStep = BeginnerFieldStep.ReachBossLair;
             return true;
         }
+
         /// <summary>Records that the player reached the BOSS lair to begin the Stage 6 2vs2 battle.</summary>
         /// <remarks>
         /// Pre: none.
-        /// Post: if in Stage 5, sets FieldStep = Complete and Stage = BossAndRival2v2, returns true; otherwise false.
+        /// Post: if at ReachBossLair, sets FieldStep = Complete and Stage = BossAndRival2v2, returns true; otherwise false.
         /// Side effects: may mutate Stage and FieldStep.
         /// </remarks>
         public bool OnBossLairReached()
         {
-            if (Stage != BeginnerQuestStage.FriendFieldTutorial)
+            if (Stage != BeginnerQuestStage.FriendFieldTutorial || FieldStep != BeginnerFieldStep.ReachBossLair)
             {
                 return false;
             }
@@ -301,7 +317,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Restores the tracker directly to a field step when resuming from an overworld auto-save.</summary>
         /// <remarks>
         /// Pre: step is a defined BeginnerFieldStep.
-        /// Post: Stage == FriendFieldTutorial, SuppliesGranted == true, FieldStep == step.
+        /// Post: Stage == FriendFieldTutorial, SuppliesGranted == true, Complete retries at ReachBossLair, otherwise FieldStep == step.
         /// Side effects: mutates Stage, SuppliesGranted, and FieldStep.
         /// </remarks>
         public void RestoreFieldStepForResume(BeginnerFieldStep step)
@@ -309,7 +325,7 @@ namespace Cosmimera.Bootstrap.Demo
             Contract.Requires(Enum.IsDefined(typeof(BeginnerFieldStep), step), "step must be defined");
             Stage = BeginnerQuestStage.FriendFieldTutorial;
             SuppliesGranted = true;
-            FieldStep = step;
+            FieldStep = step == BeginnerFieldStep.Complete ? BeginnerFieldStep.ReachBossLair : step;
         }
 
         /// <summary>Records victory in the Stage 6 Boss + Rival 2vs2 battle.</summary>
@@ -348,13 +364,15 @@ namespace Cosmimera.Bootstrap.Demo
                 BeginnerQuestStage.FriendFieldTutorial => FieldStep switch
                 {
                     BeginnerFieldStep.HealItem =>
-                        $"階段 5/8（1/4）：好友「{friend}」治療道具教學 — 開啟冒險手冊「道具」使用好友交付的治療道具",
+                        $"階段 5/8（1/5）：好友「{friend}」治療道具教學 — 開啟冒險手冊「道具」使用好友交付的治療道具",
                     BeginnerFieldStep.AdventureControls =>
-                        "階段 5/8（2/4）：冒險操作教學 — 嘗試翻滾閃避或靠近野生宙獸互動／開戰",
+                        "階段 5/8（2/5）：冒險操作教學 — 嘗試翻滾閃避或靠近野生宙獸互動／開戰",
                     BeginnerFieldStep.CaptureItem =>
-                        "階段 5/8（3/4）：野外首次遭遇捕獲教學 — 對遭遇的一般野生宙獸（非 BOSS）投擲收服器皿",
+                        "階段 5/8（3/5）：野外首次遭遇捕獲教學 — 對遭遇的一般野生宙獸（非 BOSS）投擲收服器皿",
+                    BeginnerFieldStep.GrassUpdraft =>
+                        "階段 5/8（4/5）：到觀測站草坡點燃乾草，站在熱氣流裡升空",
                     BeginnerFieldStep.ReachBossLair =>
-                        "階段 5/8（4/4）：前往 BOSS 巢穴，準備迎接首次 2vs2 試煉",
+                        "階段 5/8（5/5）：前往 BOSS 巢穴，準備迎接首次 2vs2 試煉",
                     _ => "階段 5/8：前往 BOSS 巢穴",
                 },
                 BeginnerQuestStage.BossAndRival2v2 =>
@@ -515,6 +533,8 @@ namespace Cosmimera.Bootstrap.Demo
                     "遇到野外宙獸了！擊倒後靠近牠並投擲收服器皿，把牠收為夥伴吧（BOSS 不算）。這些初級捕獲道具（3 種各 5 個）送你！"),
                 BeginnerFieldStep.HealItem => new DialogueLine(name, "ui.bq.step_heal",
                     "先打開冒險手冊的「道具」分頁，試著使用治療道具回復宙獸。這 10 份治療道具送你！"),
+                BeginnerFieldStep.GrassUpdraft => new DialogueLine(name, "ui.bq.step_updraft",
+                    "用我的火種點燃觀測站草坡的乾草。乘氣流升空，看看母星和指向巢穴的金色光柱！"),
                 BeginnerFieldStep.ReachBossLair => new DialogueLine(name, "ui.bq.step_boss_lair",
                     "所有基礎操作都完成了！朝著搖籃星的 BOSS 巢穴前進吧，我會在那裡與你會合！"),
                 _ => new DialogueLine(name, "ui.bq.step_done", "準備好迎接最終試煉了！"),

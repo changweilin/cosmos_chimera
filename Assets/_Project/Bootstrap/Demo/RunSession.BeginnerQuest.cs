@@ -10,6 +10,7 @@ using Cosmimera.Lobby;
 using Cosmimera.Planet;
 using Cosmimera.Save;
 using Cosmimera.WorldGen;
+using Unity.Cinemachine;
 using Unity.Mathematics;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -58,7 +59,7 @@ namespace Cosmimera.Bootstrap.Demo
         internal int DialogueQueueCountForTests => _dialogueQueue.Count;
         internal bool AdvanceBeginnerDialogueForTests() => TryAdvanceBeginnerDialogue();
         internal void TriggerBeginnerBoss2v2ForTests() => StartBeginnerBossAndRival2v2();
-        internal void CompleteBeginnerFieldStepsForTests()
+        internal void CompleteThroughCaptureForTests()
         {
             NotifyBeginnerHealUsed();
             NotifyBeginnerAdventureControl();
@@ -111,9 +112,134 @@ namespace Cosmimera.Bootstrap.Demo
             QueueDialogue(intro);
         }
 
+        // REQ: docs/design/beginner-quest.md#grass-updraft
+        // Reserved between scatter cell keys and buildings, outside all crop and prop ranges.
+        private const long TutorialGrassId = WorldObjects.BuildingIdBase - 1;
+        private long _grassLaunchMs;
+        private const float VistaDuration = 2.6f;
+        private float _vistaStartTime = -1f;
+        private bool TeachingUpdraft => _bqTracker?.Stage == BeginnerQuestStage.FriendFieldTutorial &&
+            _bqTracker.FieldStep == BeginnerFieldStep.GrassUpdraft;
+        private bool ShowingVista => _vistaStartTime >= 0f;
+
+        private bool TryBeginnerTarget(out float3 direction)
+        {
+            direction = default;
+            if (_bqTracker?.Stage != BeginnerQuestStage.FriendFieldTutorial)
+                return false;
+
+            if (TeachingUpdraft && _cradleLandmarks != null)
+                direction = _cradleLandmarks.ObservationHill.Direction;
+            else if (_bqTracker.FieldStep == BeginnerFieldStep.ReachBossLair && _bqBossDef != null)
+                direction = _bqBossDirection;
+            return math.lengthsq(direction) > 0.5f;
+        }
+
+        private bool IgniteTutorialGrass()
+        {
+            if (_objectTable == null || !_envMaterials.TryGetSubstance("plant", out Substance plant))
+                throw new InvalidOperationException("Cradle tutorial requires the plant fire material.");
+
+            float3 hill = _cradleLandmarks.ObservationHill.Direction;
+            int slot = _objectTable.IndexOf(TutorialGrassId);
+            if (slot >= 0 && _objectTable.IsBurning(slot))
+                return true;
+
+            // The friend can replenish the tinder after a missed ride, including after a burn-out.
+            _objectTable.RestoreAuthoritatively(TutorialGrassId);
+            if (slot < 0)
+                slot = _objectTable.Register(TutorialGrassId, Composition.Of(plant), 200,
+                    _rig.Config.ToWorld(hill, _surface.GroundAltitude(hill)));
+            _objectTable.Ignite(slot, _nowMs);
+            return _objectTable.IsBurning(slot);
+        }
+
+        private bool InTutorialThermal(float3 player)
+        {
+            if (!TeachingUpdraft)
+                return false;
+
+            foreach (UpdraftZone zone in _encounter.ActiveUpdrafts)
+            {
+                if (zone.ObjectId == TutorialGrassId && zone.ExpiresAtMs > _nowMs &&
+                    math.distance(_rig.Config.ToDirection(player), zone.CenterDirection) * _rig.Config.Radius <= zone.RadiusM)
+                    return true;
+            }
+            return false;
+        }
+
+        private void StepTutorialThermal()
+        {
+            float3 player = PlayerPosition();
+            if (!InTutorialThermal(player))
+            {
+                _grassLaunchMs = 0;
+                return;
+            }
+
+            float height = _rig.Config.Altitude(player) - _surface.GroundAltitude(_rig.Config.ToDirection(player));
+            if (_grassLaunchMs == 0)
+            {
+                if (height > 2f)
+                    return;
+
+                // Starters do not require a glider to ride this first thermal.
+                _rig.Character.Launch(Vector3.zero, 16f);
+                _grassLaunchMs = _lastUpdraftLaunchMs = _nowMs;
+                return;
+            }
+
+            if (height >= 4f && _bqTracker.OnGrassUpdraftRidden())
+            {
+                int slot = _objectTable.IndexOf(TutorialGrassId);
+                if (slot >= 0)
+                    _objectTable.Extinguish(slot);
+                _vistaStartTime = Time.time;
+                CinemachineCore.CameraUpdatedEvent.AddListener(FrameBeginnerVista);
+                ShowBeginnerStepToast(_bqTracker.FieldStep);
+            }
+            else if (_nowMs - _grassLaunchMs > 1500)
+                _grassLaunchMs = 0;
+        }
+
+        private void FrameBeginnerVista(CinemachineBrain brain)
+        {
+            if (!isActiveAndEnabled || brain.OutputCamera != _rig.Camera)
+                return;
+
+            float seconds = Time.time - _vistaStartTime;
+            Vector3 up = _rig.Config.ToDirection(PlayerPosition());
+            Vector3 mother = SkyMoon.MotherDirection(StartAnchorDirection(), new float3(0f, 1f, 0f));
+            Vector3 ahead = Vector3.ProjectOnPlane((Vector3)_bqBossDirection, up).normalized;
+            Vector3 eye = (Vector3)PlayerPosition() + up * 1.6f;
+            if (ahead.sqrMagnitude < 1e-6f)
+                ahead = PlanetFrame.FromUp(up).North;
+            Quaternion sky = Quaternion.LookRotation(mother, up);
+            Quaternion horizon = Quaternion.LookRotation(ahead - up * 0.15f, up);
+            float pan = Mathf.SmoothStep(0f, 1f, (seconds - 0.5f) / 1.1f);
+            float blend = Mathf.SmoothStep(0f, 1f, Mathf.Min(seconds, VistaDuration - seconds) / 0.35f);
+            Transform camera = brain.OutputCamera.transform;
+            camera.SetPositionAndRotation(Vector3.Lerp(camera.position, eye, blend),
+                Quaternion.Slerp(camera.rotation, Quaternion.Slerp(sky, horizon, pan), blend));
+        }
+
+        private void EndBeginnerVista()
+        {
+            if (!ShowingVista)
+                return;
+            CinemachineCore.CameraUpdatedEvent.RemoveListener(FrameBeginnerVista);
+            _vistaStartTime = -1f;
+        }
+
         private void StepBeginnerQuest()
         {
             StepBeginnerDialogue();
+            if (ShowingVista)
+            {
+                if (Time.time - _vistaStartTime < VistaDuration && !_team.InCombat)
+                    return;
+                EndBeginnerVista();
+            }
             if (!_setup.IsBeginnerQuest || _bqTracker == null)
             {
                 return;
@@ -128,6 +254,14 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 return;
             }
+
+            if (TeachingUpdraft)
+            {
+                StepTutorialThermal();
+                return;
+            }
+            if (_bqTracker.FieldStep != BeginnerFieldStep.ReachBossLair)
+                return;
 
             float3 here = _rig.Config.ToDirection(PlayerPosition());
             float distM = math.acos(math.clamp(math.dot(here, _bqBossDirection), -1f, 1f)) * _rig.Config.Radius;

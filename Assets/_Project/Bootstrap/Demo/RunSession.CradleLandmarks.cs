@@ -24,6 +24,7 @@ namespace Cosmimera.Bootstrap.Demo
         private GameObject _cradleLandmarksRoot;
         private GameObject _cradleForgePlazaRoot;
         private GameObject _cradleObservationHillRoot;
+        private GameObject _tutorialGrass;
         private GameObject _cradleAncientStarGateRoot;
         private readonly List<UnityEngine.Object> _cradleLandmarksOwned = new List<UnityEngine.Object>();
         private int _nearestCradleLandmark = -1; // -1 none, 0 ObservationHill, 1 ForgePlaza, 2 AncientStarGate
@@ -193,6 +194,20 @@ namespace Cosmimera.Bootstrap.Demo
             AddCradleVisual(root.transform, "SightLens", PrimitiveType.Sphere,
                 new Vector3(0f, 3.55f, 0f), new Vector3(0.45f, 0.45f, 0.45f), lensMat);
 
+            if (_setup.IsBeginnerQuest)
+            {
+                _tutorialGrass = new GameObject("Tinder");
+                _tutorialGrass.transform.SetParent(root.transform, false);
+                _tutorialGrass.SetActive(false);
+                for (int i = 0; i < 32; i++)
+                {
+                    Quaternion yaw = Quaternion.Euler(0f, i * 137.5f, 0f);
+                    Vector3 foot = yaw * new Vector3(0f, 0.24f, 1.2f + (i % 4) * 0.22f);
+                    GameObject blade = AddCradleVisual(_tutorialGrass.transform, "DryGrass", PrimitiveType.Cube,
+                        foot + new Vector3(0f, 0.23f, 0f), new Vector3(0.09f, 0.5f + i % 3 * 0.12f, 0.04f), bronzeMat);
+                    blade.transform.localRotation = yaw * Quaternion.Euler(24f, 0f, 12f);
+                }
+            }
             _cradleObservationHillRoot = root;
         }
 
@@ -291,6 +306,8 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void StepCradleLandmarks(float3 player)
         {
+            if (_tutorialGrass != null && _tutorialGrass.activeSelf != TeachingUpdraft)
+                _tutorialGrass.SetActive(TeachingUpdraft);
             _nearestCradleLandmark = -1;
             if (_cradleLandmarks == null || IsInsideAnyInterior || _rig == null ||
                 (_team != null && _team.InCombat) || _encounter.HasActiveTrainerBattle ||
@@ -307,7 +324,8 @@ namespace Cosmimera.Bootstrap.Demo
             float dGate = math.acos(math.clamp(math.dot(playerDir, _cradleLandmarks.AncientStarGate.Direction), -1f, 1f)) * radius;
 
             float best = float.PositiveInfinity;
-            if (dHill <= CradleLandmarkInteractRadiusM && dHill < best)
+            float hillRange = TeachingUpdraft ? _balance.Chemistry.UpdraftRadiusMm * 0.001f : CradleLandmarkInteractRadiusM;
+            if (dHill <= hillRange && dHill < best)
             {
                 best = dHill;
                 _nearestCradleLandmark = 0;
@@ -337,6 +355,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             return _nearestCradleLandmark switch
             {
+                0 when TeachingUpdraft => "用好友的火種點燃乾草，靠近風向儀乘氣流升空",
                 0 => "查看" + _copy.Ui("world.landmark.cradle_observatory_slope.name") + "（黃銅風向儀與星軌指針）",
                 1 => "查看" + _copy.Ui("world.landmark.cradle_forge_plaza.name") + "（日／月／星石台）",
                 2 => IsAncientStarGateUnlocked()
@@ -362,6 +381,9 @@ namespace Cosmimera.Bootstrap.Demo
             {
                 case CradleLandmarkKind.ObservationHill:
                 {
+                    if (TeachingUpdraft)
+                        return IgniteTutorialGrass();
+
                     bool canopyActive = SilentCanopyRules.IsCanopyActive(
                         _setup.IsLobbyPlanet, _setup.PlanetType?.Id, _setup.IsHomesteadPlanet, BuildStorySnapshot());
                     Toast(canopyActive
@@ -409,6 +431,7 @@ namespace Cosmimera.Bootstrap.Demo
             _cradleObservationHillRoot = null;
             _cradleAncientStarGateRoot = null;
             _cradleLandmarks = null;
+            _tutorialGrass = null;
             _nearestCradleLandmark = -1;
         }
     }

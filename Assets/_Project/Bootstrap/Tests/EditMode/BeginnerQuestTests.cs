@@ -72,7 +72,12 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.AdventureControls));
             Assert.That(tracker.OnAdventureControlUsed(), Is.True);
             Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.CaptureItem));
+            Assert.That(tracker.OnGrassUpdraftRidden(), Is.False);
             Assert.That(tracker.OnWildCaptured(), Is.True);
+            Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.GrassUpdraft));
+            Assert.That(tracker.OnBossLairReached(), Is.False);
+            Assert.That(tracker.OnGrassUpdraftRidden(), Is.True);
+            Assert.That(tracker.OnGrassUpdraftRidden(), Is.False);
             Assert.That(tracker.FieldStep, Is.EqualTo(BeginnerFieldStep.ReachBossLair));
 
             // Stage 5 -> Stage 6 (Boss + Rival vs Player + Friend 2vs2)

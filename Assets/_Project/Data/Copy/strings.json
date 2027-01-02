@@ -4164,6 +4164,11 @@
     "en": "First, practice field controls: try dodge-rolling, or approach a wild Cosmimera to inspect or provoke it!",
     "ja": "まずは冒険操作に慣れよう。回避ロールをするか、野生の宙獣に近づいて観察・挑発してみて！"
   },
+  "ui.bq.step_updraft": {
+    "zh-TW": "用我的火種點燃觀測站草坡的乾草。乘氣流升空，看看母星和指向巢穴的金色光柱！",
+    "en": "Use my spark to light the dry grass on Observatory Hill. Ride the updraft to see our home planet and the golden beam pointing to the lair!",
+    "ja": "この火種で観測所の斜面の枯れ草に火をつけて。上昇気流に乗ったら、母星と巣の方角を示す金色の光が見えるよ！"
+  },
   "ui.bq.step_boss_lair": {
     "zh-TW": "所有基礎操作都完成了！朝著搖籃星的 BOSS 巢穴前進吧，我會在那裡與你會合！",
     "en": "All basics done! Head toward Cradle Planet's BOSS lair—I'll meet you there!",

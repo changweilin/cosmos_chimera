@@ -45,9 +45,19 @@ namespace Cosmimera.Bootstrap.Tests
             Assert.IsTrue(tracker.OnFriendBattleEnded(won: false));
             Assert.AreEqual(BeginnerQuestStage.FriendFieldTutorial, tracker.Stage);
 
+            foreach (var step in new[] { BeginnerFieldStep.HealItem, BeginnerFieldStep.AdventureControls, BeginnerFieldStep.CaptureItem })
+            {
+                tracker.RestoreFieldStepForResume(step);
+                Assert.IsFalse(tracker.OnBossLairReached());
+            }
+            tracker.RestoreFieldStepForResume(BeginnerFieldStep.Complete);
+            Assert.AreEqual(BeginnerFieldStep.ReachBossLair, tracker.FieldStep);
             tracker.RestoreFieldStepForResume(BeginnerFieldStep.CaptureItem);
             Assert.AreEqual(BeginnerFieldStep.CaptureItem, tracker.FieldStep);
             Assert.IsTrue(tracker.OnWildCaptured());
+            tracker.RestoreFieldStepForResume((BeginnerFieldStep)3);
+            Assert.IsFalse(tracker.OnBossLairReached());
+            Assert.IsTrue(tracker.OnGrassUpdraftRidden());
             Assert.IsTrue(tracker.OnBossLairReached());
             Assert.AreEqual(BeginnerQuestStage.BossAndRival2v2, tracker.Stage);
 

@@ -20,6 +20,9 @@ namespace Cosmimera.Bootstrap.Demo
             for (int oe = 0; oe < objectEvents.Count; oe++)
             {
                 ObjectEvent ev = objectEvents[oe];
+                // The replenishable tutorial patch belongs to the observation hill, not streamed scenery.
+                if (ev.ObjectId == TutorialGrassId)
+                    continue;
                 if (ev.Reactions != ObjectReaction.None && _objectReactionView != null &&
                     _worldObjects.TryGet(ev.ObjectId, out DestructibleCandidate candidate))
                 {

@@ -304,14 +304,13 @@ namespace Cosmimera.Bootstrap.Demo
                     }
                 }
             }
-            else if (beginner && bqStage == BeginnerQuestStage.FriendFieldTutorial &&
-                bqStep == BeginnerFieldStep.ReachBossLair && _bqBossDef != null)
+            else if (beginner && TryBeginnerTarget(out float3 beginnerTarget))
             {
                 hasTarget = true;
                 float3 here = _rig.Config.ToDirection(PlayerPosition());
-                float meters = math.acos(math.clamp(math.dot(here, _bqBossDirection), -1f, 1f)) * _rig.Config.Radius;
+                float meters = math.acos(math.clamp(math.dot(here, beginnerTarget), -1f, 1f)) * _rig.Config.Radius;
                 metersRounded = (int)Math.Round(meters, MidpointRounding.AwayFromZero);
-                hasBearing = DemoNavigation.TryBearing(here, _bqBossDirection, _rig.CameraRig.Heading, out angleRaw);
+                hasBearing = DemoNavigation.TryBearing(here, beginnerTarget, _rig.CameraRig.Heading, out angleRaw);
                 if (hasBearing)
                 {
                     bearingKind = math.abs(angleRaw) < 10f ? 1 : (angleRaw < 0f ? 2 : 3);
@@ -1793,24 +1792,29 @@ namespace Cosmimera.Bootstrap.Demo
                 switch (_bqTracker.FieldStep)
                 {
                     case BeginnerFieldStep.HealItem:
-                        badge = "教學 1/4";
+                        badge = "教學 1/5";
                         title = "開啟冒險手冊「道具」使用治療道具";
                         _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_journalAction), _copy.Ui("ui.journal.open")));
                         break;
                     case BeginnerFieldStep.AdventureControls:
-                        badge = "教學 2/4";
+                        badge = "教學 2/5";
                         title = "翻滾閃避或靠近野生宙獸近身互動";
                         _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_rollAction), "翻滾"));
                         _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_interactAction), "近身互動"));
                         break;
+                    case BeginnerFieldStep.GrassUpdraft:
+                        badge = "教學 4/5";
+                        title = "到觀測站草坡點燃乾草，靠近風向儀乘氣流升空";
+                        _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_interactAction), "點火"));
+                        break;
                     case BeginnerFieldStep.CaptureItem:
-                        badge = "教學 3/4";
+                        badge = "教學 3/5";
                         title = "擊倒遭遇的野生宙獸（非 BOSS），靠近並投擲收服器皿";
                         _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_captureAction), "投擲收服"));
                         _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_cycleVesselAction), "切換器皿"));
                         break;
                     default:
-                        badge = "教學 4/4";
+                        badge = "教學 5/5";
                         title = "依左上角羅盤前往 BOSS 巢穴";
                         _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_switchAction), _copy.Ui("ui.hud.switch")));
                         _hudTutorialKeyBuffer.Add(new GameHudView.KeyPromptDisplay(BindingLabel(_journalAction), _copy.Ui("ui.journal.open")));

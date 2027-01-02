@@ -2199,7 +2199,7 @@ namespace Cosmimera.Bootstrap.Demo
                     }
 
                     // Keep initial launch boost for ground-level entry into strong fire/tornado updrafts.
-                    if (_rig.Character.IsGrounded && _nowMs - _lastUpdraftLaunchMs >= 350L)
+                    if (_rig.Character.IsGrounded && _nowMs - _lastUpdraftLaunchMs >= 350L && !InTutorialThermal(player))
                     {
                         _rig.Character.Launch(Vector3.zero, 6.2f);
                         _lastUpdraftLaunchMs = _nowMs;
@@ -4453,6 +4453,7 @@ namespace Cosmimera.Bootstrap.Demo
             DisposeTunnels();
             DisposeSingularityDome();
             DisposeStoryStrongholds();
+            EndBeginnerVista();
             DisposeCradleLandmarks();
             DisposeCharacterFollowerView();
             DisposeStarRifts();

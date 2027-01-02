@@ -263,14 +263,12 @@ namespace Cosmimera.Bootstrap.Demo
             float3 targetDir = float3.zero;
             bool isMain = true;
 
-            if (_setup.IsBeginnerQuest && _bqTracker != null &&
-                _bqTracker.Stage == BeginnerQuestStage.FriendFieldTutorial &&
-                _bqTracker.FieldStep == BeginnerFieldStep.ReachBossLair &&
-                _bqBossDef != null)
+            if (TryBeginnerTarget(out targetDir))
             {
-                hasTarget = math.lengthsq(_bqBossDirection) > 0.5f;
-                targetDir = _bqBossDirection;
-                isMain = true;
+                hasTarget = true;
+                // A distant lair can lie behind the curved horizon. Show its bearing on the near arc during the pan.
+                if (ShowingVista)
+                    targetDir = Vector3.RotateTowards(playerDir, targetDir, 0.22f, 0f);
             }
             else if ((_setup.IsLobbyPlanet || IsOverworldCradle) && !_setup.IsBeginnerQuest)
             {
