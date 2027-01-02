@@ -62,7 +62,10 @@ namespace Cosmimera.Bootstrap.Demo
             int pool = _progression.SourceXp(source, level, elite);
             if (_utilityModifiers.HasMentorTrain)
             {
-                pool = (int)Math.Min(int.MaxValue, (long)pool * (100 + FieldUtilityRules.MentorTrainXpBonusPercent) / 100L);
+                int bonusPct = _utilityModifiers.MentorTrainXpBonusPercentValue > 0
+                    ? _utilityModifiers.MentorTrainXpBonusPercentValue
+                    : FieldUtilityRules.MentorTrainXpBonusPercent;
+                pool = (int)Math.Min(int.MaxValue, (long)pool * (100 + bonusPct) / 100L);
             }
             var recipients = new List<XpRecipient>(_partyUnits.Count);
             for (int i = 0; i < _partyUnits.Count; i++)

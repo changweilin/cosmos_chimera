@@ -1330,6 +1330,39 @@ namespace Cosmimera.Bootstrap.Demo.UI
 
             if (def != null && def.EvolvesTo != null)
             {
+                IReadOnlyList<EvolutionPartnerWarning> evoWarnings = BuildEvolutionWarnings(save, sel.InstanceId, def.EvolvesTo.Id);
+                if (evoWarnings.Count > 0)
+                {
+                    var warnText = new StringBuilder();
+                    for (int wi = 0; wi < evoWarnings.Count; wi++)
+                    {
+                        EvolutionPartnerWarning w = evoWarnings[wi];
+                        if (wi > 0) warnText.Append('\n');
+                        int peerId = w.IsEvolvingSub ? w.MainInstanceId : w.SubInstanceId;
+                        string peerName = _copy.Name(save.Get(peerId).SpeciesId);
+                        if (w.BreaksStageLimit && w.BreaksRelation)
+                        {
+                            warnText.Append(w.IsEvolvingSub
+                                ? $"⚠ 進化後將超過主力「{peerName}」階段並失去關係連線（將失效）"
+                                : $"⚠ 進化後副手「{peerName}」將超過階段並失去關係連線（將失效）");
+                        }
+                        else if (w.BreaksStageLimit)
+                        {
+                            warnText.Append($"⚠ 進化後將超過主力「{peerName}」階段（將失效）");
+                        }
+                        else
+                        {
+                            warnText.Append($"⚠ 進化後與「{peerName}」失去關係連線（將失效）");
+                        }
+                    }
+
+                    var warnLbl = new Label(warnText.ToString());
+                    warnLbl.AddToClassList("muted-text");
+                    warnLbl.style.color = new Color(1f, 0.72f, 0.28f);
+                    warnLbl.style.unityFontStyleAndWeight = FontStyle.Bold;
+                    card.Add(warnLbl);
+                }
+
                 Action onEvolve = () => TryEvolveSelected(sel);
                 var evolveBtn = new Button(onEvolve) { text = _copy.Ui("ui.lobby.evolve") };
                 evolveBtn.AddToClassList("btn");
@@ -2042,6 +2075,36 @@ namespace Cosmimera.Bootstrap.Demo.UI
             PartnerResult res = loadout.TryAssign(save.Get(mainId), sub, graph, species);
             if (res == PartnerResult.Ok) loadout.Unassign(sub.InstanceId);
             return res;
+        }
+
+        private IReadOnlyList<EvolutionPartnerWarning> BuildEvolutionWarnings(LobbySave save, int evolvingInstanceId, string nextSpeciesId)
+        {
+            if (save.Party.Count == 0 || save.Partners.Count == 0 || _services.Database == null)
+            {
+                return Array.Empty<EvolutionPartnerWarning>();
+            }
+
+            var loadout = new PartnerLoadout(save.Party, _services.UnlockedPartnerSlots());
+            var graph = new GameDatabaseRelationGraph(_services.Database);
+            var species = new GameDatabaseSpeciesLookup(_services.Database);
+            for (int i = 0; i < save.Partners.Count; i++)
+            {
+                PartnerPair pair = save.Partners[i];
+                if (!species.TryGet(save.Get(pair.MainInstanceId).SpeciesId, out _) ||
+                    !species.TryGet(save.Get(pair.SubInstanceId).SpeciesId, out _))
+                {
+                    continue;
+                }
+
+                loadout.TryAssign(save.Get(pair.MainInstanceId), save.Get(pair.SubInstanceId), graph, species);
+            }
+
+            if (!species.TryGet(nextSpeciesId, out _))
+            {
+                return Array.Empty<EvolutionPartnerWarning>();
+            }
+
+            return loadout.PreviewEvolutionImpact(evolvingInstanceId, nextSpeciesId, graph, species, id => save.Get(id).SpeciesId);
         }
 
         private CreatureBoxSpeciesMeta ResolveSpeciesMeta(string speciesId)

@@ -690,7 +690,11 @@ namespace Cosmimera.Bootstrap.Demo
             if (TryBuildPartners(out PartnerLoadout _))
                 foreach (PartnerPair pair in _save.Partners) subs.Add(_save.Get(pair.SubInstanceId));
             HashSet<FieldUtility> raw = FieldUtilityRules.CollectTeamUtilities(mains, subs, new GameDatabaseSpeciesLookup(_database));
-            return FieldUtilityUnlockRules.FilterUnlocked(raw, BuildLobbyStorySnapshot());
+            StoryProgressSnapshot lobbySnap = BuildLobbyStorySnapshot();
+            bool hasHomestead = _save.Homesteads.Count > 0;
+            HashSet<FieldUtility> unlocked = FieldUtilityUnlockRules.FilterUnlocked(raw, lobbySnap, hasHomestead);
+            unlocked.UnionWith(FieldUtilityUnlockRules.CollectSettlementCraftUtilities(lobbySnap, hasHomestead));
+            return unlocked;
         }
 
         private Element PrimaryPartyElement()

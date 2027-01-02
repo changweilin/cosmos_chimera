@@ -133,11 +133,13 @@ namespace Cosmimera.Bootstrap.Demo
                         foreach (PartnerPair pair in _save.Partners) subs.Add(_save.Get(pair.SubInstanceId));
                     var rawUtilities = FieldUtilityRules.CollectTeamUtilities(mains, subs, new GameDatabaseSpeciesLookup(_database));
                     StoryProgressSnapshot lobbySnap = BuildLobbyStorySnapshot();
+                    bool hasHomestead = _save.Homesteads.Count > 0;
                     foreach (FieldUtility utility in rawUtilities)
                     {
-                        if (FieldUtilityUnlockRules.IsUnlocked(utility, lobbySnap))
+                        if (FieldUtilityUnlockRules.IsUnlocked(utility, lobbySnap, hasHomestead))
                         {
-                            ui.Label(_copy.Ui("utility." + utility) + " · " + _copy.Ui("utility.desc." + utility));
+                            string tag = FieldUtilityUnlockRules.IsEnhanced(utility, lobbySnap) ? "[強化] " : string.Empty;
+                            ui.Label(tag + _copy.Ui("utility." + utility) + " · " + _copy.Ui("utility.desc." + utility));
                         }
                         else
                         {
@@ -463,12 +465,16 @@ namespace Cosmimera.Bootstrap.Demo
                         GUIUtility.ExitGUI();
                     }
 
-                    if (HasEvolveButton(o) && ui.Button(_copy.Ui("ui.lobby.evolve")))
+                    if (HasEvolveButton(o))
                     {
-                        TryEvolveInMenu(ui, o, onPartyChanged);
-                        ui.EndRow();
-                        ui.EndCard();
-                        GUIUtility.ExitGUI();
+                        DrawEvolutionWarningsInMenu(ui, o, graph, species);
+                        if (ui.Button(_copy.Ui("ui.lobby.evolve")))
+                        {
+                            TryEvolveInMenu(ui, o, onPartyChanged);
+                            ui.EndRow();
+                            ui.EndCard();
+                            GUIUtility.ExitGUI();
+                        }
                     }
 
                     if (ui.Button(_copy.Ui("ui.lobby.remove_from_party"), party.Count > 1))
@@ -515,12 +521,16 @@ namespace Cosmimera.Bootstrap.Demo
                 ui.BeginRow();
                 if (allowEdit)
                 {
-                    if (HasEvolveButton(o) && ui.Button(_copy.Ui("ui.lobby.evolve")))
+                    if (HasEvolveButton(o))
                     {
-                        TryEvolveInMenu(ui, o, onPartyChanged);
-                        ui.EndRow();
-                        ui.EndCard();
-                        GUIUtility.ExitGUI();
+                        DrawEvolutionWarningsInMenu(ui, o, graph, species);
+                        if (ui.Button(_copy.Ui("ui.lobby.evolve")))
+                        {
+                            TryEvolveInMenu(ui, o, onPartyChanged);
+                            ui.EndRow();
+                            ui.EndCard();
+                            GUIUtility.ExitGUI();
+                        }
                     }
 
                     bool canAdd = party.Count < LobbySave.MaxParty && (wilderness || !IsSub(o.InstanceId));
@@ -626,6 +636,37 @@ namespace Cosmimera.Bootstrap.Demo
                 if (save.Owned[i].InstanceId == instanceId) return i;
             }
             return -1;
+        }
+
+        private void DrawEvolutionWarningsInMenu(AdventurePanel ui, OwnedCreature o,
+            IRelationGraph graph, ISpeciesLookup species)
+        {
+            if (!_database.TryGet(o.SpeciesId, out CreatureDef def) || def.EvolvesTo == null) return;
+            if (!species.TryGet(def.EvolvesTo.Id, out _)) return;
+            if (!TryBuildPartners(out PartnerLoadout curLoadout)) return;
+
+            IReadOnlyList<EvolutionPartnerWarning> warnings = curLoadout.PreviewEvolutionImpact(
+                o.InstanceId, def.EvolvesTo.Id, graph, species, id => _save.Get(id).SpeciesId);
+            for (int wi = 0; wi < warnings.Count; wi++)
+            {
+                EvolutionPartnerWarning w = warnings[wi];
+                int peerId = w.IsEvolvingSub ? w.MainInstanceId : w.SubInstanceId;
+                string peerName = _copy.Name(_save.Get(peerId).SpeciesId);
+                if (w.BreaksStageLimit && w.BreaksRelation)
+                {
+                    ui.Label(w.IsEvolvingSub
+                        ? $"⚠ 進化後將超過主力「{peerName}」階段並失去關係連線（將失效）"
+                        : $"⚠ 進化後副手「{peerName}」將超過階段並失去關係連線（將失效）");
+                }
+                else if (w.BreaksStageLimit)
+                {
+                    ui.Label($"⚠ 進化後將超過主力「{peerName}」階段（將失效）");
+                }
+                else
+                {
+                    ui.Label($"⚠ 進化後與「{peerName}」失去關係連線（將失效）");
+                }
+            }
         }
 
         private void TryEvolveInMenu(AdventurePanel ui, OwnedCreature o, Action onPartyChanged)

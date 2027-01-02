@@ -391,7 +391,8 @@ namespace Cosmimera.Codex
             string utilityId,
             FieldUtilityActivationStatus status,
             int effectiveStarTier,
-            bool combatSkillUsable)
+            bool combatSkillUsable,
+            bool isEnhanced = false)
         {
             Contract.Requires(Enum.IsDefined(typeof(FieldUtilityActivationStatus), status), "status must be defined");
             Contract.Requires(effectiveStarTier >= 0, "effectiveStarTier must be >= 0");
@@ -400,6 +401,7 @@ namespace Cosmimera.Codex
             Status = status;
             EffectiveStarTier = effectiveStarTier;
             CombatSkillUsable = combatSkillUsable;
+            IsEnhanced = isEnhanced;
         }
 
         /// <summary>Resolved utility identifier, or empty if unknown/invalid.</summary>
@@ -417,6 +419,10 @@ namespace Cosmimera.Codex
         /// <summary>Whether the underlying active move or passive trait still functions in combat.</summary>
         /// <remarks>Pre: none. Post: true when combat skill remains usable. Side effects: none.</remarks>
         public bool CombatSkillUsable { get; }
+
+        /// <summary>True when the bound enhancement/recipe quest has been completed (GD-04).</summary>
+        /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
+        public bool IsEnhanced { get; }
 
         /// <summary>True iff the out-of-combat field utility effect is active.</summary>
         /// <remarks>Pre: none. Post: matches Status == ActiveFieldAndCombat. Side effects: none.</remarks>
@@ -663,36 +669,28 @@ namespace Cosmimera.Codex
                     false);
             }
 
-            // Before quest completion: out-of-combat effect is locked, but combat move/trait works normally.
-            if (!progress.HasCompletedQuest(spec.QuestId))
+            bool questDone = progress.HasCompletedQuest(spec.QuestId);
+
+            // GD-04: terrain trials stay locked until cleared; base side-quest/main-story utilities activate immediately,
+            // with their bound quest unlocking enhanced mastery & bonus recipes (IsEnhanced).
+            if (spec.Source == FieldUtilityQuestSource.TerrainTrial && !questDone)
             {
                 return new FieldUtilityActivationResult(
                     utilityId,
                     FieldUtilityActivationStatus.CombatOnlyLocked,
                     spec.StarTier,
-                    true);
+                    true,
+                    isEnhanced: false);
             }
 
-            // Partner vessel matching rule (creatures.md): MainSlot=all, TalismanCard=ActiveMove, GlassBead=PassiveTrait, RubiksCube=none.
-            bool vesselAllowed = vesselKind == FieldUtilityPartnerVesselKind.MainSlot
-                || (vesselKind == FieldUtilityPartnerVesselKind.TalismanCard && spec.SlotKind == FieldUtilitySlotKind.ActiveMove)
-                || (vesselKind == FieldUtilityPartnerVesselKind.GlassBead && spec.SlotKind == FieldUtilitySlotKind.PassiveTrait);
-
-            if (!vesselAllowed)
-            {
-                return new FieldUtilityActivationResult(
-                    utilityId,
-                    FieldUtilityActivationStatus.InactiveVesselMismatch,
-                    spec.StarTier,
-                    true);
-            }
-
+            // GD-01/field-utilities.md: out-of-combat field utilities are not restricted by partner vessel kind.
             // Field utilities are unaffected by partner 1-star combat downgrade (creatures.md).
             return new FieldUtilityActivationResult(
                 utilityId,
                 FieldUtilityActivationStatus.ActiveFieldAndCombat,
                 spec.StarTier,
-                true);
+                true,
+                isEnhanced: questDone);
         }
 
         /// <summary>Computes integer completion permille (0..1000) for a given quest line.</summary>

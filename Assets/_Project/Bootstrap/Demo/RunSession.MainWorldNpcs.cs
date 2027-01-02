@@ -417,8 +417,14 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             bool haggle = _utilityModifiers.HasMerchantHaggle;
+            int buyDiscount = _utilityModifiers.MerchantBuyDiscountPercentValue > 0
+                ? _utilityModifiers.MerchantBuyDiscountPercentValue
+                : ShopAndRepairRules.MerchantBuyDiscountPercent;
+            int sellBonus = _utilityModifiers.MerchantSellBonusPercentValue > 0
+                ? _utilityModifiers.MerchantSellBonusPercentValue
+                : ShopAndRepairRules.MerchantSellBonusPercent;
             string haggleNote = haggle
-                ? $" · 【商路議價：購買 -{ShopAndRepairRules.MerchantBuyDiscountPercent}% / 出售 +{ShopAndRepairRules.MerchantSellBonusPercent}%】"
+                ? $" · 【商路議價：購買 -{buyDiscount}% / 出售 +{sellBonus}%】"
                 : string.Empty;
             string subtitle = string.IsNullOrEmpty(_npcFeedback)
                 ? $"持有金幣：{save.Gold} G{haggleNote}"
@@ -510,6 +516,18 @@ namespace Cosmimera.Bootstrap.Demo
             _serviceOverlay.AddFooterButton(_copy.Ui("ui.journal.close"), CloseServiceOverlay, true);
         }
 
+        private HashSet<FieldUtility> CollectCraftingUtilitiesForRun()
+        {
+            var combined = new HashSet<FieldUtility>(_utilities);
+            LobbySave save = _setup.Services?.Save;
+            if (save != null)
+            {
+                combined.UnionWith(FieldUtilityUnlockRules.CollectSettlementCraftUtilities(
+                    BuildStorySnapshot(), hasHomestead: save.Homesteads.Count > 0));
+            }
+            return combined;
+        }
+
         private void BuildCraftsmanOverlay(string title, SettlementNpcPlacement placement)
         {
             LobbySave save = _setup.Services?.Save;
@@ -520,14 +538,15 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            string sub = string.IsNullOrEmpty(_npcFeedback) ? "使用隊伍生活技能與背包材料進行製作" : _npcFeedback;
+            HashSet<FieldUtility> craftUtilities = CollectCraftingUtilitiesForRun();
+            string sub = string.IsNullOrEmpty(_npcFeedback) ? "使用已解鎖聚落／家園工坊與隊伍生活技進行製作" : _npcFeedback;
             _serviceOverlay.Show(title, sub, _craftShowLocked ? "隱藏未解鎖配方" : "顯示未解鎖配方", () =>
             {
                 _craftShowLocked = !_craftShowLocked;
                 OpenMainWorldNpcOverlay(placement);
             });
             _serviceOverlay.AddDialogueBox(NpcRoleTitle(placement.Role),
-                "把原料和圖樣交給我吧！只要隊伍具備對應生活技能就能幫你打造。");
+                "把原料和圖樣交給我吧！已解鎖的聚落工坊或家園工房可直接打造，無須硬帶工具人夥伴。");
 
             var completedTrials = new HashSet<string>(_setup.Services.Save.CompletedTrialsSnapshot(), StringComparer.Ordinal);
             completedTrials.UnionWith(_outcome.CompletedTrials);
@@ -536,7 +555,7 @@ namespace Cosmimera.Bootstrap.Demo
             bool any = false;
             foreach (CraftRecipe recipe in _craftCatalog.Recipes)
             {
-                CraftResult preview = CraftRules.CanCraft(recipe, _utilities, _craftInventory,
+                CraftResult preview = CraftRules.CanCraft(recipe, craftUtilities, _craftInventory,
                     completedTrials, (el, tier) => lobbyMaterials.Count(new MaterialKey(el, tier)));
                 if ((preview == CraftResult.MissingSkill || preview == CraftResult.Locked) && !_craftShowLocked) continue;
                 any = true;
@@ -572,7 +591,7 @@ namespace Cosmimera.Bootstrap.Demo
                         SyncBagIntoCandidate(candidate);
                         var candidateTrials = new HashSet<string>(candidate.CompletedTrialsSnapshot(), StringComparer.Ordinal);
                         candidateTrials.UnionWith(_outcome.CompletedTrials);
-                        CraftResult res = CraftRules.TryCraft(captured, _utilities, candidate.CraftStock, _craftCatalog,
+                        CraftResult res = CraftRules.TryCraft(captured, craftUtilities, candidate.CraftStock, _craftCatalog,
                             _setup.Services.Save.LastPlanet, candidateTrials,
                             (el, tier) => candidate.Materials.Count(new MaterialKey(el, tier)),
                             matCosts =>
@@ -969,7 +988,7 @@ namespace Cosmimera.Bootstrap.Demo
                     ("完成並回報委託", () =>
                     {
                         _npcFeedback = CompleteSideQuestFromUi(questId, out string err)
-                            ? $"已完成「{title}」！已解鎖場外生活技：{_copy.Ui("utility." + spec.Utility)}"
+                            ? $"已完成「{title}」！生活技「{_copy.Ui("utility." + spec.Utility)}」強化與專屬配方已解鎖！"
                             : err ?? string.Empty;
                         BuildQuestGiverOverlay(placement);
                     }, canTrack, true));
@@ -1020,7 +1039,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             RebuildActiveUtilities();
             InvalidateNavigationCache();
-            Toast($"生活技「{_copy.Ui("utility." + spec.Utility)}」場外效果已解鎖！");
+            Toast($"生活技「{_copy.Ui("utility." + spec.Utility)}」強化與專屬配方已解鎖！");
             return true;
         }
 

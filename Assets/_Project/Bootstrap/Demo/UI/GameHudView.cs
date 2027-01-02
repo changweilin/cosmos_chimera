@@ -247,6 +247,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             internal readonly bool IsStaggered;
             internal readonly string CaptureText;
             internal readonly Color CaptureColor;
+            internal readonly string IntelText;
 
             internal WorldBarDisplay(
                 float panelLeft,
@@ -263,7 +264,8 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 float staggerFrac,
                 bool isStaggered,
                 string captureText,
-                Color captureColor)
+                Color captureColor,
+                string intelText = "")
             {
                 PanelLeft = panelLeft;
                 PanelTop = panelTop;
@@ -280,6 +282,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 IsStaggered = isStaggered;
                 CaptureText = captureText ?? string.Empty;
                 CaptureColor = captureColor;
+                IntelText = intelText ?? string.Empty;
             }
         }
 
@@ -313,6 +316,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             internal Label NameLabel;
             internal VisualElement HpTrack;
             internal VisualElement HpFill;
+            internal Label IntelLabel;
             internal VisualElement StaggerTrack;
             internal VisualElement StaggerFill;
             internal Label StaggerLabel;
@@ -837,6 +841,9 @@ namespace Cosmimera.Bootstrap.Demo.UI
             UiProceduralArt.ApplyBarSheen(hpFill);
             hpTrack.Add(hpFill);
 
+            var intelLbl = new Label { pickingMode = PickingMode.Ignore };
+            intelLbl.AddToClassList("hud-world-intel");
+
             var staggerTrack = new VisualElement { pickingMode = PickingMode.Ignore };
             staggerTrack.AddToClassList("hud-world-stagger-track");
             var staggerFill = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -853,6 +860,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             root.Add(affixLbl);
             root.Add(nameLbl);
             root.Add(hpTrack);
+            root.Add(intelLbl);
             root.Add(staggerTrack);
             root.Add(staggerLbl);
             root.Add(captureLbl);
@@ -867,6 +875,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
                 NameLabel = nameLbl,
                 HpTrack = hpTrack,
                 HpFill = hpFill,
+                IntelLabel = intelLbl,
                 StaggerTrack = staggerTrack,
                 StaggerFill = staggerFill,
                 StaggerLabel = staggerLbl,
@@ -2090,6 +2099,10 @@ namespace Cosmimera.Bootstrap.Demo.UI
                         SetClass(item.HpFill, "bar-fill-hp-low", false);
                     }
                 }
+
+                bool showIntel = d.IntelText.Length > 0;
+                SetShown(item.IntelLabel, showIntel);
+                if (showIntel) SetText(item.IntelLabel, d.IntelText);
 
                 SetShown(item.StaggerTrack, d.ShowStagger);
                 if (d.ShowStagger)

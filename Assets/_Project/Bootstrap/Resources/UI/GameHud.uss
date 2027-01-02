@@ -1561,6 +1561,16 @@
     background-color: rgb(220, 66, 56);
 }
 
+.hud-world-intel {
+    font-size: 12px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(255, 226, 138);
+    text-shadow: 1px 1px 0 rgba(12, 18, 26, 0.92);
+    white-space: nowrap;
+    margin-top: 2px;
+}
+
 .hud-world-stagger-track {
     width: 86px;
     height: 4px;

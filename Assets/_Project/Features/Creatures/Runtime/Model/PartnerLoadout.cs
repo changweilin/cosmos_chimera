@@ -88,34 +88,10 @@ namespace Cosmimera.Creatures
             return _mainOfSub.TryGetValue(subInstanceId, out mainInstanceId);
         }
 
-        /// <summary>
-        /// Checks whether every innate elemental mastery of <paramref name="sub"/> is strictly less than twice
-        /// <paramref name="main"/>'s corresponding innate resistance across all 10 elements.
-        /// REQ: docs/design/creatures.md#隊伍規則.
-        /// </summary>
-        /// <remarks>
-        /// Pre: none (reads innate species values only).
-        /// Post: true iff for all 10 elements e, sub.GetMastery(e) &lt; main.GetResist(e) * 2.
-        /// Side effects: none.
-        /// </remarks>
-        public static bool MeetsElementResistRule(in SpeciesInfo main, in SpeciesInfo sub)
-        {
-            for (int i = 0; i < SpeciesInfo.ElementCount; i++)
-            {
-                var el = (Element)i;
-                if ((long)sub.GetMastery(el) >= (long)main.GetResist(el) * 2L)
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
         /// <summary>Assigns <paramref name="sub"/> to <paramref name="main"/>.</summary>
         /// <remarks>
         /// Pre: main.InstanceId &gt;= 1 and sub.InstanceId &gt;= 1 (constructed values; main/sub carry their CURRENT
-        ///      species, which the relation, stage, and element-vs-resist checks use); relations != null; species != null
+        ///      species, which the relation and stage checks use); relations != null; species != null
         ///      and knows both species once checks 1–5 pass (a missing species is data/save corruption, so it throws).
         /// Post: Ok iff all of the following hold, refusals reported in exactly this order and leaving state unchanged:
         ///       1. UnknownMain — main is one of Mains.
@@ -125,9 +101,7 @@ namespace Cosmimera.Creatures
         ///       4. MainFull — main has fewer than UnlockedSubsPerMain subs.
         ///       5. NoRelation — relations.AreRelated(main.SpeciesId, sub.SpeciesId); only consulted if 1–4 passed.
         ///       6. SubStageAboveMain — sub's stage &lt;= main's stage (species lookup); only consulted if 1–5 passed.
-        ///       7. SubElementExceedsMainResist — sub innate mastery &lt; main innate resist * 2 for all 10 elements;
-        ///          only consulted if 1–6 passed.
-        ///       On Ok the sub is appended to SubsOf(main).
+        ///       On Ok the sub is appended to SubsOf(main). (GD-04 removed the innate element-vs-resist hard cap.)
         /// Side effects: mutates the assignment on Ok.
         /// </remarks>
         public PartnerResult TryAssign(in OwnedCreature main, in OwnedCreature sub, IRelationGraph relations, ISpeciesLookup species)
@@ -173,12 +147,6 @@ namespace Cosmimera.Creatures
                 return PartnerResult.SubStageAboveMain;
             }
 
-            // REQ: docs/design/creatures.md#隊伍規則 — sub innate mastery must be strictly less than main innate resist * 2 for all 10 elements.
-            if (!MeetsElementResistRule(mainInfo, subInfo))
-            {
-                return PartnerResult.SubElementExceedsMainResist;
-            }
-
             subs.Add(sub.InstanceId);
             _mainOfSub.Add(sub.InstanceId, main.InstanceId);
             return PartnerResult.Ok;
@@ -192,8 +160,8 @@ namespace Cosmimera.Creatures
         /// Pre: same as <see cref="TryAssign(in OwnedCreature, in OwnedCreature, IRelationGraph, ISpeciesLookup)"/>, plus
         ///      <paramref name="existingSubOf"/> != null and returns the matching <see cref="OwnedCreature"/> for every sub
         ///      currently assigned to <paramref name="main"/>.
-        /// Post: checks 1–7 match the 4-argument <see cref="TryAssign(in OwnedCreature, in OwnedCreature, IRelationGraph, ISpeciesLookup)"/>;
-        ///       check 8 returns <see cref="PartnerResult.DuplicateSubTrait"/> without mutating state when
+        /// Post: checks 1–6 match the 4-argument <see cref="TryAssign(in OwnedCreature, in OwnedCreature, IRelationGraph, ISpeciesLookup)"/>;
+        ///       check 7 returns <see cref="PartnerResult.DuplicateSubTrait"/> without mutating state when
         ///       <paramref name="sub"/> uses <see cref="VesselKind.GlassBead"/> and another <see cref="VesselKind.GlassBead"/>
         ///       sub already on <paramref name="main"/> provides the same <see cref="SpeciesInfo.TraitId"/> (Ordinal).
         ///       Returns <see cref="PartnerResult.Ok"/> and appends the sub otherwise.
@@ -244,11 +212,6 @@ namespace Cosmimera.Creatures
             if (subInfo.Stage > mainInfo.Stage)
             {
                 return PartnerResult.SubStageAboveMain;
-            }
-
-            if (!MeetsElementResistRule(mainInfo, subInfo))
-            {
-                return PartnerResult.SubElementExceedsMainResist;
             }
 
             if (sub.Vessel == VesselKind.GlassBead)
@@ -339,14 +302,15 @@ namespace Cosmimera.Creatures
         }
 
         /// <summary>
-        /// Lists assignments that no longer satisfy the relation, stage, or innate element-vs-resist rules
+        /// Lists assignments that no longer satisfy the relation or stage rules
         /// (typically after a main or sub evolves).
         /// </summary>
         /// <remarks>
         /// Pre: relations != null; species != null; currentSpeciesOf != null and returns a non-empty species id known
         ///      to <paramref name="species"/> for every assigned sub and every main that has subs.
-        /// Post: one entry per assignment where !relations.AreRelated, subInfo.Stage &gt; mainInfo.Stage, or
-        ///       !MeetsElementResistRule(mainInfo, subInfo), ordered by Mains order then assignment order; empty when valid.
+        /// Post: one entry per assignment where !relations.AreRelated or subInfo.Stage &gt; mainInfo.Stage,
+        ///       ordered by Mains order then assignment order; empty when valid.
+        ///       (GD-04 removed the innate element-vs-resist hard cap.)
         /// Side effects: none — assignments are NOT removed; the player decides.
         /// </remarks>
         public IReadOnlyList<PartnerPair> FindInvalidPairs(
@@ -380,8 +344,7 @@ namespace Cosmimera.Creatures
                     Contract.Requires(subKnown, "sub species '" + subSpecies + "' is not in the species data");
 
                     if (!relations.AreRelated(mainSpecies, subSpecies)
-                        || subInfo.Stage > mainInfo.Stage
-                        || !MeetsElementResistRule(mainInfo, subInfo))
+                        || subInfo.Stage > mainInfo.Stage)
                     {
                         invalid.Add(new PartnerPair(main, sub));
                     }
@@ -389,6 +352,69 @@ namespace Cosmimera.Creatures
             }
 
             return invalid.AsReadOnly();
+        }
+
+        /// <summary>
+        /// Previews whether evolving <paramref name="evolvingInstanceId"/> into <paramref name="nextSpeciesId"/>
+        /// would break any active partner stage or relation rule (GD-04).
+        /// </summary>
+        /// <remarks>
+        /// Pre: evolvingInstanceId &gt;= 1; nextSpeciesId non-empty and known to <paramref name="species"/>;
+        ///      relations, species, and currentSpeciesOf non-null; currentSpeciesOf returns a valid known species id
+        ///      for every partner peer checked.
+        /// Post: returns one <see cref="EvolutionPartnerWarning"/> per affected active pairing (empty if evolution
+        ///       keeps all active pairings valid or if the creature is not currently part of any pairing).
+        /// Side effects: none.
+        /// </remarks>
+        public IReadOnlyList<EvolutionPartnerWarning> PreviewEvolutionImpact(
+            int evolvingInstanceId,
+            string nextSpeciesId,
+            IRelationGraph relations,
+            ISpeciesLookup species,
+            Func<int, string> currentSpeciesOf)
+        {
+            Contract.Requires(evolvingInstanceId >= 1, "evolvingInstanceId must be >= 1");
+            Contract.Requires(!string.IsNullOrEmpty(nextSpeciesId), "nextSpeciesId must be non-empty");
+            Contract.Requires(relations != null, "relations is null");
+            Contract.Requires(species != null, "species is null");
+            Contract.Requires(currentSpeciesOf != null, "currentSpeciesOf is null");
+            bool nextKnown = species.TryGet(nextSpeciesId, out SpeciesInfo nextInfo);
+            Contract.Requires(nextKnown, "next species '" + nextSpeciesId + "' is not in the species data");
+
+            var warnings = new List<EvolutionPartnerWarning>();
+            if (TryGetMainOf(evolvingInstanceId, out int mainId))
+            {
+                string mainSpecies = currentSpeciesOf(mainId);
+                Contract.Requires(!string.IsNullOrEmpty(mainSpecies), "currentSpeciesOf returned no species for main " + mainId);
+                bool mainKnown = species.TryGet(mainSpecies, out SpeciesInfo mainInfo);
+                Contract.Requires(mainKnown, "main species '" + mainSpecies + "' is not in the species data");
+
+                bool breaksStage = nextInfo.Stage > mainInfo.Stage;
+                bool breaksRel = !relations.AreRelated(mainSpecies, nextSpeciesId);
+                if (breaksStage || breaksRel)
+                {
+                    warnings.Add(new EvolutionPartnerWarning(mainId, evolvingInstanceId, breaksStage, breaksRel, isEvolvingSub: true));
+                }
+            }
+            else if (_subsByMain.TryGetValue(evolvingInstanceId, out List<int> subs) && subs.Count > 0)
+            {
+                foreach (int subId in subs)
+                {
+                    string subSpecies = currentSpeciesOf(subId);
+                    Contract.Requires(!string.IsNullOrEmpty(subSpecies), "currentSpeciesOf returned no species for sub " + subId);
+                    bool subKnown = species.TryGet(subSpecies, out SpeciesInfo subInfo);
+                    Contract.Requires(subKnown, "sub species '" + subSpecies + "' is not in the species data");
+
+                    bool breaksStage = subInfo.Stage > nextInfo.Stage;
+                    bool breaksRel = !relations.AreRelated(nextSpeciesId, subSpecies);
+                    if (breaksStage || breaksRel)
+                    {
+                        warnings.Add(new EvolutionPartnerWarning(evolvingInstanceId, subId, breaksStage, breaksRel, isEvolvingSub: false));
+                    }
+                }
+            }
+
+            return warnings.AsReadOnly();
         }
 
         /// <summary>What each of a main's subs provides, in assignment order.</summary>

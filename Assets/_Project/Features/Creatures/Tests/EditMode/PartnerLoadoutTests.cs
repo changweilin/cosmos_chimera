@@ -83,52 +83,33 @@ namespace Cosmimera.Creatures.Tests
         }
 
         [Test]
-        public void Sub_element_must_be_strictly_less_than_twice_main_resist_for_every_vessel()
+        public void High_sub_element_mastery_is_allowed_across_all_vessels_after_gd04()
         {
             int[] mainResist = UniformArray(100);
-            mainResist[(int)Element.Fire] = 50; // 2x = 100
+            mainResist[(int)Element.Fire] = 50;
             int[] mainMastery = UniformArray(0);
-
-            int[] subEqMastery = UniformArray(0);
-            subEqMastery[(int)Element.Fire] = 100; // == 2 * 50 -> refused
-
-            int[] subGtMastery = UniformArray(0);
-            subGtMastery[(int)Element.Fire] = 125; // > 2 * 62 -> refused
-
-            int[] mainTightResist = UniformArray(100);
-            mainTightResist[(int)Element.Fire] = 63; // 2x = 126
-            int[] subPassMastery = UniformArray(0);
-            subPassMastery[(int)Element.Fire] = 125; // 125 < 126 -> Ok
+            int[] subHighMastery = UniformArray(0);
+            subHighMastery[(int)Element.Fire] = 125;
 
             foreach (VesselKind vessel in new[] { VesselKind.TalismanCard, VesselKind.GlassBead, VesselKind.MagicCube })
             {
                 SetUp();
                 _stages.SetStats("sun_juvenile", mainResist, mainMastery);
-                _stages.SetStats("sub_10", UniformArray(100), subEqMastery);
-                _stages.SetStats("sub_11", UniformArray(100), subGtMastery);
-                _stages.SetStats("sub_12", UniformArray(100), subPassMastery);
+                _stages.SetStats("sub_10", UniformArray(100), subHighMastery);
 
-                Assert.AreEqual(PartnerResult.SubElementExceedsMainResist,
-                    _loadout.TryAssign(MainA, Sub(10, vessel), _graph, _stages), vessel + " == 2x boundary");
-                Assert.AreEqual(PartnerResult.SubElementExceedsMainResist,
-                    _loadout.TryAssign(MainA, Sub(11, vessel), _graph, _stages), vessel + " > 2x");
-                Assert.IsEmpty(_loadout.SubsOf(1), "refusals leave state unchanged");
-                Assert.IsFalse(_loadout.TryGetMainOf(10, out _));
-
-                _stages.SetStats("sun_juvenile", mainTightResist, mainMastery);
                 Assert.AreEqual(PartnerResult.Ok,
-                    _loadout.TryAssign(MainA, Sub(12, vessel), _graph, _stages), vessel + " 125 < 126 passes");
-                CollectionAssert.AreEqual(new[] { 12 }, _loadout.SubsOf(1));
+                    _loadout.TryAssign(MainA, Sub(10, vessel), _graph, _stages), vessel + " allows high mastery sub");
+                CollectionAssert.AreEqual(new[] { 10 }, _loadout.SubsOf(1));
             }
         }
 
         [Test]
-        public void Element_resist_check_precedence_and_overflow_safety()
+        public void Relation_and_stage_checks_and_find_invalid_pairs_ignore_element_resist_after_gd04()
         {
             int[] mainResist = UniformArray(100);
             mainResist[(int)Element.Water] = 25;
             int[] subBadMastery = UniformArray(0);
-            subBadMastery[(int)Element.Water] = 50;
+            subBadMastery[(int)Element.Water] = 125;
 
             _stages.SetStats("sun_juvenile", mainResist, UniformArray(0));
             _stages.SetStats("stranger", UniformArray(100), subBadMastery);
@@ -137,30 +118,14 @@ namespace Cosmimera.Creatures.Tests
 
             Assert.AreEqual(PartnerResult.NoRelation,
                 _loadout.TryAssign(MainA, Make.Creature(30, "stranger"), _graph, _stages),
-                "NoRelation wins over SubElementExceedsMainResist");
+                "NoRelation still enforced");
             Assert.AreEqual(PartnerResult.SubStageAboveMain,
                 _loadout.TryAssign(MainA, Sub(10), _graph, _stages),
-                "SubStageAboveMain wins over SubElementExceedsMainResist");
-
-            int[] zeroResist = UniformArray(0);
-            int[] negResist = UniformArray(-10);
-            int[] bigResist = UniformArray(int.MaxValue);
-            int[] zeroMastery = UniformArray(0);
-            int[] bigMastery = UniformArray(int.MaxValue);
-
-            var mainZero = new SpeciesInfo("m0", "mm", "mt", CreatureStage.Adult, FieldUtility.None, zeroResist, zeroMastery);
-            var mainNeg = new SpeciesInfo("mn", "mm", "mt", CreatureStage.Adult, FieldUtility.None, negResist, zeroMastery);
-            var mainMax = new SpeciesInfo("mx", "mm", "mt", CreatureStage.Adult, FieldUtility.None, bigResist, zeroMastery);
-            var subZero = new SpeciesInfo("s0", "sm", "st", CreatureStage.Juvenile, FieldUtility.None, zeroResist, zeroMastery);
-            var subMax = new SpeciesInfo("sx", "sm", "st", CreatureStage.Juvenile, FieldUtility.None, zeroResist, bigMastery);
-
-            Assert.IsFalse(PartnerLoadout.MeetsElementResistRule(mainZero, subZero), "0 < 0*2 is false");
-            Assert.IsFalse(PartnerLoadout.MeetsElementResistRule(mainNeg, subZero), "0 < -20 is false");
-            Assert.IsTrue(PartnerLoadout.MeetsElementResistRule(mainMax, subMax), "int.MaxValue < 2*int.MaxValue without overflow");
+                "SubStageAboveMain still enforced");
         }
 
         [Test]
-        public void FindInvalidPairs_with_species_detects_relation_stage_and_element_resist_violations()
+        public void FindInvalidPairs_with_species_detects_relation_and_stage_violations_only()
         {
             _stages.Set("sun_juvenile", CreatureStage.Adult);
             _stages.SetStats("sun_juvenile", UniformArray(100), UniformArray(0));
@@ -172,8 +137,8 @@ namespace Cosmimera.Creatures.Tests
             _loadout.TryAssign(MainA, Sub(11), _graph, _stages);
             _loadout.TryAssign(MainA, Sub(12), _graph, _stages);
 
-            // Evolve main to a form with low fire resist (40 => 2x = 80 < sub_10's 100), break relation on sub_11,
-            // and evolve sub_12 above main stage.
+            // Evolve main to a form with low fire resist (40): sub_10 remains valid under GD-04.
+            // sub_11 loses relation; sub_12 evolves above main stage.
             int[] weakFire = UniformArray(100);
             weakFire[(int)Element.Fire] = 40;
             _stages.Set("main_evolved", CreatureStage.Adolescent).SetStats("main_evolved", weakFire, UniformArray(0));
@@ -195,10 +160,9 @@ namespace Cosmimera.Creatures.Tests
             };
 
             IReadOnlyList<PartnerPair> invalid = _loadout.FindInvalidPairs(_graph, _stages, Make.SpeciesOf(species));
-            Assert.AreEqual(3, invalid.Count);
-            Assert.AreEqual(10, invalid[0].SubInstanceId);
-            Assert.AreEqual(11, invalid[1].SubInstanceId);
-            Assert.AreEqual(12, invalid[2].SubInstanceId);
+            Assert.AreEqual(2, invalid.Count);
+            Assert.AreEqual(11, invalid[0].SubInstanceId);
+            Assert.AreEqual(12, invalid[1].SubInstanceId);
             Assert.AreEqual(3, _loadout.SubsOf(1).Count, "nothing is auto-removed");
 
             var sparseLookup = new FakeSpeciesLookup().Add("sub_10_fire", "m", "t");
@@ -206,6 +170,66 @@ namespace Cosmimera.Creatures.Tests
             Assert.Throws<ContractException>(() => _loadout.FindInvalidPairs(_graph, null, Make.SpeciesOf(species)));
             Assert.Throws<ContractException>(() => _loadout.FindInvalidPairs(_graph, _stages, null));
             Assert.Throws<ContractException>(() => _loadout.FindInvalidPairs(_graph, sparseLookup, Make.SpeciesOf(species)));
+        }
+
+        [Test]
+        public void PreviewEvolutionImpact_warns_on_sub_over_stage_and_broken_relations()
+        {
+            _stages.Set("sun_juvenile", CreatureStage.Juvenile);
+            _stages.Set("sub_10", CreatureStage.Juvenile);
+            _stages.Set("sub_10_ado", CreatureStage.Adolescent);
+            _stages.Set("sub_10_ado_rel", CreatureStage.Adolescent);
+            _stages.Set("main_ado", CreatureStage.Adolescent);
+            _graph.Relate("sun_juvenile", "sub_10_ado_rel");
+            _graph.Relate("main_ado", "sub_10");
+
+            Assert.AreEqual(PartnerResult.Ok, _loadout.TryAssign(MainA, Sub(10), _graph, _stages));
+
+            var speciesMap = new Dictionary<int, string>
+            {
+                [1] = "sun_juvenile",
+                [10] = "sub_10",
+            };
+
+            // Sub evolves to adolescent without relation -> both stage limit and relation break
+            IReadOnlyList<EvolutionPartnerWarning> bothWarn =
+                _loadout.PreviewEvolutionImpact(10, "sub_10_ado", _graph, _stages, Make.SpeciesOf(speciesMap));
+            Assert.AreEqual(1, bothWarn.Count);
+            Assert.IsTrue(bothWarn[0].IsEvolvingSub);
+            Assert.IsTrue(bothWarn[0].BreaksStageLimit);
+            Assert.IsTrue(bothWarn[0].BreaksRelation);
+            Assert.AreEqual(1, bothWarn[0].MainInstanceId);
+            Assert.AreEqual(10, bothWarn[0].SubInstanceId);
+
+            // Sub evolves to adolescent WITH relation -> stage warning only
+            IReadOnlyList<EvolutionPartnerWarning> stageWarn =
+                _loadout.PreviewEvolutionImpact(10, "sub_10_ado_rel", _graph, _stages, Make.SpeciesOf(speciesMap));
+            Assert.AreEqual(1, stageWarn.Count);
+            Assert.IsTrue(stageWarn[0].BreaksStageLimit);
+            Assert.IsFalse(stageWarn[0].BreaksRelation);
+
+            // Main evolves to adolescent WITH relation -> no warnings
+            IReadOnlyList<EvolutionPartnerWarning> safeMain =
+                _loadout.PreviewEvolutionImpact(1, "main_ado", _graph, _stages, Make.SpeciesOf(speciesMap));
+            Assert.IsEmpty(safeMain);
+
+            // Main evolves to form with NO relation -> relation warning with IsEvolvingSub == false
+            _stages.Set("main_stranger", CreatureStage.Adult);
+            IReadOnlyList<EvolutionPartnerWarning> mainRelWarn =
+                _loadout.PreviewEvolutionImpact(1, "main_stranger", _graph, _stages, Make.SpeciesOf(speciesMap));
+            Assert.AreEqual(1, mainRelWarn.Count);
+            Assert.IsFalse(mainRelWarn[0].IsEvolvingSub);
+            Assert.IsFalse(mainRelWarn[0].BreaksStageLimit);
+            Assert.IsTrue(mainRelWarn[0].BreaksRelation);
+
+            // Preconditions
+            Assert.Throws<ContractException>(() =>
+                _loadout.PreviewEvolutionImpact(0, "main_ado", _graph, _stages, Make.SpeciesOf(speciesMap)));
+            Assert.Throws<ContractException>(() =>
+                _loadout.PreviewEvolutionImpact(1, "", _graph, _stages, Make.SpeciesOf(speciesMap)));
+            var sparse = new FakeSpeciesLookup().Add("sub_10", "m", "t");
+            Assert.Throws<ContractException>(() =>
+                _loadout.PreviewEvolutionImpact(1, "unknown_sp", _graph, sparse, Make.SpeciesOf(speciesMap)));
         }
 
         [Test]

@@ -278,27 +278,27 @@ namespace Cosmimera.Save.Tests
         }
 
         [Test]
-        public void RandomizePartners_skips_related_subs_whose_mastery_reaches_twice_main_resist()
+        public void RandomizePartners_allows_related_subs_whose_mastery_reaches_twice_main_resist_after_gd04()
         {
             var save = new LobbySave();
             var rel = new FakeRelations();
             var sp = new FakeSpecies();
             CraftCatalog catalog = TestCatalog();
 
-            var weakWater = new[] { 100, 100, 50, 100, 100, 100, 100, 100, 100, 100 }; // Water resist 50 -> 2x = 100
+            var weakWater = new[] { 100, 100, 50, 100, 100, 100, 100, 100, 100, 100 };
             var neutral = new[] { 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 };
-            var water100 = new[] { 0, 0, 100, 0, 0, 0, 0, 0, 0, 0 }; // 100 >= 50 * 2 -> invalid
-            var water99 = new[] { 0, 0, 99, 0, 0, 0, 0, 0, 0, 0 };   // 99 < 50 * 2 -> valid
+            var water100 = new[] { 0, 0, 100, 0, 0, 0, 0, 0, 0, 0 };
+            var water99 = new[] { 0, 0, 99, 0, 0, 0, 0, 0, 0, 0 };
             var zeroMastery = new int[10];
 
             sp.Add("main_w", CreatureStage.Adult, weakWater, zeroMastery);
-            sp.Add("sub_bad", CreatureStage.Juvenile, neutral, water100);
+            sp.Add("sub_high", CreatureStage.Juvenile, neutral, water100);
             sp.Add("sub_ok", CreatureStage.Juvenile, neutral, water99);
-            rel.Connect("main_w", "sub_bad");
+            rel.Connect("main_w", "sub_high");
             rel.Connect("main_w", "sub_ok");
 
             save.Add("main_w", VesselKind.TalismanCard, 0); // #1
-            save.Add("sub_bad", VesselKind.GlassBead, 0);  // #2
+            save.Add("sub_high", VesselKind.GlassBead, 0); // #2
             save.Add("sub_ok", VesselKind.GlassBead, 0);   // #3
             save.SetParty(new[] { 1 });
 
@@ -307,8 +307,7 @@ namespace Cosmimera.Save.Tests
             {
                 PlayerAutoLoadoutResult res = PlayerAutoLoadoutRules.TryApply(save, seed, catalog, rel, sp, 4, options);
                 Assert.That(res.Applied, Is.True);
-                Assert.That(res.PartnerPairs.Count, Is.EqualTo(1));
-                Assert.That(res.PartnerPairs[0].SubInstanceId, Is.EqualTo(3));
+                Assert.That(res.PartnerPairs.Count, Is.EqualTo(2));
             }
         }
     }

@@ -2300,6 +2300,24 @@ namespace Cosmimera.Bootstrap.Demo
                 }
                 else if (ev.Kind == EncounterEventKind.Hit)
                 {
+                    if (ev.TargetId >= 0 && ev.TargetId < _encounter.Units.Count)
+                    {
+                        bool fromPlayerSide = ev.SourceId == Encounter.PlayerCharacterId ||
+                            (ev.SourceId >= 0 && ev.SourceId < _encounter.Units.Count &&
+                             _encounter.Units[ev.SourceId].Side == EncounterSide.Player);
+                        if (fromPlayerSide)
+                        {
+                            EncounterUnit moveOwner = ev.SourceId == Encounter.PlayerCharacterId
+                                ? (_mainId >= 0 && _mainId < _encounter.Units.Count ? _encounter.Units[_mainId] : null)
+                                : _encounter.Units[ev.SourceId];
+                            if (moveOwner != null && ev.Slot >= 0 && ev.Slot < moveOwner.Moves.Count)
+                            {
+                                Element moveEl = moveOwner.MoveDefAt(ev.Slot).Element;
+                                _weaknessMemory.RecordElementHit(_encounter.Units[ev.TargetId].Def.Id, (int)moveEl);
+                            }
+                        }
+                    }
+
                     if (ev.TargetId == Encounter.PlayerCharacterId && ev.Amount > 0)
                     {
                         _characterAnimDriver?.TriggerHitReact();
@@ -3631,7 +3649,10 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
-            if (_captureRng.NextInt(0, 100) < FieldUtilityRules.VesselSalvageChancePercent &&
+            int salvageChance = _utilityModifiers.VesselSalvageChancePercentValue > 0
+                ? _utilityModifiers.VesselSalvageChancePercentValue
+                : FieldUtilityRules.VesselSalvageChancePercent;
+            if (_captureRng.NextInt(0, 100) < salvageChance &&
                 _craftInventory.TryExchange(Array.Empty<CraftStack>(), new[] { new CraftStack(usedCraftedVessel, 1) }))
             {
                 Toast($"【器皿餘韻】回收了 1 個 {_copy.Ui(usedCraftedVessel)}！");

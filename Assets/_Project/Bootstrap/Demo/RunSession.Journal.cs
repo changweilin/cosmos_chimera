@@ -46,19 +46,22 @@ namespace Cosmimera.Bootstrap.Demo
         private readonly List<Combatant> _foodTargets = new List<Combatant>(6);
         private readonly Dictionary<string, Queue<CookingQuality>> _foodQualities = new Dictionary<string, Queue<CookingQuality>>();
         private readonly HashSet<FieldUtility> _utilities = new HashSet<FieldUtility>();
+        private readonly HashSet<FieldUtility> _enhancedUtilities = new HashSet<FieldUtility>();
         private readonly HashSet<FieldUtility> _lockedUtilities = new HashSet<FieldUtility>();
         private readonly HashSet<FieldUtility> _enabledUtilities = new HashSet<FieldUtility>();
 
         internal bool HasActiveUtilityForTests(FieldUtility utility) => _utilities.Contains(utility);
+        internal bool HasEnhancedUtilityForTests(FieldUtility utility) => _enhancedUtilities.Contains(utility);
         internal bool HasLockedUtilityForTests(FieldUtility utility) => _lockedUtilities.Contains(utility);
 
         private bool IsFieldUtilityUnlockedForRun(FieldUtility utility)
         {
             if (utility == FieldUtility.None) return false;
             // Standalone unit/PlayMode fixtures without a LobbySave keep direct utility testing;
-            // save-backed sessions enforce P4-11 quest unlock gating.
+            // save-backed sessions enforce P4-11 / GD-04 unlock gating (trials + settlement/homestead crafting).
             if (_setup.Services?.Save == null) return true;
-            return FieldUtilityUnlockRules.IsUnlocked(utility, BuildStorySnapshot());
+            bool hasHomestead = _setup.Services.Save.Homesteads.Count > 0;
+            return FieldUtilityUnlockRules.IsUnlocked(utility, BuildStorySnapshot(), hasHomestead);
         }
 
         internal void RebuildActiveUtilities()
@@ -86,6 +89,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             _utilities.Clear();
+            _enhancedUtilities.Clear();
             _lockedUtilities.Clear();
             foreach (FieldUtility u in raw)
             {
@@ -97,6 +101,11 @@ namespace Cosmimera.Bootstrap.Demo
                 {
                     _lockedUtilities.Add(u);
                 }
+            }
+
+            if (_setup.Services?.Save != null)
+            {
+                _enhancedUtilities.UnionWith(FieldUtilityUnlockRules.FilterEnhanced(_utilities, BuildStorySnapshot()));
             }
 
             SyncEnabledUtilitiesWithRoster();
@@ -1076,7 +1085,7 @@ namespace Cosmimera.Bootstrap.Demo
             }
             else if (_lockedUtilities.Count > 0)
             {
-                ui.DialogBox("野外技能（尚未解鎖）", "以下生活技在完成對應主線／支線任務前僅作為戰鬥招式／被動生效。");
+                ui.DialogBox("野外技能（尚未解鎖）", "以下地形免疫或製造類別須完成試煉／聚落或家園解鎖。");
             }
             foreach (FieldUtility locked in _lockedUtilities)
             {
@@ -1084,7 +1093,17 @@ namespace Cosmimera.Bootstrap.Demo
             }
             foreach (FieldUtility utility in _utilities)
             {
-                ui.Label(_copy.Ui("utility." + utility) + " · " + _copy.Ui("utility.desc." + utility));
+                bool enhanced = _enhancedUtilities.Contains(utility);
+                string tag = enhanced ? "[強化] " : string.Empty;
+                ui.Label(tag + _copy.Ui("utility." + utility) + " · " + _copy.Ui("utility.desc." + utility));
+                if (!enhanced)
+                {
+                    string enhHint = FieldUtilityUnlockRules.EnhancementRewardLabel(utility);
+                    if (!string.IsNullOrEmpty(enhHint))
+                    {
+                        ui.Label("  ↳ " + enhHint);
+                    }
+                }
                 bool toggle = utility == FieldUtility.Mount || utility == FieldUtility.Fly || utility == FieldUtility.Levitate ||
                               utility == FieldUtility.Swim || utility == FieldUtility.Dive || utility == FieldUtility.PartyStealth ||
                               utility == FieldUtility.CliffClimb || utility == FieldUtility.IceStride;
@@ -1641,7 +1660,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void ApplyUtilities()
         {
-            _utilityModifiers = FieldUtilityRules.ComputeTeamModifiers(_enabledUtilities);
+            _utilityModifiers = FieldUtilityRules.ComputeTeamModifiers(_enabledUtilities, _enhancedUtilities);
             _encounter.SetExplorationUtilityModifiers(_utilityModifiers.WildDetectionPermille, _utilityModifiers.PreventsWildEscape);
             SyncGliderCarrier();
             if (_rig != null && _rig.Config.IsValid)

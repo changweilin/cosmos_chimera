@@ -59,7 +59,11 @@ namespace Cosmimera.Creatures
             bool canCliffClimb = false,
             bool hasVesselSalvage = false,
             bool hasMentorTrain = false,
-            bool canIlluminate = false)
+            bool canIlluminate = false,
+            int merchantBuyDiscountPercent = 0,
+            int merchantSellBonusPercent = 0,
+            int vesselSalvageChancePercent = 0,
+            int mentorTrainXpBonusPercent = 0)
         {
             CatchRateBonusPercent = catchRateBonusPercent;
             DropRateBonusPercent = dropRateBonusPercent;
@@ -108,6 +112,10 @@ namespace Cosmimera.Creatures
             HasVesselSalvage = hasVesselSalvage;
             HasMentorTrain = hasMentorTrain;
             CanIlluminate = canIlluminate;
+            MerchantBuyDiscountPercentValue = merchantBuyDiscountPercent;
+            MerchantSellBonusPercentValue = merchantSellBonusPercent;
+            VesselSalvageChancePercentValue = vesselSalvageChancePercent;
+            MentorTrainXpBonusPercentValue = mentorTrainXpBonusPercent;
         }
 
         /// <summary>Flat bonus (percentage points) added to capture rolls.</summary>
@@ -297,6 +305,22 @@ namespace Cosmimera.Creatures
         /// <summary>True when the team expands night, cave, dungeon, and deep-sea illumination radius.</summary>
         /// <remarks>Pre: none. Post: bool. Side effects: none.</remarks>
         public bool CanIlluminate { get; }
+
+        /// <summary>Active shop purchase discount percentage (0 if inactive; base 15 / enhanced 20).</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int MerchantBuyDiscountPercentValue { get; }
+
+        /// <summary>Active material sell bonus percentage (0 if inactive; base 20 / enhanced 30).</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int MerchantSellBonusPercentValue { get; }
+
+        /// <summary>Active crafted vessel salvage chance percentage (0 if inactive; base 35 / enhanced 50).</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int VesselSalvageChancePercentValue { get; }
+
+        /// <summary>Active mentor training XP bonus percentage (0 if inactive; base 15 / enhanced 25).</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int MentorTrainXpBonusPercentValue { get; }
     }
 
     /// <summary>
@@ -389,6 +413,42 @@ namespace Cosmimera.Creatures
         /// <summary>Bonus XP share percentage granted when <see cref="FieldUtility.MentorTrain"/> is active.</summary>
         /// <remarks>Pre: none. Post: constant 15. Side effects: none.</remarks>
         public const int MentorTrainXpBonusPercent = 15;
+
+        /// <summary>Enhanced capture bonus (percentage points) when the CatchRateUp side quest is completed (GD-04).</summary>
+        /// <remarks>Pre: none. Post: constant 22. Side effects: none.</remarks>
+        public const int EnhancedCatchRateBonusPercentValue = 22;
+
+        /// <summary>Enhanced knock-out drop bonus (percentage points) when the DropRateUp side quest is completed (GD-04).</summary>
+        /// <remarks>Pre: none. Post: constant 35. Side effects: none.</remarks>
+        public const int EnhancedDropRateBonusPercentValue = 35;
+
+        /// <summary>Enhanced wild detection permille when the PartyStealth side quest is completed (GD-04).</summary>
+        /// <remarks>Pre: none. Post: constant 400. Side effects: none.</remarks>
+        public const int EnhancedStealthDetectionPermille = 400;
+
+        /// <summary>Enhanced ground speed permille when the Mount side quest is completed (GD-04).</summary>
+        /// <remarks>Pre: none. Post: constant 1450. Side effects: none.</remarks>
+        public const int EnhancedMountSpeedPermille = 1450;
+
+        /// <summary>Enhanced flight speed permille when the Fly side quest is completed (GD-04).</summary>
+        /// <remarks>Pre: none. Post: constant 1350. Side effects: none.</remarks>
+        public const int EnhancedFlySpeedPermille = 1350;
+
+        /// <summary>Enhanced shop purchase discount percentage when the MerchantHaggle side quest is completed (GD-04).</summary>
+        /// <remarks>Pre: none. Post: constant 20. Side effects: none.</remarks>
+        public const int EnhancedMerchantBuyDiscountPercent = 20;
+
+        /// <summary>Enhanced shop sell bonus percentage when the MerchantHaggle side quest is completed (GD-04).</summary>
+        /// <remarks>Pre: none. Post: constant 30. Side effects: none.</remarks>
+        public const int EnhancedMerchantSellBonusPercent = 30;
+
+        /// <summary>Enhanced capture vessel salvage chance percentage when the VesselSalvage side quest is completed (GD-04).</summary>
+        /// <remarks>Pre: none. Post: constant 50. Side effects: none.</remarks>
+        public const int EnhancedVesselSalvageChancePercent = 50;
+
+        /// <summary>Enhanced mentor training XP bonus percentage when the MentorTrain side quest is completed (GD-04).</summary>
+        /// <remarks>Pre: none. Post: constant 25. Side effects: none.</remarks>
+        public const int EnhancedMentorTrainXpBonusPercent = 25;
 
         private static readonly FieldUtility[] TerrainImmunityByElement =
         {
@@ -703,10 +763,24 @@ namespace Cosmimera.Creatures
         /// <summary>Computes aggregated exploration and combat-paired modifiers from <paramref name="activeUtilities"/>.</summary>
         /// <remarks>
         /// Pre: <paramref name="activeUtilities"/> != null.
+        /// Post: returns deterministic <see cref="TeamUtilityModifiers"/> with base bonuses and multipliers.
+        /// Side effects: none.
+        /// </remarks>
+        public static TeamUtilityModifiers ComputeTeamModifiers(IReadOnlyCollection<FieldUtility> activeUtilities) =>
+            ComputeTeamModifiers(activeUtilities, enhancedUtilities: null);
+
+        /// <summary>
+        /// Computes aggregated exploration and combat-paired modifiers from <paramref name="activeUtilities"/>,
+        /// applying upgraded side-quest mastery bonuses for any utility also present in <paramref name="enhancedUtilities"/> (GD-04).
+        /// </summary>
+        /// <remarks>
+        /// Pre: <paramref name="activeUtilities"/> != null; <paramref name="enhancedUtilities"/> may be null.
         /// Post: returns deterministic <see cref="TeamUtilityModifiers"/> with valid non-negative bonuses and multipliers.
         /// Side effects: none.
         /// </remarks>
-        public static TeamUtilityModifiers ComputeTeamModifiers(IReadOnlyCollection<FieldUtility> activeUtilities)
+        public static TeamUtilityModifiers ComputeTeamModifiers(
+            IReadOnlyCollection<FieldUtility> activeUtilities,
+            IReadOnlyCollection<FieldUtility> enhancedUtilities)
         {
             Contract.Requires(activeUtilities != null, "activeUtilities is null");
 
@@ -757,24 +831,42 @@ namespace Cosmimera.Creatures
             bool vesselSalvage = false;
             bool mentorTrain = false;
             bool illuminate = false;
+            int merchantBuyDiscount = 0;
+            int merchantSellBonus = 0;
+            int vesselSalvageChance = 0;
+            int mentorTrainXpBonus = 0;
 
             foreach (FieldUtility u in activeUtilities)
             {
+                bool enhanced = enhancedUtilities != null && ContainsUtility(enhancedUtilities, u);
                 switch (u)
                 {
-                    case FieldUtility.CatchRateUp: catchBonus = CatchRateBonusPercentValue; break;
-                    case FieldUtility.DropRateUp: dropBonus = DropRateBonusPercentValue; gatherEssence = true; break;
+                    case FieldUtility.CatchRateUp:
+                        catchBonus = enhanced ? EnhancedCatchRateBonusPercentValue : CatchRateBonusPercentValue;
+                        break;
+                    case FieldUtility.DropRateUp:
+                        dropBonus = enhanced ? EnhancedDropRateBonusPercentValue : DropRateBonusPercentValue;
+                        gatherEssence = true;
+                        break;
                     case FieldUtility.MagnetPickupDouble: pickupMult = 2; break;
-                    case FieldUtility.PartyStealth: detectPermille = StealthDetectionPermille; break;
+                    case FieldUtility.PartyStealth:
+                        detectPermille = enhanced ? EnhancedStealthDetectionPermille : StealthDetectionPermille;
+                        break;
                     case FieldUtility.Mount:
-                        if (MountSpeedPermille > speedPermille) speedPermille = MountSpeedPermille;
+                    {
+                        int mountSpeed = enhanced ? EnhancedMountSpeedPermille : MountSpeedPermille;
+                        if (mountSpeed > speedPermille) speedPermille = mountSpeed;
                         ignoreSlow = true;
                         break;
+                    }
                     case FieldUtility.Fly:
+                    {
                         fly = true;
-                        if (FlySpeedPermille > speedPermille) speedPermille = FlySpeedPermille;
+                        int flySpeed = enhanced ? EnhancedFlySpeedPermille : FlySpeedPermille;
+                        if (flySpeed > speedPermille) speedPermille = flySpeed;
                         ignoreSlow = true;
                         break;
+                    }
                     case FieldUtility.Levitate:
                         levitate = true;
                         ignoreSlow = true;
@@ -813,10 +905,20 @@ namespace Cosmimera.Creatures
                     case FieldUtility.RepairWeapon: repairWeapon = true; break;
                     case FieldUtility.RepairArmor: repairArmor = true; break;
                     case FieldUtility.SalvageGear: salvageGear = true; break;
-                    case FieldUtility.MerchantHaggle: merchantHaggle = true; break;
+                    case FieldUtility.MerchantHaggle:
+                        merchantHaggle = true;
+                        merchantBuyDiscount = enhanced ? EnhancedMerchantBuyDiscountPercent : MerchantBuyDiscountPercent;
+                        merchantSellBonus = enhanced ? EnhancedMerchantSellBonusPercent : MerchantSellBonusPercent;
+                        break;
                     case FieldUtility.CliffClimb: cliffClimb = true; break;
-                    case FieldUtility.VesselSalvage: vesselSalvage = true; break;
-                    case FieldUtility.MentorTrain: mentorTrain = true; break;
+                    case FieldUtility.VesselSalvage:
+                        vesselSalvage = true;
+                        vesselSalvageChance = enhanced ? EnhancedVesselSalvageChancePercent : VesselSalvageChancePercent;
+                        break;
+                    case FieldUtility.MentorTrain:
+                        mentorTrain = true;
+                        mentorTrainXpBonus = enhanced ? EnhancedMentorTrainXpBonusPercent : MentorTrainXpBonusPercent;
+                        break;
                     case FieldUtility.Illuminate: illuminate = true; break;
                 }
             }
@@ -868,7 +970,26 @@ namespace Cosmimera.Creatures
                 cliffClimb,
                 vesselSalvage,
                 mentorTrain,
-                illuminate);
+                illuminate,
+                merchantBuyDiscount,
+                merchantSellBonus,
+                vesselSalvageChance,
+                mentorTrainXpBonus);
+        }
+
+        private static bool ContainsUtility(IReadOnlyCollection<FieldUtility> collection, FieldUtility target)
+        {
+            if (collection is HashSet<FieldUtility> set)
+            {
+                return set.Contains(target);
+            }
+
+            foreach (FieldUtility u in collection)
+            {
+                if (u == target) return true;
+            }
+
+            return false;
         }
 
         /// <summary>Checks whether <paramref name="utility"/> aligns thematically and mechanically with <paramref name="element"/>.</summary>

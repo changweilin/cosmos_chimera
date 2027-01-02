@@ -158,6 +158,22 @@ namespace Cosmimera.Bootstrap.Demo
         /// <remarks>Pre: Configure ran. Post: an object id, or -1; never >= 0 together with LockedTargetForTests. Side effects: none.</remarks>
         internal long LockedObjectForTests => _lockedObjectId;
 
+        /// <summary>Formats revealed weakness/resistance intel for <paramref name="unitId"/> using WeaknessMemory and scout_potential (GD-04).</summary>
+        /// <remarks>Pre: Configure ran; unitId indexes the encounter. Post: formatted intel string or empty. Side effects: none.</remarks>
+        internal string FormatUnitIntelForTests(int unitId)
+        {
+            Contract.Requires(_encounter != null && unitId >= 0 && unitId < _encounter.Units.Count, "unknown unit");
+            bool hasScout = _utilities != null && _utilities.Contains(FieldUtility.ScoutPotential);
+            return FormatUnitWeaknessIntel(_encounter.Units[unitId], hasScout);
+        }
+
+        /// <summary>Records an elemental hit into the session WeaknessMemory for testing (GD-04).</summary>
+        /// <remarks>Pre: speciesId non-empty; element defined. Post: bit recorded in WeaknessMemory. Side effects: updates _weaknessMemory.</remarks>
+        internal void RecordWeaknessHitForTests(string speciesId, Element element)
+        {
+            _weaknessMemory.RecordElementHit(speciesId, (int)element);
+        }
+
         /// <summary>Observes the object the encounter's object focus points at.</summary>
         /// <remarks>Pre: Configure ran. Post: Encounter.FocusedObjectId. Side effects: none.</remarks>
         internal long FocusedObjectForTests => _encounter.FocusedObjectId;

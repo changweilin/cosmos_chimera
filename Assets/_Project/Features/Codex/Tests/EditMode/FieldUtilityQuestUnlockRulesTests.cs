@@ -100,56 +100,63 @@ namespace Cosmimera.Codex.Tests
             Assert.IsFalse(foundSwim);
         }
 
-        /// <summary>Verifies that locked utilities remain usable in combat while out-of-combat effect stays locked.</summary>
-        /// <remarks>Pre: none. Post: CombatOnlyLocked with CombatSkillUsable == true. Side effects: none.</remarks>
+        /// <summary>Verifies GD-04: base side-quest utilities activate immediately (IsEnhanced after quest), while terrain trials stay locked until cleared.</summary>
+        /// <remarks>Pre: none. Post: swim active with IsEnhanced false before quest and true after; trial locked before quest. Side effects: none.</remarks>
         [Test]
-        public void EvaluateFieldActivation_LockedUtilityRemainsUsableInCombat()
+        public void EvaluateFieldActivation_BaseUtilityActiveImmediately_TrialLockedUntilCleared()
         {
             FieldUtilityQuestUnlockEvaluator evaluator = FieldUtilityQuestUnlockEvaluator.CreateCanonicalSampleCatalog();
             var progress = new FieldUtilityPlayerProgressContext(1, 0, 0);
 
-            FieldUtilityActivationResult res = evaluator.EvaluateFieldActivation(
+            FieldUtilityActivationResult swimBefore = evaluator.EvaluateFieldActivation(
                 "fu_move_swim",
                 "water_bubble_shield",
                 1,
                 FieldUtilityPartnerVesselKind.MainSlot,
                 progress);
 
-            Assert.AreEqual(FieldUtilityActivationStatus.CombatOnlyLocked, res.Status);
-            Assert.IsFalse(res.IsFieldEffectActive);
-            Assert.IsTrue(res.CombatSkillUsable);
+            Assert.AreEqual(FieldUtilityActivationStatus.ActiveFieldAndCombat, swimBefore.Status);
+            Assert.IsTrue(swimBefore.IsFieldEffectActive);
+            Assert.IsFalse(swimBefore.IsEnhanced);
+            Assert.IsTrue(swimBefore.CombatSkillUsable);
+
+            FieldUtilityActivationResult trialBefore = evaluator.EvaluateFieldActivation(
+                "fire_strike",
+                "fu_trait_immune_volcano",
+                2,
+                FieldUtilityPartnerVesselKind.MainSlot,
+                progress);
+
+            Assert.AreEqual(FieldUtilityActivationStatus.CombatOnlyLocked, trialBefore.Status);
+            Assert.IsFalse(trialBefore.IsFieldEffectActive);
+            Assert.IsTrue(trialBefore.CombatSkillUsable);
         }
 
-        /// <summary>Verifies partner vessel matching rules (MainSlot, TalismanCard, GlassBead, RubiksCube) and no star downgrade.</summary>
-        /// <remarks>Pre: none. Post: exact vessel match activates field utility and preserves 2-star tier. Side effects: none.</remarks>
+        /// <summary>Verifies out-of-combat activation is vessel-agnostic (GD-01/GD-04) and preserves star tier while setting IsEnhanced on quest completion.</summary>
+        /// <remarks>Pre: none. Post: all vessels activate out-of-combat utilities and preserve 2-star tier. Side effects: none.</remarks>
         [Test]
-        public void EvaluateFieldActivation_EnforcesPartnerVesselMatchingAndPreservesStarTier()
+        public void EvaluateFieldActivation_IsVesselAgnosticAndPreservesStarTier()
         {
             FieldUtilityQuestUnlockEvaluator evaluator = FieldUtilityQuestUnlockEvaluator.CreateCanonicalSampleCatalog();
             var progress = new FieldUtilityPlayerProgressContext(
                 2, 1, 0,
                 completedQuestIds: new[] { "sq_fu_swim", "sq_fu_dive", "sq_fu_catch_rate_up" });
 
-            // ActiveMove (2-star dive) with TalismanCard -> Active, keeps 2-star tier (no partner downgrade).
             FieldUtilityActivationResult talismanMove = evaluator.EvaluateFieldActivation(
                 "fu_move_dive", "water_current_guard", 2, FieldUtilityPartnerVesselKind.TalismanCard, progress);
             Assert.IsTrue(talismanMove.IsFieldEffectActive);
+            Assert.IsTrue(talismanMove.IsEnhanced);
             Assert.AreEqual(2, talismanMove.EffectiveStarTier);
 
-            // ActiveMove with GlassBead -> Mismatch.
             FieldUtilityActivationResult beadMove = evaluator.EvaluateFieldActivation(
                 "fu_move_dive", "water_current_guard", 2, FieldUtilityPartnerVesselKind.GlassBead, progress);
-            Assert.AreEqual(FieldUtilityActivationStatus.InactiveVesselMismatch, beadMove.Status);
+            Assert.IsTrue(beadMove.IsFieldEffectActive);
+            Assert.IsTrue(beadMove.IsEnhanced);
 
-            // PassiveTrait (catch_rate_up) with GlassBead -> Active.
-            FieldUtilityActivationResult beadTrait = evaluator.EvaluateFieldActivation(
-                "metal_gear_strike", "fu_trait_catch_rate_up", 1, FieldUtilityPartnerVesselKind.GlassBead, progress);
-            Assert.IsTrue(beadTrait.IsFieldEffectActive);
-
-            // PassiveTrait with RubiksCube -> Mismatch (Rubik's cube never activates field utilities).
             FieldUtilityActivationResult cubeTrait = evaluator.EvaluateFieldActivation(
                 "metal_gear_strike", "fu_trait_catch_rate_up", 1, FieldUtilityPartnerVesselKind.RubiksCube, progress);
-            Assert.AreEqual(FieldUtilityActivationStatus.InactiveVesselMismatch, cubeTrait.Status);
+            Assert.IsTrue(cubeTrait.IsFieldEffectActive);
+            Assert.IsTrue(cubeTrait.IsEnhanced);
         }
 
         /// <summary>Verifies strict 1-active + 1-passive rule rejects dual field utilities and 3-star tier.</summary>

@@ -216,17 +216,19 @@ namespace Cosmimera.Bootstrap.Tests
                 CreateLobbySession(save, utilityCarrier);
             yield return WaitForSessionStart(session);
 
-            // Before completing the quest: out-of-combat utility is locked (combat moves remain unaffected).
-            Assert.That(session.HasActiveUtilityForTests(utilityCarrier.FieldUtility), Is.False);
-            Assert.That(session.HasLockedUtilityForTests(utilityCarrier.FieldUtility), Is.True);
+            // GD-04: base side-quest utility is active immediately upon ownership; side quest unlocks enhancement.
+            Assert.That(session.HasActiveUtilityForTests(utilityCarrier.FieldUtility), Is.True);
+            Assert.That(session.HasLockedUtilityForTests(utilityCarrier.FieldUtility), Is.False);
+            Assert.That(session.HasEnhancedUtilityForTests(utilityCarrier.FieldUtility), Is.False);
 
-            // Completing the quest unlocks immediately and persists to disk.
+            // Completing the quest unlocks enhancement immediately and persists to disk.
             Assert.That(session.CompleteSideQuestForTests(boundQuest.Id, out string err), Is.True, err);
             Assert.That(session.HasActiveUtilityForTests(utilityCarrier.FieldUtility), Is.True);
+            Assert.That(session.HasEnhancedUtilityForTests(utilityCarrier.FieldUtility), Is.True);
             Assert.That(session.HasLockedUtilityForTests(utilityCarrier.FieldUtility), Is.False);
             Assert.That(services.Save.HasCompletedSideQuest(boundQuest.Id), Is.True);
 
-            // Reload save from disk and verify unlock persists.
+            // Reload save from disk and verify enhancement persists.
             LobbySave reloaded = LobbySave.Load(savePath, progression,
                 id => db.TryGet(id, out CreatureDef def) ? def.Stage : (CreatureStage?)null);
             Assert.That(reloaded.HasCompletedSideQuest(boundQuest.Id), Is.True);
@@ -239,6 +241,7 @@ namespace Cosmimera.Bootstrap.Tests
                 completedTrials: reloaded.CompletedTrialsSnapshot(),
                 completedSideQuests: reloaded.CompletedSideQuestsSnapshot());
             Assert.That(FieldUtilityUnlockRules.IsUnlocked(utilityCarrier.FieldUtility, reloadedSnap), Is.True);
+            Assert.That(FieldUtilityUnlockRules.IsEnhanced(utilityCarrier.FieldUtility, reloadedSnap), Is.True);
         }
 
         [UnityTest]

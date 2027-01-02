@@ -1,4 +1,7 @@
+using System;
+using System.Text;
 using Cosmimera.Bootstrap.Demo.UI;
+using Cosmimera.Codex;
 using Cosmimera.Combat;
 using Cosmimera.Creatures;
 using Cosmimera.GameData;
@@ -10,6 +13,91 @@ namespace Cosmimera.Bootstrap.Demo
 {
     public sealed partial class RunSession
     {
+        private readonly WeaknessMemory _weaknessMemory = new WeaknessMemory();
+        private readonly int[] _intelResistScratch = new int[WeaknessMemory.ElementCount];
+        private readonly StringBuilder _intelBuilder = new StringBuilder(64);
+
+        private string FormatUnitWeaknessIntel(EncounterUnit u, bool hasScout)
+        {
+            if (u == null || u.Combatant == null || u.Def == null)
+            {
+                return string.Empty;
+            }
+
+            ushort mask = _weaknessMemory.GetRevealedMask(u.Def.Id, _outcome?.Codex, hasScout);
+            if (mask == 0)
+            {
+                return string.Empty;
+            }
+
+            for (int e = 0; e < WeaknessMemory.ElementCount; e++)
+            {
+                _intelResistScratch[e] = u.Combatant.EffectiveResistPercent((Element)e, _nowMs);
+            }
+
+            WeaknessIntelSummary intel = WeaknessMemory.ExtractIntel(_intelResistScratch, mask, maxWeak: 2, maxResist: 2);
+            if (!intel.HasAny)
+            {
+                return string.Empty;
+            }
+
+            _intelBuilder.Clear();
+            if (intel.WeakElementIndices.Count > 0)
+            {
+                _intelBuilder.Append("弱:");
+                for (int i = 0; i < intel.WeakElementIndices.Count; i++)
+                {
+                    if (i > 0) _intelBuilder.Append('·');
+                    _intelBuilder.Append(_copy.Element(((Element)intel.WeakElementIndices[i]).ToString()));
+                }
+            }
+
+            if (intel.ResistElementIndices.Count > 0)
+            {
+                if (_intelBuilder.Length > 0) _intelBuilder.Append(' ');
+                _intelBuilder.Append("抗:");
+                for (int i = 0; i < intel.ResistElementIndices.Count; i++)
+                {
+                    if (i > 0) _intelBuilder.Append('·');
+                    _intelBuilder.Append(_copy.Element(((Element)intel.ResistElementIndices[i]).ToString()));
+                }
+            }
+
+            return _intelBuilder.ToString();
+        }
+
+        private string FormatScoutAffixDropPreview(EncounterUnit u)
+        {
+            bool isBossOrMythic = u.IsBoss || u.Def.IsMythic ||
+                (_wild.TryGetValue(u.Id, out WildInfo wildInfo) && RoleOf(wildInfo) == SpawnRole.Boss);
+            int dropBonus = _utilityModifiers.DropRateBonusPercent;
+            string mainEl = (_setup?.PlanetType?.ElementBias != null && _setup.PlanetType.ElementBias.Count > 0)
+                ? _copy.Element(_setup.PlanetType.ElementBias[0].ToString())
+                : string.Empty;
+            if (isBossOrMythic)
+            {
+                string affixTier = u.Def.IsMythic ? "3★" : (CurrentPlanetSize() switch
+                {
+                    PlanetSize.Supergiant => "3★",
+                    PlanetSize.Planet => "2★",
+                    _ => "1★",
+                });
+                return $"掉:3★{mainEl}素材100%·{affixTier}詞綴";
+            }
+
+            if (u.IsElite)
+            {
+                int chance = Math.Min(100, 60 + dropBonus);
+                string plate = (_trial != null && _trial.EliteAffixPlates.TryGetValue(u.Id, out string ep) && !string.IsNullOrEmpty(ep))
+                    ? "·" + ep
+                    : string.Empty;
+                return $"掉:2★{mainEl}素材{chance}%{plate}";
+            }
+
+            int normChance = Math.Min(100, 10 + dropBonus);
+            return $"掉:1★{mainEl}素材{normChance}%";
+        }
+
         private void SyncWorldOverlaysHud()
         {
             if (_hud == null || _rig == null || _rig.Camera == null || Screen.width <= 0 || Screen.height <= 0)
@@ -107,25 +195,15 @@ namespace Cosmimera.Bootstrap.Demo
                     _ => "·",
                 });
                 scoutLine = $"LV{lu.Level} {habitGlyph}";
-                if (_utilities != null && _utilities.Contains(FieldUtility.ScoutPotential))
+                bool hasScout = _utilities != null && _utilities.Contains(FieldUtility.ScoutPotential);
+                string intel = FormatUnitWeaknessIntel(lu, hasScout);
+                if (!string.IsNullOrEmpty(intel))
                 {
-                    int minResist = 0;
-                    Element weakElem = Element.Metal;
-                    bool hasWeak = false;
-                    for (int e = 0; e <= (int)Element.Shadow; e++)
-                    {
-                        int res = lu.Combatant.EffectiveResistPercent((Element)e, _nowMs);
-                        if (res < minResist)
-                        {
-                            minResist = res;
-                            weakElem = (Element)e;
-                            hasWeak = true;
-                        }
-                    }
-                    if (hasWeak)
-                    {
-                        scoutLine += " 弱:" + _copy.Element(weakElem.ToString());
-                    }
+                    scoutLine += " " + intel;
+                }
+                if (hasScout)
+                {
+                    scoutLine += " | " + FormatScoutAffixDropPreview(lu);
                 }
             }
 
@@ -135,6 +213,7 @@ namespace Cosmimera.Bootstrap.Demo
         private void SyncWorldBarsHud(Camera cam, float scaleX, float scaleY)
         {
             _hudWorldBarBuffer.Clear();
+            bool hasScout = _utilities != null && _utilities.Contains(FieldUtility.ScoutPotential);
             foreach (EncounterUnit u in _encounter.Units)
             {
                 // Units whose view was disposed (finished trainer and trial battles) stay in the encounter.
@@ -188,9 +267,10 @@ namespace Cosmimera.Bootstrap.Demo
 
                 if (plated && !u.Engaged)
                 {
+                    string platedIntel = wild ? FormatUnitWeaknessIntel(u, hasScout) : string.Empty;
                     _hudWorldBarBuffer.Add(new GameHudView.WorldBarDisplay(
                         panelLeft, panelTop, alertGlyph, alertEngaged, alertFrac,
-                        affixPlate, _copy.Name(u.Def.Id), false, 0f, wild, false, 0f, false, string.Empty, Color.white));
+                        affixPlate, _copy.Name(u.Def.Id), false, 0f, wild, false, 0f, false, string.Empty, Color.white, platedIntel));
                     continue;
                 }
 
@@ -240,13 +320,14 @@ namespace Cosmimera.Bootstrap.Demo
                     name += " · " + _copy.Ui("ui.hud.knocked_out");
                 }
 
+                string intelText = wild ? FormatUnitWeaknessIntel(u, hasScout) : string.Empty;
                 _hudWorldBarBuffer.Add(new GameHudView.WorldBarDisplay(
                     panelLeft, (Screen.height - sp.y - 24f) * scaleY,
                     alertGlyph, alertEngaged, alertFrac,
                     plated ? affixPlate : string.Empty,
                     name, true, hpFrac, wild,
                     showStagger, staggerFrac, isStaggered,
-                    captureText, captureColor));
+                    captureText, captureColor, intelText));
             }
 
             _hud.SetWorldBars(_hudWorldBarBuffer);

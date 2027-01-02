@@ -3,6 +3,8 @@
 本表補齊 `Data/field-utilities/field-utilities.json` 全部 **60 項支線生活招式** 對應的任務、角色（含地區文化／年代文化／外觀風格／年齡與正面圖／三視圖／主立繪 Prompt）、1–3 屬性宙獸（無需立繪），並依**嚴格 1 主 1 被合一（多屬性主動與被動必不同屬）**為全 80 項補齊另一端戰鬥技。
 所有設計已寫入 `Data/_catalog/character-creature-links.json#side_field_utility_quests`、`Drive/characters/_designed_prompts/` 與 `Drive/creatures/_designed_prompts/_lines/`。
 
+> **GD-04 解鎖定位調整**：46 項基礎通行／生活技改為**持有即用**，本表 60 項支線任務改為解鎖對應生活技的**強化倍率與專屬配方**（`FieldUtilityUnlockRules.IsEnhanced`）；10 項進階地形免疫維持由試煉解鎖，8 類製造技改綁母星球聚落／家園解鎖。
+
 ## 1. 主線 + 支線（全 80 項）平衡與星等統計
 - **生活技主動 vs 被動**：主動 `move` = **40** ｜ 被動 `trait` = **40**（皆直接佔用該隻宙獸對應的 `signature_move` 或 `trait`）
 - **全 80 隻招牌主動技陰陽**：陽 `yang` = **37** ｜ 陰 `yin` = **34** ｜ 純輔助 `none` = **9**

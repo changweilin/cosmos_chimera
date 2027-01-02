@@ -108,7 +108,8 @@ namespace Cosmimera.Bootstrap.Demo
                 return raw;
             }
 
-            return FieldUtilityUnlockRules.FilterUnlocked(raw, BuildStorySnapshot());
+            bool hasHomestead = _setup.Services.Save.Homesteads.Count > 0;
+            return FieldUtilityUnlockRules.FilterUnlocked(raw, BuildStorySnapshot(), hasHomestead);
         }
 
         // REQ: destructibles.md#傷害 擊倒＝收成 — a full bag still spends the harvest; it waits on the ground instead.

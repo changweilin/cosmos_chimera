@@ -34,7 +34,7 @@ namespace Cosmimera.Creatures
         /// <summary>The sub is at a later evolution stage than the main (sub stage must be &lt;= main stage, for every vessel kind).</summary>
         SubStageAboveMain = 8,
 
-        /// <summary>At least one innate elemental mastery of the sub is &gt;= 2x the main's corresponding innate resistance.</summary>
+        /// <summary>Legacy/unused after GD-04 removed the innate element-vs-resist hard restriction (kept for enum stability).</summary>
         SubElementExceedsMainResist = 9,
 
         /// <summary>Another GlassBead sub-partner on the same main already provides the same passive trait id (D0-U1-O1).</summary>
@@ -100,5 +100,55 @@ namespace Cosmimera.Creatures
         /// <summary>Instance id of the sub-partner.</summary>
         /// <remarks>Pre: none. Post: none. Side effects: none.</remarks>
         public int SubInstanceId { get; }
+    }
+
+    /// <summary>Pre-evolution warning describing an active partner pairing invalidated by evolving a main or sub-partner (GD-04).</summary>
+    /// <remarks>Pre: construct through the public constructor. Post: immutable; at least one of BreaksStageLimit or BreaksRelation is true. Side effects: none.</remarks>
+    public readonly struct EvolutionPartnerWarning
+    {
+        /// <summary>Creates a pre-evolution partner warning.</summary>
+        /// <remarks>
+        /// Pre: mainInstanceId &gt;= 1; subInstanceId &gt;= 1 and != mainInstanceId; breaksStageLimit || breaksRelation.
+        /// Post: properties equal the arguments.
+        /// Side effects: none.
+        /// </remarks>
+        public EvolutionPartnerWarning(
+            int mainInstanceId,
+            int subInstanceId,
+            bool breaksStageLimit,
+            bool breaksRelation,
+            bool isEvolvingSub)
+        {
+            Cosmimera.Core.Contracts.Contract.Requires(mainInstanceId >= 1, "mainInstanceId must be >= 1");
+            Cosmimera.Core.Contracts.Contract.Requires(subInstanceId >= 1 && subInstanceId != mainInstanceId,
+                "subInstanceId must be >= 1 and distinct from mainInstanceId");
+            Cosmimera.Core.Contracts.Contract.Requires(breaksStageLimit || breaksRelation,
+                "warning must indicate at least one violated rule (stage or relation)");
+            MainInstanceId = mainInstanceId;
+            SubInstanceId = subInstanceId;
+            BreaksStageLimit = breaksStageLimit;
+            BreaksRelation = breaksRelation;
+            IsEvolvingSub = isEvolvingSub;
+        }
+
+        /// <summary>Instance id of the main creature in the affected pair.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 1. Side effects: none.</remarks>
+        public int MainInstanceId { get; }
+
+        /// <summary>Instance id of the sub-partner creature in the affected pair.</summary>
+        /// <remarks>Pre: none. Post: &gt;= 1 and != MainInstanceId. Side effects: none.</remarks>
+        public int SubInstanceId { get; }
+
+        /// <summary>True when evolving causes the sub-partner's stage to exceed the main's stage.</summary>
+        /// <remarks>Pre: none. Post: boolean. Side effects: none.</remarks>
+        public bool BreaksStageLimit { get; }
+
+        /// <summary>True when evolving removes the relation edge between the main and sub-partner forms.</summary>
+        /// <remarks>Pre: none. Post: boolean. Side effects: none.</remarks>
+        public bool BreaksRelation { get; }
+
+        /// <summary>True when the evolving creature is the sub-partner; false when it is the main.</summary>
+        /// <remarks>Pre: none. Post: boolean. Side effects: none.</remarks>
+        public bool IsEvolvingSub { get; }
     }
 }

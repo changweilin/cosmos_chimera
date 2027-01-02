@@ -422,6 +422,44 @@ namespace Cosmimera.Creatures.Tests
         }
 
         [Test]
+        public void ComputeTeamModifiers_applies_enhanced_bonuses_for_completed_side_quests()
+        {
+            var active = new[]
+            {
+                FieldUtility.CatchRateUp,
+                FieldUtility.DropRateUp,
+                FieldUtility.PartyStealth,
+                FieldUtility.Mount,
+                FieldUtility.MerchantHaggle,
+                FieldUtility.VesselSalvage,
+                FieldUtility.MentorTrain,
+            };
+
+            TeamUtilityModifiers baseMods = FieldUtilityRules.ComputeTeamModifiers(active);
+            Assert.AreEqual(FieldUtilityRules.CatchRateBonusPercentValue, baseMods.CatchRateBonusPercent);
+            Assert.AreEqual(FieldUtilityRules.DropRateBonusPercentValue, baseMods.DropRateBonusPercent);
+            Assert.AreEqual(FieldUtilityRules.StealthDetectionPermille, baseMods.WildDetectionPermille);
+            Assert.AreEqual(FieldUtilityRules.MountSpeedPermille, baseMods.MoveSpeedPermille);
+            Assert.AreEqual(FieldUtilityRules.MerchantBuyDiscountPercent, baseMods.MerchantBuyDiscountPercentValue);
+            Assert.AreEqual(FieldUtilityRules.MerchantSellBonusPercent, baseMods.MerchantSellBonusPercentValue);
+            Assert.AreEqual(FieldUtilityRules.VesselSalvageChancePercent, baseMods.VesselSalvageChancePercentValue);
+            Assert.AreEqual(FieldUtilityRules.MentorTrainXpBonusPercent, baseMods.MentorTrainXpBonusPercentValue);
+
+            TeamUtilityModifiers enhMods = FieldUtilityRules.ComputeTeamModifiers(active, active);
+            Assert.AreEqual(FieldUtilityRules.EnhancedCatchRateBonusPercentValue, enhMods.CatchRateBonusPercent);
+            Assert.AreEqual(FieldUtilityRules.EnhancedDropRateBonusPercentValue, enhMods.DropRateBonusPercent);
+            Assert.AreEqual(FieldUtilityRules.EnhancedStealthDetectionPermille, enhMods.WildDetectionPermille);
+            Assert.AreEqual(FieldUtilityRules.EnhancedMountSpeedPermille, enhMods.MoveSpeedPermille);
+            Assert.AreEqual(FieldUtilityRules.EnhancedMerchantBuyDiscountPercent, enhMods.MerchantBuyDiscountPercentValue);
+            Assert.AreEqual(FieldUtilityRules.EnhancedMerchantSellBonusPercent, enhMods.MerchantSellBonusPercentValue);
+            Assert.AreEqual(FieldUtilityRules.EnhancedVesselSalvageChancePercent, enhMods.VesselSalvageChancePercentValue);
+            Assert.AreEqual(FieldUtilityRules.EnhancedMentorTrainXpBonusPercent, enhMods.MentorTrainXpBonusPercentValue);
+
+            TeamUtilityModifiers flyEnh = FieldUtilityRules.ComputeTeamModifiers(new[] { FieldUtility.Fly }, new[] { FieldUtility.Fly });
+            Assert.AreEqual(FieldUtilityRules.EnhancedFlySpeedPermille, flyEnh.MoveSpeedPermille);
+        }
+
+        [Test]
         public void WeatherWard_And_Illuminate_Adjust_Visibility_And_Roll_Penalties()
         {
             Assert.AreEqual(60f, FieldUtilityRules.AdjustWeatherVisibilityM(60f, 120f, hasWeatherWard: false), 1e-4f);

@@ -263,7 +263,7 @@ namespace Cosmimera.Save
         SubStageAboveMain = 10,
         /// <summary>Species definition was not found in lookup.</summary>
         UnknownSpecies = 11,
-        /// <summary>At least one innate elemental mastery of the sub is &gt;= 2x the main's corresponding innate resistance.</summary>
+        /// <summary>Legacy/unused after GD-04 removed the innate element-vs-resist hard restriction (kept for enum stability).</summary>
         SubElementExceedsMainResist = 12,
     }
 
