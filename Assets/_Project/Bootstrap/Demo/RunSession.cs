@@ -2798,6 +2798,12 @@ namespace Cosmimera.Bootstrap.Demo
                 return;
             }
 
+            // Reset chord-consumed state BEFORE reading any actions on the same frame LB is pressed.
+            if (_commandModifierAction != null && _commandModifierAction.WasPressedThisFrame())
+            {
+                _commandChordConsumedWhileHeld = false;
+            }
+
             if (_interactAction.WasPressedThisFrame())
             {
                 OpenInteract();
@@ -2836,6 +2842,10 @@ namespace Cosmimera.Bootstrap.Demo
 
             if (_switchAction.WasPressedThisFrame())
             {
+                if (_switchAction.activeControl?.device is Gamepad && _commandModifierAction != null && _commandModifierAction.IsPressed())
+                {
+                    _commandChordConsumedWhileHeld = true;
+                }
                 if (_encounter != null && _encounter.HasCharacterFollower)
                 {
                     if (_encounter.TrySwitchLeadCharacter(_nowMs))
@@ -2896,9 +2906,32 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            if (_cycleItemPrevAction != null && PressedWithoutCommand(_cycleItemPrevAction))
+            if (_commandModifierAction != null && _commandModifierAction.IsPressed())
+            {
+                if ((_cycleTargetAction != null && _cycleTargetAction.WasPressedThisFrame()) ||
+                    (_focusAction != null && _focusAction.WasPressedThisFrame()) ||
+                    (_overloadAction != null && _overloadAction.WasPressedThisFrame()) ||
+                    (_freeAction != null && _freeAction.WasPressedThisFrame()) ||
+                    (_followAction != null && _followAction.WasPressedThisFrame()) ||
+                    (_retreatAction != null && _retreatAction.WasPressedThisFrame()))
+                {
+                    _commandChordConsumedWhileHeld = true;
+                }
+            }
+
+            if (_cycleItemPrevAction != null && !(_cycleItemPrevAction.activeControl?.device is Gamepad) &&
+                _cycleItemPrevAction.WasPressedThisFrame())
             {
                 CycleActiveDockItem(-1);
+            }
+
+            if (_commandModifierAction != null && _commandModifierAction.WasReleasedThisFrame())
+            {
+                if (!_commandChordConsumedWhileHeld && (_team == null || !_team.InCombat))
+                {
+                    CycleActiveDockItem(-1);
+                }
+                _commandChordConsumedWhileHeld = false;
             }
 
             if (_quickSummonAction != null && PressedWithoutCommand(_quickSummonAction))
@@ -2994,6 +3027,8 @@ namespace Cosmimera.Bootstrap.Demo
                 Toast("已召喚隨行宙獸");
             }
         }
+
+        private bool _commandChordConsumedWhileHeld;
 
         private bool PressedWithoutCommand(InputAction action) => action.WasPressedThisFrame() &&
             (!(action.activeControl?.device is Gamepad) || !_commandModifierAction.IsPressed());
@@ -4066,6 +4101,8 @@ namespace Cosmimera.Bootstrap.Demo
                 _characterAnimDriver?.TriggerDefeated();
             }
             CloseCreatureBox();
+            CloseWorldMap();
+            EndBeginnerVista();
             _outcome.PartyExp.AddRange(_partyExp);
             _outcome.PlayerExp = _playerExp;
             _outcome.Victory = victory;
@@ -4438,6 +4475,7 @@ namespace Cosmimera.Bootstrap.Demo
             _serviceOverlay?.Dispose();
             _serviceOverlay = null;
             CloseCreatureBox();
+            CloseWorldMap();
             CloseJournal();
             DisposeHud();
             _inputHints?.Dispose();

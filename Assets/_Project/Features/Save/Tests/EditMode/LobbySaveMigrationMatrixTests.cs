@@ -95,6 +95,7 @@ namespace Cosmimera.Save.Tests
         [TestCase(29)]
         [TestCase(30)]
         [TestCase(31)]
+        [TestCase(32)]
         public void Every_historical_format_version_1_to_29_migrates_and_round_trips_cleanly(int version)
         {
             string raw = BuildMinimalValidJson(version);
@@ -483,6 +484,45 @@ namespace Cosmimera.Save.Tests
                     Directory.Delete(tempDir, true);
                 }
             }
+        }
+
+        [Test]
+        public void V32_pending_enchant_offer_round_trips_and_clones_and_remaps_legacy_cradle_phase()
+        {
+            var save = new LobbySave();
+            var candidates = new[]
+            {
+                EnchantCandidate.FromAffixEffects(new[] { new CreatureAffixEffect(EffectType.CritRateMod, false, Element.Metal, 4) }),
+                EnchantCandidate.FromAffixEffects(new[] { new CreatureAffixEffect(EffectType.CritDamageMod, false, Element.Metal, 8) }),
+                EnchantCandidate.FromAffixEffects(new[] { new CreatureAffixEffect(EffectType.CdModPercent, true, Element.Metal, -5) }),
+            };
+            var existing = EnchantCandidate.FromAffixEffects(new[] { new CreatureAffixEffect(EffectType.CritRateMod, false, Element.Metal, 2) });
+            var offer = new EnchantOffer(0, EquipmentSlots.MainHand, 0, candidates, true, existing, "iron_sword");
+            save.SetPendingEnchantOffer(offer);
+
+            LobbySave clone = save.Clone();
+            clone.ClearPendingEnchantOffer();
+            Assert.That(save.PendingEnchantOffer.HasValue, Is.True);
+            Assert.That(clone.PendingEnchantOffer.HasValue, Is.False);
+
+            LobbySave reloaded = Parse(save.ToJson());
+            Assert.That(reloaded.PendingEnchantOffer.HasValue, Is.True);
+            EnchantOffer r = reloaded.PendingEnchantOffer.Value;
+            Assert.That(r.ItemId, Is.EqualTo("iron_sword"));
+            Assert.That(r.EquipmentSlot, Is.EqualTo(EquipmentSlots.MainHand));
+            Assert.That(r.HasExisting, Is.True);
+            Assert.That(r.Candidates.Count, Is.EqualTo(CraftingExpansionRules.EnchantChoiceCount));
+            Assert.That(r.Candidates[0].ToAffixEffects()[0].Delta, Is.EqualTo(4));
+
+            // Pre-v32 Cradle checkpoint with legacy beginner_quest_phase == 3 (ReachBossLair) shifts to 4.
+            var cp = new RunCheckpointSave(SaveWorldKind.CradlePlanet, SaveCheckpointKind.OverworldAuto,
+                1UL, "cradle_planet", PlanetSize.Asteroid, CreatureStage.Juvenile, 0f, 0f, 1f, beginnerQuestPhase: 3);
+            var legacySave = new LobbySave();
+            legacySave.SetCheckpoint(cp);
+            string v31Json = legacySave.ToJson().Replace("\"version\": " + LobbySave.FormatVersion, "\"version\": 31");
+            LobbySave migrated = Parse(v31Json);
+            Assert.That(migrated.ActiveCheckpoint.BeginnerQuestPhase, Is.EqualTo(4));
+            Assert.That(migrated.PendingEnchantOffer.HasValue, Is.False);
         }
     }
 }

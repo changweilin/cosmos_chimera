@@ -661,7 +661,22 @@ namespace Cosmimera.Bootstrap.Demo
             }
 
             EncounterUnit bossUnit = _encounter.Units[_coopBossUnitId];
-            int activePeers = Math.Clamp(_netHost.Peers.Count, 1, CoopTuning.PartySizeCount);
+            int connectedCount = 0;
+            for (int p = 0; p < _netHost.Peers.Count; p++)
+            {
+                NetPeerInfo peer = _netHost.Peers[p];
+                if (peer.PeerId <= 0) continue;
+                connectedCount++;
+                if (!_netCoopBattle.HasParticipant(peer.PeerId))
+                {
+                    _netCoopBattle.TryAddParticipant(new CoopParticipantSetup(peer.PeerId, 1000, 100, 100));
+                }
+                else
+                {
+                    _netCoopBattle.SetParticipantConnected(peer.PeerId, true);
+                }
+            }
+            int activePeers = Math.Clamp(connectedCount, 1, CoopTuning.PartySizeCount);
             if (_netCoopBattle.DynamicScalingEnabled && _netCoopBattle.ActivePlayerCount != activePeers)
             {
                 _netCoopBattle.SetActivePlayerCount(activePeers);
@@ -677,7 +692,7 @@ namespace Cosmimera.Bootstrap.Demo
             int delta = _coopLastSyncedBossHp - _netCoopBattle.BossHp;
             if (delta > 0 && !bossUnit.Combatant.IsFainted)
             {
-                bossUnit.Combatant.ApplyAuthoritativeDamage(delta, _nowMs);
+                _encounter.ApplyAuthoritativeBossDamage(_coopBossUnitId, delta, _nowMs);
                 _coopLastSyncedBossHp = _netCoopBattle.BossHp;
             }
 

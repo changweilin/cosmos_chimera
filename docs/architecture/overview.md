@@ -38,7 +38,7 @@ tools/                       # 資料驗證、匯入、AI prompt 模板
 ```
 Bootstrap → Lobby/Codex → Combat/Capture/Creatures → WorldGen → Planet → Core
                  Net ──▶ (Combat, Creatures, Planet 的 Api)
-                 Save ─▶ (Creatures, Capture, Crafting、Codex.Api 的 Api)
+                 Save ─▶ (Creatures, Capture, Crafting, Food、Codex.Api 的 Api)
                  Food ─▶ (Combat, Creatures 的 Api)
              Crafting ─▶ (Combat, GameData 的公開效果／資料型別)
 ```

@@ -142,6 +142,12 @@ namespace Cosmimera.Bootstrap.Tests
                 foreach (InputAction action in map.actions)
                 {
                     Assert.That(action.GetBindingDisplayString(group: "Keyboard&Mouse"), Is.Not.Empty, action.ToString());
+                    // GD-03: DemoRun/SelectThird is a keyboard-only direct QuickDock track select shortcut (Gamepad uses D-pad L/R).
+                    if (string.Equals(map.name, "DemoRun", System.StringComparison.Ordinal) &&
+                        string.Equals(action.name, "SelectThird", System.StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
                     Assert.That(action.GetBindingDisplayString(group: "Gamepad"), Is.Not.Empty, action.ToString());
                 }
 

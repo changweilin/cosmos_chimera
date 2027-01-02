@@ -245,5 +245,32 @@ namespace Cosmimera.Combat.Tests
             Assert.Throws<ContractException>(() => AllyRescueChannel.InterruptDamageThreshold(0, 50));
             Assert.Throws<ContractException>(() => ch.TryBegin(0, 2, 3000, 0, true, true));
         }
+
+        [Test]
+        public void Ailment_step_decay_is_o1_on_huge_time_jumps_and_overload_survives_coop_rescale()
+        {
+            var book = new AilmentBook();
+            book.ApplyBuildup(Ailment.Burn, 40, 100, 0, false, false, 1000, 1000, 100, 100, LevelCurve.PpmOne, 1000, 1000);
+            Assert.That(book.Gauge(Ailment.Burn), Is.GreaterThan(0));
+            // Seed initial decay cursor, then jump billions of ms via O(1) division and verify full decay to 0.
+            book.Step(1000, 1000, 100, 100, 100, 100, 100);
+            book.Step((long)int.MaxValue * 1000L, 1000, 100, 100, 100, 100, 100);
+            Assert.That(book.Gauge(Ailment.Burn), Is.EqualTo(0));
+
+            // Overload + co-op rescale preserves both bonuses and cleanly restores SoloMaxHp on EndOverload.
+            Encounter e = NewEncounter();
+            MoveDef mv = Move("m_test", 10);
+            CreatureDef def = Creature("c_test", mv);
+            EncounterUnit u = e.AddBoss(def, (MoveDef)null, new float3(0f, 0f, 1f), 50, TestWild.For(def));
+            Combatant c = u.Combatant;
+            int soloMax = c.MaxHp;
+            c.BeginOverload();
+            int soloOverloadMax = c.MaxHp;
+            Assert.That(soloOverloadMax, Is.GreaterThan(soloMax));
+            c.ApplyCoopHpScalePermille(2000);
+            Assert.That(c.MaxHp, Is.EqualTo(soloOverloadMax * 2));
+            c.EndOverload();
+            Assert.That(c.MaxHp, Is.EqualTo(soloMax * 2));
+        }
     }
 }

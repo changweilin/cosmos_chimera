@@ -392,6 +392,44 @@ namespace Cosmimera.Combat.Tests
         }
 
         [Test]
+        public void Rapid_block_spam_respects_perfect_cooldown_and_successful_parry_resets_it()
+        {
+            Encounter e = Arena(40, 2000, 300, out EncounterUnit mine, out EncounterUnit wild);
+            Assert.That(_balance.Block.PerfectCooldownMs, Is.EqualTo(450));
+            // First press at t=100 arms parry window and sets readyAt = 100 + 450 = 550.
+            e.SetBlockHeld(mine.Id, true, 100);
+            e.SetBlockHeld(mine.Id, false, 150);
+            // Second press at t=300 (before 550) must NOT arm a perfect window.
+            e.SetBlockHeld(mine.Id, true, 300);
+            Assert.That(mine.BlockPressedAtMs, Is.LessThan(0L), "whiff cooldown prevents parry spam");
+            e.SetBlockHeld(mine.Id, false, 350);
+            // Press after cooldown expires at t=550 arms again.
+            e.SetBlockHeld(mine.Id, true, 550);
+            Assert.That(mine.BlockPressedAtMs, Is.EqualTo(550L), "parry re-arms after cooldown");
+
+            // Successful parry resets cooldown immediately so consecutive hits can be parried.
+            Encounter e2 = Arena(40, 2000, 300, out EncounterUnit m2, out EncounterUnit w2);
+            long hitAt = -1;
+            bool parried = false;
+            for (long t = Dt; t <= 8000; t += Dt)
+            {
+                if (hitAt >= 0 && t == hitAt - 50)
+                {
+                    e2.SetBlockHeld(m2.Id, true, t);
+                }
+                e2.Tick(t, Dt, Feet, Free, m2.Id);
+                if (hitAt < 0 && Has(e2, EncounterEventKind.Cast, w2.Id)) hitAt = w2.WindupEndsAtMs;
+                if (Has(e2, EncounterEventKind.PerfectBlock, w2.Id, m2.Id))
+                {
+                    parried = true;
+                    Assert.That(m2.ParryReadyAtMs, Is.LessThanOrEqualTo(t), "successful parry resets whiff cooldown");
+                    break;
+                }
+            }
+            Assert.That(parried, Is.True);
+        }
+
+        [Test]
         public void Pressing_after_the_hit_misses_the_block()
         {
             Encounter e = Arena(40, 2000, 300, out EncounterUnit mine, out EncounterUnit wild);

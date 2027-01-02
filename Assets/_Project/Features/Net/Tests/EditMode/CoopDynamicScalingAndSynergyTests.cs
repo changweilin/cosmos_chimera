@@ -229,7 +229,44 @@ namespace Cosmimera.Net.Tests
 
             // Malformed elemental command and snapshot rejected fail-closed.
             Assert.That(NetFraming.TryDecodeCoopCommand("COOP_CMD\t1\t1\t-1\t0\t1\t1\t20\t99\t100", out _), Is.False);
+            Assert.That(NetFraming.TryDecodeCoopCommand("COOP_CMD\t1\t1\t-1\t0\t2147483647\t1\t20", out _), Is.False);
+            Assert.That(NetFraming.TryDecodeCoopCommand("COOP_CMD\t1\t1\t-1\t0\t1\t1\t999999", out _), Is.False);
             Assert.That(NetFraming.TryDecodeCoopSnapshot("COOP_SNAP\t1\t10\t100\t1\t0\t0\t\t5\t0:100:0\t\t", out _), Is.False);
+        }
+
+        [Test]
+        public void Disconnected_peer_triggers_wipe_cancels_rescue_and_non_consuming_synergy_awards_once_per_prime()
+        {
+            var participants = new[]
+            {
+                new CoopParticipantSetup(1, 100, 100, 100),
+                new CoopParticipantSetup(2, 100, 100, 100),
+            };
+            var battle = new CoopBattleAuthority(42UL, 1000, 100, participants, CoopBattleRulesConfig.Default, commandCooldownTicks: 0);
+
+            // Non-consuming Soaked prime yields at most ONE cross-player synergy award until re-applied.
+            battle.SubmitCommand(new CoopCombatCommand(1, 1, -1, CoopCommandKind.Attack, 1, 1, 10, Element.Water, 220));
+            battle.StepServerTick(1);
+            battle.SubmitCommand(new CoopCombatCommand(2, 2, -1, CoopCommandKind.Attack, 2, 1, 10, Element.Thunder, 220));
+            battle.StepServerTick(2);
+            int afterFirst = battle.Participants[0].CrossPlayerSynergyCount;
+            Assert.That(afterFirst, Is.EqualTo(1));
+            battle.SubmitCommand(new CoopCombatCommand(3, 2, -1, CoopCommandKind.Attack, 3, 2, 10, Element.Thunder, 220));
+            battle.StepServerTick(3);
+            Assert.That(battle.Participants[0].CrossPlayerSynergyCount, Is.EqualTo(afterFirst),
+                "stale Soaked prime must not repeatedly farm overload");
+
+            // Peer 1 downs -> Peer 2 starts rescue -> Peer 1 disconnects -> rescue cancelled -> Peer 2 downs -> PartyWiped.
+            battle.ApplyBossAttack(3, 1, 500);
+            battle.SubmitCommand(new CoopCombatCommand(4, 2, 1, CoopCommandKind.ReviveAlly, 4, 3, 0));
+            battle.StepServerTick(4);
+            Assert.That(battle.Participants[1].IsChannelingRescue, Is.True);
+            battle.SetParticipantConnected(1, false);
+            Assert.That(battle.Participants[1].IsChannelingRescue, Is.False);
+            Assert.That(battle.IsPartyWiped, Is.False);
+            battle.ApplyBossAttack(4, 2, 500);
+            Assert.That(battle.IsPartyWiped, Is.True);
+            Assert.That(battle.IsActive, Is.False);
         }
     }
 }

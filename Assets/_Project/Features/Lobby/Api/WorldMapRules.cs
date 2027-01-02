@@ -72,10 +72,11 @@ namespace Cosmimera.Lobby
     {
         private const float MaxPitchRad = 1.553343f; // 89 degrees
 
-        /// <summary>Builds a right-handed orthonormal (east, north) tangent basis around <paramref name="viewDir"/>.</summary>
+        /// <summary>Builds a left-handed <c>PlanetFrame</c>-aligned orthonormal (east, north) tangent basis around <paramref name="viewDir"/>.</summary>
         /// <remarks>
         /// Pre: viewDir finite with lengthSq &gt; 1e-8f.
-        /// Post: east and north are unit-length, mutually orthogonal, and orthogonal to normalize(viewDir).
+        /// Post: east and north are unit-length, mutually orthogonal, orthogonal to normalize(viewDir), and satisfy
+        ///       cross(north, east) == normalize(viewDir) (matching PlanetFrame.FromUp); no pole flip occurs inside [-89°, +89°].
         /// Side effects: none.
         /// </remarks>
         public static void BuildViewBasis(float3 viewDir, out float3 east, out float3 north)
@@ -84,9 +85,12 @@ namespace Cosmimera.Lobby
                 "viewDir must be finite and non-zero");
 
             float3 v = math.normalize(viewDir);
-            float3 refAxis = math.abs(v.y) > 0.999f ? new float3(0f, 0f, 1f) : new float3(0f, 1f, 0f);
-            east = math.normalize(math.cross(refAxis, v));
-            north = math.normalize(math.cross(v, east));
+            // Match PlanetFrame.FromUp (cross(North, East) == Up) so East sits on the right when looking North.
+            float3 eastRaw = math.cross(v, new float3(0f, 1f, 0f));
+            east = math.lengthsq(eastRaw) > 1e-10f
+                ? math.normalize(eastRaw)
+                : math.normalize(new float3(0f, 0f, 1f) - v * v.z);
+            north = math.cross(east, v);
         }
 
         /// <summary>Projects a sphere point onto the orthographic globe disc centered on <paramref name="viewDir"/>.</summary>

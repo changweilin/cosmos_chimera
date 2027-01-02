@@ -166,6 +166,7 @@
     "stance_regen_permille_per_s": 250,
     "guard_break_ms": 1500,
     "perfect_window_ms": 180,
+    "perfect_cooldown_ms": 450,
     "move_speed_permille": 500,
     "reflect_percent": 25,
     "thorns_percent": 10,

@@ -323,6 +323,23 @@ namespace Cosmimera.Crafting
         /// <summary>Optional 100% elemental mastery floor granted by this option.</summary>
         /// <remarks>Pre: none. Post: null or defined Element. Side effects: none.</remarks>
         public Element? FloorElement { get; }
+
+        /// <summary>Converts this candidate's effects into save-friendly <see cref="CreatureAffixEffect"/> entries.</summary>
+        /// <remarks>Pre: none. Post: non-null array (length matches Effects). Side effects: allocates array.</remarks>
+        public CreatureAffixEffect[] ToAffixEffects()
+            => new EquippedEnchantSlot(0, Effects, FloorElement).ToAffixEffects();
+
+        /// <summary>Reconstructs an <see cref="EnchantCandidate"/> from persisted <see cref="CreatureAffixEffect"/> entries.</summary>
+        /// <remarks>Pre: effects != null; floorElement null or defined Element. Post: immutable candidate. Side effects: allocates copy.</remarks>
+        public static EnchantCandidate FromAffixEffects(IReadOnlyList<CreatureAffixEffect> effects, Element? floorElement = null)
+        {
+            EquippedEnchantSlot slot = EquippedEnchantSlot.FromAffixEffects(0, effects, floorElement);
+            return new EnchantCandidate(slot.Effects, slot.FloorElement);
+        }
+
+        /// <summary>Number of effect entries on this candidate (zero-dependency accessor for Save validation).</summary>
+        /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
+        public int EffectCount => Effects == null ? 0 : Effects.Count;
     }
 
     /// <summary>Pending 3-choice enchant offer whose medium has already been consumed (GD-05).</summary>
@@ -332,27 +349,34 @@ namespace Cosmimera.Crafting
         /// <summary>Creates a pending 3-choice enchant offer.</summary>
         /// <remarks>
         /// Pre: owner &gt;= 0; EquipmentSlots.IsValid(equipmentSlot); 0 &lt;= enchantSlotIndex &lt; MaxEnchantSlots;
-        ///      candidates != null &amp;&amp; candidates.Count == EnchantChoiceCount.
+        ///      candidates != null &amp;&amp; candidates.Count == EnchantChoiceCount; itemId null or non-empty valid id.
         /// Post: immutable offer containing defensive candidate copy and optional existing affix snapshot.
         /// Side effects: allocates array copy.
         /// </remarks>
         public EnchantOffer(int owner, string equipmentSlot, int enchantSlotIndex,
-            IReadOnlyList<EnchantCandidate> candidates, bool hasExisting, EnchantCandidate existing)
+            IReadOnlyList<EnchantCandidate> candidates, bool hasExisting, EnchantCandidate existing,
+            string itemId = null)
         {
             Contract.Requires(owner >= 0, "owner must be nonnegative");
             Contract.Requires(EquipmentSlots.IsValid(equipmentSlot), "invalid equipmentSlot");
             Contract.Requires(enchantSlotIndex >= 0 && enchantSlotIndex < CraftingExpansionRules.MaxEnchantSlots, "enchantSlotIndex out of range");
             Contract.Requires(candidates != null && candidates.Count == CraftingExpansionRules.EnchantChoiceCount,
                 "offer must have exactly EnchantChoiceCount candidates");
+            Contract.Requires(itemId == null || CraftInventory.ValidId(itemId), "invalid itemId");
             Owner = owner;
             EquipmentSlot = equipmentSlot;
             EnchantSlotIndex = enchantSlotIndex;
+            ItemId = itemId;
             var copy = new EnchantCandidate[candidates.Count];
             for (int i = 0; i < candidates.Count; i++) copy[i] = candidates[i];
             Candidates = Array.AsReadOnly(copy);
             HasExisting = hasExisting;
             Existing = existing;
         }
+
+        /// <summary>Equipped item id that this offer was rolled for (null only for legacy callers).</summary>
+        /// <remarks>Pre: none. Post: null or valid item id. Side effects: none.</remarks>
+        public string ItemId { get; }
 
         /// <summary>Equipment owner id (0 = player).</summary>
         /// <remarks>Pre: none. Post: &gt;= 0. Side effects: none.</remarks>
@@ -1144,7 +1168,7 @@ namespace Cosmimera.Crafting
             if (!stock.TryExchange(new[] { new CraftStack(mediumToConsume, 1) }, Array.Empty<CraftStack>()))
                 return false;
 
-            offer = new EnchantOffer(owner, slot, slotIndex, candidates, hasExisting, existing);
+            offer = new EnchantOffer(owner, slot, slotIndex, candidates, hasExisting, existing, entry.Item);
             return true;
         }
 
@@ -1153,7 +1177,8 @@ namespace Cosmimera.Crafting
         /// REQ: docs/design/crafting.md#製造擴充 (GD-05).
         /// Pre: loadout != null; offer.Candidates != null &amp;&amp; offer.Candidates.Count &gt; 0;
         ///      KeepOriginalChoice &lt;= choiceIndex &lt; offer.Candidates.Count.
-        /// Post: choiceIndex == KeepOriginalChoice returns true without mutating loadout; otherwise overwrites only offer.EnchantSlotIndex.
+        /// Post: choiceIndex == KeepOriginalChoice returns true without mutating loadout; otherwise returns false if the
+        ///       equipped item changed from offer.ItemId, or overwrites only offer.EnchantSlotIndex.
         /// Side effects: mutates loadout when applying a candidate.
         /// </remarks>
         public static bool TryCommitEnchantChoice(EquipmentLoadout loadout, in EnchantOffer offer, int choiceIndex)
@@ -1165,6 +1190,15 @@ namespace Cosmimera.Crafting
             if (choiceIndex == KeepOriginalChoice)
             {
                 return true;
+            }
+
+            if (!string.IsNullOrEmpty(offer.ItemId))
+            {
+                if (!loadout.TryGetEntry(offer.Owner, offer.EquipmentSlot, out EquippedItem current) ||
+                    !string.Equals(current.Item, offer.ItemId, StringComparison.Ordinal))
+                {
+                    return false;
+                }
             }
 
             EnchantCandidate chosen = offer.Candidates[choiceIndex];

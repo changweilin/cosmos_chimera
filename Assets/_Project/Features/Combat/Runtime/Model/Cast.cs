@@ -976,12 +976,23 @@ namespace Cosmimera.Combat
         {
             int soloMax = DeriveSoloMaxHp(hpPoints);
             SoloMaxHp = soloMax;
-            if (_coopHpScalePermille == DerivedStats.Permille)
+            long effectiveSolo = soloMax;
+            if (IsOverloaded && !_hasOverloadFormStats)
             {
-                return soloMax;
+                int bonus = soloMax / 4;
+                if (bonus < 1)
+                {
+                    bonus = 1;
+                }
+                effectiveSolo += bonus;
             }
 
-            long scaled = ((long)soloMax * _coopHpScalePermille + 500L) / DerivedStats.Permille;
+            if (_coopHpScalePermille == DerivedStats.Permille)
+            {
+                return effectiveSolo > int.MaxValue ? int.MaxValue : (int)effectiveSolo;
+            }
+
+            long scaled = (effectiveSolo * _coopHpScalePermille + 500L) / DerivedStats.Permille;
             if (scaled < 1L)
             {
                 return 1;
@@ -1122,15 +1133,11 @@ namespace Cosmimera.Combat
             Contract.Requires(!IsFainted && !IsOverloaded, "must be alive and not already overloaded");
             _preOverloadMaxHp = MaxHp;
             _hasOverloadFormStats = false;
-            int bonus = MaxHp / 4;
-            if (bonus < 1)
-            {
-                bonus = 1;
-            }
-
-            MaxHp += bonus;
-            Hp += bonus;
             IsOverloaded = true;
+            int newMax = DeriveMaxHp(_core.Hp);
+            int delta = newMax - MaxHp;
+            MaxHp = newMax;
+            Hp = System.Math.Clamp(Hp + System.Math.Max(1, delta), 1, MaxHp);
         }
 
         /// <summary>Enters temporary combat overload by switching to the overload form's stats, mastery and resist (Q-C12).</summary>
@@ -1195,12 +1202,7 @@ namespace Cosmimera.Combat
                 return;
             }
 
-            MaxHp = _preOverloadMaxHp;
-            if (Hp > MaxHp)
-            {
-                Hp = MaxHp;
-            }
-
+            IsOverloaded = false;
             if (_hasOverloadFormStats)
             {
                 _core = _preOverloadCore;
@@ -1209,7 +1211,11 @@ namespace Cosmimera.Combat
                 _hasOverloadFormStats = false;
             }
 
-            IsOverloaded = false;
+            MaxHp = DeriveMaxHp(_core.Hp);
+            if (Hp > MaxHp)
+            {
+                Hp = MaxHp;
+            }
         }
 
         /// <summary>Revives a fainted combatant with <paramref name="hp"/> (Q-C36).</summary>
@@ -1901,7 +1907,7 @@ namespace Cosmimera.Combat
                     cast.MasteryPercent, cast.Attack, cast.AttackerLevelPpm, MaxHp, nowMs);
                 applied = ailmentResult.Triggered;
             }
-            else if (rollEffect)
+            else if (rollEffect && !isPerfectBlock)
             {
                 int durMs = ScalePlusDuration(move.EffectDurationMs, cast.PlusDurationBonusPercent);
                 Book.Apply(move.Id, 0, move.Effect, durMs, nowMs);

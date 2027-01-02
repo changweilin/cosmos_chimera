@@ -386,7 +386,7 @@ namespace Cosmimera.Net.Runtime.Model
         /// <summary>Creates a validated co-op battle rules configuration.</summary>
         /// <remarks>
         /// Pre: tuning, overloadTuning, staggerTuning non-null; staggerDurationTicks &gt;= 1; bossAilmentResist in -200..300.
-        /// Post: properties equal arguments.
+        /// Post: properties equal arguments (balanceTuning defaults to CombatBalanceTuning.Default).
         /// Side effects: none.
         /// </remarks>
         public CoopBattleRulesConfig(
@@ -395,7 +395,8 @@ namespace Cosmimera.Net.Runtime.Model
             OverloadGaugeTuning overloadTuning,
             StaggerTuning staggerTuning,
             int staggerDurationTicks = 2,
-            int bossAilmentResist = 100)
+            int bossAilmentResist = 100,
+            CombatBalanceTuning balanceTuning = null)
         {
             Contract.Requires(tuning != null, "tuning must not be null");
             Contract.Requires(overloadTuning != null, "overloadTuning must not be null");
@@ -410,7 +411,12 @@ namespace Cosmimera.Net.Runtime.Model
             StaggerTuning = staggerTuning;
             StaggerDurationTicks = staggerDurationTicks;
             BossAilmentResist = bossAilmentResist;
+            BalanceTuning = balanceTuning ?? CombatBalanceTuning.Default;
         }
+
+        /// <summary>Combat balance tuning (used for BOSS percent-HP ailment normalization).</summary>
+        /// <remarks>Pre: none. Post: non-null. Side effects: none.</remarks>
+        public CombatBalanceTuning BalanceTuning { get; }
 
         /// <summary>Builds a GD-10 co-op rules config directly from loaded <see cref="CombatBalance"/>.</summary>
         /// <remarks>Pre: balance != null. Post: non-null with DynamicScalingEnabled == true. Side effects: allocates instance.</remarks>
@@ -423,7 +429,8 @@ namespace Cosmimera.Net.Runtime.Model
                 balance.OverloadGauge,
                 balance.Stagger,
                 staggerDurationTicks: 2,
-                bossAilmentResist: 100);
+                bossAilmentResist: 100,
+                balanceTuning: balance.Tuning);
         }
 
         /// <summary>True to scale boss MaxHP and stagger capacity by active player count.</summary>
@@ -792,7 +799,7 @@ namespace Cosmimera.Net.Runtime.Model
             BossStaggerCapacity = rules.DynamicScalingEnabled
                 ? rules.Tuning.ScaleBossStaggerCapacity(baseStaggerCap, ActivePlayerCount)
                 : baseStaggerCap;
-            _bossAilments = new AilmentBook(isBoss: true);
+            _bossAilments = new AilmentBook(isBoss: true, tuning: rules.BalanceTuning);
             if (rules.DynamicScalingEnabled)
             {
                 _bossAilments.CoopHpScalePermille = rules.Tuning.BossHpPermille(ActivePlayerCount);
@@ -949,12 +956,53 @@ namespace Cosmimera.Net.Runtime.Model
                 -1, -1, activePlayerCount, BossHp));
         }
 
+        /// <summary>Maximum allowed server/client tick accepted by co-op authority (prevents Int32 overflow).</summary>
+        /// <remarks>Pre: none. Post: constant int.MaxValue - 1024. Side effects: none.</remarks>
+        public const int MaxSafeTick = int.MaxValue - 1024;
+
+        /// <summary>Maximum base power accepted from an untrusted co-op client command.</summary>
+        /// <remarks>Pre: none. Post: constant 500. Side effects: none.</remarks>
+        public const int MaxCommandBasePower = 500;
+
+        /// <summary>Returns true when <paramref name="peerId"/> is registered in this battle.</summary>
+        /// <remarks>Pre: none. Post: boolean. Side effects: none.</remarks>
+        public bool HasParticipant(int peerId) => _byPeerId.ContainsKey(peerId);
+
+        /// <summary>Adds a mid-fight joining participant if capacity (&lt; 4) and battle state allow (GD-10).</summary>
+        /// <remarks>
+        /// Pre: setup valid.
+        /// Post: returns true iff added; updates ActivePlayerCount and dynamic boss scaling to connected count.
+        /// Side effects: mutates participant lists, boss scaling, and Events.
+        /// </remarks>
+        public bool TryAddParticipant(in CoopParticipantSetup setup)
+        {
+            if (!IsActive || _participants.Count >= CoopTuning.PartySizeCount || _byPeerId.ContainsKey(setup.PeerId))
+            {
+                return false;
+            }
+
+            var state = new CoopParticipantState(setup, _rules.OverloadTuning);
+            _participants.Add(state);
+            _participantsByPeerId.Add(state);
+            _byPeerId.Add(state.PeerId, state);
+            _participantsByPeerId.Sort((a, b) => a.PeerId.CompareTo(b.PeerId));
+
+            int connectedCount = 0;
+            for (int i = 0; i < _participants.Count; i++)
+            {
+                if (_participants[i].IsConnected) connectedCount++;
+            }
+
+            SetActivePlayerCount(Math.Clamp(connectedCount, 1, CoopTuning.PartySizeCount));
+            return true;
+        }
+
         /// <summary>Updates a registered participant's connection state, interrupts any rescue if disconnected, and rescales boss (GD-10).</summary>
         /// <remarks>
         /// Pre: peerId registered.
-        /// Post: participant.IsConnected == connected; if disconnected while channeling rescue, emits RescueChannelInterrupted;
-        ///       ActivePlayerCount updated to clamp(connectedCount, 1, 4).
-        /// Side effects: mutates participant connection/rescue state, boss scaling, and Events.
+        /// Post: participant.IsConnected == connected; if disconnected while channeling or targeted by rescue, emits
+        ///       RescueChannelInterrupted; ActivePlayerCount updated to clamp(connectedCount, 1, 4); triggers wipe if all connected downed.
+        /// Side effects: mutates participant connection/rescue state, boss scaling, wipe state, and Events.
         /// </remarks>
         public void SetParticipantConnected(int peerId, bool connected)
         {
@@ -966,12 +1014,27 @@ namespace Cosmimera.Net.Runtime.Model
             }
 
             state.IsConnected = connected;
-            if (!connected && state.IsChannelingRescue)
+            if (!connected)
             {
-                int targetId = state.RescueTargetPeerId;
-                state.ClearRescueChannel();
-                _events.Add(new CoopSyncEvent(CurrentServerTick, CoopSyncEventKind.RescueChannelInterrupted,
-                    state.PeerId, targetId, (int)AllyRescueInterruptReason.RescuerCancelled, state.CurrentHp));
+                if (state.IsChannelingRescue)
+                {
+                    int targetId = state.RescueTargetPeerId;
+                    state.ClearRescueChannel();
+                    _events.Add(new CoopSyncEvent(CurrentServerTick, CoopSyncEventKind.RescueChannelInterrupted,
+                        state.PeerId, targetId, (int)AllyRescueInterruptReason.RescuerCancelled, state.CurrentHp));
+                }
+
+                // Also cancel any active rescue channel targeting the disconnected peer.
+                for (int i = 0; i < _participantsByPeerId.Count; i++)
+                {
+                    CoopParticipantState rescuer = _participantsByPeerId[i];
+                    if (rescuer.IsChannelingRescue && rescuer.RescueTargetPeerId == peerId)
+                    {
+                        rescuer.ClearRescueChannel();
+                        _events.Add(new CoopSyncEvent(CurrentServerTick, CoopSyncEventKind.RescueChannelInterrupted,
+                            rescuer.PeerId, peerId, (int)AllyRescueInterruptReason.TargetNoLongerDowned, rescuer.CurrentHp));
+                    }
+                }
             }
 
             int connectedCount = 0;
@@ -984,6 +1047,13 @@ namespace Cosmimera.Net.Runtime.Model
             }
 
             SetActivePlayerCount(Math.Clamp(connectedCount, 1, CoopTuning.PartySizeCount));
+
+            if (!connected && IsActive && AreAllParticipantsDowned())
+            {
+                IsPartyWiped = true;
+                IsActive = false;
+                _events.Add(new CoopSyncEvent(CurrentServerTick, CoopSyncEventKind.PartyWiped, -1, -1, 0, 0));
+            }
         }
 
         /// <summary>Validates and enqueues a client combat command for the next authoritative tick.</summary>
@@ -1004,12 +1074,22 @@ namespace Cosmimera.Net.Runtime.Model
                 return Reject(command, CoopCommandRejectReason.InvalidPayload);
             }
 
-            if (command.ClientTick < CurrentServerTick)
+            if (command.ClientTick < CurrentServerTick || command.ClientTick > MaxSafeTick)
             {
                 return Reject(command, CoopCommandRejectReason.InvalidTick);
             }
 
+            if (command.AilmentBuildup < 0 || command.AilmentBuildup > 1000)
+            {
+                return Reject(command, CoopCommandRejectReason.InvalidPayload);
+            }
+
             if (!_byPeerId.TryGetValue(command.ActorPeerId, out CoopParticipantState actor))
+            {
+                return Reject(command, CoopCommandRejectReason.UnknownActor);
+            }
+
+            if (!actor.IsConnected)
             {
                 return Reject(command, CoopCommandRejectReason.UnknownActor);
             }
@@ -1042,7 +1122,7 @@ namespace Cosmimera.Net.Runtime.Model
             }
 
             if ((command.Kind == CoopCommandKind.Attack || command.Kind == CoopCommandKind.Skill || command.Kind == CoopCommandKind.Heal)
-                && command.BasePower <= 0)
+                && (command.BasePower <= 0 || command.BasePower > MaxCommandBasePower))
             {
                 return Reject(command, CoopCommandRejectReason.InvalidPayload);
             }
@@ -1080,7 +1160,7 @@ namespace Cosmimera.Net.Runtime.Model
         /// </remarks>
         public void StepServerTick(int serverTick)
         {
-            Contract.Requires(serverTick >= CurrentServerTick, "serverTick must be monotonic");
+            Contract.Requires(serverTick >= CurrentServerTick && serverTick <= MaxSafeTick, "serverTick must be monotonic and bounded");
             CurrentServerTick = serverTick;
             _events.Clear();
 
@@ -1454,13 +1534,27 @@ namespace Cosmimera.Net.Runtime.Model
             if (result.IsCrossPlayerSynergy &&
                 _byPeerId.TryGetValue(result.PrimerOwnerId, out CoopParticipantState primer) &&
                 _byPeerId.TryGetValue(result.TriggerOwnerId, out CoopParticipantState trigger) &&
-                primer.PeerId != trigger.PeerId)
+                primer.PeerId != trigger.PeerId &&
+                primer.IsConnected && !primer.IsDowned &&
+                trigger.IsConnected && !trigger.IsDowned)
             {
                 int gain = _rules.Tuning.CrossPlayerOverloadGain;
                 primer.OverloadGauge.Add(gain);
                 trigger.OverloadGauge.Add(gain);
                 primer.CrossPlayerSynergyCount++;
                 trigger.CrossPlayerSynergyCount++;
+
+                // Prevent non-consuming primes (Soaked/Turbulent) from farming infinite overload until freshly re-applied.
+                if (result.Reaction == AilmentReactionKind.SteamExtinguish ||
+                    result.Reaction == AilmentReactionKind.HighVoltageConduction ||
+                    result.Reaction == AilmentReactionKind.FlashFreeze)
+                {
+                    _bossAilments.ClearOwner(Ailment.Soaked);
+                }
+                else if (result.Reaction == AilmentReactionKind.AirflowSpread)
+                {
+                    _bossAilments.ClearOwner(Ailment.Turbulent);
+                }
 
                 var syn = new CoopSynergyEvent(serverTick, primer.PeerId, trigger.PeerId, result.Reaction, appliedBonus, gain);
                 _synergyHistory.Add(syn);
@@ -1587,7 +1681,7 @@ namespace Cosmimera.Net.Runtime.Model
         {
             for (int i = 0; i < _participants.Count; i++)
             {
-                if (!_participants[i].IsDowned)
+                if (_participants[i].IsConnected && !_participants[i].IsDowned)
                 {
                     return false;
                 }

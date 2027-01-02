@@ -66,8 +66,8 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _closeTopBtn.clicked += () => _onClose?.Invoke();
             _closeFooterBtn.clicked += () => _onClose?.Invoke();
             _openQuestsBtn.clicked += () => _onOpenQuests?.Invoke();
-            root.Q<Button>("rotLeftBtn").clicked += () => RotateView(-0.35f, 0f);
-            root.Q<Button>("rotRightBtn").clicked += () => RotateView(0.35f, 0f);
+            root.Q<Button>("rotLeftBtn").clicked += () => RotateView(0.35f, 0f);
+            root.Q<Button>("rotRightBtn").clicked += () => RotateView(-0.35f, 0f);
             root.Q<Button>("rotUpBtn").clicked += () => RotateView(0f, 0.28f);
             root.Q<Button>("rotDownBtn").clicked += () => RotateView(0f, -0.28f);
             root.Q<Button>("centerPlayerBtn").clicked += () => _onCenterPlayer?.Invoke();
@@ -264,7 +264,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             _lastPointerPos = pos;
             if (_dragMoved)
             {
-                _viewDir = WorldMapProjection.RotateViewDirection(_viewDir, -delta.x * 0.01f, delta.y * 0.01f);
+                _viewDir = WorldMapProjection.RotateViewDirection(_viewDir, delta.x * 0.01f, delta.y * 0.01f);
                 _onRenderRequested?.Invoke();
             }
         }
@@ -281,11 +281,14 @@ namespace Cosmimera.Bootstrap.Demo.UI
             if (!_dragMoved)
             {
                 Rect rect = _globeImage.contentRect;
-                if (rect.width > 1f && rect.height > 1f)
+                float side = Mathf.Min(rect.width, rect.height);
+                if (side > 1f)
                 {
-                    float nx = (evt.localPosition.x / rect.width) * 2f - 1f;
+                    float offsetX = (rect.width - side) * 0.5f;
+                    float offsetY = (rect.height - side) * 0.5f;
+                    float nx = (((evt.localPosition.x - offsetX) / side) * 2f - 1f) / SphericalWorldMapRenderer.GlobeRadiusNorm;
                     // UI Toolkit Y grows downward; globe north Y grows upward.
-                    float ny = 1f - (evt.localPosition.y / rect.height) * 2f;
+                    float ny = (1f - ((evt.localPosition.y - offsetY) / side) * 2f) / SphericalWorldMapRenderer.GlobeRadiusNorm;
                     WorldMapProjection.BuildViewBasis(_viewDir, out float3 east, out float3 north);
                     if (WorldMapProjection.TryUnprojectFromGlobe(nx, ny, _viewDir, east, north, out float3 worldDir))
                     {

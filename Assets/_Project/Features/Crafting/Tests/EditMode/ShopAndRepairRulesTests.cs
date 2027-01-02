@@ -104,6 +104,11 @@ namespace Cosmimera.Crafting.Tests.EditMode
             // Cooldown prevents re-apply
             Assert.That(tracker.TryApplyWeaponMaintenance(true, targets, 1000 + ShopAndRepairRules.GearMaintenanceCooldownMs - 1), Is.False);
 
+            // In-combat gating prevents applying maintenance buffs or starting cooldown
+            Assert.That(tracker.TryApplyArmorMaintenance(true, targets, 1500, inCombat: true), Is.False);
+            Assert.That(tracker.ArmorCooldownRemainingMs(1500), Is.EqualTo(0));
+            Assert.That(alive.BlockReductionDelta(1500), Is.EqualTo(0));
+
             // Independent armor buff still applies while weapon buff is on cooldown
             Assert.That(tracker.TryApplyArmorMaintenance(true, targets, 1500), Is.True);
             Assert.That(alive.BlockReductionDelta(1500), Is.EqualTo(10));

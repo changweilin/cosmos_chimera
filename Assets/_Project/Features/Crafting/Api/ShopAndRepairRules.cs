@@ -297,27 +297,28 @@ namespace Cosmimera.Crafting
         /// <summary>Applies the timed weapon maintenance buff to every living target in <paramref name="targets"/>.</summary>
         /// <remarks>
         /// Pre: targets != null; nowMs in CombatTime (&gt;= 0).
-        /// Post: returns false (cooldown untouched) if !hasUtility, on cooldown, or no non-null living target exists;
+        /// Post: returns false (cooldown untouched) if !hasUtility, inCombat, on cooldown, or no non-null living target exists;
         ///       otherwise applies WeaponMaintenanceEffects for GearMaintenanceDurationMs and sets cooldown to GearMaintenanceCooldownMs.
         /// Side effects: mutates targets' EffectBooks and weapon cooldown on success.
         /// </remarks>
-        public bool TryApplyWeaponMaintenance(bool hasUtility, IReadOnlyList<Combatant> targets, long nowMs)
-            => TryApply(hasUtility, targets, nowMs, ref _weaponReadyAtMs,
+        public bool TryApplyWeaponMaintenance(bool hasUtility, IReadOnlyList<Combatant> targets, long nowMs, bool inCombat = false)
+            => TryApply(hasUtility, inCombat, targets, nowMs, ref _weaponReadyAtMs,
                 ShopAndRepairRules.WeaponMaintenanceSourceId, ShopAndRepairRules.WeaponMaintenanceEffects);
 
         /// <summary>Applies the timed armor maintenance buff to every living target in <paramref name="targets"/>.</summary>
         /// <remarks>
         /// Pre: targets != null; nowMs in CombatTime (&gt;= 0).
-        /// Post: returns false (cooldown untouched) if !hasUtility, on cooldown, or no non-null living target exists;
+        /// Post: returns false (cooldown untouched) if !hasUtility, inCombat, on cooldown, or no non-null living target exists;
         ///       otherwise applies ArmorMaintenanceEffects for GearMaintenanceDurationMs and sets cooldown to GearMaintenanceCooldownMs.
         /// Side effects: mutates targets' EffectBooks and armor cooldown on success.
         /// </remarks>
-        public bool TryApplyArmorMaintenance(bool hasUtility, IReadOnlyList<Combatant> targets, long nowMs)
-            => TryApply(hasUtility, targets, nowMs, ref _armorReadyAtMs,
+        public bool TryApplyArmorMaintenance(bool hasUtility, IReadOnlyList<Combatant> targets, long nowMs, bool inCombat = false)
+            => TryApply(hasUtility, inCombat, targets, nowMs, ref _armorReadyAtMs,
                 ShopAndRepairRules.ArmorMaintenanceSourceId, ShopAndRepairRules.ArmorMaintenanceEffects);
 
         private static bool TryApply(
             bool hasUtility,
+            bool inCombat,
             IReadOnlyList<Combatant> targets,
             long nowMs,
             ref long readyAtMs,
@@ -326,7 +327,7 @@ namespace Cosmimera.Crafting
         {
             Contract.Requires(targets != null, "targets required");
             CombatTime.Require(nowMs, 0);
-            if (!hasUtility || nowMs < readyAtMs)
+            if (!hasUtility || inCombat || nowMs < readyAtMs)
             {
                 return false;
             }

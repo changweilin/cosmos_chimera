@@ -118,8 +118,12 @@ namespace Cosmimera.Bootstrap.Demo
                 }
             }
 
-            if (PressedWithoutCommand(_switchAction) && _team.Active.Count > 1)
+            if (_switchAction.WasPressedThisFrame() && _team.Active.Count > 1)
             {
+                if (_switchAction.activeControl?.device is Gamepad)
+                {
+                    _commandChordConsumedWhileHeld = true;
+                }
                 if (_encounter.HasCharacterFollower)
                 {
                     if (_encounter.TrySwitchLeadCharacter(_nowMs))
@@ -181,7 +185,7 @@ namespace Cosmimera.Bootstrap.Demo
                 TryCapture();
             }
 
-            if (!_quickWheelOpen && _plusMoveAction != null && _plusMoveAction.WasPressedThisFrame())
+            if (!_quickWheelOpen && _plusMoveAction != null && PressedWithoutCommand(_plusMoveAction))
             {
                 TogglePlusMoveArmed();
             }

@@ -5,7 +5,7 @@ using Cosmimera.Core.Contracts;
 namespace Cosmimera.Save
 {
     /// <summary>Save format version milestones relevant to P4-11 field-utility migration (zero engine dependency).</summary>
-    /// <remarks>Pre: none. Post: immutable constants aligned with LobbySave.FormatVersion (29). Side effects: none.</remarks>
+    /// <remarks>Pre: none. Post: immutable constants aligned with LobbySave.FormatVersion. Side effects: none.</remarks>
     public static class FieldUtilitySaveFormatConstants
     {
         /// <summary>Earliest supported legacy LobbySave format version.</summary>
@@ -24,9 +24,9 @@ namespace Cosmimera.Save
         /// <remarks>Pre: none. Post: constant 27. Side effects: none.</remarks>
         public const int Sm05BaselineVersion = 27;
 
-        /// <summary>Current authoritative LobbySave format version (GD-05 persistent food pantry &amp; bento box).</summary>
-        /// <remarks>Pre: none. Post: constant 30. Side effects: none.</remarks>
-        public const int CurrentFormatVersion = 30;
+        /// <summary>Current authoritative LobbySave format version.</summary>
+        /// <remarks>Pre: none. Post: equals LobbySave.FormatVersion. Side effects: none.</remarks>
+        public const int CurrentFormatVersion = LobbySave.FormatVersion;
     }
 
     /// <summary>Classification of a field-utility save migration execution.</summary>

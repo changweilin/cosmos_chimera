@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Cosmimera.Combat;
 using Cosmimera.GameData;
 using Cosmimera.Lobby;
 using Cosmimera.Net;
@@ -130,7 +131,42 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void OnCoopBattleSnapshotReceived(NetCoopBattleSnapshot snap)
         {
-            if (snap == null || !snap.HasSynergy || snap.LastSynergy.ServerTick <= _coopClientLastSynergyTick)
+            if (snap == null)
+            {
+                return;
+            }
+
+            // Reset synergy dedup cursor when a new co-op battle starts at a lower server tick.
+            if (snap.ServerTick < _coopClientLastSynergyTick)
+            {
+                _coopClientLastSynergyTick = -1;
+            }
+
+            if (_encounter != null)
+            {
+                int scaledPlayers = Math.Clamp(snap.ActivePlayerCount, 1, CoopTuning.PartySizeCount);
+                if (_encounter.CoopPlayerCount != scaledPlayers)
+                {
+                    _encounter.SetCoopPlayerCount(scaledPlayers);
+                }
+
+                int bossId = BossUnit();
+                if (bossId >= 0 && bossId < _encounter.Units.Count)
+                {
+                    EncounterUnit bossUnit = _encounter.Units[bossId];
+                    if (!bossUnit.Combatant.IsFainted && snap.BossMaxHp > 0)
+                    {
+                        int desiredHp = (int)Math.Clamp(((long)snap.BossHp * bossUnit.Combatant.MaxHp + snap.BossMaxHp / 2L) / snap.BossMaxHp, 0L, bossUnit.Combatant.MaxHp);
+                        int dmgDelta = bossUnit.Combatant.Hp - desiredHp;
+                        if (dmgDelta > 0)
+                        {
+                            _encounter.ApplyAuthoritativeBossDamage(bossId, dmgDelta, _nowMs);
+                        }
+                    }
+                }
+            }
+
+            if (!snap.HasSynergy || snap.LastSynergy.ServerTick <= _coopClientLastSynergyTick)
             {
                 return;
             }

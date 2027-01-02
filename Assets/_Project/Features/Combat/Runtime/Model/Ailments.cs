@@ -762,6 +762,14 @@ namespace Cosmimera.Combat
             return false;
         }
 
+        /// <summary>Clears owner attribution for <paramref name="ailment"/> so a non-consuming prime awards cross-player synergy once.</summary>
+        /// <remarks>Pre: ailment defined. Post: owner cleared for ailment. Side effects: mutates _ailmentOwnerId.</remarks>
+        public void ClearOwner(Ailment ailment)
+        {
+            Contract.Requires((int)ailment >= 0 && (int)ailment < AilmentTuning.Count, "undefined Ailment");
+            _ailmentOwnerId[(int)ailment] = -1;
+        }
+
         /// <summary>Computes Sunder laceration damage using the frozen attacker stats and target's Metal resist / Yang defence.</summary>
         /// <remarks>Pre: none. Post: &gt;= 1. Side effects: none.</remarks>
         public int ComputeSunderDamage(int targetMetalResist, int targetYangDef)
@@ -779,20 +787,49 @@ namespace Cosmimera.Combat
             Contract.Requires(nowMs >= _watermarkMs, "nowMs must not move backwards");
             _watermarkMs = nowMs;
 
-            // Gauge decay in 1000 ms integer steps.
+            // Gauge decay in 1000 ms integer steps (O(1) arithmetic to prevent DoS on large time jumps).
             if (_lastDecayStepMs == 0)
             {
                 _lastDecayStepMs = nowMs;
             }
 
-            while (nowMs - _lastDecayStepMs >= AilmentTuning.TickStepMs)
+            if (nowMs - _lastDecayStepMs >= AilmentTuning.TickStepMs)
             {
-                _lastDecayStepMs += AilmentTuning.TickStepMs;
+                long prevStepMs = _lastDecayStepMs;
+                long steps = (nowMs - _lastDecayStepMs) / AilmentTuning.TickStepMs;
+                _lastDecayStepMs += steps * AilmentTuning.TickStepMs;
                 for (int i = 0; i < AilmentTuning.Count; i++)
                 {
-                    if (_gauge[i] > 0 && _lastDecayStepMs - _lastHitMs[i] >= AilmentTuning.DecayDelayMs)
+                    if (_gauge[i] <= 0)
                     {
-                        _gauge[i] = Math.Max(0, _gauge[i] - AilmentTuning.DecayPerSec);
+                        continue;
+                    }
+
+                    long firstDecayMs = _lastHitMs[i] + AilmentTuning.DecayDelayMs;
+                    long earliestEligibleStep = prevStepMs + AilmentTuning.TickStepMs;
+                    if (firstDecayMs > earliestEligibleStep)
+                    {
+                        long delta = firstDecayMs - earliestEligibleStep;
+                        long skip = (delta + AilmentTuning.TickStepMs - 1L) / AilmentTuning.TickStepMs;
+                        if (skip >= steps)
+                        {
+                            continue;
+                        }
+                        earliestEligibleStep += skip * AilmentTuning.TickStepMs;
+                    }
+
+                    if (earliestEligibleStep <= _lastDecayStepMs)
+                    {
+                        long decaySteps = (_lastDecayStepMs - earliestEligibleStep) / AilmentTuning.TickStepMs + 1L;
+                        if (decaySteps >= _gauge[i])
+                        {
+                            _gauge[i] = 0;
+                        }
+                        else
+                        {
+                            long reduction = decaySteps * AilmentTuning.DecayPerSec;
+                            _gauge[i] = reduction >= _gauge[i] ? 0 : _gauge[i] - (int)reduction;
+                        }
                     }
                 }
             }

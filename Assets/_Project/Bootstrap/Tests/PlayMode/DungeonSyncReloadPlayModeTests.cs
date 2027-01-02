@@ -740,7 +740,7 @@ namespace Cosmimera.Bootstrap.Tests
                         {
                             for (int i = 0; i < playerCount && battle.IsActive; i++)
                             {
-                                int tick = battle.CurrentServerTick + 2;
+                                int tick = battle.CurrentServerTick + 1;
                                 var kind = i == 0 && guard == 1 ? CoopCommandKind.Skill : CoopCommandKind.Attack;
                                 Assert.That(clients[i].SendCoopCommand(new CoopCombatCommand(
                                     ++seq, clients[i].Handshake.AssignedPeerId, -1, kind, tick, seq, 65)), Is.True);
@@ -864,7 +864,7 @@ namespace Cosmimera.Bootstrap.Tests
                 {
                     for (int i = 0; i < 3 && battle.IsActive; i++)
                     {
-                        int tick = battle.CurrentServerTick + 2;
+                        int tick = battle.CurrentServerTick + 1;
                         Assert.That(clients[i].SendCoopCommand(new CoopCombatCommand(
                             ++seq, clients[i].Handshake.AssignedPeerId, -1, CoopCommandKind.Skill, tick, seq, 250)), Is.True);
                         yield return WaitUntil(() =>

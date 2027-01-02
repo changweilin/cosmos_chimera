@@ -488,7 +488,8 @@ namespace Cosmimera.Bootstrap.Demo
                         _setup.Services.DrawEquipmentTab(
                             ui,
                             () => RefreshLiveLoadoutFromSave(fromSafeZone: inSafeZone),
-                            BuildFieldLoadoutUiContext(inSafeZone));
+                            BuildFieldLoadoutUiContext(inSafeZone),
+                            candidate => candidate.CraftStock.CopyFrom(_craftInventory));
                     }
                     break;
                 case AdventurePanel.Page.Skills: DrawSkills(ui); break;
@@ -1154,7 +1155,8 @@ namespace Cosmimera.Bootstrap.Demo
                             .Replace("{seconds}", Math.Ceiling(remainingMs / 1000d)
                                 .ToString(System.Globalization.CultureInfo.InvariantCulture));
                     ui.Label(cdText);
-                    if (ui.Button(_copy.Ui("ui.skills.use"), remainingMs == 0))
+                    bool inCombat = _team != null && _team.InCombat;
+                    if (ui.Button(_copy.Ui("ui.skills.use"), remainingMs == 0 && !inCombat))
                     {
                         _foodTargets.Clear();
                         if (_encounter != null)
@@ -1168,12 +1170,12 @@ namespace Cosmimera.Bootstrap.Demo
                             }
                         }
                         bool applied = isWeapon
-                            ? _gearMaintenance.TryApplyWeaponMaintenance(_utilityModifiers.CanRepairWeapon, _foodTargets, _nowMs)
-                            : _gearMaintenance.TryApplyArmorMaintenance(_utilityModifiers.CanRepairArmor, _foodTargets, _nowMs);
+                            ? _gearMaintenance.TryApplyWeaponMaintenance(_utilityModifiers.CanRepairWeapon, _foodTargets, _nowMs, inCombat)
+                            : _gearMaintenance.TryApplyArmorMaintenance(_utilityModifiers.CanRepairArmor, _foodTargets, _nowMs, inCombat);
                         ui.Message = applied
                             ? (isWeapon ? "武器開鋒整備已生效（暴擊率 +10%、冷卻 -10%，300 秒）"
                                         : "盾甲加固已生效（格擋減免 +10%、失衡槽容量 +20%，300 秒）")
-                            : "無法施放整備增益（冷卻中或無存活目標）";
+                            : "無法施放整備增益（戰鬥中、冷卻中或無存活目標）";
                         GUIUtility.ExitGUI();
                     }
                 }

@@ -401,6 +401,10 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: constant 100. Side effects: none.</remarks>
         public const int DefaultMirrorReflectPercent = 100;
 
+        /// <summary>Default cooldown (ms) before a non-parried press-to-parry attempt may arm another perfect window (GD-02).</summary>
+        /// <remarks>Pre: none. Post: constant 450. Side effects: none.</remarks>
+        public const int DefaultPerfectCooldownMs = 450;
+
         /// <summary>Default pavise front cone half angle, degrees.</summary>
         /// <remarks>Pre: none. Post: constant 60. Side effects: none.</remarks>
         public const int DefaultPlantedFrontHalfAngleDeg = 60;
@@ -419,8 +423,11 @@ namespace Cosmimera.Combat
             int guardAttackDamagePermille = DefaultGuardAttackDamagePermille, int thornsPercent = DefaultThornsPercent,
             int mirrorReflectPercent = DefaultMirrorReflectPercent,
             int plantedFrontHalfAngleDeg = DefaultPlantedFrontHalfAngleDeg, int spikedShieldPermille = -1,
-            int mirrorShieldPermille = -1, int plantedShieldPermille = -1)
+            int mirrorShieldPermille = -1, int plantedShieldPermille = -1,
+            int perfectCooldownMs = DefaultPerfectCooldownMs)
         {
+            Contract.Requires(perfectCooldownMs >= 0 && perfectCooldownMs <= 10000, "block.perfect_cooldown_ms must be 0..10000");
+            PerfectCooldownMs = perfectCooldownMs;
             Contract.Requires(thornsPercent >= 0 && thornsPercent <= 1000, "block.thorns_percent must be 0..1000");
             Contract.Requires(mirrorReflectPercent >= 0 && mirrorReflectPercent <= 1000,
                 "block.mirror_reflect_percent must be 0..1000");
@@ -526,9 +533,13 @@ namespace Cosmimera.Combat
         /// <remarks>Pre: none. Post: 1..600000. Side effects: none.</remarks>
         public int GuardBreakMs { get; }
 
-        /// <summary>A hit landing at most this long after the block key was released is a perfect block.</summary>
+        /// <summary>A hit landing at most this long after the block key was pressed is a perfect block.</summary>
         /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
         public int PerfectWindowMs { get; }
+
+        /// <summary>Cooldown (ms) after pressing block before another perfect-block window can arm; reset on parry (GD-02).</summary>
+        /// <remarks>Pre: none. Post: 0..10000. Side effects: none.</remarks>
+        public int PerfectCooldownMs { get; }
 
         /// <summary>Perfect-block counter-damage, percent of the blocked move's damage against the attacker (Q-C59).</summary>
         /// <remarks>Pre: none. Post: 0..1000. Side effects: none.</remarks>
@@ -1680,11 +1691,12 @@ namespace Cosmimera.Combat
             int guardAttackDmg = bk.guard_attack_damage_permille == 0
                 ? BlockTuning.DefaultGuardAttackDamagePermille
                 : bk.guard_attack_damage_permille;
+            int perfectCooldown = bk.perfect_cooldown_ms > 0 ? bk.perfect_cooldown_ms : BlockTuning.DefaultPerfectCooldownMs;
             var block = new BlockTuning(bk.base_permille, bk.stance_hp_permille, bk.stance_regen_delay_ms,
                 bk.stance_regen_permille_per_s, bk.guard_break_ms, bk.perfect_window_ms, bk.move_speed_permille,
                 bk.reflect_percent, bk.shield_permille, guardAttackDmg, bk.thorns_percent, bk.mirror_reflect_percent,
                 bk.planted_front_half_angle_deg, OrShield(bk.spiked_shield_permille), OrShield(bk.mirror_shield_permille),
-                OrShield(bk.pavise_shield_permille));
+                OrShield(bk.pavise_shield_permille), perfectCooldown);
             Contract.Requires(d.creature_roll != null, "balance json is missing creature_roll");
             CreatureRollDto cr = d.creature_roll;
             var creatureRoll = new CreatureRollTuning(cr.duration_ms, cr.invulnerable_ms, cr.cooldown_ms, cr.perfect_dodge_ms,
@@ -2081,6 +2093,7 @@ namespace Cosmimera.Combat
             public int stance_regen_permille_per_s;
             public int guard_break_ms;
             public int perfect_window_ms;
+            public int perfect_cooldown_ms;
             public int move_speed_permille;
             public int reflect_percent;
             public int shield_permille;

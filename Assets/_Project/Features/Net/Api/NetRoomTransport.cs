@@ -476,7 +476,7 @@ namespace Cosmimera.Net
                 return;
             }
 
-            // P6-04: Co-op combat command -> enforce sender peerId and submit to host authority.
+            // P6-04: Co-op combat command -> enforce sender peerId, clamp server tick advance, and submit to host authority.
             if (frame.StartsWith("COOP_CMD\t", StringComparison.Ordinal))
             {
                 if (_coopBattle != null && NetFraming.TryDecodeCoopCommand(frame, out CoopCombatCommand cmd) &&
@@ -485,7 +485,12 @@ namespace Cosmimera.Net
                     _coopBattle.SubmitCommand(cmd);
                     if (cmd.ClientTick >= _coopBattle.CurrentServerTick)
                     {
-                        _coopBattle.StepServerTick(cmd.ClientTick);
+                        int safeTick = Math.Min(cmd.ClientTick,
+                            Math.Min(_coopBattle.CurrentServerTick + 1, CoopBattleAuthority.MaxSafeTick));
+                        if (safeTick >= _coopBattle.CurrentServerTick)
+                        {
+                            _coopBattle.StepServerTick(safeTick);
+                        }
                     }
 
                     BroadcastCoopBattleState();
@@ -750,12 +755,13 @@ namespace Cosmimera.Net
         private void RemoveClientAt(int index)
         {
             ClientSlot slot = _clients[index];
+            int disconnectedPeerId = slot.Handshaked ? slot.Peer.PeerId : -1;
             if (slot.Handshaked)
             {
-                _remotePoses.Remove(slot.Peer.PeerId);
+                _remotePoses.Remove(disconnectedPeerId);
                 for (int p = _peers.Count - 1; p >= 0; p--)
                 {
-                    if (_peers[p].PeerId == slot.Peer.PeerId)
+                    if (_peers[p].PeerId == disconnectedPeerId)
                     {
                         _peers.RemoveAt(p);
                         break;
@@ -767,6 +773,11 @@ namespace Cosmimera.Net
             _clients.RemoveAt(index);
             if (slot.Handshaked)
             {
+                if (_coopBattle != null && disconnectedPeerId > 0 && _coopBattle.HasParticipant(disconnectedPeerId))
+                {
+                    _coopBattle.SetParticipantConnected(disconnectedPeerId, false);
+                    BroadcastCoopBattleState();
+                }
                 BroadcastRoster();
             }
         }
@@ -1464,13 +1475,15 @@ namespace Cosmimera.Net
             string[] p = frame.Split('\t');
             if ((p.Length != 8 && p.Length != 10) || p[0] != "COOP_CMD") return false;
             if (!int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int cmdId) || cmdId < 0 ||
-                !int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int actor) ||
+                !int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int actor) || actor <= 0 ||
                 !int.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int target) ||
                 !int.TryParse(p[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out int kind) ||
                 !Enum.IsDefined(typeof(CoopCommandKind), kind) ||
                 !int.TryParse(p[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out int tick) ||
+                tick < 0 || tick > CoopBattleAuthority.MaxSafeTick ||
                 !int.TryParse(p[6], NumberStyles.Integer, CultureInfo.InvariantCulture, out int seq) ||
-                !int.TryParse(p[7], NumberStyles.Integer, CultureInfo.InvariantCulture, out int power))
+                !int.TryParse(p[7], NumberStyles.Integer, CultureInfo.InvariantCulture, out int power) ||
+                power < 0 || power > CoopBattleAuthority.MaxCommandBasePower)
             {
                 return false;
             }

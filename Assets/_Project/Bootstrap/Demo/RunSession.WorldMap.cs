@@ -123,7 +123,7 @@ namespace Cosmimera.Bootstrap.Demo
                 return true;
             }
 
-            if (_journal == null && _creatureBox == null && _interactTarget < 0 &&
+            if (!_homesteadBuildMode && _journal == null && _creatureBox == null && _interactTarget < 0 &&
                 _mapAction != null && PressedWithoutCommand(_mapAction))
             {
                 OpenWorldMap();
@@ -334,7 +334,7 @@ namespace Cosmimera.Bootstrap.Demo
                     _setup.TutorialDone || _setup.IsLobbyPlanet || onCradle,
                     _team != null && _team.InCombat,
                     _encounter != null && (_encounter.HasActiveTrainerBattle || _activeEncounterTrainerId >= 0),
-                    _trial != null && _trial.Inside,
+                    IsInsideAnyInterior,
                     _setup.IsBeginnerQuest,
                     alreadyOnTargetPlanet: false);
                 string targetPlanetName = targetCradle ? _copy.Planet("cradle_planet") : "母星球";
@@ -367,7 +367,7 @@ namespace Cosmimera.Bootstrap.Demo
                 bool inSafeZone = IsPlayerInInhabitedSettlement();
                 bool inCombat = _team != null && _team.InCombat;
                 bool inTrainer = _encounter != null && (_encounter.HasActiveTrainerBattle || _activeEncounterTrainerId >= 0);
-                bool inIndoor = _trial != null && _trial.Inside;
+                bool inIndoor = IsInsideAnyInterior;
                 for (int i = 0; i < _layout.Settlements.Count; i++)
                 {
                     RunSettlement s = _layout.Settlements[i];
@@ -673,7 +673,7 @@ namespace Cosmimera.Bootstrap.Demo
                 IsPlayerInInhabitedSettlement(),
                 _team != null && _team.InCombat,
                 _encounter != null && (_encounter.HasActiveTrainerBattle || _activeEncounterTrainerId >= 0),
-                _trial != null && _trial.Inside,
+                IsInsideAnyInterior,
                 _setup != null && _setup.IsBeginnerQuest,
                 target.Domain,
                 IsSettlementFastTravelTargetKnown(settlementIndex),
@@ -699,7 +699,7 @@ namespace Cosmimera.Bootstrap.Demo
                 _setup != null && (_setup.TutorialDone || _setup.IsLobbyPlanet || onCradle),
                 _team != null && _team.InCombat,
                 _encounter != null && (_encounter.HasActiveTrainerBattle || _activeEncounterTrainerId >= 0),
-                _trial != null && _trial.Inside,
+                IsInsideAnyInterior,
                 _setup != null && _setup.IsBeginnerQuest,
                 alreadyOnTargetPlanet: toCradleMoon ? onCradle : (_setup != null && _setup.IsLobbyPlanet));
             if (refusal != FastTravelRefusal.None)
@@ -719,6 +719,7 @@ namespace Cosmimera.Bootstrap.Demo
                 message = _copy.Ui("ui.skills.returned").Replace("{target}", "母星球");
             }
 
+            CloseWorldMap();
             End(true, false);
             return true;
         }

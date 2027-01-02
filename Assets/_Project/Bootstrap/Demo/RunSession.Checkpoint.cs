@@ -42,6 +42,14 @@ namespace Cosmimera.Bootstrap.Demo
                 return false;
             }
 
+            // GD-08: FieldStep is only authoritative once the player reaches Stage 5 (FriendFieldTutorial);
+            // emitting earlier checkpoints would skip Stage 4 on reload.
+            if (worldKind == SaveWorldKind.CradlePlanet && _setup.IsBeginnerQuest &&
+                _bqTracker != null && _bqTracker.Stage < BeginnerQuestStage.FriendFieldTutorial)
+            {
+                return false;
+            }
+
             float3 dir = _rig.Config.ToDirection(PlayerPosition());
             var settlements = new List<int>(_discoveredSettlements);
             settlements.Sort();

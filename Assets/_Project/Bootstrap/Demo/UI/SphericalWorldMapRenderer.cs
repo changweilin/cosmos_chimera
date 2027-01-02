@@ -19,6 +19,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
         internal const int GlobeSize = 320;
         private const float Center = (GlobeSize - 1) * 0.5f;
         private const float GlobeRadiusPx = 152f;
+        internal const float GlobeRadiusNorm = GlobeRadiusPx / (GlobeSize * 0.5f);
 
         private readonly Texture2D _texture;
         private readonly Color32[] _atlasPixels;

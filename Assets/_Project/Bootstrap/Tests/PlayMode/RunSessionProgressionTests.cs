@@ -1385,12 +1385,12 @@ namespace Cosmimera.Bootstrap.Tests
                 Is.EqualTo(math.min(weather.PlayerVisibilityRadiusM, math.max(250f, rig.Config.Radius * 0.5f))));
             Assert.That(((WeatherProfile)combatWeather.Invoke(encounter, new object[] { here, started })).Kind, Is.EqualTo(weather.Kind));
 
-            clock.SetValue(s, started + env.Balance.Player.RollCooldownMs - 50L);
+            clock.SetValue(s, started + env.Balance.Player.RollCooldownMs - 100L);
             roll.SetValue(s, true);
             Step(s);
             Assert.That((long)lastRoll.GetValue(s), Is.EqualTo(started), "base cooldown still active");
             long cooldown = env.Balance.Player.RollCooldownMs;
-            clock.SetValue(s, started + cooldown);
+            clock.SetValue(s, started + cooldown - 50L);
             roll.SetValue(s, true);
             Step(s);
             Assert.That((long)lastRoll.GetValue(s), Is.EqualTo(started + cooldown), "GD-02: weather does not extend roll cooldown");

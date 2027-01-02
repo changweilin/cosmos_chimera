@@ -2350,7 +2350,7 @@ namespace Cosmimera.Bootstrap.Demo.UI
             string stealthLabel)
         {
             if (_minimapEnvRow == null) return;
-            SetShown(_minimapEnvRow, !_proHudMode);
+            SetShown(_minimapEnvRow, !_proHudMode && !_hudInCombat);
 
             string safePhase = phaseText ?? string.Empty;
             if (!string.Equals(_envPhaseText, safePhase, StringComparison.Ordinal))

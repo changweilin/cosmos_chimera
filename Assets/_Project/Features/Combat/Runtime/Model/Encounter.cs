@@ -425,6 +425,7 @@ namespace Cosmimera.Combat
 
         internal bool BlockHeld { get; set; }
         internal long BlockPressedAtMs { get; set; } = long.MinValue / 2;
+        internal long ParryReadyAtMs { get; set; } = long.MinValue / 2;
         internal long CounterStanceUntilMs { get; set; } = long.MinValue / 2;
         internal long CounterStanceCooldownUntilMs { get; set; } = long.MinValue / 2;
         internal long StanceGaugeMilli { get; set; }
@@ -739,7 +740,14 @@ namespace Cosmimera.Combat
                     continue;
                 }
 
-                u.Combatant.ApplyCoopHpScalePermille(hpPermille);
+                if (u.MasterStance != null)
+                {
+                    RefreshMasterUnitMaxHp(u);
+                }
+                else
+                {
+                    u.Combatant.ApplyCoopHpScalePermille(hpPermille);
+                }
                 u.Combatant.Ailments.CoopHpScalePermille = hpPermille;
                 int oldCap = oldStaggerCaps[i];
                 int newCap = StaggerCapacityHp(u, refMs);
@@ -749,6 +757,20 @@ namespace Cosmimera.Combat
                     u.StaggerGaugeMilli = Math.Clamp(scaled, 0L, (long)newCap * 1000L);
                 }
             }
+        }
+
+        /// <summary>Applies authoritative co-op boss damage and advances boss enrage stages when HP crosses thresholds (GD-10).</summary>
+        /// <remarks>
+        /// Pre: unitId valid; damage &gt;= 0; nowMs &gt;= 0.
+        /// Post: boss HP reduced by damage (clamped at 0) and UpdateBossStage evaluated.
+        /// Side effects: mutates target combatant HP and boss enrage stage.
+        /// </remarks>
+        public int ApplyAuthoritativeBossDamage(int unitId, int damage, long nowMs)
+        {
+            EncounterUnit u = Get(unitId);
+            int dealt = u.Combatant.ApplyAuthoritativeDamage(damage, nowMs);
+            UpdateBossStage(u);
+            return dealt;
         }
 
         /// <summary>Sets the non-boss wild engagement cap (1 for single 1 vs 1, 2 for double 2 vs 2).</summary>
@@ -3059,7 +3081,15 @@ namespace Cosmimera.Combat
             Contract.Requires(u.Side == EncounterSide.Player, "only player-side units block");
             if (!u.BlockHeld && held)
             {
-                u.BlockPressedAtMs = nowMs;
+                if (nowMs >= u.ParryReadyAtMs)
+                {
+                    u.BlockPressedAtMs = nowMs;
+                    u.ParryReadyAtMs = nowMs + _balance.Block.PerfectCooldownMs;
+                }
+                else
+                {
+                    u.BlockPressedAtMs = long.MinValue / 2;
+                }
             }
 
             u.BlockHeld = held;
@@ -4471,7 +4501,7 @@ namespace Cosmimera.Combat
                     (IsPositionUnderwater(casterPos) || IsPositionUnderwater(t.Position)))
                 {
                     // REQ: docs/design/underwater.md#4 — Fire moves deal -30% power underwater.
-                    bonus -= 30;
+                    bonus = Math.Max(0, bonus - 30);
                 }
                 if (t.Combatant.Ailments.IsActive(Ailment.Eclipse, nowMs))
                 {
@@ -4531,24 +4561,24 @@ namespace Cosmimera.Combat
 
                     EmitAilmentEvents(casterId, t, r.AilmentResult, nowMs);
 
-                    if (!r.Fainted && effectiveCtx.Move.Element == Element.Thunder &&
+                    if (!r.Fainted && !perfectBlock && effectiveCtx.Move.Element == Element.Thunder &&
                         IsPositionUnderwater(t.Position))
                     {
                         // REQ: docs/design/underwater.md#4 — Thunder moves gain +25% Shock/Conductive buildup on underwater targets.
                         int extraBuildup = math.max(10, (effectiveCtx.Move.Power * 25 + 50) / 100);
                         int thunderResist = t.Combatant.EffectiveResistPercent(Element.Thunder, nowMs);
                         AilmentActionResult uwShock = t.Combatant.Ailments.ApplyBuildup(Ailment.Shock, extraBuildup,
-                            thunderResist, 0, false, false, 1000, 1000, effectiveCtx.MasteryPercent, effectiveCtx.Attack,
+                            thunderResist, 0, blocked, perfectBlock, 1000, 1000, effectiveCtx.MasteryPercent, effectiveCtx.Attack,
                             effectiveCtx.AttackerLevelPpm, t.Combatant.MaxHp, nowMs);
                         EmitAilmentEvents(casterId, t, uwShock, nowMs);
                     }
 
-                    if (!r.Fainted && effectiveCtx.Move.Element == Element.Wood &&
+                    if (!r.Fainted && !perfectBlock && effectiveCtx.Move.Element == Element.Wood &&
                         (IsUnitWetOrInWater(t, nowMs) || IsRainAt(Up(t.Position), nowMs)))
                     {
                         int woodResist = t.Combatant.EffectiveResistPercent(Element.Wood, nowMs);
                         AilmentActionResult woodAr = t.Combatant.Ailments.ApplyBuildup(Ailment.Toxin, 35, woodResist, 0,
-                            false, false, 1000, 1000, effectiveCtx.MasteryPercent, effectiveCtx.Attack,
+                            blocked, perfectBlock, 1000, 1000, effectiveCtx.MasteryPercent, effectiveCtx.Attack,
                             effectiveCtx.AttackerLevelPpm, t.Combatant.MaxHp, nowMs);
                         _chemistry.RecordBurst(t.Position, Element.Wood, AilmentReactionKind.None, 2.0f, nowMs);
                         EmitAilmentEvents(casterId, t, woodAr, nowMs);
@@ -4616,6 +4646,7 @@ namespace Cosmimera.Combat
                 {
                     if (perfectBlock)
                     {
+                        t.ParryReadyAtMs = nowMs;
                         _events.Add(new EncounterEvent(EncounterEventKind.PerfectBlock, casterId, t.Id, slot, 0));
                         if (targetIsAlly)
                         {

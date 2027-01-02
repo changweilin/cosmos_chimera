@@ -294,7 +294,7 @@ namespace Cosmimera.Bootstrap.Demo
 
             StepRealtimeHomesteadBuilding(dt);
             SyncHomesteadColliderBudget();
-            if (!_homesteadBuildMode || _journal != null || _creatureBox != null || _serviceOverlayOpen || _interactTarget >= 0)
+            if (!_homesteadBuildMode || _journal != null || _creatureBox != null || _worldMap != null || _serviceOverlayOpen || _interactTarget >= 0)
             {
                 SyncBuildInputEnabled(false);
                 SetHomesteadPreviewVisible(false);

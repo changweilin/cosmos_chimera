@@ -913,7 +913,7 @@ class AilmentState:
             ):
                 self.active_until_ms["dazzle"] = 0
                 self.active_until_ms["eclipse"] = 0
-                eff_hp = max(1, target_max_hp // 2) if self.is_boss else target_max_hp
+                eff_hp = max(1, target_max_hp // self.boss_hp_multiplier) if self.is_boss else target_max_hp
                 bonus_damage = max(1, eff_hp * 8 // 100)
                 reaction = "light_shadow_clash"
 
@@ -929,12 +929,15 @@ class AilmentState:
         attacker_level_ppm: int,
         now_ms: int,
     ) -> tuple[str | None, int]:
-        if self.is_frozen_at(now_ms) and element in ("earth", "metal"):
+        shatter_eligible = self.is_frozen_at(now_ms) or (
+            self.is_boss and self.trigger_count["frostbite"] > 0 and self.is_active("frostbite", now_ms)
+        )
+        if shatter_eligible and element == "metal":
             self.active_until_ms["frostbite"] = 0
             self.is_frozen = False
             dmg = max(1, damage_compute(65, attacker_mastery, target_resist, attacker_attack, 100, 0, attacker_level_ppm))
             return ("shatter", dmg)
-        if self.is_frozen_at(now_ms) and element == "fire":
+        if shatter_eligible and element == "fire":
             self.active_until_ms["frostbite"] = 0
             self.is_frozen = False
             self.active_until_ms["soaked"] = max(self.active_until_ms["soaked"], now_ms + 3000)
@@ -1101,6 +1104,7 @@ class Combatant:
             "move_speed_percent": 0,
             "accuracy_delta": 0,
             "crit_rate_delta": 0,
+            "crit_rate_permille_delta": 0,
             "crit_damage_delta": 0,
             "ailment_resist_delta": 0,
             "attack_delta": 0,
@@ -1126,12 +1130,12 @@ class Combatant:
                 for eff in self.trait.get("effects", []):
                     self._apply_effect_mod(mods, eff)
 
-        # Optional combat_balance speed-to-crit scaling (agile strikers above neutral speed)
+        # Optional combat_balance speed-to-crit scaling (mirrors Cast.cs: level-scaled core Speed, exact permille)
         cb = self.combat_balance
         spd_crit = int(cb.get("speed_crit_permille_per_100", 0))
-        if spd_crit > 0 and self.spec.stats["speed"] > NEUTRAL_STAT:
-            bonus_permille = (self.spec.stats["speed"] - NEUTRAL_STAT) * spd_crit // 100
-            mods["crit_rate_delta"] += bonus_permille // 10
+        if spd_crit > 0 and self.speed > NEUTRAL_STAT:
+            bonus_permille = (self.speed - NEUTRAL_STAT) * spd_crit // 100
+            mods["crit_rate_permille_delta"] += bonus_permille
 
         # Active ailment modifiers (mirroring Ailments.cs CollectModifiers + optional combat_balance)
         burn_atk_pen = int(cb.get("burn_attack_penalty", 10))
@@ -1271,7 +1275,7 @@ class BattleEngine:
     ) -> Combatant:
         resolved_gear = resolve_gear_for_spec(gear if gear is not None else GEAR_NONE, spec)
         level_ppm = self.progression.level_scale_ppm(level)
-        hp_pts = self.progression.scaled_hp(spec.stats["hp"] + resolved_gear.hp_bonus, level)
+        hp_pts = self.progression.scaled_hp(spec.stats["hp"], level) + resolved_gear.hp_bonus
         hp_flat_bonus = (self.hp_base_flat * level_ppm + PPM_ONE // 2) // PPM_ONE if self.hp_base_flat > 0 else 0
         max_hp = max(1, (hp_pts * self.hp_per_point + hp_flat_bonus) * max(1, hp_multiplier))
         return Combatant(
@@ -1478,7 +1482,15 @@ class BattleEngine:
         if move.power > 0:
             eff_power = self._effective_move_power(move, actor.gear)
             dmg = damage_compute(eff_power, mast, res, atk_stat, def_stat, actor.level - target.level, actor.level_ppm)
-            crit_rate = max(0, min(PERMILLE, self.crit_base_rate + actor_mods["crit_rate_delta"] * 10))
+            crit_rate = max(
+                0,
+                min(
+                    PERMILLE,
+                    self.crit_base_rate
+                    + actor_mods["crit_rate_delta"] * 10
+                    + actor_mods.get("crit_rate_permille_delta", 0),
+                ),
+            )
             if rng.randrange(PERMILLE) < crit_rate:
                 crit_mult = max(100, min(1000, self.crit_base_dmg + actor_mods["crit_damage_delta"]))
                 dmg = apply_crit(dmg, crit_mult)

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Cosmimera.Combat;
 using Cosmimera.Core.Contracts;
@@ -84,6 +85,7 @@ namespace Cosmimera.Food
             Contract.Requires(inventory != null, "inventory must not be null");
             Contract.Requires(nowMs >= 0 && nowMs <= CombatTime.MaxMs, "nowMs must be in CombatTime");
             Contract.Requires(player != null || (creatures != null && creatures.Count > 0), "at least one target must be provided");
+            Contract.Requires(Enum.IsDefined(typeof(CookingQuality), quality), "quality must be defined");
 
             if (!catalog.TryGetFood(foodId, out FoodItemSpec food))
             {

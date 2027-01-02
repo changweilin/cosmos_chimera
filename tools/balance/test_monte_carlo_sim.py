@@ -106,8 +106,10 @@ class AilmentStateTests(unittest.TestCase):
         res2 = book.apply_buildup("frostbite", 55, 100, 0, 100, 100, sim.PPM_ONE, 1000, 1200)
         self.assertTrue(res2["triggered"])
         self.assertTrue(book.is_frozen_at(1500))
-        # Earth hit shatters freeze
-        rx, dmg = book.on_elemental_hit("earth", 100, 1000, 100, 100, sim.PPM_ONE, 1500)
+        # Earth hit does NOT shatter freeze (matches C# Ailments.cs: Metal only); Metal hit shatters.
+        rx_earth, _ = book.on_elemental_hit("earth", 100, 1000, 100, 100, sim.PPM_ONE, 1500)
+        self.assertIsNone(rx_earth)
+        rx, dmg = book.on_elemental_hit("metal", 100, 1000, 100, 100, sim.PPM_ONE, 1500)
         self.assertEqual("shatter", rx)
         self.assertGreater(dmg, 0)
         self.assertFalse(book.is_frozen_at(1600))
@@ -974,6 +976,39 @@ class ThreeSliceAndTtkTests(unittest.TestCase):
             self.assertEqual(0, rc)
             self.assertTrue(jpath.is_file())
             self.assertTrue(mpath.is_file())
+
+    @unittest.skipUnless(_HAS_CATALOG, "Data/_catalog not synced (gitignored)")
+    def test_cs_python_parity_fixes(self):
+        # 1. LightShadowClash on BOSS normalizes by boss_hp_multiplier (14), not // 2.
+        book = sim.AilmentState(is_boss=True, combat_balance={"boss_hp_multiplier": 14})
+        book.active_until_ms["dazzle"] = 10000
+        res = book.apply_buildup("eclipse", 200, 100, 0, 100, 100, sim.PPM_ONE, 14000, 1000)
+        self.assertEqual("light_shadow_clash", res["reaction"])
+        self.assertEqual((14000 // 14) * 8 // 100, res["bonus_damage"])
+
+        # 2. Shatter triggers on BOSS active triggered Frostbite and ONLY on Metal (not Earth).
+        book2 = sim.AilmentState(is_boss=True, combat_balance={"boss_hp_multiplier": 14})
+        book2.trigger_count["frostbite"] = 1
+        book2.active_until_ms["frostbite"] = 10000
+        r_earth, _ = book2.on_elemental_hit("earth", 100, 14000, 100, 100, sim.PPM_ONE, 1000)
+        self.assertIsNone(r_earth)
+        r_metal, dmg_metal = book2.on_elemental_hit("metal", 100, 14000, 100, 100, sim.PPM_ONE, 1000)
+        self.assertEqual("shatter", r_metal)
+        self.assertGreater(dmg_metal, 0)
+
+        # 3 & 4. speed_crit uses level-scaled speed (exact permille), and gear hp_bonus adds AFTER scaled_hp.
+        cat = sim.load_catalog()
+        eng = sim.BattleEngine(catalog=cat)
+        spec = cat.creatures_by_element(stage="adult")["wind"][0]
+        c_no_gear = eng.spawn_combatant(spec, 50, gear=sim.GEAR_NONE)
+        c_gear = eng.spawn_combatant(spec, 50, gear=sim.GEAR_MID_2STAR)
+        expected_hp_diff = sim.resolve_gear_for_spec(sim.GEAR_MID_2STAR, spec).hp_bonus * eng.hp_per_point
+        self.assertEqual(expected_hp_diff, c_gear.max_hp - c_no_gear.max_hp)
+        c_no_gear.speed = 150
+        mods = c_no_gear.active_modifiers(0)
+        expected_permille = (150 - sim.NEUTRAL_STAT) * int(eng.combat_balance["speed_crit_permille_per_100"]) // 100
+        self.assertEqual(expected_permille, mods["crit_rate_permille_delta"])
+        self.assertEqual(0, mods["crit_rate_delta"])
 
 
 if __name__ == "__main__":

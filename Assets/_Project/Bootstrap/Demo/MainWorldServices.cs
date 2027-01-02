@@ -415,7 +415,7 @@ namespace Cosmimera.Bootstrap.Demo
         /// <summary>Draws the Equipment Paperdoll &amp; NG+ Cosmetics UI into <paramref name="ui"/>.</summary>
         /// <remarks>Pre: ui != null. Post: UI populated. Side effects: may commit save and update preview.</remarks>
         internal void DrawEquipmentTab(AdventurePanel ui, Action onEquipmentChanged,
-            FieldLoadoutUiContext context = null) =>
-            _game.DrawEquipmentInMenu(ui, onEquipmentChanged, context);
+            FieldLoadoutUiContext context = null, Action<LobbySave> syncBagIntoCandidate = null) =>
+            _game.DrawEquipmentInMenu(ui, onEquipmentChanged, context, syncBagIntoCandidate);
     }
 }

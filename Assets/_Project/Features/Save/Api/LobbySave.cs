@@ -109,6 +109,9 @@ namespace Cosmimera.Save
     /// fast travel at Settlement #2), <c>map_pins</c>, <c>next_map_pin_id</c>, and <c>tracked_map_pin_id</c>
     /// (persistent custom pins for the M-key spherical world map, up to <see cref="MaxMapPins"/> per planet);
     /// formats 1–30 load with visited settlements derived from <c>defeated_gatekeepers</c> and empty pins.
+    /// Version 32 (crafting.md, GD-05 / beginner-quest.md, GD-08): root <c>pending_enchant_offer</c> (persists an unresolved
+    /// 3-choice enchant offer across UI close/reload without losing the consumed medium or allowing rerolls); formats 1–31
+    /// load with no pending offer and remap legacy Cradle checkpoint <c>beginner_quest_phase</c> 3→4 / 4→5.
     /// Pre: main thread. Side effects: instance methods mutate this object only; Load/Write do file I/O.
     /// Post: maintains type invariants across operations as documented per member.
     /// </remarks>
@@ -116,7 +119,7 @@ namespace Cosmimera.Save
     {
         /// <summary>Current save format version.</summary>
         /// <remarks>Pre: none. Post: constant. Side effects: none.</remarks>
-        public const int FormatVersion = 31;
+        public const int FormatVersion = 32;
 
         /// <summary>Maximum number of custom world-map pins persisted per planet.</summary>
         /// <remarks>Pre: none. Post: constant 12. Side effects: none.</remarks>
@@ -329,8 +332,29 @@ namespace Cosmimera.Save
         private readonly List<RoamingMythicSaveEntry> _roamingMythics = new List<RoamingMythicSaveEntry>();
         private readonly HashSet<string> _completedSideQuests = new HashSet<string>(StringComparer.Ordinal);
         private readonly CreatureBoxDirectory _creatureBox = new CreatureBoxDirectory();
+        private EnchantOffer? _pendingEnchantOffer;
         private int _nextHomesteadId = 1;
         private readonly List<HomesteadPlanet> _homesteads = new List<HomesteadPlanet>();
+
+        /// <summary>Persistent unresolved 3-choice enchant offer whose medium was already consumed (v32+, GD-05).</summary>
+        /// <remarks>Pre: none. Post: null when no offer is pending. Side effects: none.</remarks>
+        public EnchantOffer? PendingEnchantOffer => _pendingEnchantOffer;
+
+        /// <summary>Stores a pending 3-choice enchant offer on this save (v32+, GD-05).</summary>
+        /// <remarks>Pre: offer.Candidates != null &amp;&amp; offer.Candidates.Count == CraftingExpansionRules.EnchantChoiceCount. Post: PendingEnchantOffer equals offer. Side effects: mutates this save.</remarks>
+        public void SetPendingEnchantOffer(EnchantOffer offer)
+        {
+            Contract.Requires(offer.Candidates != null && offer.Candidates.Count == CraftingExpansionRules.EnchantChoiceCount,
+                "offer must have EnchantChoiceCount candidates");
+            _pendingEnchantOffer = offer;
+        }
+
+        /// <summary>Clears any pending 3-choice enchant offer (v32+, GD-05).</summary>
+        /// <remarks>Pre: none. Post: PendingEnchantOffer == null. Side effects: mutates this save.</remarks>
+        public void ClearPendingEnchantOffer()
+        {
+            _pendingEnchantOffer = null;
+        }
 
         /// <summary>OS-style folder directory organizing owned creatures (v26+).</summary>
         /// <remarks>Pre: main thread. Post: same instance for this save's lifetime. Side effects: mutating it changes this save.</remarks>
@@ -2063,6 +2087,7 @@ namespace Cosmimera.Save
             }
             c._nextMapPinId = _nextMapPinId;
             c._trackedMapPinId = _trackedMapPinId;
+            c._pendingEnchantOffer = _pendingEnchantOffer;
             for (int i = 0; i < _mapPins.Count; i++)
             {
                 c._mapPins.Add(_mapPins[i]);
@@ -2500,6 +2525,26 @@ namespace Cosmimera.Save
             }
             dto.next_map_pin_id = _nextMapPinId;
             dto.tracked_map_pin_id = _trackedMapPinId;
+            if (_pendingEnchantOffer.HasValue)
+            {
+                EnchantOffer offer = _pendingEnchantOffer.Value;
+                var candDtos = new EnchantCandidateDto[offer.Candidates.Count];
+                for (int i = 0; i < offer.Candidates.Count; i++)
+                {
+                    candDtos[i] = ToEnchantCandidateDto(offer.Candidates[i]);
+                }
+                dto.pending_enchant_offer = new PendingEnchantOfferDto
+                {
+                    present = true,
+                    owner = offer.Owner,
+                    equipment_slot = offer.EquipmentSlot,
+                    enchant_slot_index = offer.EnchantSlotIndex,
+                    item_id = offer.ItemId ?? string.Empty,
+                    has_existing = offer.HasExisting,
+                    existing = offer.HasExisting ? ToEnchantCandidateDto(offer.Existing) : null,
+                    candidates = candDtos,
+                };
+            }
             dto.map_pins = new MapPinDto[_mapPins.Count];
             for (int i = 0; i < _mapPins.Count; i++)
             {
@@ -3270,6 +3315,38 @@ namespace Cosmimera.Save
                 }
             }
 
+            if (dto.version >= 32 && dto.pending_enchant_offer != null && dto.pending_enchant_offer.present)
+            {
+                PendingEnchantOfferDto po = dto.pending_enchant_offer;
+                Check(po.owner >= 0 && EquipmentSlots.IsValid(po.equipment_slot) &&
+                      po.enchant_slot_index >= 0 && po.enchant_slot_index < CraftingExpansionRules.MaxEnchantSlots &&
+                      po.candidates != null && po.candidates.Length == CraftingExpansionRules.EnchantChoiceCount,
+                    "invalid pending_enchant_offer");
+                string itemId = string.IsNullOrEmpty(po.item_id) ? null : po.item_id;
+                Check(itemId == null || CraftInventory.ValidId(itemId), "invalid pending_enchant_offer item_id");
+                var candidates = new EnchantCandidate[po.candidates.Length];
+                for (int i = 0; i < po.candidates.Length; i++)
+                {
+                    candidates[i] = FromEnchantCandidateDto(po.candidates[i]);
+                }
+                EnchantCandidate existing = po.has_existing ? FromEnchantCandidateDto(po.existing) : default;
+                save._pendingEnchantOffer = new EnchantOffer(po.owner, po.equipment_slot, po.enchant_slot_index,
+                    candidates, po.has_existing, existing, itemId);
+            }
+
+            // GD-08: Pre-v32 Cradle checkpoints used BeginnerFieldStep without GrassUpdraft (3 -> ReachBossLair, 4 -> Complete).
+            if (dto.version < 32 && save.ActiveCheckpoint != null &&
+                save.ActiveCheckpoint.WorldKind == SaveWorldKind.CradlePlanet &&
+                (save.ActiveCheckpoint.BeginnerQuestPhase == 3 || save.ActiveCheckpoint.BeginnerQuestPhase == 4))
+            {
+                RunCheckpointSave oldCp = save.ActiveCheckpoint;
+                save.SetCheckpoint(new RunCheckpointSave(
+                    oldCp.WorldKind, oldCp.CheckpointKind, oldCp.PlanetSeed, oldCp.PlanetTypeId,
+                    oldCp.PlanetSize, oldCp.BossStage, oldCp.PlayerDirX, oldCp.PlayerDirY, oldCp.PlayerDirZ,
+                    oldCp.BeginnerQuestPhase + 1, oldCp.DiscoveredSettlements,
+                    oldCp.SurfaceBossDefeated, oldCp.DungeonBossDefeated));
+            }
+
             foreach (OwnedCreature creature in save.Owned) save.Codex.Record(CodexEvent.Capture, creature.SpeciesId);
             return save;
         }
@@ -3432,6 +3509,53 @@ namespace Cosmimera.Save
             return true;
         }
 
+        private static EnchantCandidateDto ToEnchantCandidateDto(EnchantCandidate candidate)
+        {
+            CreatureAffixEffect[] raw = candidate.ToAffixEffects();
+            var effDtos = new CreatureAffixEffectDto[raw.Length];
+            for (int k = 0; k < raw.Length; k++)
+            {
+                effDtos[k] = new CreatureAffixEffectDto
+                {
+                    type = (int)raw[k].Type,
+                    any_element = raw[k].AnyElement,
+                    element = (int)raw[k].Element,
+                    delta = raw[k].Delta,
+                };
+            }
+            return new EnchantCandidateDto
+            {
+                floor_element = candidate.FloorElement.HasValue ? (int)candidate.FloorElement.Value + 1 : 0,
+                effects = effDtos,
+            };
+        }
+
+        private static EnchantCandidate FromEnchantCandidateDto(EnchantCandidateDto ed)
+        {
+            Check(ed != null, "null enchant candidate");
+            Element? floor = null;
+            if (ed.floor_element != 0)
+            {
+                int rawEl = ed.floor_element - 1;
+                Check(Enum.IsDefined(typeof(Element), rawEl), "invalid pending enchant floor element");
+                floor = (Element)rawEl;
+            }
+            int count = ed.effects == null ? 0 : ed.effects.Length;
+            var rawEffects = new CreatureAffixEffect[count];
+            for (int k = 0; k < count; k++)
+            {
+                CreatureAffixEffectDto ce = ed.effects[k];
+                Check(ce != null && Enum.IsDefined(typeof(EffectType), ce.type) && Enum.IsDefined(typeof(Element), ce.element),
+                    "pending enchant effect has undefined enum");
+                var et = (EffectType)ce.type;
+                var el = (Element)ce.element;
+                Check(CreatureAffixEffect.IsValid(et, ce.any_element, el, ce.delta),
+                    "pending enchant effect out of range");
+                rawEffects[k] = new CreatureAffixEffect(et, ce.any_element, el, ce.delta);
+            }
+            return EnchantCandidate.FromAffixEffects(rawEffects, floor);
+        }
+
         private static EquipmentDto ToEquipmentDto(EquippedItem item)
         {
             EquippedEnchantDto[] enchantDtos = Array.Empty<EquippedEnchantDto>();
@@ -3589,6 +3713,25 @@ namespace Cosmimera.Save
             public int next_map_pin_id;
             public int tracked_map_pin_id;
             public MapPinDto[] map_pins;
+            public PendingEnchantOfferDto pending_enchant_offer;
+        }
+
+        [Serializable] private sealed class PendingEnchantOfferDto
+        {
+            public bool present;
+            public int owner;
+            public string equipment_slot;
+            public int enchant_slot_index;
+            public string item_id;
+            public bool has_existing;
+            public EnchantCandidateDto existing;
+            public EnchantCandidateDto[] candidates;
+        }
+
+        [Serializable] private sealed class EnchantCandidateDto
+        {
+            public int floor_element;
+            public CreatureAffixEffectDto[] effects;
         }
 
         [Serializable] private sealed class MapPinDto

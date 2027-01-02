@@ -128,5 +128,19 @@ namespace Cosmimera.Food.Tests
                     out ConsumeOutcome freshOut, CookingQuality.Normal, freshlyCookedInField: true));
             Assert.AreEqual(packedOut.PlayerHpRestored + 100, freshOut.PlayerHpRestored);
         }
+
+        [Test]
+        public void Invalid_cooking_quality_throws_without_consuming_food()
+        {
+            var inv = new FoodInventory();
+            inv.AddFood("food_charred_boar_skewer", 1);
+            var player = new PlayerVitals(new PlayerVitalsConfig(1000, 600, 400, 800));
+            player.ApplyDamage(200, 100);
+
+            Assert.Throws<Cosmimera.Core.Contracts.ContractException>(() =>
+                FoodConsumptionRules.TryEatFood("food_charred_boar_skewer", _catalog, inv, player, null, null, 200,
+                    out _, (CookingQuality)99));
+            Assert.AreEqual(1, inv.CountFood("food_charred_boar_skewer"));
+        }
     }
 }

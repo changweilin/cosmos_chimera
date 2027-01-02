@@ -115,10 +115,75 @@ namespace Cosmimera.Bootstrap.Demo
                 foreach (InputAction action in map.actions)
                 {
                     if (!action.enabled) continue;
-                    foreach (InputControl binding in action.controls)
-                        for (InputControl parent = control; parent != null; parent = parent.parent)
-                            if (parent == binding) return true;
+                    var bindings = action.bindings;
+                    int compositeStart = -1;
+                    string compositeType = null;
+                    for (int i = 0; i < bindings.Count; i++)
+                    {
+                        InputBinding binding = bindings[i];
+                        if (binding.isComposite)
+                        {
+                            compositeStart = i;
+                            compositeType = binding.path;
+                            continue;
+                        }
+
+                        if (!binding.isPartOfComposite)
+                        {
+                            compositeStart = -1;
+                            compositeType = null;
+                        }
+
+                        if (!MatchesBindingControl(binding, control)) continue;
+
+                        if (binding.isPartOfComposite &&
+                            string.Equals(compositeType, "OneModifier", StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(binding.name, "binding", StringComparison.OrdinalIgnoreCase))
+                        {
+                            if (!IsCompositeModifierPressed(bindings, compositeStart, control.device))
+                            {
+                                continue;
+                            }
+                        }
+
+                        return true;
+                    }
                 }
+            }
+            return false;
+        }
+
+        private static bool MatchesBindingControl(InputBinding binding, InputControl control)
+        {
+            string path = binding.effectivePath;
+            if (string.IsNullOrEmpty(path)) return false;
+            for (InputControl parent = control; parent != null && !(parent is InputDevice); parent = parent.parent)
+            {
+                if (InputControlPath.Matches(path, parent)) return true;
+            }
+            return false;
+        }
+
+        private static bool IsCompositeModifierPressed(
+            UnityEngine.InputSystem.Utilities.ReadOnlyArray<InputBinding> bindings,
+            int compositeStart,
+            InputDevice device)
+        {
+            if (compositeStart < 0 || device == null) return false;
+            for (int i = compositeStart + 1; i < bindings.Count && bindings[i].isPartOfComposite; i++)
+            {
+                if (!string.Equals(bindings[i].name, "modifier", StringComparison.OrdinalIgnoreCase)) continue;
+                string modPath = bindings[i].effectivePath;
+                if (string.IsNullOrEmpty(modPath)) return false;
+                var controls = device.allControls;
+                for (int c = 0; c < controls.Count; c++)
+                {
+                    if (InputControlPath.Matches(modPath, controls[c]) && controls[c].IsPressed())
+                    {
+                        return true;
+                    }
+                }
+                return false;
             }
             return false;
         }

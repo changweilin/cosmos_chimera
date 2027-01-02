@@ -44,6 +44,29 @@ namespace Cosmimera.Lobby.Tests
             float3 rotated = WorldMapProjection.RotateViewDirection(new float3(0f, 0.99f, 0.14f), 0.5f, 5f);
             Assert.That(math.abs(math.length(rotated) - 1f), Is.LessThan(1e-5f));
             Assert.That(math.abs(rotated.y), Is.LessThan(0.9999f));
+
+            // GD-06: verify left-handed PlanetFrame-aligned East (facing North at +Z has East = -X)
+            // and continuous orientation across 87..89 degrees (no pole snap inside legal pitch range).
+            WorldMapProjection.BuildViewBasis(new float3(0f, 0f, 1f), out float3 eqEast, out float3 eqNorth);
+            Assert.That(math.dot(math.cross(eqNorth, eqEast), new float3(0f, 0f, 1f)), Is.GreaterThan(0.9999f));
+            Assert.That(eqEast.x, Is.LessThan(-0.999f));
+            Assert.That(eqNorth.y, Is.GreaterThan(0.999f));
+
+            float prevDot = 1f;
+            float3 prevEast = default;
+            for (int deg = 87; deg <= 89; deg++)
+            {
+                float rad = math.radians(deg);
+                float3 v = new float3(0f, math.sin(rad), math.cos(rad));
+                WorldMapProjection.BuildViewBasis(v, out float3 e, out float3 n);
+                Assert.That(math.dot(math.cross(n, e), v), Is.GreaterThan(0.9999f));
+                if (deg > 87)
+                {
+                    prevDot = math.dot(e, prevEast);
+                    Assert.That(prevDot, Is.GreaterThan(0.999f), $"East snapped at {deg} deg");
+                }
+                prevEast = e;
+            }
         }
 
         [Test]

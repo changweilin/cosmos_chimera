@@ -26,6 +26,7 @@ namespace Cosmimera.Combat
         private bool _playerBlockHeld;
         private bool _playerIsBlocking;
         private long _playerBlockPressedAtMs = long.MinValue / 2;
+        private long _playerParryReadyAtMs = long.MinValue / 2;
         private long _playerLastBlockingMs = long.MinValue / 2;
         private long _playerStanceGaugeMilli;
         private long _playerGuardBrokenUntilMs;
@@ -312,7 +313,15 @@ namespace Cosmimera.Combat
             CombatTime.Require(nowMs, 0);
             if (!_playerBlockHeld && held)
             {
-                _playerBlockPressedAtMs = nowMs;
+                if (nowMs >= _playerParryReadyAtMs)
+                {
+                    _playerBlockPressedAtMs = nowMs;
+                    _playerParryReadyAtMs = nowMs + _balance.Block.PerfectCooldownMs;
+                }
+                else
+                {
+                    _playerBlockPressedAtMs = long.MinValue / 2;
+                }
             }
 
             _playerBlockHeld = held;
@@ -1123,6 +1132,7 @@ namespace Cosmimera.Combat
             {
                 if (perfectBlock)
                 {
+                    _playerParryReadyAtMs = nowMs;
                     _events.Add(new EncounterEvent(EncounterEventKind.PerfectBlock, casterId, PlayerCharacterId, slot, 0));
                     PlayerOverloadGauge.Add(_balance.OverloadGauge.GainOnPerfectBlock);
                 }
@@ -1288,7 +1298,14 @@ namespace Cosmimera.Combat
                 }
             }
 
-            int baseHp = master.IsBoss ? master.BaseBossMaxHp : 0;
+            int baseHp = 0;
+            if (master.IsBoss)
+            {
+                int hpPermille = _balance.Coop.BossHpPermille(CoopPlayerCount);
+                baseHp = hpPermille == DerivedStats.Permille
+                    ? master.BaseBossMaxHp
+                    : Math.Max(1, (int)(((long)master.BaseBossMaxHp * hpPermille + 500L) / DerivedStats.Permille));
+            }
             if (baseHp == 0 && _masterHpScratch.Count == 0)
             {
                 return;

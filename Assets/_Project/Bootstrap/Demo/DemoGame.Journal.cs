@@ -55,7 +55,6 @@ namespace Cosmimera.Bootstrap.Demo
             _systemSettingsPanel?.Dispose();
             _paperdollPreview?.Dispose();
             _paperdollPreview = null;
-            _pendingEnchantOffer = null;
             _journal?.Dispose();
             _journal = null;
             if (_screen == Screen.Results)

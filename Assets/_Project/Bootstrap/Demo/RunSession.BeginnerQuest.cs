@@ -204,7 +204,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void FrameBeginnerVista(CinemachineBrain brain)
         {
-            if (!isActiveAndEnabled || brain.OutputCamera != _rig.Camera)
+            if (!isActiveAndEnabled || _ended || _rig == null || brain.OutputCamera != _rig.Camera)
                 return;
 
             float seconds = Time.time - _vistaStartTime;
@@ -439,6 +439,7 @@ namespace Cosmimera.Bootstrap.Demo
 
         private void RecoverBeginnerWipeout()
         {
+            EndBeginnerVista();
             if (_bqBossTrainerId >= 0)
             {
                 _encounter.CancelTrainerBattle(_bqBossTrainerId, _nowMs);
