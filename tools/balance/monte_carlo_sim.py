@@ -110,7 +110,91 @@ SUNDER_MOVE_TRIGGER_MM = 2000
 
 TICK_MS = 100
 MAX_BATTLE_MS = 120_000
+MAX_BOSS_BATTLE_MS = 300_000
 BALANCE_TARGET_MAX_GAP_PERCENT = 10.0
+
+DEFAULT_TTK_TARGETS_S: dict[str, int] = {
+    "wild_min": 8,
+    "wild_max": 15,
+    "elite_min": 25,
+    "elite_max": 40,
+    "boss_min": 90,
+    "boss_max": 180,
+}
+
+
+@dataclass(frozen=True)
+class GearProfile:
+    """Simplified player/creature loadout bonus mirroring docs/design/crafting.md.
+
+    Pre: multipliers >= 1; bonuses >= 0; weapon_range in (None, "melee", "ranged");
+         weapon_polarity in (None, "yin", "yang").
+    Post: immutable gear snapshot applied during BattleEngine.spawn_combatant.
+    Side effects: none.
+    """
+
+    name: str = "none"
+    hp_bonus: int = 0
+    speed_bonus: int = 0
+    yin_atk_bonus: int = 0
+    yang_atk_bonus: int = 0
+    yin_def_bonus: int = 0
+    yang_def_bonus: int = 0
+    weapon_power_permille: int = PERMILLE
+    weapon_speed_permille: int = PERMILLE
+    primary_mastery_bonus: int = 0
+    all_resist_bonus: int = 0
+    weapon_range: str | None = None
+    weapon_polarity: str | None = None
+
+
+GEAR_NONE = GearProfile(name="none")
+
+GEAR_MID_2STAR = GearProfile(
+    name="mid_2star",
+    hp_bonus=100,
+    speed_bonus=40,
+    yin_atk_bonus=40,
+    yang_atk_bonus=40,
+    yin_def_bonus=100,
+    yang_def_bonus=100,
+    weapon_power_permille=1000,
+    weapon_speed_permille=1000,
+    primary_mastery_bonus=12,
+    all_resist_bonus=8,
+    weapon_range=None,  # resolved per creature when spawning
+    weapon_polarity=None,  # 2-star weapons are Balanced
+)
+
+GEAR_LATE_3STAR = GearProfile(
+    name="late_3star",
+    hp_bonus=150,
+    speed_bonus=60,
+    yin_atk_bonus=60,
+    yang_atk_bonus=60,
+    yin_def_bonus=150,
+    yang_def_bonus=150,
+    weapon_power_permille=1150,
+    weapon_speed_permille=1050,
+    primary_mastery_bonus=24,
+    all_resist_bonus=16,
+    weapon_range=None,  # resolved per creature when spawning
+    weapon_polarity=None,  # resolved per creature when spawning
+)
+
+
+def resolve_gear_for_spec(gear: GearProfile, spec: CreatureSpec) -> GearProfile:
+    """Resolve adaptive weapon range/polarity for a preset gear tier."""
+    if gear.name == "none":
+        return gear
+    if gear.weapon_range is None:
+        inferred_range = "melee" if spec.ai_style in ("charge", "flank", "close_in") else "ranged"
+    else:
+        inferred_range = gear.weapon_range
+    inferred_polarity = gear.weapon_polarity
+    if gear.name == "late_3star" and inferred_polarity is None:
+        inferred_polarity = "yang" if spec.stats["yang_atk"] >= spec.stats["yin_atk"] else "yin"
+    return replace(gear, weapon_range=inferred_range, weapon_polarity=inferred_polarity)
 
 
 def damage_compute(
@@ -122,7 +206,10 @@ def damage_compute(
     level_diff: int = 0,
     attacker_level_ppm: int = PPM_ONE,
 ) -> int:
-    """Compute exact integer fixed-point damage mirroring DamageModel.cs.
+    """Compute exact integer fixed-point damage mirroring DamageModel.cs (GD-01).
+
+    Level scaling flows exclusively through `attacker_level_ppm` paired with LevelCurve HP;
+    `level_diff` is retained for signature compatibility and no longer double-scales delta.
 
     Pre: 0 <= power <= MAX_POWER; 0 <= mastery_percent <= MAX_MASTERY_PERCENT;
          attack >= 0; defence >= 0; 1 <= attacker_level_ppm <= PPM_ONE.
@@ -141,7 +228,7 @@ def damage_compute(
         return 0
 
     resist = max(-RESIST_CLAMP, min(RESIST_CLAMP, resist_percent))
-    delta = attack - defence + mastery_percent - resist + level_diff * 2
+    delta = attack - defence + mastery_percent - resist
     # C# integer floor division for negative numbers:
     k = delta // 50
     r = delta - k * 50
@@ -976,6 +1063,11 @@ class Combatant:
     loadout: list[MoveSpec]
     trait: dict[str, Any] | None
     combat_balance: dict[str, Any] = field(default_factory=dict)
+    gear: GearProfile = field(default_factory=lambda: GEAR_NONE)
+    is_boss: bool = False
+    windup_permille: int = PERMILLE
+    enrage_stages: tuple[dict[str, int], ...] = ()
+    max_enrage_stage_reached: int = 0
     ailments: AilmentState = field(default_factory=AilmentState)
     cd_ready_ms: list[int] = field(default_factory=list)
     casting_idx: int | None = None
@@ -987,6 +1079,15 @@ class Combatant:
     def __post_init__(self) -> None:
         if not self.cd_ready_ms:
             self.cd_ready_ms = [0 for _ in self.loadout]
+
+    def current_enrage_stage(self) -> int:
+        stage = 0
+        for idx, entry in enumerate(self.enrage_stages, start=1):
+            if self.hp * 100 < int(entry["hp_below_percent"]) * self.max_hp:
+                stage = idx
+        if stage > self.max_enrage_stage_reached:
+            self.max_enrage_stage_reached = stage
+        return stage
 
     def active_modifiers(self, now_ms: int) -> dict[str, Any]:
         """Aggregate active ailment, temporary buff/debuff, and passive trait modifiers."""
@@ -1051,6 +1152,14 @@ class Combatant:
         if turb_res_pen > 0 and self.ailments.is_active("turbulent", now_ms):
             mods["all_resist"] -= turb_res_pen
 
+        # BOSS enrage stages (combat.md#BOSS-階段)
+        if self.enrage_stages:
+            stage = self.current_enrage_stage()
+            if stage > 0:
+                entry = self.enrage_stages[stage - 1]
+                mods["move_speed_percent"] += int(entry.get("move_speed_percent", 0))
+                mods["cd_percent"] -= int(entry.get("cd_reduction_percent", 0))
+
         return mods
 
     @staticmethod
@@ -1088,10 +1197,12 @@ class Combatant:
             mods["ailment_resist_delta"] += int(params.get("delta", 0))
 
     def effective_resist(self, element: str, mods: dict[str, Any]) -> int:
-        return max(-RESIST_CLAMP, min(RESIST_CLAMP, self.spec.resist[element] + mods["all_resist"] + mods["resist"][element]))
+        base = self.spec.resist[element] + self.gear.all_resist_bonus
+        return max(-RESIST_CLAMP, min(RESIST_CLAMP, base + mods["all_resist"] + mods["resist"][element]))
 
     def effective_mastery(self, element: str, mods: dict[str, Any]) -> int:
-        return max(0, min(MAX_MASTERY_PERCENT, self.spec.mastery[element] + mods["mastery"][element]))
+        gear_bonus = self.gear.primary_mastery_bonus if element == self.spec.primary_element else 0
+        return max(0, min(MAX_MASTERY_PERCENT, self.spec.mastery[element] + gear_bonus + mods["mastery"][element]))
 
 
 class BattleEngine:
@@ -1108,15 +1219,34 @@ class BattleEngine:
         self.progression = LevelProgression(self.balance_path)
         self.catalog = catalog if catalog is not None else load_catalog()
         self.hp_per_point = int(self.balance["hp"]["per_point"])
+        self.shared_base_stat = int(self.balance.get("shared_base_stat", NEUTRAL_STAT))
+        self.graze_damage_permille = int(self.balance.get("hit", {}).get("graze_damage_permille", 0))
         self.crit_base_rate = int(self.balance["crit"]["base_rate_permille"])
         self.crit_base_dmg = int(self.balance["crit"]["base_damage_percent"])
         self.hit_floor = int(self.balance["hit"]["floor_permille"])
         self.cd_floor_ms = int(self.balance["cd"]["floor_ms"])
+        equip_cfg = self.balance.get("equipment", {})
+        self.range_synergy_percent = int(equip_cfg.get("range_synergy_damage_percent", 10))
+        self.polarity_synergy_percent = int(equip_cfg.get("polarity_synergy_damage_percent", 8))
+        boss_cfg = self.balance.get("boss", {})
+        self.boss_windup_permille = int(boss_cfg.get("windup_permille", 1500))
+        self.boss_enrage_stages: tuple[dict[str, int], ...] = tuple(
+            {
+                "hp_below_percent": int(e["hp_below_percent"]),
+                "move_speed_percent": int(e["move_speed_percent"]),
+                "cd_reduction_percent": int(e["cd_reduction_percent"]),
+            }
+            for e in boss_cfg.get("enrage", ())
+        )
         self.combat_balance: dict[str, Any] = dict(self.balance.get("combat_balance", {}))
         self.hp_base_flat: int = int(self.combat_balance.get("hp_base_flat", 0))
         self.element_damage_permille: dict[str, int] = {
             e: int(self.combat_balance.get("element_damage_permille", {}).get(e, PERMILLE))
             for e in ELEMENTS
+        }
+        raw_ttk = self.combat_balance.get("ttk_targets_s", {})
+        self.ttk_targets_s: dict[str, int] = {
+            k: int(raw_ttk.get(k, v)) for k, v in DEFAULT_TTK_TARGETS_S.items()
         }
         self._loadout_cache: dict[str, list[MoveSpec]] = {}
 
@@ -1125,46 +1255,82 @@ class BattleEngine:
             self._loadout_cache[spec.id] = build_loadout(spec, self.catalog.moves)
         return self._loadout_cache[spec.id]
 
-    def spawn_combatant(self, spec: CreatureSpec, level: int) -> Combatant:
+    def spawn_combatant(
+        self,
+        spec: CreatureSpec,
+        level: int,
+        *,
+        gear: GearProfile | None = None,
+        is_boss: bool = False,
+        hp_multiplier: int = 1,
+        windup_permille: int = PERMILLE,
+        enrage_stages: tuple[dict[str, int], ...] = (),
+    ) -> Combatant:
+        resolved_gear = resolve_gear_for_spec(gear if gear is not None else GEAR_NONE, spec)
         level_ppm = self.progression.level_scale_ppm(level)
-        hp_pts = self.progression.scaled_hp(spec.stats["hp"], level)
+        hp_pts = self.progression.scaled_hp(spec.stats["hp"] + resolved_gear.hp_bonus, level)
         hp_flat_bonus = (self.hp_base_flat * level_ppm + PPM_ONE // 2) // PPM_ONE if self.hp_base_flat > 0 else 0
-        max_hp = max(1, hp_pts * self.hp_per_point + hp_flat_bonus)
+        max_hp = max(1, (hp_pts * self.hp_per_point + hp_flat_bonus) * max(1, hp_multiplier))
         return Combatant(
             spec=spec,
             level=level,
             max_hp=max_hp,
             hp=max_hp,
-            speed=self.progression.scaled_stat(spec.stats["speed"], level),
-            yin_atk=self.progression.scaled_stat(spec.stats["yin_atk"], level),
-            yang_atk=self.progression.scaled_stat(spec.stats["yang_atk"], level),
-            yin_def=self.progression.scaled_stat(spec.stats["yin_def"], level),
-            yang_def=self.progression.scaled_stat(spec.stats["yang_def"], level),
+            speed=self.progression.scaled_stat(spec.stats["speed"] + resolved_gear.speed_bonus, level),
+            # Mirror CreatureStats.AtLevel (D0-S1 / GD-01): atk/def stay unscaled by level.
+            yin_atk=spec.stats["yin_atk"] + resolved_gear.yin_atk_bonus,
+            yang_atk=spec.stats["yang_atk"] + resolved_gear.yang_atk_bonus,
+            yin_def=spec.stats["yin_def"] + resolved_gear.yin_def_bonus,
+            yang_def=spec.stats["yang_def"] + resolved_gear.yang_def_bonus,
             level_ppm=level_ppm,
             loadout=self.get_loadout(spec),
             trait=self.catalog.traits.get(spec.trait_id),
             combat_balance=self.combat_balance,
-            ailments=AilmentState(is_boss=False, combat_balance=self.combat_balance),
+            gear=resolved_gear,
+            is_boss=is_boss,
+            windup_permille=windup_permille,
+            enrage_stages=enrage_stages,
+            ailments=AilmentState(is_boss=is_boss, combat_balance=self.combat_balance),
         )
 
-    def _effective_move_power(self, move: MoveSpec) -> int:
+    def _effective_move_power(self, move: MoveSpec, gear: GearProfile | None = None) -> int:
         if move.power <= 0:
             return 0
+        power = move.power
+        if gear is not None:
+            if gear.weapon_power_permille != PERMILLE:
+                power = max(1, min(MAX_POWER, (power * gear.weapon_power_permille + PERMILLE // 2) // PERMILLE))
+            synergy_pct = 0
+            move_range = "melee" if move.range_class == "melee" else "ranged"
+            if gear.weapon_range is not None and gear.weapon_range == move_range:
+                synergy_pct += self.range_synergy_percent
+            if gear.weapon_polarity is not None and move.polarity is not None and gear.weapon_polarity == move.polarity:
+                synergy_pct += self.polarity_synergy_percent
+            if synergy_pct > 0:
+                power = max(1, min(MAX_POWER, (power * (100 + synergy_pct) + 50) // 100))
         mult = self.element_damage_permille.get(move.element, PERMILLE)
         if mult == PERMILLE:
-            return move.power
-        return max(1, min(MAX_POWER, (move.power * mult + PERMILLE // 2) // PERMILLE))
+            return power
+        return max(1, min(MAX_POWER, (power * mult + PERMILLE // 2) // PERMILLE))
 
-    def _effective_cd_ms(self, base_cd_ms: int, speed: int, cd_mod_percent: int) -> int:
+    def _effective_windup_ms(self, move: MoveSpec, windup_permille: int) -> int:
+        if move.windup_ms <= 0 or windup_permille == PERMILLE:
+            return move.windup_ms
+        return _ceil_div(move.windup_ms * windup_permille, PERMILLE)
+
+    def _effective_cd_ms(self, base_cd_ms: int, speed: int, cd_mod_percent: int, weapon_speed_permille: int = PERMILLE) -> int:
         d = self.derived.derive(0, 100, speed, speed, cooldown_ms=base_cd_ms)
         eff = d["effective_cd_ms"]
+        if weapon_speed_permille != PERMILLE and weapon_speed_permille > 0:
+            eff = _ceil_div(eff * PERMILLE, weapon_speed_permille)
         if cd_mod_percent != 0:
             mult = max(10, min(300, 100 + cd_mod_percent))
             eff = _ceil_div(eff * mult, 100)
         return max(self.cd_floor_ms, eff)
 
     def _hit_chance_permille(self, move_acc: int, atk_acc_delta: int, def_speed: int, def_eva_pct: int) -> int:
-        d = self.derived.derive(0, 100, def_speed, def_speed, accuracy_percent=100)
+        # Mirror Cast.cs (D0-S1): base evasion derives from shared_base_stat, not defender speed.
+        d = self.derived.derive(0, 100, self.shared_base_stat, self.shared_base_stat, accuracy_percent=100)
         evasion_p = d["evasion_permille"]
         if def_eva_pct != 0:
             evasion_p = max(0, min(900, evasion_p * max(10, min(300, 100 + def_eva_pct)) // 100))
@@ -1187,7 +1353,7 @@ class BattleEngine:
                 defn = target.yang_def if m.polarity == "yang" else target.yin_def
                 mast = actor.effective_mastery(m.element, actor_mods)
                 res = target.effective_resist(m.element, target_mods)
-                eff_power = self._effective_move_power(m)
+                eff_power = self._effective_move_power(m, actor.gear)
                 expected_dmg = damage_compute(eff_power, mast, res, atk, defn, actor.level - target.level, actor.level_ppm)
                 score += expected_dmg * (m.accuracy / 100.0)
             if isinstance(m.effect, dict):
@@ -1276,7 +1442,7 @@ class BattleEngine:
             actor.hp = min(actor.max_hp, actor.hp + heal)
             return
 
-        # Hit check
+        # Hit check (GD-02: failed evasion roll becomes non-crit Graze when graze_damage_permille > 0)
         hit_p = self._hit_chance_permille(
             move.accuracy,
             actor_mods["accuracy_delta"],
@@ -1284,7 +1450,20 @@ class BattleEngine:
             target_mods["evasion_percent"],
         )
         if rng.randrange(PERMILLE) >= hit_p:
-            stats["misses"][side] += 1
+            if self.graze_damage_permille > 0 and move.power > 0:
+                g_atk = max(0, (actor.yang_atk if move.polarity == "yang" else actor.yin_atk) + actor_mods["attack_delta"])
+                g_def = target.yang_def if move.polarity == "yang" else target.yin_def
+                g_mast = actor.effective_mastery(move.element, actor_mods)
+                g_res = target.effective_resist(move.element, target_mods)
+                g_power = self._effective_move_power(move, actor.gear)
+                full_dmg = damage_compute(g_power, g_mast, g_res, g_atk, g_def, 0, actor.level_ppm)
+                graze_dmg = max(1, (full_dmg * self.graze_damage_permille + PERMILLE // 2) // PERMILLE)
+                target.hp = max(0, target.hp - graze_dmg)
+                stats["damage_dealt"][side] += graze_dmg
+                stats.setdefault("grazes", [0, 0])[side] += 1
+                self._check_hp_cross_below_trait(target, prev_target_hp, now_ms)
+            else:
+                stats["misses"][side] += 1
             return
 
         stats["hits"][side] += 1
@@ -1294,7 +1473,7 @@ class BattleEngine:
         res = target.effective_resist(move.element, target_mods)
 
         if move.power > 0:
-            eff_power = self._effective_move_power(move)
+            eff_power = self._effective_move_power(move, actor.gear)
             dmg = damage_compute(eff_power, mast, res, atk_stat, def_stat, actor.level - target.level, actor.level_ppm)
             crit_rate = max(0, min(PERMILLE, self.crit_base_rate + actor_mods["crit_rate_delta"] * 10))
             if rng.randrange(PERMILLE) < crit_rate:
@@ -1394,6 +1573,7 @@ class BattleEngine:
             "dot_damage": [Counter(), Counter()],
             "hits": [0, 0],
             "misses": [0, 0],
+            "grazes": [0, 0],
             "crits": [0, 0],
             "ailments_triggered": [Counter(), Counter()],
             "reactions": Counter(),
@@ -1465,16 +1645,19 @@ class BattleEngine:
                     if chosen is not None:
                         m = actor.loadout[chosen]
                         amods = actor.active_modifiers(now_ms)
-                        cd_ms = self._effective_cd_ms(m.cooldown_ms, actor.speed, amods["cd_percent"])
-                        actor.cd_ready_ms[chosen] = now_ms + m.windup_ms + cd_ms
-                        if m.windup_ms <= TICK_MS:
+                        cd_ms = self._effective_cd_ms(
+                            m.cooldown_ms, actor.speed, amods["cd_percent"], actor.gear.weapon_speed_permille
+                        )
+                        windup_ms = self._effective_windup_ms(m, actor.windup_permille)
+                        actor.cd_ready_ms[chosen] = now_ms + windup_ms + cd_ms
+                        if windup_ms <= TICK_MS:
                             self._resolve_cast(actor, target, m, now_ms, rng, stats, side)
                             if target.hp <= 0:
                                 break
                         else:
                             actor.casting_idx = chosen
-                            actor.cast_windup_ms = m.windup_ms
-                            actor.cast_finish_ms = now_ms + m.windup_ms
+                            actor.cast_windup_ms = windup_ms
+                            actor.cast_finish_ms = now_ms + windup_ms
 
         if a.hp > 0 and b.hp <= 0:
             winner = "A"
@@ -1496,10 +1679,192 @@ class BattleEngine:
             "dot_damage": [dict(stats["dot_damage"][0]), dict(stats["dot_damage"][1])],
             "hits": stats["hits"],
             "misses": stats["misses"],
+            "grazes": stats["grazes"],
             "crits": stats["crits"],
             "ailments_triggered": [dict(stats["ailments_triggered"][0]), dict(stats["ailments_triggered"][1])],
             "reactions": dict(stats["reactions"]),
             "reaction_damage": dict(stats["reaction_damage"]),
+        }
+
+    def simulate_team_battle(
+        self,
+        team_a: list[Combatant],
+        team_b: list[Combatant],
+        rng: random.Random,
+        *,
+        team_b_waves: list[list[Combatant]] | None = None,
+        max_battle_ms: int = MAX_BATTLE_MS,
+        action_cadence_permille: int = PERMILLE,
+    ) -> dict[str, Any]:
+        """Simulate a deterministic multi-unit battle (2v2, BOSS + follower waves).
+
+        Pre: team_a and team_b non-empty; max_battle_ms >= TICK_MS; action_cadence_permille >= 1000.
+        Post: deterministic outcome, first-KO timing, reaction stats, and BOSS enrage reach.
+        Side effects: mutates Combatant instances passed into this call.
+        """
+        if not team_a or not team_b:
+            raise ValueError("team_a and team_b must be non-empty")
+        if max_battle_ms < TICK_MS:
+            raise ValueError(f"max_battle_ms must be >= {TICK_MS}")
+        if action_cadence_permille < PERMILLE:
+            raise ValueError("action_cadence_permille must be >= 1000")
+
+        active_a = list(team_a)
+        active_b = list(team_b)
+        pending_b_waves = [list(w) for w in (team_b_waves or ())]
+        stats: dict[str, Any] = {
+            "damage_dealt": [0, 0],
+            "dot_damage": [Counter(), Counter()],
+            "hits": [0, 0],
+            "misses": [0, 0],
+            "grazes": [0, 0],
+            "crits": [0, 0],
+            "ailments_triggered": [Counter(), Counter()],
+            "reactions": Counter(),
+            "reaction_damage": Counter(),
+        }
+        first_ko_ms: int | None = None
+        now_ms = 0
+
+        def living(team: list[Combatant]) -> list[Combatant]:
+            return [u for u in team if u.hp > 0]
+
+        def pick_target(enemies: list[Combatant]) -> Combatant | None:
+            alive = living(enemies)
+            if not alive:
+                return None
+            return min(alive, key=lambda u: (u.hp / max(1, u.max_hp), u.spec.id))
+
+        def maybe_spawn_wave() -> None:
+            if not living(active_b) and pending_b_waves:
+                active_b.extend(pending_b_waves.pop(0))
+
+        while now_ms < max_battle_ms:
+            alive_a = living(active_a)
+            alive_b = living(active_b)
+            if not alive_b and pending_b_waves:
+                maybe_spawn_wave()
+                alive_b = living(active_b)
+            if not alive_a or not alive_b:
+                break
+
+            now_ms += TICK_MS
+
+            # 1. Step ailments on all living combatants
+            for side, units in ((0, active_a), (1, active_b)):
+                opp_side = 1 - side
+                for unit in living(units):
+                    umods = unit.active_modifiers(now_ms)
+                    spd_info = self.derived.derive(0, 100, unit.speed, unit.speed)
+                    eff_move_spd = max(
+                        1000,
+                        spd_info["move_speed_mm_s"] * max(10, min(300, 100 + umods["move_speed_percent"])) // 100,
+                    )
+                    step_res = unit.ailments.step(
+                        now_ms,
+                        unit.max_hp,
+                        unit.effective_resist("wood", umods),
+                        unit.effective_resist("fire", umods),
+                        unit.effective_resist("thunder", umods),
+                        unit.effective_resist("metal", umods),
+                        unit.yang_def,
+                        unit.yin_def,
+                        eff_move_spd,
+                    )
+                    prev_hp = unit.hp
+                    for ail_key in ("toxin", "burn", "shock", "sunder"):
+                        d = step_res[ail_key]
+                        if d > 0:
+                            unit.hp = max(0, unit.hp - d)
+                            stats["damage_dealt"][opp_side] += d
+                            stats["dot_damage"][opp_side][ail_key] += d
+                    if unit.hp < prev_hp:
+                        self._check_hp_cross_below_trait(unit, prev_hp, now_ms)
+                    if unit.hp <= 0 and first_ko_ms is None:
+                        first_ko_ms = now_ms
+                    if step_res["shock_pulse"] and unit.casting_idx is not None and unit.cast_windup_ms >= SHOCK_INTERRUPT_WINDUP_MS:
+                        unit.casting_idx = None
+
+            maybe_spawn_wave()
+            if not living(active_a) or not living(active_b):
+                break
+
+            # 2. Actions ordered by descending speed (RNG tie-break)
+            actors: list[tuple[int, Combatant]] = [(0, u) for u in living(active_a)] + [(1, u) for u in living(active_b)]
+            actors.sort(key=lambda pair: (pair[1].speed, rng.random()), reverse=True)
+
+            for side, actor in actors:
+                if actor.hp <= 0:
+                    continue
+                if actor.ailments.is_frozen_at(now_ms):
+                    actor.casting_idx = None
+                    continue
+                enemies = active_b if side == 0 else active_a
+                target = pick_target(enemies)
+                if target is None:
+                    if side == 0 and pending_b_waves:
+                        maybe_spawn_wave()
+                        target = pick_target(active_b)
+                    if target is None:
+                        break
+                if actor.casting_idx is not None:
+                    if now_ms >= actor.cast_finish_ms:
+                        m = actor.loadout[actor.casting_idx]
+                        actor.casting_idx = None
+                        self._resolve_cast(actor, target, m, now_ms, rng, stats, side)
+                        if target.hp <= 0 and first_ko_ms is None:
+                            first_ko_ms = now_ms
+                else:
+                    chosen = self._choose_move(actor, target, now_ms, rng)
+                    if chosen is not None:
+                        m = actor.loadout[chosen]
+                        amods = actor.active_modifiers(now_ms)
+                        cd_ms = self._effective_cd_ms(
+                            m.cooldown_ms, actor.speed, amods["cd_percent"], actor.gear.weapon_speed_permille
+                        )
+                        if action_cadence_permille != PERMILLE:
+                            cd_ms = _ceil_div(cd_ms * action_cadence_permille, PERMILLE)
+                        windup_ms = self._effective_windup_ms(m, actor.windup_permille)
+                        actor.cd_ready_ms[chosen] = now_ms + windup_ms + cd_ms
+                        if windup_ms <= TICK_MS:
+                            self._resolve_cast(actor, target, m, now_ms, rng, stats, side)
+                            if target.hp <= 0 and first_ko_ms is None:
+                                first_ko_ms = now_ms
+                        else:
+                            actor.casting_idx = chosen
+                            actor.cast_windup_ms = windup_ms
+                            actor.cast_finish_ms = now_ms + windup_ms
+
+        alive_a = living(active_a)
+        alive_b = living(active_b)
+        b_has_remaining = bool(alive_b) or bool(pending_b_waves)
+        if alive_a and not b_has_remaining:
+            winner = "A"
+        elif b_has_remaining and not alive_a:
+            winner = "B"
+        else:
+            ratio_a = sum(u.hp for u in active_a) / max(1, sum(u.max_hp for u in active_a))
+            total_b_hp = sum(u.hp for u in active_b) + sum(u.max_hp for w in pending_b_waves for u in w)
+            total_b_max = sum(u.max_hp for u in active_b) + sum(u.max_hp for w in pending_b_waves for u in w)
+            ratio_b = total_b_hp / max(1, total_b_max)
+            winner = "draw" if abs(ratio_a - ratio_b) < 1e-9 else ("A" if ratio_a > ratio_b else "B")
+
+        boss_units = [u for u in active_b if u.is_boss]
+        boss_max_enrage = max((u.max_enrage_stage_reached for u in boss_units), default=0)
+
+        return {
+            "winner": winner,
+            "duration_ms": now_ms,
+            "first_ko_ms": first_ko_ms if first_ko_ms is not None else now_ms,
+            "damage_dealt": stats["damage_dealt"],
+            "hits": stats["hits"],
+            "misses": stats["misses"],
+            "grazes": stats["grazes"],
+            "crits": stats["crits"],
+            "reactions": dict(stats["reactions"]),
+            "reaction_damage": dict(stats["reaction_damage"]),
+            "boss_max_enrage_stage": boss_max_enrage,
+            "waves_remaining": len(pending_b_waves),
         }
 
 
@@ -1556,6 +1921,7 @@ def run_monte_carlo(
             "total_damage": 0,
             "total_hits": 0,
             "total_misses": 0,
+            "total_grazes": 0,
             "total_crits": 0,
             "ailment_triggers": 0,
         }
@@ -1596,6 +1962,7 @@ def run_monte_carlo(
                     dots = [res["dot_damage"][1], res["dot_damage"][0]]
                     hits = [res["hits"][1], res["hits"][0]]
                     misses = [res["misses"][1], res["misses"][0]]
+                    grazes = [res["grazes"][1], res["grazes"][0]]
                     crits = [res["crits"][1], res["crits"][0]]
                     ails = [res["ailments_triggered"][1], res["ailments_triggered"][0]]
                 else:
@@ -1605,6 +1972,7 @@ def run_monte_carlo(
                     dots = res["dot_damage"]
                     hits = res["hits"]
                     misses = res["misses"]
+                    grazes = res["grazes"]
                     crits = res["crits"]
                     ails = res["ailments_triggered"]
 
@@ -1628,6 +1996,7 @@ def run_monte_carlo(
                     es["total_damage"] += dmg[side]
                     es["total_hits"] += hits[side]
                     es["total_misses"] += misses[side]
+                    es["total_grazes"] += grazes[side]
                     es["total_crits"] += crits[side]
                     es["ailment_triggers"] += sum(ails[side].values())
 
@@ -1675,7 +2044,7 @@ def run_monte_carlo(
 
         non_mirror_wr = (es["non_mirror_wins"] / es["non_mirror_games"] * 100.0) if es["non_mirror_games"] else 50.0
         overall_wr = (es["wins"] / es["games"] * 100.0) if es["games"] else 50.0
-        total_attempts = es["total_hits"] + es["total_misses"]
+        total_attempts = es["total_hits"] + es["total_misses"] + es["total_grazes"]
 
         # Best / worst matchups (excluding mirror)
         matchups = [(o, win_rate_matrix[e][o]) for o in ELEMENTS if o != e]
@@ -1948,34 +2317,329 @@ def render_markdown_report(report: dict[str, Any]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def _ttk_summary(durations_ms: list[int], target_min_s: int | None = None, target_max_s: int | None = None) -> dict[str, Any]:
+    """Summarize TTK distribution in seconds with optional target-band evaluation."""
+    if not durations_ms:
+        return {"samples": 0, "mean_s": 0.0, "p10_s": 0.0, "median_s": 0.0, "p90_s": 0.0, "in_target_band": None}
+    ordered = sorted(d / 1000.0 for d in durations_ms)
+    n = len(ordered)
+
+    def pct(p: float) -> float:
+        idx = min(n - 1, max(0, int(round(p * (n - 1)))))
+        return round(ordered[idx], 2)
+
+    mean_s = round(statistics.mean(ordered), 2)
+    median_s = pct(0.5)
+    in_band = None
+    if target_min_s is not None and target_max_s is not None:
+        in_band = target_min_s <= median_s <= target_max_s
+    return {
+        "samples": n,
+        "mean_s": mean_s,
+        "p10_s": pct(0.1),
+        "median_s": median_s,
+        "p90_s": pct(0.9),
+        "target_min_s": target_min_s,
+        "target_max_s": target_max_s,
+        "in_target_band": in_band,
+    }
+
+
+def run_three_slice_benchmark(
+    *,
+    seed: int = 20261214,
+    trials_per_slice: int = 12,
+    balance_path: Path | None = None,
+    catalog: CatalogData | None = None,
+    tuning_patch: dict[str, Any] | Path | str | None = None,
+    include_mythic: bool = True,
+) -> dict[str, Any]:
+    """Run GD-07 three-slice balance & TTK benchmark.
+
+    Slices:
+      1. `lv15_1v1`: juvenile LV15 1v1, no gear -> parity + wild TTK (target 8–15 s).
+      2. `lv50_2v2_gear`: adult LV50 2v2 with 2-star gear -> 2v2 parity, reactions, first-KO/clear TTK.
+      3. `lv75_boss`: adult LV75 2-unit player team (3-star gear) vs LV75 BOSS (3x HP, windup x1.5,
+         enrage stages, 2 follower waves) -> clear rate, enrage reach, BOSS TTK (target 90–180 s).
+      Plus `lv50_elite_ref`: LV50 player (2-star gear) vs LV53 Elite (2x HP) reference against elite TTK (25–40 s).
+    """
+    if trials_per_slice < 1:
+        raise ValueError("trials_per_slice must be >= 1")
+
+    patch_meta: dict[str, Any] | None = None
+    effective_catalog = catalog
+    if tuning_patch is not None:
+        patch_obj = load_tuning_patch(tuning_patch) if isinstance(tuning_patch, (str, Path)) else tuning_patch
+        base_catalog = effective_catalog if effective_catalog is not None else load_catalog()
+        effective_catalog = apply_tuning_patch(base_catalog, patch_obj)
+        patch_meta = {
+            "tuning_patch_schema_version": int(patch_obj.get("schema_version", 1)),
+            "tuning_patch_task_id": str(patch_obj.get("task_id", "")),
+        }
+
+    engine = BattleEngine(balance_path=balance_path, catalog=effective_catalog)
+    targets = engine.ttk_targets_s
+    rng = random.Random(seed)
+
+    # Slice 1: LV15 1v1 (juvenile, no gear)
+    s1_report = run_monte_carlo(
+        seed=seed,
+        trials_per_pair=max(2, trials_per_slice),
+        level=15,
+        stage="juvenile",
+        include_mythic=include_mythic,
+        balance_path=balance_path,
+        catalog=effective_catalog,
+    )
+    juv_pools = engine.catalog.creatures_by_element(stage="juvenile", include_mythic=include_mythic)
+    s1_durations_ms: list[int] = []
+    s1_rng = random.Random(seed + 101)
+    for e_a in ELEMENTS:
+        for e_b in ELEMENTS:
+            if e_a == e_b:
+                continue
+            spec_a = juv_pools[e_a][s1_rng.randrange(len(juv_pools[e_a]))]
+            spec_b = juv_pools[e_b][s1_rng.randrange(len(juv_pools[e_b]))]
+            duel = engine.simulate_duel(spec_a, spec_b, 15, s1_rng)
+            s1_durations_ms.append(duel["duration_ms"])
+
+    # Slice 2: LV50 2v2 + 2-star gear
+    adult_pools = engine.catalog.creatures_by_element(stage="adult", include_mythic=include_mythic)
+    s2_wins = {e: 0.0 for e in ELEMENTS}
+    s2_games = {e: 0 for e in ELEMENTS}
+    s2_first_ko_ms: list[int] = []
+    s2_clear_ms: list[int] = []
+    s2_reactions: Counter[str] = Counter()
+    s2_total = 0
+    for idx_a, e_a in enumerate(ELEMENTS):
+        partner_a = ELEMENTS[(idx_a + 3) % len(ELEMENTS)]
+        for idx_b in range(idx_a + 1, len(ELEMENTS)):
+            e_b = ELEMENTS[idx_b]
+            partner_b = ELEMENTS[(idx_b + 5) % len(ELEMENTS)]
+            for t in range(trials_per_slice):
+                a1 = engine.spawn_combatant(adult_pools[e_a][rng.randrange(len(adult_pools[e_a]))], 50, gear=GEAR_MID_2STAR)
+                a2 = engine.spawn_combatant(adult_pools[partner_a][rng.randrange(len(adult_pools[partner_a]))], 50, gear=GEAR_MID_2STAR)
+                b1 = engine.spawn_combatant(adult_pools[e_b][rng.randrange(len(adult_pools[e_b]))], 50, gear=GEAR_MID_2STAR)
+                b2 = engine.spawn_combatant(adult_pools[partner_b][rng.randrange(len(adult_pools[partner_b]))], 50, gear=GEAR_MID_2STAR)
+                res = engine.simulate_team_battle([a1, a2], [b1, b2], rng, max_battle_ms=MAX_BATTLE_MS)
+                w_a = 1.0 if res["winner"] == "A" else (0.5 if res["winner"] == "draw" else 0.0)
+                s2_games[e_a] += 1
+                s2_wins[e_a] += w_a
+                s2_games[e_b] += 1
+                s2_wins[e_b] += 1.0 - w_a
+                s2_first_ko_ms.append(res["first_ko_ms"])
+                s2_clear_ms.append(res["duration_ms"])
+                for rx, cnt in res["reactions"].items():
+                    s2_reactions[rx] += cnt
+                s2_total += 1
+    s2_wr = {e: round(s2_wins[e] / max(1, s2_games[e]) * 100.0, 2) for e in ELEMENTS}
+    s2_sorted = sorted(ELEMENTS, key=lambda e: s2_wr[e], reverse=True)
+    s2_gap = round(s2_wr[s2_sorted[0]] - s2_wr[s2_sorted[-1]], 2)
+
+    # Elite reference: LV50 player (2-star gear) vs LV53 Elite (2x HP)
+    elite_durations_ms: list[int] = []
+    elite_wins = 0
+    elite_total = 0
+    for e_b in ELEMENTS:
+        for t in range(max(2, trials_per_slice // 2)):
+            p_elem = ELEMENTS[(ELEMENTS.index(e_b) + t + 1) % len(ELEMENTS)]
+            player_u = engine.spawn_combatant(
+                adult_pools[p_elem][rng.randrange(len(adult_pools[p_elem]))], 50, gear=GEAR_MID_2STAR
+            )
+            elite_u = engine.spawn_combatant(
+                adult_pools[e_b][rng.randrange(len(adult_pools[e_b]))], 53, hp_multiplier=2
+            )
+            res = engine.simulate_team_battle([player_u], [elite_u], rng, max_battle_ms=MAX_BATTLE_MS)
+            elite_durations_ms.append(res["duration_ms"])
+            if res["winner"] == "A":
+                elite_wins += 1
+            elite_total += 1
+
+    # Slice 3: LV75 BOSS (2-unit player team with 3-star gear vs BOSS 3x HP + 2 follower waves)
+    boss_by_elem: dict[str, dict[str, Any]] = {}
+    boss_durations_ms: list[int] = []
+    boss_wins = 0
+    boss_total = 0
+    enrage_hits = {1: 0, 2: 0}
+    for idx_b, e_b in enumerate(ELEMENTS):
+        elem_durations: list[int] = []
+        elem_wins = 0
+        for t in range(trials_per_slice):
+            p1_e = ELEMENTS[(idx_b + t + 1) % len(ELEMENTS)]
+            p2_e = ELEMENTS[(idx_b + t + 4) % len(ELEMENTS)]
+            p1 = engine.spawn_combatant(adult_pools[p1_e][rng.randrange(len(adult_pools[p1_e]))], 75, gear=GEAR_LATE_3STAR)
+            p2 = engine.spawn_combatant(adult_pools[p2_e][rng.randrange(len(adult_pools[p2_e]))], 75, gear=GEAR_LATE_3STAR)
+            boss_u = engine.spawn_combatant(
+                adult_pools[e_b][rng.randrange(len(adult_pools[e_b]))],
+                75,
+                is_boss=True,
+                hp_multiplier=3,
+                windup_permille=engine.boss_windup_permille,
+                enrage_stages=engine.boss_enrage_stages,
+            )
+            wave1 = [engine.spawn_combatant(adult_pools[e_b][rng.randrange(len(adult_pools[e_b]))], 72)]
+            wave2 = [engine.spawn_combatant(adult_pools[ELEMENTS[(idx_b + 2) % len(ELEMENTS)]][rng.randrange(len(adult_pools[ELEMENTS[(idx_b + 2) % len(ELEMENTS)]]))], 72)]
+            res = engine.simulate_team_battle(
+                [p1, p2], [boss_u], rng, team_b_waves=[wave1, wave2], max_battle_ms=MAX_BOSS_BATTLE_MS
+            )
+            elem_durations.append(res["duration_ms"])
+            boss_durations_ms.append(res["duration_ms"])
+            if res["winner"] == "A":
+                elem_wins += 1
+                boss_wins += 1
+            if res["boss_max_enrage_stage"] >= 1:
+                enrage_hits[1] += 1
+            if res["boss_max_enrage_stage"] >= 2:
+                enrage_hits[2] += 1
+            boss_total += 1
+        boss_by_elem[e_b] = {
+            "element_zh": ELEMENT_NAMES_ZH[e_b],
+            "player_clear_rate_percent": round(elem_wins / max(1, trials_per_slice) * 100.0, 2),
+            "ttk": _ttk_summary(elem_durations, targets["boss_min"], targets["boss_max"]),
+        }
+
+    return {
+        "schema_version": 2,
+        "task_id": "GD-07-THREE-SLICE",
+        "config": {
+            "seed": seed,
+            "trials_per_slice": trials_per_slice,
+            "include_mythic": include_mythic,
+            "tick_ms": TICK_MS,
+            "ttk_targets_s": targets,
+            **(patch_meta or {}),
+        },
+        "slices": {
+            "lv15_1v1": {
+                "stage": "juvenile",
+                "level": 15,
+                "gear": GEAR_NONE.name,
+                "balance_metrics": s1_report["balance_metrics"],
+                "ttk": _ttk_summary(s1_durations_ms, targets["wild_min"], targets["wild_max"]),
+            },
+            "lv50_2v2_gear": {
+                "stage": "adult",
+                "level": 50,
+                "gear": GEAR_MID_2STAR.name,
+                "total_battles": s2_total,
+                "top_element": s2_sorted[0],
+                "bottom_element": s2_sorted[-1],
+                "max_win_rate_gap_percent": s2_gap,
+                "win_rates_percent": s2_wr,
+                "first_ko_ttk": _ttk_summary(s2_first_ko_ms, targets["wild_min"], targets["wild_max"]),
+                "team_clear_ttk": _ttk_summary(s2_clear_ms, targets["elite_min"], targets["elite_max"]),
+                "cross_element_reactions": dict(sorted(s2_reactions.items())),
+            },
+            "lv50_elite_ref": {
+                "player_level": 50,
+                "elite_level": 53,
+                "gear": GEAR_MID_2STAR.name,
+                "total_battles": elite_total,
+                "player_win_rate_percent": round(elite_wins / max(1, elite_total) * 100.0, 2),
+                "ttk": _ttk_summary(elite_durations_ms, targets["elite_min"], targets["elite_max"]),
+            },
+            "lv75_boss": {
+                "stage": "adult",
+                "level": 75,
+                "gear": GEAR_LATE_3STAR.name,
+                "total_battles": boss_total,
+                "player_clear_rate_percent": round(boss_wins / max(1, boss_total) * 100.0, 2),
+                "enrage_stage_1_rate_percent": round(enrage_hits[1] / max(1, boss_total) * 100.0, 2),
+                "enrage_stage_2_rate_percent": round(enrage_hits[2] / max(1, boss_total) * 100.0, 2),
+                "ttk": _ttk_summary(boss_durations_ms, targets["boss_min"], targets["boss_max"]),
+                "by_element": boss_by_elem,
+            },
+        },
+    }
+
+
+def render_three_slice_markdown(report: dict[str, Any]) -> str:
+    """Render concise Markdown summary for a GD-07 three-slice benchmark."""
+    cfg = report["config"]
+    t = cfg["ttk_targets_s"]
+    s1 = report["slices"]["lv15_1v1"]
+    s2 = report["slices"]["lv50_2v2_gear"]
+    se = report["slices"]["lv50_elite_ref"]
+    s3 = report["slices"]["lv75_boss"]
+
+    def band_badge(ttk: dict[str, Any]) -> str:
+        if ttk["in_target_band"] is True:
+            return "IN BAND"
+        if ttk["in_target_band"] is False:
+            return "OUT OF BAND"
+        return "N/A"
+
+    lines = [
+        "# GD-07 三切面模擬與 TTK 基準報告",
+        "",
+        f"- **Seed**：`{cfg['seed']}`｜**Trials/slice**：`{cfg['trials_per_slice']}`",
+        f"- **目標 TTK**：野生 `{t['wild_min']}–{t['wild_max']} s` · 菁英 `{t['elite_min']}–{t['elite_max']} s` · BOSS `{t['boss_min']}–{t['boss_max']} s`",
+        "",
+        "## 切面總覽",
+        "",
+        "| 切面 | 規模／裝備 | 勝率／通關率 | 勝率差 | Median TTK (s) | P10–P90 (s) | 目標帶判定 |",
+        "|---|---|---:|---:|---:|---|---|",
+        f"| `LV15 1v1` | juvenile, none | {s1['balance_metrics']['top_win_rate_percent']:.1f}% / {s1['balance_metrics']['bottom_win_rate_percent']:.1f}% | {s1['balance_metrics']['max_win_rate_gap_percent']:.2f}% | {s1['ttk']['median_s']:.2f} | {s1['ttk']['p10_s']:.2f}–{s1['ttk']['p90_s']:.2f} | {band_badge(s1['ttk'])} ({t['wild_min']}–{t['wild_max']} s) |",
+        f"| `LV50 2v2+裝備` | adult, 2★ gear (first KO) | {s2['win_rates_percent'][s2['top_element']]:.1f}% / {s2['win_rates_percent'][s2['bottom_element']]:.1f}% | {s2['max_win_rate_gap_percent']:.2f}% | {s2['first_ko_ttk']['median_s']:.2f} | {s2['first_ko_ttk']['p10_s']:.2f}–{s2['first_ko_ttk']['p90_s']:.2f} | {band_badge(s2['first_ko_ttk'])} ({t['wild_min']}–{t['wild_max']} s) |",
+        f"| `LV50 2v2+裝備` | adult, 2★ gear (clear) | — | — | {s2['team_clear_ttk']['median_s']:.2f} | {s2['team_clear_ttk']['p10_s']:.2f}–{s2['team_clear_ttk']['p90_s']:.2f} | {band_badge(s2['team_clear_ttk'])} ({t['elite_min']}–{t['elite_max']} s) |",
+        f"| `LV50 菁英參考` | 1v1 vs LV53 2×HP | {se['player_win_rate_percent']:.1f}% | — | {se['ttk']['median_s']:.2f} | {se['ttk']['p10_s']:.2f}–{se['ttk']['p90_s']:.2f} | {band_badge(se['ttk'])} ({t['elite_min']}–{t['elite_max']} s) |",
+        f"| `LV75 BOSS` | 2v(3×HP+2 waves), 3★ gear | {s3['player_clear_rate_percent']:.1f}% | — | {s3['ttk']['median_s']:.2f} | {s3['ttk']['p10_s']:.2f}–{s3['ttk']['p90_s']:.2f} | {band_badge(s3['ttk'])} ({t['boss_min']}–{t['boss_max']} s) |",
+        "",
+        "## LV75 BOSS 分屬性表現",
+        "",
+        f"- 狂暴階段觸發率：Phase 1 (`<66%`) = `{s3['enrage_stage_1_rate_percent']:.1f}%`，Phase 2 (`<33%`) = `{s3['enrage_stage_2_rate_percent']:.1f}%`",
+        "",
+        "| 屬性 | 玩家通關率 | Median TTK (s) | P10–P90 (s) |",
+        "|---|---:|---:|---|",
+    ]
+    for e in ELEMENTS:
+        row = s3["by_element"][e]
+        lines.append(
+            f"| {row['element_zh']} (`{e}`) | {row['player_clear_rate_percent']:.1f}% | {row['ttk']['median_s']:.2f} | {row['ttk']['p10_s']:.2f}–{row['ttk']['p90_s']:.2f} |"
+        )
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint for running the deterministic Monte Carlo balance simulator."""
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", type=str, default="single", choices=("single", "three-slice"))
     parser.add_argument("--seed", type=int, default=20261214, help="Fixed PRNG seed (default: 20261214)")
-    parser.add_argument("--trials", type=int, default=200, help="Base trials per pair (default: 200)")
+    parser.add_argument("--trials", type=int, default=200, help="Base trials per pair or slice (default: 200)")
     parser.add_argument("--level", type=int, default=50, help="Combatant level 1..100 (default: 50)")
     parser.add_argument("--stage", type=str, default="adult", choices=("juvenile", "adolescent", "adult", "overload"))
     parser.add_argument("--no-mythic", action="store_true", help="Exclude mythic creatures from pools")
     parser.add_argument("--balance-path", type=Path, default=None, help="Path to Data/balance.json")
     parser.add_argument("--catalog-dir", type=Path, default=None, help="Path to Data/_catalog directory")
-    parser.add_argument("--tuning-patch", type=Path, default=None, help="Optional path to v1/v2/v3 balance tuning patch JSON")
+    parser.add_argument("--tuning-patch", type=Path, default=None, help="Optional path to v1/v2/v3/v4 balance tuning patch JSON")
     parser.add_argument("--json-out", type=Path, default=None, help="Write JSON report to this path")
     parser.add_argument("--md-out", type=Path, default=None, help="Write Markdown summary to this path")
     args = parser.parse_args(argv)
 
     catalog = load_catalog(catalog_dir=args.catalog_dir) if args.catalog_dir else None
-    report = run_monte_carlo(
-        seed=args.seed,
-        trials_per_pair=args.trials,
-        level=args.level,
-        stage=args.stage,
-        include_mythic=not args.no_mythic,
-        balance_path=args.balance_path,
-        catalog=catalog,
-        tuning_patch=args.tuning_patch,
-    )
+    if args.mode == "three-slice":
+        report = run_three_slice_benchmark(
+            seed=args.seed,
+            trials_per_slice=args.trials,
+            include_mythic=not args.no_mythic,
+            balance_path=args.balance_path,
+            catalog=catalog,
+            tuning_patch=args.tuning_patch,
+        )
+        md_text = render_three_slice_markdown(report)
+    else:
+        report = run_monte_carlo(
+            seed=args.seed,
+            trials_per_pair=args.trials,
+            level=args.level,
+            stage=args.stage,
+            include_mythic=not args.no_mythic,
+            balance_path=args.balance_path,
+            catalog=catalog,
+            tuning_patch=args.tuning_patch,
+        )
+        md_text = render_markdown_report(report)
     json_text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
-    md_text = render_markdown_report(report)
 
     if args.json_out:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
@@ -1986,6 +2650,15 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.json_out and not args.md_out:
         print(md_text)
+    elif args.mode == "three-slice":
+        s1 = report["slices"]["lv15_1v1"]
+        s2 = report["slices"]["lv50_2v2_gear"]
+        s3 = report["slices"]["lv75_boss"]
+        print(
+            f"[GD-07] seed={args.seed} lv15_gap={s1['balance_metrics']['max_win_rate_gap_percent']}% "
+            f"lv15_ttk={s1['ttk']['median_s']}s lv50_2v2_gap={s2['max_win_rate_gap_percent']}% "
+            f"lv75_boss_ttk={s3['ttk']['median_s']}s"
+        )
     else:
         bm = report["balance_metrics"]
         print(

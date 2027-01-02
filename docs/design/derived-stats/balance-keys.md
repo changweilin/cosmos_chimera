@@ -89,7 +89,7 @@ P2-12（Q-C28 曲線、Q-C29／Q-C30 方案 A）。規則與公式見 [level-pro
 | `progression.rewards.base_xp.*` | 來源基數：wild／capture／quest_step／quest_chain／boss |
 | `progression.rewards.reference_level` | E = floor(base × C(min(L,99)) × r / C(reference_level)) 的分母等級（10） |
 | `progression.rewards.elite_multiplier` | 擊倒菁英的 r（2）；只用於野戰擊倒 |
-| `progression.rewards.wild_level.*` | BOSS 等級 B(d) = boss_level_min + round_half_up((boss_level_max − boss_level_min)×(d−1)/9)；野生等級 = clamp(B(d) − role_bonus.boss − per_tier×(2−tier) + role_bonus, 1, 100)（D0-X3） |
+| `progression.rewards.wild_level.*` | BOSS 等級 B(d) = 12 + 7×(d−1)（`boss_level_min=12`, `boss_level_max=75`）；野生等級 = clamp(B(d) − role_bonus.boss − per_tier×(2−tier) + role_bonus, 1, 100)，`per_tier=1`、`role_bonus={normal:0, elite:2, boss:3}`（GD-07） |
 | `progression.rewards.sidekick_share_divisor` | 副手組共分 floor(主力實得 / 此值)；目前只支援 2 |
 | `progression.player.xp_multiplier` | 玩家等級曲線 = 此值 × T(L)（6；D0-B2，[level-progression.md#玩家等級](../level-progression.md#玩家等級)） |
 | `progression.player.boss_stage_unlock_levels` | `[1, 少年解鎖, 成年解鎖]` = `[1, 20, 35]`；已解鎖 BOSS 階段均等抽（[planet-world.md#boss-尺寸](../planet-world.md#boss-尺寸)） |
@@ -101,3 +101,18 @@ P2-05（Q-C32 方案 B）。規則見 [creatures.md#進化](../creatures.md#進�
 | Key | 說明 |
 |---|---|
 | `materials.normal` / `elite` / `boss` | 擊倒該角色野生時：`tier`（1–3）、`chance_percent`（0–100）、成功時 `qty`（1–1000）。屬性從星球類型 `element_bias` 等機率抽一種；每個 spawn 只結算一次，角色不疊加 |
+
+## combat_balance
+
+整數戰鬥平衡覆寫與目標 TTK（GD-07）。C# 載入器：`Combat/Runtime/Model/CombatBalance.cs`；模擬器：`tools/balance/monte_carlo_sim.py`。
+
+| Key | 說明 |
+|---|---|
+| `combat_balance.hp_base_flat` | 基礎 HP 下限補償（依 `LevelCurve` 縮放，600） |
+| `combat_balance.speed_crit_permille_per_100` | 速度高於 100 時每 100 點增加的暴擊率千分比（200） |
+| `combat_balance.frostbite_phase1_permille` / `frostbite_freeze_duration_ms` / `frostbite_cd_penalty_percent` | 凍傷第一階段門檻（750‰）、凍結時長（1100 ms）與冷卻懲罰（10%） |
+| `combat_balance.burn_dot_power` / `burn_attack_penalty` | 灼傷 DoT 威力（12）與攻擊減益（5） |
+| `combat_balance.turbulent_all_resist_penalty` | 亂流全抗性減益（20） |
+| `combat_balance.element_damage_permille.*` | 屬性傷害千分比覆寫；GD-07 已全十屬性收斂回 `1000`（×1.0，保留鍵值以維持相容） |
+| `combat_balance.ailment_buildup_permille.*` | 異常累積千分比覆寫；GD-07 已全十屬性收斂回 `1000`（×1.0，保留鍵值以維持相容） |
+| `combat_balance.ttk_targets_s.{wild,elite,boss}_{min,max}` | 三切面基準的目標 TTK 帶（秒）：野生 8–15、菁英 25–40、BOSS 90–180 |

@@ -1,0 +1,437 @@
+{
+  "schema_version": 4,
+  "task_id": "GD-07-V5-0-TRANSPARENT-BALANCE",
+  "wave": "gd07_v5_0",
+  "date": "2027-01-02",
+  "target": {
+    "stage": "adult",
+    "level": 50,
+    "include_mythic": true,
+    "goal": "Eliminate hidden combat_balance element_damage_permille / ailment_buildup_permille (all 1000) and achieve <10% 10-element win-rate gap using transparent move power adjustments with zero stat_budget changes."
+  },
+  "creature_element_adjustments": [],
+  "creature_id_adjustments": [],
+  "move_adjustments": [
+    {
+      "id": "earth_boulder_roll",
+      "power": 61
+    },
+    {
+      "id": "earth_conduit_collapse",
+      "power": 125
+    },
+    {
+      "id": "earth_fault_dash",
+      "power": 77
+    },
+    {
+      "id": "earth_monolith_charge",
+      "power": 81
+    },
+    {
+      "id": "earth_ration_seal_tribunal",
+      "power": 16
+    },
+    {
+      "id": "earth_sand_sweep",
+      "power": 137
+    },
+    {
+      "id": "earth_scree_spray",
+      "power": 101
+    },
+    {
+      "id": "earth_shale_bolt",
+      "power": 76
+    },
+    {
+      "id": "earth_sovereign_tectonic_bastion",
+      "power": 88
+    },
+    {
+      "id": "earth_trial_cave_cataclysm",
+      "power": 118
+    },
+    {
+      "id": "earth_trial_cave_strike",
+      "power": 58
+    },
+    {
+      "id": "earth_trial_cave_surge",
+      "power": 86
+    },
+    {
+      "id": "fire_ash_fan",
+      "power": 29
+    },
+    {
+      "id": "fire_magma_wave",
+      "power": 48
+    },
+    {
+      "id": "fire_mane_pounce",
+      "power": 53
+    },
+    {
+      "id": "fire_mobilization_siren_edict",
+      "power": 84
+    },
+    {
+      "id": "fire_pyroclast_sweep",
+      "power": 139
+    },
+    {
+      "id": "fire_siren_heatwave",
+      "power": 90
+    },
+    {
+      "id": "fire_solar_crucible",
+      "power": 76
+    },
+    {
+      "id": "fire_sovereign_caldera_rend",
+      "power": 87
+    },
+    {
+      "id": "fire_trial_volcano_cataclysm",
+      "power": 102
+    },
+    {
+      "id": "fire_trial_volcano_surge",
+      "power": 75
+    },
+    {
+      "id": "ice_antler_javelin",
+      "power": 76
+    },
+    {
+      "id": "ice_avalanche_charge",
+      "power": 74
+    },
+    {
+      "id": "ice_entropy_shatter",
+      "power": 39
+    },
+    {
+      "id": "ice_glacier_prism_collapse",
+      "power": 81
+    },
+    {
+      "id": "ice_trial_ice_cap_cataclysm",
+      "power": 89
+    },
+    {
+      "id": "ice_trial_ice_cap_surge",
+      "power": 82
+    },
+    {
+      "id": "ice_tundra_expanse",
+      "power": 108
+    },
+    {
+      "id": "light_art_of_war_six_formations",
+      "power": 130
+    },
+    {
+      "id": "light_aurora_drift",
+      "power": 56
+    },
+    {
+      "id": "light_chromatic_fan",
+      "power": 125
+    },
+    {
+      "id": "light_corona_sweep",
+      "power": 39
+    },
+    {
+      "id": "light_luminous_glide",
+      "power": 78
+    },
+    {
+      "id": "light_nine_rose_helios",
+      "power": 126
+    },
+    {
+      "id": "light_optic_lance",
+      "power": 92
+    },
+    {
+      "id": "light_solar_array_lance",
+      "power": 107
+    },
+    {
+      "id": "light_trial_temple_cataclysm",
+      "power": 126
+    },
+    {
+      "id": "light_trial_temple_surge",
+      "power": 92
+    },
+    {
+      "id": "metal_anvil_drop",
+      "power": 45
+    },
+    {
+      "id": "metal_armillary_salvo",
+      "power": 53
+    },
+    {
+      "id": "metal_citadel_halberd_cleave",
+      "power": 144
+    },
+    {
+      "id": "metal_magnet_strike",
+      "power": 50
+    },
+    {
+      "id": "metal_rail_slug",
+      "power": 64
+    },
+    {
+      "id": "metal_ratchet_sweep",
+      "power": 93
+    },
+    {
+      "id": "metal_trial_laboratory_cataclysm",
+      "power": 82
+    },
+    {
+      "id": "metal_trial_laboratory_surge",
+      "power": 60
+    },
+    {
+      "id": "shadow_accretion_choke",
+      "power": 93
+    },
+    {
+      "id": "shadow_dusk_fang",
+      "power": 36
+    },
+    {
+      "id": "shadow_entropy_wave",
+      "power": 157
+    },
+    {
+      "id": "shadow_lone_hunter_ambush",
+      "power": 109
+    },
+    {
+      "id": "shadow_nightpaw_swipe",
+      "power": 32
+    },
+    {
+      "id": "shadow_nihilus_tesseract",
+      "power": 21
+    },
+    {
+      "id": "shadow_ouroboros_eclipse",
+      "power": 119
+    },
+    {
+      "id": "shadow_panoptic_gaze_lock",
+      "power": 66
+    },
+    {
+      "id": "shadow_penumbra_spike",
+      "power": 89
+    },
+    {
+      "id": "shadow_rigged_verdict",
+      "power": 141
+    },
+    {
+      "id": "shadow_slogan_dazzle",
+      "power": 48
+    },
+    {
+      "id": "shadow_tidal_pendulum",
+      "power": 7
+    },
+    {
+      "id": "shadow_trial_labyrinth_cataclysm",
+      "power": 116
+    },
+    {
+      "id": "shadow_trial_labyrinth_surge",
+      "power": 85
+    },
+    {
+      "id": "thunder_airavata_astral_storm",
+      "power": 157
+    },
+    {
+      "id": "thunder_chronicle_redaction_bar",
+      "power": 124
+    },
+    {
+      "id": "thunder_conductive_grid",
+      "power": 135
+    },
+    {
+      "id": "thunder_emp_web",
+      "power": 102
+    },
+    {
+      "id": "thunder_fulgurite_pierce",
+      "power": 99
+    },
+    {
+      "id": "thunder_galloping_discharge",
+      "power": 212
+    },
+    {
+      "id": "thunder_piercing_needle",
+      "power": 72
+    },
+    {
+      "id": "thunder_skyhoof_stampede",
+      "power": 222
+    },
+    {
+      "id": "thunder_sovereign_garuda_dive",
+      "power": 87
+    },
+    {
+      "id": "thunder_starblaze_charge",
+      "power": 76
+    },
+    {
+      "id": "thunder_trial_tower_cataclysm",
+      "power": 154
+    },
+    {
+      "id": "thunder_trial_tower_surge",
+      "power": 113
+    },
+    {
+      "id": "water_cascade_jab",
+      "power": 36
+    },
+    {
+      "id": "water_crest_slicer",
+      "power": 52
+    },
+    {
+      "id": "water_hadal_lure_snap",
+      "power": 38
+    },
+    {
+      "id": "water_monsoon_swell",
+      "power": 87
+    },
+    {
+      "id": "water_rip_current",
+      "power": 52
+    },
+    {
+      "id": "water_sovereign_abyssal_maelstrom",
+      "power": 41
+    },
+    {
+      "id": "water_tidal_surge",
+      "power": 73
+    },
+    {
+      "id": "water_trial_deep_sea_cataclysm",
+      "power": 77
+    },
+    {
+      "id": "water_trial_deep_sea_surge",
+      "power": 66
+    },
+    {
+      "id": "water_undertow_rush",
+      "power": 70
+    },
+    {
+      "id": "wind_blackwing_scythe",
+      "power": 123
+    },
+    {
+      "id": "wind_breeze_gust",
+      "power": 51
+    },
+    {
+      "id": "wind_draft_step",
+      "power": 45
+    },
+    {
+      "id": "wind_hurricane_sweep",
+      "power": 177
+    },
+    {
+      "id": "wind_jetstream_glide",
+      "power": 168
+    },
+    {
+      "id": "wind_panoptic_night_veil",
+      "power": 132
+    },
+    {
+      "id": "wind_razor_broadcast",
+      "power": 99
+    },
+    {
+      "id": "wind_sovereign_gale_rend",
+      "power": 94
+    },
+    {
+      "id": "wind_stratosphere_skyrend",
+      "power": 118
+    },
+    {
+      "id": "wind_trial_space_cataclysm",
+      "power": 168
+    },
+    {
+      "id": "wind_trial_space_surge",
+      "power": 123
+    },
+    {
+      "id": "wind_zephyr_pierce",
+      "power": 66
+    },
+    {
+      "id": "wood_briar_dash",
+      "power": 61
+    },
+    {
+      "id": "wood_frond_dart",
+      "power": 51
+    },
+    {
+      "id": "wood_pitcher_mire",
+      "power": 5
+    },
+    {
+      "id": "wood_plumage_volley",
+      "power": 59
+    },
+    {
+      "id": "wood_sovereign_canopy_domain",
+      "power": 8
+    },
+    {
+      "id": "wood_timber_fall",
+      "power": 78
+    },
+    {
+      "id": "wood_trial_rainforest_cataclysm",
+      "power": 109
+    },
+    {
+      "id": "wood_trial_rainforest_strike",
+      "power": 53
+    },
+    {
+      "id": "wood_trial_rainforest_surge",
+      "power": 87
+    },
+    {
+      "id": "wood_vernal_spear_volley",
+      "power": 89
+    }
+  ],
+  "trait_adjustments": []
+}

@@ -404,13 +404,13 @@
       "reference_level": 10,
       "elite_multiplier": 2,
       "wild_level": {
-        "boss_level_min": 5,
+        "boss_level_min": 12,
         "boss_level_max": 75,
-        "per_tier": 2,
+        "per_tier": 1,
         "role_bonus": {
           "normal": 0,
-          "elite": 3,
-          "boss": 5
+          "elite": 2,
+          "boss": 3
         }
       },
       "sidekick_share_divisor": 2
@@ -433,29 +433,37 @@
     "burn_dot_power": 12,
     "burn_attack_penalty": 5,
     "turbulent_all_resist_penalty": 20,
+    "ttk_targets_s": {
+      "wild_min": 8,
+      "wild_max": 15,
+      "elite_min": 25,
+      "elite_max": 40,
+      "boss_min": 90,
+      "boss_max": 180
+    },
     "ailment_buildup_permille": {
       "metal": 1000,
       "wood": 1000,
       "water": 1000,
-      "fire": 850,
+      "fire": 1000,
       "earth": 1000,
-      "ice": 800,
-      "wind": 1500,
-      "thunder": 1350,
+      "ice": 1000,
+      "wind": 1000,
+      "thunder": 1000,
       "light": 1000,
-      "shadow": 1250
+      "shadow": 1000
     },
     "element_damage_permille": {
-      "metal": 910,
-      "wood": 920,
-      "water": 890,
-      "fire": 760,
-      "earth": 920,
-      "ice": 740,
-      "wind": 1360,
-      "thunder": 1270,
-      "light": 1220,
-      "shadow": 880
+      "metal": 1000,
+      "wood": 1000,
+      "water": 1000,
+      "fire": 1000,
+      "earth": 1000,
+      "ice": 1000,
+      "wind": 1000,
+      "thunder": 1000,
+      "light": 1000,
+      "shadow": 1000
     }
   }
 }

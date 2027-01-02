@@ -147,13 +147,13 @@ class LevelRewardsTests(unittest.TestCase):
 
     def test_initial_levels_capture_thresholds_and_difficulty_clamp(self):
         a, b = self.models
-        self.assertEqual([1, 1, 1], [a.initial_level(1, tier, tier) for tier in range(3)])
-        self.assertEqual(1, a.initial_level(1, 1, 2, "elite"))
-        self.assertEqual(5, a.initial_level(1, 2, 2, "boss"))
-        # D0-X3: boss LV5..75 across d=1..10, half-up.
-        self.assertEqual([5, 13, 21, 28, 36, 44, 52, 59, 67, 75],
+        self.assertEqual([7, 8, 9], [a.initial_level(1, tier, tier) for tier in range(3)])
+        self.assertEqual(10, a.initial_level(1, 1, 2, "elite"))
+        self.assertEqual(12, a.initial_level(1, 2, 2, "boss"))
+        # GD-07: boss LV12..75 across d=1..10 (exact +7/difficulty).
+        self.assertEqual([12, 19, 26, 33, 40, 47, 54, 61, 68, 75],
                          [a.initial_level(d, 2, 2, "boss") for d in range(1, 11)])
-        self.assertEqual([66, 68, 70], [a.initial_level(10, t, 0) for t in range(3)])
+        self.assertEqual([70, 71, 72], [a.initial_level(10, t, 0) for t in range(3)])
         self.assertEqual([10, 21, 37], [b.initial_level(1, tier, tier) for tier in range(3)])
         self.assertEqual(36, b.initial_level(1, 1, 2, "elite"))
         for model in self.models:
@@ -356,7 +356,7 @@ class LevelRewardsTests(unittest.TestCase):
             declared = run["expected_total_captures_for_these_attempts"]
             self.assertEqual(expected, Fraction(declared["numerator"], declared["denominator"]))
             self.assertEqual(13, sum(run["normal_victims_by_region_tier"]))
-            self.assertEqual(1726 if model.option == "A" else 5280, sum(xp for _, xp in events))
+            self.assertEqual(2453 if model.option == "A" else 5280, sum(xp for _, xp in events))
 
     def test_boss_auto_skipped_steps_and_incomplete_chain_never_pay(self):
         for model in self.models:
@@ -370,8 +370,8 @@ class LevelRewardsTests(unittest.TestCase):
                     model.d0_events(flags)
 
     def test_pacing_gate_counts_against_independent_threshold_and_repetition(self):
-        expected = {("A", 1): (1726, 19, (2, 2, 3)), ("A", 2): (874, 15, (3, 4, 6)),
-                    ("A", 6): (437, 12, (5, 8, 12)), ("B", 1): (5280, 30, (1, 1, 1)),
+        expected = {("A", 1): (2453, 21, (1, 2, 3)), ("A", 2): (1231, 16, (2, 3, 5)),
+                    ("A", 6): (614, 13, (4, 6, 9)), ("B", 1): (5280, 30, (1, 1, 1)),
                     ("B", 2): (2640, 22, (1, 2, 2)), ("B", 6): (1320, 17, (2, 3, 4))}
         for (option, party), (gain, level, gates) in expected.items():
             result = simulate(option, party)

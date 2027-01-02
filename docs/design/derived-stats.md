@@ -143,11 +143,23 @@ python tools/validate_data.py
 
 模型與繪圖只需 Python 3.13 標準函式庫；SVG 座標可用浮點，曲線取樣仍全部來自整數模型。既有資料驗證器另需 `jsonschema>=4.18`。
 
+## 目標 TTK 與三切面模擬（GD-07）
+
+- **正式目標 TTK 帶**（`Data/balance.json#combat_balance.ttk_targets_s`，整數秒）：
+  - 野生（Normal）：**8–15 s**
+  - 菁英（Elite）：**25–40 s**
+  - 星球 BOSS：**90–180 s**
+- **隱藏屬性乘數收斂**：`combat_balance.element_damage_permille` 與 `combat_balance.ailment_buildup_permille` 全十屬性統一收斂回 `1000`（×1.0，保留鍵值以相容既有設定與 C# 載入器）。屬性勝率平衡改由公開可見的招式威力、冷卻、異常累積與零和六圍配置承擔（見 `Data/_incoming/p5-07-balance-tuning/p5_07_balance_tuning_patch_v5_0.json`）。
+- **三切面模擬基準**（`python tools/balance/monte_carlo_sim.py --mode three-slice`）：
+  1. `LV15 1v1`（幼年、無裝備）：十屬性勝率平衡與野生 TTK。
+  2. `LV50 2v2+裝備`（成年、2★ 裝）：雙打協同、跨元素反應、首位倒下與清場 TTK。
+  3. `LV75 BOSS`（成年、3★ 裝 2 人隊 vs `3×` HP／前搖 ×1.5／狂暴兩段／2 波追隨者）：通關率、狂暴觸發率與 BOSS TTK；另附 `LV50 vs LV53` 菁英參考切面。
+
 ## 待確認 / 後續實驗
 
 以下數值選擇與實驗門檻皆為「提議中，待人工確認」，未實作戰鬥功能。
 
-- 人工確認每階段點數、HP / 時間尺度與所有係數；目前無擊殺時間目標。現有主動技草稿威力 20–120、CD 800–10000 ms 只是背景，mastery / resist / 雙獸集火會大幅改變 TTK，不能由 HP 單獨保證。
+- 人工確認每階段點數、HP / 時間尺度與所有係數；目標 TTK 見上節。現有主動技草稿威力 20–120、CD 800–10000 ms 只是背景，mastery / resist / 雙獸集火與裝備加成會大幅改變實測 TTK，不能由 HP 單獨保證。
 - P2-01 補 `base_range` / 判定體資料時確認 mm 與球面路徑語意；目前 move schema 沒有它，參考 24 m 僅為顯式示例，不是缺欄時偷偷補值。近戰原始尺寸也須經內容審核；體積曲線不會修復本來就過大的判定體。
 - P2-04 驗證 cone / line / AoE 的視覺與 collider 同步；確認遠程 AoE 不額外吃近戰體積倍率，以及 dash 位移獨立。視線與攝影機可見性仍需實機驗證。
 - P2-09 確認 buff / debuff 疊加順序；提議先合成非負能力再套曲線，末端仍套射程、CD、命中與閃避限制。不接受負能力直接進分母。

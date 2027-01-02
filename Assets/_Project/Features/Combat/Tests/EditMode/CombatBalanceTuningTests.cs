@@ -466,5 +466,19 @@ namespace Cosmimera.Combat.Tests
             Assert.That(windHit.Damage, Is.EqualTo(136));
             Assert.That(iceHit.Damage, Is.EqualTo(72));
         }
+
+        [Test]
+        public void ShippedBalanceJson_HasZeroHiddenElementMultipliers()
+        {
+            string json = System.IO.File.ReadAllText(BalanceFixture.RepoPath("Data", "balance.json"));
+            CombatBalanceTuning t = CombatBalance.FromJson(json).Tuning;
+
+            for (int i = 0; i < CombatBalanceTuning.ElementCount; i++)
+            {
+                var elem = (Element)i;
+                Assert.That(t.ElementDamagePermille(elem), Is.EqualTo(1000), $"element_damage_permille.{elem}");
+                Assert.That(t.AilmentBuildupPermille(elem), Is.EqualTo(1000), $"ailment_buildup_permille.{elem}");
+            }
+        }
     }
 }

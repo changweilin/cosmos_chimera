@@ -31,8 +31,9 @@ class DamageModelTests(unittest.TestCase):
         self.assertEqual(120, sim.damage_compute(60, 150, 100, 100, 100, 0))
         self.assertEqual(30, sim.damage_compute(60, 100, 150, 100, 100, 0))
         self.assertEqual(120, sim.damage_compute(60, 100, 100, 150, 100, 0))
-        self.assertEqual(120, sim.damage_compute(60, 100, 100, 100, 100, 25))
-        self.assertEqual(30, sim.damage_compute(60, 100, 100, 100, 100, -25))
+        # GD-01: level_diff no longer double-scales delta; level scaling comes from attacker_level_ppm.
+        self.assertEqual(60, sim.damage_compute(60, 100, 100, 100, 100, 25))
+        self.assertEqual(60, sim.damage_compute(60, 100, 100, 100, 100, -25))
 
     def test_resist_clamp_and_floor_of_one(self):
         self.assertEqual(
@@ -230,7 +231,20 @@ class CombatBalanceTuningTests(unittest.TestCase):
             self.assertEqual(set(sim.ELEMENTS), set(cb[key].keys()))
             for e, val in cb[key].items():
                 self.assertIs(type(val), int)
-                self.assertTrue(100 <= val <= 5000, f"{key}.{e} out of range: {val}")
+                # GD-07: hidden element multipliers converged to 1000 (x1.0).
+                self.assertEqual(1000, val, f"{key}.{e} expected 1000 after GD-07, got {val}")
+
+        self.assertEqual(
+            {
+                "wild_min": 8,
+                "wild_max": 15,
+                "elite_min": 25,
+                "elite_max": 40,
+                "boss_min": 90,
+                "boss_max": 180,
+            },
+            cb["ttk_targets_s"],
+        )
 
         # Verify fallback when combat_balance is absent
         with tempfile.TemporaryDirectory() as tmp:
@@ -251,11 +265,15 @@ class CombatBalanceTuningTests(unittest.TestCase):
             self.assertLessEqual(mods_v2["all_resist"], -cb["turbulent_all_resist_penalty"])
 
     def test_tuned_balance_improves_ten_element_parity(self):
-        report = sim.run_monte_carlo(seed=20261214, trials_per_pair=25, level=50, stage="adult", catalog=self.catalog)
-        bm = report["balance_metrics"]
-        # Cleaned 89-adult catalog baseline scores ~14.45% at 50 trials and 15.11% at 25 trials due to binomial noise.
-        self.assertLess(bm["max_win_rate_gap_percent"], 16.0)
-        self.assertLess(bm["win_rate_std_dev_percent"], 5.0)
+        patch_path = sim.REPO / "Data" / "_incoming" / "p5-07-balance-tuning" / "p5_07_balance_tuning_patch_v5_0.json"
+        base_report = sim.run_monte_carlo(seed=20261214, trials_per_pair=25, level=50, stage="adult", catalog=self.catalog)
+        tuned_report = sim.run_monte_carlo(
+            seed=20261214, trials_per_pair=25, level=50, stage="adult", catalog=self.catalog, tuning_patch=patch_path
+        )
+        bm_base = base_report["balance_metrics"]
+        bm_tuned = tuned_report["balance_metrics"]
+        self.assertLess(bm_tuned["max_win_rate_gap_percent"], bm_base["max_win_rate_gap_percent"])
+        self.assertLess(bm_tuned["win_rate_std_dev_percent"], bm_base["win_rate_std_dev_percent"])
 
 
 class TuningPatchV3Tests(unittest.TestCase):
@@ -774,8 +792,15 @@ class TuningPatchV3Tests(unittest.TestCase):
                 sim.apply_tuning_patch(base, bad)
 
     @unittest.skipUnless(_HAS_CATALOG, "Data/_catalog not synced (gitignored)")
-    def test_v4_2_patch_meets_hard_cap_parity(self):
+    def test_v4_2_patch_still_loads_and_applies(self):
         patch_path = sim.REPO / "Data" / "_incoming" / "p5-07-balance-tuning" / "p5_07_balance_tuning_patch_v4_2.json"
+        self.assertTrue(patch_path.is_file(), f"missing {patch_path}")
+        patched = sim.apply_tuning_patch(self.catalog, patch_path)
+        self.assertEqual(len(self.catalog.creatures), len(patched.creatures))
+
+    @unittest.skipUnless(_HAS_CATALOG, "Data/_catalog not synced (gitignored)")
+    def test_v5_0_zero_hidden_multiplier_patch_meets_hard_cap_parity(self):
+        patch_path = sim.REPO / "Data" / "_incoming" / "p5-07-balance-tuning" / "p5_07_balance_tuning_patch_v5_0.json"
         self.assertTrue(patch_path.is_file(), f"missing {patch_path}")
         report = sim.run_monte_carlo(
             seed=20261214,
@@ -788,6 +813,141 @@ class TuningPatchV3Tests(unittest.TestCase):
         bm = report["balance_metrics"]
         self.assertLess(bm["max_win_rate_gap_percent"], 10.0)
         self.assertLess(bm["win_rate_std_dev_percent"], 3.5)
+
+
+class ThreeSliceAndTtkTests(unittest.TestCase):
+    """Tests for GD-07 C#-parity mechanics (graze, soft synergy, gear, BOSS enrage) and three-slice benchmark."""
+
+    def _make_pair_specs(self):
+        a = sim.CreatureSpec(
+            id="unit_a",
+            line_id="line_a",
+            stage="adult",
+            primary_element="fire",
+            stats={"hp": 100, "speed": 100, "yin_atk": 100, "yang_atk": 120, "yin_def": 90, "yang_def": 90},
+            resist={e: 100 for e in sim.ELEMENTS},
+            mastery={e: (120 if e == "fire" else 0) for e in sim.ELEMENTS},
+            signature_move="m_fire",
+            trait_id="",
+            ai_style="charge",
+        )
+        b = sim.CreatureSpec(
+            id="unit_b",
+            line_id="line_b",
+            stage="adult",
+            primary_element="water",
+            stats={"hp": 100, "speed": 90, "yin_atk": 110, "yang_atk": 90, "yin_def": 95, "yang_def": 95},
+            resist={e: 100 for e in sim.ELEMENTS},
+            mastery={e: (120 if e == "water" else 0) for e in sim.ELEMENTS},
+            signature_move="m_water",
+            trait_id="",
+            ai_style="keep_distance",
+        )
+        moves = {
+            "m_fire": sim.MoveSpec(
+                id="m_fire",
+                element="fire",
+                kind="both",
+                polarity="yang",
+                power=100,
+                cooldown_ms=2000,
+                windup_ms=200,
+                accuracy=100,
+                base_range_mm=3000,
+                range_class="melee",
+                effect={"type": "apply_ailment", "params": {"ailment": "burn", "buildup": 60}},
+                effect_chance=100,
+            ),
+            "m_water": sim.MoveSpec(
+                id="m_water",
+                element="water",
+                kind="damage",
+                polarity="yin",
+                power=80,
+                cooldown_ms=2000,
+                windup_ms=200,
+                accuracy=100,
+                base_range_mm=10000,
+                range_class="mid",
+            ),
+        }
+        return sim.CatalogData(creatures={"unit_a": a, "unit_b": b}, moves=moves, traits={}, retired_ids=set()), a, b
+
+    def test_gear_soft_synergy_and_unscaled_atk_def(self):
+        cat, a, _ = self._make_pair_specs()
+        eng = sim.BattleEngine(catalog=cat)
+        bare = eng.spawn_combatant(a, 50)
+        geared = eng.spawn_combatant(a, 50, gear=sim.GEAR_LATE_3STAR)
+        # C# CreatureStats.AtLevel parity: atk/def stay unscaled by level.
+        self.assertEqual(a.stats["yang_atk"], bare.yang_atk)
+        self.assertEqual(a.stats["yin_def"], bare.yin_def)
+        self.assertGreater(geared.max_hp, bare.max_hp)
+        # 3-star weapon (1.15x) + melee range synergy (+10%) + yang polarity synergy (+8%)
+        base_pwr = eng._effective_move_power(cat.moves["m_fire"], bare.gear)
+        geared_pwr = eng._effective_move_power(cat.moves["m_fire"], geared.gear)
+        self.assertEqual(100, base_pwr)
+        self.assertEqual(136, geared_pwr)  # 100 * 1.15 = 115; 115 * 1.18 = 135.7 -> 136
+
+    def test_graze_deals_partial_damage_without_ailment(self):
+        cat, a, b = self._make_pair_specs()
+        eng = sim.BattleEngine(catalog=cat)
+        actor = eng.spawn_combatant(a, 100)
+        target = eng.spawn_combatant(b, 100)
+        low_acc = sim.replace(cat.moves["m_fire"], accuracy=0)
+        stats = {
+            "damage_dealt": [0, 0],
+            "dot_damage": [sim.Counter(), sim.Counter()],
+            "hits": [0, 0],
+            "misses": [0, 0],
+            "grazes": [0, 0],
+            "crits": [0, 0],
+            "ailments_triggered": [sim.Counter(), sim.Counter()],
+            "reactions": sim.Counter(),
+            "reaction_damage": sim.Counter(),
+        }
+        eng._resolve_cast(actor, target, low_acc, 1000, random.Random(1), stats, 0)
+        self.assertEqual(1, stats["grazes"][0])
+        self.assertEqual(0, stats["hits"][0])
+        self.assertGreater(stats["damage_dealt"][0], 0)
+        self.assertEqual(0, target.ailments.gauge["burn"])
+
+    def test_team_battle_boss_enrage_and_waves(self):
+        cat, a, b = self._make_pair_specs()
+        eng = sim.BattleEngine(catalog=cat)
+        p1 = eng.spawn_combatant(a, 75, gear=sim.GEAR_LATE_3STAR)
+        p2 = eng.spawn_combatant(a, 75, gear=sim.GEAR_LATE_3STAR)
+        boss = eng.spawn_combatant(
+            b,
+            75,
+            is_boss=True,
+            hp_multiplier=3,
+            windup_permille=eng.boss_windup_permille,
+            enrage_stages=eng.boss_enrage_stages,
+        )
+        wave1 = [eng.spawn_combatant(b, 70)]
+        res = eng.simulate_team_battle([p1, p2], [boss], random.Random(7), team_b_waves=[wave1], max_battle_ms=60_000)
+        self.assertIn(res["winner"], ("A", "B", "draw"))
+        self.assertGreaterEqual(res["boss_max_enrage_stage"], 1)
+        self.assertEqual(0, res["waves_remaining"])
+
+    @unittest.skipUnless(_HAS_CATALOG, "Data/_catalog not synced (gitignored)")
+    def test_three_slice_benchmark_deterministic_and_cli(self):
+        cat = sim.load_catalog()
+        r1 = sim.run_three_slice_benchmark(seed=1337, trials_per_slice=2, catalog=cat)
+        r2 = sim.run_three_slice_benchmark(seed=1337, trials_per_slice=2, catalog=cat)
+        self.assertEqual(json.dumps(r1, sort_keys=True), json.dumps(r2, sort_keys=True))
+        for key in ("lv15_1v1", "lv50_2v2_gear", "lv50_elite_ref", "lv75_boss"):
+            self.assertIn(key, r1["slices"])
+        md = sim.render_three_slice_markdown(r1)
+        self.assertIn("GD-07 三切面模擬與 TTK 基準報告", md)
+        self.assertIn("LV75 BOSS", md)
+        with tempfile.TemporaryDirectory() as tmp:
+            jpath = Path(tmp) / "ts.json"
+            mpath = Path(tmp) / "ts.md"
+            rc = sim.main(["--mode", "three-slice", "--seed", "1337", "--trials", "2", "--json-out", str(jpath), "--md-out", str(mpath)])
+            self.assertEqual(0, rc)
+            self.assertTrue(jpath.is_file())
+            self.assertTrue(mpath.is_file())
 
 
 if __name__ == "__main__":

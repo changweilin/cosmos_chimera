@@ -475,7 +475,10 @@ namespace Cosmimera.Combat.Tests
             int soft = FirstHit(1);
             int hard = FirstHit(int.MaxValue);
             Assert.That(soft, Is.GreaterThan(hard), "low defence takes more damage");
-            Assert.That(soft, Is.InRange(hard * 15, hard * 17), "ratio cap ×4 vs floor ×0.25 is a 16× spread");
+            Assert.That(soft, Is.EqualTo(DamageModel.Compute(48, 15, DamageModel.NeutralStat, 25, 1)),
+                "HitPlayer uses DamageModel.Compute without hidden element multipliers");
+            Assert.That(hard, Is.EqualTo(DamageModel.Compute(48, 15, DamageModel.NeutralStat, 25, int.MaxValue)),
+                "maximum defence floors non-zero damage at 1");
         }
 
         [Test]
